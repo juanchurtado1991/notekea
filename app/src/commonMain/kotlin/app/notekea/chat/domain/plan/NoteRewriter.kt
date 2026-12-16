@@ -59,7 +59,10 @@ internal class NoteRewriter(
             .joinToString(separator = PARAGRAPH)
 
         // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
-        val written = RewriteKept.restored(written = drafted, body = body)
+        val written = RewriteKept.restored(
+            written = RewriteKept.boxed(written = drafted, body = body),
+            body = body
+        )
 
         // No figure added, each link, picture, block id, tag and task as it was. A figure left out is shown on the
         // card, as the person may have asked for it: "sin los números de página" took "13" out of "Page 2 of 13",

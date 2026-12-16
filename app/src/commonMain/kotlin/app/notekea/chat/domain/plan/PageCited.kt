@@ -117,8 +117,32 @@ internal object PageCited {
         if (isLeft) return text
 
         val read = readOf(pages = pages)
-        val page = backingOf(line = text, read = read) ?: return text
+
+        val page = backingOf(line = text, read = read)
+            ?: figuredOf(text = text, pages = pages)
+            ?: return text
+
         return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
+    }
+
+    // The page that writes every figure of [text], two or more: the words of a page in another language back none, as
+    // cooking times read in Spanish and added in English had no link (practice web 3, 2026-12-16).
+    private fun figuredOf(text: String, pages: List<ReadPage>): ReadPage? {
+        val figures = FIGURE
+            .findAll(input = text)
+            .map { it.value }
+            .toSet()
+
+        if (figures.size < FIGURES) return null
+
+        return pages.firstOrNull { page ->
+            val written = FIGURE
+                .findAll(input = page.text)
+                .map { it.value }
+                .toSet()
+
+            written.containsAll(elements = figures)
+        }
     }
 
     // A line that names a page's site already says where it is from.
@@ -227,6 +251,10 @@ internal object PageCited {
     private const val WORDS = 3
     private const val LONG = 4
     private const val WINDOW = 40
+
+    // Figures of two digits or more, enough of them to tell a page by.
+    private val FIGURE = Regex(pattern = "\\d{2,}")
+    private const val FIGURES = 2
     private const val STEM = 5
     private const val SHARED = 4
     private const val SHARE_PARTS = 3

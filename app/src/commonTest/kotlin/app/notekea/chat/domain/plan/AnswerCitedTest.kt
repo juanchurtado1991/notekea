@@ -28,6 +28,37 @@ class AnswerCitedTest {
         )
     }
 
+    // Practice web 3 (2026-12-16): cooking times read in Spanish, added in English, had no link.
+    @Test
+    fun `text in another language than its page is cited by the figures the page writes`() {
+        val page = ReadPage(
+            address = "https://cocina.mx/frijoles",
+            text = "Remojados, de 20 a 25 minutos en la olla; sin remojar, de 30 a 35 minutos."
+        )
+
+        val texts = listOf(
+            "Cooking time: 20-25 minutes if soaked, or 30-35 minutes if not.",
+            "Cooking time: 40-45 minutes."
+        ).map { text ->
+            val step = PlannedStep(
+                kind = ActionKind.APPEND_TEXT,
+                fields = mapOf(ActionField.TEXT to text)
+            )
+
+            AnswerCited
+                .of(steps = listOf(step), answer = null, read = listOf(page))
+                .single()[ActionField.TEXT]
+                .orEmpty()
+        }
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = texts.map {
+                "https://cocina.mx/frijoles" in it
+            }
+        )
+    }
+
     @Test
     fun `an answer that cites no page leaves the text as it is`() {
         val step = PlannedStep(
