@@ -2,7 +2,6 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.plan.PastedText
-import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ChatEntry
 
 /**
@@ -23,9 +22,9 @@ internal object SavedAnswer {
     }
 
     /**
-     * Whether a typed message can ask to keep [entry] as a note: a finished answer, no question back, choice or lack
-     * alone. A web page's keeps its links ("save that to a new note" found no page to write from, practice web 11,
-     * 2026-12-15), and an overview of the vault, which cites no note, is kept too.
+     * Whether a typed message can ask to keep [entry] as a note: a finished answer, no question back nor choice. A web
+     * page's keeps its links ("save that to a new note" found no page to write from, practice web 11, 2026-12-15),
+     * and an overview of the vault, which cites no note, is kept too.
      */
     fun isKeepable(entry: ChatEntry): Boolean {
         val isAnswer = entry.outcome == TurnOutcome.ANSWERED && entry.answer.isNotBlank()
@@ -33,7 +32,6 @@ internal object SavedAnswer {
 
         return isAnswer &&
             !isAsked &&
-            !AnswerPrompt.saysOnlyLack(text = entry.answer) &&
             !entry.isAnswering
     }
 

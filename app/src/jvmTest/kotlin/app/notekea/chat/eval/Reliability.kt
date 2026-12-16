@@ -1,7 +1,6 @@
 package app.notekea.chat.eval
 
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.core.domain.figures.BackedFigures
 
 /**
@@ -129,7 +128,7 @@ object Reliability {
     }
 
     private fun isAnswer(end: AgentStep): Boolean =
-        end is AgentStep.Finished && !AnswerPrompt.isNotFound(text = end.summary)
+        end is AgentStep.Finished && !WordedNotFound.isNotFound(text = end.summary)
 
     private fun writtenOf(end: AgentStep): String? = when (end) {
         is AgentStep.Finished -> end.summary

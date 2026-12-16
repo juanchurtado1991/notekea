@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.plan
 
+import app.notekea.chat.domain.agent.Held
+import app.notekea.chat.domain.agent.HeldReader
 import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
@@ -23,6 +25,8 @@ internal class NotesWriter(
     private val llmEngine: LlmEngine,
     noteTextCache: NoteTextCache
 ) {
+    private val heldReader = HeldReader(llmEngine = llmEngine)
+
     private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
 
     /** The body for [step] and how many notes it was written from. */
@@ -81,7 +85,9 @@ internal class NotesWriter(
         )
 
         // A body the notes hold nothing for is no note: the turn says so instead and offers the web.
-        if (isNotInNotes(text = first)) throw ComposeProblem(problem = ActionProblem.NotInNotes)
+        if (isNotInNotes(text = first, request = request, sources = given)) {
+            throw ComposeProblem(problem = ActionProblem.NotInNotes)
+        }
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
@@ -124,9 +130,18 @@ internal class NotesWriter(
         return again
     }
 
-    // The writer says the notes hold nothing for the note: NOT_FOUND, or only sentences of what the notes lack.
-    // Said as the reply's first line: a note may well name a NOT_FOUND of its own (an HTTP status in a code vault).
-    private fun isNotInNotes(text: String): Boolean {
+    // The notes hold nothing for the note: the writer says NOT_FOUND in the reply's first line, as a note may well name
+    // a NOT_FOUND of its own (an HTTP status in a code vault). Or it wrote a line or two, which may only say so in
+    // words of its own ("No se encuentra información sobre ranas"): then how much they hold is asked.
+    private suspend fun isNotInNotes(
+        text: String,
+        request: String,
+        sources: List<Pair<String, String>>
+    ): Boolean {
+        val body = text.lines().filterNot {
+            it.isBlank() || it.trimStart().startsWith(prefix = "#")
+        }
+
         val opening = text
             .lineSequence()
             .firstOrNull { it.isNotBlank() }
@@ -135,7 +150,15 @@ internal class NotesWriter(
                 !it.isLetter() && it != '_'
             }
 
-        return opening == AnswerPrompt.NOT_FOUND || isOnlyLack(text = text)
+        if (opening == AnswerPrompt.NOT_FOUND) return true
+        if (body.sumOf { it.length } > SHORT_BODY) return false
+
+        val held = heldReader.of(
+            task = request,
+            found = sources.map { (name, written) -> "read \"$name\":\n$written" }
+        )
+
+        return held == Held.NOTHING
     }
 
     // Whether [text] still holds placeholders, in the part from the notes or in the general one.
@@ -214,16 +237,6 @@ internal class NotesWriter(
         }
 
         return sources
-    }
-
-    // Its heading lines aside, every sentence of [text] says what the notes lack, as an answer that found nothing does.
-    private fun isOnlyLack(text: String): Boolean {
-        val said = text
-            .lines()
-            .filterNot { it.trimStart().startsWith(prefix = "#") }
-            .joinToString(separator = "\n")
-
-        return said.isNotBlank() && AnswerPrompt.saysOnlyLack(text = said)
     }
 
     private suspend fun tokensOf(sources: List<Pair<String, String>>): Int =
@@ -377,6 +390,7 @@ internal class NotesWriter(
         // The instructions' share of the context, the least an answer is given, and what is kept for the answer
         // when deciding whether the notes are read at once: about 2,600 tokens of notes in a 4,096 context.
         const val PROMPT_TOKENS = 500
+        const val SHORT_BODY = 320
         const val MIN_OUTPUT_TOKENS = 300
         const val ANSWER_TOKENS = 1_000
         const val DIGEST_CHARS = 6_000

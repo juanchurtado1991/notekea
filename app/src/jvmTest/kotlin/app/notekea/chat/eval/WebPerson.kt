@@ -1,7 +1,6 @@
 package app.notekea.chat.eval
 
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.core.web.domain.SourceTrust
 
 /**
@@ -34,7 +33,7 @@ internal object WebPerson {
     /** What the person asks after [end], the end of the turn that [asked] began; null: they stop there. */
     private fun nextOf(task: String, asked: String, end: AgentStep): String? = when {
         end is AgentStep.Finished &&
-            AnswerPrompt.isNotFound(text = end.summary) &&
+            WordedNotFound.isNotFound(text = end.summary) &&
             asked == task -> {
             if (SPANISH.containsMatchIn(input = task)) {
                 "Busca en internet: $task"

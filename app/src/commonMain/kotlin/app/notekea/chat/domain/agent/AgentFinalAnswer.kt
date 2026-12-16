@@ -10,13 +10,14 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
-import kotlinx.coroutines.flow.toList
 
 /**
  * The answer agent mode ends a question with, written from what its moves found and nothing else (the developer's
  * smoke of 2026-11-13): shaped with Markdown, and saying what the notes do not hold instead of filling it in.
  */
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
+    private val heldReader = HeldReader(llmEngine = llmEngine)
+
     // The person's memory is true as the notes are ("my sister" is Rosa). An answer from the web has more room, as its
     // links take it. Of no note: its frame found none the task is about, and no tool worked a figure out.
 
@@ -35,13 +36,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         isFromWeb: Boolean = false,
         isOfNoNote: Boolean = false,
         short: String = ""
-    ): String {
+    ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { isResult(entry = it) }
-        if (looked.isEmpty()) return summary
+        if (looked.isEmpty()) return FoundAnswer(text = summary)
         val found = saidOf(memory = memory) + looked
-        val isBacked = backedOf(task = task, looked = looked, found = found, summary = conclusion)
-        if (isBacked == false) return ""
+        val held = heldOf(task = task, looked = looked, found = found, summary = conclusion)
+        if (held == Held.NOTHING) return FoundAnswer(text = "", held = held)
 
         val messages = FoundAnswerPrompt.answer(
             task = task,
@@ -52,21 +53,17 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         )
 
         val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
-        val written = streamed(messages = messages, room = room, onText = onText) ?: return summary
 
-        // Said to answer, a reply written from it that says only what the notes lack is a slip, and the move's own
-        // answer from the same results stands (never a held draft): "summarize all my book notes" read the five books
-        // and answered each, then the answer written from them was NOT_FOUND (suite3 26, batch 17h), then "the notes
-        // do not provide a summary of all book notes" (batch 18w). Not of a task no note is about: a trip "in April"
-        // was told as the best time to visit, over the answer that said the notes lack it (fresh web 2, 2026-12-16).
-        val isDenied = AnswerPrompt.saysOnlyLack(text = written)
+        val written = streamed(messages = messages, room = room, onText = onText)
+            ?: return FoundAnswer(text = summary, held = held)
 
+        // Said to hold it all, a not found reply written from it is a slip, and the move's own answer from the same
+        // results stands (never a held draft): "summarize all my book notes" read the five books and answered each,
+        // then the answer written from them was NOT_FOUND (suite3 26, batch 17h).
         val isSlip =
-            isBacked == true &&
-                isDenied &&
-                !isOfNoNote &&
-                !AnswerPrompt.isNotFoundReply(text = summary) &&
-                !AnswerPrompt.saysLack(text = summary)
+            held == Held.ALL &&
+                AnswerPrompt.isNotFoundReply(text = written) &&
+                !AnswerPrompt.isNotFoundReply(text = summary)
 
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written
@@ -81,7 +78,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 task = task,
                 first = first,
                 messages = messages,
-                conclusion = if (isDenied && isOfNoNote) "" else conclusion,
+                // What a task of no note lacks is not pushed back in: a trip "in April" was told as the best time to
+                // visit, over the answer that said the notes lack it (fresh web 2, 2026-12-16).
+                conclusion = if (held != Held.ALL && isOfNoNote) "" else conclusion,
                 looked = looked,
                 room = room,
                 onText = onText
@@ -91,12 +90,14 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // Sums written out are done again: a small model adds badly.
         val text = SumsChecked.corrected(text = kept)
 
-        return AnswerLinks
+        val answer = AnswerLinks
             .kept(
                 answer = ToolTraces.without(answer = text),
                 known = (looked + task).joinToString(separator = "\n")
             )
             .ifEmpty { summary }
+
+        return FoundAnswer(text = answer, held = held)
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
@@ -179,56 +180,31 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val looked = found.filter { isResult(entry = it) }
         if (looked.isEmpty()) return true
         val backing = saidOf(memory = memory) + looked
-        return backedOf(task = task, looked = looked, found = backing, summary = summary) != false
+
+        return heldOf(
+            task = task,
+            looked = looked,
+            found = backing,
+            summary = summary
+        ) != Held.NOTHING
     }
 
-    // Whether anything [looked] up answers the task: not when every search came back empty; else asked as a yes or
-    // no, never read from how the answer is worded (a "Lo siento, no encuentro…" of the model's own was taken for an
-    // answer, and the web never offered: the web exams' first run, 2026-12-01). Null when the reply says neither.
-    private suspend fun backedOf(
+    // How much of the task what was [looked] up holds: nothing when every search came back empty, else asked.
+    private suspend fun heldOf(
         task: String,
         looked: List<String>,
         found: List<String>,
         summary: String
-    ): Boolean? {
+    ): Held? {
         val isEmptyHanded = looked.all {
             NOTHING in it
         }
 
-        if (isEmptyHanded) return false
-
-        return answeredOf(task = task, found = found, conclusion = summary)
-    }
-
-    // A failed or unreadable reply is null, which leaves it to the answer, as before the question was asked.
-    private suspend fun answeredOf(
-        task: String,
-        found: List<String>,
-        conclusion: String
-    ): Boolean? = try {
-        val reply = llmEngine
-            .generate(
-                messages = FoundAnswerPrompt.answers(
-                    task = task,
-                    found = found,
-                    conclusion = conclusion
-                ),
-                options = GenerationOptions(
-                    maxTokens = ANSWERS_TOKENS,
-                    temperature = 0f,
-                    jsonSchema = FoundAnswerPrompt.ANSWERS_SCHEMA
-                )
-            )
-            .toList()
-            .joinToString(separator = "")
-
-        when {
-            NOT_ANSWERED.containsMatchIn(input = reply) -> false
-            ANSWERED.containsMatchIn(input = reply) -> true
-            else -> null
+        return if (isEmptyHanded) {
+            Held.NOTHING
+        } else {
+            heldReader.of(task = task, found = found, conclusion = summary)
         }
-    } catch (_: LlmException) {
-        null
     }
 
     private fun saidOf(memory: List<String>): List<String> = if (memory.isEmpty()) {
@@ -261,8 +237,5 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         // A recipe with its page linked in every line was cut in its third step at 700 (the first batch's web 3).
         private const val WEB_ANSWER_TOKENS = 1_200
-        private const val ANSWERS_TOKENS = 16
-        private val NOT_ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*false")
-        private val ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*true")
     }
 }

@@ -172,7 +172,7 @@ internal class ChatSiteSearch(
             )
         }
 
-        val isNotFound = AnswerPrompt.isNotFound(text = answer)
+        val isNotFound = AnswerPrompt.isNotFoundReply(text = answer)
 
         return copy(
             step = ChatStep.DONE,

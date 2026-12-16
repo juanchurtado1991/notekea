@@ -79,8 +79,8 @@ class DraftedConclusionTest {
                     calls.removeFirstOrNull() ?: "not a call"
                 }
 
-                asked.startsWith(prefix = "Say whether") -> {
-                    """{"answers": true}"""
+                asked.startsWith(prefix = "Say how much") -> {
+                    """{"holds":"all"}"""
                 }
 
                 else -> {

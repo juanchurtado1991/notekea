@@ -63,7 +63,7 @@ class AskedOfPagesTest {
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 asked.startsWith(prefix = CALLS) && isHeld -> """{"tool":"answer","text":"It depends."}"""
                 asked.startsWith(prefix = CALLS) -> ASK
-                asked.startsWith(prefix = ANSWERS) -> """{"answers": true}"""
+                asked.startsWith(prefix = ANSWERS) -> """{"holds":"all"}"""
                 else -> TIMES
             }
         }
@@ -107,7 +107,7 @@ class AskedOfPagesTest {
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
-        const val ANSWERS = "Say whether what was found below answers the task"
+        const val ANSWERS = "Say how much of what the task asks below answers the task"
         const val HELD = "Not asked: the pages are read"
         const val PAGE = "https://marathon.example.org/qualify"
         const val TASK = "what is the qualifying time for my age group?\n\n$PAGE"
