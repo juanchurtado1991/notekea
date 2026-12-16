@@ -14,19 +14,14 @@ import app.notekea.chat.domain.tool.work.AskUserTool
  * covers them all is a guess too, as the task means one ("Laura's phone" answered with both Lauras' phones).
  */
 internal object UnsettledEnd {
-    /** What the model is told when [call] ends without asking what the frame left open, else null. */
-    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
-        val isEnd = tool?.effect == ToolEffect.ENDS
-        if (!isEnd || call.name == AskUserTool.NAME) return null
-
+    /** What the model is told when the turn ends without asking what the frame left open, else null. */
+    fun heldOf(state: TurnState): String? {
         val frame = state.frame?.takeIf { it.isOpen } ?: return null
         // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
         // a phone property asks about none of her entries; nor does a new note or chart where the work is writing one,
         // which changes none of them (a pie of the budget's four rows asked which to update, practice 18, 2026-12-15).
         val isWholeNote = frame.openNotes.isEmpty() && isOnNote(state = state)
         if (isWholeNote) return null
-
-        if (!state.told.add(MUST_ASK)) return null
 
         val what = if (frame.openNotes.isNotEmpty()) "notes" else "entries"
 

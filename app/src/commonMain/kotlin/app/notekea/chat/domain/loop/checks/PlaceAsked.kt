@@ -12,16 +12,9 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal object PlaceAsked {
     /** What the model is told when [call] asks the person where a change goes, else null. */
-    fun of(call: ToolCall, state: TurnState): String? {
+    fun of(call: ToolCall): String? {
         val question = TextFolder.fold(text = call.text(name = AskUserTool.QUESTION))
-
-        val isPlaceAsked =
-            call.name == AskUserTool.NAME &&
-                PLACE.containsMatchIn(input = question) &&
-                !TurnChecks.isAskedFor(state = state)
-
-        val isHeld = isPlaceAsked && state.told.add(PLACED)
-        return if (isHeld) PLACED else null
+        return PLACED.takeIf { PLACE.containsMatchIn(input = question) }
     }
 
     // Where in English or Spanish, and which folder: the question's own words, folded ("dónde" is "donde").

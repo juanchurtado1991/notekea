@@ -10,18 +10,14 @@ import app.notekea.chat.domain.tool.work.AnswerTool
  * back once, the model told to read them first.
  */
 internal object TopicUnread {
-    fun heldOf(call: ToolCall, state: TurnState): String? {
-        if (call.name != AnswerTool.NAME) return null
-
-        val related = state.turn.reads.related
-        val isTold = related.isEmpty() || !state.told.add(element = TOLD)
-        if (isTold) return null
+    fun heldOf(state: TurnState): String? {
+        // A namesake the answer must leave out is not read for it (`FrameChoice`).
+        val related = state.turn.reads.related - FrameChoice.namesakesOf(state = state).toSet()
+        if (related.isEmpty()) return null
 
         return "(Not done: ${related.joinToString { it.bare() }} ${if (related.size == 1) "is" else "are"} about " +
             "the same topic as what you read and write the task's words, and you have not read " +
             "${if (related.size == 1) "it" else "them"}. Read before you answer, above all before saying the notes " +
             "do not hold something.)"
     }
-
-    private const val TOLD = "topic unread"
 }
