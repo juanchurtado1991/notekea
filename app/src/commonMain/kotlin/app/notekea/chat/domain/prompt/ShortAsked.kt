@@ -10,27 +10,42 @@ import app.notekea.core.notes.domain.TextFolder
 internal object ShortAsked {
     private const val PIECES = "(words?|palabras?|sentences?|frases?|oracion(es)?|lines?|lineas?)"
 
+    private const val BRIEF = "briefly|brevemente|tl;?dr|short answer|respuesta corta"
+    private val IS_BRIEF = Regex(pattern = "\\b($BRIEF)\\b")
+
     // A labelled word list, accents folded: a length in words, a sentence or a line, a yes or no, or "just the name".
     private val ASKED = Regex(
         pattern = "\\b(yes or no|si o no|" +
-            "(in|en|with|con|use|usa) ((just|only|solo) )?(one|a|two|three|four|five|ten|few|una?|dos|tres|cuatro|cinco|diez|pocas|\\d{1,2}) " +
+            "(in|en|with|con|use|usa) ((just|only|solo) )?" +
+            "(one|a|two|three|four|five|ten|few|una?|dos|tres|cuatro|cinco|diez|pocas|\\d{1,2}) " +
             "((short|single|sola) )?$PIECES|(una sola|a single|one short) $PIECES|" +
             "(?<!not )(?<!no )(just|only|solo|solamente) " +
             "(the (name|number|date|total|title)s?|el (nombre|numero|total|titulo)|la fecha|dime|tell me|say)|" +
             "(name|number|date|nombre|numero|fecha) (only|nada mas)|" +
-            "briefly|brevemente|tl;?dr|short answer|respuesta corta)\\b"
+            "$BRIEF)\\b"
     )
 
-    /** Said at the end of what the answer is written from, as the writer is told to add what a fact's note says. */
-    const val RULE =
+    private const val RULE =
         "\n\nThe task says how short the answer is, or what alone it gives: write that and nothing beside " +
             "it, with no note named, no reason and no other figure unless the task asks for them."
 
-    fun isIn(task: String): Boolean {
+    private const val BRIEF_RULE =
+        "\n\nThe task asks for a short answer: write what matters most in two sentences at most, with no list."
+
+    fun isIn(task: String): Boolean = ASKED.containsMatchIn(input = foldedOf(task = task))
+
+    /** Said at the end of what [task]'s answer is written from, when it asks it short; empty when it does not. */
+    fun ruleOf(task: String): String = when {
+        IS_BRIEF.containsMatchIn(input = foldedOf(task = task)) -> BRIEF_RULE
+        isIn(task = task) -> RULE
+        else -> ""
+    }
+
+    private fun foldedOf(task: String): String {
         val newest = PastedText.wordsOf(
             request = task.substringAfterLast(delimiter = PastedText.GOES_ON)
         )
 
-        return ASKED.containsMatchIn(input = TextFolder.fold(text = newest).lowercase())
+        return TextFolder.fold(text = newest).lowercase()
     }
 }

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.plan
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A note written from web pages has each line that says something cite its page, by the code: the 12B left a
@@ -123,6 +124,7 @@ internal object PageCited {
 
         val page = backingOf(line = text, read = readOf(pages = pages))
             ?: figuredOf(text = text, pages = read, task = task)
+            ?: namedOf(text = text, pages = read, task = task)
             ?: return text
 
         return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
@@ -137,6 +139,22 @@ internal object PageCited {
         return pages
             .distinctBy { it.address }
             .singleOrNull { page -> figuresOf(text = page.text).containsAll(elements = figures) }
+    }
+
+    // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
+    // estación", practice web, 2026-12-18); none when the person's [task] writes them.
+    private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
+        val line = LineEdit.textOf(line = text.trim()).trim('[', ']', '*', '"')
+        val said = TextFolder.fold(text = line).lowercase()
+        val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1
+        val isOwn = said in TextFolder.fold(text = task).lowercase()
+        if (!isName || isOwn) return null
+
+        return pages
+            .distinctBy { it.address }
+            .singleOrNull {
+                said in TextFolder.fold(text = it.text).lowercase()
+            }
     }
 
     private fun figuresOf(text: String): Set<String> = FIGURE
