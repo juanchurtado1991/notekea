@@ -305,7 +305,8 @@ class TurnRouterTest {
         runTest {
             val tasks = listOf(
                 "Busca en internet cuántas páginas tiene Dune y ponlo en su nota",
-                "averigua cuántas páginas tiene Dune y ponlo en su nota"
+                "averigua cuántas páginas tiene Dune y ponlo en su nota",
+                "search duplicate recipes and delete them"
             )
 
             val routed = tasks.map { task ->
@@ -331,6 +332,7 @@ class TurnRouterTest {
             assertEquals(
                 expected = listOf(
                     Triple(WorkKind.ORGANIZE, true, 1),
+                    Triple(WorkKind.ORGANIZE, false, 0),
                     Triple(WorkKind.ORGANIZE, false, 0)
                 ),
                 actual = routed

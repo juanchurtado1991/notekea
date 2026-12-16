@@ -1,6 +1,10 @@
 package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.frame.FrameTarget
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
@@ -31,7 +35,17 @@ class WebOfferQueryTest {
             byKind = listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.ORGANIZE).associateWith {
                 listOf(ReadTool(noteTextCache = cache), AnswerTool())
             }
-        )
+        ),
+        // The note the request means when it names it.
+        frames = FrameSource { task, _, _, _, _, _, _ ->
+            TaskFrame(
+                targets = listOf(FrameTarget(note = arepas)).filter {
+                    "Arepas" in task
+                },
+                count = FrameCount.ONE,
+                candidates = listOf(arepas)
+            )
+        }
     )
 
     @Test
@@ -56,13 +70,14 @@ class WebOfferQueryTest {
     fun `a change that needs what the notes lack offers the web, a note to tag not there does not`() =
         runTest {
             assertEquals(
-                expected = listOf(true to "ranas", false to null),
+                expected = listOf(true to "ranas", false to null, false to null),
                 actual = listOf(
                     offeredFor(
                         work = "organize",
                         task = "averigua qué comen las ranas y ponlo en Arepas"
                     ),
-                    offeredFor(work = "organize", task = "tag the note about frogs")
+                    offeredFor(work = "organize", task = "tag the note about frogs"),
+                    offeredFor(work = "organize", task = "add the tag frogs to my Berlin note")
                 )
             )
         }

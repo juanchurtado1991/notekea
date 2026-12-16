@@ -8,13 +8,16 @@ import app.notekea.core.notes.domain.TextFolder
  * terminada?" was concluded "No." and written in 33 words, with the budget (practice 9, 2026-12-16).
  */
 internal object ShortAsked {
+    private const val PIECES = "(words?|palabras?|sentences?|frases?|oracion(es)?|lines?|lineas?)"
+
     // A labelled word list, accents folded: a length in words, a sentence or a line, a yes or no, or "just the name".
     private val ASKED = Regex(
         pattern = "\\b(yes or no|si o no|" +
-            "(one|two|three|\\d+|una?|dos|tres|pocas|few) (sola |single |short )?(words?|palabras?|sentences?|" +
-            "frases?|oracion(es)?|lines?|lineas?)|" +
-            "(just|only|solo|solamente) (the (name|number|date|total|title)s?|el (nombre|numero|total|titulo)|" +
-            "la fecha|dime|tell me|say)|(name|number|date|nombre|numero|fecha) (only|nada mas)|" +
+            "(in|en|with|con|use|usa) ((just|only|solo) )?(one|a|two|three|four|five|ten|few|una?|dos|tres|cuatro|cinco|diez|pocas|\\d{1,2}) " +
+            "((short|single|sola) )?$PIECES|(una sola|a single|one short) $PIECES|" +
+            "(?<!not )(?<!no )(just|only|solo|solamente) " +
+            "(the (name|number|date|total|title)s?|el (nombre|numero|total|titulo)|la fecha|dime|tell me|say)|" +
+            "(name|number|date|nombre|numero|fecha) (only|nada mas)|" +
             "briefly|brevemente|tl;?dr|short answer|respuesta corta)\\b"
     )
 

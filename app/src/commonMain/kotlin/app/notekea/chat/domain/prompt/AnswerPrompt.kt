@@ -36,6 +36,16 @@ object AnswerPrompt {
         option = RegexOption.IGNORE_CASE
     )
 
+    // One note as the subject, named in bold or called a note, and a verb of saying: "**Garden plan** does not specify
+    // when to plant" offered no web (the second batch's web, 2026-12-16). Never a thing: "it has no sugar".
+    private val NOTE_LACKS = Regex(
+        pattern = "^\\W*((the|your|la|el|en|en la|en tu|tu) )?" +
+            "(note|nota|\\*{0,2}[^*.\\n]{1,50}\\*\\*( note)?|[^*.\\n]{1,50} note|nota [^.\\n]{1,50}) " +
+            "((does not|doesn't) (specify|mention|indicate|state|say|give|list|provide)|" +
+            "no (se )?(especifica|menciona|indica|dice|da|incluye))\\b(?![^.\\n]*:\\s)",
+        option = RegexOption.IGNORE_CASE
+    )
+
     private val CITED = Regex(pattern = "\\[\\d+]")
 
     private const val SHORT_REPLY = 320
@@ -53,6 +63,11 @@ object AnswerPrompt {
             .split(CLAUSE_END)
             .filter { it.isNotBlank() }
             .any { saysSo(text = it.trim()) }
+
+    /** Whether [text] says in one of its clauses that the one note it names lacks what was asked. */
+    fun saysNoteLacks(text: String): Boolean = text
+        .split(CLAUSE_END)
+        .any { NOTE_LACKS.containsMatchIn(input = it.trim()) }
 
     /** Whether [text] says nothing but what the notes lack: the not found reply, or only sentences saying so. */
     fun saysOnlyLack(text: String): Boolean = isNotFound(text = text) ||

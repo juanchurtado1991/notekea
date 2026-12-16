@@ -15,7 +15,8 @@ internal object TurnSources {
     fun of(
         answer: String,
         passages: List<AnswerSource>,
-        read: List<RelativePath>
+        read: List<RelativePath>,
+        isShort: Boolean = false
     ): List<AnswerSource> {
         if (answer.isBlank()) return emptyList()
 
@@ -35,15 +36,21 @@ internal object TurnSources {
                 )
             }
 
-        return (passages + whole)
-            .distinctBy { it.note }
+        val all = (passages + whole).distinctBy { it.note }
+
+        val named = all
             .mapNotNull { source ->
                 namedAt(answer = answer, name = source.note.nameWithoutExtension)?.let {
                     it to source
                 }
             }
             .sortedBy { it.first }
-            .mapIndexed { index, (_, source) -> source.copy(number = index + 1) }
+            .map { (_, source) -> source }
+
+        // Asked short ("only yes or no"), it names none: the notes read whole for it are its sources.
+        val shown = if (isShort && named.isEmpty()) whole else named
+
+        return shown.mapIndexed { index, source -> source.copy(number = index + 1) }
     }
 
     /**

@@ -15,6 +15,14 @@ internal object RewriteKept {
 
     private val BLOCK_ID = Regex(pattern = "\\^[\\w-]+")
     private val BOX = Regex(pattern = "\\[[ xX]]")
+
+    // A labelled word list: what asks a task to be ticked or not.
+    private val TICKS = Regex(
+        pattern = "\\b(un)?(tick|check|mark)(ed|s)?\\b|\\b(complete|done|finish)(d|ed)?\\b|" +
+            "\\b(des)?mar(ca|que)\\w*|\\b(hech|complet|terminad)[oa]s?\\b",
+        option = RegexOption.IGNORE_CASE
+    )
+
     private val OPEN_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[ ]")
     private val DONE_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[xX]]")
     private val FENCE = Regex(pattern = "^```[a-zA-Z]*\\n([\\s\\S]*?)\\n```$")
@@ -70,9 +78,12 @@ internal object RewriteKept {
 
     /**
      * [written] with each task's box as [body] has it, found by its text: a list put in alphabetical order came back
-     * with every box ticked, and was refused (practice, 2026-12-17). A rewrite ticks nothing, as `complete_task` does.
+     * with every box ticked, and was refused (practice, 2026-12-17). Asked [what] names a
+     * tick of, it is left as it came, to be refused: `complete_task` ticks.
      */
-    fun boxed(written: String, body: String): String {
+    fun boxed(written: String, body: String, what: String): String {
+        if (TICKS.containsMatchIn(input = what)) return written
+
         val boxes = body
             .lines()
             .filter { LineEdit.boxOf(line = it).isNotEmpty() }

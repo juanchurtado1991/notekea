@@ -6,11 +6,12 @@ package app.notekea.chat.domain.plan
  * with no line linked, the page that backs the whole text is linked under it.
  */
 internal object AnswerCited {
-    /** [steps] with each appended text cited from [answer] and the pages the turn [read]; as they are with neither. */
+    /** [steps] with each text appended cited from [answer] and the pages [read] for [task], or as they are. */
     fun of(
         steps: List<PlannedStep>,
         answer: String?,
-        read: List<ReadPage> = emptyList()
+        read: List<ReadPage> = emptyList(),
+        task: String = ""
     ): List<PlannedStep> {
         val pages = pagesOf(answer = answer.orEmpty())
         val isFromWeb = pages.isNotEmpty() || read.isNotEmpty()
@@ -28,7 +29,9 @@ internal object AnswerCited {
 
             val sourced = PageCited.underOf(
                 text = cited,
-                pages = pages + read
+                pages = pages + read,
+                read = read,
+                task = task
             )
 
             step.copy(fields = step.fields + (ActionField.TEXT to sourced))
