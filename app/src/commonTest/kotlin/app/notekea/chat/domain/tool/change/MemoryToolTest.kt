@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.domain.time.CalendarDate
@@ -165,6 +166,24 @@ class MemoryToolTest {
         assertEquals(
             expected = listOf(0, 0, 1),
             actual = added
+        )
+    }
+
+    // Held-out web 3 (2026-12-15): "si guárdalo" under a train's price tried the memory four times, and nothing was
+    // kept.
+    @Test
+    fun `an answer to keep is a note, never a memory line`() = runTest {
+        val context =
+            contextOf(task = "si guárdalo${PastedText.KEPT}El tren a Sintra cuesta 2,55 €.")
+
+        val result = MemoryTool.remember.run(
+            call = call(MemoryTool.remember, "El tren a Sintra cuesta 2,55 €."),
+            context = context
+        )
+
+        assertEquals(
+            expected = listOf(true, true),
+            actual = listOf("create_note" in result.forModel, context.work.changes.isEmpty())
         )
     }
 }

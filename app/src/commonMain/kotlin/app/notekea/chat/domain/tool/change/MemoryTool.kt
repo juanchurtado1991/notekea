@@ -48,7 +48,11 @@ class MemoryTool private constructor(
                 asking != null &&
                 !isRememberAsked(task = context.task, asking = asking)
 
-        if (isWrittenDown) return ToolResult(forModel = WRITE_IT)
+        // An answer to keep is a note: "si guárdalo" under a train's price tried the memory four times, and nothing was
+        // kept (held-out web 3, 2026-12-15).
+        val isAnswerKept = kind == ActionKind.REMEMBER && PastedText.KEPT in context.task
+
+        if (isWrittenDown || isAnswerKept) return ToolResult(forModel = WRITE_IT)
 
         // Held already: "gracias!!" after "recuerda que soy alergico al mani" remembered it again (held-out 17,
         // 4-bit batch 17e, 2026-12-12).

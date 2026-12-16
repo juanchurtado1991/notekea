@@ -49,7 +49,8 @@ internal class ChatAgent(
         lastProperties: List<String>,
         openNote: RelativePath?,
         scope: Set<RelativePath>?,
-        done: List<ActionStep> = emptyList()
+        done: List<ActionStep> = emptyList(),
+        waiting: List<ActionStep> = emptyList()
     ): ChatReply? {
         host.update(id) { it.copy(step = ChatStep.WORKING) }
 
@@ -74,7 +75,8 @@ internal class ChatAgent(
             lastProperties = lastProperties,
             charts = host.charts.map { it.value }.sorted(),
             language = SpokenLanguage.inChat(text = message, history = history),
-            asksBeforePages = loop.asksBeforePages()
+            asksBeforePages = loop.asksBeforePages(),
+            waiting = waiting
         )
 
         // With the memory turned off, a question back offers no Remember.

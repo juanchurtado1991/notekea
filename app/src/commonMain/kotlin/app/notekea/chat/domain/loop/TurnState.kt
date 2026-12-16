@@ -4,6 +4,7 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.core.llm.domain.LlmError
@@ -45,6 +46,10 @@ internal class TurnState(
 
     // The changes refused, so one refused again as it was counts as made again.
     val refused = mutableListOf<String>()
+
+    // The change each call put in the proposal, by the call's key, and the calls whose change another one replaced.
+    val changeOf = mutableMapOf<String, PlannedStep>()
+    val replaced = mutableSetOf<String>()
 
     // The tool of the last call made, when it was refused: not offered until another call is made.
     val withheld = mutableListOf<String>()

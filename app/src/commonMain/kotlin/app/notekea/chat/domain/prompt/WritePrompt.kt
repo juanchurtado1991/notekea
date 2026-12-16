@@ -22,16 +22,24 @@ object WritePrompt {
     /** The line before the part of a note that the notes do not hold, which the request asked for. */
     const val GENERAL_MARK = "@@general@@"
 
-    // What the request gives is written first: "creame una receta de guacamole: 3 aguacates…" was not found in six
-    // other recipes (practice 11, 2026-12-15). Only for notes of the vault, never pages: notes about something else
-    // are no note of it ("el origen de las especies" written from notes about Qwen, the developer, 2026-12-14), and
-    // what they lack may be the model's, marked ([GENERAL_MARK]). A page was fetched for the request: told it may
-    // refuse, the writer refused a flights page asked to be kept (suite3 web 4, batch 20a).
+    // Only for notes of the vault, never pages: notes about something else are no note of it ("el origen de las
+    // especies" written from notes about Qwen, the developer, 2026-12-14), and what they lack may be the model's,
+    // marked ([GENERAL_MARK]). A page was fetched for the request: told it may refuse, the writer refused a flights
+    // page asked to be kept (suite3 web 4, batch 20a).
     private const val GENERAL =
-        " What the request itself says the note holds (its ingredients, its steps) goes in it as well, whatever " +
-            "the notes say. When the request gives nothing to write and the notes say nothing of what it is about, " +
-            "reply exactly ${AnswerPrompt.NOT_FOUND} and nothing else. Only what the request itself asks for and the notes lack (an ingredient, a step) may " +
+        " When the notes say nothing of what the request is about, reply exactly ${AnswerPrompt.NOT_FOUND} and " +
+            "nothing else. Only what the request itself asks for and the notes lack (an ingredient, a step) may " +
             "be added from what you know, at the very end, after a line with $GENERAL_MARK alone, once."
+
+    // A request that lists what its note holds is its first source: "creame una receta de guacamole: 3 aguacates…" was
+    // not found in six other recipes (practice 11, 2026-12-15).
+    private const val GIVEN =
+        " The request itself lists what the note holds: write all of it, whatever the notes say. Only what it asks " +
+            "for and neither it nor the notes say (a step) may be added from what you know, at the very end, after " +
+            "a line with $GENERAL_MARK alone, once."
+
+    // Two things or more listed after a colon.
+    private val LISTS = Regex(pattern = "\\p{L}: *\\n?[^:\\n]+[,;\\n][^:]+")
 
     private const val FROM_NOTES =
         "You write the body of a Markdown note for a notes app, in the language of the request. Use only what the " +
@@ -92,7 +100,7 @@ object WritePrompt {
             role = ChatRole.SYSTEM,
             text = FROM_NOTES
                 .replace("%d", words.toString())
-                .replace("%g", if (isGeneral) GENERAL else "")
+                .replace("%g", generalOf(request = request, isGeneral = isGeneral))
         ),
         ChatMessage(
             role = ChatRole.USER,
@@ -100,6 +108,13 @@ object WritePrompt {
                 sources.joinToString(separator = "\n\n") { (cited, text) -> "### $cited\n$text" }
         )
     )
+
+    // What the writer is told of what the notes lack: nothing when it writes from pages.
+    private fun generalOf(request: String, isGeneral: Boolean): String = when {
+        !isGeneral -> ""
+        LISTS.containsMatchIn(input = request) -> GIVEN
+        else -> GENERAL
+    }
 
     /** A body written from the request alone (a note "with a simple recipe"). */
     fun fromRequest(request: String, what: String): List<ChatMessage> = listOf(
