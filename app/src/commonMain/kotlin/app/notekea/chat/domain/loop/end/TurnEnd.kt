@@ -9,6 +9,7 @@ import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.checks.AnswerFigures
+import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
@@ -142,6 +143,9 @@ internal class TurnEnd(
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
         val drafted = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
 
+        val isOfNoNote =
+            state.frame?.count == FrameCount.NONE && !AnswerFigures.isWorked(state = state)
+
         val written = finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
@@ -150,7 +154,8 @@ internal class TurnEnd(
             onText = { report(AgentStep.Writing(answer = it)) },
             language = state.context.language,
             conclusion = AnswerFigures.workedFor(conclusion = drafted, state = state) ?: drafted,
-            isFromWeb = state.turn.web.pagesRead.isNotEmpty()
+            isFromWeb = state.turn.web.pagesRead.isNotEmpty(),
+            isOfNoNote = isOfNoNote
         )
 
         val text = AnswerCited.inAnswer(answer = written, read = state.turn.web.pagesRead)

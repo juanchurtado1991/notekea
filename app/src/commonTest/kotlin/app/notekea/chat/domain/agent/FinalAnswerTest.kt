@@ -163,6 +163,31 @@ class FinalAnswerTest {
             )
         }
 
+    // Fresh web 2 (2026-12-16): "a week in April" of a trip's note was told as the best time to visit Sintra.
+    @Test
+    fun `an answer that says the notes lack it stands when the task is of no note`() = runTest {
+        engine.reply = { messages ->
+            val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
+            if (isQuestion) "{\"answers\": true}" else LACKING
+        }
+
+        val answers = listOf(true, false).map { isOfNoNote ->
+            finalAnswer.written(
+                task = "when is the best time to visit Sintra?",
+                found = listOf("read Trip to Lisbon:\nA week in April. A day in Sintra."),
+                summary = "The best time is April, as Trip to Lisbon says.",
+                memory = emptyList(),
+                onText = {},
+                isOfNoNote = isOfNoNote
+            )
+        }
+
+        assertEquals(
+            expected = listOf(LACKING, "The best time is April, as Trip to Lisbon says."),
+            actual = answers
+        )
+    }
+
     private companion object {
         const val SUMMARY = "The summary."
         const val DUNE = "Dune, by Frank Herbert, rated 5."
