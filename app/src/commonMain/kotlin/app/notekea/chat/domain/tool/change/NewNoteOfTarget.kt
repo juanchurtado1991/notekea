@@ -24,8 +24,21 @@ internal object NewNoteOfTarget {
             else -> null
         }
 
-        val isHeld = target != null && context.work.warn(about = WARNED)
-        if (!isHeld) return null
+        if (target == null) return null
+
+        // The note named has what was asked, and no other is asked for: two notes of the books added to the reading
+        // list were written beside it, after the one told once (the first batch's web 6, 2026-12-15).
+        val isDone =
+            context.routed == WorkKind.WEB &&
+                !isNoteAsked(target = target, context = context) &&
+                context.work.changes.any { it.isTo(note = target, context = context) }
+
+        if (isDone) {
+            return "$tool: not added. The request asks for no new note, only for ${target.bare()}, whose change is in " +
+                "the proposal: call propose."
+        }
+
+        if (!context.work.warn(about = WARNED)) return null
 
         val named = step[ActionField.TITLE].orEmpty()
         val title = if (named.isBlank()) "" else " \"$named\""
@@ -63,10 +76,25 @@ internal object NewNoteOfTarget {
             .maxByOrNull { it.nameWithoutExtension.length }
     }
 
+    private fun PlannedStep.isTo(note: RelativePath, context: ToolContext): Boolean {
+        val named = get(field = ActionField.NOTE) ?: return false
+        return kind == ActionKind.APPEND_TEXT && context.noteNamed(name = named) == note
+    }
+
+    // Whether the newest message says "note" apart from where it points at [target]: "to the note Reading list".
+    private fun isNoteAsked(target: RelativePath, context: ToolContext): Boolean {
+        val message = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        val said = wordsOf(text = PastedText.wordsOf(request = message))
+        val name = Regex.escape(literal = wordsOf(text = target.nameWithoutExtension))
+        val pointed = Regex(pattern = "\\b((nota|note) )?((de|del|of) )?$name( note)?\\b")
+        return NOTE.containsMatchIn(input = pointed.replace(input = said, replacement = " "))
+    }
+
     private fun wordsOf(text: String): String = WORD
         .findAll(input = TextFolder.fold(text = text))
         .joinToString(separator = " ") { it.value }
 
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+    private val NOTE = Regex(pattern = "\\b(notes?|notas?)\\b")
     private const val WARNED = "new note of the target"
 }
