@@ -66,6 +66,32 @@ class NewNoteOfTargetTest {
             .substringBefore(delimiter = ".")
     }
 
+    // Held-out 2 again (2026-12-16): the frame meant no note, and the total asked of the table was a note of its own.
+    @Test
+    fun `with no note meant, the note written from is the one to change when only text is asked`() =
+        runTest {
+            val none = TaskFrame(
+                targets = emptyList(),
+                count = FrameCount.NONE,
+                candidates = emptyList()
+            )
+
+            val said = listOf(AskedChange.ADD_TEXT, AskedChange.NEW_NOTE).map { asked ->
+                val context = contextOf(
+                    routed = WorkKind.ORGANIZE,
+                    frame = none,
+                    reading = Asked(web = "", changes = setOf(asked))
+                )
+
+                said(context = context, notes = "Projects/Budget 2026")
+            }
+
+            assertEquals(
+                expected = listOf("write_note: not added yet", "write_note: added"),
+                actual = said
+            )
+        }
+
     @Test
     fun `a note from the one an organizing turn means is held once, no other`() = runTest {
         val budgetNote = "Projects/Budget 2026"

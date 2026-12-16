@@ -97,8 +97,6 @@ class RunTurnUseCase(
 
     private val webQuery = WebQuery(llmEngine = llmEngine, modelJson = modelJson)
 
-    private val dictated = DictatedText(words = ModelWordsReader(llmEngine, modelJson))
-
     private val unanswered = UnansweredPages(turnEnd = turnEnd)
 
     private val rules = ChatRules.of(
@@ -117,7 +115,7 @@ class RunTurnUseCase(
         openNote: RelativePath?,
         scope: Set<RelativePath>? = null
     ): Flow<AgentStep> = flow {
-        val said = dictated.of(task = task)
+        val said = DictatedText(words = ModelWordsReader(llmEngine, modelJson)).of(task = task)
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         // The route: the kind of work, the skill that fits it, and whether it needs the web.
