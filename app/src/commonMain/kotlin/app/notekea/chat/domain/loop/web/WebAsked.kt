@@ -20,7 +20,8 @@ internal object WebAsked {
 
     // Labelled word lists, accents folded. Writing is asked by where it goes, never by a verb alone: "how to add a
     // column in excel" asks nothing kept. A verb kept somewhere the person owns ("add them to my trip", "resume esta
-    // página en una nota"), one with the thing as its object ("guárdalo", "save it"), or an own note updated.
+    // página en una nota"), one with the thing as its object ("guárdalo", "save it", "… and add that to the garden
+    // plan"), or an own note updated.
     private val KEPT_SOMEWHERE = Regex(
         pattern = "\\b(add|append|put|save|store|write|clip|include|insert|summari[sz]e|agreg\\w*|anad\\w*|pon\\w*|" +
             "guard\\w*|met\\w*|inclu\\w*|escrib\\w*|resum\\w*|recort\\w*)\\b[^.?!\\n]{0,60}" +
@@ -29,9 +30,9 @@ internal object WebAsked {
     )
 
     private val KEPT_IT = Regex(
-        pattern = "\\b((save|store|clip) (it|this|that|them|these|those)|" +
+        pattern = "\\b((save|store|clip|and (add|put|write|append|include)) (it|this|that|them|these|those)|" +
             "(clip|recorta|save|guarda|keep) (this |the |esta |la )?(page|pagina|https?://)|" +
-            "(guarda|apunta|anota|recorta|agrega|anade|mete)(lo|la|los|las|me|melo|mela|melos|melas)|" +
+            "(guarda|apunta|anota|recorta|agrega|anade|mete|pon|escribe|incluye)(lo|la|los|las|me|melo|mela|melos|melas)|" +
             "(update|actualiza|edit|edita) (my|mi|mis))\\b"
     )
 

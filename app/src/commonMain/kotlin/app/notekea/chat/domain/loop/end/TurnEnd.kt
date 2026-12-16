@@ -11,6 +11,7 @@ import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.checks.AnswerFigures
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.AnswerCited
@@ -176,11 +177,11 @@ internal class TurnEnd(
         // details (holdout web 6: a neighbour's phone offered twice): a question's, or a note's to write ("crea notas
         // sobre gemma 4" found nothing and offered nothing, 2026-12-14). The router knows when the web was asked;
         // else asked of such an answer alone, as it costs a call.
-        // A change asked of a note there is, with what it needs not in the notes, is offered it too: "averigua cuántas
-        // páginas tiene dune y ponlo en su nota" (practice web, 2026-12-17). Never when the note itself is not found.
+        // What is asked to be written, and the notes lack, is offered it too: "averigua cuántas páginas tiene dune y
+        // ponlo en su nota" (practice web, 2026-12-17). Never a note to delete or tag that is not there.
         val kind = state.kind ?: WorkKind.ASK
 
-        val isFactLacked = kind == WorkKind.ORGANIZE && state.frame?.meant != null
+        val isFactLacked = kind == WorkKind.ORGANIZE && WebAsked.isWritingAsked(task = state.task)
 
         val isOffered =
             (kind in WEB_OFFERED || isFactLacked) &&
