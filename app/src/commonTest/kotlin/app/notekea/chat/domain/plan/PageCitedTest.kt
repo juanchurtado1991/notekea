@@ -97,4 +97,40 @@ class PageCitedTest {
             actual = PageCited.of(text = text, pages = listOf(page)).lines()
         )
     }
+
+    // Held-out web 5 again (2026-12-15): seventeen plants in a table, and the sites written bare at the end.
+    @Test
+    fun `a table its page backs links it under its rows, and a site written alone is its link`() {
+        val page = ReadPage(
+            address = "https://kardes.org/pimiento",
+            text = "Las cebollas alejan gusanos, pulgones y babosas. Las caléndulas repelen insectos y nematodos dañinos."
+        )
+
+        val rows = listOf(
+            "| Planta | Beneficio |",
+            "| --- | --- |",
+            "| Cebollas | Alejan gusanos, pulgones y babosas. |",
+            "| Caléndulas | Repelen insectos y nematodos dañinos. |"
+        )
+
+        val link = "[kardes.org](https://kardes.org/pimiento)"
+
+        val linked = listOf(
+            rows + listOf("", "kardes.org", "- kardes.org"),
+            rows.take(n = 3)
+        ).map {
+            PageCited.of(
+                text = it.joinToString(separator = "\n"),
+                pages = listOf(page)
+            ).lines()
+        }
+
+        assertEquals(
+            expected = listOf(
+                rows + listOf("", link, "", link, "- $link"),
+                rows.take(n = 3)
+            ),
+            actual = linked
+        )
+    }
 }

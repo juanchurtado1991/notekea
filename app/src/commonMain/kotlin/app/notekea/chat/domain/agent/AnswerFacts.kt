@@ -6,8 +6,17 @@ package app.notekea.chat.domain.agent
  * as well; a name is a word written with a capital inside a sentence ("Stone" of "the vendor Stone & Co").
  */
 internal object AnswerFacts {
-    /** The dates and figures of [conclusion] that [found] writes as well and [answer] does not. */
-    fun lost(conclusion: String, found: List<String>, answer: String): List<String> {
+    /**
+     * The dates and figures of [conclusion] that [found] writes as well and [answer] does not. A name the [task] says
+     * is no loss: "the Lisbon trip" asked about, its two tasks were written again with the trip as a third (suite 28,
+     * 2026-12-15).
+     */
+    fun lost(
+        conclusion: String,
+        found: List<String>,
+        answer: String,
+        task: String = ""
+    ): List<String> {
         val backed = digitsOf(facts = factsOf(text = found.joinToString(separator = "\n")))
 
         val written = FACT
@@ -29,7 +38,7 @@ internal object AnswerFacts {
         val isAlike = isSameLanguage(conclusion = conclusion, answer = answer)
         if (!isAlike) return facts.distinct()
 
-        val names = namesLost(conclusion = conclusion, found = found, answer = answer)
+        val names = namesLost(conclusion = conclusion, found = found, answer = "$task\n$answer")
         val tasks = tasksLost(conclusion = conclusion, found = found, answer = answer)
 
         return (facts + names + tasks).distinct()

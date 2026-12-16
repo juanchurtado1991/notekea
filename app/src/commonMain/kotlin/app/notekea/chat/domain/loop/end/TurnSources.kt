@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.end
 
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.plan.FoundNotes
+import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.core.notes.domain.RelativePath
 
@@ -47,21 +48,33 @@ internal object TurnSources {
 
     /**
      * The tables of [tables] the answer is from, shown under it: those with a row whose note or text it names. The
-     * tables of calls the turn corrected on the way ("books rated 4" before "books finished") are left out.
+     * tables of calls the turn corrected on the way ("books rated 4" before "books finished") are left out. Asked of
+     * one note ([meant]), its tasks alone: "what is open for the Lisbon trip?" listed the vault's 18 (suite 28).
      */
     fun tablesOf(
         answer: String,
-        tables: List<FoundNotes>
-    ): List<FoundNotes> = tables.distinct().filter { table ->
-        table.rows.any { row ->
-            val isNamed = namedAt(answer, row.note.nameWithoutExtension) != null
-
-            val isQuoted = row.cells.any {
-                it.length >= MIN_CELL && answer.contains(it, ignoreCase = true)
-            }
-
-            isNamed || isQuoted
+        tables: List<FoundNotes>,
+        meant: RelativePath? = null
+    ): List<FoundNotes> = tables
+        .map { table ->
+            val own = table.rows.filter { it.note == meant }
+            if (table.isTasks && own.isNotEmpty()) table.copy(rows = own) else table
         }
+        .distinctBy { table ->
+            if (table.isTasks && meant != null) table.rows else table
+        }
+        .filter { table ->
+            table.rows.any { isFrom(answer = answer, row = it) }
+        }
+
+    private fun isFrom(answer: String, row: FoundRow): Boolean {
+        val isNamed = namedAt(answer, row.note.nameWithoutExtension) != null
+
+        val isQuoted = row.cells.any {
+            it.length >= MIN_CELL && answer.contains(it, ignoreCase = true)
+        }
+
+        return isNamed || isQuoted
     }
 
     /**

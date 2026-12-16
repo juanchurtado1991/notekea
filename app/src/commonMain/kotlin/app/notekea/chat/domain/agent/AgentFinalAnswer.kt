@@ -63,6 +63,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val first = if (isSlip) summary else written
 
         val kept = keptOf(
+            task = task,
             first = first,
             messages = messages,
             conclusion = conclusion,
@@ -87,6 +88,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     // second answer stands only when it is one and loses fewer; a not found reply is never pushed into an answer, and
     // a second that does not fit the context leaves the first.
     private suspend fun keptOf(
+        task: String,
         first: String,
         messages: List<ChatMessage>,
         conclusion: String,
@@ -95,7 +97,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         onText: suspend (String) -> Unit
     ): String {
         if (AnswerPrompt.isNotFoundReply(text = first)) return first
-        val lost = AnswerFacts.lost(conclusion = conclusion, found = looked, answer = first)
+
+        val lostOf = { answer: String ->
+            AnswerFacts.lost(conclusion = conclusion, found = looked, answer = answer, task = task)
+        }
+
+        val lost = lostOf(first)
         if (lost.isEmpty()) return first
 
         val second = streamed(
@@ -109,8 +116,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             return first
         }
 
-        val lostAgain = AnswerFacts.lost(conclusion = conclusion, found = looked, answer = second)
-        val isBetter = !AnswerPrompt.isNotFoundReply(text = second) && lostAgain.size < lost.size
+        val isBetter =
+            !AnswerPrompt.isNotFoundReply(text = second) && lostOf(second).size < lost.size
 
         if (!isBetter) onText(first)
         return if (isBetter) second else first

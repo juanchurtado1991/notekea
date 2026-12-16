@@ -175,6 +175,27 @@ class AnswerFactsTest {
         return answer to told
     }
 
+    // Suite 28 (2026-12-15): asked about the Lisbon trip, the answer was written again for not saying Lisbon.
+    @Test
+    fun `a name the task itself says is not lost`() {
+        val drafted = "Still open for the Lisbon trip: book the flights with Marta."
+
+        val lost =
+            listOf("what's open for the lisbon trip?", "what's open for the trip?").map { task ->
+                AnswerFacts.lost(
+                    conclusion = drafted,
+                    found = listOf("Trip to Lisbon: book the flights with Marta"),
+                    answer = "Book the flights with Marta: still open.",
+                    task = task
+                )
+            }
+
+        assertEquals(
+            expected = listOf(emptyList(), listOf("Lisbon")),
+            actual = lost
+        )
+    }
+
     private companion object {
         const val AGAIN = "Your answer left out"
         const val ZEROS = "Opens at 09:30, 0.75 a ticket."
