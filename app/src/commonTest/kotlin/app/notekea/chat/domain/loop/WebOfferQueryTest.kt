@@ -94,6 +94,14 @@ class WebOfferQueryTest {
                     """{"work":"$work","skill":"none"}"""
                 }
 
+                "to be written in the person's notes" in asked -> {
+                    if ("ponlo" in messages.last().text) {
+                        """{"writes":"into"}"""
+                    } else {
+                        """{"writes":"nothing"}"""
+                    }
+                }
+
                 asked.startsWith(prefix = "You say what a request") -> {
                     """{"query":"ranas"}"""
                 }

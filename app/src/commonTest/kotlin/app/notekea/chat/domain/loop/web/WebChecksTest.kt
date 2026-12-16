@@ -11,7 +11,6 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
-import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -324,6 +323,7 @@ class WebChecksTest {
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
                 "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                "to be written in the person's notes" in asked -> """{"writes":"new"}"""
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "clip: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
@@ -354,6 +354,8 @@ class WebChecksTest {
 
                 "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
 
+                "to be written in the person's notes" in asked -> """{"writes":"into"}"""
+
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
 
                 !asked.startsWith(prefix = CALLS) -> DONE
@@ -380,21 +382,6 @@ class WebChecksTest {
             actual = steps.filterIsInstance<AgentStep.Proposed>().map { proposed ->
                 proposed.steps.map { it.kind }
             }
-        )
-    }
-
-    @Test
-    fun `a note is asked for by writing, making or adding one, and not by naming one`() {
-        assertEquals(
-            expected = listOf(true, true, true, true, false, false),
-            actual = listOf(
-                "investiga cómo hacer compost en casa y hazme una nota con las fuentes",
-                "make detailed notes of $PAGE",
-                "look up what to see in Lisbon in 3 days and add it to my Lisbon trip note",
-                "find three good beginner books on statistics and add them to my reading list",
-                "busca en internet lo que dice mi nota de sueño y memoria sobre el sueño REM",
-                "check online whether the hotels in my Lisbon trip note have good reviews"
-            ).map { WritingAsked.isNoteIn(task = it) }
         )
     }
 

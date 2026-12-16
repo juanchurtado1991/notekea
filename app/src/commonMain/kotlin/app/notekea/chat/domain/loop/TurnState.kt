@@ -3,6 +3,7 @@ package app.notekea.chat.domain.loop
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.loop.rules.Move
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.PlannedStep
@@ -29,7 +30,9 @@ internal class TurnState(
     val kind: WorkKind? = null,
     // The router said the request asks for the web; or for a private person's, which is neither searched nor offered.
     val isWeb: Boolean = false,
-    val isPrivate: Boolean = false
+    val isPrivate: Boolean = false,
+    // What the request asks written, when the router asked it (`TurnRoute.writes`).
+    val writes: Writes? = null
 ) {
     val found = mutableListOf<String>()
     val made = mutableSetOf<String>()

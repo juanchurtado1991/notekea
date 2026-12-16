@@ -40,7 +40,10 @@ class WebAskedPagesTest {
 
         assertEquals(
             expected = listOf(false, listOf("https://ghost.dev/")),
-            actual = listOf(WebAsked.isPageKept(task = attached), WebAsked.pagesOf(task = ticked))
+            actual = listOf(
+                WebAsked.isOnePageGiven(task = attached),
+                WebAsked.pagesOf(task = ticked)
+            )
         )
     }
 }

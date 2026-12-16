@@ -11,10 +11,10 @@ import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.checks.AnswerFigures
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.AnswerCited
-import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.prompt.ToolTraces
@@ -37,6 +37,7 @@ internal class TurnEnd(
     private val proposal: ProposalCheck,
     private val review: ProposalReview,
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
+    private val writesOf: suspend (task: String) -> Writes? = { null },
     private val webQueryOf: suspend (task: String) -> String? = { null }
 ) {
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
@@ -184,15 +185,16 @@ internal class TurnEnd(
         // ponlo en su nota" (practice web, 2026-12-17). Never a note to delete or tag that is not there.
         val kind = state.kind ?: WorkKind.ASK
 
-        val isFactLacked =
-            kind == WorkKind.ORGANIZE &&
-                state.frame?.notes.orEmpty().isNotEmpty() &&
-                WritingAsked.isIn(task = state.task)
+        val isLacking = pages.isEmpty() &&
+            (AnswerPrompt.saysLack(text = text) || AnswerPrompt.saysNoteLacks(text = text))
 
-        val isOffered =
-            (kind in WEB_OFFERED || isFactLacked) &&
-                pages.isEmpty() &&
-                (AnswerPrompt.saysLack(text = text) || AnswerPrompt.saysNoteLacks(text = text))
+        val isFactLacked =
+            isLacking &&
+                kind == WorkKind.ORGANIZE &&
+                state.frame?.notes.orEmpty().isNotEmpty() &&
+                (state.writes ?: writesOf(state.task)) in WRITTEN
+
+        val isOffered = isLacking && (kind in WEB_OFFERED || isFactLacked)
 
         // The person is said not to be searched only when the web was asked for them; an answer that merely names
         // someone gets no offer and no word on it.
@@ -349,6 +351,7 @@ internal class TurnEnd(
 
     companion object {
         // The works whose answer may say the notes lack it: the web can answer them, or write the note.
+        private val WRITTEN = setOf(Writes.NEW_NOTE, Writes.IN_A_NOTE)
         private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)
 
         // 'Mix the flour…', a line of an English note told of in Spanish; an apostrophe opens no quote.
