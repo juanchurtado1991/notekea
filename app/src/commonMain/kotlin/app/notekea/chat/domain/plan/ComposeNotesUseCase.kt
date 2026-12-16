@@ -30,6 +30,7 @@ class ComposeNotesUseCase(
 ) {
     private val notesWriter = NotesWriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
     private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
+    private val clipReader = ClipReader(llmEngine = llmEngine)
     private val rewriter = NoteRewriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
 
     suspend operator fun invoke(
@@ -242,14 +243,10 @@ class ComposeNotesUseCase(
 
         val url = step.url.orEmpty()
 
-        val isCounted = ClipWords.isSection(request) && ClipWords.isCounted(request)
+        val asked = clipAskedOf(url = url, request = request)
 
-        if (isCounted) {
-            val counted = clipping.counted(
-                url = url,
-                depth = ClipWords.depthOf(request = request),
-                onProgress = onProgress
-            )
+        if (asked.isCounted) {
+            val counted = clipping.counted(url = url, depth = asked.depth, onProgress = onProgress)
 
             return when (counted) {
                 is Outcome.Success -> problem(ActionProblem.SectionAsked(section = counted.value))
@@ -257,12 +254,12 @@ class ComposeNotesUseCase(
             }
         }
 
-        if (ClipWords.isSection(request)) {
+        if (asked.isSection) {
             return when (
                 val clips = clipping.clipSection(
                     url = url,
-                    isEvery = ClipWords.isEvery(request),
-                    depth = ClipWords.depthOf(request = request),
+                    isEvery = asked.isEvery,
+                    depth = asked.depth,
                     onProgress = onProgress
                 )
             ) {
@@ -271,17 +268,17 @@ class ComposeNotesUseCase(
             }
         }
 
-        if (isSectionAsked(url = url, request = request)) {
+        if (!asked.isOnly) {
             val section = clipping.sectionOf(
                 url = url,
                 language = SpokenLanguage.of(text = request)
             )
 
-            val asked = section.valueOrNull()?.takeIf { found ->
+            val linked = section.valueOrNull()?.takeIf { found ->
                 found.count > 0 && !found.isOtherSubjects
             }
 
-            if (asked != null) return problem(ActionProblem.SectionAsked(section = asked))
+            if (linked != null) return problem(ActionProblem.SectionAsked(section = linked))
         }
 
         return when (val clip = clipping.clip(url = url)) {
@@ -290,12 +287,14 @@ class ComposeNotesUseCase(
         }
     }
 
-    // Whether the person is asked if [url]'s linked pages come too: only for the one page their [request] pastes to
-    // clip. A page among the sources of research, or one the model found, is clipped alone: the question would stop
-    // the research for a choice it never offered.
-    private fun isSectionAsked(url: String, request: String): Boolean {
-        val isPastedAlone = UrlsNamed.writtenIn(text = request) == listOf(url)
-        return isPastedAlone && !ClipWords.isOnly(request)
+    // A page the model found is clipped alone. So is one of several the request pastes, as the sources of research,
+    // unless it asks for their linked pages: the question would stop the research for a choice it never offered.
+    private suspend fun clipAskedOf(url: String, request: String): ClipAsked {
+        val pasted = UrlsNamed.writtenIn(text = request)
+        if (url !in pasted) return ClipAsked(isOnly = true)
+        val asked = clipReader.of(request = request)
+        val isAlone = pasted.size == 1 || asked.isSection
+        return if (isAlone) asked else asked.copy(isOnly = true)
     }
 
     private suspend fun newNote(step: ActionStep, request: String): List<NoteDraft> {

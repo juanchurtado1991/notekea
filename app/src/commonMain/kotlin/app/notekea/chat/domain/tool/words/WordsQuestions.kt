@@ -194,6 +194,30 @@ internal object WordsQuestions {
         about = "a question to a person"
     )
 
+    /** The words a request dictates, to be written as they are said. */
+    val DICTATED = WordsQuestion(
+        fields = listOf(
+            "text" to
+                "the words the person dictates, to be written in the note as they say them. \"\" when the message " +
+                "says what to write or what it is about instead of giving the words, or names only the note, its " +
+                "place or its sources."
+        ),
+        examples = listOf(
+            "notiere: Oma ruft am Sonntag an" to
+                """{"text":"Oma ruft am Sonntag an"}""",
+            "escribe una nota con lo que sabemos de Marta: edad, trabajo, gustos" to
+                """{"text":""}""",
+            "write down that the gate code is 5521" to
+                """{"text":"the gate code is 5521"}""",
+            "new note called Films" to
+                """{"text":""}""",
+            "make a note of what Ana said" to
+                """{"text":""}""",
+            "busca el horario y anótalo en Viaje" to
+                """{"text":""}"""
+        )
+    )
+
     /** Whether what is written is to have places left empty. */
     val BLANKS = WordsQuestion(
         fields = listOf(
