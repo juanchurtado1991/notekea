@@ -121,30 +121,12 @@ internal object PageCited {
         return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
     }
 
-    // A line that names a page's site already says where it is from; one that is the site's name alone links it.
+    // A line that names a page's site already says where it is from.
     private fun citedOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): String {
         val lower = line.lowercase()
 
         val isNamed = read.any { (page, _) ->
             page.host in lower
-        }
-
-        // Of two pages of one site, nothing says which.
-        val alone = read.singleOrNull { (page, _) ->
-            SITE
-                .matchEntire(input = lower)
-                ?.groupValues
-                ?.get(1) == page.host
-        }
-
-        if (alone != null) {
-            val (page, _) = alone
-
-            return line.replace(
-                oldValue = page.host,
-                newValue = "[${page.host}](${page.address})",
-                ignoreCase = true
-            )
         }
 
         if (isNamed || !isClaim(line = line)) return line
@@ -237,9 +219,6 @@ internal object PageCited {
 
     private val TASK = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s+\\[.]\\s")
     private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
-
-    // A line that is one site's name alone, in a list or not.
-    private val SITE = Regex(pattern = "\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?([\\w.-]+\\.\\w{2,})\\s*")
 
     private const val FENCE = "---"
 
