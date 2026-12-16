@@ -1,6 +1,10 @@
 package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.frame.FrameTarget
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
@@ -28,10 +32,20 @@ class WebOfferQueryTest {
         engine = engine,
         cache = cache,
         toolsets = Toolsets(
-            byKind = listOf(WorkKind.ASK, WorkKind.WRITE).associateWith {
+            byKind = listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.ORGANIZE).associateWith {
                 listOf(ReadTool(noteTextCache = cache), AnswerTool())
             }
-        )
+        ),
+        // The note the request means when it names it.
+        frames = FrameSource { task, _, _, _, _, _, _ ->
+            TaskFrame(
+                targets = listOf(FrameTarget(note = arepas)),
+                count = FrameCount.ONE,
+                candidates = listOf(arepas)
+            ).takeIf {
+                "Arepas" in task
+            }
+        }
     )
 
     @Test
@@ -51,6 +65,19 @@ class WebOfferQueryTest {
         )
     }
 
+    // "averigua cuántas páginas tiene dune y ponlo en su nota" (practice web, 2026-12-17) offered nothing.
+    @Test
+    fun `a change that needs what the notes lack offers the web when the note it changes is there`() =
+        runTest {
+            assertEquals(
+                expected = listOf(true to "ranas", false to null),
+                actual = listOf(
+                    offeredFor(work = "organize", task = "agrega qué comen las ranas a Arepas"),
+                    offeredFor(work = "organize", task = "tag the note about frogs")
+                )
+            )
+        }
+
     private suspend fun offeredFor(work: String, task: String): Pair<Boolean, String?> {
         store.texts[arepas] = "Mix the flour with water."
         var calls = 0
@@ -59,12 +86,29 @@ class WebOfferQueryTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
-                asked.startsWith(prefix = "You say what a request") -> """{"query":"ranas"}"""
-                asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Not there."}"""
-                asked.startsWith(prefix = "Write the answer") -> "The notes do not say what frogs eat."
-                else -> ""
+                asked.startsWith(prefix = "You say how a request") -> {
+                    """{"work":"$work","skill":"none"}"""
+                }
+
+                asked.startsWith(prefix = "You say what a request") -> {
+                    """{"query":"ranas"}"""
+                }
+
+                asked.startsWith(prefix = CALLS) && calls++ == 0 -> {
+                    """{"tool":"read","note":"Arepas"}"""
+                }
+
+                asked.startsWith(prefix = CALLS) -> {
+                    """{"tool":"answer","text":"Not there."}"""
+                }
+
+                asked.startsWith(prefix = "Write the answer") -> {
+                    "The notes do not say what frogs eat."
+                }
+
+                else -> {
+                    ""
+                }
             }
         }
 

@@ -180,4 +180,15 @@ class NoteRewriterTest {
                 actual = listOf(named, written(), engine.generated.size)
             )
         }
+
+    // "ordena mi lista de lectura alfabeticamente" (practice, 2026-12-17): its boxes came back all ticked.
+    @Test
+    fun `a list put in order keeps each task's box as the note has it`() = runTest {
+        store.texts[cv] = "- [x] [[Pragmatic]]\n- [ ] [[Dune]]\n- [ ] [[Sapiens]]"
+
+        assertEquals(
+            expected = "- [ ] [[Dune]]\n- [x] [[Pragmatic]]\n- [ ] [[Sapiens]]\n",
+            actual = rewritten(reply = "- [x] [[Dune]]\n- [x] [[Pragmatic]]\n- [x] [[Sapiens]]")
+        )
+    }
 }

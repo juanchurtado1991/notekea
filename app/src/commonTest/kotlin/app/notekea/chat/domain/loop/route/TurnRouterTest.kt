@@ -299,6 +299,44 @@ class TurnRouterTest {
         )
     }
 
+    // Practice web of 2026-12-17: "busca en internet…y agrégalo a la nota" routed to organize never reached the web.
+    @Test
+    fun `a change asked with a search of the web gets it, one that names none is not asked about it`() =
+        runTest {
+            val tasks = listOf(
+                "Busca en internet cuántas páginas tiene Dune y ponlo en su nota",
+                "averigua cuántas páginas tiene Dune y ponlo en su nota"
+            )
+
+            val routed = tasks.map { task ->
+                var asked = 0
+
+                engine.reply = { messages ->
+                    val system = messages.first().text
+                    if ("asks to use the web" in system) asked++
+
+                    when {
+                        "asks to use the web" in system -> WEB_YES
+                        "private person" in system -> "{\"person\": \"no\"}"
+                        else -> ORGANIZE_WORK
+                    }
+                }
+
+                val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+                    .route(task = task, skills = emptyList())
+
+                Triple(route.kind, route.isWeb, asked)
+            }
+
+            assertEquals(
+                expected = listOf(
+                    Triple(WorkKind.ORGANIZE, true, 1),
+                    Triple(WorkKind.ORGANIZE, false, 0)
+                ),
+                actual = routed
+            )
+        }
+
     private companion object {
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
         const val SUMMARY_WRITTEN = "{\"work\":\"write\",\"skill\":\"document summary\"}"

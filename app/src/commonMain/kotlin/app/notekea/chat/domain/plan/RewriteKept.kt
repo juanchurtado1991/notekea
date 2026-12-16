@@ -14,6 +14,7 @@ internal object RewriteKept {
     )
 
     private val BLOCK_ID = Regex(pattern = "\\^[\\w-]+")
+    private val BOX = Regex(pattern = "\\[[ xX]]")
     private val OPEN_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[ ]")
     private val DONE_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[xX]]")
     private val FENCE = Regex(pattern = "^```[a-zA-Z]*\\n([\\s\\S]*?)\\n```$")
@@ -65,6 +66,40 @@ internal object RewriteKept {
         if (missing.isEmpty()) return written
 
         return written.trimEnd() + "\n\n" + missing.joinToString(separator = "\n")
+    }
+
+    /**
+     * [written] with each task's box as [body] has it, found by its text: a list put in alphabetical order came back
+     * with every box ticked, and was refused (practice, 2026-12-17). A rewrite ticks nothing, as `complete_task` does.
+     */
+    fun boxed(written: String, body: String): String {
+        val boxes = body
+            .lines()
+            .filter { LineEdit.boxOf(line = it).isNotEmpty() }
+            .groupBy(
+                keySelector = { LineEdit.textOf(line = it) },
+                valueTransform = { LineEdit.boxOf(line = it) }
+            )
+
+        val fences = FenceTracker()
+
+        return written.lines().joinToString(separator = "\n") { line ->
+            val isCode = fences.read(text = line)
+            val box = LineEdit.boxOf(line = line)
+
+            val own = boxes[LineEdit.textOf(line = line)]?.distinct()?.singleOrNull()
+
+            val isChanged =
+                box.isNotEmpty() &&
+                    own != null &&
+                    own != box
+
+            if (isCode || !isChanged) {
+                line
+            } else {
+                line.replaceFirst(regex = BOX, replacement = "[$own]")
+            }
+        }
     }
 
     private fun countOf(task: Regex, text: String): Int = task.findAll(input = text).count()

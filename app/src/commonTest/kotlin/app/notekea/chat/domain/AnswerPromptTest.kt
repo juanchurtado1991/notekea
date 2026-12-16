@@ -54,12 +54,13 @@ class AnswerPromptTest {
             "Las notas y páginas no contienen información sobre el costo; la nota Budget 2026 indica 4500.",
             // Practice web 1 (2026-12-16): a verb the list left out offered no web.
             "The notes do not specify how much water basil needs. The Garden plan note says early in the morning.",
+            "No he podido encontrar el número de páginas de Dune en las notas actuales.",
             "The notes do not agree: Budget 2026 says 300, Trip to Lisbon says 450.",
             "Las notas no coinciden: el presupuesto dice 300."
         )
 
         assertEquals(
-            expected = listOf(3, 10, 11),
+            expected = listOf(3, 11, 12),
             actual = answers.indices.filterNot { AnswerPrompt.saysLack(text = answers[it]) }
         )
     }

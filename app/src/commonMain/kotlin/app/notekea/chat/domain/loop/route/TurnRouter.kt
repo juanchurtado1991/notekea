@@ -198,6 +198,10 @@ class TurnRouter(
         // The person's own words, without a question back, a file attached or an earlier answer kept: the words
         // copied are looked for there, and the reply is sized from them, not from a run of one letter.
         val said = PastedText.wordsOf(request = task)
+
+        // Nothing of it names the web or a search: no copy of its words could, so the model is not asked.
+        if (!isWebNamed(folded = foldedOf(text = said))) return false
+
         val reply = "{\n  \"$WORDS\": \"${said.take(n = MOST_WORDS)}\",\n  \"$WEB\": \"$YES\"\n}"
 
         val json = try {
@@ -223,15 +227,17 @@ class TurnRouter(
         // The words copied must name the web or a search of it: the 12B at 3 bits copied the whole question "a q
         // hora abre el palacio da pena en sintra?" as its asking words (third web suite 1, 2026-12-12).
         // The web named always asks; a search verb asks unless what it searches is the person's notes.
-        val isSearch = WEB_SEARCHED.containsMatchIn(input = copied)
-        val isNotes = NOTES_SEARCHED.containsMatchIn(input = copied)
-
-        val isWebNamed = WEB_NAMED.containsMatchIn(input = copied) || (isSearch && !isNotes)
+        val isNotes = NOTES_SEARCHED.containsMatchIn(input = copied) &&
+            !WEB_NAMED.containsMatchIn(input = copied)
 
         return isCopied &&
-            isWebNamed &&
+            !isNotes &&
+            isWebNamed(folded = copied) &&
             fields[WEB] == YES
     }
+
+    private fun isWebNamed(folded: String): Boolean =
+        WEB_NAMED.containsMatchIn(input = folded) || WEB_SEARCHED.containsMatchIn(input = folded)
 
     // Accents, case and spacing aside: "buscalo en internet" written, "búscalo en internet" copied.
     private fun foldedOf(text: String): String = TextFolder
@@ -400,8 +406,15 @@ class TurnRouter(
         const val SPARE_TOKENS = 8
 
         // The works that can use the web: only they are asked whether the request needs it. Help is asked too, as a
-        // search asked in the person's words is no question about the app.
-        val WEB_WORKS = setOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WEB, WorkKind.HELP)
+        // search asked in the person's words is no question about the app, and organizing, as "look it up online and
+        // add it to the note" is often routed there (practice web of 2026-12-17).
+        val WEB_WORKS = setOf(
+            WorkKind.ASK,
+            WorkKind.WRITE,
+            WorkKind.ORGANIZE,
+            WorkKind.WEB,
+            WorkKind.HELP
+        )
 
         val WEB_SCHEMA =
             "{\"type\":\"object\",\"properties\":{\"$WORDS\":{\"type\":\"string\",\"maxLength\":$MOST_WORDS}," +

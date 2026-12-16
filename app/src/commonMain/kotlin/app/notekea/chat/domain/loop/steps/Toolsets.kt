@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.change.MemoryTool
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
@@ -48,14 +49,22 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         val webNames = WEB_TOOLS[kind].orEmpty()
         if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools = tools)
 
-        val names = tools.map { it.name }.toSet()
+        val kept = if (tools.size + webNames.size > WORK_TOOLS) {
+            tools.filterNot {
+                it.name in WEB_LEAVES
+            }
+        } else {
+            tools
+        }
+
+        val names = kept.map { it.name }.toSet()
 
         val web = byKind[WorkKind.WEB].orEmpty().filter {
             it.name in webNames && it.name !in names
         }
 
         // Before the ends, so the model meets them among the tools that look.
-        val (ends, looks) = tools.partition { it.effect == ToolEffect.ENDS }
+        val (ends, looks) = kept.partition { it.effect == ToolEffect.ENDS }
 
         return ToolRegistry(tools = (looks + web + ends).take(n = WORK_TOOLS))
     }
@@ -72,7 +81,12 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         // The web's tools each work is given when its turn asks for the web; the others, none.
         private val WEB_TOOLS = mapOf(
             WorkKind.ASK to READS_PAGES,
-            WorkKind.WRITE to READS_PAGES + ChangeTools.clip.name
+            WorkKind.WRITE to READS_PAGES + ChangeTools.clip.name,
+            WorkKind.ORGANIZE to READS_PAGES + ChangeTools.clip.name
         )
+
+        // What nothing read on the web asks for: their places are the web's, as organizing has its tools full.
+        private val WEB_LEAVES =
+            setOf(ChangeTools.trash.name, ChangeTools.bookmark.name, MemoryTool.forget.name)
     }
 }
