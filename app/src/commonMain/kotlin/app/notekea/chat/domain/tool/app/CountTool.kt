@@ -33,7 +33,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
+    override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
     ): String = "${call.text(name = WHAT)} ${call.text(name = WHERE)}".trim()

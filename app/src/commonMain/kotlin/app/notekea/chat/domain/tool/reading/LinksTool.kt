@@ -38,7 +38,7 @@ class LinksTool(
     )
     override val effect = ToolEffect.READS
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String {
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
         val named = call.text(name = NOTE)
         return context.pathOf(name = named) ?: named
     }

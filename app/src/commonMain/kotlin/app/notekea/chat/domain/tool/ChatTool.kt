@@ -12,7 +12,7 @@ interface ChatTool {
     val effect: ToolEffect
 
     /** What [call] acts on, as the step's line says it ("Read Recipes/Arepas") and as a call made twice is told. */
-    fun targetOf(call: ToolCall, context: ToolContext): String
+    suspend fun targetOf(call: ToolCall, context: ToolContext): String
 
     suspend fun run(call: ToolCall, context: ToolContext): ToolResult
 }

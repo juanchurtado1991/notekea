@@ -6,8 +6,9 @@ import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.tool.change.ChangeTools
-import app.notekea.chat.domain.tool.change.SaidWords
 import app.notekea.chat.domain.tool.lookup.TasksTool
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -38,7 +39,7 @@ class ToolMisuseTest {
         task = task,
         openNote = null,
         reading = Asked(web = "", changes = asked, time = time),
-        words = SaidWords(holds = holds)
+        words = SaidWords(WordsQuestions.NEW_NOTE to listOf("", holds))
     )
 
     private suspend fun said(

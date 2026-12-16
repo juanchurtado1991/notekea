@@ -18,6 +18,7 @@ import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.domain.Outcome
@@ -95,6 +96,7 @@ class BugHuntTurnTest {
             when {
                 asked.startsWith(prefix = "You say how a request") -> ROUTE
                 asked.startsWith(prefix = CALLS) -> left.removeFirstOrNull() ?: ANSWER
+                asked == WordsQuestions.CONTACT.system -> """{"contact":"teléfono"}"""
                 else -> WRITTEN
             }
         }

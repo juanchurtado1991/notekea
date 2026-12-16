@@ -11,6 +11,8 @@ import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.domain.Outcome
@@ -139,7 +141,8 @@ class ChatRulesTest {
             task = "search the web for Laura Castro's phone number",
             tools = tools,
             notes = listOf(entry(path = "People/Laura Castro.md")),
-            isWeb = true
+            isWeb = true,
+            words = SaidWords(WordsQuestions.CONTACT to listOf("phone number"))
         )
 
         val searched = ToolCall(

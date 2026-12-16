@@ -28,7 +28,7 @@ class DaysTool : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
+    override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
     ): String = "${call.text(name = FROM)} to ${call.text(name = TO)}"

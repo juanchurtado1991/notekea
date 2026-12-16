@@ -5,6 +5,8 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -22,7 +24,7 @@ class ChangeArgumentsTest {
         notes = listOf("Home.md", "Projects/Trip to Lisbon.md").map { entry(path = it) },
         task = task,
         openNote = null,
-        words = SaidWords(template = template)
+        words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
     )
 
     private suspend fun said(

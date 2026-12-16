@@ -14,7 +14,7 @@ class ToolRegistry(val tools: List<ChatTool>) {
      * What tells a call made twice: the tool and what it acts on, however the model names it, or what the tool
      * itself says tells its calls apart ([DistinctCalls]).
      */
-    fun keyOf(call: ToolCall, context: ToolContext): String {
+    suspend fun keyOf(call: ToolCall, context: ToolContext): String {
         val tool = byName[call.name]
 
         val told = (tool as? DistinctCalls)?.sameAs(

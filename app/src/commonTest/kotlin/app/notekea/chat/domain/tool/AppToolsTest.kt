@@ -347,7 +347,7 @@ class AppToolsTest {
     // The code review of 2026-11-22: a tally refused, then made again with its figures put right, had the same key
     // ("sum of 2") and was told its result was above.
     @Test
-    fun `two tallies of as many lines are two calls, and the same tally twice is one`() {
+    fun `two tallies of as many lines are two calls, and the same tally twice is one`() = runTest {
         val tally = TallyTool(
             noteTextCache = NoteTextCache(contentStore = store)
         )

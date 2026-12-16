@@ -40,8 +40,8 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.app.ShowTool
-import app.notekea.chat.domain.tool.change.ModelChangeWords
 import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.words.ModelWordsReader
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.chat.domain.tool.work.HandTool
@@ -199,18 +199,11 @@ class RunTurnUseCase(
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
             reading = route.asked,
-            words = ModelChangeWords(llmEngine, modelJson, task),
+            words = ModelWordsReader(llmEngine, modelJson),
             templates = vaultSettings?.templates(vaultPath = vaultPath)?.folder
         )
 
-        val given = toolsets.of(route.kind, task, route.isWeb, route.asked?.writes)
-
-        val tools = StepRecall.toolsOf(
-            tools = route.withheld.fold(initial = given) { left, name ->
-                left.without(name = name)
-            },
-            memory = stepMemory
-        )
+        val tools = TurnSetup.toolsOf(toolsets, route, turn, stepMemory)
 
         val named = TurnSetup.namedOf(context = context, tools = tools)
 

@@ -2,8 +2,8 @@ package app.notekea.chat.domain.loop.checks
 
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AskUserTool
-import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A question of where a change goes, held back once: the app places a new note, cards or a chart the request places
@@ -12,14 +12,16 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal object PlaceAsked {
     /** What the model is told when [call] asks the person where a change goes, else null. */
-    fun of(call: ToolCall): String? {
-        val question = TextFolder.fold(text = call.text(name = AskUserTool.QUESTION))
-        return PLACED.takeIf { PLACE.containsMatchIn(input = question) }
-    }
+    suspend fun of(call: ToolCall, state: TurnState): String? {
+        val where = state.turn.wordsFor(
+            question = WordsQuestions.WHERE,
+            text = call.text(name = AskUserTool.QUESTION)
+        )
 
-    // Where in English or Spanish, and which folder: the question's own words, folded ("dónde" is "donde").
-    private val PLACE =
-        Regex(pattern = "\\b(?:where|donde|which folder|what folder|que carpeta|cual carpeta)\\b")
+        return PLACED.takeIf {
+            !where.isNullOrEmpty()
+        }
+    }
 
     private const val PLACED =
         "(Not asked yet: where a new note, cards or a chart go is the app's to decide when the request names no " +

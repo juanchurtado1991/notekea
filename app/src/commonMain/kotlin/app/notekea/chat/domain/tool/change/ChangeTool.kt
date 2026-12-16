@@ -41,7 +41,7 @@ class ChangeTool(
 
     override val effect = ToolEffect.PROPOSES
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String = fields
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = fields
         .map {
             val isList = it == ActionField.NOTES
             val items = call.list(name = it.written).joinToString()
@@ -306,7 +306,7 @@ class ChangeTool(
         val isBeside =
             kind == ActionKind.CREATE_FOLDER &&
                 context.work.changes.isNotEmpty() &&
-                !PlaceNamed.FOLDER_WORD.containsMatchIn(input = context.task)
+                context.reading?.place.isNullOrEmpty()
 
         return if (isBeside) FOLDER_LEFT_OUT else refused
     }

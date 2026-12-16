@@ -3,6 +3,8 @@ package app.notekea.chat.domain.tool.web
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolOrigin
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.web.domain.WebResult
@@ -111,7 +113,14 @@ class WebSearchToolTest {
                     notes = emptyList(),
                     task = query,
                     openNote = null,
-                    country = "CR"
+                    country = "CR",
+                    words = SaidWords(
+                        WordsQuestions.BUYING to listOf(
+                            query.takeIf {
+                                "water" !in it
+                            }.orEmpty()
+                        )
+                    )
                 )
 
                 tool.run(call, context)

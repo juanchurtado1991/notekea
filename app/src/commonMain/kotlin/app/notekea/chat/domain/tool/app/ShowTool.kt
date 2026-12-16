@@ -35,7 +35,7 @@ class ShowTool(
 
     override val effect = ToolEffect.ENDS
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String = fields
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = fields
         .map { call.text(name = it.written) }
         .filter { it.isNotEmpty() }
         .joinToString()
