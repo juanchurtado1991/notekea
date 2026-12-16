@@ -17,10 +17,12 @@ import kotlinx.coroutines.flow.toList
  * smoke of 2026-11-13): shaped with Markdown, and saying what the notes do not hold instead of filling it in.
  */
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
+    // The person's memory is true as the notes are ("my sister" is Rosa). An answer from the web has more room, as its
+    // links take it. Of no note: its frame found none the task is about, and no tool worked a figure out.
+
     /**
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
-     * it looked nothing up or the model fails. The person's [memory] is true as the notes are: "my sister" is Rosa.
-     * An answer [isFromWeb] has more room, as its links take it.
+     * it looked nothing up or the model fails. Of no note ([isOfNoNote]), one saying the notes lack it stands.
      */
     suspend fun written(
         task: String,
@@ -30,7 +32,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         onText: suspend (String) -> Unit,
         language: String? = null,
         conclusion: String = summary,
-        isFromWeb: Boolean = false
+        isFromWeb: Boolean = false,
+        isOfNoNote: Boolean = false
     ): String {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { isResult(entry = it) }
@@ -52,10 +55,14 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // Said to answer, a reply written from it that says only what the notes lack is a slip, and the move's own
         // answer from the same results stands (never a held draft): "summarize all my book notes" read the five books
         // and answered each, then the answer written from them was NOT_FOUND (suite3 26, batch 17h), then "the notes
-        // do not provide a summary of all book notes" (batch 18w).
+        // do not provide a summary of all book notes" (batch 18w). Not of a task no note is about: a trip "in April"
+        // was told as the best time to visit, over the answer that said the notes lack it (fresh web 2, 2026-12-16).
+        val isDenied = AnswerPrompt.saysOnlyLack(text = written)
+
         val isSlip =
             isBacked == true &&
-                AnswerPrompt.saysOnlyLack(text = written) &&
+                isDenied &&
+                !isOfNoNote &&
                 !AnswerPrompt.isNotFoundReply(text = summary) &&
                 !AnswerPrompt.saysLack(text = summary)
 
@@ -66,7 +73,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             task = task,
             first = first,
             messages = messages,
-            conclusion = conclusion,
+            conclusion = if (isDenied && isOfNoNote) "" else conclusion,
             looked = looked,
             room = room,
             onText = onText
