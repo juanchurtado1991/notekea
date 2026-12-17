@@ -21,12 +21,13 @@ class PassageSearch(
     private val llmEngine: LlmEngine
 ) {
     /**
-     * The passages the reranker scores best for [query] (none under [GATE]), numbered from 1.
+     * The [count] passages the reranker scores best for [query] (none under [GATE]), numbered from 1.
      */
     suspend fun excerpts(
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        query: String
+        query: String,
+        count: Int = EXCERPTS
     ): Outcome<List<AnswerSource>, ChatError> {
         val found = when (val passages = passagesFor(vaultPath, notes, query)) {
             is Outcome.Success -> passages.value
@@ -36,7 +37,7 @@ class PassageSearch(
         return if (found.isEmpty()) {
             Outcome.Success(value = emptyList())
         } else {
-            best(question = query, passages = found)
+            best(question = query, passages = found, count = count)
         }
     }
 
@@ -104,10 +105,11 @@ class PassageSearch(
         )
     }
 
-    /** The [EXCERPTS] passages the reranker scores best, numbered from 1; none when even the best is under [GATE]. */
+    /** The [count] passages the reranker scores best, numbered from 1; none when even the best is under [GATE]. */
     private suspend fun best(
         question: String,
-        passages: List<AnswerSource>
+        passages: List<AnswerSource>,
+        count: Int
     ): Outcome<List<AnswerSource>, ChatError> {
         val scores = when (
             val reranked = llmEngine.rerank(query = question, texts = passages.map { it.text })
@@ -130,7 +132,7 @@ class PassageSearch(
         val isAnswerable = (ranked.firstOrNull()?.second ?: Float.NEGATIVE_INFINITY) >= GATE
 
         val best = ranked
-            .take(n = if (isAnswerable) EXCERPTS else 0)
+            .take(n = if (isAnswerable) count else 0)
             .mapIndexed { index, (source, _) -> source.copy(number = index + 1) }
 
         return Outcome.Success(value = best)

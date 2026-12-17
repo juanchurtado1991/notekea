@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.lookup
 
+import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.plan.NoteProperties
 import app.notekea.chat.domain.tool.ChatTool
@@ -37,12 +38,12 @@ class SearchTool(
         val query = call.text(name = QUERY)
 
         val passages = passageSearch
-            .excerpts(context.vaultPath, context.looked, query)
+            .excerpts(context.vaultPath, context.looked, query, count = FOUND)
             .valueOrNull()
             .orEmpty()
 
-        val shown = passages.take(n = PASSAGES)
-        context.passages += shown
+        val shown = unshown(passages = passages, context = context).take(n = PASSAGES)
+        context.passages += shown.filterNot { isShown(passage = it, context = context) }
 
         val lines = named(query = query, context = context) + shown.map {
             "- ${it.note.nameWithoutExtension}: ${it.text.take(n = PASSAGE_CHARS).replace('\n', ' ')}"
@@ -54,6 +55,23 @@ class SearchTool(
         if (lines.isEmpty()) return ToolResult(forModel = "search \"$query\": nothing found.")
 
         return ToolResult(forModel = "search \"$query\":\n" + lines.joinToString(separator = "\n"))
+    }
+
+    // A search the turn already ran shows the next best passages, not the same ones again: the 12B searched
+    // "octubre" four times for the October meetings, was shown the same four each time, and its summary left out the
+    // fifth meeting (held-out 11, 2026-12-17). Every passage shown before, they are shown again: the model is told
+    // what the notes hold, never that nothing was found.
+    private fun unshown(passages: List<AnswerSource>, context: ToolContext): List<AnswerSource> =
+        passages
+            .filterNot { isShown(passage = it, context = context) }
+            .ifEmpty { passages }
+
+    private fun isShown(
+        passage: AnswerSource,
+        context: ToolContext
+    ): Boolean = context.passages.any {
+        val isSame = it.note == passage.note && it.range == passage.range
+        isSame
     }
 
     // The passages are the best few: a task about every note that mentions a word needs them all, by name (the
@@ -177,6 +195,9 @@ class SearchTool(
         const val NAME = "search"
         const val QUERY = "query"
         private const val PASSAGES = 4
+
+        // Four searches' passages: a search run again has the next best to show.
+        private const val FOUND = PASSAGES * 4
         private const val MIN_WORD = 3
         private const val PROPERTY_NOTES = 8
         private const val PASSAGE_CHARS = 400
