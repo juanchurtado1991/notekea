@@ -66,7 +66,7 @@ internal object NewNoteOfTarget {
     // With no note meant, the one note [step] is written from, when the request only changes text: the total asked of
     // the table made a note of its own again, its frame naming none (held-out 2, 2026-12-16).
     private fun changedOf(step: PlannedStep, context: ToolContext): RelativePath? {
-        val asked = context.reading?.everyChange.orEmpty()
+        val asked = context.reading?.changes.orEmpty()
 
         val isInNote = AskedChange.NEW_NOTE !in asked &&
             (AskedChange.ADD_TEXT in asked || AskedChange.EDIT_TEXT in asked)

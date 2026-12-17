@@ -118,8 +118,8 @@ internal object WordsQuestions {
     val BUYING = WordsQuestion(
         fields = listOf(
             "buying" to
-                "the words that ask where to buy something, or for a shop, an offer or the " +
-                "price of a thing a shop sells. \"\" for the price of a ticket, a trip or a service, and when the words ask for anything else."
+                "the words that ask where to buy something, or for a shop or an offer. \"\" when they " +
+                "ask what something costs, or anything else."
         ),
         examples = listOf(
             "wo kann ich Zement kaufen" to
@@ -130,10 +130,8 @@ internal object WordsQuestions {
                 """{"buying":"cheap hiking boots"}""",
             "historia de la tienda Zara" to
                 """{"buying":""}""",
-            "tarif du musée d'Orsay" to
-                """{"buying":""}""",
             "combien coûte un vélo" to
-                """{"buying":"combien coûte un vélo"}"""
+                """{"buying":""}"""
         )
     )
 

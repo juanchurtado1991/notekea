@@ -37,8 +37,7 @@ internal class RequestReader(
             short = read.first().short,
             time = read.first().time,
             isTimed = read.any { it.isTimed },
-            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty(),
-            everyChange = read.flatMap { it.changes }.toSet()
+            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty()
         )
     }
 

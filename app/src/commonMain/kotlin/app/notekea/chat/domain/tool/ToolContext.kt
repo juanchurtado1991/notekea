@@ -4,6 +4,7 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.VaultNames
@@ -49,6 +50,8 @@ class ToolContext(
     val routed: WorkKind? = null,
     // The chat's last answer as the model was given it: text appended from it cites its pages ([AnswerCited]).
     val lastAnswer: String? = null,
+    // The kinds of change the card still waiting holds, which the turn's own replaces.
+    val waiting: Set<ActionKind> = emptySet(),
     // What the request asks for, when it could be read (`RequestReader`).
     val reading: Asked? = null,
     // Reads which of its words say one thing, asked by the rule that needs it.

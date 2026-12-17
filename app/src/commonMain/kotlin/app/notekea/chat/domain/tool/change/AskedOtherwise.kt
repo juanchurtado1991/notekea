@@ -32,8 +32,18 @@ internal object AskedOtherwise {
         PROPERTY to "set_property sets a property"
     )
 
-    /** What the model is told when a call of [kind] answers none of the changes [asked], else null. */
-    fun of(kind: ActionKind, asked: Set<AskedChange>): String? {
+    /**
+     * What the model is told when a call of [kind] answers none of the changes [asked], else null. One the card still
+     * [waiting] holds goes on the card that replaces it (`WaitingChanges`); one of a card already done is not asked
+     * again by "and tag it travel".
+     */
+    fun of(
+        kind: ActionKind,
+        asked: Set<AskedChange>,
+        waiting: Set<ActionKind> = emptySet()
+    ): String? {
+        if (kind in waiting) return null
+
         val answers = ANSWERS[kind] ?: return null
         val isAnswer = asked.isEmpty() || asked.any { it in answers }
         if (isAnswer) return null

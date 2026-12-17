@@ -36,11 +36,16 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         task: String,
         isWeb: Boolean,
         writes: Writes? = null,
+        isChange: Boolean = false,
         isAsked: Boolean = false
     ): ToolRegistry {
         // A research the person asks only an answer of is not written: with write_note at hand, the 12B at 3 bits
         // wrote "search the web for how to keep basil from flowering" into a new note (third web suite 5, 2026-12-12).
-        val isAnswerOnly = kind == WorkKind.WEB && writes == Writes.NOTHING
+        // "And tag it travel" after it writes nothing, and is a change.
+        val isAnswerOnly =
+            kind == WorkKind.WEB &&
+                writes == Writes.NOTHING &&
+                !isChange
 
         val tools = (byKind[kind] ?: byKind[WorkKind.ASK].orEmpty())
             .filterNot {

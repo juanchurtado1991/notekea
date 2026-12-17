@@ -332,7 +332,8 @@ class ChangeTool(
         // A task no one asked for is refused each time it is tried, another change once.
         val otherwise = AskedOtherwise.of(
             kind = kind,
-            asked = context.reading?.everyChange.orEmpty()
+            asked = context.reading?.changes.orEmpty(),
+            waiting = context.waiting
         )?.takeIf {
             val isWarned =
                 kind == ActionKind.ADD_TASK || context.work.warn(about = "$name otherwise")

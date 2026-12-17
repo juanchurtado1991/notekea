@@ -13,21 +13,12 @@ data class Asked(
     val time: String = "",
     val isTimed: Boolean = time.isNotEmpty(),
     // The words that name the note, list or folder to change, or where something is to be put.
-    val place: String = "",
-    // What every message of the request asks done: a later one ("and tag it travel") goes on with the card before.
-    val everyChange: Set<AskedChange> = changes
+    val place: String = ""
 ) {
     val isWeb: Boolean = web.isNotEmpty()
 
-    /**
-     * What it asks written in the notes, by the newest message that asks for changes, else by those before: a note to
-     * tag, link, move, rename or delete has nothing written in it.
-     */
-    val writes: Writes = writesOf(changes = changes)
-        .takeIf { it != Writes.NOTHING }
-        ?: writesOf(changes = everyChange)
-
-    private fun writesOf(changes: Set<AskedChange>): Writes = when {
+    /** What it asks written in the notes: a note to tag, link, move, rename or delete has nothing written in it. */
+    val writes: Writes = when {
         AskedChange.NEW_NOTE in changes -> Writes.NEW_NOTE
         changes.any { it.isWritten } -> Writes.IN_A_NOTE
         else -> Writes.NOTHING
