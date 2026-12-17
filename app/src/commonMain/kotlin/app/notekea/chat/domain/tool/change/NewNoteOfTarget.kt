@@ -33,7 +33,7 @@ internal object NewNoteOfTarget {
         // 2026-12-15), and again in a turn that was routed as organizing (2026-12-16).
         val isDone = context.work.changes.any { it.isTo(note = target, context = context) }
 
-        val isUnasked = isDone && context.wordsFor(question = WordsQuestions.NOTE_ASKED) == ""
+        val isUnasked = isDone && !isNoteAsked(context = context)
 
         if (isUnasked) {
             return "$tool: not added. The request asks for no new note, only for ${target.bare()}, whose change is in " +
@@ -48,6 +48,21 @@ internal object NewNoteOfTarget {
         return "$tool: not added yet. The request changes ${target.bare()}, which is there: add what it asks to " +
             "it with append, or change one line of it with change_line. If it asks for a new note$title, " +
             "call $tool again with it."
+    }
+
+    // Whether the words ask for a new note. "Add them to my reading list" was copied as asking for a list: words that
+    // name the place the request changes ask for none, when its reading names no new note either.
+    private suspend fun isNoteAsked(context: ToolContext): Boolean {
+        // Words no one could read hold nothing back.
+        val words = context.wordsFor(question = WordsQuestions.NOTE_ASKED) ?: return true
+        val place = wordsOf(text = context.reading?.place.orEmpty())
+
+        val isOfPlace =
+            place.isNotEmpty() &&
+                AskedChange.NEW_NOTE !in context.reading?.changes.orEmpty() &&
+                " $place " in " ${wordsOf(text = words)} "
+
+        return words.isNotEmpty() && !isOfPlace
     }
 
     // The note the task means, when [step] is written from it: a new note of the task's own, from nothing or from other
