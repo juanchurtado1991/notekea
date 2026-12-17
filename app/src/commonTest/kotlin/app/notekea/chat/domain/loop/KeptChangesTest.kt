@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
@@ -8,6 +9,7 @@ import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -32,6 +34,7 @@ class KeptChangesTest {
                 WorkKind.ORGANIZE to listOf(
                     ChangeTools.setProperty,
                     ChangeTools.append,
+                    AnswerTool(),
                     ProposeTool()
                 )
             )
@@ -41,17 +44,30 @@ class KeptChangesTest {
     private suspend fun proposed(
         task: String,
         calls: List<String>,
-        waiting: List<ActionStep> = emptyList()
+        waiting: List<ActionStep> = emptyList(),
+        asked: AskedChange? = null
     ): List<ActionStep> {
         val left = ArrayDeque(elements = calls)
 
         engine.reply = { messages ->
-            val asked = messages.first().text
+            val prompt = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> left.removeFirstOrNull() ?: PROPOSE
-                else -> "Done."
+                ReadingReply.ASKED in prompt -> {
+                    ReadingReply.of(changes = listOfNotNull(asked).toTypedArray())
+                }
+
+                prompt.startsWith(prefix = "You say how a request") -> {
+                    """{"work":"organize","skill":"none"}"""
+                }
+
+                prompt.startsWith(prefix = CALLS) -> {
+                    left.removeFirstOrNull() ?: PROPOSE
+                }
+
+                else -> {
+                    "Done."
+                }
             }
         }
 
@@ -70,6 +86,25 @@ class KeptChangesTest {
             .last()
 
         return (last as AgentStep.Proposed).steps
+    }
+
+    // The second batch (2026-12-16): a change asked got only an answer, with its tools at hand.
+    @Test
+    fun `an answer to a request for a change is told to make it`() = runTest {
+        val steps = proposed(
+            task = "set the rating of Sapiens to 4",
+            calls = listOf(
+                """{"tool":"answer","text":"Sapiens can be rated 4."}""",
+                set(property = RATING, value = "4"),
+                PROPOSE
+            ),
+            asked = AskedChange.PROPERTY
+        )
+
+        assertEquals(
+            expected = listOf<String?>("4"),
+            actual = steps.map { it.value }
+        )
     }
 
     // The first batch's web 6: three books appended, then two, then the three again, and the card had two. The shorter

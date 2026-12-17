@@ -3,12 +3,20 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.AskedChange.ADD_TASK
 import app.notekea.chat.domain.loop.route.AskedChange.ADD_TEXT
+import app.notekea.chat.domain.loop.route.AskedChange.DELETE
 import app.notekea.chat.domain.loop.route.AskedChange.EDIT_TEXT
 import app.notekea.chat.domain.loop.route.AskedChange.FINISH_TASK
+import app.notekea.chat.domain.loop.route.AskedChange.LINK
+import app.notekea.chat.domain.loop.route.AskedChange.MOVE
 import app.notekea.chat.domain.loop.route.AskedChange.NEW_NOTE
 import app.notekea.chat.domain.loop.route.AskedChange.PROPERTY
+import app.notekea.chat.domain.loop.route.AskedChange.RENAME
 import app.notekea.chat.domain.loop.route.AskedChange.TAG
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A change that is not what the request asks, by what its reading says it does (`Asked`): a task added where a tag is
@@ -25,6 +33,15 @@ internal object AskedOtherwise {
         ActionKind.SET_PROPERTY to setOf(PROPERTY, FINISH_TASK, EDIT_TEXT)
     )
 
+    // Those of the kinds only a change already made as asked leaves nothing for.
+    private val BESIDE = ANSWERS + mapOf(
+        ActionKind.ADD_TAG to setOf(TAG, PROPERTY),
+        ActionKind.LINK_NOTES to setOf(LINK, ADD_TEXT, EDIT_TEXT),
+        ActionKind.MOVE to setOf(MOVE),
+        ActionKind.RENAME to setOf(RENAME, EDIT_TEXT),
+        ActionKind.TRASH to setOf(DELETE)
+    )
+
     // The calls for the changes those kinds are taken for.
     private val CALLS = mapOf(
         ADD_TASK to "add_task adds a task",
@@ -33,17 +50,40 @@ internal object AskedOtherwise {
     )
 
     /**
-     * What the model is told when a call of [kind] answers none of the changes [asked], else null. One the card still
-     * [waiting] holds goes on the card that replaces it (`WaitingChanges`); one of a card already done is not asked
-     * again by "and tag it travel".
+     * What the model is told when [step] is not the change asked, else null: a task each time it is tried, and any
+     * other once the proposal holds what is asked; before that, once.
      */
-    fun of(
-        kind: ActionKind,
-        asked: Set<AskedChange>,
-        waiting: Set<ActionKind> = emptySet()
-    ): String? {
-        if (kind in waiting) return null
+    fun heldOf(step: PlannedStep, context: ToolContext): String? {
+        val kind = step.kind
+        val asked = context.reading?.changes.orEmpty()
 
+        // One the card still waiting holds goes on the card that replaces it (`WaitingChanges`); one of a card already
+        // done is not asked again by "and tag it travel".
+        val isKept = kind in context.waiting || isUnderPlace(step = step, context = context)
+        if (isKept) return null
+
+        val made = context.work.changes.map { it.kind }.toSet()
+        val beside = besideOf(kind = kind, asked = asked, made = made)
+        if (beside != null) return beside
+
+        return of(kind = kind, asked = asked)?.takeIf {
+            kind == ActionKind.ADD_TASK || context.work.warn(about = "${kind.written} otherwise")
+        }
+    }
+
+    // Whether the text added writes the place the request names, its heading: "agenda: go over the inspector panel" is
+    // read as a task, and its line, refused under "## Agenda", was then added loose (held-out 20, 2026-12-16).
+    private fun isUnderPlace(step: PlannedStep, context: ToolContext): Boolean {
+        val place = TextFolder.fold(text = context.reading?.place.orEmpty()).trim()
+        val text = TextFolder.fold(text = step[ActionField.TEXT].orEmpty())
+
+        return step.kind == ActionKind.APPEND_TEXT &&
+            place.isNotEmpty() &&
+            text.lines().any { it.startsWith(prefix = "#") && it.trim('#', ' ', ':') == place }
+    }
+
+    /** What the model is told when a call of [kind] answers none of the changes [asked], else null. */
+    fun of(kind: ActionKind, asked: Set<AskedChange>): String? {
         val answers = ANSWERS[kind] ?: return null
         val isAnswer = asked.isEmpty() || asked.any { it in answers }
         if (isAnswer) return null
@@ -62,6 +102,28 @@ internal object AskedOtherwise {
         return "The task does not ask for that. ${calls.joinToString()}. When the proposal holds what the task asks, " +
             "call propose now."
     }
+
+    /**
+     * What the model is told, each time, when the proposal holds a change [asked] among those [made] and one of [kind]
+     * answers none: "añade la tarea: buscar vuelos" had its task, then a tag for its note (practice 9, 2026-12-18).
+     */
+    fun besideOf(kind: ActionKind, asked: Set<AskedChange>, made: Set<ActionKind>): String? {
+        val answers = BESIDE[kind] ?: return null
+        val isAnswer = asked.isEmpty() || asked.any { it in answers }
+
+        val isMade = made.any { other ->
+            BESIDE[other].orEmpty().any {
+                it in asked
+            }
+        }
+
+        return BESIDE_UNASKED.takeIf {
+            isMade && !isAnswer
+        }
+    }
+
+    private const val BESIDE_UNASKED =
+        "The proposal holds what the task asks, and nothing it does not ask for is added. Call propose now."
 
     private const val TASK_UNASKED =
         "The task asks for no task, and nothing it does not ask for is added. When the " +

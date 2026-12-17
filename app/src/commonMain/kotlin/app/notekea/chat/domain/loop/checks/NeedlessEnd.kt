@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.checks
 
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolEffect
 
 /** An end with nothing behind it: a question the frame already answers, or a proposal with no change in it. */
@@ -28,6 +29,26 @@ internal object NeedlessEnd {
         }
     }
 
+    /**
+     * An answer to a request read as a change, with none made: told once, as it may say why it cannot be done (the
+     * second batch, 2026-12-16). Of a message that goes on with one before ("gracias!!"), the change may be that one's.
+     */
+    fun answeredOf(state: TurnState): String? {
+        val isAsked =
+            state.reading?.changes.orEmpty().isNotEmpty() && PastedText.GOES_ON !in state.task
+
+        val canChange = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
+        val isLeft = state.kind in CHANGING && state.turn.work.changes.isEmpty()
+
+        return ONLY_ANSWERED.takeIf {
+            isAsked &&
+                canChange &&
+                isLeft
+        }
+    }
+
+    private val CHANGING = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
+
     // With no frame, nothing says a question is needless.
     private fun isSettled(state: TurnState): Boolean = state.frame?.isOpen == false
 
@@ -38,6 +59,10 @@ internal object NeedlessEnd {
     private const val NOT_ASKED_BACK =
         "(Not asked: the task is a question, and nothing in it is left open. Answer it with what the tools found, " +
             "and say plainly what the notes do not hold.)"
+
+    private const val ONLY_ANSWERED =
+        "(Not done: the task asks for a change, and an answer changes nothing. Call the tool of each change, then " +
+            "propose. If it cannot be done, answer again and say why.)"
 
     private const val NOTHING_ADDED =
         "(Nothing is added to the proposal yet, so there is nothing to confirm. Call the tool of each " +

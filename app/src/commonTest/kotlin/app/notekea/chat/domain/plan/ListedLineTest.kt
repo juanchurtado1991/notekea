@@ -51,4 +51,29 @@ class ListedLineTest {
             actual = kept.map { (text, body) -> ListedLine.of(text = text, body = body) }
         )
     }
+
+    // The first batch's web 6 (2026-12-16): the books added to the reading list were plain bullets under its boxes.
+    @Test
+    fun `bullets under a list of linked notes with boxes take its open box, under any other they stay`() {
+        val books = "- Digital Minimalism (2019)\n- Slow Productivity (2024)"
+        val boxed = "- [ ] [[Digital Minimalism]]\n- [ ] [[Slow Productivity]]"
+        val reading = "- [x] [[Dune]]\n- [x] [[Sapiens]]"
+
+        val written = listOf(
+            books to reading,
+            boxed to reading,
+            books to "- Dune\n- Sapiens",
+            books to "- [ ] Book the flights\n- [ ] Find a flat"
+        ).map { (text, body) -> ListedLine.of(text = text, body = body) }
+
+        assertEquals(
+            expected = listOf(
+                "- [ ] Digital Minimalism (2019)\n- [ ] Slow Productivity (2024)",
+                boxed,
+                books,
+                books
+            ),
+            actual = written
+        )
+    }
 }
