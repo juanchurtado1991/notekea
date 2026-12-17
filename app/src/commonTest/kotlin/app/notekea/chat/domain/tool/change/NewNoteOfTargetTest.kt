@@ -180,11 +180,12 @@ class NewNoteOfTargetTest {
             }
 
             assertEquals(
-                expected = listOf(REFUSED, ADDED, REFUSED),
+                expected = listOf(REFUSED, ADDED, REFUSED, REFUSED),
                 actual = listOf(
                     last(note = ""),
                     last(note = "make a note of each"),
-                    last(note = "", routed = WorkKind.ORGANIZE)
+                    last(note = "", routed = WorkKind.ORGANIZE),
+                    last(note = "add them to my budget 2026")
                 )
             )
         }
