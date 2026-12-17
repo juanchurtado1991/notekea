@@ -95,7 +95,7 @@ own answer cost, is in `docs/dogfood-2026-12.md`, the last section. The chat can
 a look-up asked for that never reaches the web, the web not offered under some lacks, a change written in the body where
 a property holds it, answers longer than asked; then both fresh batches again and point 8.
 
-**2026-12-16, night, runs rules7 to rules17 (`refactor/chat-rules`): goal points 1 to 7 hold.** Suite 61/66 (92.4 %), both
+**2026-12-16, night, runs rules7 to rules18 (`refactor/chat-rules`): goal points 1 to 7 hold.** Suite 61/66 (92.4 %), both
 fresh batches 31 and 29 of 32 (29 pass), pool 386/435 and 392/439 (main 384 and 391), nothing unasked, nothing lost. The
 chat has no list of words that guesses what a request asks: the model reads the request once (`RequestReader`) and a rule
 asks a small question when it needs one (`WordsQuestions`); **never add a word list**. Rules are told by one engine
