@@ -46,17 +46,25 @@ internal object AnswerFacts {
         return (facts + names + tasks).distinct()
     }
 
-    /** The notes read, of [found], that [conclusion] tells of and [answer] does not name, the date of a name aside. */
+    /**
+     * The notes read or searched up, of [found], that [conclusion] tells of and [answer] does not name, the date of a
+     * name aside.
+     */
     fun notesLost(conclusion: String, found: List<String>, answer: String): List<String> {
         val concluded = told(answer = conclusion.lowercase())
         val said = answer.lowercase()
 
+        // Vendor call was told of from the search that found it, never read (held-out 11, 2026-12-16).
         return found
-            .mapNotNull {
-                READ
-                    .find(input = it)
-                    ?.groupValues
-                    ?.get(1)
+            .flatMap { entry ->
+                val names = if (entry.startsWith(prefix = "search ")) HIT else READ
+
+                names
+                    .findAll(input = entry)
+                    .map {
+                        it.groupValues[1]
+                    }
+                    .toList()
             }
             .map { it.replace(regex = NAME_DATE, replacement = "") }
             .filter { it.length >= MIN_NAME }
@@ -209,6 +217,7 @@ internal object AnswerFacts {
     private val TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[ xX]] (.+)$")
     private val LINK = Regex(pattern = "\\[\\[[^\\]]*]]")
     private val READ = Regex(pattern = "^read \"([^\"]+)\"")
+    private val HIT = Regex(pattern = "(?m)^- ([^:\\n]+): ")
     private val WORD = Regex(pattern = "\\p{L}{4,}")
     private val ASKED = Regex(pattern = "\\p{L}+")
 }

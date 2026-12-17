@@ -165,7 +165,7 @@ class FinalAnswerTest {
                     task = "october's meetings, quick summary",
                     found = listOf(
                         "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
-                        "read \"Vendor call\" (2 words):\nQuartz."
+                        "search \"october\":\n- Vendor call: Quartz."
                     ),
                     summary = summary,
                     memory = emptyList(),

@@ -51,6 +51,33 @@ class AskedOtherwiseTest {
         )
     }
 
+    // Practice 9 (2026-12-18): a task added as asked, then a tag no one asked for was tried on its note.
+    @Test
+    fun `once the change asked is made, one of another kind is refused, and the rest of those asked are not`() {
+        fun besideOf(
+            kind: ActionKind,
+            made: Set<ActionKind>,
+            vararg asked: AskedChange
+        ) = AskedOtherwise.besideOf(
+            kind = kind,
+            asked = asked.toSet(),
+            made = made
+        ) != null
+
+        val tasked = setOf(ActionKind.ADD_TASK)
+
+        assertEquals(
+            expected = listOf(true, true, false, false, false),
+            actual = listOf(
+                besideOf(ActionKind.ADD_TAG, tasked, AskedChange.ADD_TASK),
+                besideOf(ActionKind.SET_PROPERTY, setOf(ActionKind.MOVE), AskedChange.MOVE),
+                besideOf(ActionKind.ADD_TAG, tasked, AskedChange.ADD_TASK, AskedChange.TAG),
+                besideOf(ActionKind.ADD_TAG, emptySet(), AskedChange.ADD_TASK),
+                besideOf(ActionKind.ADD_TAG, tasked)
+            )
+        )
+    }
+
     // Review of the second batch (2026-12-16): a later message's change brought back those of a card already done.
     @Test
     fun `a change of an earlier message goes on only while its card waits`() = runTest {

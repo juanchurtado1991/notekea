@@ -56,6 +56,9 @@ internal object ChatRules {
     )
 
     private val proposals = listOf(
+        Correction("a change only answered", ANSWERS, YIELDS, Move.CHANGE) { _, state ->
+            NeedlessEnd.answeredOf(state)
+        },
         Correction("an empty proposal", PROPOSES, YIELDS, Move.CHANGE) { _, state ->
             NeedlessEnd.emptyOf(state)
         },
