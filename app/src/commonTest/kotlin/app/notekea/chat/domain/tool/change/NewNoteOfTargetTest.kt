@@ -158,10 +158,10 @@ class NewNoteOfTargetTest {
 
     // The same batch again (2026-12-15): told once, then twice, the model still wrote notes beside the lines added.
     @Test
-    fun `from the web, once the named note has its lines a new one is added only when the words ask for a note`() =
+    fun `once the named note has its lines a new one is added only when the words ask for a note`() =
         runTest {
-            suspend fun last(note: String): String {
-                val context = contextOf(routed = WorkKind.WEB, reading = added, note = note)
+            suspend fun last(note: String, routed: WorkKind = WorkKind.WEB): String {
+                val context = contextOf(routed = routed, reading = added, note = note)
 
                 val append = ToolCall(
                     name = ChangeTools.append.name,
@@ -170,12 +170,22 @@ class NewNoteOfTargetTest {
 
                 ChangeTools.append.run(call = append, context = context)
 
-                return List(size = 4) { said(context = context, notes = "Books/Deep Work") }.last()
+                val source = if (routed == WorkKind.WEB) {
+                    "Books/Deep Work"
+                } else {
+                    "Projects/Budget 2026"
+                }
+
+                return List(size = 4) { said(context = context, notes = source) }.last()
             }
 
             assertEquals(
-                expected = listOf(REFUSED, ADDED),
-                actual = listOf(last(note = ""), last(note = "make a note of each"))
+                expected = listOf(REFUSED, ADDED, REFUSED),
+                actual = listOf(
+                    last(note = ""),
+                    last(note = "make a note of each"),
+                    last(note = "", routed = WorkKind.ORGANIZE)
+                )
             )
         }
 

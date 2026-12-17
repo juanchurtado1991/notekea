@@ -30,9 +30,8 @@ internal object NewNoteOfTarget {
 
         // Once the note named has its lines, a new one is added only when the person's words ask for it: told once,
         // then twice, the books added to the reading list still got notes of their own (the first batch's web 6,
-        // 2026-12-15).
-        val isDone = context.routed == WorkKind.WEB &&
-            context.work.changes.any { it.isTo(note = target, context = context) }
+        // 2026-12-15), and again in a turn that was routed as organizing (2026-12-16).
+        val isDone = context.work.changes.any { it.isTo(note = target, context = context) }
 
         val isUnasked = isDone && context.wordsFor(question = WordsQuestions.NOTE_ASKED) == ""
 
