@@ -49,4 +49,25 @@ class AnswerItemsLostTest {
             )
         )
     }
+
+    // Suite3 web 5 (2026-12-16): the turn was sent off to write a note of its own.
+    @Test
+    fun `what a line says with words between is not told as left out`() {
+        val tips =
+            "1. **Regular pruning and harvesting** is best.\n2. **Remove blossoms** at once.\n" +
+                "3. Give **abundant light**."
+
+        assertEquals(
+            expected = listOf(false, true),
+            actual = listOf(
+                "- Regular pruning and frequent harvesting.\n",
+                "- Pruning.\n"
+            ).map { first ->
+                heldOf(
+                    text = "$first- Remove blossoms as soon as they show.\n- Provide abundant light.",
+                    context = contextOf(answer = tips)
+                )
+            }
+        )
+    }
 }
