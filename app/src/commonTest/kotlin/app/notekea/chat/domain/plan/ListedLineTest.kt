@@ -76,4 +76,15 @@ class ListedLineTest {
             actual = written
         )
     }
+
+    // The review of 2026-12-16: a remark under a reading list became a task to do.
+    @Test
+    fun `a remark under a list with boxes is no task`() {
+        val remark = "- Ana recommended it."
+
+        assertEquals(
+            expected = remark,
+            actual = ListedLine.of(text = remark, body = "- [ ] [[Dune]]\n- [x] [[Sapiens]]")
+        )
+    }
 }

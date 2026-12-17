@@ -4,8 +4,11 @@ import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.ChangeQuestions
+import app.notekea.chat.domain.tool.words.SaidWords
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -104,6 +107,78 @@ class AskedOtherwiseTest {
 
         assertEquals(
             expected = listOf(true, false),
+            actual = told
+        )
+    }
+
+    // The review of 2026-12-16: what was asked before and never done was refused each time.
+    @Test
+    fun `a change of an earlier message never done is asked still`() = runTest {
+        val told = listOf(setOf(AskedChange.ADD_TASK), emptySet()).map { earlier ->
+            AskedOtherwise.heldOf(
+                step = PlannedStep(kind = ActionKind.ADD_TASK, fields = emptyMap()),
+                context = ToolContext(
+                    vaultPath = VAULT,
+                    notes = emptyList(),
+                    task = "and tag it travel",
+                    openNote = null,
+                    reading = Asked(web = "", changes = setOf(AskedChange.TAG), earlier = earlier)
+                )
+            ) != null
+        }
+
+        assertEquals(
+            expected = listOf(false, true),
+            actual = told
+        )
+    }
+
+    // "Move it and tag it" with only the move made was told to propose.
+    @Test
+    fun `a change beside part of what is asked is refused without calling it whole`() {
+        val told = listOf(setOf(ActionKind.MOVE), setOf(ActionKind.MOVE, ActionKind.ADD_TAG)).map {
+            val said = AskedOtherwise.besideOf(
+                kind = ActionKind.LINK_NOTES,
+                asked = setOf(AskedChange.MOVE, AskedChange.TAG),
+                made = it
+            )
+
+            "holds what the task asks" in said.orEmpty()
+        }
+
+        assertEquals(
+            expected = listOf(false, true),
+            actual = told
+        )
+    }
+
+    // "Pasa lo de A a B y borra A", read as a text to add alone: the words are asked before it is refused for good.
+    @Test
+    fun `a change the reading left out is made when the words ask for it`() = runTest {
+        val trash = requireNotNull(ChangeQuestions.of(kind = ActionKind.TRASH))
+
+        val told = listOf("borra A", "").map { words ->
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = emptyList(),
+                task = "pasa lo de A a B y borra A",
+                openNote = null,
+                reading = Asked(web = "", changes = setOf(AskedChange.ADD_TEXT)),
+                words = SaidWords(trash to listOf(words))
+            )
+
+            context.work.change(
+                step = PlannedStep(kind = ActionKind.APPEND_TEXT, fields = emptyMap())
+            )
+
+            AskedOtherwise.heldOf(
+                step = PlannedStep(kind = ActionKind.TRASH, fields = emptyMap()),
+                context = context
+            ) != null
+        }
+
+        assertEquals(
+            expected = listOf(false, true),
             actual = told
         )
     }

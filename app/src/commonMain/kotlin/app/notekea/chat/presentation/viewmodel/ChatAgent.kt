@@ -76,7 +76,8 @@ internal class ChatAgent(
             charts = host.charts.map { it.value }.sorted(),
             language = SpokenLanguage.inChat(text = message, history = history),
             asksBeforePages = loop.asksBeforePages(),
-            waiting = waiting
+            waiting = waiting,
+            done = done
         )
 
         // With the memory turned off, a question back offers no Remember.
