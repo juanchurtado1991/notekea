@@ -199,6 +199,23 @@ class AnswerFactsTest {
         )
     }
 
+    // The review of 2026-12-16: a note Ana found by a search was lost from every answer with no "semana" in it.
+    @Test
+    fun `a note's name inside another word names no note`() {
+        val lost = listOf("Esta semana hay pan.", "Llamar a Ana.").map { conclusion ->
+            AnswerFacts.notesLost(
+                conclusion = conclusion,
+                found = listOf("read \"Ana\" (2 words):\nMi vecina."),
+                answer = "Hay pan mañana."
+            )
+        }
+
+        assertEquals(
+            expected = listOf(emptyList(), listOf("Ana")),
+            actual = lost
+        )
+    }
+
     private companion object {
         const val AGAIN = "Your answer left out"
         const val ZEROS = "Opens at 09:30, 0.75 a ticket."

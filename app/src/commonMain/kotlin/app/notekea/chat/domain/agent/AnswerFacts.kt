@@ -51,8 +51,7 @@ internal object AnswerFacts {
      * name aside.
      */
     fun notesLost(conclusion: String, found: List<String>, answer: String): List<String> {
-        val concluded = told(answer = conclusion.lowercase())
-        val said = answer.lowercase()
+        val concluded = told(answer = conclusion)
 
         // Vendor call was told of from the search that found it, never read (held-out 11, 2026-12-16).
         return found
@@ -69,10 +68,16 @@ internal object AnswerFacts {
             .map { it.replace(regex = NAME_DATE, replacement = "") }
             .filter { it.length >= MIN_NAME }
             .distinct()
-            .filter {
-                it.lowercase() in concluded && it.lowercase() !in said
+            .filter { name ->
+                isNamed(name = name, text = concluded) && !isNamed(name = name, text = answer)
             }
     }
+
+    // Whether [text] writes [name] whole: "mañana" says no Ana.
+    private fun isNamed(name: String, text: String): Boolean = Regex(
+        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = name)}(?![\\p{L}\\p{N}])",
+        option = RegexOption.IGNORE_CASE
+    ).containsMatchIn(input = text)
 
     /** Whether [sources] write every name, date and figure [answer] does. */
     fun isBacked(answer: String, sources: List<String>): Boolean {

@@ -72,6 +72,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat understands what you ask in any language, not only by words it knew in English and Spanish.
+- The chat adds nothing beside the change you ask for: no tag, note or link of its own.
+- "Add them to my list" adds everything the last answer named, as boxes when the list has boxes, and makes no note
+  beside it.
+- Tips the chat copies from a web page into a note keep the link of their page.
+- A note written from several short notes no longer says what none of them says.
+- "Save it as a note in Meetings" keeps the text you mean instead of an empty template.
 - The chat takes a line out of a note ("take Deep Work off my reading list"), shown struck through on its card, with
   Undo; only that very line, never one like it.
 - A sentence changed by the chat no longer takes the rest of its line with it.

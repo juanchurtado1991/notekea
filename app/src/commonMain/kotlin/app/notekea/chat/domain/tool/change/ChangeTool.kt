@@ -129,7 +129,7 @@ class ChangeTool(
     )
 
     // Why the step is not added, every time: the vault cannot take it, or the task does not ask it.
-    private fun notAddedOf(
+    private suspend fun notAddedOf(
         call: ToolCall,
         step: PlannedStep,
         before: List<PlannedStep>,
@@ -314,7 +314,11 @@ class ChangeTool(
     }
 
     // A change the task does not ask, every time; a call another tool is for, once.
-    private fun refusedOf(step: PlannedStep, context: ToolContext, words: NewNoteWords): String? {
+    private suspend fun refusedOf(
+        step: PlannedStep,
+        context: ToolContext,
+        words: NewNoteWords
+    ): String? {
         val template = ChangeChecks
             .notTemplate(
                 step = step,

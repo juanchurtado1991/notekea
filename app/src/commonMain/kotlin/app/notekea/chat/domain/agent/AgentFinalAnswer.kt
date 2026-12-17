@@ -113,11 +113,15 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return FoundAnswer(text = answer, held = held)
     }
 
-    // Written twice and still short of a note, an answer gives way to the move's own, when that one tells of every
-    // note and what was found backs it.
+    // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
+    // the answer tells of and what was found backs it.
     private fun isShortOfNotes(answer: String, summary: String, looked: List<String>): Boolean {
         val lost = AnswerFacts.notesLost(conclusion = summary, found = looked, answer = answer)
-        return lost.isNotEmpty() && AnswerFacts.isBacked(answer = summary, sources = looked)
+        val dropped = AnswerFacts.notesLost(conclusion = answer, found = looked, answer = summary)
+
+        return lost.isNotEmpty() &&
+            dropped.isEmpty() &&
+            AnswerFacts.isBacked(answer = summary, sources = looked)
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to

@@ -201,7 +201,7 @@ class RunTurnUseCase(
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
             waiting = context.waiting,
-            reading = route.asked,
+            reading = route.asked?.after(done = context.done),
             words = ModelWordsReader(llmEngine, modelJson),
             templates = vaultSettings?.templates(vaultPath = vaultPath)?.folder
         )

@@ -2,6 +2,8 @@ package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.loop.ReadingReply
+import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
@@ -163,5 +165,31 @@ class RequestReaderTest {
     fun `a reply that is no reading says nothing`() = runTest {
         engine.reply = { "Sure!" }
         assertNull(actual = reader.of(task = "what's due this week?"))
+    }
+
+    // The review of 2026-12-16: what a message before asked and was never done was refused as asked by no one.
+    @Test
+    fun `what the messages before asked done is kept apart from the newest's`() = runTest {
+        engine.reply = { messages ->
+            val isTag = "tag" in messages.last().text
+            ReadingReply.of(if (isTag) AskedChange.TAG else AskedChange.ADD_TASK)
+        }
+
+        val read = reader.of(task = "add pack to Trip${PastedText.GOES_ON}and tag it travel")
+
+        val step = ActionStep(kind = ActionKind.ADD_TASK)
+
+        assertEquals(
+            expected = listOf(
+                setOf(AskedChange.TAG),
+                setOf(AskedChange.ADD_TASK),
+                emptySet()
+            ),
+            actual = listOf(
+                read?.changes,
+                read?.earlier,
+                read?.after(done = listOf(step))?.earlier
+            )
+        )
     }
 }

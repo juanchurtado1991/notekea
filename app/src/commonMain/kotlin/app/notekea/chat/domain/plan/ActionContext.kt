@@ -29,7 +29,9 @@ data class ActionContext(
     val working: String? = null,
     val asksBeforePages: Boolean = false,
     // The changes of the card this turn's one replaces, given to its checks only.
-    val waiting: List<ActionStep> = emptyList()
+    val waiting: List<ActionStep> = emptyList(),
+    // The changes done already of the request this turn goes on with, which are not asked again.
+    val done: List<ActionStep> = emptyList()
 ) {
     /**
      * The context as the model reads it, a line each. The last answer's charts are said apart: "add a step to the

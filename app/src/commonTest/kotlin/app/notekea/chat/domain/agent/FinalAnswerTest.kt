@@ -181,6 +181,32 @@ class FinalAnswerTest {
             )
         }
 
+    // The review of 2026-12-16: the move's own told of Vendor call and left Kickoff out, which the answer had.
+    @Test
+    fun `a short answer stays when the move's own leaves out a note it tells of`() = runTest {
+        val some = "Kickoff: the launch."
+
+        engine.reply = { messages ->
+            val isAsked = messages.first().text.startsWith(prefix = "Say how much")
+            if (isAsked) """{"holds":"all"}""" else some
+        }
+
+        val answer = finalAnswer.written(
+            task = "october's meetings, quick summary",
+            found = listOf(
+                "read \"Kickoff\" (2 words):\nThe launch.",
+                "read \"Vendor call\" (1 word):\nQuartz."
+            ),
+            summary = "In Vendor call, quartz.",
+            memory = emptyList(),
+            onText = {},
+            isOfEach = true,
+            short = "quick summary"
+        )
+
+        assertEquals(expected = some, actual = answer.text)
+    }
+
     // Held-out 11 (2026-12-16): "resumen rapido" of October's meetings lost the vendor call its conclusion told.
     @Test
     fun `a short answer about each of several notes leaves none of them out, one about a note may be as short`() =

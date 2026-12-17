@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.loop.route
 
+import app.notekea.chat.domain.plan.ActionStep
+
 /**
  * What a request asks for, as the model read it ([RequestReader]), in whatever language it is written: the words that
  * ask for the web ([web]) and that say how short its answer must be ([short]), the person's own or empty when none do,
@@ -13,9 +15,15 @@ data class Asked(
     val time: String = "",
     val isTimed: Boolean = time.isNotEmpty(),
     // The words that name the note, list or folder to change, or where something is to be put.
-    val place: String = ""
+    val place: String = "",
+    // What the messages before the newest that asks for changes asked done, and it does not.
+    val earlier: Set<AskedChange> = emptySet()
 ) {
     val isWeb: Boolean = web.isNotEmpty()
+
+    /** The reading once the changes [done] of the messages before are made: what those asked is not asked again. */
+    fun after(done: List<ActionStep>): Asked =
+        if (done.isEmpty()) this else copy(earlier = emptySet())
 
     /** What it asks written in the notes: a note to tag, link, move, rename or delete has nothing written in it. */
     val writes: Writes = when {

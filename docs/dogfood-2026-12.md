@@ -1123,3 +1123,38 @@ pool 384/435 and 392/439 (main 384 and 391). Failing: suite 9, 25, 26 and held-o
 time added with no link. **The second fresh batch: 27 of 32** (23 and 4; 29 pass it), no text lost, nothing unasked
 proposed. Its causes, as the judge may tell them: answered from another field than the one asked about, a list in place
 of the change, a reply too long, no web offered under a lack, and a look-up asked for that only searched the notes.
+
+## 2026-12-16 and 17, a request read once and no lists of words (runs rules7 to rules17)
+
+The developer's rule: a list of words that guesses what a request asks "is a patch and works in one language". All of them
+are gone from the chat. The model reads the request once (`RequestReader`, `Asked`: the words that ask for the web, the
+changes asked, how short, where and when), copying the person's own words; a rule that needs one thing more asks a small
+question of its own (`WordsQuestions`, read by `ModelWordsReader`). Words that are not the request's own are dropped; a
+question that could not be read holds nothing back. Rules are told by one engine, which fails its tests when two work
+against each other (`TurnRules`, `RuleClash`). A classifier trained for it was tried, was not reliable and was deleted.
+
+| Request | What happened | Fix |
+|---|---|---|
+| "añade la tarea: buscar en internet vuelos a Roma" (practice 9 of the 18th; the second batch) | The task added, then a tag no one asked for | Once the proposal holds what is asked, a change of another kind is refused each time (`AskedOtherwise.besideOf`) |
+| A change asked for (the second batch) | Only a text in answer, its tools never called | Told once to make it or say why it cannot (`NeedlessEnd.answeredOf`) |
+| "and tag it travel" after a card already done | The card's own changes asked again | An earlier message's changes go on only while its card waits (`ToolContext.waiting`) |
+| "creala como nota en Meetings" (suite 9) | The Meeting template, empty, in place of the answer to keep | A note whose text the request gives is never made from a template (`AsWritten`) |
+| "a note pulling together everything about focus time vs meetings" (fresh 2) | "Meetings are necessary for coordination", in no note | The writer was asked for 240 words of notes holding 150: never more than they hold, 60 at least (`WritePrompt.askedFor`) |
+| "add them to my reading list" (fresh web 6) | Four of the five books named; plain bullets under boxes; a note of one of them | What the last answer named and the text lacks is told once (`AnswerItemsLost`); bullets take the list's open box (`ListedLine`); no new note once the note meant has its lines (`NewNoteOfTarget`) |
+| "cuánto cuesta el metro de encimera de cuarzo?", then the web (fresh web 5) | Asked for the country, never searched | What a thing costs is no search of where to buy it (`WordsQuestions.BUYING`) |
+| "ponle un total a la tabla" (held-out 2) | A new note in place of the table's row | With no note meant, text asked goes in the one note it is written from (`NewNoteOfTarget.changedOf`) |
+| "actually add it to my garden plan instead" (suite3 web 5) | Three tips copied from a page, with no link; told a tip was lost when it was there | With no link left, each line cites the page read that backs it (`AnswerCited`); a line with every word of an item says it (`AnswerItemsLost`) |
+
+**What not to do:** asking "does it ask for a new note?" alone read "add them to my reading **list**" as a list to be
+made, and another example did not change it: words that name the note there is ask for none, by the code.
+
+**A measurement took the PC down** (2026-12-16, 16:58): the pool used a Gradle daemon the Claude app had started, and the
+system, out of memory, closed both. Measurements run in their own service with a memory limit and no shared daemon.
+
+**Run rules17** (Linux, Compact, `c9e6423cf`): suite 61/66 (92.4 %), the pool 386/435 and 392/439 (main 384 and 391).
+**Both fresh batches pass:** the first 31 of 32 (25 and 6), the second, still unread, 29 of 32 (23 and 6); 29 pass a batch.
+Nothing unasked proposed and nothing lost in any of them. A judge with no context read both batches on rules16, whose
+conversations are word for word those of rules17; the suite is the one read on rules11, with every case that changed
+since. Failing: suite 6, 9 and 25, held-out 11 (a short summary leaves out Vendor call), held-out web 5, and fresh 2
+(Retro October never read). The second batch's causes, as the judge may tell them: a change asked for answered as not
+found, figures that disagree told without saying which meet the question, and a reply longer than asked.

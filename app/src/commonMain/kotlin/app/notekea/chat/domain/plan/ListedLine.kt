@@ -37,7 +37,12 @@ internal object ListedLine {
             .filter { it.isNotBlank() }
             .takeLast(n = ITEMS)
 
-        val isBullets = lines.all { BULLET.matches(input = it) }
+        // A sentence is a remark, never one more thing of the list: "- Ana recommended it." is no task.
+        val isBullets = lines.all {
+            BULLET.matches(input = it) &&
+                it.length <= MOST &&
+                !it.trimEnd().endsWith(char = '.')
+        }
 
         val isBoxes = last.size == ITEMS && last.all {
             LINKED_BOX.matches(input = it)

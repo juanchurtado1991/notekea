@@ -30,9 +30,12 @@ internal class RequestReader(
             readOf(said = PastedText.wordsOf(request = message)) ?: return null
         }
 
+        val changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty()
+
         return Asked(
             web = read.firstOrNull { it.isWeb }?.web.orEmpty(),
-            changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty(),
+            changes = changes,
+            earlier = read.flatMap { it.changes }.toSet() - changes,
             // The newest message's own: the length the one before asked was of its answer.
             short = read.first().short,
             time = read.first().time,
