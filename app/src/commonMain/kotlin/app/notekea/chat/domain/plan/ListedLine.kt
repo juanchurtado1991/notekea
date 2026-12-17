@@ -15,11 +15,42 @@ internal object ListedLine {
     private val BOX = Regex(pattern = "\\[.]\\s+")
     private val ENDED = Regex(pattern = "(\\d{4}-\\d{2}-\\d{2}|\\^[\\w-]+)$")
 
+    private val BULLET = Regex(pattern = "^[-*+]\\s+(?!\\[.]\\s)\\S.*")
+    private val LINKED_BOX = Regex(pattern = "^[-*+]\\s+\\[.]\\s+\\[.*")
+
     private const val ITEMS = 2
     private const val MOST = 160
 
     /** [text] as it goes at the end of [body]: an item when [body] ends in a list of them, else as it is. */
-    fun of(text: String, body: String): String {
+    fun of(text: String, body: String): String = boxedOf(
+        text = text,
+        body = body
+    ) ?: itemOf(text = text, body = body)
+
+    // Bullets under a list of links with boxes take its open box: three books went to a reading list as plain bullets
+    // under "- [ ] [[Dune]]" (the first batch's web 6, 2026-12-16). Null when [text] or [body] is anything else.
+    private fun boxedOf(text: String, body: String): String? {
+        val lines = text.trim().lines()
+
+        val last = body
+            .lines()
+            .filter { it.isNotBlank() }
+            .takeLast(n = ITEMS)
+
+        val isBullets = lines.all { BULLET.matches(input = it) }
+
+        val isBoxes = last.size == ITEMS && last.all {
+            LINKED_BOX.matches(input = it)
+        }
+
+        if (!isBullets || !isBoxes) return null
+
+        return lines.joinToString(separator = "\n") {
+            marksAfter(item = last.last()) + it.drop(n = 2).trim()
+        }
+    }
+
+    private fun itemOf(text: String, body: String): String {
         val lines = text.lines().filter { it.isNotBlank() }
         val line = lines.firstOrNull()?.trim().orEmpty()
         val link = lines.getOrNull(index = 1)?.trim()
