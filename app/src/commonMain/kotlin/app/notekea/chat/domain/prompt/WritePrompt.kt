@@ -60,6 +60,8 @@ object WritePrompt {
         "Write, as a short list, what this part of the note says that matters for the request, in the language of " +
             "the request. Keep names, numbers, dates and conditions; add nothing it does not say."
 
+    private const val CHARS_A_WORD = 6
+    private const val LEAST_WORDS = 60
     private const val BASE_WORDS = 120
     private const val WORDS_PER_NOTE = 20
     private const val CHARS_PER_WORD = 40
@@ -88,6 +90,15 @@ object WritePrompt {
         chars: Int = 0
     ): Int = (BASE_WORDS + WORDS_PER_NOTE * notes + chars / CHARS_PER_WORD)
         .coerceAtMost(maximumValue = MAX_WORDS)
+
+    /**
+     * The length a note of at most [words] is asked for when what it is written from holds [chars] characters: never
+     * more words than they are, as one asked for 240 of five notes of twelve words each filled them with what none
+     * says ("meetings are necessary for coordination", the first batch's 2, 2026-12-16).
+     */
+    fun askedFor(words: Int, chars: Int): Int = (chars / CHARS_A_WORD)
+        .coerceAtLeast(minimumValue = LEAST_WORDS)
+        .coerceAtMost(maximumValue = words)
 
     /** A body written from [sources] (each as the note cites it, a note or a page, and its text or digest). */
     fun fromNotes(

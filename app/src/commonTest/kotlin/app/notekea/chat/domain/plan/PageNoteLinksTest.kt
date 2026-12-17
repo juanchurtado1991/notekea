@@ -72,4 +72,15 @@ class PageNoteLinksTest {
         val expected = words * 3 + 200
         assertEquals(expected = expected, actual = most)
     }
+
+    // The first batch's 2 (2026-12-16): five notes of a line each asked for 240 words were filled with what none says.
+    @Test
+    fun `a note is asked for no more words than what it is written from`() {
+        assertEquals(
+            expected = listOf(60, 150, 240),
+            actual = listOf(100, 900, 9_000).map { chars ->
+                WritePrompt.askedFor(words = 240, chars = chars)
+            }
+        )
+    }
 }

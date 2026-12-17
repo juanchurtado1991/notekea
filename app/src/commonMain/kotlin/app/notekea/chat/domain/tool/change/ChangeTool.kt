@@ -329,6 +329,8 @@ class ChangeTool(
         if (refused != null) return refused
 
         val otherwise = AskedOtherwise.heldOf(step = step, context = context)
+            ?: AnswerItemsLost.heldOf(step = step, context = context)
+
         if (otherwise != null) return otherwise
 
         // A chart's turn appends only the chart's embed ([Skill.appends]).
