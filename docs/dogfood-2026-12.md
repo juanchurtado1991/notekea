@@ -1144,6 +1144,7 @@ against each other (`TurnRules`, `RuleClash`). A classifier trained for it was t
 | "cuánto cuesta el metro de encimera de cuarzo?", then the web (fresh web 5) | Asked for the country, never searched | What a thing costs is no search of where to buy it (`WordsQuestions.BUYING`) |
 | "ponle un total a la tabla" (held-out 2) | A new note in place of the table's row | With no note meant, text asked goes in the one note it is written from (`NewNoteOfTarget.changedOf`) |
 | "actually add it to my garden plan instead" (suite3 web 5) | Three tips copied from a page, with no link; told a tip was lost when it was there | With no link left, each line cites the page read that backs it (`AnswerCited`); a line with every word of an item says it (`AnswerItemsLost`) |
+| "agenda: go over the inspector panel" after a meeting note from the template (held-out 20) | The line appended with no heading, at the note's end under Decisions | Text whose words name one heading of the note goes under it, the heading read from the note in any language (`SectionNamed`, `AppendTool`); append's description says text for a section starts with its heading |
 
 **What not to do:** asking "does it ask for a new note?" alone read "add them to my reading **list**" as a list to be
 made, and another example did not change it: words that name the note there is ask for none, by the code.

@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tool.app.DateTool
 import app.notekea.chat.domain.tool.app.DaysTool
 import app.notekea.chat.domain.tool.app.ShowTools
 import app.notekea.chat.domain.tool.app.TallyTool
+import app.notekea.chat.domain.tool.change.AppendTool
 import app.notekea.chat.domain.tool.change.ChangeLineTool
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.MemoryTool
@@ -75,6 +76,7 @@ class LoopTools(
         val linking = looking + links
         val shows = ShowTools.of(setTheme = { actionRunner.setTheme(theme = it) })
         val changes = ChangeTools
+        val append = AppendTool(noteTextCache = noteTextCache)
 
         return Toolsets(
             byKind = mapOf(
@@ -84,7 +86,7 @@ class LoopTools(
                     changes.writeNote,
                     changes.createNote,
                     changes.notesFromText,
-                    changes.append,
+                    append,
                     changes.rewriteNote,
                     // A note written often comes with a task for it; the router may also send "add a task" here.
                     changes.addTask,
@@ -113,7 +115,7 @@ class LoopTools(
                     // it, the E4B appended a pomodoro research to a note of its own choosing, twelve times).
                     changes.writeNote,
                     // "Look up … and add it to my trip note": what the pages say, appended with their links.
-                    changes.append,
+                    append,
                     ask,
                     propose,
                     answer
@@ -137,7 +139,7 @@ class LoopTools(
         DateTool(),
         ChangeTools.writeNote,
         ChangeTools.createNote,
-        ChangeTools.append,
+        AppendTool(noteTextCache = noteTextCache),
         ChangeTools.rewriteNote,
         ChangeTools.addTag,
         ChangeTools.setProperty,
