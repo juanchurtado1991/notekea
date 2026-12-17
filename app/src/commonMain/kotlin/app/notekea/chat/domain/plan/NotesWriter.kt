@@ -63,7 +63,10 @@ internal class NotesWriter(
             request = request,
             what = step.text.orEmpty(),
             sources = given,
-            words = words,
+            words = WritePrompt.askedFor(
+                words = words,
+                chars = chars + request.length
+            ),
             isGeneral = isGeneral
         )
 
