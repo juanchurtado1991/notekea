@@ -1,7 +1,14 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -41,6 +48,36 @@ class AskedOtherwiseTest {
                 toldOf(ActionKind.APPEND_TEXT, AskedChange.MOVE),
                 toldOf(ActionKind.ADD_TAG, AskedChange.MOVE)
             )
+        )
+    }
+
+    // Review of the second batch (2026-12-16): a later message's change brought back those of a card already done.
+    @Test
+    fun `a change of an earlier message goes on only while its card waits`() = runTest {
+        val told = listOf(emptySet(), setOf(ActionKind.APPEND_TEXT)).map { waiting ->
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = listOf(entry(path = "Trip.md")),
+                task = "add pack the bags to Trip${PastedText.GOES_ON}and tag it travel",
+                openNote = null,
+                waiting = waiting,
+                reading = Asked(web = "", changes = setOf(AskedChange.TAG))
+            )
+
+            val call = ToolCall(
+                name = ChangeTools.append.name,
+                arguments = mapOf("note" to "Trip", "text" to "Pack the bags")
+            )
+
+            "does not ask for that" in ChangeTools
+                .append
+                .run(call = call, context = context)
+                .forModel
+        }
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = told
         )
     }
 }

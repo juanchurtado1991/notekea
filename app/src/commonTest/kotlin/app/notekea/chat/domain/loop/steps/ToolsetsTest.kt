@@ -79,9 +79,21 @@ class ToolsetsTest {
                 .any { it.name == ChangeTools.writeNote.name }
         }
 
+        // "And tag it travel" after a research writes nothing, and is a change.
+        val tagged = toolsets
+            .of(
+                kind = WorkKind.WEB,
+                task = "look it up online",
+                isWeb = true,
+                writes = Writes.NOTHING,
+                isChange = true
+            )
+            .tools
+            .any { it.name == ChangeTools.writeNote.name }
+
         assertEquals(
-            expected = listOf(false, true, true, true),
-            actual = named
+            expected = listOf(false, true, true, true, true),
+            actual = named + tagged
         )
     }
 

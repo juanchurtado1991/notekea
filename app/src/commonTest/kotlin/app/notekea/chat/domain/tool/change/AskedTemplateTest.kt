@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.words.SaidWords
@@ -9,6 +10,7 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * "Crea una nota de reunión con Ana para hoy usando la plantilla de reuniones" left Templates/Meeting out, as the task
@@ -55,4 +57,15 @@ class AskedTemplateTest {
                 }
             )
         }
+
+    // Suite3 9 (2026-12-16): "creala como nota en Meetings" made the meeting template, and kept none of the answer.
+    @Test
+    fun `an answer to keep is never made from a template, its text would be lost`() = runTest {
+        val said = saidFor(
+            task = "creala como nota en Meetings${PastedText.KEPT}El lanzamiento es en noviembre.",
+            template = "Meetings"
+        )
+
+        assertTrue(actual = "the template \"Templates/Meeting\"" in said)
+    }
 }
