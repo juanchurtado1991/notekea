@@ -5,8 +5,7 @@ import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.UrlsNamed
 
 /**
- * What a request asks of the web by what it writes (`docs/agent-web.md`): the pages whose address it writes, and
- * whether it asks for a note, so a note written from the web is not left as an answer.
+ * What a request asks of the web by what it writes (`docs/agent-web.md`): the pages whose address it writes.
  */
 internal object WebAsked {
     /** The request the web's offer makes of [question], in the words of its button (`chat_web_search_request`). */
@@ -17,7 +16,7 @@ internal object WebAsked {
 
     private val OFFERS = listOf("Search the web: ", "Busca en internet: ")
 
-    // An address's dots would end the sentence the note is asked for in: "add what https://a.org/b says to my note".
+    // A page's address, whose words are the page's and not the request's.
     private val ADDRESS = Regex(pattern = "https?://\\S+")
 
     /**

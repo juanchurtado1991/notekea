@@ -58,10 +58,9 @@ internal object AsWritten {
             val isNote = context.noteNamed(name = value) != null
             val isVaults = ChangeChecks.isTemplate(name = value, context = context)
 
-            // A text the request gives is the note: made from the template, "save it in Meetings" kept none of the
-            // answer (suite3 9, 2026-12-16).
-            val isGiven =
-                called.kind == ActionKind.CREATE_NOTE && PastedText.of(request = task) != null
+            // An answer to keep is the note: made from the template, "save it in Meetings" kept none of it (suite3 9,
+            // 2026-12-16). Any other second line leaves the template the person names.
+            val isGiven = called.kind == ActionKind.CREATE_NOTE && PastedText.KEPT in task
 
             if (isTemplate) {
                 isGiven || (!(isAsked && (isVaults || isNamed)) && !(isNote && isNamed))

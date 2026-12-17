@@ -14,8 +14,10 @@ import app.notekea.chat.domain.loop.route.AskedChange.RENAME
 import app.notekea.chat.domain.loop.route.AskedChange.TAG
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.ChangeQuestions
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -53,9 +55,17 @@ internal object AskedOtherwise {
      * What the model is told when [step] is not the change asked, else null: a task each time it is tried, and any
      * other once the proposal holds what is asked; before that, once.
      */
-    fun heldOf(step: PlannedStep, context: ToolContext): String? {
+    suspend fun heldOf(step: PlannedStep, context: ToolContext): String? {
         val kind = step.kind
-        val asked = context.reading?.changes.orEmpty()
+
+        // What a message before asked and was never done is asked still: "add pack the bags to Trip" that found no such
+        // note, then "it is Lisbon trip, and tag it travel" (the review of 2026-12-16).
+        val asked = context
+            .reading
+            ?.let {
+                it.changes + it.earlier
+            }
+            .orEmpty()
 
         // One the card still waiting holds goes on the card that replaces it (`WaitingChanges`); one of a card already
         // done is not asked again by "and tag it travel".
@@ -64,11 +74,28 @@ internal object AskedOtherwise {
 
         val made = context.work.changes.map { it.kind }.toSet()
         val beside = besideOf(kind = kind, asked = asked, made = made)
-        if (beside != null) return beside
+
+        if (beside != null) {
+            return beside.takeIf {
+                !isSaid(kind = kind, context = context)
+            }
+        }
 
         return of(kind = kind, asked = asked)?.takeIf {
             kind == ActionKind.ADD_TASK || context.work.warn(about = "${kind.written} otherwise")
         }
+    }
+
+    // Whether the newest message's words ask for a change of [kind], asked on its own before it is refused each time:
+    // its reading may have left it out. Words no one could read hold nothing back.
+    private suspend fun isSaid(kind: ActionKind, context: ToolContext): Boolean {
+        val question = ChangeQuestions.of(kind = kind) ?: return false
+        val newest = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
+
+        return context.wordsFor(
+            question = question,
+            text = PastedText.wordsOf(request = newest)
+        ) != ""
     }
 
     // Whether the text added writes the place the request names, its heading: "agenda: go over the inspector panel" is
@@ -117,13 +144,23 @@ internal object AskedOtherwise {
             }
         }
 
-        return BESIDE_UNASKED.takeIf {
-            isMade && !isAnswer
+        if (!isMade || isAnswer) return null
+
+        val isWhole = asked.all { change ->
+            made.any {
+                change in BESIDE[it].orEmpty()
+            }
         }
+
+        return if (isWhole) BESIDE_UNASKED else REST_ASKED
     }
 
     private const val BESIDE_UNASKED =
         "The proposal holds what the task asks, and nothing it does not ask for is added. Call propose now."
+
+    private const val REST_ASKED =
+        "The task does not ask for that, and nothing it does not ask for is added. If something it " +
+            "asks is not in the proposal yet, add that; else call propose now."
 
     private const val TASK_UNASKED =
         "The task asks for no task, and nothing it does not ask for is added. When the " +

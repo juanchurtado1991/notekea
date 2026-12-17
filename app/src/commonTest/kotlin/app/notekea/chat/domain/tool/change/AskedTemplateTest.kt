@@ -68,4 +68,15 @@ class AskedTemplateTest {
 
         assertTrue(actual = "the template \"Templates/Meeting\"" in said)
     }
+
+    // The review of 2026-12-16: a thanks under the request left out the template it names.
+    @Test
+    fun `a second line under the request leaves the template it names`() = runTest {
+        val said = saidFor(
+            task = "crea una nota de reunión con Ana usando la plantilla de reuniones\n\ngracias!",
+            template = "Templates/Meeting"
+        )
+
+        assertTrue(actual = "Left out" !in said && "left out" !in said)
+    }
 }

@@ -92,9 +92,9 @@ object WritePrompt {
         .coerceAtMost(maximumValue = MAX_WORDS)
 
     /**
-     * The length a note of at most [words] is asked for when what it is written from holds [chars] characters: never
-     * more words than they are, as one asked for 240 of five notes of twelve words each filled them with what none
-     * says ("meetings are necessary for coordination", the first batch's 2, 2026-12-16).
+     * The length a note of at most [words] is asked for when what it is written from holds [chars] characters: no
+     * more words than they are, [LEAST_WORDS] at least, as one asked for 240 of five notes of twelve words each
+     * filled them with what none says ("meetings are necessary for coordination", the first batch's 2, 2026-12-16).
      */
     fun askedFor(words: Int, chars: Int): Int = (chars / CHARS_A_WORD)
         .coerceAtLeast(minimumValue = LEAST_WORDS)
