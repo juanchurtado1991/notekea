@@ -1124,7 +1124,7 @@ time added with no link. **The second fresh batch: 27 of 32** (23 and 4; 29 pass
 proposed. Its causes, as the judge may tell them: answered from another field than the one asked about, a list in place
 of the change, a reply too long, no web offered under a lack, and a look-up asked for that only searched the notes.
 
-## 2026-12-16 and 17, a request read once and no lists of words (runs rules7 to rules17)
+## 2026-12-16 and 17, a request read once and no lists of words (runs rules7 to rules18)
 
 The developer's rule: a list of words that guesses what a request asks "is a patch and works in one language". All of them
 are gone from the chat. The model reads the request once (`RequestReader`, `Asked`: the words that ask for the web, the
@@ -1158,3 +1158,11 @@ conversations are word for word those of rules17; the suite is the one read on r
 since. Failing: suite 6, 9 and 25, held-out 11 (a short summary leaves out Vendor call), held-out web 5, and fresh 2
 (Retro October never read). The second batch's causes, as the judge may tell them: a change asked for answered as not
 found, figures that disagree told without saying which meet the question, and a reply longer than asked.
+
+**The review** (an agent with no context, 8 findings, before any of it left this branch): what an earlier message asked
+and was never done was refused each time (`Asked.earlier`, dropped once its card is done); a change refused beside part of
+what is asked called the proposal whole; a change its reading left out had no way in, so its words are asked first
+(`ChangeQuestions`); any second line dropped the template asked for; "Ana" was found in "mañana"; a summary could replace
+an answer and lose one of its notes; a remark under a reading list became a task. **Run rules18** (`52e97461c`) has the same
+conversations as rules17, word for word, and the same pools. `1.14-02` of the Auto-Test failed once and passed when run
+again, with nothing of its own changed: its cause is not known.
