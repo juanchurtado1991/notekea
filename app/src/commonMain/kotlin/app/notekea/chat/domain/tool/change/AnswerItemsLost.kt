@@ -4,6 +4,7 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The things the chat's last answer named in bold that a text added from it leaves out: "add them to my reading list"
@@ -15,7 +16,7 @@ internal object AnswerItemsLost {
         val answer = context.lastAnswer
         if (step.kind != ActionKind.APPEND_TEXT || answer == null) return null
 
-        val text = step[ActionField.TEXT].orEmpty().lowercase()
+        val lines = step[ActionField.TEXT].orEmpty().lines().map { wordsOf(text = it) }
 
         val named = BOLD
             .findAll(input = answer)
@@ -24,8 +25,11 @@ internal object AnswerItemsLost {
             .distinctBy { it.lowercase() }
             .toList()
 
-        val (added, left) = named.partition {
-            it.lowercase() in text
+        // A line with every word of it says it: "Regular pruning and harvesting" was told as lost from "Regular
+        // pruning and frequent harvesting" (suite3 web 5, 2026-12-16).
+        val (added, left) = named.partition { item ->
+            val words = wordsOf(text = item)
+            lines.any { it.containsAll(elements = words) }
         }
 
         val isLost =
@@ -42,6 +46,12 @@ internal object AnswerItemsLost {
             "when it means only some, call ${ChangeTools.append.name} again with the same text."
     }
 
+    private fun wordsOf(text: String): Set<String> = WORD
+        .findAll(input = TextFolder.fold(text = text).lowercase())
+        .map { it.value }
+        .toSet()
+
+    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     private val BOLD = Regex(pattern = "\\*\\*([^*\\n]+)\\*\\*")
     private const val LEAST = 2
 }

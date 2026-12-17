@@ -28,6 +28,34 @@ class AnswerCitedTest {
         )
     }
 
+    // Suite3 web 5 (2026-12-16): the answer cites the page read again in other words, and no tip copied had a link.
+    @Test
+    fun `a line of a page read again cites it, though the answer says it in other words`() {
+        val page = ReadPage(
+            address = "https://basil.org/blooms",
+            text = "Cut the spikes at once with disinfected scissors, close to where the leaves begin."
+        )
+
+        val own =
+            "- Water the beds on Sundays, then sweep the path and put the hose away in the shed."
+
+        val step = PlannedStep(
+            kind = ActionKind.APPEND_TEXT,
+            fields = mapOf(
+                ActionField.TEXT to "- Cut the spikes with disinfected scissors where the leaves begin.\n" +
+                    "$own"
+            )
+        )
+
+        assertEquals(
+            expected = "- Cut the spikes with disinfected scissors where the leaves begin. " +
+                "([basil.org](https://basil.org/blooms))\n$own",
+            actual = AnswerCited
+                .of(steps = listOf(step), answer = ANSWER, read = listOf(page))
+                .single()[ActionField.TEXT]
+        )
+    }
+
     // Practice web 3 (2026-12-16): cooking times read in Spanish, added in English, had no link.
     @Test
     fun `text in another language than its page is cited by the figures the page writes`() {

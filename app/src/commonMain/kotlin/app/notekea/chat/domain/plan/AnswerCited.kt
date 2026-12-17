@@ -34,7 +34,12 @@ internal object AnswerCited {
                 task = task
             )
 
-            step.copy(fields = step.fields + (ActionField.TEXT to sourced))
+            // Still with no link, each line is of the page read that backs it: tips copied from a page read again had
+            // none, as the answer said them in other words (suite3 web 5, 2026-12-16).
+            val linked =
+                if ("http" in sourced) sourced else PageCited.of(text = sourced, pages = read)
+
+            step.copy(fields = step.fields + (ActionField.TEXT to linked))
         }
     }
 
