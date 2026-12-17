@@ -10,6 +10,7 @@ import app.notekea.chat.domain.loop.steps.QuestionBeside
 import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
@@ -64,6 +65,7 @@ internal object TurnSetup {
             task = turn.task,
             isWeb = route.isWeb,
             writes = route.asked?.writes,
+            isChange = route.asked?.changes?.isNotEmpty() == true,
             isAsked = QuestionBeside.isIn(context = turn)
         )
 
@@ -90,6 +92,7 @@ internal object TurnSetup {
         routed: WorkKind? = null,
         lastAnswer: String? = null,
         reading: Asked? = null,
+        waiting: List<ActionStep> = emptyList(),
         words: WordsReader? = null,
         templates: String? = null
     ): ToolContext = ToolContext(
@@ -111,6 +114,7 @@ internal object TurnSetup {
         remembered = remembered.map { it.text },
         routed = routed,
         lastAnswer = lastAnswer,
+        waiting = waiting.map { it.kind }.toSet(),
         reading = reading,
         words = words,
         templates = templates ?: TemplateSettings.DEFAULT_FOLDER

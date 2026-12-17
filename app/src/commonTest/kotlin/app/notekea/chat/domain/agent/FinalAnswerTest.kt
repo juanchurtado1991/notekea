@@ -144,6 +144,43 @@ class FinalAnswerTest {
             )
         }
 
+    // Held-out 11 again (2026-12-16): told of the call left out, the answer written again left it out too.
+    @Test
+    fun `a short answer still short of a note gives way to the move's own only when what was found backs it`() =
+        runTest {
+            val some = "Kickoff: the launch."
+            val backed = "In Kickoff, the launch. In Vendor call, quartz."
+            val invented = "In Kickoff, the launch. In Vendor call, quartz for 900."
+
+            engine.reply = { messages ->
+                if (messages.first().text.startsWith(prefix = "Say how much")) {
+                    """{"holds":"all"}"""
+                } else {
+                    some
+                }
+            }
+
+            val answers = listOf(backed, invented).map { summary ->
+                finalAnswer.written(
+                    task = "october's meetings, quick summary",
+                    found = listOf(
+                        "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
+                        "read \"Vendor call\" (2 words):\nQuartz."
+                    ),
+                    summary = summary,
+                    memory = emptyList(),
+                    onText = {},
+                    isOfEach = true,
+                    short = "quick summary"
+                )
+            }
+
+            assertEquals(
+                expected = listOf(backed, some),
+                actual = answers.map { it.text }
+            )
+        }
+
     // Held-out 11 (2026-12-16): "resumen rapido" of October's meetings lost the vendor call its conclusion told.
     @Test
     fun `a short answer about each of several notes leaves none of them out, one about a note may be as short`() =

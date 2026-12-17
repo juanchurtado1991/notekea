@@ -75,7 +75,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val isBrief = short.isNotEmpty()
         val isLeft = (isBrief && !isOfEach) || AnswerPrompt.isNotFoundReply(text = first)
 
-        val kept = if (isLeft) {
+        val told = if (isLeft) {
             first
         } else {
             keptOf(
@@ -92,6 +92,14 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             )
         }
 
+        val isShort =
+            isBrief &&
+                !isLeft &&
+                isShortOfNotes(answer = told, summary = summary, looked = looked)
+
+        if (isShort) onText(summary)
+        val kept = if (isShort) summary else told
+
         // Sums written out are done again: a small model adds badly.
         val text = SumsChecked.corrected(text = kept)
 
@@ -103,6 +111,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             .ifEmpty { summary }
 
         return FoundAnswer(text = answer, held = held)
+    }
+
+    // Written twice and still short of a note, an answer gives way to the move's own, when that one tells of every
+    // note and what was found backs it.
+    private fun isShortOfNotes(answer: String, summary: String, looked: List<String>): Boolean {
+        val lost = AnswerFacts.notesLost(conclusion = summary, found = looked, answer = answer)
+        return lost.isNotEmpty() && AnswerFacts.isBacked(answer = summary, sources = looked)
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
