@@ -64,4 +64,21 @@ class SectionNamedTest {
             actual = unchanged + headed + inside
         )
     }
+
+    @Test
+    fun `text for the section that runs to the note's end, as the title's does, gets no heading`() {
+        val title = SectionNamed.headed(
+            text = "- [ ] [[Slow Productivity]]",
+            note = "# Reading list\n\n- [ ] [[Dune]]\n",
+            said = "add Slow Productivity to my reading list"
+        )
+
+        val last = SectionNamed.headed(
+            text = "ship it",
+            note = "# Sync\n\n## Agenda\n- \n\n## Decisions\n- \n",
+            said = "decisions: ship it"
+        )
+
+        assertEquals(expected = listOf("- [ ] [[Slow Productivity]]", "ship it"), actual = listOf(title, last))
+    }
 }
