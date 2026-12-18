@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.TextFolder
  * Text added to a note under the one heading of it the person's words name, as the app places text that starts with a
  * heading the note has: "agenda: go over the inspector panel" was appended with no heading, and landed under the
  * meeting note's Decisions (held-out 20, 2026-12-17). The headings are the note's own, so any language names them.
- * A section that runs to the note's end gets no heading: "# Reading list", the title, was written again (fresh-web 6).
  */
 internal object SectionNamed {
     // An ATX heading, as the app places text under one: closing #s only after a space, so "## C#" is not "## C".
@@ -28,15 +27,18 @@ internal object SectionNamed {
         val words = wordsOf(text = asking)
 
         val headings = headingsOf(note = note)
+
         val named = headings.filter { heading ->
             val title = wordsOf(text = TextFolder.fold(text = titleOf(line = heading)))
             title.isNotEmpty() && words.windowed(size = title.size).any { it == title }
         }
 
         val heading = named.singleOrNull() ?: return text
-        // A section that runs to the note's end, as its title's does, already holds text added at the end.
+        // A section that runs to the note's end, as the title's does, already holds text added at the end:
+        // "# Reading list" was written again over the books added to it (fresh-web 6, 2026-12-17).
+        val level = levelOf(line = heading)
         val later = headings.drop(n = headings.indexOf(element = heading) + 1)
-        val isLast = later.none { levelOf(line = it) <= levelOf(line = heading) }
+        val isLast = later.none { levelOf(line = it) <= level }
         if (isLast) return text
 
         return heading.trim() + "\n" + text.trim()

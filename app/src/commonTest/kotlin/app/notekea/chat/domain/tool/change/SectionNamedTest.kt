@@ -79,6 +79,9 @@ class SectionNamedTest {
             said = "decisions: ship it"
         )
 
-        assertEquals(expected = listOf("- [ ] [[Slow Productivity]]", "ship it"), actual = listOf(title, last))
+        assertEquals(
+            expected = listOf("- [ ] [[Slow Productivity]]", "ship it"),
+            actual = listOf(title, last)
+        )
     }
 }
