@@ -26,7 +26,7 @@ private const val PREVIEW_WIDTH_DP = 480
 
 /**
  * A group of settings, as macOS's System Settings draws them (the developer's choice, 2026-11-11): an optional
- * [header], then rounded on the container's color, one row each with a line between, and an optional [footnote].
+ * [header], then an outlined box with no fill (2026-12-18), a row each with a line between, then [footnote].
  */
 @Composable
 fun NotekeaSettingsGroup(
@@ -53,7 +53,7 @@ fun NotekeaSettingsGroup(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
-            color = colors.surfaceContainer,
+            color = colors.surface,
             border = BorderStroke(
                 width = NotekeaDimensions.BorderWidth,
                 color = colors.outlineVariant

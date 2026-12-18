@@ -67,7 +67,7 @@ internal fun NewPropertyCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = colors.surfaceContainer,
+        color = colors.surface,
         border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant)
     ) {
         if (isOpen) {
