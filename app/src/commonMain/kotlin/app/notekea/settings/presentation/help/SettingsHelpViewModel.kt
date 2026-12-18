@@ -1,5 +1,6 @@
 package app.notekea.settings.presentation.help
 
+import app.notekea.core.llm.domain.ModelReadinessSource
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
@@ -14,13 +15,23 @@ import kotlinx.coroutines.Job
 /**
  * Ask about Settings: a question is answered by the [helper] about the section open, with the earlier ones, and the
  * setting it names (or else its reply names) is shown at once, as an intent opens a screen; Show shows it again.
+ * Whether a question can be asked follows [modelReadiness], as the chat does.
  */
 class SettingsHelpViewModel(
-    private val helper: SettingsHelpSource
+    private val helper: SettingsHelpSource,
+    modelReadiness: ModelReadinessSource
 ) : BaseViewModel<SettingsHelpState, SettingsHelpIntent, Nothing>(
     initialState = SettingsHelpState()
 ) {
     private var answer: Job? = null
+
+    init {
+        launchLogged(message = READINESS_MESSAGE) {
+            modelReadiness.observe().collect { model ->
+                reduce { it.copy(model = model) }
+            }
+        }
+    }
 
     override fun handleIntent(intent: SettingsHelpIntent) {
         when (intent) {
@@ -122,5 +133,6 @@ class SettingsHelpViewModel(
 
     private companion object {
         const val FAILED_MESSAGE = "Settings help failed"
+        const val READINESS_MESSAGE = "Settings help could not follow the model"
     }
 }

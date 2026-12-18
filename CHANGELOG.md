@@ -72,6 +72,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Ask about Settings and Kanban's "Describe what you want" no longer take a question when there is no AI model, or
+  the one chosen does not fit this computer's memory: as the chat, they say why with Choose a model, and come back
+  once a model can answer. Kanban said "could not be turned into rules" when the model did not fit.
 - The chat understands what you ask in any language, not only by words it knew in English and Spanish.
 - The chat adds nothing beside the change you ask for: no tag, note or link of its own.
 - "Add them to my list" adds everything the last answer named, as boxes when the list has boxes, and makes no note

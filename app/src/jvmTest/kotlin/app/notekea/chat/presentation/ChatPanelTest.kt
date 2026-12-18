@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatState
-import app.notekea.chat.presentation.model.ModelStatus
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
@@ -55,7 +55,7 @@ class ChatPanelTest {
         runComposeUiTest {
             val intents = mutableListOf<ChatIntent>()
 
-            show(state = ChatState(model = ModelStatus.NO_MODEL), intents = intents)
+            show(state = ChatState(model = ModelReadiness.NO_MODEL), intents = intents)
 
             onNodeWithText(text = NO_MODEL_TITLE).assertExists()
             onNodeWithText(text = MODEL_ACTION).performClick()

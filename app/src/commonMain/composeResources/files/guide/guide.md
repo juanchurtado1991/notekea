@@ -135,7 +135,8 @@ another property for the columns; the two icons beside it switch between the boa
 # Query notes by their properties
 words: query, consulta, table of notes, tabla de notas, filter, filtrar, dataview, list notes, listar notas
 try: books I rated 4 or more
-In the Kanban tab, type what you want in "Describe what you want", or click Filters to add rules (is, contains, more
+In the Kanban tab, type what you want in "Describe what you want" (it needs the AI model: without one, it says so,
+with Choose a model), or click Filters to add rules (is, contains, more
 than, before a date, has a tag, in a folder), the sort and the table's columns. The board and the table show the notes
 they find; a filter or a description shows the table, with every property until you choose its columns. The chat does
 the same when you ask for notes by their properties.
@@ -244,8 +245,9 @@ the licenses, with the project on GitHub.
 words: settings help, ayuda de ajustes, ask about settings, preguntar sobre ajustes, what does this setting do, qué hace este ajuste
 Beside Settings, Ask about Settings answers what an option does or how to do something, about the section open, in
 your language and from this guide. When a question or its answer names a setting, Settings opens its section and
-the setting blinks; Show under the answer shows it again. With Sync open it shows the steps to set up GitHub. The
-steps and the blinking need no model; the answers need the AI model.
+the setting blinks; Show under the answer shows it again. With Sync open it shows the steps to set up GitHub, which
+need no model. Questions need the AI model: without one that fits this computer, it says so in place of the field,
+with Choose a model.
 
 # Open another vault
 words: vault, bóveda, boveda, open folder, abrir carpeta, another vault, otra bóveda, switch vault

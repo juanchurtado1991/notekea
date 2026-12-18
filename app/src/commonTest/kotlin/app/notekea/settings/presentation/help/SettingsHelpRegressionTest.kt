@@ -1,5 +1,6 @@
 package app.notekea.settings.presentation.help
 
+import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.core.settings.domain.SettingsTopic
@@ -20,7 +21,8 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
     @Test
     fun `closing Settings leaves nothing to show when it opens again`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
-            helper = { _, _, _ -> flowOf(SettingsHelpStep.Done(text = "Mode is in Appearance.")) }
+            helper = { _, _, _ -> flowOf(SettingsHelpStep.Done(text = "Mode is in Appearance.")) },
+            modelReadiness = FakeModelReadinessSource()
         )
 
         ask(viewModel = viewModel, question = "dark mode", topic = SettingsTopic.GENERAL)
@@ -38,7 +40,8 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
         val viewModel = SettingsHelpViewModel(
             helper = { _, _, _ ->
                 flowOf(SettingsHelpStep.Done(text = "Claro, el tamaño Medium va bien en esta computadora."))
-            }
+            },
+            modelReadiness = FakeModelReadinessSource()
         )
 
         ask(viewModel = viewModel, question = "¿qué elijo?", topic = SettingsTopic.AI_MODEL)
@@ -53,7 +56,8 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
         val viewModel = SettingsHelpViewModel(
             helper = { _, _, _ ->
                 flow { error("The guide could not be read") }
-            }
+            },
+            modelReadiness = FakeModelReadinessSource()
         )
 
         ask(viewModel = viewModel, question = "what is sync?", topic = SettingsTopic.SYNC)

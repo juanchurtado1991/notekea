@@ -8,6 +8,7 @@ import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.plan.NoteDraft
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.notes.domain.RelativePath
 
 /** A chat as the previews show it: an answered question with its sources, and one being written. */
@@ -88,7 +89,7 @@ internal object ChatPreviewData {
     val state = ChatState(
         entries = listOf(answered, writing),
         question = "",
-        model = ModelStatus.READY,
+        model = ModelReadiness.READY,
         isIndexReady = true,
         noteName = "Arepas",
         folderName = "Recipes"

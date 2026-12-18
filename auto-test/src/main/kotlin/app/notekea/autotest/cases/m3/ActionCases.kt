@@ -3,7 +3,9 @@ package app.notekea.autotest.cases.m3
 import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.ChatModels
 import app.notekea.autotest.cases.m1.PLAYGROUND
+import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.cases.m2.openQueryTable
+import app.notekea.autotest.cases.m4.AI_MODEL_INTRO
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
@@ -22,6 +24,7 @@ private const val RATING_ES = "notas con calificación de más de 3"
  */
 fun SuiteBuilder.actionCases() {
     describeQuery()
+    describeWithoutModel()
     chatLists()
     noteFromTemplate()
     summaryOfNotes()
@@ -59,6 +62,21 @@ private fun SuiteBuilder.describeQuery() {
         awaitReply(running = "Filling the rules…")
 
         expectText(text = "No note has a property “price”", substring = true)
+    }
+}
+
+// The developer, 2026-12-18: with no model that can answer, the field took a description anyway.
+private fun SuiteBuilder.describeWithoutModel() {
+    automated(
+        id = "3.8-03",
+        title = "Without a chat model the Kanban tab says describing needs one, and Choose a model opens AI model"
+    ) {
+        openPlayground()
+        clickIcon(label = "Kanban")
+        expectText(text = "Describing filters in words needs an AI model.")
+        expectNoText(text = DESCRIBE)
+        click(text = "Choose a model")
+        expectText(text = AI_MODEL_INTRO, substring = true)
     }
 }
 

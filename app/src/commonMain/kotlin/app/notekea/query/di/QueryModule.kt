@@ -42,7 +42,8 @@ val queryModule = module {
             clock = get(),
             dispatchers = get(),
             propertyPreferences = get(),
-            createNote = get()
+            createNote = get(),
+            modelReadiness = get()
         )
     }
 }

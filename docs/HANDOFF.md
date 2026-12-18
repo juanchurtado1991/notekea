@@ -103,6 +103,12 @@ asks a small question when it needs one (`WordsQuestions`); **never add a word l
 what was tried are in `docs/dogfood-2026-12.md`, the last section. Next is **point 8**: 998 s or less over the same 46
 conversations (1248 s before), with the suite, both batches and the pool no lower.
 
+**2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
+what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,
+not enough memory or a model that failed, Settings shows the chat's notice (`ModelNotice`, Sync's steps kept) and
+Kanban one line (`QueryModelLine`), both with Choose a model. 4.2-06 now needs a chat model; 3.8-03 and 4.2-09 are
+the new cases. Other UI changes of the round may follow on the same branch.
+
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 

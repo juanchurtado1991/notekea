@@ -4,6 +4,7 @@ import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.llm.domain.ModelReadinessSource
 import app.notekea.core.notes.domain.CreateNoteUseCase
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -47,6 +48,7 @@ class QueryViewModel(
     private val dispatchers: AppDispatchers,
     private val propertyPreferences: PropertyPreferencesStore? = null,
     private val createNote: CreateNoteUseCase? = null,
+    modelReadiness: ModelReadinessSource? = null,
     private val buildBoard: BuildBoardUseCase = BuildBoardUseCase()
 ) : BaseViewModel<QueryState, QueryIntent, QueryEffect>(initialState = QueryState()) {
     private var notes: Collection<NoteEntry> = emptyList()
@@ -70,6 +72,14 @@ class QueryViewModel(
                 store.observe().collect { chosen ->
                     reduce { it.copy(statuses = chosen.statuses) }
                     refresh()
+                }
+            }
+        }
+
+        modelReadiness?.let { source ->
+            launchLogged(message = UNEXPECTED_ERROR) {
+                source.observe().collect { model ->
+                    reduce { it.copy(model = model) }
                 }
             }
         }
@@ -109,6 +119,10 @@ class QueryViewModel(
             QueryIntent.OnDescribeStop -> {
                 describeJob?.cancel()
                 reduce { it.copy(isDescribing = false) }
+            }
+
+            QueryIntent.OnModelSettingsOpen -> {
+                emit(effect = QueryEffect.OpenModelSettings)
             }
 
             is QueryIntent.OnViewChange -> {
@@ -182,7 +196,11 @@ class QueryViewModel(
 
     /** Turns [request] into the query's controls; nothing changes when it cannot, and the notice says why. */
     private fun describe(request: String) {
-        val isIgnored = request.isBlank() || state.value.isDescribing
+        val isIgnored =
+            request.isBlank() ||
+                state.value.isDescribing ||
+                !state.value.model.canAsk
+
         if (isIgnored) return
 
         reduce { it.copy(isDescribing = true, notice = null) }

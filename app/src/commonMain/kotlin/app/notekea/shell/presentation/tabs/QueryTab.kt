@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import app.notekea.core.presentation.platform.LocalWindowDialogs
+import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.view.LocalQueryBlock
@@ -57,6 +59,8 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
 
     val isShown = tabs.workspace.panes.any { it.activePath == Workspace.QUERY }
 
+    val dialogs = LocalWindowDialogs.current
+
     LaunchedEffect(query, state.tree.notes) {
         query.onIntent(intent = QueryIntent.OnNotesChange(notes = state.tree.notes.values))
     }
@@ -83,6 +87,10 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
                     viewModels.editors[pane].onIntent(
                         intent = EditorIntent.OnFocusRequest(path = effect.path)
                     )
+                }
+
+                QueryEffect.OpenModelSettings -> {
+                    dialogs.shown = WindowDialog.AI_MODEL
                 }
 
                 is QueryEffect.NoteRewritten -> {

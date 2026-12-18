@@ -28,6 +28,8 @@ private const val REMOTE_WAIT_MILLIS = 40_000L
 private const val POLL_MILLIS = 500L
 private val SYNC_TIMEOUT = 2.minutes
 private const val HELP_FIELD = "Ask about a setting…"
+internal const val AI_MODEL_INTRO =
+    "Chat answers from your notes with a model that runs on this computer"
 private const val FIRST_STEP = "1. Make a free account at github.com."
 private const val TOO_LARGE = "Large vault for GitHub"
 private const val GITHUB_ADDRESS = "https://github.com/ana/notes.git"
@@ -47,6 +49,7 @@ fun SuiteBuilder.syncCases() {
     helpAndSize()
     helpAnswers()
     helpShows()
+    helpWithoutModel()
 }
 
 private fun SuiteBuilder.connectAndCommit() {
@@ -162,8 +165,6 @@ private fun SuiteBuilder.helpAndSize() {
         clickIcon(label = "Settings")
         expectText(text = "Ask about Settings")
 
-        expectText(text = "Ask what any setting here does", substring = true)
-
         click(text = "Sync")
 
         expectText(text = FIRST_STEP, substring = true)
@@ -196,12 +197,15 @@ private fun SuiteBuilder.helpAnswers() {
 }
 
 // The developer's request of 2026-11-11: the chat opens the setting a question names and makes it blink, as an
-// intent opens a screen; named in the question, it needs no model.
+// intent opens a screen. Since 2026-12-18 a question is only written with a model that can answer, as in the chat.
 private fun SuiteBuilder.helpShows() {
     automated(
         id = "4.2-06",
-        title = "A question in Ask about Settings opens the section of the setting it names, which Show shows again"
+        title = "A question in Ask about Settings opens the section of the setting it names, which Show shows again",
+        timeout = MODEL_CASE_TIMEOUT,
+        precondition = ChatModels.any
     ) {
+        notekea().useChatModel()
         openPlayground()
         clickIcon(label = "Settings")
         expectText(text = "Language")
@@ -214,6 +218,21 @@ private fun SuiteBuilder.helpShows() {
         click(text = "Appearance")
         click(text = "Show Access token")
         expectText(text = "Access token")
+    }
+}
+
+// The developer, 2026-12-18: with no model that can answer, the field took a question anyway.
+private fun SuiteBuilder.helpWithoutModel() {
+    automated(
+        id = "4.2-09",
+        title = "Without a chat model Ask about Settings has no field: it says so, and Choose a model shows AI model"
+    ) {
+        openPlayground()
+        clickIcon(label = "Settings")
+        expectText(text = "No AI model yet")
+        expectNoText(text = HELP_FIELD)
+        click(text = "Choose a model")
+        expectText(text = AI_MODEL_INTRO, substring = true)
     }
 }
 

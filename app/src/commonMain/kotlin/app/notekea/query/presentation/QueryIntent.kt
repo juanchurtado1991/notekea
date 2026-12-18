@@ -42,6 +42,9 @@ sealed interface QueryIntent {
     /** Stop, while a description is being turned into rules: nothing changes. */
     data object OnDescribeStop : QueryIntent
 
+    /** Choose a model, when describing needs one that can answer: Settings → AI model opens. */
+    data object OnModelSettingsOpen : QueryIntent
+
     /** Board or table. */
     data class OnViewChange(val view: QueryView) : QueryIntent
 
