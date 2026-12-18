@@ -8,10 +8,10 @@ import app.notekea.chat.domain.sources.ClippedPage
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.chat.presentation.model.ModelStatus
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
@@ -64,7 +64,7 @@ class ChatTurnFailureTest : ViewModelTestBase() {
             val state = asked(question = "how do I open a store?").state.value
 
             assertEquals(
-                expected = TurnOutcome.NOT_FOUND to ModelStatus.READY,
+                expected = TurnOutcome.NOT_FOUND to ModelReadiness.READY,
                 actual = state.entries.single().outcome to state.model
             )
         }
@@ -77,7 +77,7 @@ class ChatTurnFailureTest : ViewModelTestBase() {
             val state = asked(question = "how do I open a store?").state.value
 
             assertEquals(
-                expected = TurnOutcome.FAILED to ModelStatus.READY,
+                expected = TurnOutcome.FAILED to ModelReadiness.READY,
                 actual = state.entries.single().outcome to state.model
             )
         }

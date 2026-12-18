@@ -1,10 +1,5 @@
-package app.notekea.shell.presentation.follow
+package app.notekea.ai.domain
 
-import app.notekea.ai.domain.FakeActiveModelStore
-import app.notekea.ai.domain.FakeModelInstaller
-import app.notekea.ai.domain.InstallProgress
-import app.notekea.ai.domain.InstallSession
-import app.notekea.ai.domain.ModelSize
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

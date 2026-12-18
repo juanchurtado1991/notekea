@@ -4,6 +4,7 @@ import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.plan.NewNotePlace
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -17,7 +18,7 @@ data class ChatState(
     val entries: List<ChatEntry> = emptyList(),
     val question: String = "",
     val scope: ChatScope = ChatScope.VAULT,
-    val model: ModelStatus = ModelStatus.CHECKING,
+    val model: ModelReadiness = ModelReadiness.CHECKING,
     val tier: ModelTier? = null,
     val contextUsage: Float = 0f,
     val isCompacting: Boolean = false,
@@ -55,7 +56,7 @@ data class ChatState(
         get() =
             question.isNotBlank() &&
                 !isAnswering &&
-                model == ModelStatus.READY &&
+                model == ModelReadiness.READY &&
                 isIndexReady &&
                 !isReading
 }

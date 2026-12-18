@@ -209,6 +209,8 @@ Decided with the developer on 2026-11-11:
   setting named, and the AI model section on the same page as the rest.
 - **Already in Settings since #140:** Ask about Settings beside the dialog. Every setting has a `SettingsPlace` the chat
   opens and makes blink, so each new setting here gets one (GUIDELINES §15).
+- **Revised 2026-12-18 (the developer):** with no model that can answer (none, not enough memory, failed), Ask about
+  Settings shows the chat's notice with Choose a model in place of its field, as the chat does; Sync's steps stay.
 
 Built in #142:
 

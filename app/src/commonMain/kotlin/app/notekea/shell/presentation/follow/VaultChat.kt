@@ -18,6 +18,7 @@ import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelInstaller
 import app.notekea.ai.domain.ModelSize
+import app.notekea.ai.domain.modelChangesOf
 import app.notekea.ai.presentation.ModelDownloadEffect
 import app.notekea.ai.presentation.ModelDownloadState
 import app.notekea.ai.presentation.ModelDownloadStatus

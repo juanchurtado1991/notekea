@@ -1,5 +1,7 @@
 package app.notekea.settings.presentation.help
 
+import app.notekea.core.llm.domain.FakeModelReadinessSource
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
@@ -29,7 +31,8 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                 helper = { question, _, history ->
                     asked += history
                     flowOf(SettingsHelpStep.Writing(text = "A key"), SettingsHelpStep.Done(text = "A key for $question"))
-                }
+                },
+                modelReadiness = FakeModelReadinessSource()
             )
 
             ask(viewModel = viewModel, question = "what is GitHub?")
@@ -75,7 +78,8 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                 helper = { _, _, _ ->
                     calls++
                     flowOf(SettingsHelpStep.Failed(error = SettingsHelpError.NoModel))
-                }
+                },
+                modelReadiness = FakeModelReadinessSource()
             )
 
             ask(viewModel = viewModel, question = "   ")
@@ -96,7 +100,8 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                     emit(value = SettingsHelpStep.Writing(text = "GitHub is"))
                     awaitCancellation()
                 }
-            }
+            },
+            modelReadiness = FakeModelReadinessSource()
         )
 
         ask(viewModel = viewModel, question = "what is GitHub?")
@@ -122,7 +127,8 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             val viewModel = SettingsHelpViewModel(
                 helper = { _, _, _ ->
                     flowOf(SettingsHelpStep.Done(text = "Paste the access token GitHub gave you."))
-                }
+                },
+                modelReadiness = FakeModelReadinessSource()
             )
 
             ask(viewModel = viewModel, question = "¿dónde va la dirección del repositorio?")
@@ -156,7 +162,8 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
         val viewModel = SettingsHelpViewModel(
             helper = { _, _, _ ->
                 flowOf(SettingsHelpStep.Failed(error = SettingsHelpError.NoModel))
-            }
+            },
+            modelReadiness = FakeModelReadinessSource()
         )
 
         ask(viewModel = viewModel, question = "how do I change the theme?")
@@ -166,6 +173,37 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             actual = viewModel.state.value.spotlight?.place
         )
     }
+
+    // Regression (the developer, 2026-12-18): with a model that cannot answer, the field took a question anyway.
+    @Test
+    fun `while the model cannot answer no question is asked, and it can once the model is ready`() =
+        runTest(testDispatcher) {
+            var calls = 0
+            val readiness = FakeModelReadinessSource(initial = ModelReadiness.NOT_ENOUGH_MEMORY)
+
+            val viewModel = SettingsHelpViewModel(
+                helper = { _, _, _ ->
+                    calls++
+                    flowOf(SettingsHelpStep.Done(text = "In Appearance."))
+                },
+                modelReadiness = readiness
+            )
+
+            runCurrent()
+            ask(viewModel = viewModel, question = "where is the theme?")
+
+            val blocked =
+                listOf(viewModel.state.value.model, calls, viewModel.state.value.exchanges.size)
+
+            readiness.readiness.value = ModelReadiness.READY
+            runCurrent()
+            ask(viewModel = viewModel, question = "where is the theme?")
+
+            assertEquals(
+                expected = listOf<Any>(ModelReadiness.NOT_ENOUGH_MEMORY, 0, 0, 1, 1),
+                actual = blocked + listOf(calls, viewModel.state.value.exchanges.size)
+            )
+        }
 
     private fun TestScope.ask(viewModel: SettingsHelpViewModel, question: String) {
         viewModel.onIntent(intent = SettingsHelpIntent.OnDraftChange(text = question))

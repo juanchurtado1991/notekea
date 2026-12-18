@@ -8,13 +8,13 @@ import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.chat.presentation.model.ModelStatus
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmModelInfo
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -125,7 +125,7 @@ class ChatViewModelTest : ViewModelTestBase() {
             advanceUntilIdle()
 
             assertEquals(
-                expected = ModelStatus.NO_MODEL to false,
+                expected = ModelReadiness.NO_MODEL to false,
                 actual = viewModel.state.value.model to viewModel.state.value.canSend
             )
 
@@ -141,7 +141,7 @@ class ChatViewModelTest : ViewModelTestBase() {
             advanceUntilIdle()
 
             assertEquals(
-                expected = ModelStatus.READY to ModelTier.COMPACT,
+                expected = ModelReadiness.READY to ModelTier.COMPACT,
                 actual = viewModel.state.value.model to viewModel.state.value.tier
             )
         }
@@ -206,7 +206,7 @@ class ChatViewModelTest : ViewModelTestBase() {
             val failed = viewModel.state.value.entries.single()
 
             assertEquals(
-                expected = TurnOutcome.FAILED to ModelStatus.FAILED,
+                expected = TurnOutcome.FAILED to ModelReadiness.FAILED,
                 actual = failed.outcome to viewModel.state.value.model
             )
 
