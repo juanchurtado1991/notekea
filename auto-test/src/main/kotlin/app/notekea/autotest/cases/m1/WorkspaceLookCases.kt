@@ -36,7 +36,10 @@ fun SuiteBuilder.workspaceLookCases() {
 }
 
 private fun SuiteBuilder.noteInfo() {
-    automated(id = "1.14-08", title = "Note info counts the note, and the panel's folds are kept") {
+    automated(
+        id = "1.14-08",
+        title = "Note info counts the note, its fold is kept, and the outline opens beside it"
+    ) {
         openPlaygroundNote(name = TASKS, shownText = TASKS_TEXT)
 
         listOf("Words", "236", "Reading time", "2 min", "Links", "Tags", "4 of 9", "Created", "Modified")
@@ -47,7 +50,6 @@ private fun SuiteBuilder.noteInfo() {
 
         expectFile(path = "$PLAYGROUND/Editor/$TASKS.md", containing = "- [x] Buy corn flour\n")
 
-        click(text = "Outline")
         click(text = NOTE_INFO)
         expectNoText(text = "Reading time")
         relaunch()

@@ -215,7 +215,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
         }
 
     @Test
-    fun `the side panel is shown at first, hides, and the outline shortcut shows it again and focuses it`() =
+    fun `the side panel is shown at first and hides, and the outline shortcut focuses the outline, leaving it hidden`() =
         runWorkspaceTest {
             val viewModel = started()
             val effects = effectsOf(viewModel = viewModel)
@@ -233,14 +233,14 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
                 expected = listOf(
                     SidePanelPreferences(widthDp = 340, isVisible = true),
                     SidePanelPreferences(widthDp = 560, isVisible = false),
-                    SidePanelPreferences(widthDp = 560, isVisible = true)
+                    SidePanelPreferences(widthDp = 560, isVisible = false)
                 ) to listOf<WorkspaceEffect>(WorkspaceEffect.FocusOutline),
                 actual = listOf(first, hidden, preferences.sidePanel) to effects.toList()
             )
         }
 
     @Test
-    fun `a section folds, Chat and a Connections tab are chosen, the outline shortcut opens it`() =
+    fun `a section folds, Chat and a Connections tab are chosen, and the outline shortcut leaves them`() =
         runWorkspaceTest {
             val viewModel = started()
             runCurrent()
@@ -282,7 +282,11 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
                     mode = SidePanelMode.CHAT,
                     foldedSections = setOf(SidePanelSection.NOTE_INFO, SidePanelSection.OUTLINE),
                     connections = ConnectionsTab.LINKED
-                ) to SidePanelPreferences(connections = ConnectionsTab.LINKED),
+                ) to SidePanelPreferences(
+                    mode = SidePanelMode.CHAT,
+                    foldedSections = setOf(SidePanelSection.OUTLINE),
+                    connections = ConnectionsTab.LINKED
+                ),
                 actual = chosen to preferences.sidePanel
             )
         }

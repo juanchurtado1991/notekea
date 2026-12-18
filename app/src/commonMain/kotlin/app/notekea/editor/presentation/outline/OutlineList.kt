@@ -1,17 +1,13 @@
-package app.notekea.editor.presentation.sidepanel
+package app.notekea.editor.presentation.outline
 
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -46,8 +42,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.followItem
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.resources.Res
-import app.notekea.resources.outline_empty_message
-import app.notekea.resources.outline_empty_title
 import app.notekea.resources.outline_go_to
 import app.notekea.resources.outline_label
 import kotlinx.coroutines.flow.collectLatest
@@ -56,53 +50,12 @@ import org.jetbrains.compose.resources.stringResource
 private const val HEADING_ROW = "heading"
 private val LIST_PADDING = PaddingValues(all = NotekeaDimensions.SpacingXs)
 
-/** The outline's headings, or how to add one when the note has none. */
-@Composable
-internal fun OutlineSection(
-    outline: List<OutlineHeading>,
-    current: () -> Int,
-    focusRequester: FocusRequester,
-    actions: SidePanelActions,
-    modifier: Modifier = Modifier
-) {
-    if (outline.isEmpty()) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingXs
-            ),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
-        ) {
-            Text(
-                text = stringResource(resource = Res.string.outline_empty_title),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Text(
-                text = stringResource(resource = Res.string.outline_empty_message),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    } else {
-        OutlineList(
-            outline = outline,
-            current = current,
-            focusRequester = focusRequester,
-            onHeadingClick = actions.onHeadingClick,
-            onLeave = actions.onLeave,
-            modifier = modifier
-        )
-    }
-}
-
 /**
  * The headings, indented by their depth. A row a click chose leaves the keyboard where it was (the editor takes it);
  * the keyboard's own row starts at the current heading each time the list takes focus.
  */
 @Composable
-private fun OutlineList(
+internal fun OutlineList(
     outline: List<OutlineHeading>,
     current: () -> Int,
     focusRequester: FocusRequester,
@@ -277,20 +230,15 @@ private fun outlineKey(
 
 @Preview
 @Composable
-private fun OutlineSectionPreview() {
+private fun OutlineListPreview() {
     NotekeaPreviewThemes {
         Column {
-            OutlineSection(
+            OutlineList(
                 outline = EditorPreviewData.outline,
                 current = { 1 },
                 focusRequester = remember { FocusRequester() },
-                actions = SidePanelActions(
-                    onHeadingClick = {},
-                    onModeSelect = {},
-                    onSectionToggle = {},
-                    onHide = {},
-                    onLeave = {}
-                )
+                onHeadingClick = {},
+                onLeave = {}
             )
         }
     }

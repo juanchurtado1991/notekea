@@ -5,9 +5,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasText
 import app.notekea.autotest.SmokeScenarios
+import app.notekea.autotest.clickInOutline
 import app.notekea.autotest.clickInTree
-import app.notekea.autotest.expectNotInOutline
-import app.notekea.autotest.inOutline
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
 import app.notekea.autotest.pressInWindow
@@ -63,8 +62,6 @@ private fun SuiteBuilder.splitRight() {
         expectText(text = "Move to the other pane")
         expectNoText(text = "Split right")
         press(key = Key.Escape)
-        noteText(part = WELCOME_TEXT).clickWhenStill()
-        expectNotInOutline(heading = "Ingredients")
     }
 }
 
@@ -305,16 +302,6 @@ private fun CaseScope.expectOnScreen(text: String) {
 
         (0 until count).any { nodes[it].isShown() }
     }
-}
-
-private fun CaseScope.clickInOutline(heading: String) {
-    val row = inOutline(heading = heading)
-
-    ui.waitUntil(timeoutMillis = 10_000) {
-        ui.onAllNodes(matcher = row).fetchSemanticsNodes().isNotEmpty()
-    }
-
-    ui.onAllNodes(matcher = row)[0].clickWhenStill()
 }
 
 private const val DROP_MARGIN = 8f

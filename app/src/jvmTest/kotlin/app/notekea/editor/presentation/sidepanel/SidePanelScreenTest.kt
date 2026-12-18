@@ -8,9 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
@@ -23,7 +21,6 @@ import app.notekea.connections.presentation.ConnectionActions
 import app.notekea.connections.presentation.ConnectionsSection
 import app.notekea.connections.presentation.NoteMentionsState
 import app.notekea.connections.presentation.RelatedNotesState
-import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
@@ -32,6 +29,8 @@ import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.clickDescription
+import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.texts
@@ -41,35 +40,30 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The side panel as an inspector, rendered headless: each section's header folds it, a
- * heading is chosen in the outline, Chat is chosen, the minimize button hides the panel, and Outline and Related share
- * the height Note info leaves.
+ * The side panel as an inspector, rendered headless: Note info's header folds it, Chat is chosen, the minimize button
+ * hides the panel, and Related takes the height Note info leaves.
  */
 class SidePanelScreenTest {
     private val clock = SceneClock()
 
     @Test
-    fun `the headers fold their sections, a heading and Chat are chosen, and the panel is minimized`() {
+    fun `Note info's header folds it, Chat is chosen, and the panel is minimized`() {
         val actions = mutableListOf<Any>()
 
         UiThread.run {
             scene(actions = actions).use { scene ->
                 clock.settle(scene = scene)
+                scene.clickText(text = "Note info") { clock.settle(scene = scene) }
+                scene.clickText(text = "Chat") { clock.settle(scene = scene) }
 
-                listOf(STEPS_ROW, NOTE_INFO_HEADER, OUTLINE_HEADER, CHAT, HIDE).forEach {
-                    click(scene = scene, position = it)
+                scene.clickDescription(description = "Minimize side panel") {
+                    clock.settle(scene = scene)
                 }
             }
         }
 
         assertEquals(
-            expected = listOf<Any>(
-                3,
-                SidePanelSection.NOTE_INFO,
-                SidePanelSection.OUTLINE,
-                SidePanelMode.CHAT,
-                HIDDEN
-            ),
+            expected = listOf<Any>(SidePanelSection.NOTE_INFO, SidePanelMode.CHAT, HIDDEN),
             actual = actions
         )
     }
@@ -92,48 +86,22 @@ class SidePanelScreenTest {
     }
 
     @Test
-    fun `Related takes the room a short outline leaves, so nothing is left empty under Note info`() {
-        val (related, panel) = relatedBounds(body = SHORT_BODY, relatedHeight = TALL)
+    fun `Related takes the room Note info leaves, so nothing is left empty under Note info`() {
+        val (related, panel) = relatedBounds(relatedHeight = TALL)
 
         assertTrue(
             actual = panel.bottom - related.bottom < NOTE_INFO_MAX,
             message = "$related in $panel"
         )
-
-        assertTrue(
-            actual = related.height > panel.height / 2 - NOTE_INFO_MAX,
-            message = "$related in $panel"
-        )
     }
 
     @Test
-    fun `a long outline takes the room a short Related leaves`() {
-        val longBody = (1..LONG_OUTLINE).joinToString(separator = "\n\n") { "## Heading $it" }
-
-        val (related, panel) = relatedBounds(body = longBody, relatedHeight = SHORT)
-
-        assertEquals(
-            expected = SHORT.toFloat(),
-            actual = related.height
-        )
-
-        assertTrue(
-            actual = related.top > panel.height - NOTE_INFO_MAX - SHORT * 2,
-            message = "$related in $panel"
-        )
-    }
-
-    @Test
-    fun `a long list of mentions takes half the panel beside a long outline, and only its visible rows are composed`() {
-        val longBody = (1..LONG_OUTLINE).joinToString(separator = "\n\n") { "## Heading $it" }
-
+    fun `a long list of mentions fills the panel, and only its visible rows are composed`() {
         var rows = 0
-        var outlineRows = 0
 
         UiThread.run {
             scene(
                 actions = mutableListOf(),
-                body = longBody,
                 connections = { isOpen, onToggle ->
                     ManyMentions(isOpen = isOpen, onToggle = onToggle)
                 }
@@ -143,19 +111,12 @@ class SidePanelScreenTest {
                 rows = scene.texts().count {
                     it.startsWith(prefix = "Note ") && it != "Note info"
                 }
-
-                outlineRows = scene.texts().count { it.startsWith(prefix = "Heading ") }
             }
         }
 
         assertTrue(
             actual = rows in 1..MAX_COMPOSED_ROWS,
             message = "$rows rows"
-        )
-
-        assertTrue(
-            actual = outlineRows > 1,
-            message = "$outlineRows headings"
         )
     }
 
@@ -191,17 +152,13 @@ class SidePanelScreenTest {
         )
     }
 
-    /**
-     * Where a Related section that wants [relatedHeight], weighted as the real one, lands beside an outline of [body],
-     * and the panel.
-     */
-    private fun relatedBounds(body: String, relatedHeight: Int): Pair<Rect, Rect> {
+    /** Where a Related section that wants [relatedHeight], weighted as the real one, lands, and the panel. */
+    private fun relatedBounds(relatedHeight: Int): Pair<Rect, Rect> {
         var bounds = Rect.Zero to Rect.Zero
 
         UiThread.run {
             scene(
                 actions = mutableListOf(),
-                body = body,
                 connections = { _, _ ->
                     Box(
                         modifier = Modifier
@@ -238,7 +195,6 @@ class SidePanelScreenTest {
     private fun scene(
         actions: MutableList<Any>,
         mode: SidePanelMode = SidePanelMode.INSPECTOR,
-        body: String = BODY,
         connections: @Composable ColumnScope.(
             isOpen: Boolean,
             onToggle: () -> Unit
@@ -246,16 +202,12 @@ class SidePanelScreenTest {
     ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
         NotekeaTheme(darkTheme = false) {
             SidePanel(
-                outline = OutlineFinder().headings(text = body),
-                current = { 0 },
                 preferences = SidePanelPreferences(mode = mode),
                 platformConventions = PreviewPlatformConventions.linux,
                 actions = SidePanelActions(
-                    onHeadingClick = { actions += it },
                     onModeSelect = { actions += it },
                     onSectionToggle = { actions += it },
-                    onHide = { actions += HIDDEN },
-                    onLeave = {}
+                    onHide = { actions += HIDDEN }
                 ),
                 info = EditorPreviewData.info,
                 connections = connections,
@@ -264,32 +216,15 @@ class SidePanelScreenTest {
         }
     }
 
-    private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
-        clock.settle(scene = scene)
-    }
-
     companion object {
         private const val CHAT_TEXT = "The chat"
-        private const val BODY =
-            "# Arepas guide\n\n## Ingredients\n\n### For the filling\n\n## Steps\n\n### Cooking\n\n## Serving\n"
         private const val HEIGHT = 560
         private const val HIDDEN = "hidden"
-        private const val LONG_OUTLINE = 40
         private const val MANY_MENTIONS = 500
         private const val MAX_COMPOSED_ROWS = 30
         private const val NOTE_INFO_MAX = 260
         private const val RELATED = "related"
-        private const val SHORT = 40
-        private const val SHORT_BODY = "# Arepas guide\n"
         private const val TALL = 2000
         private const val WIDTH = 340
-        private val CHAT = Offset(x = 137f, y = 18f)
-        private val HIDE = Offset(x = 322f, y = 18f)
-        private val NOTE_INFO_HEADER = Offset(x = 60f, y = 270f)
-        private val OUTLINE_HEADER = Offset(x = 60f, y = 49f)
-        private val STEPS_ROW = Offset(x = 80f, y = 165f)
     }
 }

@@ -9,10 +9,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.outline.OutlineFocus
 
 /**
- * How the screen holds the side panel: the [outlineFocus] and [chatFocus] that `Mod+Shift+O` and `Mod+L` give the
- * keyboard to, and whether a narrow window floats it over the notes ([isOverlay]), open only while used
+ * How the screen holds the side panel: the active pane's [outline] and the [chatFocus] that `Mod+Shift+O` and `Mod+L`
+ * give the keyboard to, and whether a narrow window floats it over the notes ([isOverlay]), open only while used
  * ([isOverlayOpen]). [connections] draws the inspector's Connections and [chat] the chat.
  */
 @Stable
@@ -24,7 +25,7 @@ class SidePanelHost(
     ) -> Unit = { _, _ -> },
     val chat: @Composable (inputFocus: FocusRequester) -> Unit = {}
 ) {
-    val outlineFocus = FocusRequester()
+    val outline = OutlineFocus()
     val chatFocus = FocusRequester()
     var isOverlay by mutableStateOf(value = false)
     var isOverlayOpen by mutableStateOf(value = false)
@@ -38,16 +39,9 @@ class SidePanelHost(
         if (isOverlayToggle) isOverlayOpen = !isOverlayOpen else send(intent)
     }
 
-    /** Opens the panel if it floats, then gives its outline the keyboard once it is laid out. */
+    /** Gives the active pane's outline the keyboard, opening it first when it is a button on the toolbar. */
     suspend fun focusOutline() {
-        if (isOverlay) isOverlayOpen = true
-        withFrameNanos { }
-
-        try {
-            outlineFocus.requestFocus()
-        } catch (_: IllegalStateException) {
-            // The note has no headings, so there is no list to focus.
-        }
+        outline.focus()
     }
 
     /**

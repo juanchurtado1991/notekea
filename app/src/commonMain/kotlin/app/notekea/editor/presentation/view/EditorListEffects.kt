@@ -14,7 +14,7 @@ import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.core.presentation.designsystem.theme.LocalReduceMotion
 import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.model.EditorState
-import app.notekea.editor.presentation.sidepanel.OutlineTracker
+import app.notekea.editor.presentation.outline.OutlineTracker
 import app.notekea.editor.presentation.view.EditorPageState.Companion.LEADING_ITEMS
 import app.notekea.editor.presentation.viewmodel.ScrollMemory
 import kotlinx.coroutines.flow.drop
