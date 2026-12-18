@@ -56,7 +56,7 @@ class ComposeNotesUseCase(
 
         // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
         ActionKind.REWRITE_NOTE -> {
-            rewritten(step = step, vaultPath = vaultPath, notes = notes)
+            rewritten(step = step, vaultPath = vaultPath, notes = notes, earlier = earlier)
         }
 
         ActionKind.APPEND_TEXT -> {
@@ -144,9 +144,17 @@ class ComposeNotesUseCase(
     private suspend fun rewritten(
         step: ActionStep,
         vaultPath: String,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>
     ): Outcome<ActionStep, ActionProblem> = try {
-        Outcome.Success(value = rewriter.of(step = step, vaultPath = vaultPath, notes = notes))
+        val rewritten = rewriter.of(
+            step = step,
+            vaultPath = vaultPath,
+            notes = notes,
+            earlier = earlier
+        )
+
+        Outcome.Success(value = rewritten)
     } catch (exception: LlmException) {
         Outcome.Failure(error = ActionProblem.Failed(ChatError.Model(exception.error)))
     } catch (problem: ComposeProblem) {

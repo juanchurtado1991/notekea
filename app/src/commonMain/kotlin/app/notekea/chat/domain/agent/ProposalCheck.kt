@@ -64,11 +64,13 @@ class ProposalCheck(
 
         // A folder's cards are made note by note, each note's on its own card line.
         // The same note's cards asked twice (a note and then its folder) are made once.
+        // A note's whole rewrite goes on the note as the card was made, before the card's other changes of it.
         val checked = planned
             .flatMap { oneNoteEach(step = it) }
             .distinctBy { step ->
                 if (step.kind == ActionKind.MAKE_CARDS) step.notes else step
             }
+            .let { WholeRewrites.ordered(steps = it) }
 
         // A folder's cards of a folder with no note: nothing to propose.
         if (checked.isEmpty()) return AgentStep.Stopped(problem = ActionProblem.NoCards)
@@ -97,7 +99,7 @@ class ProposalCheck(
         // stops only when none backs any.
         val isOfSeveral = checked.count { it.kind == ActionKind.MAKE_CARDS } > 1
 
-        val composed = mutableListOf<ActionStep>()
+        var composed = listOf<ActionStep>()
         val failures = mutableListOf<ActionProblem>()
 
         checked.forEach { step ->
@@ -135,8 +137,13 @@ class ProposalCheck(
             if (isTurnEnd) return AgentStep.Stopped(problem = failure)
 
             when {
-                written is Outcome.Success -> composed += written.value
-                failure != null && !isLeftOut -> failures += failure
+                written is Outcome.Success -> {
+                    composed = WholeRewrites.added(composed = composed, written = written.value)
+                }
+
+                failure != null && !isLeftOut -> {
+                    failures += failure
+                }
             }
         }
 

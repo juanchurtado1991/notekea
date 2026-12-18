@@ -14,7 +14,8 @@ import app.notekea.core.notes.domain.OutlineFinder
 
 /**
  * A note's own text written again as asked (`rewrite_note`), from its body, kept in [ActionStep.line] so Do it sees
- * whether the note changed since. What the note holds survives ([RewriteKept]), or [ActionProblem.NotKept].
+ * whether the note changed since, with what the card's earlier steps take in ([FoldedSteps]). What it holds survives
+ * ([RewriteKept]), or [ActionProblem.NotKept].
  */
 internal class NoteRewriter(
     private val llmEngine: LlmEngine,
@@ -22,7 +23,12 @@ internal class NoteRewriter(
 ) {
     private val sections = NoteSections(outlineFinder = OutlineFinder())
 
-    suspend fun of(step: ActionStep, vaultPath: String, notes: Collection<NoteEntry>): ActionStep {
+    suspend fun of(
+        step: ActionStep,
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep> = emptyList()
+    ): ActionStep {
         val note = notes.firstOrNull {
             it.file.path == step.notes.firstOrNull()
         }
@@ -30,11 +36,18 @@ internal class NoteRewriter(
         val name = step.notes.firstOrNull()?.nameWithoutExtension.orEmpty()
         if (note == null) throw ComposeProblem(problem = ActionProblem.UnknownNote(name = name))
 
-        val body = noteTextCache
+        val nothing = ComposeProblem(problem = ActionProblem.NothingToRead(names = listOf(name)))
+
+        val now = noteTextCache
             .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
             ?.body
-            ?.takeIf { it.isNotBlank() }
-            ?: throw ComposeProblem(problem = ActionProblem.NothingToRead(names = listOf(name)))
+            ?: throw nothing
+
+        // Written from the note as the card's earlier steps leave it; Do it checks the note against it as it is now.
+        val body = FoldedSteps
+            .bodyOf(body = now, note = note.file.path, earlier = earlier)
+            .takeIf { it.isNotBlank() }
+            ?: throw nothing
 
         val parts = partsOf(body = body)
 
@@ -81,7 +94,7 @@ internal class NoteRewriter(
 
         return step.copy(
             dropped = BackedFigures.missingIn(text = body, sources = listOf(written)),
-            line = body,
+            line = now,
             content = listOf(
                 NoteDraft(
                     path = note.file.path,
