@@ -6,7 +6,9 @@ package app.notekea.chat.domain.tool.lookup
  */
 internal object PageWords {
     /** [text] with each link written as its words. */
-    fun of(text: String): String = LINK.replace(input = text) { it.groupValues[WORDS] }
+    fun of(text: String): String = LINK.replace(input = text) { link ->
+        link.groupValues[WORDS]
+    }
 
     /** How far into [text] its first [count] characters of words reach, never ending inside a link. */
     fun reach(text: String, count: Int): Int {

@@ -140,7 +140,10 @@ class FetchToolTest {
         runTest {
             val share = "- [Share](https://$SHARES/?u=${"x".repeat(n = 80)})\n"
             page = "Easy custard tarts\n\n${share.repeat(n = 30)}\n## Steps\n\n$BAKE"
-            engine.scoreOf = { _, _ -> -9f }
+
+            engine.scoreOf = { _, _ ->
+                -9f
+            }
 
             val result = fetched(url = written)
 
