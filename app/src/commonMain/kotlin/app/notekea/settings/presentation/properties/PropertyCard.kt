@@ -57,7 +57,7 @@ internal fun PropertyCard(
     Surface(
         modifier = modifier.heightIn(min = CARD_MIN_HEIGHT_DP.dp),
         shape = MaterialTheme.shapes.medium,
-        color = colors.surfaceContainer,
+        color = colors.surface,
         border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = borderColor)
     ) {
         Column(
