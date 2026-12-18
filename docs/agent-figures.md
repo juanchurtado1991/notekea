@@ -40,7 +40,8 @@ confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
 - **`TopicNotes`.** When `read` reads a note, it also looks at the note's neighbours: the notes it links, and the
   notes that share one of its tags. The ones that write a word of the task are added to the turn (`TurnReads.related`),
   and `read` tells the model they are about the same topic. A tag on more than 25 notes says nothing about the topic,
-  so such a tag is ignored.
+  so such a tag is ignored. A task about every note a condition picks out gets none: it asks of the notes the
+  condition picks, and a note on the topic of one of them is none of them.
 - **`TopicUnread`.** An answer given while any of those notes is unread is held back once, and the model is told to
   read them, above all before saying the notes do not hold something.
 

@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.tool.lookup
 
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -19,8 +21,8 @@ import kotlin.test.assertEquals
 class TopicNotesTest {
     private val store = FakeNoteContentStore()
 
-    // Whether a note tagged as the design review is, holding [text], says to read the review too.
-    private suspend fun isRelated(text: String): Boolean {
+    // Whether a note tagged as the design review is, holding [text], says to read the review too, in a task [framed].
+    private suspend fun isRelated(text: String, framed: TaskFrame? = null): Boolean {
         store.texts[RelativePath(value = READ)] = text
         store.texts[RelativePath(value = REVIEW)] = "Marta: the sidebar keeps bookmarks above the folders."
 
@@ -28,7 +30,8 @@ class TopicNotesTest {
             vaultPath = VAULT,
             notes = listOf(READ, REVIEW).map { entry(path = it, metadata = tags("meeting")) },
             task = "new meeting note for a call with Marta about the sidebar",
-            openNote = null
+            openNote = null,
+            frame = framed
         )
 
         ReadTool(noteTextCache = NoteTextCache(contentStore = store)).run(
@@ -56,6 +59,26 @@ class TopicNotesTest {
                 actual = found
             )
         }
+
+    // Suite3 26 (2026-12-18): "all my book notes" read the reading list, which pointed to the reading challenge, then
+    // the budget; the 12B summed both up among the books.
+    @Test
+    fun `a note read for a task about every note of a condition points to no other`() = runTest {
+        val every = TaskFrame(
+            targets = emptyList(),
+            count = FrameCount.EVERY,
+            candidates = emptyList()
+        )
+
+        val found = listOf(null, every).map { frame ->
+            isRelated(text = "# Call\n\n## Agenda\n\n- The sidebar", framed = frame)
+        }
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = found
+        )
+    }
 
     private companion object {
         const val READ = "Meetings/Call.md"

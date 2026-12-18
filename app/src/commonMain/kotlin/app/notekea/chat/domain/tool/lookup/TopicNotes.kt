@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.lookup
 
+import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameWords
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteEntry
@@ -17,9 +18,14 @@ internal object TopicNotes {
         context: ToolContext,
         cache: NoteTextCache
     ): List<RelativePath> {
+        // A task about every note a condition picks out asks of those notes, found by their folder or tag and marked
+        // one by one (`ConditionMembers`); a note on the topic of one is none of them. Told to read it, the 12B summed
+        // up the reading challenge and the budget among "all my book notes" (suite3 26, 2026-12-18).
+        val isOfCondition = context.frame?.count == FrameCount.EVERY
+
         val words = FrameWords.of(text = context.task)
         val isAboutNothing = words.isEmpty() || isBlank(text = text)
-        if (isAboutNothing) return emptyList()
+        if (isOfCondition || isAboutNothing) return emptyList()
 
         val read = context.reads.read.toSet() + note.file.path
 
