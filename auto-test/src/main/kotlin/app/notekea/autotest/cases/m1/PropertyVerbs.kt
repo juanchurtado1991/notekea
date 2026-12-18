@@ -16,6 +16,33 @@ import com.testbuddy.isShown
 import kotlin.math.abs
 
 private const val WAIT_MILLIS = 10_000L
+private const val REMOVE_PROPERTY_LABEL = "Remove property"
+
+/** Opens the chip of the property [name] (design A, 2026-12-18): its row, to edit, rename or remove it. */
+internal fun CaseScope.openProperty(name: String) {
+    click(text = name)
+    ui.waitUntil(timeoutMillis = WAIT_MILLIS) { isPropertyOpen() }
+}
+
+/**
+ * Closes the open property's row with Esc; a field still being typed in takes the first Esc to put its text back, so a
+ * second one closes the row.
+ */
+internal fun CaseScope.closeProperty() {
+    repeat(times = 2) {
+        if (isPropertyOpen()) press(key = Key.Escape)
+    }
+
+    ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
+        !isPropertyOpen()
+    }
+}
+
+/** Whether a property's row is open: its Remove property shows. */
+private fun CaseScope.isPropertyOpen(): Boolean = ui
+    .onAllNodes(matcher = hasContentDescription(value = REMOVE_PROPERTY_LABEL))
+    .fetchSemanticsNodes()
+    .isNotEmpty()
 
 /** The first text field on screen showing exactly [text]: a property's name or value. */
 internal fun CaseScope.field(text: String): SemanticsNodeInteraction = firstShownOf(

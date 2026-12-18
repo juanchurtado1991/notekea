@@ -10,8 +10,4 @@ interface EditorPreferencesStore {
     suspend fun sidePanel(): SidePanelPreferences
 
     suspend fun setSidePanel(preferences: SidePanelPreferences)
-
-    suspend fun isPropertiesExpanded(): Boolean
-
-    suspend fun setPropertiesExpanded(isExpanded: Boolean)
 }

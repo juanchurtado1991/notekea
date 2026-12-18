@@ -38,7 +38,11 @@ private fun SuiteBuilder.treeOpensTabs() {
         expectText(text = "Three levels deep on purpose", substring = true)
         clickInTree(text = RECIPES)
         clickInTree(text = "Arepas")
-        listOf("#recipe", "#venezuelan", "Arepa", "Corn cakes").forEach { expectText(text = it) }
+
+        listOf("#recipe", "#venezuelan", "Arepa", "Corn cakes").forEach {
+            expectText(text = it, substring = true)
+        }
+
         clickInTree(text = RECIPES)
         expectText(text = "3 files")
     }

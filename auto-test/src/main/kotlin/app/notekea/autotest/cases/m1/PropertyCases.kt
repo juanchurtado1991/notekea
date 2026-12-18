@@ -19,6 +19,7 @@ private const val BROKEN_FILE = "$PLAYGROUND/Editor/Broken properties.md"
 private const val BROKEN_LINE = "this line is not a property"
 private const val WELCOME_FILE = "$PLAYGROUND/Welcome.md"
 private const val REMOVE_PROPERTY = "Remove property"
+private const val ADD_PROPERTY = "Add property"
 
 /** The cases of 1.14 about a note's properties (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.propertyCases() {
@@ -34,24 +35,22 @@ fun SuiteBuilder.propertyCases() {
 private fun SuiteBuilder.propertiesShown() {
     automated(
         id = "1.14-01",
-        title = "The properties show as a form that folds, and opening never writes"
+        title = "The properties show as chips under the title, and opening never writes"
     ) {
         openPractice()
         val original = Files.readString(file(path = PRACTICE_FILE))
 
-        listOf("status", "draft", "rating", "4", "done", "Nov 2, 2026", "#recipe", "#weekend", "Practice", "Form test")
-            .forEach { expectText(text = it) }
+        listOf("status", "draft", "rating", "4", "done", "Nov 2, 2026").forEach {
+            expectText(text = it)
+        }
 
-        expectText(text = "book: Abuela's notebook", substring = true)
+        listOf("#recipe", "#weekend", "Practice", "Form test", "book: Abuela's notebook").forEach {
+            expectText(text = it, substring = true)
+        }
 
-        click(text = "Properties")
-        expectNoText(text = "draft")
         relaunch()
 
         expectText(text = PRACTICE_TEXT, substring = true)
-
-        expectNoText(text = "draft")
-        click(text = "Properties")
         expectText(text = "draft")
 
         expectFileStays(path = PRACTICE_FILE, content = original)
@@ -69,6 +68,7 @@ private fun SuiteBuilder.propertiesEdited() {
 
         expectFile(path = PRACTICE_FILE, containing = "status: ready\n")
 
+        openProperty(name = "rating")
         editField(current = "4", text = "five")
 
         expectFileStays(
@@ -79,26 +79,33 @@ private fun SuiteBuilder.propertiesEdited() {
         editField(current = "five", text = "5")
 
         expectFile(path = PRACTICE_FILE, containing = "rating: 5\n")
+        closeProperty()
 
         clickIcon(label = "done")
 
         expectFile(path = PRACTICE_FILE, containing = "done: true\n")
 
+        openProperty(name = "due")
         editField(current = "Nov 2, 2026", text = "2026-11-09")
 
         expectFile(path = PRACTICE_FILE, containing = "due: 2026-11-09\n")
+        closeProperty()
 
         expectText(text = "Nov 9, 2026")
 
+        openProperty(name = "tags")
         addToList(property = "tags", item = "brunch")
 
         expectFile(path = PRACTICE_FILE, containing = "  - brunch\n")
+        closeProperty()
 
+        openProperty(name = "aliases")
         clickOnRowOf(rowText = "Practice", label = "Remove")
 
         addToList(property = "aliases", item = "Notekea")
 
         expectFile(path = PRACTICE_FILE, containing = "aliases: ['Form test', Notekea]\n")
+        closeProperty()
 
         expectFile(path = PRACTICE_FILE, containing = "  book: Abuela's notebook\n  page: 12\n")
     }
@@ -110,15 +117,19 @@ private fun SuiteBuilder.propertiesAddedAndRenamed() {
         title = "A property is added, renamed (never to a taken or broken name) and removed"
     ) {
         openPractice()
-        click(text = "Add property")
+        click(text = ADD_PROPERTY)
         click(text = "Creation date")
         expectFile(path = PRACTICE_FILE, containing = "\ncreated: ")
+        openProperty(name = "created")
         editField(current = "created", text = "favorite")
         expectFile(path = PRACTICE_FILE, containing = "\nfavorite: ")
+        openProperty(name = "favorite")
         editField(current = "favorite", text = "status")
         editField(current = "status", text = "bad: name")
         expectFile(path = PRACTICE_FILE, containing = "\nfavorite: ")
         expectFile(path = PRACTICE_FILE, containing = "status: draft\n")
+        closeProperty()
+        openProperty(name = "rating")
         clickOnRowOf(rowText = "rating", label = REMOVE_PROPERTY)
         expectNoText(text = "rating")
         expectFile(path = PRACTICE_FILE, containing = "done: false\n")
@@ -132,17 +143,18 @@ private fun SuiteBuilder.firstProperty() {
     ) {
         openPlaygroundNote(name = WELCOME, shownText = "This is a sample vault")
 
-        expectNoText(text = "Properties")
+        expectNoText(text = ADD_PROPERTY)
         clickIcon(label = "More")
-        click(text = "Add property")
+        click(text = ADD_PROPERTY)
         click(text = "Creation date")
-        expectText(text = "Properties")
+        expectText(text = ADD_PROPERTY)
 
         expectFile(path = WELCOME_FILE, containing = "---\ncreated: ")
 
+        openProperty(name = "created")
         clickOnRowOf(rowText = "created", label = REMOVE_PROPERTY)
 
-        expectNoText(text = "Properties")
+        expectNoText(text = ADD_PROPERTY)
 
         expectFile(path = WELCOME_FILE, containing = "# Welcome")
 
@@ -158,7 +170,8 @@ private fun SuiteBuilder.propertiesSource() {
         title = "The properties' source is edited as written and saved like the text"
     ) {
         openPractice()
-        clickIcon(label = "Show source")
+        click(text = ADD_PROPERTY)
+        click(text = "Show source")
         expectText(text = "# Properties for the smoke test", substring = true)
         val source = sourceField(part = "page: 12")
         val yaml = source.fetchSemanticsNode().config[SemanticsProperties.EditableText]
@@ -216,8 +229,10 @@ private fun SuiteBuilder.propertiesOfEachNote() {
 
         openNote(name = "Arepas", shownText = AREPAS_FLOUR)
 
-        listOf("servings", "6", "#recipe", "#venezuelan", "Arepa", "Corn cakes").forEach {
-            expectText(text = it)
+        listOf("servings", "6").forEach { expectText(text = it) }
+
+        listOf("#recipe", "#venezuelan", "Arepa", "Corn cakes").forEach {
+            expectText(text = it, substring = true)
         }
     }
 }

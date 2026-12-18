@@ -1,224 +1,186 @@
 package app.notekea.editor.presentation.properties
 
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.use
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.core.presentation.SceneClock
-import app.notekea.core.presentation.UiThread
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.PropertyIntent
-import app.notekea.editor.presentation.view.EditorContent
-import javax.swing.JPanel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import java.awt.event.KeyEvent as AwtKeyEvent
 
 /**
- * The properties under a note's title, rendered headless: the header folds them, a checkbox, a
- * chip's ✕ and a row's ✕ edit at once, typed text is committed with Enter, Show source swaps the form, and the
- * calendar (above the date when there is no room below) picks a day, today, or a day of another month.
+ * The properties as chips (design A, 2026-12-18): a checkbox is ticked on its chip, a click opens the chip's row to
+ * edit or remove it, a date is picked on its calendar, and Add property's menu shows the source.
  */
+@OptIn(ExperimentalTestApi::class)
 class PropertiesScreenTest {
-    private val clock = SceneClock()
+    private val intents = mutableListOf<EditorIntent>()
 
-    @Test
-    fun `the form folds, edits a checkbox, a list, a text and removes a property, and shows its source`() {
-        val intents = mutableListOf<EditorIntent>()
-
-        UiThread.run {
-            scene(intents = intents).use { scene ->
-                clock.settle(scene = scene)
-
-                listOf(FAVORITE_BOX, RECIPE_REMOVE, COURSE_REMOVE, COURSE_FIELD_END).forEach {
-                    click(scene, it)
-                }
-
-                type(scene = scene, text = TYPED)
-
-                scene.sendKeyEvent(event = keyDown(key = Key.Enter))
-                clock.settle(scene = scene)
-
-                listOf(SOURCE_TOGGLE, HEADER).forEach { click(scene, it) }
-            }
-        }
-
-        assertEquals(
-            expected = listOf(
-                PropertyIntent.OnValueChange(
-                    key = "favorite",
-                    value = PropertyValue.Checkbox(isChecked = false)
-                ),
-                PropertyIntent.OnValueChange(
-                    key = "tags",
-                    value = PropertyValue.Items(items = listOf("venezuelan"))
-                ),
-                PropertyIntent.OnRemove(key = "course"),
-                PropertyIntent.OnValueChange(
-                    key = "course",
-                    value = PropertyValue.Text(text = "Tested$TYPED")
-                ),
-                PropertyIntent.OnSourceToggle,
-                PropertyIntent.OnFoldToggle
-            ),
-            actual = intents.filterIsInstance<PropertyIntent>()
-        )
-    }
-
-    @Test
-    fun `the calendar picks a day, today and a day of the next month`() {
-        val intents = mutableListOf<EditorIntent>()
-
-        UiThread.run {
-            scene(intents = intents).use { scene ->
-                clock.settle(scene = scene)
-
-                listOf(
-                    CALENDAR,
-                    OCTOBER_14,
-                    CALENDAR,
-                    TODAY,
-                    CALENDAR,
-                    NEXT_MONTH,
-                    NOVEMBER_2
-                ).forEach { click(scene, it) }
-            }
-        }
-
-        assertEquals(
-            expected = listOf(
-                CalendarDate(year = 2026, month = 10, day = 14),
-                COOKED_TODAY,
-                CalendarDate(year = 2026, month = 11, day = 2)
-            ).map {
-                PropertyIntent.OnValueChange(
-                    key = "cooked",
-                    value = PropertyValue.Date(date = it)
-                )
-            },
-            actual = intents.filterIsInstance<PropertyIntent>()
-        )
-    }
-
-    @Test
-    fun `typing in the source sends each change, and clicking the note's text commits it`() {
-        val intents = mutableListOf<EditorIntent>()
-
-        val state = EditorState(
-            notePath = RelativePath(value = NOTE),
-            properties = FrontmatterContent.Invalid(line = 2),
-            propertiesSource = BROKEN_SOURCE
-        )
-
-        UiThread.run {
-            scene(intents = intents, state = state).use { scene ->
-                clock.settle(scene = scene)
-                click(scene = scene, position = BROKEN_SOURCE_END)
-                type(scene = scene, text = TYPED)
-                click(scene = scene, position = BODY_TEXT)
-            }
-        }
-
-        assertEquals(
-            expected = listOf(
-                PropertyIntent.OnSourceEdit(
-                    path = RelativePath(value = NOTE),
-                    yaml = BROKEN_SOURCE + TYPED
-                ),
-                PropertyIntent.OnSourceCommit(
-                    path = RelativePath(value = NOTE),
-                    yaml = BROKEN_SOURCE + TYPED
-                )
-            ),
-            actual = intents.filterIsInstance<PropertyIntent>()
-        )
-    }
-
-    private fun scene(
-        intents: MutableList<EditorIntent>,
-        state: EditorState = EditorState(
-            notePath = RelativePath(value = NOTE),
-            properties = FrontmatterReader().read(header = HEADER_TEXT),
-            today = COOKED_TODAY
-        )
-    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
+    private fun ComposeUiTest.showProperties() = setContent {
         NotekeaTheme(darkTheme = false) {
-            EditorContent(
-                state = state,
-                buffer = TextFieldState(initialText = BODY),
-                platformConventions = PreviewPlatformConventions.linux,
+            PropertiesView(
+                state = EditorState(
+                    notePath = RelativePath(value = NOTE),
+                    properties = FrontmatterReader().read(header = HEADER_TEXT),
+                    today = COOKED_TODAY
+                ),
                 onIntent = { intents += it }
             )
         }
     }
 
-    private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
-        clock.settle(scene = scene)
-    }
+    private fun propertyIntents() = intents.filterIsInstance<PropertyIntent>()
 
-    @OptIn(InternalComposeUiApi::class)
-    private fun type(scene: ImageComposeScene, text: String) {
-        text.forEach { char ->
-            val typed =
-                AwtKeyEvent(JPanel(), AwtKeyEvent.KEY_TYPED, 0L, 0, AwtKeyEvent.VK_UNDEFINED, char)
+    @Test
+    fun `each property shows as a chip with its value, and a checkbox is ticked on it`() =
+        runComposeUiTest {
+            showProperties()
 
-            scene.sendKeyEvent(
-                event = KeyEvent(
-                    key = Key.Unknown,
-                    type = KeyEventType.Unknown,
-                    codePoint = char.code,
-                    nativeEvent = typed
-                )
+            listOf("#recipe, #venezuelan", "Tested", "4", "Oct 27, 2026", "Abuela").forEach {
+                onNodeWithText(text = it, substring = true).assertExists()
+            }
+
+            onNodeWithContentDescription(label = "favorite").performClick()
+
+            assertEquals(
+                expected = listOf<PropertyIntent>(
+                    PropertyIntent.OnValueChange(
+                        key = "favorite",
+                        value = PropertyValue.Checkbox(isChecked = false)
+                    )
+                ),
+                actual = propertyIntents()
             )
-
-            clock.settle(scene = scene)
         }
+
+    @Test
+    fun `a chip opens its row, where a list item is removed`() = runComposeUiTest {
+        showProperties()
+
+        onNodeWithText(text = "tags").performClick()
+
+        onAllNodesWithContentDescription(
+            label = "Remove",
+            useUnmergedTree = true
+        ).onFirst().performClick()
+
+        assertEquals(
+            expected = listOf<PropertyIntent>(
+                PropertyIntent.OnValueChange(
+                    key = "tags",
+                    value = PropertyValue.Items(items = listOf("venezuelan"))
+                )
+            ),
+            actual = propertyIntents()
+        )
     }
 
-    @OptIn(InternalComposeUiApi::class)
-    private fun keyDown(key: Key): KeyEvent = KeyEvent(key = key, type = KeyEventType.KeyDown)
+    @Test
+    fun `a text typed in a chip's row is saved with Enter, and the row removes the property`() =
+        runComposeUiTest {
+            showProperties()
 
-    companion object {
-        // Not the note's name: that first heading would hide while the cursor is elsewhere.
-        private const val BODY = "# Steps\n\nMix the flour.\n"
-        private const val BROKEN_SOURCE = "title: Broken on purpose\nthis line is not a property"
-        private const val HEADER_TEXT =
+            onNodeWithText(text = "course").performClick()
+
+            onNode(
+                matcher = hasSetTextAction() and hasText(text = "Tested", substring = true)
+            ).apply {
+                performClick()
+                performTextInput(text = TYPED)
+                performKeyInput { pressKey(key = Key.Enter) }
+            }
+
+            onNodeWithContentDescription(label = "Remove property").performClick()
+
+            assertEquals(
+                expected = listOf(
+                    PropertyIntent.OnValueChange(
+                        key = "course",
+                        value = PropertyValue.Text(text = "Tested$TYPED")
+                    ),
+                    PropertyIntent.OnRemove(key = "course")
+                ),
+                actual = propertyIntents()
+            )
+        }
+
+    @Test
+    fun `after Enter in a field, Esc closes the chip's row`() = runComposeUiTest {
+        showProperties()
+
+        onNodeWithText(text = "course").performClick()
+
+        onNode(matcher = hasSetTextAction() and hasText(text = "Tested")).apply {
+            performClick()
+            performKeyInput { pressKey(key = Key.Enter) }
+        }
+
+        onAllNodes(matcher = isFocused()).onLast().performKeyInput { pressKey(key = Key.Escape) }
+
+        onAllNodesWithContentDescription(label = "Remove property")
+            .assertCountEquals(expectedSize = 0)
+    }
+
+    @Test
+    fun `a date chip's calendar picks a day`() = runComposeUiTest {
+        showProperties()
+
+        onNodeWithText(text = "cooked").performClick()
+        onNodeWithContentDescription(label = "Choose a date").performClick()
+        onNodeWithText(text = "14").performClick()
+
+        assertEquals(
+            expected = listOf<PropertyIntent>(
+                PropertyIntent.OnValueChange(
+                    key = "cooked",
+                    value = PropertyValue.Date(
+                        date = CalendarDate(year = 2026, month = 10, day = 14)
+                    )
+                )
+            ),
+            actual = propertyIntents()
+        )
+    }
+
+    @Test
+    fun `Add property's menu shows the source`() = runComposeUiTest {
+        showProperties()
+
+        onNodeWithText(text = "Add property").performClick()
+        onNodeWithText(text = "Show source").performClick()
+
+        assertEquals(
+            expected = listOf<PropertyIntent>(PropertyIntent.OnSourceToggle),
+            actual = propertyIntents()
+        )
+    }
+
+    private companion object {
+        const val HEADER_TEXT =
             "---\ntags: [recipe, venezuelan]\ncourse: Tested\nservings: 4\nfavorite: true\n" +
                 "cooked: 2026-10-27\nsource:\n  book: Abuela\n---\n"
-        private const val HEIGHT = 520
-        private const val NOTE = "Recipes/Arepas.md"
-        private const val TYPED = "!"
-        private const val WIDTH = 900
-        private val BODY_TEXT = Offset(x = 200f, y = 345f)
-        private val BROKEN_SOURCE_END = Offset(x = 600f, y = 215f)
-        private val CALENDAR = Offset(x = 406f, y = 283f)
-        private val COOKED_TODAY = CalendarDate(year = 2026, month = 10, day = 27)
-        private val NEXT_MONTH = Offset(x = 482f, y = 25f)
-        private val NOVEMBER_2 = Offset(x = 287f, y = 131f)
-        private val OCTOBER_14 = Offset(x = 351f, y = 167f)
-        private val TODAY = Offset(x = 304f, y = 281f)
-        private val FAVORITE_BOX = Offset(x = 272f, y = 251f)
-        private val HEADER = Offset(x = 150f, y = 125f)
-        private val RECIPE_REMOVE = Offset(x = 324f, y = 156f)
-        private val SOURCE_TOGGLE = Offset(x = 784f, y = 125f)
-        private val COURSE_FIELD_END = Offset(x = 600f, y = 187f)
-        private val COURSE_REMOVE = Offset(x = 780f, y = 187f)
+        const val NOTE = "Recipes/Arepas.md"
+        const val TYPED = "!"
+        val COOKED_TODAY = CalendarDate(year = 2026, month = 10, day = 27)
     }
 }

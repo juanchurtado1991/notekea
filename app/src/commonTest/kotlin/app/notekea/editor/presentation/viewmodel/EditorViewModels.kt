@@ -22,7 +22,6 @@ import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeAttachmentPicker
 import app.notekea.editor.domain.FakeClipboardReader
-import app.notekea.editor.domain.FakeEditorPreferencesStore
 import app.notekea.editor.domain.FakeLocalTimeFormatter
 import app.notekea.editor.domain.FakeNoteTimesReader
 import app.notekea.editor.domain.FakeVideoCompressor
@@ -52,7 +51,6 @@ class EditorViewModels(
     val store = FakeNoteContentStore()
     val propertyPreferences = FakePropertyPreferencesStore()
     val operations = FakeNoteFileOperations()
-    val preferences = FakeEditorPreferencesStore()
     val attachmentStore = FakeAttachmentStore(fileOperations = operations)
     val settings = FakeVaultSettingsReader()
     val picker = FakeAttachmentPicker()
@@ -85,7 +83,6 @@ class EditorViewModels(
                 applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
             )
         ),
-        editorPreferences = preferences,
         attachmentTools = AttachmentTools(
             attachmentStore = attachmentStore,
             vaultSettingsReader = settings,

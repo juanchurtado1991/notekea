@@ -18,6 +18,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
@@ -398,7 +399,8 @@ public class CaseScope internal constructor(
         ui.waitForIdle()
         val focused = ui.onAllNodes(matcher = isFocused())
         val hasFocus = focused.fetchSemanticsNodes().isNotEmpty()
-        return if (hasFocus) focused.onFirst() else ui.onAllNodes(matcher = isRoot()).onFirst()
+        // Each window and popup keeps its own focus: keys go to the topmost, the last one.
+        return if (hasFocus) focused.onLast() else ui.onAllNodes(matcher = isRoot()).onFirst()
     }
 
     private companion object {
