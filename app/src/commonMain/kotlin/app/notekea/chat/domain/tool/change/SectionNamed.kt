@@ -38,7 +38,11 @@ internal object SectionNamed {
         // "# Reading list" was written again over the books added to it (fresh-web 6, 2026-12-17).
         val level = levelOf(line = heading)
         val later = headings.drop(n = headings.indexOf(element = heading) + 1)
-        val isLast = later.none { levelOf(line = it) <= level }
+
+        val isLast = later.none { line ->
+            levelOf(line = line) <= level
+        }
+
         if (isLast) return text
 
         return heading.trim() + "\n" + text.trim()
