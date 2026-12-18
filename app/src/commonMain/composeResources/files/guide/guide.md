@@ -156,9 +156,10 @@ note beside the other one; you can drag a tab between the two sides.
 # Panels: outline, backlinks, related notes, chat
 words: panel, outline, esquema, backlinks, related, relacionadas, inspector, side panel, panel lateral
 try: show the backlinks
-The side panel on the right holds the Inspector (outline, backlinks, related notes, properties) and the Chat. {toggleSidePanel}
-shows or hides it, {outline} goes to the outline, {chat} opens the chat. {toggleSidebar} shows or hides the Files
-sidebar on the left.
+A note's outline is beside it: in its right margin when the window is wide enough, else behind the Outline button on
+the note's toolbar. {outline} goes to it; the arrows move, Enter goes to a heading and Esc goes back to the note.
+The side panel on the right holds the Inspector (backlinks, related notes, note info) and the Chat. {toggleSidePanel}
+shows or hides it, {chat} opens the chat. {toggleSidebar} shows or hides the Files sidebar on the left.
 
 # Graph
 words: graph, grafo, map, mapa, connections, conexiones

@@ -98,6 +98,7 @@ fun EditorScreen(
         modifier = modifier,
         textFocusRequester = textFocusRequester,
         outlineTracker = pane.tracker,
+        outlineFocus = sidePanel.outline.takeIf { isActive },
         dayNeighbors = dayNeighbors,
         isBookmarked = isBookmarked,
         scrollMemory = pane.scrollMemory

@@ -153,16 +153,8 @@ class WorkspaceViewModel(
                 updateSidePanel { it.copy(widthDp = intent.widthDp) }
             }
 
+            // The outline is beside the note, in its margin or on its toolbar: the panel stays as it is.
             WorkspaceIntent.OnOutlineFocusRequest -> {
-                val panel = state.value.sidePanel
-
-                val shown = panel.copy(
-                    isVisible = true,
-                    mode = SidePanelMode.INSPECTOR,
-                    foldedSections = panel.foldedSections - SidePanelSection.OUTLINE
-                )
-
-                if (shown != panel) updateSidePanel { shown }
                 emit(effect = WorkspaceEffect.FocusOutline)
             }
 

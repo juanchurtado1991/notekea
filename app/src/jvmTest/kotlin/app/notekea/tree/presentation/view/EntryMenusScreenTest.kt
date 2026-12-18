@@ -23,8 +23,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.rightClickText
 import app.notekea.core.presentation.texts
-import app.notekea.editor.presentation.sidepanel.OutlineSection
-import app.notekea.editor.presentation.sidepanel.SidePanelActions
+import app.notekea.editor.presentation.outline.OutlineList
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.tree.domain.FolderCard
 import app.notekea.tree.domain.TreeRow
@@ -147,17 +146,12 @@ class EntryMenusScreenTest {
         val chosen = mutableListOf<Int>()
 
         scene(content = {
-            OutlineSection(
+            OutlineList(
                 outline = OutlineFinder().headings(text = "# First\n\n## Second\n"),
                 current = { 0 },
                 focusRequester = remember { FocusRequester() },
-                actions = SidePanelActions(
-                    onHeadingClick = { chosen += it },
-                    onModeSelect = {},
-                    onSectionToggle = {},
-                    onHide = {},
-                    onLeave = {}
-                )
+                onHeadingClick = { chosen += it },
+                onLeave = {}
             )
         }) { scene ->
             scene.rightClickText(text = "Second") { clock.settle(scene = scene) }

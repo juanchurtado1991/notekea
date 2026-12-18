@@ -8,19 +8,19 @@ import androidx.compose.runtime.InternalComposeTracingApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.OutlineFinder
-import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
-import app.notekea.editor.presentation.sidepanel.SidePanel
-import app.notekea.editor.presentation.sidepanel.SidePanelActions
+import app.notekea.editor.presentation.outline.MarginOutline
+import app.notekea.editor.presentation.outline.OutlineContent
 import app.notekea.tree.presentation.model.TreePreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,7 +69,7 @@ class TreeRecompositionTest {
     }
 
     @Test
-    fun `the view scrolling to another heading never recomposes the side panel`() {
+    fun `the view scrolling to another heading never recomposes the outline`() {
         var current by mutableIntStateOf(value = 0)
         val traced = mutableListOf<String>()
 
@@ -77,19 +77,14 @@ class TreeRecompositionTest {
             ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        SidePanel(
-                            outline = OutlineFinder().headings(text = BODY),
-                            current = { current },
-                            preferences = SidePanelPreferences.DEFAULT,
-                            platformConventions = PreviewPlatformConventions.linux,
-                            actions = SidePanelActions(
+                        MarginOutline(
+                            content = OutlineContent(
+                                headings = OutlineFinder().headings(text = BODY),
+                                current = { current },
                                 onHeadingClick = {},
-                                onModeSelect = {},
-                                onSectionToggle = {},
-                                onHide = {},
                                 onLeave = {}
                             ),
-                            info = null
+                            focusRequester = remember { FocusRequester() }
                         )
                     }
                 }
@@ -106,7 +101,7 @@ class TreeRecompositionTest {
         assertEquals(
             expected = emptyList(),
             actual = traced.filter {
-                it.contains(other = ".SidePanel (") || it.contains(other = ".OutlineList (")
+                it.contains(other = ".MarginOutline (") || it.contains(other = ".OutlineList (")
             }
         )
     }

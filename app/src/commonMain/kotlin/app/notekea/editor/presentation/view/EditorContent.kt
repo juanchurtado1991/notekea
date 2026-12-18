@@ -34,7 +34,8 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.SaveStatus
-import app.notekea.editor.presentation.sidepanel.OutlineTracker
+import app.notekea.editor.presentation.outline.OutlineFocus
+import app.notekea.editor.presentation.outline.OutlineTracker
 import app.notekea.editor.presentation.viewmodel.ScrollMemory
 import app.notekea.resources.Res
 import app.notekea.resources.editor_find_count
@@ -47,7 +48,7 @@ private const val PREVIEW_WIDTH_DP = 760
 
 /**
  * The note editor: the questions that need an answer on top (outside change, deleted note, failed save), then the
- * note's folder, its title, which renames it, and the body, centred at a readable width; the header scrolls with it.
+ * note's folder, its title, which renames it, and the body, centred at a readable width beside its outline.
  * Leaving the text saves at once. Files dropped anywhere on the editor are attached at the cursor.
  */
 @Composable
@@ -59,6 +60,7 @@ fun EditorContent(
     modifier: Modifier = Modifier,
     textFocusRequester: FocusRequester? = null,
     outlineTracker: OutlineTracker? = null,
+    outlineFocus: OutlineFocus? = null,
     dayNeighbors: DayNeighbors? = null,
     isBookmarked: Boolean = false,
     scrollMemory: ScrollMemory? = null
@@ -86,11 +88,9 @@ fun EditorContent(
 
     FollowScroll(state = state, page = page, memory = scrollMemory)
 
-    FollowOutline(
-        state = state,
-        page = page,
-        tracker = outlineTracker ?: remember { OutlineTracker() }
-    )
+    val tracker = outlineTracker ?: remember { OutlineTracker() }
+
+    FollowOutline(state = state, page = page, tracker = tracker)
 
     FollowMatch(page = page, find = state.find)
 
@@ -103,18 +103,15 @@ fun EditorContent(
         Column {
             EditorTop(state = state, platformConventions = platformConventions, onIntent = onIntent)
 
-            NoteTextSize {
-                EditorList(
-                    state = state,
-                    page = page,
-                    header = EditorHeaderData(
-                        dayNeighbors = dayNeighbors,
-                        isBookmarked = isBookmarked
-                    ),
-                    platformConventions = platformConventions,
-                    onIntent = withModClicks(pressed = pressed, onIntent = onIntent)
-                )
-            }
+            EditorPageArea(
+                state = state,
+                page = page,
+                header = EditorHeaderData(dayNeighbors = dayNeighbors, isBookmarked = isBookmarked),
+                platformConventions = platformConventions,
+                onIntent = withModClicks(pressed = pressed, onIntent = onIntent),
+                tracker = tracker,
+                outlineFocus = outlineFocus
+            )
         }
     }
 
