@@ -38,9 +38,19 @@ class PagePassages(
     }
 
     /**
+     * The start of [page] the model is given, its first [START] characters of words ([PageWords]), kept in [web] as
+     * shown so that the passages found later lie past it.
+     */
+    fun startOf(page: ReadPage, web: TurnWeb): String {
+        val reach = PageWords.reach(text = page.text, count = START)
+        web.shown[page.address] = reach
+        return PageWords.of(text = page.text.take(n = reach))
+    }
+
+    /**
      * The passages closest to [question] among what the model has not been given of the pages the turn read, in the
-     * pages' order; none when none answers it. A page fetched is given by its start ([START]), so only what lies past
-     * it counts; a page read beside it is all new.
+     * pages' order; none when none answers it. Of a page fetched, only what lies past its start ([startOf]) counts; a
+     * page read beside it is all new.
      */
     suspend fun further(question: String, web: TurnWeb): List<PagePassage> {
         val passages = foundFor(question = question, web = web)
@@ -86,9 +96,9 @@ class PagePassages(
 
     // The part of [page] that [hit] found; of a page whose start was [shown], from the end of that start on, and
     // null when it is all in it.
-    private fun passageOf(hit: SearchHit, shown: Set<String>, page: ReadPage?): PagePassage? {
+    private fun passageOf(hit: SearchHit, shown: Map<String, Int>, page: ReadPage?): PagePassage? {
         val body = page?.let { NoteDocument.fromText(text = it.text).body } ?: return null
-        val from = if (page.address in shown) maxOf(hit.range.first, START) else hit.range.first
+        val from = maxOf(hit.range.first, shown[page.address] ?: 0)
         val isNew = from <= hit.range.last && hit.range.last < body.length
         if (!isNew) return null
         val text = body.substring(range = from..hit.range.last).trim()
@@ -102,7 +112,7 @@ class PagePassages(
     }
 
     companion object {
-        /** A page's first characters, always given to the model when the page is read. */
+        /** The characters of a page's words always given to the model when the page is read. */
         const val START = 3_000
 
         // Where the index keeps the pages of every turn, apart from any vault's notes.

@@ -133,8 +133,27 @@ class FetchToolTest {
             )
         }
 
+    // Fresh web 3 (2026-12-13, every run of the 12B): a recipe page's start was 58 % share-link addresses and ended
+    // in its ingredients, so its steps were never read and the answer took another page's.
+    @Test
+    fun `a page's start is counted in its words, its links given without their addresses`() =
+        runTest {
+            val share = "- [Share](https://$SHARES/?u=${"x".repeat(n = 80)})\n"
+            page = "Easy custard tarts\n\n${share.repeat(n = 30)}\n## Steps\n\n$BAKE"
+            engine.scoreOf = { _, _ -> -9f }
+
+            val result = fetched(url = written)
+
+            assertEquals(
+                expected = listOf(true, false),
+                actual = listOf(BAKE in result, SHARES in result)
+            )
+        }
+
     private companion object {
         const val OTHER_SHOP = "https://www.epa.cr/riego/kit-goteo"
         const val OTHER_PAGE = "Kit de riego por goteo, 24,950 colones"
+        const val SHARES = "share.example.org"
+        const val BAKE = "Bake at 180°C for 30 minutes."
     }
 }

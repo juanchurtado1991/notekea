@@ -37,8 +37,8 @@ class TurnWeb(val asksFirst: Boolean = false) {
     /** The pages read this turn with the text read: a note write_note writes may be written from them. */
     val pagesRead: List<ReadPage> get() = texts.toList()
 
-    /** The pages whose start the model was given: of the others it has seen nothing yet (`PagePassages`). */
-    val shown = mutableSetOf<String>()
+    /** The pages whose start the model was given, with how far into each it reached (`PagePassages`). */
+    val shown = mutableMapOf<String, Int>()
 
     /** What names this turn's pages in the index of passages, apart from any other turn's (`PagePassages`). */
     val id: String = Random.nextLong().toString()

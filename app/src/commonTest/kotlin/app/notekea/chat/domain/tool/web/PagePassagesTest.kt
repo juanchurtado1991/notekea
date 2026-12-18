@@ -69,7 +69,7 @@ class PagePassagesTest {
             val short = ReadPage(address = marathon.address, text = FACT)
             pages.keep(page = short, web = web)
             val beside = further()
-            web.shown += short.address
+            pages.startOf(page = short, web = web)
 
             assertEquals(
                 expected = listOf(listOf("${short.address}: $FACT"), emptyList()),

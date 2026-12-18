@@ -53,12 +53,12 @@ class FetchTool(
         }
 
         besideOf(url = url, context = context).forEach { taken(url = it, web = context.web) }
-        context.web.shown += url
 
         // What the model reads is the page's start and, further on in it and in the other pages read, the parts
         // closest to the task: the note it may write is still written from the pages kept whole.
+        val start = pagePassages.startOf(page = read, web = context.web)
         val further = pagePassages.further(question = context.task, web = context.web)
-        val shown = shownOf(page = read.text, further = further)
+        val shown = shownOf(start = start, further = further)
 
         return ToolResult(
             forModel = "fetch \"$url\" ($DATA):\n$shown\n$END",
@@ -104,10 +104,13 @@ class FetchTool(
             .take(n = BESIDE)
 
     // The page's start and, under where each is, the parts closest to the task [further] on and in the other pages.
-    private fun shownOf(page: String, further: List<PagePassage>): String {
-        val start = page.take(n = PagePassages.START)
+    private fun shownOf(start: String, further: List<PagePassage>): String {
         if (further.isEmpty()) return start
-        val parts = further.joinToString(separator = "\n\n") { "From ${it.place}:\n${it.text}" }
+
+        val parts = further.joinToString(separator = "\n\n") {
+            "From ${it.place}:\n${PageWords.of(text = it.text)}"
+        }
+
         return "$start\n$FURTHER_ON\n$parts"
     }
 
