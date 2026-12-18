@@ -17,8 +17,8 @@ enum class ToolbarFit(
     TEXT_ONLY(showsLinks = false, showsLists = false);
 
     companion object {
-        private const val ALL_MIN_WIDTH_DP = 426
-        private const val LINKS_MIN_WIDTH_DP = 326
+        private const val ALL_MIN_WIDTH_DP = 446
+        private const val LINKS_MIN_WIDTH_DP = 346
 
         /** The fit of a toolbar [width] wide. */
         fun of(width: Dp): ToolbarFit = when {
