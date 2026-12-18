@@ -63,16 +63,7 @@ class SettingsEditorPreferencesStore(
         )
     }
 
-    override suspend fun isPropertiesExpanded(): Boolean = withContext(context = dispatchers.io) {
-        settings.getBoolean(key = PROPERTIES_EXPANDED_KEY, defaultValue = true)
-    }
-
-    override suspend fun setPropertiesExpanded(isExpanded: Boolean) = withContext(
-        context = dispatchers.io
-    ) { settings.putBoolean(key = PROPERTIES_EXPANDED_KEY, value = isExpanded) }
-
     companion object {
-        private const val PROPERTIES_EXPANDED_KEY = "editor.properties_expanded"
         private const val SECTION_SEPARATOR = ","
         private const val SIDE_PANEL_CONNECTIONS_KEY = "editor.side_panel_connections"
         private const val SIDE_PANEL_FOLDED_KEY = "editor.side_panel_folded"

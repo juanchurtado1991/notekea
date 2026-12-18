@@ -32,7 +32,6 @@ abstract class EditorViewModelTestBase {
     protected val scanner = fixture.scanner
     protected val store = fixture.store
     protected val operations = fixture.operations
-    protected val preferences = fixture.preferences
     protected val viewModel by lazy { fixture.create() }
 
     @BeforeTest

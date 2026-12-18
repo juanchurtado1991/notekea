@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
-import app.notekea.editor.domain.EditorPreferencesStore
 import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
@@ -44,7 +43,6 @@ class EditorViewModel(
     saveNote: SaveNoteUseCase,
     observeNoteOnDisk: ObserveNoteOnDiskUseCase,
     renameAndUpdateLinks: RenameAndUpdateLinksUseCase,
-    private val editorPreferences: EditorPreferencesStore,
     attachmentTools: AttachmentTools,
     fillTemplate: FillTemplateUseCase,
     propertyTools: PropertyTools,
@@ -78,8 +76,7 @@ class EditorViewModel(
         vaultPath = vaultPath,
         keepUnsavedText = keepUnsavedText
     )
-    private val properties =
-        EditorProperties(host, saving, noteInfo, editorPreferences, propertyTools.preferences)
+    private val properties = EditorProperties(host, saving, noteInfo, propertyTools.preferences)
     private val disk =
         EditorDisk(host, vaultPath, openNote, observeNoteOnDisk, saving) { autosaveJob?.cancel() }
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
@@ -90,11 +87,6 @@ class EditorViewModel(
     private var autosaveJob: Job? = null
 
     init {
-        launchGuarded(onError = ::showUnexpectedError) {
-            properties.loadFold()
-            reduce { it.copy(isPropertiesExpanded = properties.isExpandedChosen) }
-        }
-
         launchGuarded(onError = ::showUnexpectedError) { properties.watchPreferences() }
 
         launchGuarded(onError = ::showUnexpectedError) {
@@ -386,8 +378,7 @@ class EditorViewModel(
         reduce {
             EditorState(
                 notePath = path,
-                isLoading = path != null,
-                isPropertiesExpanded = properties.isExpandedChosen
+                isLoading = path != null
             )
         }
 

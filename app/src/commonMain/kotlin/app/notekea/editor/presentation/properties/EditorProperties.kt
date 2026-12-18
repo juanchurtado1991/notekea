@@ -4,7 +4,6 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
-import app.notekea.editor.domain.EditorPreferencesStore
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.noteinfo.EditorNoteInfo
@@ -15,27 +14,18 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 
 /**
- * The note's properties above its text: their fold, remembered for every note and run
- * ([isExpandedChosen]), the source view, and each edit written into the frontmatter at once; YAML typed in the source
- * is written once typing pauses, like the text, and any save before that writes it first ([writePendingSource]).
+ * The note's properties above its text: the source view, and each edit written into the frontmatter at once; YAML typed
+ * in the source is written once typing pauses, like the text, and any save before that writes it first
+ * ([writePendingSource]).
  */
 internal class EditorProperties(
     private val host: EditorHost,
     private val saving: EditorSaving,
     private val noteInfo: EditorNoteInfo,
-    private val preferences: EditorPreferencesStore,
     private val propertyPreferences: PropertyPreferencesStore
 ) {
-    var isExpandedChosen = true
-        private set
-
     private var sourceJob: Job? = null
     private var pendingSource: PropertyIntent.OnSourceEdit? = null
-
-    /** Reads the fold the user last chose. */
-    suspend fun loadFold() {
-        isExpandedChosen = preferences.isPropertiesExpanded()
-    }
 
     /** Keeps the statuses the status property offers and the custom properties as Settings → Properties has them. */
     suspend fun watchPreferences() {
@@ -54,10 +44,6 @@ internal class EditorProperties(
         when (intent) {
             is PropertyIntent.OnStatusAdd -> {
                 addStatus(intent = intent)
-            }
-
-            PropertyIntent.OnFoldToggle -> {
-                toggleFold()
             }
 
             PropertyIntent.OnCustomSettings -> {
@@ -131,12 +117,6 @@ internal class EditorProperties(
         }
 
         saving.runSave { edit(intent = intent.copy(status = status)) }
-    }
-
-    private fun toggleFold() {
-        isExpandedChosen = !isExpandedChosen
-        host.reduce { it.copy(isPropertiesExpanded = isExpandedChosen) }
-        host.launch { preferences.setPropertiesExpanded(isExpanded = isExpandedChosen) }
     }
 
     /** Typed YAML is written once typing pauses, like the note's text; the next keystroke waits again. */

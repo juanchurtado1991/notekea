@@ -20,6 +20,8 @@ import app.notekea.connections.presentation.RelatedList
 import app.notekea.connections.presentation.RelatedNotesState
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -33,8 +35,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Rows with a click show the focus border when Tab reaches them, read in pixels at their left edge; chevrons and fold
- * titles are read as buttons, and a checkbox says its state from the resources.
+ * Rows with a click show the focus border when Tab reaches them, read in pixels at their left edge; chevrons and
+ * property chips are read as buttons, and a checkbox says its state from the resources.
  */
 class RowFocusAndRolesScreenTest {
     private var frame = 0L
@@ -76,7 +78,7 @@ class RowFocusAndRolesScreenTest {
     }
 
     @Test
-    fun `a tree chevron and the properties' fold are read as buttons`() {
+    fun `a tree chevron and a property's chip are read as buttons`() {
         var buttons = 0
 
         UiThread.run {
@@ -95,8 +97,14 @@ class RowFocusAndRolesScreenTest {
                         PropertiesView(
                             state = EditorState(
                                 notePath = EditorPreviewData.path,
-                                properties = FrontmatterContent.Invalid(line = 1),
-                                isPropertiesExpanded = false
+                                properties = FrontmatterContent.Properties(
+                                    properties = listOf(
+                                        NoteProperty(
+                                            key = COURSE,
+                                            value = PropertyValue.Text(text = LINKED)
+                                        )
+                                    )
+                                )
                             ),
                             onIntent = {}
                         )
@@ -111,8 +119,8 @@ class RowFocusAndRolesScreenTest {
             }
         }
 
-        // The row, its chevron and the properties' title.
-        assertEquals(expected = 3, actual = buttons)
+        // The row, its chevron, the property's chip and Add property.
+        assertEquals(expected = 4, actual = buttons)
     }
 
     @Test
@@ -206,6 +214,7 @@ class RowFocusAndRolesScreenTest {
     }
 
     companion object {
+        private const val COURSE = "course"
         private const val ACTION = "Find a note"
         private const val FRAME_NANOS = 16_000_000L
         private const val HEIGHT = 300

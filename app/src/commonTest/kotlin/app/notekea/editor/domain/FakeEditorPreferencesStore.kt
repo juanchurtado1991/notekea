@@ -10,7 +10,6 @@ import kotlinx.coroutines.delay
 class FakeEditorPreferencesStore : EditorPreferencesStore {
     val sidePanelSaveMillis = ArrayDeque<Long>()
     var sidePanel = SidePanelPreferences.DEFAULT
-    var isPropertiesExpanded = true
     var isSidePanelUnreadable = false
 
     override suspend fun sidePanel(): SidePanelPreferences {
@@ -21,11 +20,5 @@ class FakeEditorPreferencesStore : EditorPreferencesStore {
     override suspend fun setSidePanel(preferences: SidePanelPreferences) {
         sidePanelSaveMillis.removeFirstOrNull()?.let { delay(timeMillis = it) }
         sidePanel = preferences
-    }
-
-    override suspend fun isPropertiesExpanded(): Boolean = isPropertiesExpanded
-
-    override suspend fun setPropertiesExpanded(isExpanded: Boolean) {
-        isPropertiesExpanded = isExpanded
     }
 }
