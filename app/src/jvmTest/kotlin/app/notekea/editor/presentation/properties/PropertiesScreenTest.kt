@@ -4,10 +4,12 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -30,7 +32,7 @@ import kotlin.test.assertEquals
 
 /**
  * The properties as chips (design A, 2026-12-18): a checkbox is ticked on its chip, a click opens the chip's row to
- * edit or remove it, a date is picked on its calendar, and Add property's menu shows the source.
+ * edit or remove it, a date is picked on its calendar, and Add property's menu (design C) shows what is left.
  */
 @OptIn(ExperimentalTestApi::class)
 class PropertiesScreenTest {
@@ -173,6 +175,16 @@ class PropertiesScreenTest {
             expected = listOf<PropertyIntent>(PropertyIntent.OnSourceToggle),
             actual = propertyIntents()
         )
+    }
+
+    @Test
+    fun `Add property's menu leaves out what the note has, under a title`() = runComposeUiTest {
+        showProperties()
+        onNodeWithText(text = "Add property").performClick()
+        onNodeWithText(text = "Notekea").assertIsDisplayed()
+        onNodeWithText(text = "Due date").assertIsDisplayed()
+        onNodeWithText(text = "New property in Settings…").assertIsDisplayed()
+        onAllNodesWithText(text = "Tags").assertCountEquals(expectedSize = 0)
     }
 
     private companion object {
