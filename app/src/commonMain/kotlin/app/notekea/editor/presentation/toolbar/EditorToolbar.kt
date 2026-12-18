@@ -39,7 +39,8 @@ private const val PREVIEW_WIDTH_DP = 760
 
 /**
  * The toolbar, at the end of the note's top line after [leading] (its folder): the formatting groups, marked while the
- * cursor is in their format ([active]), then Source and Find; groups that do not fit move into More ([ToolbarFit]).
+ * cursor is in their format ([active]), then [outline] when it is a button, Source and Find; what does not fit
+ * moves into More ([ToolbarFit]).
  */
 @Composable
 fun EditorToolbar(
@@ -49,6 +50,7 @@ fun EditorToolbar(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier = Modifier,
+    outline: (@Composable () -> Unit)? = null,
     leading: @Composable () -> Unit = {}
 ) {
     Row(
@@ -61,7 +63,9 @@ fun EditorToolbar(
         Box(modifier = Modifier.widthIn(max = LEADING_MAX_WIDTH_DP.dp)) { leading() }
 
         BoxWithConstraints(modifier = Modifier.weight(weight = 1f)) {
-            val fit = ToolbarFit.of(width = maxWidth)
+            // The outline's button, when the pane is too narrow for the margin, takes room from the groups.
+            val outlineRoom = if (outline != null) NotekeaDimensions.CompactControlSize else 0.dp
+            val fit = ToolbarFit.of(width = maxWidth - outlineRoom)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -77,6 +81,8 @@ fun EditorToolbar(
                 )
 
                 Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+
+                outline?.invoke()
 
                 EndButtons(
                     isSource = isSource,

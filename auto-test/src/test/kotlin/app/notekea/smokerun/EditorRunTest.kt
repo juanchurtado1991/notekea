@@ -2,16 +2,19 @@ package app.notekea.smokerun
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.text.TextRange
 import kotlin.test.Test
 
 /**
- * Automated smoke runs of the editor: typing saved to the file, a task checked with
- * its shortcut, the outline beside the note and a toolbar format, on a copy of the Sample Vault.
+ * Automated smoke runs of the editor: typing saved to the file, a task checked with its shortcut, the outline beside
+ * the note (in its margin or from its toolbar button) and a toolbar format, on a copy of the Sample Vault.
  */
 @OptIn(ExperimentalTestApi::class)
 class EditorRunTest {
@@ -49,8 +52,20 @@ class EditorRunTest {
     ) { app ->
         openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
         openNote(name = AREPAS, shownText = INGREDIENTS)
-        waitForText(text = OUTLINE)
-        waitForText(text = STEPS)
+
+        // A narrow pane shows the outline as a toolbar button, a wide one in the note's margin.
+        val button = hasContentDescription(value = OUTLINE)
+        val list = hasContentDescription(value = OUTLINE_LIST)
+
+        waitUntilAtLeastOneExists(matcher = button or list)
+
+        if (onAllNodes(matcher = list).fetchSemanticsNodes().isEmpty()) {
+            onNode(matcher = button).performClick()
+        }
+
+        waitUntilAtLeastOneExists(
+            matcher = hasText(text = STEPS) and hasAnyAncestor(matcher = list)
+        )
     }
 
     @Test
@@ -85,6 +100,7 @@ class EditorRunTest {
         private const val INGREDIENTS = "Ingredients"
         private const val OPEN_TASK = "- [ ] An open task"
         private const val OUTLINE = "Outline"
+        private const val OUTLINE_LIST = "Headings of this note"
         private const val PANCAKES = "Pancakes"
         private const val PANCAKES_BODY = "# Pancakes\n\nFlour, milk, an egg and a pinch of salt."
         private const val PANCAKES_FILE = "Recipes/Pancakes.md"

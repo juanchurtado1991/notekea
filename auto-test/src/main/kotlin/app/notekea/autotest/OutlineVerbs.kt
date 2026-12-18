@@ -5,10 +5,12 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.isShown
 
+private const val OUTLINE_BUTTON = "Outline"
 private const val OUTLINE_LABEL = "Headings of this note"
 private const val WAIT_MILLIS = 10_000L
 
@@ -16,8 +18,34 @@ private const val WAIT_MILLIS = 10_000L
 fun inOutline(heading: String): SemanticsMatcher = hasText(text = heading) and
     hasAnyAncestor(matcher = hasContentDescription(value = OUTLINE_LABEL))
 
-/** Waits until the outline lists [heading]. */
+/**
+ * Shows the note's outline: a wide pane has it in the margin already, a narrow one opens it from its toolbar button
+ * (the Auto-Test window's default width gives the note a narrow pane).
+ */
+fun CaseScope.showOutline() {
+    awaitOutline(failure = "expected the outline, in the margin or as a button") {
+        hasLabel(label = OUTLINE_LABEL) || hasLabel(label = OUTLINE_BUTTON)
+    }
+
+    if (!hasLabel(label = OUTLINE_LABEL)) clickIcon(label = OUTLINE_BUTTON)
+
+    awaitOutline(failure = "expected the outline to open from its button") {
+        hasLabel(label = OUTLINE_LABEL)
+    }
+}
+
+/** Waits until a note without headings shows no outline: no list in the margin and no button on the toolbar. */
+fun CaseScope.expectNoOutline() {
+    step(description = "Expect no outline")
+
+    awaitOutline(failure = "expected no outline for a note without headings") {
+        !hasLabel(label = OUTLINE_LABEL) && !hasLabel(label = OUTLINE_BUTTON)
+    }
+}
+
+/** Shows the outline, then waits until it lists [heading]. */
 fun CaseScope.expectInOutline(heading: String) {
+    showOutline()
     step(description = "Expect “$heading” in the outline")
 
     awaitOutline(
@@ -25,16 +53,20 @@ fun CaseScope.expectInOutline(heading: String) {
     ) { shown(heading = heading) }
 }
 
-/** Waits until the outline no longer lists [heading], or is hidden; the same words in the note do not count. */
-fun CaseScope.expectNotInOutline(heading: String) {
-    step(description = "Expect no “$heading” in the outline")
+/** Shows the outline, then clicks [heading] in it; a narrow pane's outline closes as the note goes there. */
+fun CaseScope.clickInOutline(heading: String) {
+    showOutline()
+    step(description = "Click “$heading” in the outline")
 
-    awaitOutline(
-        failure = "expected \"$heading\" to leave the outline, it stayed"
-    ) {
-        !shown(heading = heading)
+    awaitOutline(failure = "expected \"$heading\" in the outline, it did not appear") {
+        shown(heading = heading)
     }
+
+    ui.onAllNodes(matcher = inOutline(heading = heading)).onFirst().clickWhenStill()
 }
+
+private fun CaseScope.hasLabel(label: String): Boolean =
+    ui.onAllNodes(matcher = hasContentDescription(value = label)).fetchSemanticsNodes().isNotEmpty()
 
 private fun CaseScope.shown(heading: String): Boolean {
     val nodes = ui.onAllNodes(matcher = inOutline(heading = heading))

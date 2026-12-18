@@ -320,8 +320,6 @@
     <string name="file_panel_unreadable">Notekea no puede mostrar este archivo aquí. Ábrelo con su app para verlo.</string>
     <string name="file_panel_image_size">Imagen · %1$d × %2$d</string>
 
-    <string name="outline_empty_message">Empieza una línea con # y un espacio para agregar un encabezado. Los encabezados aparecen aquí y un clic te lleva a cada uno.</string>
-    <string name="outline_empty_title">Esta nota no tiene encabezados</string>
     <string name="outline_go_to">Ir al encabezado</string>
     <string name="outline_label">Encabezados de esta nota</string>
     <string name="outline_title">Índice</string>

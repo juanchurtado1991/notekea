@@ -21,7 +21,6 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalChartPicture
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.editor.presentation.EditorScreen
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.sidepanel.WithSidePanel
@@ -133,10 +132,8 @@ private fun WorkspaceBody(
     modifier: Modifier
 ) {
     val viewModels = context.viewModels
-    val panes = context.panes
     val sidePanel = context.sidePanel
-    val activePane = workspaceState.workspace.activePane
-    val activeEditor = viewModels.editors[activePane]
+    val activeEditor = viewModels.editors[workspaceState.workspace.activePane]
     val activeEditorState by activeEditor.state.collectAsState()
 
     val activeKind = workspaceState.workspace.activePath?.let { workspaceState.kindOf(path = it) }
@@ -174,16 +171,10 @@ private fun WorkspaceBody(
         modifier = modifier,
         isSidePanelVisible = isPanelShown
     ) {
-        val outline = if (isNoteShown) activeEditorState.outline else emptyList()
-
         WithSidePanel(
             preferences = workspaceState.sidePanel,
             sidePanel = sidePanel,
-            outline = outline,
-            current = { panes[activePane].tracker.current },
             platformConventions = state.platformConventions,
-            onHeadingClick = { activeEditor.onIntent(EditorIntent.OnHeadingClick(index = it)) },
-            onLeave = { activeEditor.onIntent(EditorIntent.OnFocusRequest()) },
             info = activeEditorState.info.takeIf { isNoteShown },
             inspector = graphInspectorOf(viewModels = viewModels).takeIf {
                 activeKind == TabKind.GRAPH

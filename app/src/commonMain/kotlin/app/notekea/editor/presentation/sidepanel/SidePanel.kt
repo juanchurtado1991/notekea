@@ -15,15 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.core.notes.domain.sidepanel.SidePanelMode
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 import app.notekea.core.notes.domain.sidepanel.SidePanelSection
@@ -44,7 +39,6 @@ import app.notekea.editor.presentation.noteinfo.NoteInfo
 import app.notekea.editor.presentation.noteinfo.NoteInfoRows
 import app.notekea.resources.Res
 import app.notekea.resources.note_info_title
-import app.notekea.resources.outline_title
 import app.notekea.resources.side_panel_chat
 import app.notekea.resources.side_panel_inspector
 import app.notekea.resources.side_panel_minimize
@@ -55,19 +49,15 @@ private const val PREVIEW_WIDTH_DP = 300
 
 /**
  * The panel on the right of the editor, in the mode [preferences] keep: Inspector | Chat. The inspector's sections fold
- * on their own. Outline highlights [current] and is one focus stop, taken with [outlineFocus]: the arrows move, Enter
- * goes to the heading and Esc gives the keyboard back. A tab that is no note shows its own [inspector].
+ * on their own; the outline is beside the note, in its margin. A tab that is no note shows its own [inspector].
  */
 @Composable
 fun SidePanel(
-    outline: List<OutlineHeading>,
-    current: () -> Int,
     preferences: SidePanelPreferences,
     platformConventions: PlatformConventions,
     actions: SidePanelActions,
     info: NoteInfo?,
     modifier: Modifier = Modifier,
-    outlineFocus: FocusRequester = remember { FocusRequester() },
     inspector: (@Composable () -> Unit)? = null,
     connections: @Composable ColumnScope.(
         isOpen: Boolean,
@@ -102,12 +92,8 @@ fun SidePanel(
 
                     else -> {
                         InspectorSections(
-                            outline = outline,
-                            current = current,
                             foldedSections = preferences.foldedSections,
-                            platformConventions = platformConventions,
                             actions = actions,
-                            outlineFocus = outlineFocus,
                             info = info,
                             connections = connections
                         )
@@ -154,116 +140,30 @@ private fun PanelHeader(
     }
 }
 
-/** The inspector's sections: Outline, and Connections and Note info while a note is open. */
+/**
+ * The inspector's sections while a note is open: Connections, which take what Note info leaves and scroll inside it,
+ * then Note info.
+ */
 @Composable
 private fun InspectorSections(
-    outline: List<OutlineHeading>,
-    current: () -> Int,
     foldedSections: Set<SidePanelSection>,
-    platformConventions: PlatformConventions,
     actions: SidePanelActions,
-    outlineFocus: FocusRequester,
     info: NoteInfo?,
     connections: @Composable ColumnScope.(isOpen: Boolean, onToggle: () -> Unit) -> Unit
 ) {
-    Layout(
-        modifier = Modifier.fillMaxSize(),
-        content = {
-            OutlinePart(
-                outline = outline,
-                current = current,
-                isOpen = SidePanelSection.OUTLINE !in foldedSections,
-                platformConventions = platformConventions,
-                actions = actions,
-                outlineFocus = outlineFocus
-            )
+    if (info == null) return
 
-            if (info != null) {
-                Column {
-                    connections(SidePanelSection.CONNECTIONS !in foldedSections) {
-                        actions.onSectionToggle(SidePanelSection.CONNECTIONS)
-                    }
-                }
-
-                Column {
-                    NoteInfoSection(
-                        info = info,
-                        isOpen = SidePanelSection.NOTE_INFO !in foldedSections,
-                        actions = actions
-                    )
-                }
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.weight(weight = 1f, fill = false)) {
+            connections(SidePanelSection.CONNECTIONS !in foldedSections) {
+                actions.onSectionToggle(SidePanelSection.CONNECTIONS)
             }
-        },
-        measurePolicy = InspectorMeasurePolicy
-    )
-}
-
-/** Outline's header and, while [isOpen], its headings. */
-@Composable
-private fun OutlinePart(
-    outline: List<OutlineHeading>,
-    current: () -> Int,
-    isOpen: Boolean,
-    platformConventions: PlatformConventions,
-    actions: SidePanelActions,
-    outlineFocus: FocusRequester
-) {
-    Column {
-        NotekeaSectionHeader(
-            title = stringResource(resource = Res.string.outline_title),
-            isOpen = isOpen,
-            onToggle = { actions.onSectionToggle(SidePanelSection.OUTLINE) },
-            shortcutHint = platformConventions.outlineShortcut.label(
-                operatingSystem = platformConventions.operatingSystem
-            )
-        )
-
-        NotekeaFold(
-            isOpen = isOpen,
-            modifier = Modifier.weight(weight = 1f, fill = false)
-        ) {
-            OutlineSection(
-                outline = outline,
-                current = current,
-                focusRequester = outlineFocus,
-                actions = actions
-            )
         }
-    }
-}
 
-/**
- * Outline, then Connections and Note info when a note is open, stacked. Note info takes what it needs; Connections take
- * up to half of the rest, or more when the outline needs less, which it says without being measured (Connections
- * cannot: their rows are lazy); Outline takes what is left. Each scrolls inside its share.
- */
-private val InspectorMeasurePolicy = MeasurePolicy { measurables, constraints ->
-    val loose = constraints.copy(minHeight = 0)
-    val outline = measurables.first()
-    val connections = measurables.getOrNull(index = 1)
-    val info = measurables.getOrNull(index = 2)?.measure(constraints = loose)
-    val free = (constraints.maxHeight - (info?.height ?: 0)).coerceAtLeast(minimumValue = 0)
-    val outlineNeed = outline.maxIntrinsicHeight(width = constraints.maxWidth)
-
-    val middle = connections?.measure(
-        constraints = loose.copy(
-            maxHeight = maxOf(
-                free / 2,
-                free - outlineNeed
-            )
-        )
-    )
-
-    val top = outline.measure(constraints = loose.copy(maxHeight = free - (middle?.height ?: 0)))
-
-    layout(width = constraints.maxWidth, height = constraints.maxHeight) {
-        top.placeRelative(x = 0, y = 0)
-
-        middle?.placeRelative(x = 0, y = top.height)
-
-        info?.placeRelative(
-            x = 0,
-            y = top.height + (middle?.height ?: 0)
+        NoteInfoSection(
+            info = info,
+            isOpen = SidePanelSection.NOTE_INFO !in foldedSections,
+            actions = actions
         )
     }
 }
@@ -303,8 +203,6 @@ private fun NoteInfoSection(info: NoteInfo, isOpen: Boolean, actions: SidePanelA
 
 @Composable
 private fun SidePanelPreviewFrame(
-    outline: List<OutlineHeading>,
-    current: () -> Int,
     foldedSections: Set<SidePanelSection> = emptySet(),
     mode: SidePanelMode = SidePanelMode.INSPECTOR
 ) {
@@ -313,17 +211,9 @@ private fun SidePanelPreviewFrame(
             modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             SidePanel(
-                outline = outline,
-                current = current,
                 preferences = SidePanelPreferences(mode = mode, foldedSections = foldedSections),
                 platformConventions = EditorPreviewData.platformConventions,
-                actions = SidePanelActions(
-                    onHeadingClick = {},
-                    onModeSelect = {},
-                    onSectionToggle = {},
-                    onHide = {},
-                    onLeave = {}
-                ),
+                actions = SidePanelActions(onModeSelect = {}, onSectionToggle = {}, onHide = {}),
                 info = EditorPreviewData.info
             )
         }
@@ -333,37 +223,17 @@ private fun SidePanelPreviewFrame(
 @Preview
 @Composable
 private fun SidePanelPreview() {
-    SidePanelPreviewFrame(
-        outline = EditorPreviewData.outline,
-        current = { 1 }
-    )
-}
-
-@Preview
-@Composable
-private fun SidePanelEmptyPreview() {
-    SidePanelPreviewFrame(
-        outline = emptyList(),
-        current = { OutlineTracker.NONE }
-    )
+    SidePanelPreviewFrame()
 }
 
 @Preview
 @Composable
 private fun SidePanelChatModePreview() {
-    SidePanelPreviewFrame(
-        outline = EditorPreviewData.outline,
-        current = { 1 },
-        mode = SidePanelMode.CHAT
-    )
+    SidePanelPreviewFrame(mode = SidePanelMode.CHAT)
 }
 
 @Preview
 @Composable
 private fun SidePanelFoldedPreview() {
-    SidePanelPreviewFrame(
-        outline = EditorPreviewData.outline,
-        current = { 1 },
-        foldedSections = setOf(SidePanelSection.OUTLINE)
-    )
+    SidePanelPreviewFrame(foldedSections = setOf(SidePanelSection.NOTE_INFO))
 }

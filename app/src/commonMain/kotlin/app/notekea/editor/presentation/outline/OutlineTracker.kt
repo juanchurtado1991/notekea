@@ -1,4 +1,4 @@
-package app.notekea.editor.presentation.sidepanel
+package app.notekea.editor.presentation.outline
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue

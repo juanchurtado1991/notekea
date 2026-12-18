@@ -10,7 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorState
-import app.notekea.editor.presentation.sidepanel.OutlineTracker
+import app.notekea.editor.presentation.outline.OutlineTracker
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

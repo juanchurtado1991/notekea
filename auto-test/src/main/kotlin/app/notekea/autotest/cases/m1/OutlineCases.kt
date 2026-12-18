@@ -8,11 +8,13 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextInput
+import app.notekea.autotest.clickInOutline
 import app.notekea.autotest.expectInOutline
-import app.notekea.autotest.expectNotInOutline
+import app.notekea.autotest.expectNoOutline
 import app.notekea.autotest.inOutline
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
+import app.notekea.autotest.showOutline
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
@@ -26,8 +28,10 @@ private const val OUTLINE_FILE = "$PLAYGROUND/Editor/Outline practice.md"
 private const val OUTLINE_SHOWN = "Arepas guide"
 private const val NARROW_WIDTH = 900
 private const val NARROW_HEIGHT = 800
+private const val NOTE_INFO = "Note info"
+private const val WIDE_WIDTH = 1900
 
-/** The cases of 1.9, the outline of the side panel (`MVP_SMOKE_TEST.md`). */
+/** The cases of 1.9, the outline beside the note and the side panel (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.outlineCases() {
     outlineLists()
     outlineClick()
@@ -37,6 +41,7 @@ fun SuiteBuilder.outlineCases() {
     sidePanelHides()
     narrowSidePanel()
     outlineOfNewNote()
+    outlineInMargin()
 }
 
 private fun SuiteBuilder.outlineLists() {
@@ -69,11 +74,11 @@ private fun SuiteBuilder.outlineLists() {
 private fun SuiteBuilder.outlineClick() {
     automated(id = "1.9-02", title = "Clicking a heading goes there, ready to type") {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
-        clickOutline(heading = "Steps")
+        clickInOutline(heading = "Steps")
         type(text = " today")
         expectFile(path = OUTLINE_FILE, containing = "## Steps today")
         expectText(text = "Steps today")
-        clickOutline(heading = "Cooking")
+        clickInOutline(heading = "Cooking")
         expectSelected(heading = "Cooking")
     }
 }
@@ -81,7 +86,7 @@ private fun SuiteBuilder.outlineClick() {
 private fun SuiteBuilder.outlineHighlight() {
     automated(id = "1.9-03", title = "The last heading stays highlighted after a click") {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
-        clickOutline(heading = "Last section")
+        clickInOutline(heading = "Last section")
         expectSelected(heading = "Last section")
     }
 }
@@ -90,13 +95,13 @@ private fun SuiteBuilder.outlineInSource() {
     automated(id = "1.9-04", title = "The outline works in Source too") {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
         pressInWindow(shortcut = Mod + Key.E)
-        clickOutline(heading = "Serving")
+        clickInOutline(heading = "Serving")
         expectSelected(heading = "Serving")
     }
 }
 
-// Manual because, in an automated case, Mod+Shift+O does not move the keyboard from the note to the docked outline,
-// while it does in the app (checked by the developer, 2026-10-29).
+// Manual because, in an automated case, Mod+Shift+O does not move the keyboard from the note to the outline, while it
+// does in the app (checked by the developer, 2026-10-29).
 private fun SuiteBuilder.outlineKeyboard() {
     manual(id = "1.9-05", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
@@ -113,8 +118,9 @@ private fun SuiteBuilder.outlineKeyboard() {
 
         expected(
             text =
-            "Ctrl+Shift+O pone un anillo alrededor del encabezado resaltado del índice y las " +
-                "flechas lo mueven; Enter va a ese encabezado y la x se escribe al final de su " +
+            "Ctrl+Shift+O abre el índice (en el margen de la nota, o desde su botón Outline " +
+                "de la barra si la ventana es estrecha) con un anillo en el encabezado resaltado, y " +
+                "las flechas lo mueven; Enter va a ese encabezado y la x se escribe al final de su " +
                 "línea. Después de Esc el teclado vuelve a la nota y la y se escribe donde " +
                 "estaba el cursor."
         )
@@ -125,47 +131,63 @@ private fun SuiteBuilder.sidePanelHides() {
     automated(id = "1.9-06", title = "The side panel hides and shows, and stays as it was left") {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
         clickIcon(label = "Minimize side panel")
-        expectNotInOutline(heading = "Ingredients")
+        expectNoText(text = NOTE_INFO)
         clickIcon(label = "Side panel")
-        expectInOutline(heading = "Ingredients")
+        expectText(text = NOTE_INFO)
         press(shortcut = Mod + Shift + Key.Backslash)
-        expectNotInOutline(heading = "Ingredients")
+        expectNoText(text = NOTE_INFO)
         relaunch()
 
-        // The note is back before the outline is looked for: while the vault opens there is no outline at all.
+        // The note is back before the panel is looked for: while the vault opens there is no panel at all.
         expectText(text = OUTLINE_SHOWN, substring = true)
-        expectNotInOutline(heading = "Ingredients")
+        expectNoText(text = NOTE_INFO)
+
+        // The outline is beside the note, so its shortcut opens it and leaves the panel hidden.
         pressInWindow(shortcut = Mod + Shift + Key.O)
         expectInOutline(heading = "Ingredients")
+        expectNoText(text = NOTE_INFO)
     }
 }
 
 private fun SuiteBuilder.narrowSidePanel() {
     automated(
         id = "1.9-07",
-        title = "In a narrow window the side panel floats over the note",
+        title = "In a narrow window the side panel floats over the note, and the outline is a button",
         window = WindowSize(width = NARROW_WIDTH, height = NARROW_HEIGHT)
     ) {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
-        expectNotInOutline(heading = "Ingredients")
+        expectNoText(text = NOTE_INFO)
         clickIcon(label = "Side panel")
-        clickOutline(heading = "Cooking")
-        expectNotInOutline(heading = "Ingredients")
-        pressInWindow(shortcut = Mod + Shift + Key.O)
-        expectInOutline(heading = "Ingredients")
-        press(key = Key.Escape)
-        expectNotInOutline(heading = "Ingredients")
+        expectText(text = NOTE_INFO)
+        clickIcon(label = "Side panel")
+        expectNoText(text = NOTE_INFO)
+        clickInOutline(heading = "Cooking")
+        expectSelected(heading = "Cooking")
     }
 }
 
 private fun SuiteBuilder.outlineOfNewNote() {
-    automated(id = "1.9-08", title = "A new note's outline fills in as headings are typed") {
+    automated(id = "1.9-08", title = "A new note has no outline until a heading is typed") {
         openPlayground()
         pressInWindow(shortcut = Mod + Key.N)
         press(key = Key.Enter)
-        expectText(text = "This note has no headings")
+        expectNoOutline()
         typeInNoteBody(text = "# Hello")
-        expectText(text = "Hello")
+        expectInOutline(heading = "Hello")
+    }
+}
+
+private fun SuiteBuilder.outlineInMargin() {
+    automated(
+        id = "1.9-09",
+        title = "In a wide window the outline sits in the note's margin, without its button",
+        window = WindowSize(width = WIDE_WIDTH, height = NARROW_HEIGHT)
+    ) {
+        openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
+        expectInOutline(heading = "Cooking")
+        expectNoLabel(label = "Outline")
+        clickInOutline(heading = "Serving")
+        expectSelected(heading = "Serving")
     }
 }
 
@@ -185,15 +207,15 @@ private fun CaseScope.typeInNoteBody(text: String) {
         }
 }
 
-private fun CaseScope.clickOutline(heading: String) {
+private fun CaseScope.expectNoLabel(label: String) {
     ui.waitUntil(timeoutMillis = 10_000) {
-        ui.onAllNodes(matcher = inOutline(heading = heading)).fetchSemanticsNodes().isNotEmpty()
+        !hasLabel(label = label)
     }
-
-    ui.onAllNodes(matcher = inOutline(heading = heading)).onFirst().clickWhenStill()
 }
 
 private fun CaseScope.expectSelected(heading: String) {
+    showOutline()
+
     ui.waitUntil(timeoutMillis = 10_000) {
         ui
             .onAllNodes(
