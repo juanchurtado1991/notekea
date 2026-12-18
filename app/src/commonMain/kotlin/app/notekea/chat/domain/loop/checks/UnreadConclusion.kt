@@ -17,7 +17,7 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * A conclusion drawn from text not read whole: a note the call names, unread ("Suppliers" orders summed from a note
  * never read), or search results alone. Told to read, a model answers unread; so the loop reads the note itself,
- * each once, and the model works it out again.
+ * each once, and the model changes what it changes.
  */
 internal object UnreadConclusion {
     /** The read the loop makes before [call]: the first unread note it names, else the search's first, else null. */
@@ -35,13 +35,16 @@ internal object UnreadConclusion {
             "came from search results, which show only part of a note"
         }
 
+        // Told to work it out again, the 12B wrote its right answer anew and lost a meeting it held (suite3 9,
+        // 2026-12-17): what the note read changes is changed, the rest kept.
         return ReadFirst(
             call = ToolCall(
                 name = ReadTool.NAME,
                 arguments = mapOf(ReadTool.NOTE to note.bare())
             ),
             tool = reader,
-            told = "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)"
+            told = "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: in your " +
+                "${call.name}, change only what it changes and keep the rest as you wrote it.)"
         )
     }
 

@@ -88,6 +88,27 @@ class UnreadConclusionTest {
         )
     }
 
+    // Suite3 9 (2026-12-17): told to work its answer out again from the Vendor call, read for it, the 12B wrote it
+    // anew and lost the Retro October it held.
+    @Test
+    fun `the read before an answer asks to change only what the note changes, the rest kept`() {
+        val state = stateOf(notes = listOf(entry(path = "Meetings/Vendor call.md")))
+
+        val answer = "Retro October: the hardest task first. Vendor call: none."
+
+        val call = ToolCall(
+            name = AnswerTool.NAME,
+            arguments = mapOf(AnswerTool.TEXT to answer)
+        )
+
+        assertEquals(
+            expected = "(Not done: answer names Meetings/Vendor call, which you had not read. " +
+                "Meetings/Vendor call is read above, whole: in your answer, change only what it " +
+                "changes and keep the rest as you wrote it.)",
+            actual = UnreadConclusion.readOf(call = call, state = state)?.told
+        )
+    }
+
     // The note the loop reads before [answer], if any.
     private fun readOf(state: TurnState, answer: String): String? {
         val call = ToolCall(

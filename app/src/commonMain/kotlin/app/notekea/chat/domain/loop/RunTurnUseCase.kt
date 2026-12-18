@@ -283,7 +283,7 @@ class RunTurnUseCase(
             val isStopped = state.mustStop && tool?.effect != ToolEffect.ENDS
             if (isStopped) return emit(value = turnEnd.unread(state) { emit(value = it) })
 
-            // A conclusion from search results alone: the loop reads the note first, and the model works it out again.
+            // A conclusion from search results alone: the loop reads the note first, the model changes what it must.
             val held = heldOf(number = number, call = call, state = state, tool = tool)
 
             when {

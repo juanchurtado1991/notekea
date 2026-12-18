@@ -25,7 +25,7 @@ import kotlin.test.assertEquals
 
 /**
  * A conclusion from text not read whole: the loop reads the note the search showed, or the unread note the call
- * names, and the model works it out again from it.
+ * names, and the model changes what it changes.
  */
 class UnreadConclusionTurnTest {
     private val engine = FakeLlmEngine()
