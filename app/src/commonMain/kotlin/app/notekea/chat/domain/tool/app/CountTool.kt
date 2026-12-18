@@ -102,7 +102,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private fun notesIn(where: String, context: ToolContext): List<NoteEntry>? {
         val all = context.looked.filter { it.file.path.isMarkdown }
         if (where.isEmpty()) return all
-        if (where.startsWith(prefix = TAG_MARK)) return all.filter { it.hasTag(tag = where) }
+        if (where.startsWith(prefix = TAG_MARK)) return context.tagged(tag = where)
 
         val folder = where.trim('/').lowercase()
 

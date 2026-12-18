@@ -106,6 +106,17 @@ class ToolContext(
         return isSet && "${path.value}/".startsWith(prefix = "$folder/", ignoreCase = true)
     }
 
+    /**
+     * The notes the looking tools see tagged [tag], templates left out: a template carries the tag of the notes made
+     * from it and is none of them (Templates/Meeting summed up among the meetings, suite3 25, 2026-12-18).
+     */
+    fun tagged(tag: String): List<NoteEntry> = looked.filter { note ->
+        val path = note.file.path
+        val isWritten = path.isMarkdown && !isTemplate(path = path)
+
+        isWritten && note.hasTag(tag = tag)
+    }
+
     /** The note [name] names when it is one the looking tools see ([looked]); null otherwise. */
     fun lookedNamed(name: String): RelativePath? = noteNamed(name = name)?.takeIf {
         scope == null || it in scope

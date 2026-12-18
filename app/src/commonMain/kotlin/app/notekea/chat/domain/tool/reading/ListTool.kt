@@ -71,7 +71,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
             }
 
             tag.isNotEmpty() -> {
-                "tagged $tag" to notes.filter { it.hasTag(tag = tag) }
+                "tagged $tag" to context.tagged(tag = tag)
             }
 
             else -> {
