@@ -36,26 +36,32 @@ internal object UnreadConclusion {
         }
 
         // Told to work it out again, the 12B wrote its right answer anew and lost a meeting it held (suite3 9,
-        // 2026-12-17): what the note read changes is changed, the rest kept.
+        // 2026-12-17): what the note read changes is changed, the rest kept. The prompt holds what was found, never
+        // the model's own calls, so the call held is given back: told to keep an answer it was not shown, the 12B
+        // wrote another and lost the Retro October again (suite3 31, run qual3, 2026-12-18).
         return ReadFirst(
             call = ToolCall(
                 name = ReadTool.NAME,
                 arguments = mapOf(ReadTool.NOTE to note.bare())
             ),
             tool = reader,
-            told = "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: in your " +
-                "${call.name}, change only what it changes and keep the rest as you wrote it.)"
+            told = "(Not done: ${call.name} $why. ${note.bare()} is read above, whole. Your ${call.name} " +
+                "was:\n${writtenOf(call = call)}\nIn it, change only what ${note.bare()} changes and keep the " +
+                "rest as you wrote it.)"
         )
     }
+
+    // What [call] writes, its reason left aside.
+    private fun writtenOf(call: ToolCall): String = call
+        .arguments
+        .filterKeys { it != FigureReason.WHY }
+        .values
+        .joinToString(separator = "\n")
 
     // The unread note the call names first, its reason left aside, told once each, unless quoted from a note read:
     // only the notes the call names are checked against the lines read, a vault's thousands are not.
     private fun namedOf(call: ToolCall, state: TurnState): RelativePath? {
-        val written = call
-            .arguments
-            .filterKeys { it != FigureReason.WHY }
-            .values
-            .joinToString(separator = "\n")
+        val written = writtenOf(call = call)
 
         val read = state.turn.reads.read
         val readLines = readLinesOf(state = state)

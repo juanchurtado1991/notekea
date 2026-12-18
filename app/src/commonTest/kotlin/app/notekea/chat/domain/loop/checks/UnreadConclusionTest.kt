@@ -103,8 +103,8 @@ class UnreadConclusionTest {
 
         assertEquals(
             expected = "(Not done: answer names Meetings/Vendor call, which you had not read. " +
-                "Meetings/Vendor call is read above, whole: in your answer, change only what it " +
-                "changes and keep the rest as you wrote it.)",
+                "Meetings/Vendor call is read above, whole. Your answer was:\n$answer\nIn it, change " +
+                "only what Meetings/Vendor call changes and keep the rest as you wrote it.)",
             actual = UnreadConclusion.readOf(call = call, state = state)?.told
         )
     }

@@ -81,6 +81,35 @@ class UnreadConclusionTurnTest {
         )
     }
 
+    // Suite3 31 (run qual3, 2026-12-18): told to keep the answer it held, which the prompt never showed, the 12B
+    // wrote another one and lost a meeting it held.
+    @Test
+    fun `the call after the loop's read is shown the answer it held`() = runTest {
+        store.texts[readings] = "# Glucose"
+        store.texts[suppliers] = "# Suppliers\n\n- BL-204 — $1,350 — pending"
+
+        val held = "Suppliers has 1,350 pending; Glucose has none."
+
+        stepsOf(
+            task = "how much is pending with suppliers?",
+            called = listOf(
+                """{"tool":"read","note":"Glucose"}""",
+                """{"tool":"answer","text":"$held"}""",
+                ANSWER
+            )
+        )
+
+        val prompts = engine
+            .generated
+            .map { messages -> messages.joinToString(separator = "\n") { it.text } }
+            .filter { it.startsWith(prefix = CALLS) }
+
+        assertEquals(
+            expected = listOf(false, false, true),
+            actual = prompts.take(n = 3).map { it.contains(other = held) }
+        )
+    }
+
     // The E2B's blind pool, seed 10, 2026-11-27: a tally of "Deposits" rows, each linking a client, had every
     // client read and the tally refused, one by one.
     @Test
