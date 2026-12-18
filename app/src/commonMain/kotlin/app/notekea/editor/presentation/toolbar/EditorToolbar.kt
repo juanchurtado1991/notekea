@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -74,6 +75,8 @@ fun EditorToolbar(
                     platformConventions = platformConventions,
                     onIntent = onIntent
                 )
+
+                Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
 
                 EndButtons(
                     isSource = isSource,
