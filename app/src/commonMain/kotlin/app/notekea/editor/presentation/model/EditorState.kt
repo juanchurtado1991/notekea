@@ -40,7 +40,6 @@ data class EditorState(
     val outline: List<OutlineHeading> = emptyList(),
     val properties: FrontmatterContent = FrontmatterContent.None,
     val propertiesSource: String = "",
-    val isPropertiesExpanded: Boolean = true,
     val isSourceShown: Boolean = false,
     val today: CalendarDate? = null,
     // The statuses the status property offers and the custom properties, from Settings → Properties.

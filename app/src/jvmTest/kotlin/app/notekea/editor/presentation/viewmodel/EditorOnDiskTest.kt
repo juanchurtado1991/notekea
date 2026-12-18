@@ -26,7 +26,6 @@ import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.editor.data.JvmLocalTimeFormatter
 import app.notekea.editor.data.OkioNoteTimesReader
-import app.notekea.editor.data.SettingsEditorPreferencesStore
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeAttachmentPicker
 import app.notekea.editor.domain.FakeClipboardReader
@@ -45,7 +44,6 @@ import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.noteinfo.NoteInfoTools
 import app.notekea.editor.presentation.properties.PropertyTools
-import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -272,11 +270,6 @@ class EditorOnDiskTest {
 
         val scanner = OkioNoteScanner(fileSystem = FileSystem.SYSTEM, dispatchers = dispatchers)
 
-        val preferences = SettingsEditorPreferencesStore(
-            settings = MapSettings(),
-            dispatchers = dispatchers
-        )
-
         return EditorViewModel(
             vaultPath = vault.toString(),
             openNote = OpenNoteUseCase(noteContentStore = store),
@@ -290,7 +283,6 @@ class EditorOnDiskTest {
                 scanner = scanner,
                 dispatchers = dispatchers
             ),
-            editorPreferences = preferences,
             attachmentTools = attachmentTools(dispatchers = dispatchers),
             fillTemplate = fillTemplate(store = store, dispatchers = dispatchers),
             propertyTools = propertyTools(),

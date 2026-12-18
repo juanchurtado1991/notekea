@@ -50,9 +50,6 @@ sealed interface PropertyIntent : EditorIntent {
         val yaml: String
     ) : PropertyIntent
 
-    /** The Properties header: folds or opens the form, remembered for every note. */
-    data object OnFoldToggle : PropertyIntent
-
     /** "Show source" / "Show properties". */
     data object OnSourceToggle : PropertyIntent
 }

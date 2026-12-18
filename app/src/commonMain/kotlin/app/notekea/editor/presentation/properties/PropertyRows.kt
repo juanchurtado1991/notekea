@@ -32,6 +32,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
@@ -43,6 +44,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -54,6 +56,7 @@ import app.notekea.resources.Res
 import app.notekea.resources.properties_add
 import app.notekea.resources.properties_key_label
 import app.notekea.resources.properties_remove
+import app.notekea.resources.properties_show_source
 import org.jetbrains.compose.resources.stringResource
 
 private const val HOVER_ALPHA = 0.05f
@@ -61,7 +64,7 @@ private const val KEY_WIDTH_DP = 150
 
 /**
  * One property, quiet as a line of text: its type's icon and name (muted, renamed in place), its value edited in
- * place, and a − that removes it, shown while the pointer is on the row.
+ * place, and a − that removes it, shown while the pointer is on the row or always with [isRemoveShown] (a popover).
  */
 @Composable
 internal fun PropertyRow(
@@ -69,7 +72,9 @@ internal fun PropertyRow(
     keys: List<String>,
     statuses: List<String>,
     onIntent: (EditorIntent) -> Unit,
-    today: CalendarDate?
+    today: CalendarDate?,
+    keyWidth: Dp = KEY_WIDTH_DP.dp,
+    isRemoveShown: Boolean = false
 ) {
     val hover = remember { MutableInteractionSource() }
 
@@ -77,9 +82,9 @@ internal fun PropertyRow(
 
     RowFrame(
         isHighlighted = isHovered,
-        modifier = Modifier.hoverable(interactionSource = hover)
+        modifier = Modifier.fillMaxWidth().hoverable(interactionSource = hover)
     ) {
-        PropertyKey(property = property, keys = keys, onIntent = onIntent)
+        PropertyKey(property = property, keys = keys, width = keyWidth, onIntent = onIntent)
 
         Box(
             modifier = Modifier
@@ -114,27 +119,38 @@ internal fun PropertyRow(
             icon = NotekeaIcons.RemoveRow,
             label = stringResource(resource = Res.string.properties_remove),
             onClick = { onIntent(PropertyIntent.OnRemove(key = property.key)) },
-            modifier = Modifier.alpha(alpha = if (isHovered) 1f else 0f),
+            modifier = Modifier.alpha(alpha = if (isHovered || isRemoveShown) 1f else 0f),
             takesFocus = false
         )
     }
 }
 
-/** A property's row: at least a menu row high, with rounded corners, highlighted while [isHighlighted]. */
+/**
+ * A property's row: at least a menu row high (a chip's height when [isCompact]), with rounded corners, highlighted
+ * while [isHighlighted].
+ */
 @Composable
 private fun RowFrame(
     isHighlighted: Boolean,
     modifier: Modifier = Modifier,
+    isCompact: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
     val shape = MaterialTheme.shapes.small
+
+    val minHeight = if (isCompact) {
+        NotekeaDimensions.CompactControlSize
+    } else {
+        NotekeaDimensions.MenuItemHeight
+    }
 
     val highlight = MaterialTheme.colorScheme.onSurface.copy(alpha = HOVER_ALPHA)
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = NotekeaDimensions.MenuItemHeight)
+            .heightIn(
+                min = minHeight
+            )
             .clip(shape = shape)
             .background(
                 color = if (isHighlighted) highlight else Color.Transparent,
@@ -151,16 +167,17 @@ private fun RowFrame(
 private fun PropertyKey(
     property: NoteProperty,
     keys: List<String>,
+    width: Dp,
     onIntent: (EditorIntent) -> Unit
 ) {
     Row(
         modifier = Modifier
-            .width(width = KEY_WIDTH_DP.dp)
+            .width(width = width)
             .heightIn(min = NotekeaDimensions.CompactControlSize),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = iconOf(property = property),
+            imageVector = PropertyIcons.of(property = property),
             contentDescription = null,
             modifier = Modifier.padding(
                 start = NotekeaDimensions.SpacingXs
@@ -186,9 +203,16 @@ private fun PropertyKey(
     }
 }
 
-/** "Add property" as the card's last row; its menu offers the properties Notekea knows and the custom ones. */
+/**
+ * "Add property" at the end of the chips; its menu offers the properties Notekea knows and the custom ones, then Show
+ * source, which shows the properties as the YAML written in the note.
+ */
 @Composable
-internal fun AddPropertyRow(choices: PropertyChoices, onIntent: (EditorIntent) -> Unit) {
+internal fun AddPropertyRow(
+    choices: PropertyChoices,
+    onIntent: (EditorIntent) -> Unit,
+    onSourceShow: () -> Unit
+) {
     val menuState = remember { NotekeaContextMenuState() }
 
     val hover = remember { MutableInteractionSource() }
@@ -198,7 +222,7 @@ internal fun AddPropertyRow(choices: PropertyChoices, onIntent: (EditorIntent) -
     val belowRow = with(LocalDensity.current) {
         Offset(
             x = 0f,
-            y = NotekeaDimensions.MenuItemHeight.toPx()
+            y = NotekeaDimensions.CompactControlSize.toPx()
         )
     }
 
@@ -209,12 +233,13 @@ internal fun AddPropertyRow(choices: PropertyChoices, onIntent: (EditorIntent) -
             keys = choices.keys,
             custom = choices.custom,
             onIntent = onIntent
-        ),
+        ) + listOf(listOf(sourceItem(onSourceShow = onSourceShow))),
         state = menuState,
         takesFocus = false
     ) {
         RowFrame(
             isHighlighted = isHovered,
+            isCompact = true,
             modifier = Modifier
                 .hoverable(interactionSource = hover)
                 .focusProperties { canFocus = false }
@@ -233,49 +258,20 @@ internal fun AddPropertyRow(choices: PropertyChoices, onIntent: (EditorIntent) -
             Text(
                 text = stringResource(resource = Res.string.properties_add),
                 modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingS),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelMedium,
                 color = accent
             )
         }
     }
 }
 
-/** Tags keep the `#` of the tags written in the text (the toolbar's Tag); other lists show a list. */
-private fun listIconOf(key: String) = if (PropertyKeys.isTags(key = key)) {
-    NotekeaIcons.Tag
-} else {
-    NotekeaIcons.PropertyList
-}
-
-private fun iconOf(property: NoteProperty) = when (val value = property.value) {
-    is PropertyValue.Items -> {
-        listIconOf(key = property.key)
-    }
-
-    is PropertyValue.Text -> {
-        if (KnownProperty.isStatus(key = property.key)) {
-            NotekeaIcons.PropertyStatus
-        } else {
-            NotekeaIcons.PropertyText
-        }
-    }
-
-    is PropertyValue.Number -> {
-        NotekeaIcons.PropertyNumber
-    }
-
-    is PropertyValue.Checkbox -> {
-        NotekeaIcons.PropertyCheckbox
-    }
-
-    is PropertyValue.Date -> {
-        NotekeaIcons.PropertyDate
-    }
-
-    is PropertyValue.Other -> {
-        NotekeaIcons.PropertyOther
-    }
-}
+/** Show source, the last item of Add property's menu. */
+@Composable
+private fun sourceItem(onSourceShow: () -> Unit) = NotekeaMenuItem(
+    label = stringResource(resource = Res.string.properties_show_source),
+    onClick = onSourceShow,
+    icon = NotekeaIcons.Source
+)
 
 @Preview
 @Composable
@@ -300,7 +296,7 @@ private fun PropertyRowPreview() {
 private fun AddPropertyRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_ROWS_WIDTH_DP.dp)) {
-            AddPropertyRow(choices = PropertyChoices(), onIntent = {})
+            AddPropertyRow(choices = PropertyChoices(), onIntent = {}, onSourceShow = {})
         }
     }
 }

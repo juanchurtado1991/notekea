@@ -215,21 +215,11 @@ class EditorPropertiesTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `the fold is remembered for every note and run, and the source view is toggled`() =
-        runPropertiesTest {
-            open()
-            send(intent = PropertyIntent.OnFoldToggle)
-            send(intent = PropertyIntent.OnSourceToggle)
-
-            assertEquals(
-                expected = Triple(false, true, false),
-                actual = Triple(
-                    viewModel.state.value.isPropertiesExpanded,
-                    viewModel.state.value.isSourceShown,
-                    fixture.preferences.isPropertiesExpanded
-                )
-            )
-        }
+    fun `the source view is toggled`() = runPropertiesTest {
+        open()
+        send(intent = PropertyIntent.OnSourceToggle)
+        assertEquals(expected = true, actual = viewModel.state.value.isSourceShown)
+    }
 
     @Test
     fun `a known property is added under its name once, and a status typed joins the statuses`() =
