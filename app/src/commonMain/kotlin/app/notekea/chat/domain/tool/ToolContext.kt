@@ -113,7 +113,6 @@ class ToolContext(
     fun tagged(tag: String): List<NoteEntry> = looked.filter { note ->
         val path = note.file.path
         val isWritten = path.isMarkdown && !isTemplate(path = path)
-
         isWritten && note.hasTag(tag = tag)
     }
 

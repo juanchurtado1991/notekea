@@ -21,7 +21,10 @@ class TaggedNotesTest {
         vaultPath = VAULT,
         notes = listOf(
             entry(path = "Meetings/Kickoff.md", metadata = tags("meeting")),
-            entry(path = "Meetings/Vendor call.md", metadata = tags("meeting", "home")),
+            entry(
+                path = "Meetings/Vendor call.md",
+                metadata = tags("meeting", "home")
+            ),
             entry(path = "Templates/Meeting.md", metadata = tags("meeting"))
         ),
         task = "resúmeme todas las notas de reuniones",
