@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +57,11 @@ private const val SHORTCUT_MIN_WIDTH_DP = 48
 /** One row of a [NotekeaContextMenuArea]'s menu, with the panel its item opens beside it, driven by [submenu]. */
 @Composable
 internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu: SubmenuControl) {
+    if (item.isHeading) {
+        NotekeaMenuHeading(text = item.label)
+        return
+    }
+
     val colors = MaterialTheme.colorScheme
 
     val color = when {
@@ -292,6 +298,22 @@ private fun leadingIconOf(item: NotekeaMenuItem, color: Color): (@Composable () 
             Box(modifier = iconModifier)
         }
     }
+}
+
+/** The small title over a section of a menu ([NotekeaMenuItem.isHeading]), read as a heading. */
+@Composable
+private fun NotekeaMenuHeading(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier
+            .padding(
+                horizontal = NotekeaDimensions.SpacingM,
+                vertical = NotekeaDimensions.SpacingXs
+            )
+            .semantics { heading() },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 /** The line between two sections of a menu. */

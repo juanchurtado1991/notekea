@@ -14,15 +14,15 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
-import app.notekea.resources.properties_already
 import app.notekea.resources.properties_custom
-import app.notekea.resources.properties_custom_hint
+import app.notekea.resources.properties_section_known
+import app.notekea.resources.properties_section_yours
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The sections of "Add property" (the developer's design, 2026-12-14): the properties Notekea knows, then the [custom]
- * ones made in Settings, one the note already has ([keys]) shown but not offered, then "Custom property…", which opens
- * Settings → Properties to make another.
+ * The sections of "Add property" (design C, 2026-12-18): the properties Notekea knows, then the [custom] ones made in
+ * Settings, each under a small title and without those the note already has ([keys]), then "New property in
+ * Settings…", which opens Settings → Properties to make another. A section with nothing left is left out.
  */
 @Composable
 internal fun addPropertySections(
@@ -30,41 +30,44 @@ internal fun addPropertySections(
     custom: List<CustomProperty>,
     onIntent: (EditorIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
-    val already = stringResource(resource = Res.string.properties_already)
+    fun isThere(key: String) = keys.any { it.equals(other = key, ignoreCase = true) }
 
-    val known = KnownProperty.entries.map { property ->
-        val isThere = keys.any { it.equals(other = property.key, ignoreCase = true) }
+    val known = KnownProperty
+        .entries
+        .filterNot { isThere(key = it.key) }
+        .map { property ->
+            NotekeaMenuItem(
+                label = stringResource(resource = PropertyLabels.labelOf(property = property)),
+                onClick = { onIntent(PropertyIntent.OnAddKnown(property = property)) },
+                icon = PropertyLabels.iconOf(property = property)
+            )
+        }
 
-        NotekeaMenuItem(
-            label = stringResource(resource = PropertyLabels.labelOf(property = property)),
-            onClick = { onIntent(PropertyIntent.OnAddKnown(property = property)) },
-            icon = PropertyLabels.iconOf(property = property),
-            enabled = !isThere,
-            supportingText = already.takeIf { isThere }
-        )
-    }
-
-    val made = custom.map { property ->
-        val isThere = keys.any { it.equals(other = property.name, ignoreCase = true) }
-
+    val made = custom.filterNot { isThere(key = it.name) }.map { property ->
         NotekeaMenuItem(
             label = property.name,
             onClick = { onIntent(PropertyIntent.OnAddCustom(property = property)) },
-            icon = PropertyLabels.iconOf(type = property.type),
-            enabled = !isThere,
-            supportingText = already.takeIf { isThere }
+            icon = PropertyLabels.iconOf(type = property.type)
         )
     }
 
     val more = NotekeaMenuItem(
         label = stringResource(resource = Res.string.properties_custom),
         onClick = { onIntent(PropertyIntent.OnCustomSettings) },
-        icon = NotekeaIcons.AddRow,
-        supportingText = stringResource(resource = Res.string.properties_custom_hint)
+        icon = NotekeaIcons.AddRow
     )
 
-    return listOfNotNull(known, made.takeIf { it.isNotEmpty() }, listOf(more))
+    val titled = listOf(
+        Res.string.properties_section_known to known,
+        Res.string.properties_section_yours to made
+    ).filter { (_, items) -> items.isNotEmpty() }.map { (title, items) ->
+        listOf(heading(text = stringResource(resource = title))) + items
+    }
+
+    return titled + listOf(listOf(more))
 }
+
+private fun heading(text: String) = NotekeaMenuItem(label = text, onClick = {}, isHeading = true)
 
 @Preview
 @Composable

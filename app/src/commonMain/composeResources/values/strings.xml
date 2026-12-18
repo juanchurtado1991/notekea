@@ -1569,8 +1569,9 @@
     <string name="properties_known_tags">Tags</string>
     <string name="properties_known_due">Due date</string>
     <string name="properties_known_status">Status</string>
-    <string name="properties_custom">Custom property…</string>
-    <string name="properties_already">Already there</string>
+    <string name="properties_custom">New property in Settings…</string>
+    <string name="properties_section_known">Notekea</string>
+    <string name="properties_section_yours">Yours</string>
     <string name="properties_status_add">Add status…</string>
     <string name="properties_status_new">New status</string>
     <string name="settings_section_properties">Properties</string>
@@ -1589,7 +1590,6 @@
     <string name="settings_properties_custom">Custom properties</string>
     <string name="settings_properties_custom_name">What it's called, like “priority”</string>
     <string name="settings_properties_custom_remove">Remove %1$s</string>
-    <string name="properties_custom_hint">Make one in Settings</string>
     <string name="settings_properties_status_default">Default status</string>
     <string name="settings_properties_intro">Turn on what every new note should have, and what it starts as. Notekea adds them whether you make the note or the chat does.</string>
     <string name="settings_properties_off">Not in new notes</string>

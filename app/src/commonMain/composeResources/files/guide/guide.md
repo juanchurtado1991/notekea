@@ -119,8 +119,9 @@ several notes at once ("tag every note in Recipes with food").
 words: property, propiedad, properties, propiedades, frontmatter, status, estado, rating, metadata
 try: set the … of … to …
 The properties under the title show the note's properties (status, rating, dates, tags) and lets you add or
-edit them. Add property offers Creation date, Tags, Due date and Status first, then your custom properties, then
-Custom property…, which opens Settings → Properties to make one (a name and text, number or date). Status is a colored pill: click it to pick TODO, IN PROGRESS, DONE or a status of your own
+edit them. Add property offers those the note does not have yet: Creation date, Tags, Due date and Status under
+Notekea, your custom properties under Yours, then New property in Settings…, which opens Settings → Properties to
+make one (a name and text, number or date). Status is a colored pill: click it to pick TODO, IN PROGRESS, DONE or a status of your own
 (Add status…). The Kanban tab in the tool rail shows notes as a board by their status, or as a table by their
 properties.
 
