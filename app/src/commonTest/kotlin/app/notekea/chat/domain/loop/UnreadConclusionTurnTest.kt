@@ -101,7 +101,9 @@ class UnreadConclusionTurnTest {
 
         val prompts = engine
             .generated
-            .map { messages -> messages.joinToString(separator = "\n") { it.text } }
+            .map { messages ->
+                messages.joinToString(separator = "\n") { it.text }
+            }
             .filter { it.startsWith(prefix = CALLS) }
 
         assertEquals(
