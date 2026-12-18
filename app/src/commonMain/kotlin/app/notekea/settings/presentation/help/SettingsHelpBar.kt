@@ -26,6 +26,7 @@ import app.notekea.core.presentation.designsystem.components.fields.NotekeaPromp
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.llm.ModelNotice
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
 import app.notekea.resources.chat_send
@@ -46,7 +47,8 @@ private const val PREVIEW_HEIGHT_DP = 520
 
 /**
  * Ask about Settings, the bar beside the dialog: what it answers, or Sync's five steps while [isSync] (no model
- * needed), each question and its reply scrolling over a one-line field; without a model it says where to get one.
+ * needed), each question and its reply scrolling over a one-line field. When the model cannot answer, the chat's
+ * notice takes the place of both (Sync's steps stay), and Choose a model shows Settings → AI model.
  */
 @Composable
 internal fun SettingsHelpBar(
@@ -68,26 +70,36 @@ internal fun SettingsHelpBar(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Conversation(
-            state = state,
-            isSync = isSync,
-            onShow = onShow,
-            modifier = Modifier.weight(weight = 1f)
-        )
+        if (state.model.canAsk) {
+            Conversation(
+                state = state,
+                isSync = isSync,
+                onShow = onShow,
+                modifier = Modifier.weight(weight = 1f)
+            )
 
-        NotekeaPromptField(
-            value = state.draft,
-            onValueChange = onDraftChange,
-            placeholder = stringResource(resource = Res.string.settings_help_hint),
-            sendLabel = stringResource(resource = Res.string.chat_send),
-            stopLabel = stringResource(resource = Res.string.chat_stop),
-            isRunning = state.isAnswering,
-            canSend = state.canAsk,
-            onSend = onAsk,
-            onStop = onStop,
-            modifier = Modifier.fillMaxWidth(),
-            isCompact = true
-        )
+            NotekeaPromptField(
+                value = state.draft,
+                onValueChange = onDraftChange,
+                placeholder = stringResource(resource = Res.string.settings_help_hint),
+                sendLabel = stringResource(resource = Res.string.chat_send),
+                stopLabel = stringResource(resource = Res.string.chat_stop),
+                isRunning = state.isAnswering,
+                canSend = state.canAsk,
+                onSend = onAsk,
+                onStop = onStop,
+                modifier = Modifier.fillMaxWidth(),
+                isCompact = true
+            )
+        } else {
+            if (isSync) Reply(text = stringResource(resource = Res.string.settings_help_sync_steps))
+
+            ModelNotice(
+                readiness = state.model,
+                onChooseModel = { onShow(SettingsPlace.AI_MODEL_SIZE) },
+                modifier = Modifier.weight(weight = 1f)
+            )
+        }
     }
 }
 

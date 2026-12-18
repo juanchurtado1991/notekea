@@ -4,7 +4,9 @@ import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.llm.domain.LlmError
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFile
@@ -51,6 +53,7 @@ class QueryDescribeTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val preferences = KeptQuery()
     private val engine = FakeLlmEngine()
+    private val readiness = FakeModelReadinessSource()
     private val viewModel by lazy {
         val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
 
@@ -67,7 +70,8 @@ class QueryDescribeTest : ViewModelTestBase() {
             ),
             localCalendar = FakeLocalCalendar(),
             clock = Clock.System,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
+            modelReadiness = readiness
         )
     }
 
@@ -145,6 +149,38 @@ class QueryDescribeTest : ViewModelTestBase() {
             actual = viewModel.state.value.let { listOf(noModel, it.notice, it.isDescribing) }
         )
     }
+
+    // Regression (the developer, 2026-12-18): the field took a description with a model that could not answer, and
+    // not enough memory read "could not be turned into rules".
+    @Test
+    fun `while the model cannot answer nothing is described, and Choose a model opens its settings`() =
+        test {
+            readiness.readiness.value = ModelReadiness.NOT_ENOUGH_MEMORY
+            show()
+            val effects = mutableListOf<QueryEffect>()
+
+            val collecting = launch {
+                viewModel.effects.collect { effects += it }
+            }
+
+            engine.reply = { DESCRIBED }
+            viewModel.onIntent(intent = QueryIntent.OnDescribe(request = "books I rated 4 or more"))
+            viewModel.onIntent(intent = QueryIntent.OnModelSettingsOpen)
+            advanceUntilIdle()
+            collecting.cancel()
+
+            assertEquals(
+                expected = listOf(
+                    ModelReadiness.NOT_ENOUGH_MEMORY,
+                    0,
+                    null,
+                    listOf(QueryEffect.OpenModelSettings)
+                ),
+                actual = viewModel.state.value.let {
+                    listOf(it.model, engine.generated.size, it.notice, effects)
+                }
+            )
+        }
 
     @Test
     fun `Stop leaves the rules as they were, and a wrong folder is told as a folder`() = test {

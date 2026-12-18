@@ -34,9 +34,9 @@ import app.notekea.resources.query_count_of
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The top of the Kanban tab (design C, 2026-12-14), one quiet line: Filters, the query's description in plain words and
- * how many notes it found, then what the board's columns are and Board or Table. Filters unfolds the query's rules,
- * sort, columns and saving below, as the Query tab had them: the query stays at hand without leading.
+ * The top of the Kanban tab (design C, 2026-12-14), one quiet line: Filters, the query in plain words (why not, while
+ * the model cannot answer), how many notes it found, the board's columns and Board or Table. Filters unfolds the
+ * rules, sort, columns and saving below: the query stays at hand without leading.
  */
 @Composable
 internal fun KanbanHeader(
@@ -61,12 +61,20 @@ internal fun KanbanHeader(
             onClick = { areFiltersOpen = !areFiltersOpen }
         )
 
-        QueryDescribeField(
-            isDescribing = state.isDescribing,
-            onDescribe = { onIntent(QueryIntent.OnDescribe(request = it)) },
-            onStop = { onIntent(QueryIntent.OnDescribeStop) },
-            modifier = Modifier.weight(weight = 1f)
-        )
+        if (state.model.canAsk) {
+            QueryDescribeField(
+                isDescribing = state.isDescribing,
+                onDescribe = { onIntent(QueryIntent.OnDescribe(request = it)) },
+                onStop = { onIntent(QueryIntent.OnDescribeStop) },
+                modifier = Modifier.weight(weight = 1f)
+            )
+        } else {
+            QueryModelLine(
+                readiness = state.model,
+                onChooseModel = { onIntent(QueryIntent.OnModelSettingsOpen) },
+                modifier = Modifier.weight(weight = 1f)
+            )
+        }
 
         if (!state.isLoading) {
             val result = state.result

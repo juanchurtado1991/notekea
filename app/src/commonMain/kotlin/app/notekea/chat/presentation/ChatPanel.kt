@@ -38,7 +38,6 @@ import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatState
-import app.notekea.chat.presentation.model.ModelStatus
 import app.notekea.chat.presentation.view.ChatAttachedFile
 import app.notekea.chat.presentation.view.ChatDropZone
 import app.notekea.chat.presentation.view.ChatMemoryRing
@@ -47,6 +46,7 @@ import app.notekea.chat.presentation.view.ChatModelLabel
 import app.notekea.chat.presentation.view.ChatNotice
 import app.notekea.chat.presentation.view.ChatWorkChips
 import app.notekea.chat.presentation.view.LocalVaultFolders
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPromptField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
@@ -93,7 +93,7 @@ fun ChatPanel(
 ) {
     LaunchedEffect(Unit) { onIntent(ChatIntent.OnShown) }
 
-    val isReady = state.model == ModelStatus.READY
+    val isReady = state.model == ModelReadiness.READY
 
     // A file dragged onto the chat is taken whole by it (`ChatAttaching`), the panel saying so while it is over it.
     val fileDrop = LocalFileDrop.current(

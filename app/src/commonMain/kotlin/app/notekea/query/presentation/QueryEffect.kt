@@ -12,4 +12,7 @@ sealed interface QueryEffect {
         val path: RelativePath,
         val original: String
     ) : QueryEffect
+
+    /** Settings → AI model opens, to choose a model that can describe. */
+    data object OpenModelSettings : QueryEffect
 }
