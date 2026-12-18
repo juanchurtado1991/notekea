@@ -83,4 +83,27 @@ class FoundAnswerPromptTest {
             actual = "asks for one fact, give with it what its note writes of it" in asked
         )
     }
+
+    // Fresh 9 (2026-12-18): "which note has the counters quote?" was answered with Vendor call's name and the kitchen
+    // note that links to it, never Stone & Co, the quartz or the six weeks Vendor call writes.
+    @Test
+    fun `a note asked for is given with what that note itself writes of the thing`() {
+        val asked = FoundAnswerPrompt
+            .answer(
+                task = "which note has the counters quote?",
+                found = listOf(
+                    "read Meetings/Vendor call: vendor: Stone & Co. Quartz counters, six weeks.",
+                    "read Projects/Kitchen renovation: Quotes are in [[Meetings/Vendor call]]."
+                ),
+                conclusion = "The note Meetings/Vendor call contains the counters quote."
+            ).joinToString(separator = "\n") { it.text }
+
+        val rule = "when the fact asked is which note holds something, what that note itself " +
+            "writes of it, not only a note that points to it"
+
+        assertEquals(
+            expected = true,
+            actual = rule in asked
+        )
+    }
 }
