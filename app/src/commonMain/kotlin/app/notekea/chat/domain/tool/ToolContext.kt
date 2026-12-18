@@ -77,6 +77,9 @@ class ToolContext(
     /** The passages the turn's searches gave the model: an answer's sources, with the notes it read. */
     val passages = mutableListOf<AnswerSource>()
 
+    /** The passages each of the turn's searches showed, by its words: the same search run again shows the next. */
+    val searched = mutableMapOf<String, MutableList<AnswerSource>>()
+
     private val names = VaultNames(notes = notes, openNote = openNote)
 
     /**

@@ -19,7 +19,8 @@ import kotlin.test.assertEquals
 
 /**
  * A search the turn already ran shows the passages it has not shown yet: held-out 11 (2026-12-17) searched "octubre"
- * four times, was shown the same four meetings each time, and the summary left out the fifth.
+ * four times, was shown the same four meetings each time, and the summary left out the fifth. A search in other words
+ * is another question, shown its own best passages.
  */
 class SearchAgainTest {
     private val store = FakeNoteContentStore()
@@ -67,6 +68,23 @@ class SearchAgainTest {
         )
     }
 
+    // Run qual2, housing-coop: after a first search, a date searched in its own words was shown only what the first
+    // had not shown, and the 12B searched that date three times.
+    @Test
+    fun `a search in other words shows its best passages, shown before or not`() = runTest {
+        meetings.forEach { indexed(path = it) }
+        val context = contextOf(notes = meetings)
+
+        val said = listOf("octubre", "reunion").map {
+            topicsIn(said = searched(context = context, query = it))
+        }
+
+        assertEquals(
+            expected = listOf(listOf(6, 5, 4, 3), listOf(6, 5, 4, 3)),
+            actual = said
+        )
+    }
+
     private fun contextOf(notes: List<RelativePath>) = ToolContext(
         vaultPath = VAULT,
         notes = notes.map { entry(path = it.value) },
@@ -74,10 +92,13 @@ class SearchAgainTest {
         openNote = null
     )
 
-    private suspend fun searched(context: ToolContext): String = search.run(
+    private suspend fun searched(
+        context: ToolContext,
+        query: String = "octubre"
+    ): String = search.run(
         call = ToolCall(
             name = SearchTool.NAME,
-            arguments = mapOf(SearchTool.QUERY to "octubre")
+            arguments = mapOf(SearchTool.QUERY to query)
         ),
         context = context
     ).forModel

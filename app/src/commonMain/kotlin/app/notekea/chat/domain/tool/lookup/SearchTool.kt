@@ -42,8 +42,10 @@ class SearchTool(
             .valueOrNull()
             .orEmpty()
 
-        val shown = unshown(passages = passages, context = context).take(n = PASSAGES)
-        context.passages += shown.filterNot { isShown(passage = it, context = context) }
+        val before = context.searched.getOrPut(key = query.trim().lowercase()) { mutableListOf() }
+        val shown = unshown(passages = passages, before = before).take(n = PASSAGES)
+        before += shown.filterNot { isIn(passage = it, passages = before) }
+        context.passages += shown.filterNot { isIn(passage = it, passages = context.passages) }
 
         val lines = named(query = query, context = context) + shown.map {
             "- ${it.note.nameWithoutExtension}: ${it.text.take(n = PASSAGE_CHARS).replace('\n', ' ')}"
@@ -60,16 +62,16 @@ class SearchTool(
     // A search the turn already ran shows the next best passages, not the same ones again: the 12B searched
     // "octubre" four times for the October meetings, was shown the same four each time, and its summary left out the
     // fifth meeting (held-out 11, 2026-12-17). Every passage shown before, they are shown again: the model is told
-    // what the notes hold, never that nothing was found.
-    private fun unshown(passages: List<AnswerSource>, context: ToolContext): List<AnswerSource> =
-        passages
-            .filterNot { isShown(passage = it, context = context) }
-            .ifEmpty { passages }
+    // what the notes hold, never that nothing was found. Only the same words: a search in other words is another
+    // question, and its best passages answer it though an earlier search showed them (run qual2).
+    private fun unshown(
+        passages: List<AnswerSource>,
+        before: List<AnswerSource>
+    ): List<AnswerSource> = passages
+        .filterNot { isIn(passage = it, passages = before) }
+        .ifEmpty { passages }
 
-    private fun isShown(
-        passage: AnswerSource,
-        context: ToolContext
-    ): Boolean = context.passages.any {
+    private fun isIn(passage: AnswerSource, passages: List<AnswerSource>): Boolean = passages.any {
         val isSame = it.note == passage.note && it.range == passage.range
         isSame
     }
