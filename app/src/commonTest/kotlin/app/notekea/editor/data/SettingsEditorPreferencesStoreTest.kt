@@ -1,10 +1,7 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
-import app.notekea.core.notes.domain.sidepanel.SidePanelMode
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
-import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -38,26 +35,20 @@ class SettingsEditorPreferencesStoreTest {
         }
 
     @Test
-    fun `a mode or folded section of another version is left out`() = runTest(
+    fun `a panel an older version left on the Inspector opens on the chat, the only thing it holds now`() = runTest(
         context = testDispatcher
     ) {
-        settings.putString(key = "editor.side_panel_folded", value = "BACKLINKS,NOTE_INFO")
+        settings.putString(key = "editor.side_panel_folded", value = "OUTLINE,NOTE_INFO")
+        settings.putString(key = "editor.side_panel_mode", value = "INSPECTOR")
+        settings.putString(key = "editor.side_panel_connections", value = "LINKED")
 
-        settings.putString(key = "editor.side_panel_mode", value = "GRAPH")
-
-        assertEquals(
-            expected = SidePanelPreferences(foldedSections = setOf(SidePanelSection.NOTE_INFO)),
-            actual = store.sidePanel()
-        )
+        assertEquals(expected = SidePanelPreferences(), actual = store.sidePanel())
     }
 
     private companion object {
         val CHANGED = SidePanelPreferences(
             widthDp = 420,
-            isVisible = false,
-            mode = SidePanelMode.CHAT,
-            foldedSections = setOf(SidePanelSection.OUTLINE, SidePanelSection.NOTE_INFO),
-            connections = ConnectionsTab.UNLINKED
+            isVisible = false
         )
     }
 }

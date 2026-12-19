@@ -28,7 +28,8 @@ data class GraphState(
     val matchIndex: Int = -1,
     val reveals: Int = 0,
     val linked: RelativePath? = null,
-    val linkFailed: Boolean = false
+    val linkFailed: Boolean = false,
+    val isInspectorOpen: Boolean = true
 ) {
     /** No note to go around, loaded or not. */
     val hasNoNote: Boolean

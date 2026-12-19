@@ -156,8 +156,8 @@ private fun SuiteBuilder.createdKept() {
 
         steps(
             text =
-            "$OPEN_READ_MODE\n3. Mira Creada en Información de la nota, en el panel " +
-                "lateral.\n4. Escribe una palabra en la nota, espera a que diga Guardado, luego " +
+            "$OPEN_READ_MODE\n3. Pasa el ratón por la línea bajo el título y mira " +
+                "Created.\n4. Escribe una palabra en la nota, espera a que diga Guardado, luego " +
                 "abre otra nota y vuelve."
         )
 

@@ -2,10 +2,7 @@ package app.notekea.editor.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.StringPatterns
-import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
-import app.notekea.core.notes.domain.sidepanel.SidePanelMode
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
-import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import app.notekea.editor.domain.EditorPreferencesStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
@@ -25,22 +22,7 @@ class SettingsEditorPreferencesStore(
                 key = SIDE_PANEL_WIDTH_KEY,
                 defaultValue = SidePanelPreferences.DEFAULT_WIDTH_DP
             ),
-            isVisible = settings.getBoolean(key = SIDE_PANEL_VISIBLE_KEY, defaultValue = true),
-            mode = settings.getStringOrNull(key = SIDE_PANEL_MODE_KEY)
-                .let { name ->
-                    SidePanelMode.entries.firstOrNull { it.name == name }
-                } ?: SidePanelMode.INSPECTOR,
-            foldedSections = settings
-                .getString(key = SIDE_PANEL_FOLDED_KEY, defaultValue = StringPatterns.EMPTY)
-                .split(SECTION_SEPARATOR)
-                .mapNotNull { name ->
-                    SidePanelSection.entries.firstOrNull { it.name == name }
-                }
-                .toSet(),
-            connections = settings.getStringOrNull(key = SIDE_PANEL_CONNECTIONS_KEY)
-                .let { name ->
-                    ConnectionsTab.entries.firstOrNull { it.name == name }
-                } ?: ConnectionsTab.RELATED
+            isVisible = settings.getBoolean(key = SIDE_PANEL_VISIBLE_KEY, defaultValue = true)
         )
     }
 
@@ -50,24 +32,9 @@ class SettingsEditorPreferencesStore(
         settings.putInt(key = SIDE_PANEL_WIDTH_KEY, value = preferences.widthDp)
 
         settings.putBoolean(key = SIDE_PANEL_VISIBLE_KEY, value = preferences.isVisible)
-
-        settings.putString(key = SIDE_PANEL_MODE_KEY, value = preferences.mode.name)
-
-        settings.putString(key = SIDE_PANEL_CONNECTIONS_KEY, value = preferences.connections.name)
-
-        settings.putString(
-            key = SIDE_PANEL_FOLDED_KEY,
-            value = preferences
-                .foldedSections
-                .joinToString(separator = SECTION_SEPARATOR) { it.name }
-        )
     }
 
     companion object {
-        private const val SECTION_SEPARATOR = ","
-        private const val SIDE_PANEL_CONNECTIONS_KEY = "editor.side_panel_connections"
-        private const val SIDE_PANEL_FOLDED_KEY = "editor.side_panel_folded"
-        private const val SIDE_PANEL_MODE_KEY = "editor.side_panel_mode"
         private const val SIDE_PANEL_VISIBLE_KEY = "editor.side_panel_visible"
         private const val SIDE_PANEL_WIDTH_KEY = "editor.side_panel_width"
     }

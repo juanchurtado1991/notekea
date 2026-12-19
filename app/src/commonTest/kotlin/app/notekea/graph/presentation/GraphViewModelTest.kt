@@ -125,10 +125,14 @@ class GraphViewModelTest : GraphViewModelFixture() {
     }
 
     @Test
-    fun `Space asks for the side panel, where the inspector lives`() = runGraphTest {
-        val effects = effectsOf(viewModel = viewModel)
+    fun `Space hides the selected note's card, shown at first, and shows it again`() = runGraphTest {
+        val shown = mutableListOf(viewModel.state.value.isInspectorOpen)
         send(GraphIntent.OnInspectorToggle)
-        assertEquals(expected = listOf<GraphEffect>(GraphEffect.ToggleInspector), actual = effects)
+        shown += viewModel.state.value.isInspectorOpen
+        send(GraphIntent.OnInspectorToggle)
+        shown += viewModel.state.value.isInspectorOpen
+
+        assertEquals(expected = listOf(true, false, true), actual = shown)
     }
 
     // Review: a double click opened the note selected before it, as a double tap never selects.

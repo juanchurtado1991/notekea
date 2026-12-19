@@ -149,18 +149,6 @@ internal fun workspaceIntentOf(intent: EditorIntent): WorkspaceIntent = when (in
         WorkspaceIntent.OnSidePanelResize(widthDp = intent.widthDp)
     }
 
-    is EditorIntent.OnSidePanelSectionToggle -> {
-        WorkspaceIntent.OnSidePanelSectionToggle(
-            section = intent.section
-        )
-    }
-
-    is EditorIntent.OnSidePanelModeSelect -> {
-        WorkspaceIntent.OnSidePanelModeSelect(
-            mode = intent.mode
-        )
-    }
-
     EditorIntent.OnOutlineFocusRequest -> {
         WorkspaceIntent.OnOutlineFocusRequest
     }

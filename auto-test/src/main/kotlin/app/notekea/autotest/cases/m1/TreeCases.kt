@@ -31,7 +31,7 @@ private fun SuiteBuilder.treeOpensTabs() {
     automated(id = "1.4-01", title = "Clicking the tree opens notes and folders in tabs") {
         openPersonalNotes()
 
-        // The names also show in tabs, the note's folder and the inspector (Related, 2.4): the clicks go to the tree.
+        // The names also show in tabs, the note's folder and its foot (Related, 2.4): the clicks go to the tree.
         clickInTree(text = "Projects")
         clickInTree(text = "Garden")
         clickInTree(text = "Tomato plan")

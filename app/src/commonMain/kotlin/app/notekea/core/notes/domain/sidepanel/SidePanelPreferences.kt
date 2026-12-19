@@ -1,16 +1,12 @@
 package app.notekea.core.notes.domain.sidepanel
 
 /**
- * How the user left the panel on the right of the editor, the same for every vault: how wide it is, between
- * [MIN_WIDTH_DP] and [MAX_WIDTH_DP], whether it is shown, its [mode], which of its sections are folded
- * ([foldedSections]) and what Connections shows ([connections]).
+ * How the user left the chat's panel on the right of the editor, the same for every vault: how wide it is, between
+ * [MIN_WIDTH_DP] and [MAX_WIDTH_DP], and whether it is shown.
  */
 data class SidePanelPreferences(
     val widthDp: Int = DEFAULT_WIDTH_DP,
-    val isVisible: Boolean = true,
-    val mode: SidePanelMode = SidePanelMode.INSPECTOR,
-    val foldedSections: Set<SidePanelSection> = emptySet(),
-    val connections: ConnectionsTab = ConnectionsTab.RELATED
+    val isVisible: Boolean = true
 ) {
     companion object {
         const val DEFAULT_WIDTH_DP = 340

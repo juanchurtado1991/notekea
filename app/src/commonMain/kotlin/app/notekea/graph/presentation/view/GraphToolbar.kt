@@ -29,6 +29,8 @@ import app.notekea.graph.presentation.model.GraphState
 import app.notekea.resources.Res
 import app.notekea.resources.graph_depth_one
 import app.notekea.resources.graph_depth_two
+import app.notekea.resources.graph_details
+import app.notekea.resources.graph_details_key
 import app.notekea.resources.graph_find
 import app.notekea.resources.graph_orphans
 import app.notekea.resources.graph_related
@@ -40,7 +42,7 @@ private const val SCOPE_WIDTH_DP = 200
 private const val DEPTH_WIDTH_DP = 72
 private const val MAX_DEPTH = 2
 
-/** Around a note or the whole vault, how deep, what else shows, and search. */
+/** Around a note or the whole vault, how deep, what else shows, the selected note's card, and search. */
 @Composable
 internal fun GraphToolbar(
     state: GraphState,
@@ -71,6 +73,14 @@ internal fun GraphToolbar(
         )
 
         Spacer(modifier = Modifier.weight(weight = 1f))
+
+        NotekeaIconButton(
+            icon = NotekeaIcons.Inspector,
+            label = stringResource(resource = Res.string.graph_details),
+            onClick = { onIntent(GraphIntent.OnInspectorToggle) },
+            shortcutHint = stringResource(resource = Res.string.graph_details_key),
+            isMarked = state.isInspectorOpen
+        )
 
         NotekeaIconButton(
             icon = NotekeaIcons.Find,

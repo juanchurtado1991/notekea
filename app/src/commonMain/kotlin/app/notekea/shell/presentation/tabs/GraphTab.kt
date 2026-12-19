@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.graphShortcut
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.search.presentation.index.SearchIndexViewModel
@@ -26,8 +25,7 @@ import app.notekea.tree.presentation.model.VaultTreeState
 internal fun FollowGraph(
     viewModels: WorkspaceViewModels,
     state: VaultTreeState,
-    searchIndex: SearchIndexViewModel,
-    sidePanel: SidePanelHost
+    searchIndex: SearchIndexViewModel
 ) {
     val graph = viewModels.graph
     val index by searchIndex.state.collectAsState()
@@ -67,12 +65,6 @@ internal fun FollowGraph(
 
                     viewModels.editors[pane].onIntent(
                         intent = EditorIntent.OnFocusRequest(path = effect.path)
-                    )
-                }
-
-                GraphEffect.ToggleInspector -> {
-                    sidePanel.onIntent(
-                        intent = EditorIntent.OnSidePanelToggle
                     )
                 }
 

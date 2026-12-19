@@ -96,8 +96,8 @@ private fun SuiteBuilder.reduceMotion() {
             text =
             "$OPEN_PLAYGROUND\n2. $OPEN_APPEARANCE, marca Reducir movimiento y pulsa " +
                 "Esc.\n3. Pulsa dos veces el atajo de la barra lateral (Ctrl+\\, Cmd+\\ en " +
-                "macOS), abre una carpeta en Archivos y cambia el panel lateral entre Inspector " +
-                "y Chat.\n4. $OPEN_APPEARANCE, desmarca Reducir movimiento y repite el paso " +
+                "macOS), abre una carpeta en Archivos y muestra y oculta el panel lateral " +
+                "(Ctrl+Shift+\\).\n4. $OPEN_APPEARANCE, desmarca Reducir movimiento y repite el paso " +
                 "3.\n5. Activa el ajuste del propio sistema (Reducir movimiento en macOS, " +
                 "Efectos de animación desactivados en Windows, Animaciones desactivadas en " +
                 "GNOME), vuelve a iniciar Notekea y repite el paso 3."
