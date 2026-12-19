@@ -15,6 +15,7 @@ import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
+import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
@@ -97,6 +98,19 @@ class ClipEndsTest : ViewModelTestBase() {
             assertEquals(
                 expected = TurnOutcome.FAILED to ChatError.Model(error = LlmError.EngineFailed),
                 actual = clipped.outcome to clipped.error
+            )
+        }
+
+    @Test
+    fun `a model that fails on the answer from the pages clipped shows on the model as a turn's failure does`() =
+        runTest(testDispatcher) {
+            failsOnPages = true
+            val viewModel = withSites()
+            clipped(viewModel = viewModel)
+
+            assertEquals(
+                expected = ModelReadiness.of(error = LlmError.EngineFailed),
+                actual = viewModel.state.value.model
             )
         }
 

@@ -19,7 +19,8 @@ internal class ChatSiteSearch(
     private val vaultPath: String,
     sources: ChatSources,
     private val host: ChatHost,
-    private val onAnswered: suspend () -> Unit
+    private val onAnswered: suspend () -> Unit,
+    private val onModelFailed: (ChatError) -> Unit
 ) {
     private val answerFromPages = sources.answerFromPages
     private val sourceSites = sources.sourceSites
@@ -144,7 +145,11 @@ internal class ChatSiteSearch(
                 answer = ""
 
                 answerFromPages(question = entry.question, pages = clipped).collect { step ->
-                    if (step is AnswerStep.Failed) failure = step.error
+                    if (step is AnswerStep.Failed) {
+                        failure = step.error
+                        onModelFailed(step.error)
+                    }
+
                     if (step !is AnswerStep.Writing) return@collect
                     answer = step.text
                     host.update(id) { it.copy(answer = step.text) }
