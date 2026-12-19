@@ -7,8 +7,10 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.foundOf
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
@@ -40,7 +42,7 @@ class AddedFiguresTest {
             fixed = "",
             replyTokens = 0
         )
-    ).also { it.found += TABLE }
+    ).also { it.found += foundOf(TABLE) }
 
     private fun appended(row: String) = ToolCall(
         name = ChangeTools.append.name,
@@ -50,12 +52,15 @@ class AddedFiguresTest {
     @Test
     fun `a total no tool worked out is held back twice, one a tool gave is added`() {
         val made = stateOf()
-        val summed = stateOf().also { it.found += "tally sum of 4: 7050\ntally sum of 4: 760" }
+
+        val summed = stateOf().also {
+            it.found += foundOf("tally sum of 4: 7050\ntally sum of 4: 760")
+        }
 
         // Held, its note is among what the turn found, as the loop adds it (batch 18y).
         fun heldIn(state: TurnState): String? = AnswerFigures
             .heldOf(call = appended(row = MADE), state = state)
-            ?.also { state.found += it }
+            ?.also { state.found += foundOf(it, origin = FoundOrigin.HELD) }
 
         val held = listOf(
             heldIn(state = made),
@@ -75,7 +80,7 @@ class AddedFiguresTest {
     fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() =
         runTest {
             val state = stateOf().also {
-                it.found += "read \"Garden\": Beds [north side] by the fence."
+                it.found += foundOf("read \"Garden\": Beds [north side] by the fence.")
             }
 
             val texts = listOf(
@@ -96,7 +101,9 @@ class AddedFiguresTest {
                         state = state
                     )
 
-                    held?.also { said -> state.found += said } != null
+                    held?.also { said ->
+                        state.found += foundOf(said, origin = FoundOrigin.HELD)
+                    } != null
                 }
             )
         }
@@ -114,11 +121,11 @@ class AddedFiguresTest {
         val unmade = "tally: not worked out, a difference is of 2 figures."
 
         val (told, untold) = listOf(sum, unmade).map { result ->
-            val state = stateOf().also { it.found += result }
+            val state = stateOf().also { it.found += foundOf(result) }
             List(size = 3) { AnswerFigures.heldOf(call = answered, state = state).orEmpty() }
         }
 
-        val state = stateOf().also { it.found += listOf(sum, "tally sum of 7: 7810") }
+        val state = stateOf().also { it.found += foundOf(sum, "tally sum of 7: 7810") }
 
         // A conclusion with the figure still in it is not what the answer is written from; one the sum backs is.
         val concluded = listOf("Te quedan 3,000.", "Te quedan 6,290.").map {
@@ -144,7 +151,7 @@ class AddedFiguresTest {
     @Test
     fun `a figure worked out may be said rounded or as a percentage`() {
         val state = stateOf().also {
-            it.found += listOf("calculate: 400 / 600 = 0.6667", "calculate: 385 / 14 = 27.5")
+            it.found += foundOf("calculate: 400 / 600 = 0.6667", "calculate: 385 / 14 = 27.5")
         }
 
         val made =
@@ -162,7 +169,7 @@ class AddedFiguresTest {
     // Held-out 2, batch 18z: held twice, the same wrong row was added the third time, tally never called.
     @Test
     fun `a row added under a table read is given its columns' sums, which then back it`() {
-        val state = stateOf().also { it.found += "read \"Budget 2026\":\n$TABLE" }
+        val state = stateOf().also { it.found += foundOf("read \"Budget 2026\":\n$TABLE") }
         val held = AnswerFigures.heldOf(call = appended(row = "\n$MADE"), state = state).orEmpty()
 
         assertEquals(

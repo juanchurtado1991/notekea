@@ -8,6 +8,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.foundOf
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
@@ -53,7 +54,7 @@ class UnreadConclusionTest {
 
         turn.reads.add(note = RelativePath(value = "Studio/Suppliers.md"))
         state.foundAt["${ReadTool.NAME}:Studio/Suppliers"] = 0
-        state.found += (1..LINES).joinToString(separator = "\n") { "- BL-$it: 1,350 pending" }
+        state.found += foundOf((1..LINES).joinToString(separator = "\n") { "- BL-$it: 1,350 pending" })
 
         val call = ToolCall(
             name = AnswerTool.NAME,
