@@ -3,7 +3,6 @@ package app.notekea.chat.domain.model
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The words the model copies, checked to be the text's own. Apart from the reading every request gets
@@ -32,9 +31,10 @@ internal class ModelWordsReader(
         ) ?: return null
 
         return question.fields.associate { (name, _) ->
-            name to copiedOf(
+            name to CopiedWords.of(
                 words = fields[name].orEmpty(),
-                text = text
+                text = text,
+                copy = CopiedWords.Copy.AS_WRITTEN
             )
         }
     }
@@ -50,21 +50,6 @@ internal class ModelWordsReader(
     }
 
     private fun askedOf(text: String) = ChatMessage(role = ChatRole.USER, text = "Request: $text")
-
-    // The words as the text writes them, accents and case aside: folding keeps every letter in its place.
-    private fun copiedOf(words: String, text: String): String {
-        val wanted = TextFolder.fold(text = words.trim())
-        val at = TextFolder.fold(text = text).indexOf(string = wanted)
-
-        return if (at < 0) {
-            ""
-        } else {
-            text.substring(
-                startIndex = at,
-                endIndex = at + wanted.length
-            )
-        }
-    }
 
     private companion object {
         const val FIELD_TOKENS = 80
