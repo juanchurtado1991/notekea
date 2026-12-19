@@ -35,8 +35,8 @@ private const val PREVIEW_SOURCE = "```query\ncolumns: [author, rating]\n```"
 
 /**
  * A `query` block as a note shows it: the live table of what its [text] finds ([run]), again whenever [notesVersion]
- * changes, under the query's chips, which are edited as the block's YAML. A block that is not a query says which line
- * cannot be read, above its [source]. Past [MAX_ROWS], the table says how many it leaves out.
+ * changes, under the query's chips. A block that is not a query says which line cannot be read, above its [source].
+ * Past [MAX_ROWS], the table says how many it leaves out. [found] keeps each query's table for when it is drawn again.
  */
 @Composable
 fun QueryBlock(
@@ -46,7 +46,8 @@ fun QueryBlock(
     run: suspend (VaultQuery) -> QueryResult,
     onIntent: (QueryIntent) -> Unit,
     notice: QueryNotice?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    found: MutableMap<VaultQuery, QueryResult> = remember { mutableMapOf() }
 ) {
     val parse = remember(text) { QueryYaml().read(text = text) }
 
@@ -62,6 +63,7 @@ fun QueryBlock(
                     notesVersion,
                     run,
                     onIntent,
+                    found,
                     notice
                 )
             }
@@ -88,12 +90,12 @@ private fun ValidBlock(
     notesVersion: Int,
     run: suspend (VaultQuery) -> QueryResult,
     onIntent: (QueryIntent) -> Unit,
+    found: MutableMap<VaultQuery, QueryResult>,
     notice: QueryNotice?
 ) {
     // The last result stays until the next one, so the note does not jump when the vault changes.
-    val result by produceState<QueryResult?>(initialValue = null, query, notesVersion) {
-        value =
-            run(query)
+    val result by produceState(initialValue = found[query], query, notesVersion) {
+        value = run(query).also { found[query] = it }
     }
 
     val colors = MaterialTheme.colorScheme
