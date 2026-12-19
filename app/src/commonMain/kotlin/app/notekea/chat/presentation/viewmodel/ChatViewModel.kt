@@ -243,6 +243,10 @@ class ChatViewModel(
     // The intents of proposed actions, found notes, follow-ups, the memory and site search: the rest of
     // [handleIntent].
     private fun handleActionIntent(intent: ChatIntent) {
+        // Clicked while a turn answers, the button asked nothing: a save offer closed then was kept closed, and a
+        // choice's Remember kept, for a request never asked (the review of 2026-12-19, P4).
+        if (intent is ChatIntent.AnswerButton && state.value.isAnswering) return
+
         when (intent) {
             is ChatIntent.OnActionConfirm -> {
                 changeKept(id = intent.id) { actions.confirm(entry = it, notes = notes) }
@@ -267,13 +271,13 @@ class ChatViewModel(
             // Under an answer: the follow-ups, the answers to choose of a question back and the web's search,
             // answered as following that entry, an older one too (the review of 2026-12-19, P3).
             is ChatIntent.OnFollowUp -> {
-                entryOf(id = intent.id)?.let {
-                    askAfter(
-                        from = it,
-                        request = it.taskAnswered(reply = intent.text),
-                        message = intent.text
-                    )
-                }
+                followUp(id = intent.id, text = intent.text)
+            }
+
+            is ChatIntent.OnWebSave -> {
+                followUp(id = intent.id, text = intent.request)
+                val closed = ChatIntent.OnWebSaveClose(id = intent.id)
+                EntryFeedback.on(intent = closed, update = ::update, keep = keeping::keep)
             }
 
             is ChatIntent.OnRequest -> {
@@ -319,6 +323,12 @@ class ChatViewModel(
     // An action of the file dropped on the chat, sent with it as a typed message would be; what is typed stays.
     private fun askAttached(request: String) {
         if (state.value.copy(question = request).canSend) sendAs(reply = request)
+    }
+
+    /** [text] asked as a turn that follows entry [id], of what it was asked of. */
+    private fun followUp(id: Long, text: String) {
+        val from = entryOf(id = id) ?: return
+        askAfter(from = from, request = from.taskAnswered(reply = text), message = text)
     }
 
     /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */

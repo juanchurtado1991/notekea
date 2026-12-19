@@ -291,6 +291,7 @@ private fun AnswerContent(
                 onOfferedClick = { onIntent(ChatIntent.OnOfferedClick(id = entry.id)) },
                 onOptionChoose = { onIntent(ChatIntent.OnFollowUp(id = entry.id, text = it)) },
                 onRemember = { onIntent(ChatIntent.OnRemember(line = it)) },
+                onWebSave = { onIntent(ChatIntent.OnWebSave(id = entry.id, request = it)) },
                 onWebSaveClose = { onIntent(ChatIntent.OnWebSaveClose(id = entry.id)) }
             )
         }
@@ -305,6 +306,7 @@ private fun Written(
     onOfferedClick: () -> Unit,
     onOptionChoose: (String) -> Unit,
     onRemember: (String) -> Unit,
+    onWebSave: (String) -> Unit,
     onWebSaveClose: () -> Unit
 ) {
     val isDone = !entry.isAnswering && (entry.sources.isNotEmpty() || entry.pages.isNotEmpty())
@@ -378,7 +380,7 @@ private fun Written(
             ChatWebSave(
                 question = entry.question,
                 pages = entry.pages,
-                onSave = onOptionChoose,
+                onSave = onWebSave,
                 onClose = onWebSaveClose
             )
         }
