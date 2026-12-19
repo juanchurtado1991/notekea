@@ -125,3 +125,14 @@ replay that asks the model nothing proves the prompts did not change. No GPU is 
 | 7 | `UnreadConclusion` and `UnansweredPages` into `ChatRules`; each change tool's refusals in one list | identical if the order is kept |
 | 8 | Split `RunTurnUseCase` and `ChatViewModel`; dated history comments to docs | identical |
 | 9 | Behaviour changes, each with a GPU exam: merge the three target reviews, one "when" read, fold `isAboutPerson`, replace the word lists, write the answer once | changes output |
+
+## Outcome (2026-12-19, `fix/chat-review-1219`)
+
+- Fixed: T1–T7, T10, T11, L1–L7, P2–P7, each in its own commit with a regression test.
+- Not fixed: P1 (the existing `ChatViewModelTest` expects FAILED after EngineFailed: the developer decides) and T8
+  (a deliberate rule: `RewrittenAppendTest` treats that rewrite as a correction).
+- Steps 1–4 and 6–8 done; step 5 skipped (the transcript's two prefix rules, `isResult` and `AnswerFigures`'s "(",
+  disagree); step 6 joined only the route decision, not the six tool offers; step 8 left the dated comments (131 files)
+  for a docs pass. Step 9 not started.
+- Proof: replay-only run of the eight suites and both pools, asked 0, missed 0. Measured against main on the PC:
+  equal on suite and both batches, pool +1.
