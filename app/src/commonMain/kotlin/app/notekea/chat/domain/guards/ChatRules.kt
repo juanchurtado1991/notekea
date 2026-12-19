@@ -8,9 +8,9 @@ import app.notekea.chat.domain.guards.TurnRule.Ban
 import app.notekea.chat.domain.guards.TurnRule.Correction
 
 /**
- * Every rule that holds a call of the chat back, in the order they are looked at. To add one: say in its check what
- * is wrong and what to do, and add a line here with the moves it holds and the one it asks for. The build fails when
- * it works against another ([RuleClash]).
+ * Every rule that holds a call of the chat back, in the order they are looked at, those that read first leading. To
+ * add one: say in its check what is wrong and what to do, and add a line here with the moves it holds and the one
+ * it asks for. The build fails when it works against another ([RuleClash]).
  */
 internal object ChatRules {
     private const val ASKED_BACK = "a question asked back"
@@ -112,8 +112,20 @@ internal object ChatRules {
         }
     )
 
-    fun of(otherTargets: OtherTargets, members: ConditionMembers): TurnRules = TurnRules(
-        rules = questions + proposals + web + meant + written + looked(otherTargets, members)
+    fun of(
+        otherTargets: OtherTargets,
+        members: ConditionMembers,
+        unanswered: UnansweredPages
+    ): TurnRules = TurnRules(
+        rules = questions + proposals + web + meant + written + looked(otherTargets, members),
+        reads = readsFirst(unanswered = unanswered)
+    )
+
+    // A conclusion from text not read whole has the note read first; an answer that nothing found answers, the next
+    // page the turn may read.
+    private fun readsFirst(unanswered: UnansweredPages): List<ReadsFirst> = listOf(
+        ReadsFirst { call, state -> UnreadConclusion.readOf(call = call, state = state) },
+        unanswered
     )
 
     // Looked at last, as each asks the model about the notes; both remember what they looked at.
