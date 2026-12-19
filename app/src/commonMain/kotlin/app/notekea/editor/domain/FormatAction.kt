@@ -11,7 +11,13 @@ sealed interface FormatAction {
 
     data class Italic(val placeholder: String) : FormatAction
 
-    /** A heading of [level] 1 (large) to 3 (small). */
+    data class Strikethrough(val placeholder: String) : FormatAction
+
+    data class Highlight(val placeholder: String) : FormatAction
+
+    data class InlineCode(val placeholder: String) : FormatAction
+
+    /** A heading of [level] 1 (large) to 6 (small). */
     data class Heading(
         val level: Int,
         val placeholder: String
@@ -40,12 +46,6 @@ sealed interface FormatAction {
         val cellText: String
     ) : FormatAction
 
-    /** A fenced code block in [language] (its name after the fence, empty for plain text). */
-    data class CodeBlock(
-        val placeholder: String,
-        val language: String = ""
-    ) : FormatAction
-
     data object Divider : FormatAction
 
     /**
@@ -63,7 +63,8 @@ sealed interface FormatAction {
         val source: RelativePath?
     ) : FormatAction
 
-    data class WebLink(val placeholder: String) : FormatAction
+    /** A link to the web as its dialog wrote it, [markdown], in place of the selection. */
+    data class WebLink(val markdown: String) : FormatAction
 
     /** A `#tag` named [name], chosen in the tag picker, in place of the selection. */
     data class Tag(val name: String) : FormatAction

@@ -62,6 +62,7 @@ import com.composables.icons.lucide.Globe
 import com.composables.icons.lucide.GraduationCap
 import com.composables.icons.lucide.Hash
 import com.composables.icons.lucide.Heading
+import com.composables.icons.lucide.Highlighter
 import com.composables.icons.lucide.House
 import com.composables.icons.lucide.ImagePlus
 import com.composables.icons.lucide.Info
@@ -101,6 +102,8 @@ import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Quote
 import com.composables.icons.lucide.Redo2
 import com.composables.icons.lucide.RefreshCw
+import com.composables.icons.lucide.Replace
+import com.composables.icons.lucide.Scaling
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.SearchX
 import com.composables.icons.lucide.SendHorizontal
@@ -117,6 +120,7 @@ import com.composables.icons.lucide.SquareCode
 import com.composables.icons.lucide.SquareKanban
 import com.composables.icons.lucide.Star
 import com.composables.icons.lucide.StickyNote
+import com.composables.icons.lucide.Strikethrough
 import com.composables.icons.lucide.Sun
 import com.composables.icons.lucide.Table
 import com.composables.icons.lucide.TableColumnsSplit
@@ -202,6 +206,12 @@ object NotekeaIcons {
     val Checklist: ImageVector get() = Lucide.ListTodo
     val Close: ImageVector get() = Lucide.X
     val CodeBlock: ImageVector get() = Lucide.SquareCode
+    val InlineCode: ImageVector get() = Lucide.Code
+    val Highlight: ImageVector get() = Lucide.Highlighter
+    val Strikethrough: ImageVector get() = Lucide.Strikethrough
+    val OpenFile: ImageVector get() = Lucide.SquareArrowOutUpRight
+    val ReplaceFile: ImageVector get() = Lucide.Replace
+    val Width: ImageVector get() = Lucide.Scaling
     val Collapse: ImageVector get() = Lucide.ChevronDown
     val Dropdown: ImageVector get() = Lucide.ChevronDown
     val PopUp: ImageVector get() = Lucide.ChevronsUpDown

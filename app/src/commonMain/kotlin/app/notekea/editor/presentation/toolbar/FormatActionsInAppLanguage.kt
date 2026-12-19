@@ -25,12 +25,13 @@ import app.notekea.resources.format_callout_warning
 import app.notekea.resources.format_checklist_placeholder
 import app.notekea.resources.format_code_placeholder
 import app.notekea.resources.format_heading_placeholder
+import app.notekea.resources.format_highlight_placeholder
 import app.notekea.resources.format_italic_placeholder
 import app.notekea.resources.format_list_placeholder
 import app.notekea.resources.format_quote_placeholder
+import app.notekea.resources.format_strikethrough_placeholder
 import app.notekea.resources.format_table_cell
 import app.notekea.resources.format_table_column
-import app.notekea.resources.format_web_link_placeholder
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -47,12 +48,18 @@ fun formatActions(): FormatActions {
         italic = FormatAction.Italic(
             placeholder = stringResource(resource = Res.string.format_italic_placeholder)
         ),
-        headings = (1..3).map {
+        strikethrough = FormatAction.Strikethrough(
+            placeholder = stringResource(resource = Res.string.format_strikethrough_placeholder)
+        ),
+        highlight = FormatAction.Highlight(
+            placeholder = stringResource(resource = Res.string.format_highlight_placeholder)
+        ),
+        inlineCode = FormatAction.InlineCode(
+            placeholder = stringResource(resource = Res.string.format_code_placeholder)
+        ),
+        headings = (1..6).map {
             FormatAction.Heading(level = it, placeholder = headingPlaceholder)
         },
-        webLink = FormatAction.WebLink(
-            placeholder = stringResource(resource = Res.string.format_web_link_placeholder)
-        ),
         bulletList = FormatAction.BulletList(placeholder = listPlaceholder),
         numberedList = FormatAction.NumberedList(placeholder = listPlaceholder),
         checklist = FormatAction.Checklist(
@@ -61,7 +68,6 @@ fun formatActions(): FormatActions {
         quote = FormatAction.Quote(
             placeholder = stringResource(resource = Res.string.format_quote_placeholder)
         ),
-        codePlaceholder = stringResource(resource = Res.string.format_code_placeholder),
         tableColumnNames = (1..FormatActions.TABLE_MAX_COLUMNS).map {
             stringResource(Res.string.format_table_column, it)
         },

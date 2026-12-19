@@ -12,5 +12,8 @@ object TestTags {
     const val CHART_SHAPES = "chart-shapes"
     const val CHAT_DROP_FILE = "chat-drop-file"
     const val PALETTE_RESULTS = "palette-results"
+    const val PIECE_DETAIL = "piece-detail"
+    const val PIECE_DIALOG = "piece-dialog"
+    const val PIECE_TEXT = "piece-text"
     const val TREE = "tree"
 }
