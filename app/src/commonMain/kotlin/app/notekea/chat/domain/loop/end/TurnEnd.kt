@@ -144,22 +144,18 @@ internal class TurnEnd(
         }
     }
 
-    /**
-     * The answer written from what the turn [found] (all it found, as far as the context goes, unless said), shown as
-     * it is written ([report]), with the tables and the sources of the notes it is from; the call's own
-     * [summary] when it looked nothing up.
-     */
-    private suspend fun answered(
+    // The final answer, written from what the turn [found], else from all it found as far as the context goes.
+    private suspend fun writtenOf(
         state: TurnState,
         summary: String,
         report: suspend (AgentStep) -> Unit,
-        found: List<String>? = null
-    ): AgentStep {
+        found: List<String>?
+    ): FoundAnswer {
         // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the 12B
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
         val drafted = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
 
-        val written = finalAnswer.written(
+        return finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
             summary = summary,
@@ -172,7 +168,21 @@ internal class TurnEnd(
             isOfEach = state.frame?.count == FrameCount.EVERY,
             short = state.short
         )
+    }
 
+    /**
+     * The answer written from what the turn [found] (all it found, as far as the context goes, unless said), shown as
+     * it is written ([report]), with the tables and the sources of the notes it is from; the call's own
+     * [summary] when it looked nothing up.
+     */
+    private suspend fun answered(
+        state: TurnState,
+        summary: String,
+        report: suspend (AgentStep) -> Unit,
+        found: List<String>? = null
+    ): AgentStep {
+        val written = writtenOf(state = state, summary = summary, report = report, found = found)
+        if (written.failure != null) return AgentStep.Failed(error = written.failure)
         val text = AnswerCited.inAnswer(answer = written.text, read = state.turn.web.pagesRead)
 
         val isLacked = isLacked(

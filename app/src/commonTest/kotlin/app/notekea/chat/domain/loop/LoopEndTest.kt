@@ -8,6 +8,7 @@ import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
+import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -247,6 +248,46 @@ class LoopEndTest {
             actual = stepsOf(task = "how much water do the arepas take?").last()
         )
     }
+
+    // The review of 2026-12-19 (L1): the model failing on the final answer left it empty, which read as the notes
+    // lacking it, and the web was offered instead of the failure.
+    @Test
+    fun `a model that fails on the final answer, with no answer of the move's own, ends the turn as its failure`() =
+        runTest {
+            store.texts[arepas] = "Mix 2½ cups of warm water with the flour."
+            var calls = 0
+
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = "You say how a request") -> {
+                        """{"work":"ask","skill":"none"}"""
+                    }
+
+                    asked.startsWith(prefix = CALLS) && calls++ == 0 -> {
+                        """{"tool":"read","note":"Arepas"}"""
+                    }
+
+                    asked.startsWith(prefix = CALLS) -> {
+                        """{"tool":"answer","text":""}"""
+                    }
+
+                    asked.startsWith(prefix = "Write the answer") -> {
+                        throw LlmException(error = LlmError.EngineFailed)
+                    }
+
+                    else -> {
+                        ""
+                    }
+                }
+            }
+
+            assertEquals(
+                expected = AgentStep.Failed(error = LlmError.EngineFailed),
+                actual = stepsOf(task = "how much water do the arepas take?").last()
+            )
+        }
 
     private companion object {
         const val PERSON_ASKED = "You say whether a request asks to find out about a private"
