@@ -36,18 +36,25 @@ internal object PageSources {
         return "$body\n\n## $heading\n$lines"
     }
 
-    // Whether the text's last heading is one of sources, in any language it is written in: its list goes on there.
+    // Whether the text ends with a list of its sources, whatever its heading says in whatever language: under its last
+    // heading, a list each of whose items links a page or names a site ("- Rome2rio.com").
     private fun isSourcesLast(text: String): Boolean {
-        val last = HEADING_LINE
-            .findAll(input = text)
-            .lastOrNull()
-            ?.groupValues
-            ?.get(1)
-            ?.trim()
-            ?.lowercase()
-            ?: return false
+        val heading = HEADING_LINE.findAll(input = text).lastOrNull() ?: return false
 
-        return SOURCE_WORDS.any { last.startsWith(prefix = it) }
+        val lines = text
+            .substring(startIndex = heading.range.last + 1)
+            .lines()
+            .filter { it.isNotBlank() }
+
+        return lines.isNotEmpty() && lines.all { line ->
+            val item = LIST_ITEM
+                .matchEntire(input = line.trim())
+                ?.groupValues
+                ?.get(1)
+
+            val isSite = item != null && SITE.containsMatchIn(input = item)
+            item != null && (PageLinks.ADDRESS.containsMatchIn(input = item) || isSite)
+        }
     }
 
     // The page's title when it has one, else its site; brackets dropped, as they would end the link's text.
@@ -75,11 +82,16 @@ internal object PageSources {
         "Portuguese" to "Fontes"
     )
 
-    // The words a sources heading begins with: "Sources", "Fuente", "Fontes", "References", "Referencias".
-    private val SOURCE_WORDS =
-        listOf("source", "fuente", "fonte", "référence", "reference", "referencia")
-
     private val HEADING_LINE = Regex(pattern = "(?m)^#{1,6}\\s+(.+)$")
+
+    // A list's item, its mark taken off: "- ", "* " or "1. ".
+    private val LIST_ITEM = Regex(pattern = "(?:[-*+]|\\d+[.)])\\s+(.+)")
+
+    // A site's name as an address writes it: "rome2rio.com", "www.cp.pt".
+    private val SITE = Regex(
+        pattern = "(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.\\p{L}{2,}\\b"
+    )
+
     private const val MOST_TITLE = 100
     private val BRACKETS = Regex(pattern = "[\\[\\]]")
 }
