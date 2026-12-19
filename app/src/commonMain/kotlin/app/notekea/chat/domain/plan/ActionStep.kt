@@ -29,4 +29,18 @@ data class ActionStep(
     val content: List<NoteDraft> = emptyList(),
     // The figures a note written again no longer holds, shown on the card.
     val dropped: List<String> = emptyList()
-)
+) {
+    /**
+     * The folder the note a new note's step writes goes to: the one asked for, else, written from notes, beside them
+     * when they share one; null is the root. Checked at the root, one already there failed only at Do it (the review
+     * of 2026-12-19, T6).
+     */
+    val newNoteFolder: RelativePath?
+        get() = folder ?: besideOf(notes = notes).takeIf { kind == ActionKind.WRITE_FROM_NOTES }
+
+    companion object {
+        /** The folder [notes] share, where a note written from them goes; null when they share none. */
+        fun besideOf(notes: List<RelativePath>): RelativePath? =
+            notes.map { it.parent }.distinct().singleOrNull()
+    }
+}

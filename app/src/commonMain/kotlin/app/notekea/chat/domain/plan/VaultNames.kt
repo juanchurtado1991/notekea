@@ -146,7 +146,7 @@ internal class VaultNames(
 
         written(
             step = step,
-            folder = targets.folder ?: targets.notes.map { it.parent }.distinct().singleOrNull()
+            folder = targets.folder ?: ActionStep.besideOf(notes = targets.notes)
         )
 
         return targets
