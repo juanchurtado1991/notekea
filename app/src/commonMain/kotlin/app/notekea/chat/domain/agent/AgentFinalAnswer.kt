@@ -9,6 +9,7 @@ import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 
 /**
@@ -23,8 +24,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
     /**
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
-     * it looked nothing up or the model fails. Of no note ([isOfNoNote]), one saying the notes lack it stands; of
-     * each of several ([isOfEach]), a short one still tells of them all.
+     * it looked nothing up or the model fails, and with none the model's failure. Of no note ([isOfNoNote]), one
+     * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all.
      */
     suspend fun written(
         task: String,
@@ -56,8 +57,11 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
 
-        val written = streamed(messages = messages, room = room, onText = onText)
-            ?: return FoundAnswer(text = summary, held = held)
+        val written = try {
+            streamed(messages = messages, room = room, onText = onText)
+        } catch (failed: LlmException) {
+            return failedOf(summary = summary, failure = failed.error, held = held)
+        }
 
         // Said to hold it all, a not found reply written from it is a slip, and the move's own answer from the same
         // results stands (never a held draft): "summarize all my book notes" read the five books and answered each,
@@ -113,6 +117,18 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return FoundAnswer(text = answer, held = held)
     }
 
+    // A model that fails on the answer leaves the move's own [summary]; with none, its [failure] ends the turn: an
+    // empty answer read as the notes lacking it, and the web was offered (the review of 2026-12-19, L1).
+    private fun failedOf(
+        summary: String,
+        failure: LlmError,
+        held: Held?
+    ): FoundAnswer = FoundAnswer(
+        text = summary,
+        held = held,
+        failure = failure.takeIf { summary.isBlank() }
+    )
+
     // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
     // the answer tells of and what was found backs it.
     private fun isShortOfNotes(answer: String, summary: String, looked: List<String>): Boolean {
@@ -154,11 +170,15 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val lost = lostOf(first)
         if (lost.isEmpty()) return first
 
-        val second = streamed(
-            messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
-            room = room,
-            onText = onText
-        )
+        val second = try {
+            streamed(
+                messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
+                room = room,
+                onText = onText
+            )
+        } catch (_: LlmException) {
+            null
+        }
 
         if (second == null) {
             onText(first)
@@ -172,31 +192,27 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return if (isBetter) second else first
     }
 
-    // The answer [messages] ask for, shown as it is written, as an answer from the notes always was; null when the
-    // model fails.
+    // The answer [messages] ask for, shown as it is written, as an answer from the notes always was; a failing model
+    // throws its LlmException.
     private suspend fun streamed(
         messages: List<ChatMessage>,
         room: Int,
         onText: suspend (String) -> Unit
-    ): String? {
+    ): String {
         val written = StringBuilder()
 
-        try {
-            llmEngine
-                .generate(
-                    messages = messages,
-                    options = GenerationOptions(maxTokens = room, temperature = 0f)
-                )
-                .collect { piece ->
-                    written.append(piece)
+        llmEngine
+            .generate(
+                messages = messages,
+                options = GenerationOptions(maxTokens = room, temperature = 0f)
+            )
+            .collect { piece ->
+                written.append(piece)
 
-                    // The not found reply is said as one, never shown as it is written.
-                    val isShown = !AnswerPrompt.NOT_FOUND.startsWith(prefix = written.trim())
-                    if (isShown) onText(written.toString())
-                }
-        } catch (_: LlmException) {
-            return null
-        }
+                // The not found reply is said as one, never shown as it is written.
+                val isShown = !AnswerPrompt.NOT_FOUND.startsWith(prefix = written.trim())
+                if (isShown) onText(written.toString())
+            }
 
         return written.toString()
     }
