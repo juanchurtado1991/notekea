@@ -16,6 +16,8 @@ import app.notekea.chat.domain.tools.change.UnaskedDue
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
@@ -115,7 +117,7 @@ internal class TurnEnd(
      * an answer from what it found, the model's failure when it found nothing because the model failed, or stopped.
      */
     suspend fun unread(state: TurnState, report: suspend (AgentStep) -> Unit): AgentStep {
-        val hasLooked = state.found.any { AgentFinalAnswer.isResult(entry = it) }
+        val hasLooked = state.found.any { it.isResult }
         val failure = state.failures.lastOrNull()
 
         return when {
@@ -142,7 +144,7 @@ internal class TurnEnd(
         state: TurnState,
         summary: String,
         report: suspend (AgentStep) -> Unit,
-        found: List<String>?
+        found: List<Found>?
     ): FoundAnswer {
         // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the 12B
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
@@ -172,7 +174,7 @@ internal class TurnEnd(
         state: TurnState,
         summary: String,
         report: suspend (AgentStep) -> Unit,
-        found: List<String>? = null
+        found: List<Found>? = null
     ): AgentStep {
         val written = writtenOf(state = state, summary = summary, report = report, found = found)
         if (written.failure != null) return AgentStep.Failed(error = written.failure)
@@ -278,7 +280,8 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         answer: String = ""
     ): AgentStep {
-        val isCut = review.review(state = state, found = fittedOf(state = state))
+        val fitted = Found.textsOf(entries = fittedOf(state = state))
+        val isCut = review.review(state = state, found = fitted)
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
@@ -316,10 +319,10 @@ internal class TurnEnd(
     }
 
     /** What the answer is written from: what was found, as far as the context goes. */
-    private suspend fun fittedOf(state: TurnState): List<String> = state
-        .budget
-        .fit(state.found, state.dropped)
-        .entries
+    private suspend fun fittedOf(state: TurnState): List<Found> {
+        val fitted = state.budget.fit(Found.textsOf(entries = state.found), state.dropped)
+        return Found.fittedOf(fitted = fitted, entries = state.found)
+    }
 
     /**
      * The changes the turn added, checked against the vault and written out for the card; the notes it read are
@@ -397,7 +400,10 @@ internal class TurnEnd(
         state = state,
         summary = summary,
         report = report,
-        found = fittedOf(state = state) + NOTHING_CHANGED
+        found = fittedOf(state = state) + Found(
+            text = NOTHING_CHANGED,
+            origin = FoundOrigin.NO_CHANGE
+        )
     )
 
     companion object {

@@ -64,7 +64,7 @@ internal object OfferedTools {
             .lastOrNull()
             ?.substringBefore(delimiter = ':')
             ?.takeIf {
-                state.found.lastOrNull()?.contains(other = AGAIN) == true
+                state.found.lastOrNull()?.text?.contains(other = AGAIN) == true
             }
 
         // Recall is offered once something is no longer shown: before, there is nothing to ask back.

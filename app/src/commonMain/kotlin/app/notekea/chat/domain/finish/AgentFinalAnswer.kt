@@ -1,11 +1,11 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.answer.SumsChecked
-import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
+import app.notekea.chat.domain.turn.Found
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -29,7 +29,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
      */
     suspend fun written(
         task: String,
-        found: List<String>,
+        found: List<Found>,
         summary: String,
         memory: List<String>,
         onText: suspend (String) -> Unit,
@@ -41,7 +41,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         short: String = ""
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
-        val looked = found.filter { isResult(entry = it) }
+        val looked = found.filter { it.isResult }.map { it.text }
         if (looked.isEmpty()) return FoundAnswer(text = summary)
         val found = saidOf(memory = memory) + looked
         val held = heldOf(task = task, looked = looked, found = found, summary = conclusion)
@@ -223,11 +223,11 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
      */
     suspend fun answers(
         task: String,
-        found: List<String>,
+        found: List<Found>,
         summary: String,
         memory: List<String>
     ): Boolean {
-        val looked = found.filter { isResult(entry = it) }
+        val looked = found.filter { it.isResult }.map { it.text }
         if (looked.isEmpty()) return true
         val backing = saidOf(memory = memory) + looked
 
@@ -267,20 +267,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     }
 
     companion object {
-        private const val AGAIN = "("
-
         /** Said before a result kept aside and made again, which is then shown whole once more. */
         const val SHOWN_AGAIN = "(Made again: its result was kept aside, so here it is whole.)\n"
-
-        // What the loop says in brackets is no result, but what the budget kept aside of the dropped results and a
-        // result shown again are (the bug hunt of 2026-11-17: both began with "(" and were never answered from).
-        private val KEPT = listOf(ContextBudget.RECALLED, SHOWN_AGAIN)
-
-        /** Whether [entry] of what a turn found is something it looked up, not a line of the loop's own. */
-        fun isResult(entry: String): Boolean {
-            val isKept = KEPT.any { entry.startsWith(prefix = it) }
-            return isKept || !entry.startsWith(prefix = AGAIN)
-        }
 
         private const val NOTHING = "nothing found"
         private const val ANSWER_TOKENS = 700

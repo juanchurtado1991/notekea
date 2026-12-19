@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.answer
 
 import app.notekea.chat.domain.finish.AgentFinalAnswer
+import app.notekea.chat.domain.turn.foundOf
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -39,7 +40,7 @@ class SumsCheckedTest {
 
         val answer = AgentFinalAnswer(llmEngine = engine).written(
             task = "what is the budget?",
-            found = listOf("read Budget:\nRent 4500, insurance 300."),
+            found = foundOf("read Budget:\nRent 4500, insurance 300."),
             summary = "",
             memory = emptyList(),
             onText = {}

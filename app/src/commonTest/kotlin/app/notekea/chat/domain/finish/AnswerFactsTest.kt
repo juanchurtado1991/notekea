@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.turn.foundOf
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -166,7 +167,7 @@ class AnswerFactsTest {
 
         val answer = AgentFinalAnswer(llmEngine = engine).written(
             task = "tengo algo pendiente con fecha?",
-            found = found,
+            found = foundOf(*found.toTypedArray()),
             summary = conclusion,
             memory = emptyList(),
             onText = {}

@@ -16,6 +16,8 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.tools.work.HandTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.Outcome
@@ -177,7 +179,8 @@ internal class StepLoop(
     private suspend fun callOf(state: TurnState, left: Int, isEnding: Boolean): ToolCall? {
         val first = asked(state = state, left = left, isEnding = isEnding, tokens = CALL_TOKENS)
         if (first != null) return first
-        if (state.failures.isEmpty()) state.found += LoopPrompt.UNREAD
+        val unread = Found(text = LoopPrompt.UNREAD, origin = FoundOrigin.UNREAD)
+        if (state.failures.isEmpty()) state.found += unread
         return asked(state = state, left = left, isEnding = isEnding, tokens = RETRY_TOKENS)
     }
 
