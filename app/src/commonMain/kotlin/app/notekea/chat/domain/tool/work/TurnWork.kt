@@ -34,6 +34,11 @@ class TurnWork {
         if (at < 0) proposed += step else proposed[at] = step
     }
 
+    /** The changes [isRemoved] picks taken out of the proposal whole. */
+    fun remove(isRemoved: (PlannedStep) -> Boolean) {
+        proposed.removeAll(predicate = isRemoved)
+    }
+
     /**
      * The notes [isDropped] picks taken out of the changes; a change left with none goes. A new note's sources are
      * not what it changes: it is kept as it is.
