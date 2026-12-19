@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.app.DaysTool
@@ -78,7 +79,7 @@ internal object AnswerFigures {
 
     // Only with the tools the next call may be: organizing and the web have none that works a figure out.
     private fun putRightOf(state: TurnState): String {
-        val left = if (state.mustEnd) state.tools.ending() else state.tools
+        val left = OfferedTools.leftOf(state = state)
 
         val working = WORKING.filter {
             left[it] != null

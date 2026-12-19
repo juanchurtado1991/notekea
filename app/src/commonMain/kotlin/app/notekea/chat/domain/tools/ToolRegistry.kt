@@ -40,6 +40,13 @@ class ToolRegistry(val tools: List<ChatTool>) {
         tools = tools.filter { it.name != name }
     )
 
+    /** These tools without any of those named in [names]. */
+    fun without(names: Collection<String>): ToolRegistry = ToolRegistry(
+        tools = tools.filter {
+            it.name !in names
+        }
+    )
+
     /** The one tool named [name], when these have it: a call that may only be that one. */
     fun only(name: String): ToolRegistry? = byName[name]?.let { ToolRegistry(tools = listOf(it)) }
 

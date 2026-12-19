@@ -79,9 +79,10 @@ internal object TurnSetup {
             isAsked = QuestionBeside.isIn(context = turn)
         )
 
-        val tools = route.withheld.fold(initial = given) { left, name -> left.without(name = name) }
-
-        return StepRecall.toolsOf(tools = tools, memory = memory)
+        return StepRecall.toolsOf(
+            tools = given.without(names = route.withheld),
+            memory = memory
+        )
     }
 
     fun contextOf(
