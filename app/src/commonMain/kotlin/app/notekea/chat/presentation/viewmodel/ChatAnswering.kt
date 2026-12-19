@@ -23,42 +23,48 @@ internal class ChatAnswering(
         val history = keeping.historyBefore(id = id)
         val openNote = entry.place ?: host.activeNote
 
-        val reply = agent.takeOver(
-            id = id,
-            task = asked,
-            message = entry.question,
-            notes = host.notes,
-            history = history,
-            lastNotes = keeping.lastNotesBefore(id = id),
-            lastProperties = keeping.lastPropertiesBefore(id = id),
-            openNote = openNote,
-            scope = notesOf(entry.scope, host.notes, openNote),
-            done = stepsBefore(id = id, status = ActionStatus.DONE).takeIf {
-                asked != task
-            }.orEmpty(),
-            waiting = replaced?.let {
-                stepsBefore(id = id, status = ActionStatus.REPLACED)
-            }.orEmpty()
-        )
-
-        if (reply != null) {
-            val steps = replies.stepsFor(
-                reply = reply,
+        // Stopped or failed as much as ended, a turn that made no card of its own leaves the card it replaced
+        // waiting, as it was: left Replaced, it had no Do it and was kept as cancelled (the review of 2026-12-19, P2).
+        try {
+            val reply = agent.takeOver(
+                id = id,
+                task = asked,
                 message = entry.question,
+                notes = host.notes,
                 history = history,
-                notes = host.notes
+                lastNotes = keeping.lastNotesBefore(id = id),
+                lastProperties = keeping.lastPropertiesBefore(id = id),
+                openNote = openNote,
+                scope = notesOf(entry.scope, host.notes, openNote),
+                done = stepsBefore(id = id, status = ActionStatus.DONE).takeIf {
+                    asked != task
+                }.orEmpty(),
+                waiting = replaced?.let {
+                    stepsBefore(id = id, status = ActionStatus.REPLACED)
+                }.orEmpty()
             )
 
-            steps.collect { step -> host.follow(id, step) }
-        }
+            if (reply != null) {
+                val steps = replies.stepsFor(
+                    reply = reply,
+                    message = entry.question,
+                    history = history,
+                    notes = host.notes
+                )
 
-        // A turn that made no card of its own leaves the card it replaced waiting, as it was.
+                steps.collect { step -> host.follow(id, step) }
+            }
+        } finally {
+            if (replaced != null) restoreUncarded(id = id, replaced = replaced)
+        }
+    }
+
+    // The card [replaced] waiting again when the turn of entry [id] made none to take its place; the history kept so.
+    private fun restoreUncarded(id: Long, replaced: Long) {
         val made = host.state.value.entries.firstOrNull { it.id == id }?.action
-        val isCarded = made?.status == ActionStatus.PROPOSED
-
-        if (replaced != null && !isCarded) {
-            markOf(replaced, from = ActionStatus.REPLACED, to = ActionStatus.PROPOSED)
-        }
+        if (made?.status == ActionStatus.PROPOSED) return
+        val isRestored = markOf(replaced, from = ActionStatus.REPLACED, to = ActionStatus.PROPOSED)
+        if (isRestored) keeping.keep()
     }
 
     // A message that only goes on with the request before it ("créala", dogfood 2026-12-08) is worked on with that

@@ -30,6 +30,9 @@ class ReplacedCardTest : ViewModelTestBase() {
     // Whether the second request's turn makes a card, or only answers.
     private var isCarding = true
 
+    // Whether the second request's turn fails before it makes anything.
+    private var failsSecond = false
+
     private fun TestScope.started(follows: String): ChatViewModel {
         engine.scoreOf = { _, _ -> 1f }
 
@@ -63,6 +66,7 @@ class ReplacedCardTest : ViewModelTestBase() {
     private fun loopReply(): String {
         val call = calls++
         val isSecond = call >= 2
+        if (isSecond && failsSecond) error("The turn failed")
         if (isSecond && !isCarding) return ANSWER
         return if (call % 2 == 0) CREATE else PROPOSE
     }
@@ -102,6 +106,18 @@ class ReplacedCardTest : ViewModelTestBase() {
             assertEquals(
                 expected = listOf(true, false),
                 actual = listOf(first == ActionStatus.PROPOSED, second == ActionStatus.PROPOSED)
+            )
+        }
+
+    // The review of 2026-12-19 (P2): a follow-up that failed or was stopped left the card Replaced, with no Do it.
+    @Test
+    fun `a follow-up whose turn fails leaves the waiting card as it was`() =
+        runTest(testDispatcher) {
+            failsSecond = true
+
+            assertEquals(
+                expected = ActionStatus.PROPOSED,
+                actual = statusesAfter(follows = "yes").first()
             )
         }
 
