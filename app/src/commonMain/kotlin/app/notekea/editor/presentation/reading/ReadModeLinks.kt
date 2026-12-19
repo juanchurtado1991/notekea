@@ -5,8 +5,10 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.percentDecoded
 
@@ -60,6 +62,21 @@ class ReadModeLinks {
         }
     }
 
+    /** Where one link leads, as a note writes it ([written], with its marks); null for a heading of the same note. */
+    fun linkOf(written: String): ReadLink? {
+        val alone = written.removeSurrounding(prefix = "<", suffix = ">")
+        if (WebAddress.BARE.matches(input = alone)) return ReadLink.External(uri = alone)
+
+        val address = linkLine(line = written)
+            .substringAfterLast(
+                delimiter = MarkdownSyntax.LINK_TEXT_CLOSE + MarkdownSyntax.LINK_TARGET_OPEN,
+                missingDelimiterValue = StringPatterns.EMPTY
+            )
+            .removeSuffix(suffix = MarkdownSyntax.LINK_TARGET_CLOSE)
+
+        return address.takeIf { it.isNotBlank() }?.let { classify(uri = it) }
+    }
+
     /** Rewrites the tags and wiki links of one line that are not inside inline code. */
     private fun linkLine(line: String): String {
         val withTags = tagLine(line = line)
@@ -109,13 +126,24 @@ class ReadModeLinks {
                 it.first <= match.range.first && match.range.last <= it.last
             }
 
-            if (isProtected) {
-                match.value
-            } else {
-                link(
-                    text = match.value,
-                    address = TAG_SCHEME + encoded(text = match.groupValues[1])
-                )
+            val isDeckTag = match.groupValues[1].equals(other = StudyDeck.TAG, ignoreCase = true)
+
+            when {
+                isProtected -> {
+                    match.value
+                }
+
+                // What makes a note a deck is for Notekea, not to read.
+                isDeckTag -> {
+                    StringPatterns.EMPTY
+                }
+
+                else -> {
+                    link(
+                        text = match.value,
+                        address = TAG_SCHEME + encoded(text = match.groupValues[1])
+                    )
+                }
             }
         }
     }

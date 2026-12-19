@@ -1,0 +1,50 @@
+package app.notekea.core.domain.markdown
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The addresses a link takes, and the ones that are links alone in a text. */
+class WebAddressTest {
+    @Test
+    fun `an address is made whole, and one that leads nowhere is refused`() {
+        val typed = listOf(
+            " https://example.com/a?b=1#c ",
+            "example.com",
+            "localhost:3000/x",
+            "mailto:ana@example.com",
+            "obsidian://open?vault=a",
+            "https://example.com \"The site\"",
+            "",
+            "https://",
+            "kotlin",
+            "two words",
+            "https://example.com and more",
+            "javascript:alert(1)"
+        )
+
+        assertEquals(
+            expected = listOf(
+                "https://example.com/a?b=1#c",
+                "https://example.com",
+                "https://localhost:3000/x",
+                "mailto:ana@example.com",
+                "obsidian://open?vault=a",
+                "https://example.com \"The site\""
+            ) + List(size = 6) { null },
+            actual = typed.map { WebAddress.completed(typed = it) }
+        )
+    }
+
+    @Test
+    fun `an address alone ends before the punctuation after it, and keeps its own brackets`() {
+        val text = "See https://a.org, (https://b.org/x_(y)). **https://c.org** xhttps://d.org"
+
+        assertEquals(
+            expected = listOf("https://a.org", "https://b.org/x_(y)", "https://c.org"),
+            actual = WebAddress.BARE
+                .findAll(input = text)
+                .map { it.value }
+                .toList()
+        )
+    }
+}
