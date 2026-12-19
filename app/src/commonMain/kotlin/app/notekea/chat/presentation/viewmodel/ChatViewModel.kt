@@ -264,9 +264,10 @@ class ChatViewModel(
                 offers.chooseSection(intent = intent)
             }
 
-            // Under the newest answer: the follow-ups, and the answers to choose of a question back.
+            // Under an answer: the follow-ups, the answers to choose of a question back and the web's search,
+            // answered as following that entry, an older one too (the review of 2026-12-19, P3).
             is ChatIntent.OnFollowUp -> {
-                state.value.entries.lastOrNull()?.let {
+                entryOf(id = intent.id)?.let {
                     askAfter(
                         from = it,
                         request = it.taskAnswered(reply = intent.text),

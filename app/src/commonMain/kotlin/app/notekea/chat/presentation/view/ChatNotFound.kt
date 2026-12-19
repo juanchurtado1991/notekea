@@ -75,7 +75,7 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
         if (entry.canSearchWeb) {
             ChatWebOffer(
                 question = entry.question,
-                onSearch = { onIntent(ChatIntent.OnFollowUp(text = it)) },
+                onSearch = { onIntent(ChatIntent.OnFollowUp(id = entry.id, text = it)) },
                 topic = entry.webTopic ?: entry.question
             )
         }
