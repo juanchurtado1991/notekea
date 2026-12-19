@@ -85,13 +85,11 @@ sealed interface TaskMatch {
 
             val same = plains.filter { (_, text) -> text == words }
 
-            val holding = plains.filter { (_, text) ->
-                words in text
-            }
+            val holding = plains.filter { (_, text) -> holdsWhole(text = text, part = words) }
 
             // A line saying only some of what a card showed is another ("Pay rent" for "Pay rent and utilities").
             val held = plains.filter { (_, text) ->
-                !isShown && text in words
+                !isShown && holdsWhole(text = words, part = text)
             }
 
             val longest = held.maxOfOrNull { (_, text) -> text.length }
@@ -102,6 +100,39 @@ sealed interface TaskMatch {
                     held.filter { (_, text) -> text.length == longest }
                 }
                 .map { (item, _) -> item }
+        }
+
+        /**
+         * Whether [text] holds [part] as whole words: a word cut inside ("tea" in "steak", "rent" in "current") is
+         * another word, so it never names the line.
+         */
+        private fun holdsWhole(text: String, part: String): Boolean {
+            val opensWord = part.first().isLetterOrDigit()
+            val closesWord = part.last().isLetterOrDigit()
+            var start = text.indexOf(string = part)
+
+            while (start >= 0) {
+                val end = start + part.length
+
+                val isOpen =
+                    !opensWord ||
+                        start == 0 ||
+                        !text[start - 1].isLetterOrDigit()
+
+                val isClosed =
+                    !closesWord ||
+                        end == text.length ||
+                        !text[end].isLetterOrDigit()
+
+                if (isOpen && isClosed) return true
+
+                start = text.indexOf(
+                    string = part,
+                    startIndex = start + 1
+                )
+            }
+
+            return false
         }
 
         /** [text] as its words alone: no Markdown marks, no link targets, no task dates, lower case. */
