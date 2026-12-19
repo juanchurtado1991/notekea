@@ -4,7 +4,8 @@ import androidx.compose.ui.input.key.Key
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-private const val DRAWN_TASK = "Knead the dough"
+// A drawn task has the room of its box, but not the dash it is written with.
+private const val DRAWN_TASK = "[ ] Knead the dough"
 private const val LISBON = "Lisbon trip"
 private const val LISBON_TEXT = "Before leaving"
 private const val LAST_ROW = "| 3 | Day trip to Sintra and Pena a\\|b |"
