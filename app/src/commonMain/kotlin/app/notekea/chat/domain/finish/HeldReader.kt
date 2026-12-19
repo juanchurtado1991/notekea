@@ -1,12 +1,10 @@
 package app.notekea.chat.domain.finish
 
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.prompt.ToldPrompt
 import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 
 /**
  * How much of what a task asks is in what was found, asked of the model: never read from how an answer is worded (a
@@ -44,19 +42,9 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
         return TOLD.find(input = reply)?.groupValues?.last() == "yes"
     }
 
-    private suspend fun replyOf(messages: List<ChatMessage>, schema: String): String = try {
-        ReplyText.of(
-            llmEngine = llmEngine,
-            messages = messages,
-            options = GenerationOptions(
-                maxTokens = MAX_TOKENS,
-                temperature = 0f,
-                jsonSchema = schema
-            )
-        )
-    } catch (_: LlmException) {
-        ""
-    }
+    private suspend fun replyOf(messages: List<ChatMessage>, schema: String): String = ModelQuestion
+        .jsonOf(llmEngine = llmEngine, messages = messages, maxTokens = MAX_TOKENS, schema = schema)
+        .orEmpty()
 
     private companion object {
         const val MAX_TOKENS = 16

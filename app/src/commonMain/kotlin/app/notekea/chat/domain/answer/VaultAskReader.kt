@@ -1,11 +1,9 @@
 package app.notekea.chat.domain.answer
 
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.OverviewKind
 import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
@@ -52,19 +50,9 @@ internal class VaultAskReader(private val llmEngine: LlmEngine) {
         return OverviewKind.folderOf(reply = reply, folders = named)
     }
 
-    private suspend fun replyOf(messages: List<ChatMessage>, schema: String): String = try {
-        ReplyText.of(
-            llmEngine = llmEngine,
-            messages = messages,
-            options = GenerationOptions(
-                maxTokens = MAX_TOKENS,
-                temperature = 0f,
-                jsonSchema = schema
-            )
-        )
-    } catch (_: LlmException) {
-        ""
-    }
+    private suspend fun replyOf(messages: List<ChatMessage>, schema: String): String = ModelQuestion
+        .jsonOf(llmEngine = llmEngine, messages = messages, maxTokens = MAX_TOKENS, schema = schema)
+        .orEmpty()
 
     // Between spaces, so a name is found only as whole words.
     private fun wordsOf(text: String): String = TextFolder

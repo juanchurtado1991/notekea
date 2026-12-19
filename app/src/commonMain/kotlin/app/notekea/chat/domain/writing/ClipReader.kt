@@ -1,10 +1,8 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.ClipPrompt
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 
 /** What a request to clip a page says of the pages it links, read by the model in whatever language it is written. */
 internal class ClipReader(private val llmEngine: LlmEngine) {
@@ -13,19 +11,13 @@ internal class ClipReader(private val llmEngine: LlmEngine) {
         request: String
     ): ClipAsked = ClipRequest.askedIn(request = request) ?: askedOf(reply = replyTo(request))
 
-    private suspend fun replyTo(request: String): String = try {
-        ReplyText.of(
+    private suspend fun replyTo(request: String): String = ModelQuestion
+        .jsonOf(
             llmEngine = llmEngine,
             messages = ClipPrompt.of(said = PastedText.wordsOf(request = request)),
-            options = GenerationOptions(
-                maxTokens = MAX_TOKENS,
-                temperature = 0f,
-                jsonSchema = ClipPrompt.SCHEMA
-            )
-        )
-    } catch (_: LlmException) {
-        ""
-    }
+            maxTokens = MAX_TOKENS,
+            schema = ClipPrompt.SCHEMA
+        ).orEmpty()
 
     private fun askedOf(reply: String): ClipAsked {
         val fields = FIELD.findAll(input = reply).associate {

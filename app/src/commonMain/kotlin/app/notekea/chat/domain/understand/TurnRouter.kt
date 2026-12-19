@@ -2,6 +2,7 @@ package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.ModelJson
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.understand.RouterQuestions.FOLLOWS
 import app.notekea.chat.domain.understand.RouterQuestions.NO
@@ -12,11 +13,7 @@ import app.notekea.chat.domain.understand.RouterQuestions.YES
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
-import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The first call of a turn, a cheap one: which kind of work the request is, so the loop is given only that work's
@@ -111,22 +108,13 @@ class TurnRouter(
 
         val tokens = ROUTE_TOKENS + llmEngine.countTokens(text = longest)
 
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = messagesOf(task = task, skills = skills),
-                options = GenerationOptions(
-                    maxTokens = tokens,
-                    temperature = 0f,
-                    jsonSchema = schemaOf(skills = skills)
-                )
-            )
-        } catch (_: LlmException) {
-            return routeOf(kind = WorkKind.ASK, skills = skills, skill = null)
-        }
-
-        val fields = modelJson.fields(json = json)
-            ?: return routeOf(kind = WorkKind.ASK, skills = skills, skill = null)
+        val fields = ModelQuestion.fieldsOf(
+            llmEngine = llmEngine,
+            modelJson = modelJson,
+            messages = messagesOf(task = task, skills = skills),
+            maxTokens = tokens,
+            schema = schemaOf(skills = skills)
+        ) ?: return routeOf(kind = WorkKind.ASK, skills = skills, skill = null)
 
         val skill = skills.firstOrNull { skill ->
             skill.name == fields[SKILL]
@@ -183,22 +171,16 @@ class TurnRouter(
         // before its "}" is read as no.
         val reply = "{\n  \"$field\": \"$YES\"\n}"
 
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = messages,
-                options = GenerationOptions(
-                    maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
-                    temperature = 0f,
-                    jsonSchema = "{\"type\":\"object\",\"properties\":{\"$field\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
-                        "\"required\":[\"$field\"]}"
-                )
-            )
-        } catch (_: LlmException) {
-            return false
-        }
+        val fields = ModelQuestion.fieldsOf(
+            llmEngine = llmEngine,
+            modelJson = modelJson,
+            messages = messages,
+            maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
+            schema = "{\"type\":\"object\",\"properties\":{\"$field\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
+                "\"required\":[\"$field\"]}"
+        )
 
-        return modelJson.fields(json = json)?.get(field) == YES
+        return fields?.get(field) == YES
     }
 
     // A change the newest message asks for, when the request it goes on with was a question: "ok ponle un total a la
