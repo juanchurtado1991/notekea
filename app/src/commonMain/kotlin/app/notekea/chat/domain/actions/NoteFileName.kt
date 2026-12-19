@@ -16,8 +16,7 @@ object NoteFileName {
 
     /**
      * The name a rename to [title] gives, as a new note's is made, without the ".md" the rename adds itself: "Ideas.md"
-     * was registered as "Ideas.md.md", and a name the writer refuses failed only at Do it (the review of 2026-12-19,
-     * T7).
+     * is not "Ideas.md.md", and a name the writer refuses fails before Do it.
      */
     fun renamed(title: String): String {
         val trimmed = title.trim()

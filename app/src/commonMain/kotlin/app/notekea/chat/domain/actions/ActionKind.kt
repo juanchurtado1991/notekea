@@ -52,8 +52,8 @@ enum class ActionKind(
         isComposed = true
     ),
 
-    // Study cards made from a note and added to it (4.6); the open note when none is named.
-    // Cards study the note whole: an entry the task left open is no question for them (suite3 16, 2026-12-13).
+    // Study cards made from a note and added to it; the open note when none is named.
+    // Cards study the note whole: an entry the task left open is no question for them.
     MAKE_CARDS(written = "make_cards", isWriting = true, isComposed = true, isOnNote = true),
 
     // A web page the request names, clipped into Web sources with notes about it (4.4).
@@ -64,7 +64,7 @@ enum class ActionKind(
         isComposed = true
     ),
 
-    // A long text pasted with the request becomes a folder of linked notes, with an index note (decided 2026-11-10).
+    // A long text pasted with the request becomes a folder of linked notes, with an index note.
     NOTES_FROM_TEXT(
         written = "notes_from_text",
         needs = setOf(ActionField.FOLDER),
@@ -98,7 +98,7 @@ enum class ActionKind(
         isWriting = true
     ),
 
-    // A note's own text written again as asked (formatted, tidied, made clearer), every fact kept (2026-12-07).
+    // A note's own text written again as asked (formatted, tidied, made clearer), every fact kept.
     REWRITE_NOTE(
         written = "rewrite_note",
         needs = setOf(ActionField.NOTE, ActionField.TEXT),

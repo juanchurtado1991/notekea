@@ -5,9 +5,9 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The sentences of a note a rewrite left out: those whose words the new text writes fewer than half of. "Mornings in
- * Lisbon taste like this too." went from Café con leche made a recipe, and no check of marks or figures saw it (the
- * held-out 16, 2026-12-11). A rewrite into another language keeps no words, and is not read so.
+ * The sentences of a note a rewrite left out: those whose words the new text writes fewer than half of, which no
+ * check of marks or figures sees ("Mornings in Lisbon taste like this too."). A rewrite into another language keeps
+ * no words, and is not read so.
  */
 internal object KeptSentences {
     fun lostIn(written: String, body: String): List<String> {

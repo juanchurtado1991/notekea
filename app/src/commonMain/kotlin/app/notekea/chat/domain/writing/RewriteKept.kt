@@ -3,8 +3,8 @@ package app.notekea.chat.domain.writing
 import app.notekea.core.domain.markdown.FenceTracker
 
 /**
- * What a note written again must keep of its own as written (the developer's Arepas lost its picture, 2026-12-07):
- * its links and pictures, block ids, tags, addresses, and how many of its tasks are open and done.
+ * What a note written again must keep of its own as written: its links and pictures, block ids, tags, addresses, and
+ * how many of its tasks are open and done.
  */
 internal object RewriteKept {
     private val MARK = Regex(
@@ -42,7 +42,7 @@ internal object RewriteKept {
 
     /**
      * [written] with the lines of [body] that are only links, pictures or tags put back at its end when it left them
-     * out: the summary's `[[Dune]]` under its text was dropped from its table (the user suite, 2026-12-09).
+     * out, as a summary's `[[Dune]]` under its text is dropped when it is made a table.
      */
     fun restored(written: String, body: String): String {
         val fences = FenceTracker()
@@ -70,8 +70,8 @@ internal object RewriteKept {
     }
 
     /**
-     * [written] with each task's box as [body] has it, found by its text: a list put in alphabetical order came back
-     * with every box ticked, and was refused (practice, 2026-12-17). `complete_task` ticks, never a rewrite.
+     * [written] with each task's box as [body] has it, found by its text, as a list put in order may come back with
+     * every box ticked. `complete_task` ticks, never a rewrite.
      */
     fun boxed(written: String, body: String): String {
         val boxes = body

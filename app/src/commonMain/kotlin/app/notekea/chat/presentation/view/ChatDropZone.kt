@@ -69,7 +69,7 @@ private val FIELD_ROOM = 140.dp
 /**
  * Over the chat while a drag carrying files is over it ([isOver]): the chat dims under a glow, rings pulse from a
  * file and the kinds it takes are named. Dropped ([isLanding]), the file flies down to where its card appears; a
- * drag that leaves only fades (the developer's choice of 2026-12-14, design C).
+ * drag that leaves only fades.
  */
 @Composable
 internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifier = Modifier) {

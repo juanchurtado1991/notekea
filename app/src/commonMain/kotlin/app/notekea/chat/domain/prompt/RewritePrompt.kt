@@ -43,7 +43,7 @@ object RewritePrompt {
         )
     }
 
-    // The sentences a first writing left out, kept this time unless what to change takes them out (held-out 16).
+    // The sentences a first writing left out, kept this time unless what to change takes them out.
     private fun lostOf(lost: List<String>): String {
         if (lost.isEmpty()) return ""
 

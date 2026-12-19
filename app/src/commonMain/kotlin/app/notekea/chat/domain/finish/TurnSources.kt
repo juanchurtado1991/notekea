@@ -62,7 +62,7 @@ internal object TurnSources {
     /**
      * The tables of [tables] the answer is from, shown under it: those with a row whose note or text it names. The
      * tables of calls the turn corrected on the way ("books rated 4" before "books finished") are left out. Asked of
-     * one note ([meant]), its tasks alone: "what is open for the Lisbon trip?" listed the vault's 18 (suite 28).
+     * one note ([meant]), its tasks alone: "what is open for the Lisbon trip?" lists that note's, not the vault's.
      */
     fun tablesOf(
         answer: String,
@@ -98,7 +98,7 @@ internal object TurnSources {
 
     /**
      * The web pages read for an answer, each once, by its title alone: shown under it apart from the notes, so a
-     * note's name is never given a page's address (the developer, 2026-12-07). None for no answer.
+     * note's name is never given a page's address. None for no answer.
      */
     fun pagesOf(answer: String, read: List<ReadPage>): List<ReadPage> {
         if (answer.isBlank()) return emptyList()

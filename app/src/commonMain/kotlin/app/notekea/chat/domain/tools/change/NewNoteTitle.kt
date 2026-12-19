@@ -9,7 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A new note's title written with its folder ("Diary/2026-11-11") as the title and the folder it says: a "/" is left
- * out of a file's name, so the note was created as "Diary2026-11-11" and no later step found it (dev, 2026-11-24).
+ * out of a file's name, so the note would be created as "Diary2026-11-11" and no later step would find it.
  */
 internal object NewNoteTitle {
     private val TITLED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
@@ -45,7 +45,7 @@ internal object NewNoteTitle {
     }
 
     // A renamed note's new title written with the folder it is in, which a rename leaves as it is: "Meetings/Stone and
-    // Co call" is no file's name, and the card failed at Do it (practice 15, 2026-12-16).
+    // Co call" is no file's name, and the card would fail at Do it.
     private fun renamed(step: PlannedStep, notes: Collection<NoteEntry>): PlannedStep {
         val title = step[ActionField.TITLE] ?: return step
         val folder = title.substringBeforeLast(delimiter = SEPARATOR, missingDelimiterValue = "")

@@ -30,8 +30,8 @@ internal object ChangeMisuse {
     }
 
     /**
-     * write_note for an answer the person asks to keep ([PastedText.KEPT]): "ok save that" under the overview was
-     * written again from Home and cut off halfway (held-out 12, batch 20f). A file or a page given may be written from.
+     * write_note for an answer the person asks to keep ([PastedText.KEPT]): "ok save that" under the overview is not
+     * written again from Home. A file or a page given may be written from.
      */
     fun givenRewritten(task: String, step: PlannedStep): String? {
         if (PastedText.KEPT !in task) return null
@@ -63,7 +63,7 @@ internal object ChangeMisuse {
 
     /**
      * Whether every word of [value] is a word of [task]'s own, accents aside: a name the person wrote, not one made up
-     * nor one of the text pasted in it (the E4B's cards in a folder named after the attached file's title).
+     * nor one of the text pasted in it (cards in a folder named after the attached file's title).
      */
     fun isWritten(value: String, task: String): Boolean {
         val written = wordsOf(text = PastedText.wordsOf(request = task)).toSet()
@@ -73,7 +73,7 @@ internal object ChangeMisuse {
 
     /**
      * Whether the task names [value] as a place, its words written once more than the new note's [title] writes them:
-     * "a new note called Focus" names no folder "Focus" (a fresh batch, 2026-12-13).
+     * "a new note called Focus" names no folder "Focus".
      */
     fun isPlaceWritten(value: String, task: String, title: String?): Boolean {
         val written = wordsOf(text = PastedText.wordsOf(request = task))
@@ -101,8 +101,7 @@ internal object ChangeMisuse {
 
     /**
      * clip of an address the task does not write: a page is clipped only from one the person wrote (`GUIDELINES.md`
-     * §13), so its card would ask for it. "si, guárdalo" under flight prices clipped the page read, and the card
-     * failed with no address (suite3 web 4, the 12B at 4 bits, batch 18n).
+     * §13), so its card would fail with no address. "si, guárdalo" under flight prices does not clip the page read.
      */
     fun unwrittenClipped(task: String, step: PlannedStep): String? {
         // Any address the task writes stands for the clip's, written a little otherwise ("…/a/" for "…/a").

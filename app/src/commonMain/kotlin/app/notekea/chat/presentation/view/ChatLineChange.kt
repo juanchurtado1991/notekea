@@ -31,7 +31,7 @@ private const val ADDED = "+"
 internal val LINE_CHANGES = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE)
 
 /**
- * A changed line on the card (4.2, design B): the note, then the line as it is (−) and as it will be (+), each without
+ * A changed line on the card: the note, then the line as it is (−) and as it will be (+), each without
  * its list or heading marks, the words that change struck through in the one and marked in the other. A line taken
  * out is shown alone, all of it struck through.
  */

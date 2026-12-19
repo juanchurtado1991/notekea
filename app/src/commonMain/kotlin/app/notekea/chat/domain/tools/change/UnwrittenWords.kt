@@ -8,7 +8,7 @@ import app.notekea.core.memory.domain.MemoryLines
 /**
  * A tag or a property name the task does not write, told once: the task may leave the word to the model. A property
  * every note of the step already has is the notes' own name, not a word the model chose: "ponle 5 estrellas a
- * sapiens" is Sapiens' `rating` (the third held-out batch's 4, 2026-12-10, asked back which property).
+ * sapiens" is Sapiens' `rating`, with no need to ask which property.
  */
 internal object UnwrittenWords {
     /** What [tool] is told of [step]'s word the task does not write; null when there is none, or it was told. */
@@ -19,8 +19,8 @@ internal object UnwrittenWords {
                 it.lowercase() !in context.task.lowercase()
             }
 
-        // A property is a word of its own: "I finished reading Sapiens, mark it" wrote no "read", and one was set
-        // beside its finished: false (practice, 2026-12-16).
+        // A property is a word of its own: "I finished reading Sapiens, mark it" writes no "read", so none is set
+        // beside its finished: false.
         val property = step[ActionField.PROPERTY]?.takeIf {
             !MemoryLines.says(text = context.task, said = it)
         }
@@ -56,7 +56,7 @@ internal object UnwrittenWords {
     }
 
     // Whether the step's property is one each note it names has, spelt as the note spells it (a "rating" beside a
-    // note's "Rating" would be a second key), each note found as the change will find it (the review of 2026-12-11).
+    // note's "Rating" would be a second key), each note found as the change will find it.
     private fun isHeld(step: PlannedStep, context: ToolContext): Boolean {
         val property = step[ActionField.PROPERTY] ?: return false
 

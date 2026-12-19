@@ -32,7 +32,7 @@ class CalculateTool : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val expression = call.text(name = EXPRESSION)
 
-        // A date is no number: "2027-03-01 - 2026-11-11" came to 95 as three subtractions (the loop's dev run).
+        // A date is no number: "2027-03-01 - 2026-11-11" is not three subtractions.
         if (DATE.containsMatchIn(input = expression)) {
             return ToolResult(
                 forModel = "calculate \"$expression\": a date is no number. Count the days between two dates " +

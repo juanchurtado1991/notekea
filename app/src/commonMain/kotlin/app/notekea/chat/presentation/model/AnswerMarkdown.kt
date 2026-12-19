@@ -3,9 +3,9 @@ package app.notekea.chat.presentation.model
 import app.notekea.core.presentation.designsystem.components.markdown.InlineLinks
 
 /**
- * An answer's text as the Markdown the chat draws (the developer's smoke of 2026-11-13: the model writes Markdown,
- * which showed raw): each `[n]` of a source it has becomes that citation's inline content, a wiki link its name in
- * bold, and while the model writes a caret stands where it writes next.
+ * An answer's text as the Markdown the chat draws, as the model writes Markdown: each `[n]` of a source it has becomes
+ * that citation's inline content, a wiki link its name in bold, and while the model writes a caret stands where it
+ * writes next.
  */
 object AnswerMarkdown {
     const val CITATION = "citation:"

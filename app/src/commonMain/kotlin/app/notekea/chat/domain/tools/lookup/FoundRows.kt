@@ -45,9 +45,8 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         if (rows.isEmpty()) {
             val query = found.query?.let { " with the query:\n$it" }.orEmpty()
 
-            // Why, when the notes it chose by folder or tag have other properties: "socios con status activo" found
-            // none, as no socio's note has status, and the model asked again for status (the 12B's blind pool,
-            // 2026-11-29).
+            // Why, when the notes it chose by folder or tag have other properties: "socios con status activo" finds
+            // none, as no socio's note has status, and the model is told so rather than ask for status again.
             val nearby = found
                 .nearby
                 .takeIf { it.isNotEmpty() }
@@ -72,7 +71,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             ?.let { "\n($it more, ${rows.size} in all: narrow the request to see them.)" }
             .orEmpty()
 
-        // What the range left out, counted: the two late tasks alone were taken for all 18 open (batch 17).
+        // What the range left out, counted: two late tasks alone are not taken for all 18 open.
         val outside = (found.rows - rows.toSet())
             .takeIf { it.isNotEmpty() }
             ?.let { leftOut?.invoke(it) }

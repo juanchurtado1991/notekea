@@ -91,8 +91,8 @@ class SearchTool(
         return listOf("Every note that writes \"$said\" (${names.size}): $shown$more")
     }
 
-    // The notes and charts whose name writes every word of the query: "Study Cards" found a contract's passage, and
-    // the 12B linked the contract, not the chart "Ecosistema Qwen y Study Cards" (the developer's thumbs, 2026-12-10).
+    // The notes and charts whose name writes every word of the query: "Study Cards" is the chart "Ecosistema Qwen y
+    // Study Cards", not a contract whose passage writes the words.
     private fun named(query: String, context: ToolContext): List<String> {
         val words = wordsOf(text = query)
         if (words.isEmpty()) return emptyList()
@@ -120,7 +120,7 @@ class SearchTool(
     // A word as a folded text writes it, whole, in its singular or its plural: "invoice" is written by "invoices" and
     // "cafe" by "Café", "cat" is not by "category". A note's text is searched as it is, not split into its words.
     // Of a plural's two singulars, the one the notes write: "notes" is "note" where the notes write "note", not
-    // "not"; "reuniones" is "reunion", as no note writes "reunione" (the code review of 2026-12-03).
+    // "not"; "reuniones" is "reunion", as no note writes "reunione".
     private fun writtenAs(word: String, bodies: Collection<String>): Regex {
         val bare = word.removeSuffix(suffix = "s")
         val stem = word.removeSuffix(suffix = "es")
@@ -144,8 +144,8 @@ class SearchTool(
     private fun wholeWord(word: String): Regex =
         Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = word)}(?![\\p{L}\\p{N}])")
 
-    // The words of a text, folded. The code review of 2026-11-22: split at spaces, commas, stops and "?" only, a
-    // word kept its quotes, its brackets or its "¿".
+    // The words of a text, folded, split at every mark: split at spaces, commas, stops and "?" only, a word would
+    // keep its quotes, its brackets or its "¿".
     private fun wordsOf(text: String): Set<String> = TextFolder
         .fold(text = text)
         .split(regex = NOT_WORD)

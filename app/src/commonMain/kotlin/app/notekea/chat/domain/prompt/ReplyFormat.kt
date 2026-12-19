@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.prompt
 
 /**
- * How a reply of the chat is shaped (the developer's request of 2026-11-13: well structured, in Markdown when it
- * helps), which the chat then draws: the shape follows the content, and a simple answer stays a plain sentence.
+ * How a reply of the chat is shaped (well structured, in Markdown when it helps), which the chat then draws: the
+ * shape follows the content, and a simple answer stays a plain sentence.
  */
 object ReplyFormat {
     const val MARKDOWN =

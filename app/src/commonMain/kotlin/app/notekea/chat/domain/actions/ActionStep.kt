@@ -34,8 +34,8 @@ data class ActionStep(
 ) {
     /**
      * The folder the note a new note's step writes goes to: the one asked for, else, written from notes, beside them
-     * when they share one; null is the root. Checked at the root, one already there failed only at Do it (the review
-     * of 2026-12-19, T6).
+     * when they share one; null is the root. The name is checked there, not at the root, or a taken one fails only
+     * at Do it.
      */
     val newNoteFolder: RelativePath?
         get() = folder ?: besideOf(notes = notes).takeIf { kind == ActionKind.WRITE_FROM_NOTES }

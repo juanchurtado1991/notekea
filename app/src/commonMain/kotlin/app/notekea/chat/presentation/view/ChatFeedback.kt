@@ -40,7 +40,7 @@ import app.notekea.resources.chat_feedback_wrong_note_es
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * The thumbs under a finished turn (the developer's design B with C, 2026-12-09): up or down, quiet; a thumbs down
+ * The thumbs under a finished turn: up or down, quiet; a thumbs down
  * asks once what was expected, which may be skipped, and thanks the person for the answer.
  */
 @Composable
@@ -66,7 +66,7 @@ internal fun ChatFeedback(
                 isMarked = feedback?.isGood == false
             )
 
-            // Beside the thumbs, quiet (the developer's design B, 2026-12-10).
+            // Beside the thumbs, quiet.
             if (onSave != null) {
                 NotekeaButton(
                     text = replyString(resource = Res.string.chat_answer_save),

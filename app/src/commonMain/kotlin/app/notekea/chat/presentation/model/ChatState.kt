@@ -12,7 +12,7 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * The chat panel: its [entries] (oldest first), the [question] being written, the [scope] it will be asked of (the
  * open note is [noteName], its folder [folderName]) and the model in use ([tier]); where the person is ([working]) as
- * chips, the place told only once added ([isPlaceShared], 2026-12-14), the selection unless removed.
+ * chips, the place told only once added ([isPlaceShared]), the selection unless removed.
  */
 data class ChatState(
     val entries: List<ChatEntry> = emptyList(),

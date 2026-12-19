@@ -6,10 +6,10 @@ import app.notekea.core.notes.domain.TextFolder
 
 /**
  * What a note written from notes holds that the notes do not, which the request asked for, set apart under a heading
- * (the developer's choice, 2026-12-09: "crea una nota con la receta de arepas de queso" had no cheese).
+ * ("crea una nota con la receta de arepas de queso" from a recipe with no cheese).
  */
 internal object GeneralPart {
-    // The mark as the model writes it, a sign more or less: "@general@@" was left in a note (practice 11, 2026-12-15).
+    // The mark as the model writes it, a sign more or less, so "@general@@" is not left in a note.
     private val MARK = Regex(pattern = "@+${WritePrompt.GENERAL_MARK.trim('@')}@+")
 
     /**

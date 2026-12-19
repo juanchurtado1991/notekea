@@ -32,8 +32,8 @@ internal object AsWritten {
 
         // A folder or a template the task does not name is left out: the new note goes where the app puts it; a
         // template of the vault the task asks for, in any words, is kept. A
-        // folder a change reads, as a folder's cards, is left out only beside a note it names (the E4B's cards of a
-        // new note "in Biologia"); alone, the model is told to ask for it, never given the open note in its place.
+        // folder a change reads, as a folder's cards, is left out only beside a note it names (cards of a new note
+        // "in Biologia"); alone, the model is told to ask for it, never given the open note in its place.
         val places = when {
             called.kind in PLACED -> PLACES
             called[ActionField.NOTE] != null -> setOf(ActionField.FOLDER)
@@ -51,15 +51,15 @@ internal object AsWritten {
                 context = context
             )
 
-            // One asked for is kept in any words ("la plantilla de reuniones" for Templates/Meeting, the user suite of
-            // 2026-12-08), and refused when no note has its name; one never asked for that names no note is left out,
-            // as the person's words written as one were refused again and again (suite3 3, batch 18w).
+            // One asked for is kept in any words ("la plantilla de reuniones" for Templates/Meeting), and refused when
+            // no note has its name; one never asked for that names no note is left out, or the person's words written
+            // as one would be refused again and again.
             val isAsked = words.template.isNotEmpty()
             val isNote = context.noteNamed(name = value) != null
             val isVaults = ChangeChecks.isTemplate(name = value, context = context)
 
-            // An answer to keep is the note: made from the template, "save it in Meetings" kept none of it (suite3 9,
-            // 2026-12-16). Any other second line leaves the template the person names.
+            // An answer to keep is the note: made from the template, "save it in Meetings" would keep none of it. Any
+            // other second line leaves the template the person names.
             val isGiven = called.kind == ActionKind.CREATE_NOTE && PastedText.KEPT in task
 
             if (isTemplate) {

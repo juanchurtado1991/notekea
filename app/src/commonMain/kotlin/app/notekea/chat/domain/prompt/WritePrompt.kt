@@ -24,16 +24,16 @@ object WritePrompt {
     const val GENERAL_MARK = "@@general@@"
 
     // Only for notes of the vault, never pages: notes about something else are no note of it ("el origen de las
-    // especies" written from notes about Qwen, the developer, 2026-12-14), and what they lack may be the model's,
-    // marked ([GENERAL_MARK]). A page was fetched for the request: told it may refuse, the writer refused a flights
-    // page asked to be kept (suite3 web 4, batch 20a).
+    // especies" is not written from notes about Qwen), and what they lack may be the model's, marked
+    // ([GENERAL_MARK]). A page was fetched for the request: told it may refuse, the writer would refuse a page asked
+    // to be kept.
     private const val GENERAL =
         " When the notes say nothing of what the request is about, reply exactly ${AnswerPrompt.NOT_FOUND} and " +
             "nothing else. Only what the request itself asks for and the notes lack (an ingredient, a step) may " +
             "be added from what you know, at the very end, after a line with $GENERAL_MARK alone, once."
 
-    // A request that lists what its note holds is its first source: "creame una receta de guacamole: 3 aguacates…" was
-    // not found in six other recipes (practice 11, 2026-12-15).
+    // A request that lists what its note holds is its first source: "creame una receta de guacamole: 3 aguacates…" is
+    // written whatever the other recipes say.
     private const val GIVEN =
         " The request itself lists what the note holds: write all of it, whatever the notes say. Only what it asks " +
             "for and neither it nor the notes say (a step) may be added from what you know, at the very end, after " +
@@ -93,8 +93,8 @@ object WritePrompt {
 
     /**
      * The length a note of at most [words] is asked for when what it is written from holds [chars] characters: no
-     * more words than they are, [LEAST_WORDS] at least, as one asked for 240 of five notes of twelve words each
-     * filled them with what none says ("meetings are necessary for coordination", the first batch's 2, 2026-12-16).
+     * more words than they are, [LEAST_WORDS] at least: a note asked for more words than its sources hold is filled
+     * with what none says ("meetings are necessary for coordination").
      */
     fun askedFor(words: Int, chars: Int): Int = (chars / CHARS_A_WORD)
         .coerceAtLeast(minimumValue = LEAST_WORDS)

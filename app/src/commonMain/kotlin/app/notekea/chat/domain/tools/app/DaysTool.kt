@@ -56,9 +56,9 @@ class DaysTool : ChatTool {
         val days = end.epochDay - start.epochDay
         val shown = "${DatePhrases.written(date = start)} to ${DatePhrases.written(date = end)}"
 
-        // The answer is written from this alone: it says which day today is, and when a day of an earlier year next
-        // comes round. "Days until the ledger cutover" was answered "the notes do not hold today's date" (dev,
-        // 2026-11-25), and a birthday written with its year of birth was counted from that year.
+        // The answer is written from this alone: it says which day today is, or "days until the ledger cutover" is
+        // answered "the notes do not hold today's date"; and when a day of an earlier year next comes round, or a
+        // birthday written with its year of birth is counted from that year.
         val next = listOf(start, end)
             .filter { it.year < today.year }
             .joinToString(separator = "") { roundOf(date = it, today = today) }

@@ -106,14 +106,13 @@ class DigestTool(
             read.filter { it.isNotBlank() }.joinToString(separator = "\n") + failed + unread
     }
 
-    // Its properties as written, as read gives them: "summarize all my book notes" gave no book its author nor its
-    // rating, which only the properties hold (suite3 26, 2026-12-11).
+    // Its properties as written, as read gives them: "summarize all my book notes" gives each book its author and its
+    // rating, which only the properties hold.
     private fun propertiesOf(note: OpenedNote): String = NoteProperties
         .of(note = note.note)
         .joinToString(separator = "") { "$it\n" }
 
-    // What a part says; null when the model failed on it. The code review of 2026-11-22: the failure
-    // was not caught, and one part that failed ended the whole turn.
+    // What a part says; null when the model failed on it, so one part that fails does not end the whole turn.
     private suspend fun saidOf(note: OpenedNote, question: String, part: String): String? {
         val text = ModelQuestion.replyOf(
             llmEngine = llmEngine,

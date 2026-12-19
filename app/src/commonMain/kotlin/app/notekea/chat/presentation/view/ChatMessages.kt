@@ -93,7 +93,7 @@ internal fun ChatMessages(
                 key = { _, entry -> entry.id },
                 contentType = { _, _ -> ENTRY }
             ) { index, entry ->
-                // A thin line between turns, as between a document's sections (7B).
+                // A thin line between turns, as between a document's sections.
                 if (index > 0) TurnDivider()
 
                 ChatEntryView(entry = entry, onIntent = onIntent)
@@ -143,7 +143,7 @@ private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 
 /**
  * The question in a bubble at the right, the answer under it at the left across the panel: who said what is told at
- * a glance (the developer's request of 2026-11-14; 7B's bold heading over the answer read as one voice).
+ * a glance, where a bold heading over the answer read as one voice.
  */
 @Composable
 private fun QuestionBubble(text: String) {
@@ -176,7 +176,7 @@ private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 
     val isWriting = entry.step == ChatStep.WRITING && entry.isAnswering
 
-    // The answer reads as the note's own text under its question (7B).
+    // The answer reads as the note's own text under its question.
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         ChatTasks(
             entry = entry,
@@ -374,7 +374,7 @@ private fun Written(
             )
         }
 
-        // What the web said, offered to keep as a note: every search asks (the goal of 2026-12-08).
+        // What the web said, offered to keep as a note: every search asks.
         val isSaveOffered =
             entry.isSaveOffered &&
                 !entry.isAnswering &&

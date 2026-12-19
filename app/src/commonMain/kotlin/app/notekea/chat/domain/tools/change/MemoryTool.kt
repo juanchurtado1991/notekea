@@ -41,16 +41,14 @@ class MemoryTool private constructor(
         val line = call.text(name = LINE).trim()
         val section = sectionOf(written = call.text(name = SECTION))
 
-        // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" went to the chat's
-        // memory, and no note was made (suite3 3, 2026-12-11); "si guárdalo" under a train's price tried it four
-        // times, and nothing was kept (held-out web 3, 2026-12-15).
+        // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
+        // chat's memory, and so is "si guárdalo" under a train's price.
         val isUnasked = kind == ActionKind.REMEMBER &&
             context.wordsFor(question = WordsQuestions.REMEMBER) == ""
 
         if (isUnasked) return ToolResult(forModel = UNASKED)
 
-        // Held already: "gracias!!" after "recuerda que soy alergico al mani" remembered it again (held-out 17,
-        // 4-bit batch 17e, 2026-12-12).
+        // Held already: "gracias!!" after "recuerda que soy alergico al mani" does not remember it again.
         val held = context.remembered.firstOrNull { sameFact(one = it, other = line) }
 
         if (kind == ActionKind.REMEMBER && held != null) {

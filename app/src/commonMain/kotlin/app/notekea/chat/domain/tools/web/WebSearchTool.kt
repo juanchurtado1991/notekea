@@ -16,7 +16,7 @@ import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 
 /**
- * A web search (`docs/agent-web.md`, #144): the query is the step the person sees, written from the request and
+ * A web search (`docs/agent-web.md`): the query is the step the person sees, written from the request and
  * never from the notes, in the turn's country when it has one. What comes back is someone else's text: titles,
  * sites and snippets, cited by their link, never followed.
  */
@@ -89,8 +89,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
     }
 
     // The query sent and shown. A search for where to buy something is made in the turn's country by its name too:
-    // the region alone still brought shops in the United States to a person living in Costa Rica (the web's
-    // evaluation, 2026-11-16, "buy soil moisture sensor").
+    // the region alone still brings shops in the United States to a person living in Costa Rica.
     private suspend fun queryOf(call: ToolCall, context: ToolContext): String {
         val written = call
             .text(name = QUERY)

@@ -19,7 +19,7 @@ class CompactChatUseCase(private val llmEngine: LlmEngine) {
         summary: String?
     ): Outcome<String, LlmError> {
         // Only what fits the model: the summary so far and the latest exchanges. A long chat from an earlier session
-        // overflowed it, failed, and was tried again after every reply (the Auto-Test on the real app, 2026-11-11).
+        // would overflow it, fail, and be tried again after every reply.
         val lines = exchanges.map {
             "Person: ${it.question.take(n = REPLY_CHARS)}\nAssistant: ${it.reply.take(n = REPLY_CHARS)}\n\n"
         }

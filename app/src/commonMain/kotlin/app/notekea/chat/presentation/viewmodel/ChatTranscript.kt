@@ -136,8 +136,8 @@ internal object ChatTranscript {
         step.property?.let { "$it=${step.value}" },
         step.tag?.let { "#$it" },
         step.period?.let { "period=$it" },
-        // Whole, its lines indented under the step: the text is what the card proposes to write, and cut it hid half
-        // the cards (suite3 16, 2026-12-12).
+        // Whole, its lines indented under the step: the text is what the card proposes to write, and cut it would
+        // hide it.
         step.text?.let { text ->
             "text=" + text.replace(oldValue = "\n", newValue = "\n    ")
         },
@@ -149,7 +149,7 @@ internal object ChatTranscript {
     ).joinToString(separator = " ")
 
     // A new note's text, whole and indented, unless the step's text already wrote it: "writes Focus.md" alone hid
-    // what the card proposes to write (a fresh batch, 2026-12-13).
+    // what the card proposes to write.
     private fun writtenOf(draft: NoteDraft, step: ActionStep): String {
         // A chart's file is its script, written above as its text.
         val isShown =

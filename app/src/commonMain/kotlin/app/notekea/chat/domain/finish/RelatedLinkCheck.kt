@@ -43,9 +43,8 @@ class RelatedLinkCheck(
     }
 
     private companion object {
-        // Measured 2026-12-14 with the bundled granite-embedding-107m on two vaults: related notes (a budget meeting
-        // and its project, recipes, GPUs and RAM prices) scored 0.72 to 0.88; unrelated ones (iPhone repair and RAM
-        // prices, Python's docs and Qwen) 0.45 to 0.69.
+        // With the bundled embedding model, related notes (a budget meeting and its project) score above this and
+        // unrelated ones (iPhone repair and RAM prices) below it.
         const val MIN_SCORE = 0.70f
     }
 }

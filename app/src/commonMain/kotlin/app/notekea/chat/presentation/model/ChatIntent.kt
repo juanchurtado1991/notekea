@@ -32,7 +32,7 @@ sealed interface ChatIntent {
     ) : ChatIntent
 
     /**
-     * Save as note under entry [id]'s answer (the developer's design B, 2026-12-10): [request], in the reply's
+     * Save as note under entry [id]'s answer: [request], in the reply's
      * language, is asked with the answer under it, as text a new note is made of.
      */
     data class OnAnswerSave(

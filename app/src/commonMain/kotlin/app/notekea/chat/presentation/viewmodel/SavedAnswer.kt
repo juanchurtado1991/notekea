@@ -6,7 +6,7 @@ import app.notekea.chat.presentation.model.ChatEntry
 
 /**
  * An answer kept as a note, word for word: its text, and the notes its citations name as links, so "[1]" still leads
- * somewhere ("ok save that" saved nothing, the held-out suite of 2026-12-10).
+ * somewhere.
  */
 internal object SavedAnswer {
     /** Whether [entry] is an answer from the notes, finished: no question back, no choice, no web page's answer. */
@@ -23,7 +23,7 @@ internal object SavedAnswer {
 
     /**
      * Whether a typed message can ask to keep [entry] as a note: a finished answer, no question back nor choice. A web
-     * page's keeps its links ("save that to a new note" found no page to write from, practice web 11, 2026-12-15),
+     * page's keeps its links, so "save that to a new note" has a page to write from,
      * and an overview of the vault, which cites no note, is kept too.
      */
     fun isKeepable(entry: ChatEntry): Boolean {

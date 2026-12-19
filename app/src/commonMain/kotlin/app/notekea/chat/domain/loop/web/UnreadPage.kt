@@ -6,8 +6,8 @@ import app.notekea.chat.domain.turn.TurnState
 
 /**
  * A page the turn may read and has not read: the loop reads the first one itself, before the model's next call. Told
- * to read the page, a small model still answered or wrote its note from the search's lines (the E2B, 28 of its failed
- * web tasks read no page, 2026-12-02); and choosing to read is one thing less the model does in a turn of the web.
+ * to read the page, a small model still answers or writes its note from the search's lines; and choosing to read is
+ * one thing less the model does in a turn of the web.
  */
 internal object UnreadPage {
     /** The pages the turn may read: those the task writes, then the trusted ones its searches found. */
