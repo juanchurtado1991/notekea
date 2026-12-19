@@ -5,8 +5,6 @@ import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.finish.AgentFinalAnswer
 import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.finish.ProposalReview
-import app.notekea.chat.domain.finish.ProposalVault
-import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.finish.WebQuery
 import app.notekea.chat.domain.frame.FrameSource
@@ -33,33 +31,25 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
-import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.ShowTool
-import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.tools.work.HandTool
 import app.notekea.chat.domain.understand.DictatedText
-import app.notekea.chat.domain.understand.NamedInTalk
 import app.notekea.chat.domain.understand.TurnRoute
 import app.notekea.chat.domain.understand.TurnRouter
-import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.understand.TurnUnderstanding
 import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
-import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
-import app.notekea.core.web.domain.Countries
-import app.notekea.core.web.domain.SourceTrust
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -106,6 +96,8 @@ class RunTurnUseCase(
 
     private val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
 
+    private val understanding = TurnUnderstanding(router = router, helpGuide = helpGuide)
+
     operator fun invoke(
         task: String,
         vaultPath: String,
@@ -120,18 +112,9 @@ class RunTurnUseCase(
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         // The route: the kind of work, the skill that fits it, and whether it needs the web.
-        val routed = router.route(
+        val route = understanding.routeOf(
             task = said,
-            skills = vaultGuide.skillsOf(vaultPath, notes)
-        )
-
-        val isAsk = isOffGuide(route = routed, task = said)
-
-        val guided = if (isAsk) routed.copy(kind = WorkKind.ASK) else routed
-
-        val route = NamedInTalk.routed(
-            route = guided,
-            task = said,
+            skills = vaultGuide.skillsOf(vaultPath, notes),
             notes = notes,
             isFirst = context.history.isEmpty()
         )
@@ -437,13 +420,6 @@ class RunTurnUseCase(
         return modelJson
             .fields(json = json)
             ?.let { ToolCall.of(fields = it) }
-    }
-
-    // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
-    // the app, which would only say Notekea cannot do it (2026-12-14), and the notes answer it or the web is offered.
-    private suspend fun isOffGuide(route: TurnRoute, task: String): Boolean {
-        val guide = helpGuide ?: return false
-        return route.kind == WorkKind.HELP && guide.load().about(question = task).isEmpty()
     }
 
     companion object {
