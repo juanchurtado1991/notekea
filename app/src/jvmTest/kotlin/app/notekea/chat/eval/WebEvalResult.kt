@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.turn.AgentStep
 
 /** One web task as worked, a [Turn] at a time as the person went on with it, in [seconds]. */
 internal class WebEvalResult(

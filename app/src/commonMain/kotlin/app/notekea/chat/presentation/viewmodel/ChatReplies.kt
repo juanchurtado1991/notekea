@@ -2,11 +2,11 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.answer.ConverseUseCase
-import app.notekea.chat.domain.answer.DescribeVaultUseCase
 import app.notekea.chat.domain.context.WorkContext
-import app.notekea.chat.domain.help.AnswerHelpUseCase
 import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.chat.domain.replies.AnswerHelpUseCase
+import app.notekea.chat.domain.replies.ConverseUseCase
+import app.notekea.chat.domain.replies.DescribeVaultUseCase
 import app.notekea.core.notes.domain.NoteEntry
 import kotlinx.coroutines.flow.Flow
 

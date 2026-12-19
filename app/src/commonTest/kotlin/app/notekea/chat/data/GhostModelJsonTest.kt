@@ -1,6 +1,6 @@
 package app.notekea.chat.data
 
-import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tools.ToolCall
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

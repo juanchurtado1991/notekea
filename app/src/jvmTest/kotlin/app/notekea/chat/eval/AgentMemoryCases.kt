@@ -1,8 +1,8 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.eval.AgentWideCase.End
 import app.notekea.chat.eval.AgentWideCase.Kind
 

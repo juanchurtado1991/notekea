@@ -1,7 +1,7 @@
 package app.notekea.chat.eval.web
 
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.tool.web.WebSearchTool
+import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
 import kotlin.test.Test

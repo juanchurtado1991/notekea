@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.loop.web
 
-import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
 
 /**

@@ -1,7 +1,7 @@
 package app.notekea.chat.presentation.viewmodel
 
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.AgentStep
 
 /**
  * A message that goes on with a request already done is worked on with it, so the card may hold its steps again:

@@ -1,7 +1,7 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.loop.frame.FrameInputs
-import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.frame.FrameInputs
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.memory.domain.MemoryLine

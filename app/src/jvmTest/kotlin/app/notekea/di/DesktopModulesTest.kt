@@ -1,8 +1,8 @@
 package app.notekea.di
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import app.notekea.chat.domain.plan.WebPageClipper
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder

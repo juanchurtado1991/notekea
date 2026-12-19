@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.prompt
 
-import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.actions.ActionKind
 
 /**
  * The tools' own words out of an answer, where a source is named by the result it was read in: "according to the note

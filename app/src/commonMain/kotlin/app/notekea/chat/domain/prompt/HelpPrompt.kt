@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.ChatExchange
-import app.notekea.chat.domain.help.HelpTopic
+import app.notekea.chat.domain.replies.HelpTopic
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 

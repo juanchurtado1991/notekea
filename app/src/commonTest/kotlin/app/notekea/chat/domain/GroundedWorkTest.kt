@@ -1,16 +1,16 @@
 package app.notekea.chat.domain
 
 import app.notekea.chat.data.GhostTextNotesReader
-import app.notekea.chat.domain.agent.AgentProposal
-import app.notekea.chat.domain.agent.GroundedSteps
-import app.notekea.chat.domain.plan.ActionField
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionProblem
-import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.ComposeNotesUseCase
-import app.notekea.chat.domain.plan.Placeholders
-import app.notekea.chat.domain.plan.PlannedStep
-import app.notekea.chat.domain.plan.UrlsNamed
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.actions.UrlsNamed
+import app.notekea.chat.domain.finish.AgentProposal
+import app.notekea.chat.domain.finish.GroundedSteps
+import app.notekea.chat.domain.writing.ComposeNotesUseCase
+import app.notekea.chat.domain.writing.Placeholders
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.llm.domain.FakeLlmEngine

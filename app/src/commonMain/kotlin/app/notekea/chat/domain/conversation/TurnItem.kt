@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.conversation
 
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.plan.ReadPage
-import app.notekea.chat.domain.tool.ToolOrigin
+import app.notekea.chat.domain.tools.ToolOrigin
+import app.notekea.chat.domain.writing.ReadPage
 
 /**
  * One thing a turn of the chat holds after its question, in the order it happened (`docs/agent-loop.md`, step 3):

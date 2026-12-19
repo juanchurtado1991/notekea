@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.loop.web
 
-import app.notekea.chat.domain.loop.TurnState
-import app.notekea.chat.domain.tool.ToolCall
-import app.notekea.chat.domain.tool.lookup.FetchTool
-import app.notekea.chat.domain.tool.lookup.ReadTool
+import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.lookup.FetchTool
+import app.notekea.chat.domain.tools.lookup.ReadTool
+import app.notekea.chat.domain.turn.TurnState
 
 /**
  * What the loop reads itself before the model's next call, made as the model's own calls: a page the turn may read

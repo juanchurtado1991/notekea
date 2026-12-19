@@ -3,13 +3,13 @@ package app.notekea.chat.data
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.tool.ToolOrigin
+import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.notes.domain.RelativePath
 import co.touchlab.kermit.LogWriter
