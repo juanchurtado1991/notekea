@@ -115,19 +115,33 @@ internal object PointedNote {
     private fun isPointed(note: RelativePath, context: ToolContext): Boolean {
         // The message as said: the request it goes on with names its notes only when the last answer named none.
         val said = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
-        val task = (if (context.lastNotes.isEmpty()) context.task else said).lowercase()
-
-        val words = note
-            .nameWithoutExtension
-            .lowercase()
-            .split(' ', '-', '_')
-            .filter { it.length > 1 }
+        val task = if (context.lastNotes.isEmpty()) context.task else said
 
         return note == context.openNote ||
-            words.any { it in task } ||
+            isNamed(name = note.nameWithoutExtension, text = task) ||
             note.bare() in context.lastNotes ||
             note.nameWithoutExtension in context.lastNotes
     }
+
+    // A name is said by whole words: all of them in a row, or one long enough to name something on its own. A short
+    // word of a name ("to" of "To Do", "my" of "My Ideas") is in almost any task, and a word cut inside another
+    // ("home" in "homework") is no word of it.
+    private fun isNamed(name: String, text: String): Boolean {
+        val said = wordsOf(text = text)
+        val named = wordsOf(text = name)
+        if (named.isEmpty()) return false
+
+        val isWhole = said
+            .windowed(size = named.size)
+            .any { it == named }
+
+        return isWhole || named.any { it.length >= NAME_LETTERS && it in said }
+    }
+
+    private fun wordsOf(text: String): List<String> = WORD
+        .findAll(input = TextFolder.fold(text = text))
+        .map { it.value }
+        .toList()
 
     // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its
     // path could be the other one.

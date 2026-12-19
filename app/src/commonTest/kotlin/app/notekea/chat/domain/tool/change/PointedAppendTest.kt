@@ -28,15 +28,15 @@ class PointedAppendTest {
         framed: String? = null,
         made: String? = null,
         place: String = "",
-        change: AskedChange = AskedChange.ADD_TEXT
+        change: AskedChange = AskedChange.ADD_TEXT,
+        others: List<String> = emptyList()
     ): Int {
         val target = framed?.let { RelativePath(value = "$it.md") }
 
         val context = ToolContext(
             vaultPath = VAULT,
-            notes = listOf("Home.md", "Journal/2026-10-25.md", "Projects/Garden.md").map {
-                entry(path = it)
-            },
+            notes = (listOf("Home.md", "Journal/2026-10-25.md", "Projects/Garden.md") + others)
+                .map { entry(path = it) },
             task = task,
             openNote = null,
             reading = Asked(web = "", changes = setOf(change), place = place),
@@ -111,6 +111,33 @@ class PointedAppendTest {
             )
         )
     }
+
+    // The review of 2026-12-19 (T2): a word of a note's name counted when the task held it anywhere, so "To Do",
+    // "My Ideas" and "Home" were named in almost any task.
+    @Test
+    fun `a name is said by whole words, never by a short word or one cut inside another`() =
+        runTest {
+            val lists = listOf("To Do.md", "My Ideas.md")
+
+            assertEquals(
+                expected = listOf(0, 0, 0, 1, 1),
+                actual = listOf(
+                    addedTo(
+                        note = "To Do",
+                        task = "add to my garden plan that it rained",
+                        others = lists
+                    ),
+                    addedTo(
+                        note = "My Ideas",
+                        task = "add to my garden plan that it rained",
+                        others = lists
+                    ),
+                    addedTo(note = "Home", task = "add that I finished my homework"),
+                    addedTo(note = "To Do", task = "put milk on my to-do list", others = lists),
+                    addedTo(note = "My Ideas", task = "add a podcast to the ideas", others = lists)
+                )
+            )
+        }
 
     // The review of 2026-12-15: the person's words say where a kept answer goes, by a word of the note's name or a
     // place text is added to, in any language; a place something new goes to is asked about once.
