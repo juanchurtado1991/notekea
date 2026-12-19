@@ -59,7 +59,8 @@ private fun SuiteBuilder.locateMissing() {
         openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
         notekea().attachmentPicker.nextPick = outside(name = "Found plate.png")
         cursorToNoteStart()
-        scrollToEmbedded(text = "Locate…")
+        // Under the pinned toolbar the click was the toolbar's: this scroll leaves the button below it.
+        scrollNoteTo(text = "Locate…")
         click(text = "Locate…")
         expectFile(path = IMAGES_FILE, containing = "![[Found plate.png]]")
         expectFile(path = "$PLAYGROUND/attachments/Found plate.png")
