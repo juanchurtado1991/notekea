@@ -1,85 +1,54 @@
 package app.notekea.editor.presentation.markdown
 
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
-import app.notekea.core.domain.lineStartAt
+import app.notekea.core.domain.markdown.ListGlyphs
 
 /**
- * Builds the [ShownText] of the note's window: the Markdown marks are hidden, and a list's mark is a dot, on every
- * line but the revealed ones (the lines of the selection, while the text has the keyboard). The last one built is
- * kept: the cursor moving inside a line changes nothing, and the field does not lay its text out again.
+ * Builds the [ShownText] of the note's window: without the Markdown marks, a list's being a dot, a number or a box. The
+ * last one built is kept while its text stays the same: the cursor moving in it changes nothing, and the field does
+ * not lay its text out again.
  */
 class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHighlighter()) {
-    private var lastSpans: List<HighlightSpan> = emptyList()
-    private var lastLines: IntRange? = null
+    private var lastMarks = ShownMarks.HIDDEN
     private var last: ShownText? = null
 
-    /** [revealed] is the part of [note] whose lines show their marks, in the note's offsets; null hides them all. */
-    fun of(note: CharSequence, window: TextRange, revealed: TextRange?): ShownText {
+    fun of(note: CharSequence, window: TextRange, marks: ShownMarks): ShownText {
         val source = note.substring(startIndex = window.min, endIndex = window.max)
 
-        val lines = revealed?.let {
-            linesOf(
-                text = source,
-                from = it.min - window.min,
-                to = it.max - window.min
-            )
-        }
+        last
+            ?.takeIf {
+                it.source == source &&
+                    it.window == window &&
+                    marks == lastMarks
+            }
+            ?.let {
+                return it
+            }
 
-        val previous = last
-        val isSameText = previous?.source == source
-
-        if (previous != null &&
-            isSameText &&
-            previous.window == window &&
-            lines == lastLines
-        ) {
-            return previous
-        }
-
-        if (!isSameText) lastSpans = highlighter.highlight(text = source)
-        lastLines = lines
-
-        return build(source = source, window = window, lines = lines).also { last = it }
+        lastMarks = marks
+        return build(source = source, window = window, marks = marks).also { last = it }
     }
 
-    private fun build(source: String, window: TextRange, lines: IntRange?): ShownText {
+    private fun build(source: String, window: TextRange, marks: ShownMarks): ShownText {
+        val reading = highlighter.read(
+            text = source,
+            hasLineMarks = marks != ShownMarks.HIDDEN_IN_CELL
+        )
+
+        if (marks == ShownMarks.WRITTEN) {
+            return ShownText(source = source, window = window, styled = reading.spans)
+        }
+
         val hidden = mutableListOf<IntRange>()
-        val bullets = mutableListOf<Int>()
-        val styled = mutableListOf<HighlightSpan>()
+        val glyphs = mutableListOf<IndexedValue<Char>>()
 
-        // An embedded file's line stays as written: without its marks only its width or its label would show.
-        val embeds = EMBED
-            .findAll(input = source)
-            .map { it.range }
-            .toList()
+        reading.elements.forEach {
+            hidden += it.opening
+            hidden += it.closing
+        }
 
-        lastSpans.forEach { span ->
-            val isRevealed = (lines != null && span.start in lines) ||
-                embeds.any { span.start in it }
-
-            when {
-                isRevealed -> {
-                    styled += span
-                }
-
-                span.kind == HighlightKind.SYNTAX -> {
-                    hidden += span.start until span.end
-                }
-
-                span.kind == HighlightKind.MARKER -> {
-                    styled += marker(
-                        source = source,
-                        span = span,
-                        hidden = hidden,
-                        bullets = bullets
-                    )
-                }
-
-                else -> {
-                    styled += span
-                }
-            }
+        reading.lineMarks.forEach {
+            hideLineMark(source = source, mark = it, hidden = hidden, glyphs = glyphs)
         }
 
         return ShownText(
@@ -88,78 +57,103 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
             hidden = merged(ranges = hidden).map {
                 it.first + window.min..it.last + window.min
             },
-            bullets = bullets.map {
-                it + window.min
+            glyphs = glyphs.map {
+                IndexedValue(
+                    index = it.index + window.min,
+                    value = it.value
+                )
             },
-            styled = styled
+            elements = reading.elements.map { it.movedBy(offset = window.min) },
+            lineMarks = reading.lineMarks.map { it.movedBy(offset = window.min) },
+            // A list's number is the text's color, as it is drawn, and no other mark is left to style.
+            styled = reading.spans.filter { it.kind != HighlightKind.MARKER }
         )
     }
 
     /**
-     * A line's mark away from the cursor: a quote's stays, muted; a list's is a dot, or nothing before a task's box,
-     * which the editor draws over the brackets; a number stays as written, in the text's color.
+     * A heading's and a quote's marks are hidden; a list's is a dot, or nothing before a task's box, which the editor
+     * draws over its brackets; a callout's type leaves room for its icon.
      */
-    private fun marker(
+    private fun hideLineMark(
         source: String,
-        span: HighlightSpan,
+        mark: LineMark,
         hidden: MutableList<IntRange>,
-        bullets: MutableList<Int>
-    ): List<HighlightSpan> {
-        val mark = (span.start until span.end).firstOrNull {
-            !source[it].isWhitespace()
-        } ?: return emptyList()
+        glyphs: MutableList<IndexedValue<Char>>
+    ) {
+        if (mark.isHeading) {
+            hidden += mark.start until mark.end
+            return
+        }
 
-        if (source[mark] == QUOTE_MARK) return listOf(span)
-        if (source[mark] !in LIST_MARKS) return emptyList()
+        hidden += mark.start until mark.quoteEnd
 
-        val box = source
-            .indexOf(char = TASK_BOX_START, startIndex = mark)
-            .takeIf {
-                it in mark until span.end
+        if (mark.callout != null) {
+            ShownText.ICON_ROOM.forEachIndexed { index, glyph ->
+                glyphs += IndexedValue(
+                    index = mark.quoteEnd + index,
+                    value = glyph
+                )
             }
 
-        if (box == null) bullets += mark else hidden += mark until box
+            hidden += mark.quoteEnd + ShownText.ICON_ROOM.length until mark.end
+            return
+        }
 
-        return emptyList()
+        val list = (mark.quoteEnd until mark.end).firstOrNull {
+            !source[it].isWhitespace()
+        } ?: return
+
+        (mark.quoteEnd until list).forEach {
+            glyphs += IndexedValue(index = it, value = ListGlyphs.INDENT)
+        }
+
+        if (source[list] !in LIST_MARKS) return
+
+        val box = source
+            .indexOf(char = TASK_BOX_START, startIndex = list)
+            .takeIf {
+                it in list until mark.end
+            }
+
+        if (box == null) {
+            glyphs += IndexedValue(index = list, value = ListGlyphs.BULLET)
+        } else {
+            hidden += list until box
+
+            // As the drawn list has it: the box is drawn over the brackets, as wide as they are.
+            if (source[box + 1] == 'X') {
+                glyphs += IndexedValue(
+                    index = box + 1,
+                    value = 'x'
+                )
+            }
+        }
     }
 
-    /** [ranges] in the text's order, with the ones that touch or overlap joined. */
+    /** [ranges] in the text's order, with the ones that touch or overlap joined and the empty ones left out. */
     private fun merged(ranges: List<IntRange>): List<IntRange> {
         val joined = mutableListOf<IntRange>()
 
-        ranges.sortedBy { it.first }.forEach { range ->
-            val before = joined.lastOrNull()
-
-            if (before != null && range.first <= before.last + 1) {
-                joined[joined.lastIndex] = before.first..maxOf(before.last, range.last)
-            } else {
-                joined += range
+        ranges
+            .filter {
+                !it.isEmpty()
             }
-        }
+            .sortedBy { it.first }
+            .forEach { range ->
+                val before = joined.lastOrNull()
+
+                if (before != null && range.first <= before.last + 1) {
+                    joined[joined.lastIndex] = before.first..maxOf(before.last, range.last)
+                } else {
+                    joined += range
+                }
+            }
 
         return joined
     }
 
-    /** The whole lines of [text] that hold the characters [from] to [to]. */
-    private fun linesOf(text: String, from: Int, to: Int): IntRange {
-        val first = from.coerceIn(minimumValue = 0, maximumValue = text.length)
-
-        val last = to.coerceIn(minimumValue = first, maximumValue = text.length)
-
-        val start = text.lineStartAt(index = first)
-
-        val end = text
-            .indexOf(char = NEW_LINE_CHAR, startIndex = last)
-            .takeIf { it >= 0 }
-            ?: text.length
-
-        return start..end
-    }
-
     private companion object {
-        val EMBED = Regex(pattern = """!\[\[[^\]\n]*]]|!\[[^\]\n]*]\([^)\n]*\)""")
         const val LIST_MARKS = "-*+"
-        const val QUOTE_MARK = '>'
         const val TASK_BOX_START = '['
     }
 }

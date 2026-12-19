@@ -10,6 +10,9 @@ object MarkdownSyntax {
     const val ITALIC = "*"
     const val ITALIC_CHAR = '*'
     const val BOLD_ITALIC = "***"
+    const val STRIKETHROUGH = "~~"
+    const val HIGHLIGHT = "=="
+    const val INLINE_CODE = "`"
 
     /** A bulleted list item's marker; any of `-`, `*` and `+` is read as one. */
     const val BULLET = "- "
@@ -56,7 +59,6 @@ object MarkdownSyntax {
     const val TABLE_CELL_SEPARATOR = " | "
     const val TABLE_ROW_END = " |"
     const val TABLE_DIVIDER_CELL = "---"
-    const val WEB_ADDRESS = "https://"
 
     /** The opening or closing line of a fenced code block: up to three spaces, then three or more ` or ~. */
     val FENCE_LINE = Regex(pattern = "^\\s{0,3}(`{3,}(?![^`]*`)|~{3,})")
