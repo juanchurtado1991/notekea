@@ -243,8 +243,7 @@ class ChatViewModel(
     // The intents of proposed actions, found notes, follow-ups, the memory and site search: the rest of
     // [handleIntent].
     private fun handleActionIntent(intent: ChatIntent) {
-        // Clicked while a turn answers, the button asked nothing: a save offer closed then was kept closed, and a
-        // choice's Remember kept, for a request never asked (the review of 2026-12-19, P4).
+        // A button under an answer asks nothing while a turn answers ([ChatIntent.AnswerButton]).
         if (intent is ChatIntent.AnswerButton && state.value.isAnswering) return
 
         when (intent) {
@@ -268,14 +267,12 @@ class ChatViewModel(
                 offers.chooseSection(intent = intent)
             }
 
-            // Under an answer: the follow-ups, the answers to choose of a question back and the web's search,
-            // answered as following that entry, an older one too (the review of 2026-12-19, P3).
             is ChatIntent.OnFollowUp -> {
-                followUp(id = intent.id, text = intent.text)
+                offers.followUp(id = intent.id, text = intent.text)
             }
 
             is ChatIntent.OnWebSave -> {
-                followUp(id = intent.id, text = intent.request)
+                offers.followUp(id = intent.id, text = intent.request)
                 val closed = ChatIntent.OnWebSaveClose(id = intent.id)
                 EntryFeedback.on(intent = closed, update = ::update, keep = keeping::keep)
             }
@@ -323,12 +320,6 @@ class ChatViewModel(
     // An action of the file dropped on the chat, sent with it as a typed message would be; what is typed stays.
     private fun askAttached(request: String) {
         if (state.value.copy(question = request).canSend) sendAs(reply = request)
-    }
-
-    /** [text] asked as a turn that follows entry [id], of what it was asked of. */
-    private fun followUp(id: Long, text: String) {
-        val from = entryOf(id = id) ?: return
-        askAfter(from = from, request = from.taskAnswered(reply = text), message = text)
     }
 
     /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */
@@ -521,15 +512,17 @@ class ChatViewModel(
 
     // An unexpected failure is not the model's, which its answer's steps tell (the code review of 2026-12-01: any
     // failure hid the chat as a failed model). A turn still answering ends failed, with Retry; after it ended, the
-    // failure is the work's after it, and the turn stays as it ended.
+    // failure is the work's after it, and the turn stays as it ended. Kept either way: the history held it as still
+    // answering (the review of 2026-12-19, P6).
     private fun failed(id: Long, throwable: Throwable) {
         val isAnswering = entryOf(id = id)?.isAnswering == true
         val message = if (isAnswering) UNEXPECTED_ERROR_MESSAGE else AFTER_TURN_FAILED_MESSAGE
         logger.e(throwable = throwable) { message }
-        if (isAnswering) update(id = id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
 
-        // Failed after its work too, the turn is kept as it ended: the history held it as still answering (the
-        // review of 2026-12-19, P6).
+        if (isAnswering) {
+            update(id = id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
+        }
+
         keeping.save()
     }
 
