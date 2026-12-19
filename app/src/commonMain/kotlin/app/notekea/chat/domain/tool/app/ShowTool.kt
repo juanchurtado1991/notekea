@@ -45,7 +45,10 @@ class ShowTool(
         context: ToolContext
     ): ToolResult = ToolResult(forModel = "$name: shown.")
 
-    /** The step [call] shows, checked against the vault, or what is wrong with it for the model. */
+    /**
+     * The step [call] shows, checked against the vault, or what is wrong with it for the model: in brackets, the
+     * loop's own line, as a held call's is, never a result the answer is written from.
+     */
     suspend fun shown(call: ToolCall, context: ToolContext): Outcome<List<ActionStep>, String> {
         val step = PlannedStep(
             kind = kind,
@@ -61,7 +64,7 @@ class ShowTool(
         )
 
         if (checked is Outcome.Failure) {
-            return Outcome.Failure(error = "$name: not shown, ${checked.error}. Correct it and call $name again.")
+            return Outcome.Failure(error = "($name: not shown, ${checked.error}. Correct it and call $name again.)")
         }
 
         val steps = (checked as Outcome.Success).value
@@ -69,7 +72,7 @@ class ShowTool(
         val isUnknownTheme = theme != null && setTheme?.invoke(theme) == false
 
         return if (isUnknownTheme) {
-            Outcome.Failure(error = "$name: no theme \"$theme\". Use one of the app's themes, or ask_user.")
+            Outcome.Failure(error = "($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)")
         } else {
             Outcome.Success(value = steps)
         }
