@@ -23,10 +23,11 @@ fun CaseScope.expectNoSidePanel() {
     }
 }
 
+// A hidden panel keeps its content, squeezed to no width: what counts is whether its button has any room on screen.
 private fun CaseScope.isPanelShown(): Boolean = ui
     .onAllNodes(matcher = hasContentDescription(value = MINIMIZE))
     .fetchSemanticsNodes()
-    .isNotEmpty()
+    .any { !it.boundsInRoot.isEmpty }
 
 private fun CaseScope.awaitPanel(failure: String, condition: () -> Boolean) {
     try {
