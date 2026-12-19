@@ -447,7 +447,8 @@ internal class VaultNames(
         if (!isRenamed) return
 
         val from = targets.folder ?: targets.notes.singleOrNull() ?: return
-        val name = if (from.isMarkdown) "$title$MARKDOWN" else title.orEmpty()
+        val renamed = NoteFileName.renamed(title = title.orEmpty())
+        val name = if (from.isMarkdown) "$renamed$MARKDOWN" else renamed
 
         rebased(
             from = from,
