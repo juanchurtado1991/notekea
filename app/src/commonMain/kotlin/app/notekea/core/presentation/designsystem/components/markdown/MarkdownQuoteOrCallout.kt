@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,7 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,6 +28,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import com.mikepenz.markdown.compose.LocalMarkdownComponents
+import com.mikepenz.markdown.compose.LocalMarkdownTypography
 import com.mikepenz.markdown.compose.MarkdownElement
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
@@ -39,7 +41,9 @@ private const val PREVIEW_MARKDOWN =
     "> [!tip] Soak the beans\n>\n> Overnight, in plenty of water.\n\n" +
         "> [!warning]- Hot oil\n>\n> Never add water.\n\n> A plain quote.\n"
 private const val PREVIEW_WIDTH_DP = 480
-private const val QUOTE_BAR_DP = 3
+
+/** The width of a plain quote's bar, here and behind its text in the editor. */
+internal const val QUOTE_BAR_DP = 3
 
 /** Quotes inside a quote, drawn by [MarkdownQuoteOrCallout] again: plain ones and GitHub-style alerts. */
 private val QUOTES = setOf(MarkdownElementTypes.BLOCK_QUOTE, GFMElementTypes.ALERT)
@@ -53,7 +57,7 @@ private val QUOTE_MARKS = setOf(MarkdownTokenTypes.EOL, MarkdownTokenTypes.BLOCK
  * header must be a paragraph of its own, as [ReadingMarkdown] leaves it; GitHub-style alerts are drawn as callouts too.
  */
 @Composable
-internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode) {
+internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten: Boolean = false) {
     val parser = remember { CalloutParser() }
 
     // The header is the first paragraph, or the title token of a GitHub-style alert (`> [!NOTE]` with no title).
@@ -70,15 +74,16 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode) {
             modifier = Modifier
                 .fillMaxWidth()
                 .drawBehind {
-                    drawLine(
+                    drawRect(
                         color = bar,
-                        start = Offset.Zero,
-                        end = Offset(x = 0f, y = size.height),
-                        strokeWidth = QUOTE_BAR_DP.dp.toPx()
+                        size = Size(
+                            width = QUOTE_BAR_DP.dp.toPx(),
+                            height = size.height
+                        )
                     )
                 }
                 .padding(start = NotekeaDimensions.SpacingM)
-        ) { QuoteChildren(content = content, node = node, skipped = null) }
+        ) { QuoteChildren(content, node, skipped = null, isAsWritten = isAsWritten) }
 
         return
     }
@@ -101,25 +106,40 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode) {
     NotekeaCallout(
         title = header.title,
         icon = calloutIcon(kind = header.kind),
-        color = calloutColor(kind = header.kind),
+        color = calloutColor(kind = header.kind, colors = MaterialTheme.colorScheme),
         isExpanded = isExpanded,
-        onToggle = onToggle
-    ) { QuoteChildren(content = content, node = node, skipped = headerNode) }
+        onToggle = onToggle,
+        gap = if (isAsWritten) 0.dp else NotekeaDimensions.SpacingS
+    ) { QuoteChildren(content, node, skipped = headerNode, isAsWritten = isAsWritten) }
 }
 
-/** The blocks of a quote, without its `>` marks, empty lines and the [skipped] header; nested quotes recurse. */
+/**
+ * The blocks of a quote, without its `>` marks and the [skipped] header; nested quotes recurse. They are a little
+ * apart, or as many empty lines as the note has between them when [isAsWritten].
+ */
 @Composable
-private fun QuoteChildren(content: String, node: ASTNode, skipped: ASTNode?) {
+private fun QuoteChildren(content: String, node: ASTNode, isAsWritten: Boolean, skipped: ASTNode?) {
     val components = LocalMarkdownComponents.current
+    val style = LocalMarkdownTypography.current.text
+    val gap = if (isAsWritten) 0.dp else NotekeaDimensions.SpacingS
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-        node.children.forEach { child ->
+    val blocks = node.children.filter {
+        it !== skipped && it.type !in QUOTE_MARKS
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(space = gap)) {
+        blocks.forEachIndexed { index, child ->
             key(child.startOffset) {
-                when {
-                    child === skipped || child.type in QUOTE_MARKS -> {}
+                // The line [ReadingMarkdown] adds after a callout's header is not the note's.
+                val isFirst = index == 0
 
+                if (isAsWritten && !isFirst) {
+                    BlankLines(node = child, content = content, style = style)
+                }
+
+                when {
                     child.type in QUOTES -> {
-                        MarkdownQuoteOrCallout(content = content, node = child)
+                        MarkdownQuoteOrCallout(content, node = child, isAsWritten = isAsWritten)
                     }
 
                     else -> {
@@ -137,16 +157,11 @@ private fun QuoteChildren(content: String, node: ASTNode, skipped: ASTNode?) {
 }
 
 /** Callouts are colored by how much they ask for attention; the icon tells the type apart. */
-@Composable
-private fun calloutColor(kind: CalloutKind): Color {
-    val colors = MaterialTheme.colorScheme
-
-    return when (kind) {
-        CalloutKind.WARNING -> colors.tertiary
-        CalloutKind.DANGER, CalloutKind.FAILURE, CalloutKind.BUG -> colors.error
-        CalloutKind.QUOTE -> colors.onSurfaceVariant
-        else -> colors.primary
-    }
+internal fun calloutColor(kind: CalloutKind, colors: ColorScheme): Color = when (kind) {
+    CalloutKind.WARNING -> colors.tertiary
+    CalloutKind.DANGER, CalloutKind.FAILURE, CalloutKind.BUG -> colors.error
+    CalloutKind.QUOTE -> colors.onSurfaceVariant
+    else -> colors.primary
 }
 
 /** The icon of a callout [kind], in a drawn note and in the editor toolbar's Callout menu. */
