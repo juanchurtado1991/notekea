@@ -158,14 +158,19 @@ internal class ChatSiteSearch(
     }
 
     // The turn ends on [answer], while it still answers. The code review of 2026-11-22: a clip answer
-    // that was stopped was written here as not found or answered, when its work was cancelled.
+    // that was stopped was written here as not found or answered, when its work was cancelled. Stopped before it
+    // answered, it keeps its [pages] to clip again: they were lost, with no Retry (the review of 2026-12-19, P5).
     private fun ended(
         id: Long,
         answer: String?,
         pages: List<SourcePage>?,
         failure: ChatError?
     ) = host.update(id) {
-        if (it.isAnswering) it.endedOn(answer = answer, pages = pages, failure = failure) else it
+        when {
+            it.isAnswering -> it.endedOn(answer = answer, pages = pages, failure = failure)
+            answer == null -> it.copy(sitePages = pages)
+            else -> it
+        }
     }
 
     // Nothing clipped is the clip's failure, not the pages' silence (the code review of 2026-12-01: offline, it

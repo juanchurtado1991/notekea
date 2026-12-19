@@ -260,6 +260,10 @@ private fun AnswerContent(
             ChatNotFound(entry = entry, onIntent = onIntent)
         }
 
+        entry.outcome == TurnOutcome.STOPPED && entry.sitePages != null -> {
+            ChatStoppedClip(entry = entry, onIntent = onIntent)
+        }
+
         entry.outcome == TurnOutcome.FAILED -> {
             ChatFailed(
                 error = entry.error,
