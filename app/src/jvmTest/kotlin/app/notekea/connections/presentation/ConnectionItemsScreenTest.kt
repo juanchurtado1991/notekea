@@ -147,7 +147,9 @@ class ConnectionItemsScreenTest {
         var related = emptyList<String>()
 
         render(
-            mentions = MENTIONS.copy(mentions = NoteMentions(linked = emptyList(), unlinked = listOf(UNLINKED))),
+            mentions = MENTIONS.copy(
+                mentions = NoteMentions(linked = emptyList(), unlinked = listOf(UNLINKED))
+            ),
             related = RelatedNotesState(),
             onScene = { unlinked = it.customActionLabels() }
         )
@@ -196,12 +198,17 @@ class ConnectionItemsScreenTest {
 
         val shown = render(
             related = RelatedNotesState(),
-            mentions = NoteMentionsState(mentions = NoteMentions(linked = many, unlinked = emptyList()))
+            mentions = NoteMentionsState(
+                mentions = NoteMentions(linked = many, unlinked = emptyList())
+            )
         )
 
         val rows = shown.count { it.startsWith(prefix = "Note ") }
 
-        assertTrue(actual = rows in 1..MAX_COMPOSED_ROWS, message = "$rows rows")
+        assertTrue(
+            actual = rows in 1..MAX_COMPOSED_ROWS,
+            message = "$rows rows"
+        )
     }
 
     private fun openThenOpenBeside(scene: ImageComposeScene) {

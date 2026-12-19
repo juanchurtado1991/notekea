@@ -17,8 +17,8 @@ import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
-import app.notekea.editor.presentation.outline.OutlineRail
 import app.notekea.editor.presentation.outline.OutlineContent
+import app.notekea.editor.presentation.outline.OutlineRail
 import app.notekea.tree.presentation.model.TreePreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals

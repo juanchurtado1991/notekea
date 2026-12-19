@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -19,10 +19,10 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -82,30 +82,33 @@ class OutlineScreenTest {
     }
 
     @Test
-    fun `a click on the dashes opens the headings, and one clicked is gone to`() = runComposeUiTest {
-        showNote()
+    fun `a click on the dashes opens the headings, and one clicked is gone to`() =
+        runComposeUiTest {
+            showNote()
 
-        assertNone(label = OUTLINE_LIST)
-        onNodeWithContentDescription(label = OUTLINE).performClick()
-        onAllNodes(matcher = inOutline(text = "Steps")).onFirst().performClick()
+            assertNone(label = OUTLINE_LIST)
+            onNodeWithContentDescription(label = OUTLINE).performClick()
+            onAllNodes(matcher = inOutline(text = "Steps")).onFirst().performClick()
 
-        // The card stays while the pointer is on it, as hovering shows it.
-        onRoot().performMouseInput { moveTo(position = Offset(x = 10f, y = 10f)) }
+            // The card stays while the pointer is on it, as hovering shows it.
+            onRoot().performMouseInput { moveTo(position = Offset(x = 10f, y = 10f)) }
 
-        assertEquals(
-            expected = listOf<EditorIntent>(EditorIntent.OnHeadingClick(index = 3)),
-            actual = headingIntents()
-        )
+            assertEquals(
+                expected = listOf<EditorIntent>(EditorIntent.OnHeadingClick(index = 3)),
+                actual = headingIntents()
+            )
 
-        assertNone(label = OUTLINE_LIST)
-    }
+            assertNone(label = OUTLINE_LIST)
+        }
 
     @Test
     fun `the shortcut's request opens the headings with the keyboard for arrows, Enter and Esc`() =
         runComposeUiTest {
             showNote()
 
-            runOnIdle { scope.launch { focus.focus() } }
+            runOnIdle {
+                scope.launch { focus.focus() }
+            }
 
             onNodeWithContentDescription(label = OUTLINE_LIST).performKeyInput {
                 pressKey(key = Key.DirectionDown)
@@ -114,7 +117,10 @@ class OutlineScreenTest {
             }
 
             assertNone(label = OUTLINE_LIST)
-            runOnIdle { scope.launch { focus.focus() } }
+
+            runOnIdle {
+                scope.launch { focus.focus() }
+            }
 
             onAllNodes(matcher = isFocused() and hasContentDescription(value = OUTLINE_LIST))
                 .assertCountEquals(expectedSize = 1)
@@ -136,19 +142,25 @@ class OutlineScreenTest {
     fun `hovering the dashes shows the headings, and leaving hides them`() = runComposeUiTest {
         showNote()
 
-        onNodeWithContentDescription(label = OUTLINE).performMouseInput { moveTo(position = center) }
-        val shown = onAllNodesWithContentDescription(label = OUTLINE_LIST).fetchSemanticsNodes().size
+        onNodeWithContentDescription(label = OUTLINE).performMouseInput {
+            moveTo(position = center)
+        }
+
+        val shown =
+            onAllNodesWithContentDescription(label = OUTLINE_LIST).fetchSemanticsNodes().size
 
         onRoot().performMouseInput { moveTo(position = Offset(x = 10f, y = 10f)) }
         val left = onAllNodesWithContentDescription(label = OUTLINE_LIST).fetchSemanticsNodes().size
 
-        assertEquals(expected = 1 to 0, actual = shown to left)
+        assertEquals(
+            expected = 1 to 0,
+            actual = shown to left
+        )
     }
 
     @Test
     fun `a note without headings has no outline`() = runComposeUiTest {
         showNote(body = "Only a line.")
-
         assertNone(label = OUTLINE)
         assertNone(label = OUTLINE_LIST)
     }

@@ -17,11 +17,16 @@ fun CaseScope.expectSidePanel() {
 /** Waits until the side panel is gone. */
 fun CaseScope.expectNoSidePanel() {
     step(description = "Expect no side panel")
-    awaitPanel(failure = "expected the side panel to be hidden") { !isPanelShown() }
+
+    awaitPanel(failure = "expected the side panel to be hidden") {
+        !isPanelShown()
+    }
 }
 
-private fun CaseScope.isPanelShown(): Boolean =
-    ui.onAllNodes(matcher = hasContentDescription(value = MINIMIZE)).fetchSemanticsNodes().isNotEmpty()
+private fun CaseScope.isPanelShown(): Boolean = ui
+    .onAllNodes(matcher = hasContentDescription(value = MINIMIZE))
+    .fetchSemanticsNodes()
+    .isNotEmpty()
 
 private fun CaseScope.awaitPanel(failure: String, condition: () -> Boolean) {
     try {

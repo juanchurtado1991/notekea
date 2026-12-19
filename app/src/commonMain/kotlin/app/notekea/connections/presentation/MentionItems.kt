@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,8 +32,8 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaPassageRow
-import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
+import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -72,13 +72,25 @@ fun LazyListScope.mentionItems(
     val isFailed = isLinked && state.searchFailed
     val linkFailed = state.linkFailed.takeUnless { isLinked }
 
-    if (mentions.isEmpty() && !isFailed && linkFailed == null) return
+    if (mentions.isEmpty() &&
+        !isFailed &&
+        linkFailed == null
+    ) {
+        return
+    }
 
-    item(key = prefix + HEADER_ITEM, contentType = HEADER_ITEM) {
+    item(
+        key = prefix + HEADER_ITEM,
+        contentType = HEADER_ITEM
+    ) {
         page {
             Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingL))
 
-            val title = if (isLinked) Res.string.connections_linked_from else Res.string.connections_mentioned
+            val title = if (isLinked) {
+                Res.string.connections_linked_from
+            } else {
+                Res.string.connections_mentioned
+            }
 
             NotekeaSectionHeader(
                 title = stringResource(resource = title),
@@ -86,7 +98,12 @@ fun LazyListScope.mentionItems(
             )
 
             linkFailed?.let {
-                ConnectionsMuted(text = stringResource(Res.string.mentions_link_failed, it.nameWithoutExtension))
+                ConnectionsMuted(
+                    text = stringResource(
+                        Res.string.mentions_link_failed,
+                        it.nameWithoutExtension
+                    )
+                )
             }
 
             if (isFailed) MentionsFailed(onRetry = { onIntent(NoteMentionsIntent.OnRetry) })
@@ -95,11 +112,18 @@ fun LazyListScope.mentionItems(
 
     items(
         items = mentions,
-        key = { prefix + it.source.value },
+        key = {
+            prefix + it.source.value
+        },
         contentType = { MENTION_ITEM }
     ) { mention ->
         page {
-            MentionRow(mention = mention, isLinked = isLinked, onIntent = onIntent, actions = actions)
+            MentionRow(
+                mention = mention,
+                isLinked = isLinked,
+                onIntent = onIntent,
+                actions = actions
+            )
         }
     }
 }

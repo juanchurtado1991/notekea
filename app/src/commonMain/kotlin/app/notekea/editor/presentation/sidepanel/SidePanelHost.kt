@@ -34,7 +34,7 @@ class SidePanelHost(
         if (isOverlayToggle) isOverlayOpen = !isOverlayOpen else send(intent)
     }
 
-    /** Gives the active pane's outline the keyboard, opening it first when it is a button on the toolbar. */
+    /** Opens the active pane's outline at the note's edge and gives it the keyboard. */
     suspend fun focusOutline() {
         outline.focus()
     }

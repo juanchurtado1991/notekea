@@ -8,14 +8,14 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import app.notekea.autotest.clickInTree
+import app.notekea.autotest.expectNoSidePanel
 import app.notekea.autotest.expectNotInTree
+import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import com.testbuddy.CaseFailure
-import app.notekea.autotest.expectSidePanel
-import app.notekea.autotest.expectNoSidePanel
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
@@ -43,19 +43,19 @@ private fun SuiteBuilder.noteInfo() {
     ) {
         openPlaygroundNote(name = TASKS, shownText = TASKS_TEXT)
         expectText(text = "236 words · 2 min read · 4 of 9 tasks done", substring = true)
-
         firstTask(state = "not checked").clickWhenStill()
         expectText(text = "5 of 9 tasks done", substring = true)
-
         expectFile(path = "$PLAYGROUND/Editor/$TASKS.md", containing = "- [x] Buy corn flour\n")
-
         pressInWindow(shortcut = Mod + Shift + Key.O)
         expectLabel(label = OUTLINE_LIST)
     }
 }
 
 private fun SuiteBuilder.chatPanel() {
-    automated(id = "1.14-09", title = "The side panel holds only the chat, and Mod+L brings it back") {
+    automated(
+        id = "1.14-09",
+        title = "The side panel holds only the chat, and Mod+L brings it back"
+    ) {
         openPlaygroundNote(name = WELCOME, shownText = WELCOME_TEXT)
         expectSidePanel()
         expectNoText(text = "Inspector")
