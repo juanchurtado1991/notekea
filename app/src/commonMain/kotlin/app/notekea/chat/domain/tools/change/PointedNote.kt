@@ -31,8 +31,8 @@ internal object PointedNote {
             }
         }
 
-    // "now format that note" after a summary of Dune rewrote Books/Dune, the note it was written from, the frame's
-    // guess (the user suite, 2026-12-09): a whole note is written again only when pointed at.
+    // A whole note is written again only when pointed at: "now format that note" after a summary of Dune does not
+    // rewrite Books/Dune, the note it was written from, on the frame's guess.
     private fun rewritten(step: ActionStep, context: ToolContext): String? {
         val note = step.notes.singleOrNull() ?: return null
         if (isPointed(note = note, context = context)) return null
@@ -45,7 +45,7 @@ internal object PointedNote {
             "again the note the task means."
     }
 
-    // "recuerda que soy alergico al mani" was appended to Home, a note nobody named (the held-out suite, 2026-12-09).
+    // "recuerda que soy alergico al mani" is not appended to Home, a note nobody named.
     // A chart's turn appends the chart's embed to the note it was drawn from, as the app does ([Skill.appends]); a
     // note the proposal makes [before] is the turn's own.
     private fun appended(
@@ -80,7 +80,7 @@ internal object PointedNote {
     }
 
     // An answer to keep put in a note that is there: the person's own words must point at it, never the answer's. "si
-    // guárdalo" put a train's price in Trip to Lisbon, which only the answer was about (held-out web 3, 2026-12-15).
+    // guárdalo" does not put a train's price in Trip to Lisbon, which only the answer was about.
     // Words that name some place are asked about once, as the model may read in them what the code cannot: "ponlo en
     // el presupuesto" is Budget 2026.
     private fun keptElsewhere(step: ActionStep, context: ToolContext): String? {

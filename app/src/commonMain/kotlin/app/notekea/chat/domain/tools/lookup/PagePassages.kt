@@ -14,9 +14,9 @@ import app.notekea.core.notes.domain.index.VectorIndex
 import app.notekea.core.notes.domain.index.embedChunks
 
 /**
- * The pages a turn read, kept as passages in a temporary index and searched as the notes are (the developer's
- * strategy for the web, 2026-12-02): besides the start of the page it fetches, the model is given the parts of all
- * of them closest to the task, in the pages' own words. Forgotten when the turn ends.
+ * The pages a turn read, kept as passages in a temporary index and searched as the notes are: besides the start of
+ * the page it fetches, the model is given the parts of all of them closest to the task, in the pages' own words.
+ * Forgotten when the turn ends.
  */
 class PagePassages(
     private val chunkNote: ChunkNoteUseCase,

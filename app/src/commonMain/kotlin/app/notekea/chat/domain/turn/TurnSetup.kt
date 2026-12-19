@@ -38,7 +38,7 @@ internal object TurnSetup {
 
     /**
      * The person's notes of [notes]: Notekea's own folder (the memory, the instructions, the skills) is read through
-     * the vault guide alone, never worked on (dogfood 2026-12-07: a page's address appended to the memory).
+     * the vault guide alone, never worked on.
      */
     fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> =
         notes.filterNot { MemoryNote.isOwn(path = it.file.path) }

@@ -5,7 +5,7 @@ import app.notekea.core.llm.domain.ChatRole
 
 /**
  * What a message about the whole vault asks of it, each kind with the [instructions] of its own answer. In one prompt
- * for all, a word changed for the summary changed the layout of the folders (fresh 19 and suite3 33, batch 21i).
+ * for all, a word changed for the summary changed the layout of the folders.
  */
 enum class OverviewKind(
     val written: String,

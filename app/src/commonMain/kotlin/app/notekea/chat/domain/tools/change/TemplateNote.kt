@@ -7,9 +7,9 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.RelativePath
 
-// "A meeting note for my call with Marta, use the template" was written from the template and five meetings the model
-// picked: no frontmatter, an agenda made up (suite3 2 and held-out 20, 2026-12-11). "Summarize Dune with the Book
-// template" names its source, and is still written from it.
+// "A meeting note for my call with Marta, use the template" is made from the template, not written from it and
+// meetings the model picks, with no frontmatter and an agenda made up. "Summarize Dune with the Book template" names
+// its source, and is still written from it.
 
 /**
  * A note written from the template the task asks for, and from no note the task names nor text it gives, is made from
@@ -43,9 +43,9 @@ internal object TemplateNote {
         )
     }
 
-    // The template the proposal makes this same new note from: written again without it, the fifth time, the note lost
-    // its headings and took two other meetings' tasks (suite 2, 2026-12-16). Not one of a page read, whose text the
-    // template would leave out, nor of the same title in another folder.
+    // The template the proposal makes this same new note from: written again without it, the note would lose its
+    // headings and take other meetings' tasks. Not one of a page read, whose text the template would leave out, nor
+    // of the same title in another folder.
     private fun proposedOf(step: PlannedStep, context: ToolContext): String? {
         val isFromPage = context.web.pagesRead.isNotEmpty()
         if (isFromPage) return null

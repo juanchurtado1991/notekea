@@ -14,7 +14,7 @@ data class ReadNote(
     /**
      * Whether the note at [path] holds text Notekea cannot read: a document (a scanned PDF), or a note of documents
      * none of which has text. A note with nothing written in it is no such note: it is empty, and holds nothing of
-     * what is asked (today's daily note was said to be a scanned PDF, 2026-12-14).
+     * what is asked, and is never said to be a scanned PDF.
      */
     fun isUnreadable(
         path: RelativePath

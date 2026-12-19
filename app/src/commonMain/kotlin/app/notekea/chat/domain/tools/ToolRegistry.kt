@@ -3,7 +3,7 @@ package app.notekea.chat.domain.tools
 /**
  * The tools one turn is given. What the model is told of them and the grammar that holds its call are generated from
  * the tools themselves: our JSON, the tool named first and then only its arguments, read right more often than the
- * model's own format or one flat schema (measured on 2026-11-14, `docs/agent-loop.md`, step 0).
+ * model's own format or one flat schema (`docs/agent-loop.md`, step 0).
  */
 class ToolRegistry(val tools: List<ChatTool>) {
     private val byName = tools.associateBy { it.name }

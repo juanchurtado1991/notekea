@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.writing
 
 /**
- * A note written from pages links to them by their own address: the model retyped one as `…-a-lisbo.html`, and the
- * link led nowhere (the live web suite, 2026-12-12). An address a few letters off a page's is set back to it.
+ * A note written from pages links to them by their own address: one the model retypes (`…-a-lisbo.html`) leads
+ * nowhere. An address a few letters off a page's is set back to it.
  */
 internal object PageLinks {
     /** [text] with each web address that no page holds, but is a tenth or less off one of [pages], set back to it. */

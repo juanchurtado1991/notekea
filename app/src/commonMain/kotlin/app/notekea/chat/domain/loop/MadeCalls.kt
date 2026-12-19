@@ -24,8 +24,7 @@ internal object MadeCalls {
         val key = state.tools.keyOf(call, state.turn)
 
         // A change another one took the place of is not in the proposal: made again it goes back in, once, or two of
-        // them would take turns. Three books appended, then two, then the three again left two (first batch's web 6,
-        // 2026-12-15).
+        // them would take turns: three books appended, then two, then the three again would leave two.
         val isBack = key in state.replaced && state.told.add(element = "$BACK$key")
         val isNew = state.made.add(key) || isBack
         if (!isNew) state.repeated += key
@@ -100,8 +99,8 @@ internal object MadeCalls {
 
     /**
      * [call], held or a show that failed: the model is told [told] instead. The same call told the same again counts as
-     * made again (the review of 2026-12-19, L4); one told something new, as the next note to read, is progress. True
-     * when the turn must then stop, even on an ending call, which a turn that must stop is still offered.
+     * made again; one told something new, as the next note to read, is progress. True when the turn must then stop,
+     * even on an ending call, which a turn that must stop is still offered.
      */
     suspend fun notMade(call: ToolCall, told: String, state: TurnState): Boolean {
         val key = state.tools.keyOf(call, state.turn)

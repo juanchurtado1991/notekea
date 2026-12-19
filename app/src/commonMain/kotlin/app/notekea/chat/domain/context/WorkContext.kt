@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.context
 
 /**
- * What the person has open as they ask (the developer's choice of 2026-11-13: always, shown as a chip): the [place]
+ * What the person has open as they ask, always sent and shown as a chip: the [place]
  * and its [name] (a note's or folder's path), the [section] the cursor is in and the text [selected], if any.
  */
 data class WorkContext(
@@ -12,8 +12,7 @@ data class WorkContext(
 ) {
     /**
      * The context as the model reads it, one line, said as what "here" and "this" mean and nothing more: read as the
-     * task's subject, an open folder named the notes made from an attachment and the folder they went to (the
-     * developer's smoke of 2026-12-14).
+     * task's subject, an open folder named the notes made from an attachment and the folder they went to.
      */
     fun described(): String {
         val where = listOf(place.said, name)

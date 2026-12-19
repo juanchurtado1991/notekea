@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.model
 
 /**
- * The small questions the chat's rules ask of a message, each tried on messages in several languages that its examples
- * do not hold (2026-12-16) before it took the place of a list of words in Spanish and English.
+ * The small questions the chat's rules ask of a message, in place of lists of words in Spanish and English: each is
+ * tried on messages in several languages its examples do not hold.
  */
 internal object WordsQuestions {
     /** The tag a request names for notes. */

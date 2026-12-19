@@ -65,8 +65,7 @@ internal object UnreadConclusion {
                 it.isMarkdown &&
                     it !in read &&
                     it.nameWithoutExtension.length >= MIN_NAME &&
-                    // A template holds blanks, no fact to conclude from: "the Budget meeting note" named
-                    // Templates/Meeting, unread, and a right answer was turned back (suite3 40 on 18h).
+                    // A template holds blanks, no fact to conclude from: one named, unread, turns back no answer.
                     !state.turn.isTemplate(path = it)
             }
             .mapNotNull { path ->

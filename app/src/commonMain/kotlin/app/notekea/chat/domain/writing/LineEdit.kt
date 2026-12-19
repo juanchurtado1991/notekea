@@ -37,7 +37,7 @@ object LineEdit {
 
     /**
      * [new] as the whole line must read when [part] is only a piece of [old]: a sentence is changed in its place, as
-     * "Harvest from late July." took "Water early in the morning." out with it (2026-12-16). Null when [new] leaves out
+     * "Harvest from late July." must not take "Water early in the morning." out with it. Null when [new] leaves out
      * a rest that is no sentence, so whether it goes cannot be told.
      */
     fun inPlaceOf(part: String, old: String, new: String): String? {

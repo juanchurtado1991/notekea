@@ -79,8 +79,7 @@ internal class NotesWriter(
         val room = (tokens - PROMPT_TOKENS - givenTokens)
             .coerceAtLeast(minimumValue = MIN_OUTPUT_TOKENS)
 
-        // A page's links are long and its every point cites it: a note of companion plants with fifteen links was cut
-        // before its basil (the live web suite's 5, 2026-12-13).
+        // A page's links are long and its every point cites it, so a note from pages has more room before it is cut.
         val linksTokens = step.pages.size * LINKS_TOKENS
         val maxTokens = (words * TOKENS_PER_WORD + linksTokens).coerceAtMost(maximumValue = room)
 
@@ -193,8 +192,8 @@ internal class NotesWriter(
             val note = notes.first { it.file.path == path }
             val text = attachedTexts.of(vaultPath = vaultPath, note = note, notes = notes)
 
-            // Its properties are what it says too, as the read tool shows them: a list of books "with its author"
-            // was written without one, each book's author in its frontmatter (dogfood, 2026-12-07).
+            // Its properties are what it says too, as the read tool shows them: a book's author may be only in its
+            // frontmatter.
             // A note that says nothing itself is still one with nothing to read, whatever its properties.
             val properties = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" }
             val said = if (text.text.isBlank()) text else text.copy(text = properties + text.text)

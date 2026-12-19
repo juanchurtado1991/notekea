@@ -59,7 +59,7 @@ internal object AskedOtherwise {
         val kind = step.kind
 
         // What a message before asked and was never done is asked still: "add pack the bags to Trip" that found no such
-        // note, then "it is Lisbon trip, and tag it travel" (the review of 2026-12-16).
+        // note, then "it is Lisbon trip, and tag it travel".
         val asked = context
             .reading
             ?.let {
@@ -99,7 +99,7 @@ internal object AskedOtherwise {
     }
 
     // Whether the text added writes the place the request names, its heading: "agenda: go over the inspector panel" is
-    // read as a task, and its line, refused under "## Agenda", was then added loose (held-out 20, 2026-12-16).
+    // read as a task, and its line, refused under "## Agenda", must not then be added loose.
     private fun isUnderPlace(step: PlannedStep, context: ToolContext): Boolean {
         val place = TextFolder.fold(text = context.reading?.place.orEmpty()).trim()
         val text = TextFolder.fold(text = step[ActionField.TEXT].orEmpty())
@@ -115,8 +115,8 @@ internal object AskedOtherwise {
         val isAnswer = asked.isEmpty() || asked.any { it in answers }
         if (isAnswer) return null
 
-        // A task no one asked for leaves nothing else to call: told of add_tag, the 12B went on tagging and ran out
-        // of steps, where told to propose it ended (pool 10, 2026-12-16).
+        // A task no one asked for leaves nothing else to call: told of add_tag, a model goes on tagging and runs out
+        // of steps, where told to propose it ends.
         if (kind == ActionKind.ADD_TASK) return TASK_UNASKED
 
         val calls = asked.mapNotNull {
@@ -132,7 +132,7 @@ internal object AskedOtherwise {
 
     /**
      * What the model is told, each time, when the proposal holds a change [asked] among those [made] and one of [kind]
-     * answers none: "añade la tarea: buscar vuelos" had its task, then a tag for its note (practice 9, 2026-12-18).
+     * answers none: "añade la tarea: buscar vuelos" given its task, then a tag for its note.
      */
     fun besideOf(kind: ActionKind, asked: Set<AskedChange>, made: Set<ActionKind>): String? {
         val answers = BESIDE[kind] ?: return null

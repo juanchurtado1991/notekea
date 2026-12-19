@@ -60,8 +60,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val section = call.text(name = SECTION)
 
-        // A section of a short note is all of it: read by "Highlights", Sprint 44 hid the points above it and the
-        // 4B said no note held them (the loop's dev run, 2026-11-19).
+        // A section of a short note is all of it: read by "Highlights", Sprint 44 would hide the points above it.
         val isSection = section.isNotEmpty() && read.text.length > NOTE_CHARS
 
         if (isSection) {
@@ -70,7 +69,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val properties = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" }
 
-        // Counted here, not by the model: "how many words does Arepas have?" got 109, 128 and 63 (the chat probe).
+        // Counted here, not by the model, which counts "how many words does Arepas have?" differently each time.
         val words = WORDS.findAll(input = read.text).count()
 
         val more = if (read.text.length > NOTE_CHARS) {

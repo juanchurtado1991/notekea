@@ -103,8 +103,8 @@ class CheckPlanUseCase {
         private val SPACES = Regex(pattern = "\\s+")
 
         /**
-         * A tag as a tag list holds it: "# road trip" is `road-trip`, as a space in it broke a scalar tag list
-         * (the bug hunt of 2026-11-17, A12). Compared with the notes' own tags ignoring case.
+         * A tag as a tag list holds it: "# road trip" is `road-trip`, as a space in it breaks a scalar tag list.
+         * Compared with the notes' own tags ignoring case.
          */
         fun tagOf(written: String): String = written
             .trim()

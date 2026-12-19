@@ -13,8 +13,8 @@ import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 
 /**
- * The answer agent mode ends a question with, written from what its moves found and nothing else (the developer's
- * smoke of 2026-11-13): shaped with Markdown, and saying what the notes do not hold instead of filling it in.
+ * The answer agent mode ends a question with, written from what its moves found and nothing else: shaped with
+ * Markdown, and saying what the notes do not hold instead of filling it in.
  */
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     private val heldReader = HeldReader(llmEngine = llmEngine)
@@ -64,8 +64,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         }
 
         // Said to hold it all, a not found reply written from it is a slip, and the move's own answer from the same
-        // results stands (never a held draft): "summarize all my book notes" read the five books and answered each,
-        // then the answer written from them was NOT_FOUND (suite3 26, batch 17h).
+        // results stands (never a held draft): "summarize all my book notes" answered each book, then not found.
         val isSlip =
             held == Held.ALL &&
                 AnswerPrompt.isNotFoundReply(text = written) &&
@@ -74,8 +73,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written
 
-        // An answer asked short leaves facts out as asked, but none of the notes asked about: the quick summary of
-        // October's meetings lost one of the five its conclusion told (held-out 11, 2026-12-16).
+        // An answer asked short leaves facts out as asked, but none of the notes asked about: a quick summary of
+        // October's meetings must still tell every meeting its conclusion told.
         val isBrief = short.isNotEmpty()
         val isLeft = (isBrief && !isOfEach) || AnswerPrompt.isNotFoundReply(text = first)
 
@@ -86,8 +85,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 task = task,
                 first = first,
                 messages = messages,
-                // What a task of no note lacks is not pushed back in: a trip "in April" was told as the best time to
-                // visit, over the answer that said the notes lack it (fresh web 2, 2026-12-16).
+                // What a task of no note lacks is not pushed back in: a trip "in April" would be told as the best time
+                // to visit, over the answer that said the notes lack it.
                 conclusion = if (held != Held.ALL && isOfNoNote) "" else conclusion,
                 looked = looked,
                 isBrief = isBrief,
@@ -118,7 +117,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     }
 
     // A model that fails on the answer leaves the move's own [summary]; with none, its [failure] ends the turn: an
-    // empty answer read as the notes lacking it, and the web was offered (the review of 2026-12-19, L1).
+    // empty answer would read as the notes lacking it, and offer the web.
     private fun failedOf(
         summary: String,
         failure: LlmError,
@@ -141,9 +140,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
-    // keep them, the 12B still answered "no dated task" over the two it had drafted (batch 13, 2026-12-12). The
-    // second answer stands only when it is one and loses fewer; a not found reply is never pushed into an answer, and
-    // a second that does not fit the context leaves the first.
+    // keep them, a model may still answer "no dated task" over the two it drafted. The second answer stands only
+    // when it is one and loses fewer; a not found reply is never pushed into an answer, and a second that does not
+    // fit the context leaves the first.
     private suspend fun keptOf(
         task: String,
         first: String,
@@ -273,7 +272,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         private const val NOTHING = "nothing found"
         private const val ANSWER_TOKENS = 700
 
-        // A recipe with its page linked in every line was cut in its third step at 700 (the first batch's web 3).
+        // A recipe with its page linked in every line is cut short at 700.
         private const val WEB_ANSWER_TOKENS = 1_200
     }
 }

@@ -7,8 +7,8 @@ import app.notekea.chat.domain.tools.ToolContext
 
 /**
  * Text appended to a note again in a turn: every line of it that has a letter or a digit already in an earlier append
- * to that note (held-out 20, batch 17h, 2026-12-13). The append it puts right may lose a line, said once: three books,
- * then the first of them alone, left one on the card (the first batch's web 6, 2026-12-15).
+ * to that note. The append it puts right may lose a line, said once: three books, then the first of them alone, would
+ * leave one on the card.
  */
 internal object AppendedAgain {
     private const val LEFT_OUT = "lines left out"

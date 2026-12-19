@@ -3,7 +3,7 @@ package app.notekea.chat.presentation.model
 import app.notekea.chat.domain.TurnOutcome
 
 /**
- * What to ask next after an answer (the developer's request of 2026-11-13): the headings of the notes it read, the
+ * What to ask next after an answer: the headings of the notes it read, the
  * ones it did not cite first, since those are what the answer left unsaid. At most [MOST].
  */
 object FollowUps {

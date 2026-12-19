@@ -7,8 +7,8 @@ import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.core.domain.time.CalendarDate
 
 /**
- * A task's due day put right by the code: today, which the person never gave (a fresh batch, 2026-12-13), left out; and
- * a day long past named without its year, the next one ("before march 1", said in December, practice 10, 2026-12-15).
+ * A task's due day put right by the code: today, which the person never gave, left out; and a day long past named
+ * without its year, the next one ("before march 1", said in December).
  * Any other day came from somewhere and stands.
  */
 internal object UnaskedDue {

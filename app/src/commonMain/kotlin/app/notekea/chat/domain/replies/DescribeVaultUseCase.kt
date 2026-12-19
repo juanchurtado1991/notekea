@@ -53,9 +53,8 @@ class DescribeVaultUseCase(
             )
             .inLanguage(language = language)
 
-        // Room for what it is given told again: an overview giving each note's first words was cut short at 600 tokens,
-        // in the middle of its recipes (held-out 12, batch 18p). Never past the context less the prompt itself, even
-        // below the usual room: it was held to that room at least, past the context (the review of 2026-12-19, L6).
+        // Room for what it is given told again: an overview giving each note's first words is cut short at 600 tokens,
+        // in the middle of its recipes. Never past the context less the prompt itself, even below the usual room.
         val givenTokens = messages.first().text.length / CHARS_PER_TOKEN
         val prompt = messages.joinToString(separator = "\n") { it.text }
         val context = ModelProfile.of(llmEngine = llmEngine).contextTokens
@@ -87,7 +86,7 @@ class DescribeVaultUseCase(
         )
     }
 
-    // "resúmeme todo el vault" was told from the names alone, "they seem to be recipes" (fresh 19, 2026-12-13).
+    // The notes' first words, so "resúmeme todo el vault" is not told from the names alone, "they seem to be recipes".
     private suspend fun textsOf(
         vaultPath: String,
         notes: Collection<NoteEntry>

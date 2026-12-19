@@ -81,7 +81,7 @@ private const val RING_SLOT_DP = 36
 private const val PREVIEW_HEIGHT_DP = 560
 
 /**
- * The side panel's Chat (3.3, design A): the scope and the history's menu above the conversation, the question field
+ * The side panel's Chat: the scope and the history's menu above the conversation, the question field
  * below it, which [inputFocus] gives the keyboard to (`Mod+L`). Without a model it offers Settings → AI model.
  */
 @Composable

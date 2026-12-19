@@ -11,7 +11,7 @@ import app.notekea.chat.presentation.model.ChatStep
 import kotlinx.coroutines.Job
 
 /**
- * "I do not have it, shall I look for it?" (the developer's request of 2026-11-13): a question the notes do not
+ * "I do not have it, shall I look for it?": a question the notes do not
  * answer is offered the sites of the vault's web sources; their pages closest to it are listed, and the ones the
  * person ticks are clipped into their section and the question answered from them. Nothing is clipped unasked.
  */
@@ -48,7 +48,7 @@ internal class ChatSiteSearch(
 
     /**
      * The ticked pages of turn [id] clipped and the turn answered from them: the work Stop and Clear then end. None
-     * while a turn answers (the code review of 2026-11-22: both ran, and Stop ended the wrong one).
+     * while a turn answers, or Stop could end the wrong one.
      */
     fun clip(id: Long): Job? = if (host.state.value.isAnswering) {
         null
@@ -162,9 +162,8 @@ internal class ChatSiteSearch(
         onAnswered()
     }
 
-    // The turn ends on [answer], while it still answers. The code review of 2026-11-22: a clip answer
-    // that was stopped was written here as not found or answered, when its work was cancelled. Stopped before it
-    // answered, it keeps its [pages] to clip again: they were lost, with no Retry (the review of 2026-12-19, P5).
+    // The turn ends on [answer], while it still answers: a clip answer that was stopped is not written as not found
+    // or answered. Stopped before it answered, it keeps its [pages] to clip again, for a Retry.
     private fun ended(
         id: Long,
         answer: String?,
@@ -178,9 +177,8 @@ internal class ChatSiteSearch(
         }
     }
 
-    // Nothing clipped is the clip's failure, not the pages' silence (the code review of 2026-12-01: offline, it
-    // said not found, with no error and no retry): its [pages] come back for Retry to clip again. A model that failed
-    // on the answer is its [failure], with Retry.
+    // Nothing clipped (offline, say) is the clip's failure, not the pages' silence: its [pages] come back for Retry to
+    // clip again. A model that failed on the answer is its [failure], with Retry.
     private fun ChatEntry.endedOn(
         answer: String?,
         pages: List<SourcePage>?,

@@ -4,7 +4,7 @@ import app.notekea.chat.domain.language.SpokenLanguage
 
 /**
  * A note written from web pages lists, by the code, the pages it was written from that its text does not link: the
- * model named them as plain sites ("Rome2rio.com") or left one out (the live web suite, batch 12, 2026-12-12).
+ * model names them as plain sites ("Rome2rio.com") or leaves one out.
  */
 internal object PageSources {
     /**

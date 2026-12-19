@@ -86,8 +86,8 @@ object OverviewPrompt {
 
     /** The vault as the model reads it: a line per folder, the root's notes, the tags; each note's [texts] begun. */
     fun mapOf(notes: Collection<NoteEntry>, texts: Map<RelativePath, String> = emptyMap()): String {
-        // A PDF or an image is no note, and not every one is indexed: counted, the vault's 40 notes were told as 41,
-        // then "40 notes and 1 file" beside three (held-out 12, batches 20e and 20h).
+        // A PDF or an image is no note, and not every one is indexed: counted, they would make the vault's 40 notes
+        // 41.
         val written = notes.filter {
             it.file.path.isMarkdown || it.file.path.isChart
         }
@@ -149,9 +149,8 @@ object OverviewPrompt {
         return lines.joinToString(separator = "\n")
     }
 
-    // A note's properties but its tags, beside its name: told a few lines of the vault, the 12B named the notes with
-    // a word each, never the launch's date nor the kitchen on hold, written only in their properties (fresh 19,
-    // batch 19a). When it is due goes first: the model tells the first one, "status: active" (fresh 19, batch 21i).
+    // A note's properties but its tags, beside its name: what is written only in them (a launch's date, a project on
+    // hold) is otherwise never told. When it is due goes first: the model tells the first one, "status: active".
     private fun propertiesOf(note: NoteEntry): String = NoteProperties
         .of(note = note)
         .filterNot { line ->
@@ -162,15 +161,15 @@ object OverviewPrompt {
         ?.joinToString(separator = "; ", prefix = " (", postfix = ")")
         .orEmpty()
 
-    // A folder's line; given texts, a line under it for each of its notes with its first words, as a summary of the
-    // vault was told by the names alone (fresh 19, 2026-12-13). A folder of daily notes keeps its dates.
+    // A folder's line; given texts, a line under it for each of its notes with its first words, so a summary of the
+    // vault is not told by the names alone. A folder of daily notes keeps its dates.
     private fun folderOf(
         title: String,
         notes: List<NoteEntry>,
         texts: Map<RelativePath, String>
     ): String {
-        // The folder's line names its notes as before, so a layout still sees where each note is (holdout 14 moved
-        // notes to the folder they were in when the names stood only under it, 2026-12-13).
+        // The folder's line names its notes as before, so a layout still sees where each note is: with the names only
+        // under it, notes were moved to the folder they were in.
         val folder = "- $title (${notes.size}): ${namesOf(notes = notes)}"
         val isNamed = texts.isEmpty() || isDated(notes = notes)
         if (isNamed) return folder
@@ -195,7 +194,7 @@ object OverviewPrompt {
     }
 
     // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
-    // by its words. A task keeps its box, done or open: "A done task" was read as one to do (fresh 25, 2026-12-13).
+    // by its words. A task keeps its box, done or open: without it, "A done task" reads as one to do.
     private fun saidOf(text: String, length: Int): String {
         val words = DROPPED
             .replace(input = text, replacement = "\n")
@@ -229,8 +228,8 @@ object OverviewPrompt {
         return line.isNotBlank() && !isMark
     }
 
-    // A folder's names, the first ones; a folder of daily notes by its first and last date, as the 12B gave the
-    // journal as "October 2026" and named three of six projects when told to name a few (held-out 12, 2026-12-11).
+    // A folder's names, the first ones; a folder of daily notes by its first and last date, as a journal told by a
+    // few names reads as "October 2026".
     private fun namesOf(notes: List<NoteEntry>): String {
         val names = notes.map { it.file.path.nameWithoutExtension }.sorted()
         if (isDated(notes = notes)) return "dated ${names.first()} to ${names.last()}"

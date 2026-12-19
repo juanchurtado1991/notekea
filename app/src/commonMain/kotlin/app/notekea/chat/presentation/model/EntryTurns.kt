@@ -76,7 +76,7 @@ internal object EntryTurns {
     }
 
     // A chart is kept by its file, so it is drawn again in its place later, and by its text as the chat wrote it, a
-    // line each joined as its chains are ("A -> B; C"), since its file is JSON (the dogfood round of 2026-12-08).
+    // line each joined as its chains are ("A -> B; C"), since its file is JSON.
     private fun changeOf(step: ActionStep): ProposedChange {
         val isChart = step.kind == ActionKind.CREATE_CHART
         val written = if (isChart) step.text else step.content.firstOrNull()?.text

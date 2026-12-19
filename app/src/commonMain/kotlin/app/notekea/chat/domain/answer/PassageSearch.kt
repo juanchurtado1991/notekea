@@ -11,7 +11,7 @@ import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 
 /**
- * The passages of the notes that answer a query, as the 3.0 spikes measured best: the index's closest passages
+ * The passages of the notes that answer a query: the index's closest passages
  * reranked, none when even the best scores below [GATE]. What the loop's search and its frame read.
  */
 class PassageSearch(
@@ -90,7 +90,7 @@ class PassageSearch(
         if (!isInBody) return null
 
         // A clipped page is cited from its own text, never from the notes a model wrote about it above: a citation
-        // must hold what the source says, not a summary that may be wrong (the developer, 2026-11-14).
+        // must hold what the source says, not a summary that may be wrong.
         val original = WebSourcesFolder.originalStartIn(body = body)
         val isSummary = original != null && hit.range.first < original
         if (isSummary) return null

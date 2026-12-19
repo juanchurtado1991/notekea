@@ -19,7 +19,7 @@ internal object UnsettledEnd {
         val frame = state.frame?.takeIf { it.isOpen } ?: return null
         // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
         // a phone property asks about none of her entries; nor does a new note or chart where the work is writing one,
-        // which changes none of them (a pie of the budget's four rows asked which to update, practice 18, 2026-12-15).
+        // which changes none of them (a pie of the budget's four rows).
         val isWholeNote = frame.openNotes.isEmpty() && isOnNote(state = state)
         if (isWholeNote) return null
 

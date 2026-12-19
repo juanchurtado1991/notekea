@@ -6,8 +6,8 @@ import app.notekea.core.llm.domain.LlmEngine
 
 /**
  * The words the model copies, checked to be the text's own. Apart from the reading every request gets
- * (`RequestReader`): a field more there had it read the others worse (2026-12-16). One reader a turn: what it was
- * asked once is remembered.
+ * (`RequestReader`): a field more there makes it read the others worse. One reader a turn: what it was asked once
+ * is remembered.
  */
 internal class ModelWordsReader(
     private val llmEngine: LlmEngine,

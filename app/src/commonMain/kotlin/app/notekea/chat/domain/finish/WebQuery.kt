@@ -9,8 +9,8 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * What the web offered under a request the notes lack would be searched for, said on the offer (the developer,
- * 2026-12-14): "crea una nota sobre ranas" searches "ranas", "investiga sobre X" searches "X", and a question its own
+ * What the web offered under a request the notes lack would be searched for, said on the offer: "crea una nota
+ * sobre ranas" searches "ranas", "investiga sobre X" searches "X", and a question its own
  * words. The model says it; only words of the request are taken, so a query it makes up is never shown.
  */
 class WebQuery(

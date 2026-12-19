@@ -53,8 +53,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         val items = call.list(name = ITEMS).filter { it.isNotBlank() }
         if (items.isEmpty()) return ToolResult(forModel = "tally: no items. Give each \"figure | line\".")
 
-        // A total less another total was asked as one difference of eight figures, and worked out as the first less all
-        // the rest: 1190 left of a budget with 6290 (practice 1, 2026-12-15).
+        // A total less another total asked as one difference of many figures would be worked out as the first less
+        // all the rest.
         val isUnclear = how == Tally.DIFFERENCE && items.size > 2
         if (isUnclear) return ToolResult(forModel = UNCLEAR)
 
@@ -119,8 +119,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             }
     }
 
-    // A line of a note read, with the note's name: an item may name the note, not the line's own words. The E2B's
-    // blind pool, seed 10, 2026-11-27: "1.240 € | Pedido maderas octubre" was refused, its line a table row.
+    // A line of a note read, with the note's name: an item may name the note, not the line's own words, as
+    // "1.240 € | Pedido maderas octubre", its line a table row.
     private class NoteLine(
         val text: String,
         val note: String
@@ -133,8 +133,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
     )
 
     // The item's figure, on the line of the notes that writes it and shares the most words with the item's line; a
-    // line already counted only when no other is as close. The first line sharing "2026" was the Counted lines once,
-    // the paid sessions shown for the unpaid ones, and the 4B summed again (the loop's dev run, 2026-11-19).
+    // line already counted only when no other is as close: the first line sharing "2026" is not the one counted, or
+    // the paid sessions would be shown for the unpaid ones.
     private fun checkedOf(item: String, lines: List<NoteLine>, used: MutableSet<Int>): Checked {
         val figure = item.substringBefore(delimiter = SEPARATOR)
 

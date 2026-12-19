@@ -10,8 +10,7 @@ import app.notekea.chat.domain.writing.PastedText
 internal object AnswerFacts {
     /**
      * The dates and figures of [conclusion] that [found] writes as well and [answer] does not. A name the [task] says
-     * is no loss: "the Lisbon trip" asked about, its two tasks were written again with the trip as a third (suite 28,
-     * 2026-12-15).
+     * is no loss: asked about "the Lisbon trip", an answer without "Lisbon" is not written again.
      */
     fun lost(
         conclusion: String,
@@ -36,7 +35,7 @@ internal object AnswerFacts {
         }
 
         // Names and tasks are words: an answer in another language than its conclusion translates them, and would
-        // be written again for nothing (the review of 2026-12-15).
+        // be written again for nothing.
         val isAlike = isSameLanguage(conclusion = conclusion, answer = answer)
         if (!isAlike) return facts.distinct()
 
@@ -53,7 +52,7 @@ internal object AnswerFacts {
     fun notesLost(conclusion: String, found: List<String>, answer: String): List<String> {
         val concluded = told(answer = conclusion)
 
-        // Vendor call was told of from the search that found it, never read (held-out 11, 2026-12-16).
+        // A note may be told of from the search that found it, never read.
         return found
             .flatMap { entry ->
                 val names = if (entry.startsWith(prefix = "search ")) HIT else READ
@@ -89,8 +88,8 @@ internal object AnswerFacts {
             factsOf(text = answer).all { digitsOf(fact = it) in digits }
     }
 
-    // The names the conclusion writes and the found text backs, missing from the answer: the conclusion named the
-    // vendor Stone & Co, the answer written from it did not (suite3 25, batch 20n).
+    // The names the conclusion writes and the found text backs, missing from the answer: a vendor the conclusion
+    // names, such as Stone & Co, is not left out of the answer.
     private fun namesLost(
         conclusion: String,
         found: List<String>,
@@ -121,9 +120,8 @@ internal object AnswerFacts {
             .toList()
     }
 
-    // The tasks of a note read that the answer tells of, the conclusion says every word of and the answer none: the
-    // conclusion gave Kickoff's tasks, the answer telling of Kickoff left both out (fresh 20, batch 20v). A note the
-    // answer leaves out keeps its tasks out: Notekea launch's, written again, landed under Retro October (20w, 20x).
+    // The tasks of a note read that the answer tells of, the conclusion says every word of and the answer none. A
+    // note the answer leaves out keeps its tasks out, or written again they land under another note.
     private fun tasksLost(conclusion: String, found: List<String>, answer: String): List<String> {
         val told = conclusion.lowercase()
         val said = answer.lowercase()

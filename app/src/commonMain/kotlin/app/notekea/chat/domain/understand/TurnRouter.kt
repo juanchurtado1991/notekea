@@ -28,7 +28,7 @@ class TurnRouter(
 
     /**
      * The request a turn works on: [task], or the [earlier] one and [task] when [task] only goes on with it ("créala"
-     * after "…quiero guardarlas en una nota nueva" made an empty note, the dogfood round of 2026-12-08).
+     * after "…quiero guardarlas en una nota nueva" made an empty note).
      */
     suspend fun requestOf(task: String, earlier: String?): String {
         if (earlier.isNullOrBlank()) return task
@@ -51,8 +51,8 @@ class TurnRouter(
 
         if (route.kind !in WEB_WORKS) return route
 
-        // The web's offer taken asks for it by the app's own words: copied by the model, a long question was cut,
-        // and the notes were searched again (the first batch's web 5, 2026-12-15).
+        // The web's offer taken asks for it by the app's own words: copied by the model, a long question may be cut,
+        // and the notes searched again.
         val isOffered = WebAsked.isOfferTaken(task = task)
 
         // A page's address the person writes asks for the web by itself, but of a change, which reads that page alone
@@ -64,12 +64,12 @@ class TurnRouter(
                 isPaged ||
                 asked?.isWeb == true
 
-        // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
-        // question they do not hold offers the web.
+        // The web only when the person asks for it: otherwise the notes answer, and a question they do not hold offers
+        // the web.
         val isPrivate = isWeb && isAboutPerson(task = task)
 
         // "Busca en internet: como arreglo un iphone" asks how, yet the web in its words: a search, never help with
-        // the app, which explained how to search instead (the web offer's own request, 2026-12-14).
+        // the app, which would explain how to search instead.
         val isSearch = route.kind == WorkKind.HELP || (isOffered && route.kind == WorkKind.ASK)
         val kind = if (isSearch) WorkKind.WEB else route.kind
         if (isWeb && !isPrivate) return route.copy(kind = kind, isWeb = true)
@@ -135,8 +135,7 @@ class TurnRouter(
     }
 
     // A skill's own tools are only for its work: a step made twice is not followed by cards or a chart. With none
-    // chosen, a router that failed too, every skill's tools are withheld: its route offered them all (the review of
-    // 2026-12-19, L7).
+    // chosen, a router that failed too, every skill's tools are withheld, never all offered.
     private fun routeOf(kind: WorkKind, skills: List<Skill>, skill: Skill?): TurnRoute {
         val withheld =
             skills.flatMap { it.tools } - skill?.tools.orEmpty() + skill?.instead.orEmpty()
@@ -151,7 +150,7 @@ class TurnRouter(
     // A skill whose work is an answer writes a note only when the person's words ask for one; a text the request
     // gives (an answer typed to be saved, "guárdalo" and the summary) is written.
     private fun isAnswered(said: WorkKind, task: String, skill: Skill?, asked: Asked?): Boolean {
-        // "garden plan in one line pls" wrote the whole note again as a line (practice, 2026-12-18).
+        // "garden plan in one line pls" is an answer asked short, not the note written again as a line.
         val isShort =
             said == WorkKind.WRITE &&
                 skill == null &&
@@ -184,9 +183,9 @@ class TurnRouter(
     }
 
     // A change the newest message asks for, when the request it goes on with was a question: "ok ponle un total a la
-    // tabla" after two questions of the budget was routed with them as one, and answered (held-out 2, batch 20k). The
-    // message is routed with those before it as context ("and in my Recipes folder" alone reads as a move, the
-    // review), and a change it asks is the turn's work, the questions before it read with it.
+    // tabla" after two questions of the budget, routed with them as one, would be answered. The message is routed
+    // with those before it as context ("and in my Recipes folder" alone reads as a move), and a change it asks is
+    // the turn's work, the questions before it read with it.
     private suspend fun changeAskedLast(
         task: String,
         skills: List<Skill>,
@@ -226,7 +225,7 @@ class TurnRouter(
 
     // The work is said by the person's words; a long text given for a note is shown by its start and its end, where
     // words asking for it may stand ("…\n\nguárdalo en Recetas"). Shown whole, an overview to be saved ("ok save
-    // that" and its 40 lines) was routed to ask, and nothing was saved (held-out 12, the 12B at 4 bits, batch 18q).
+    // that" and its 40 lines) is routed to ask, and nothing is saved.
     private fun shownOf(task: String): String {
         val given = PastedText
             .of(request = task)
@@ -262,7 +261,7 @@ class TurnRouter(
 
         // The works that can use the web: only they are asked whether the request needs it. Help is asked too, as a
         // search asked in the person's words is no question about the app, and organizing, as "look it up online and
-        // add it to the note" is often routed there (practice web of 2026-12-17).
+        // add it to the note" is often routed there.
         val WEB_WORKS = setOf(
             WorkKind.ASK,
             WorkKind.WRITE,
