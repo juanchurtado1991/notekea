@@ -1,6 +1,7 @@
 package app.notekea.connections.presentation
 
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.semantics.SemanticsActions
@@ -33,6 +34,10 @@ import kotlin.test.assertTrue
 class ConnectionItemsScreenTest {
     private val clock = SceneClock(frames = 5)
     private val sent = mutableListOf<String>()
+
+    /** The keys of the rows the last [render] showed. */
+    private var keys = emptyList<Any>()
+
     private val actions = ConnectionActions(
         onOpen = { sent += "open ${it.value}" },
         onReveal = { path, range -> sent += "reveal ${path.value} $range" },
@@ -62,6 +67,18 @@ class ConnectionItemsScreenTest {
                 listOf("Related", "Related notes need the search model, which could not be loaded.")
             ),
             actual = listOf(empty, failed)
+        )
+    }
+
+    @Test
+    fun `a line ends the note above its connections, and there is none without them`() {
+        render(mentions = MENTIONS)
+        val withConnections = keys
+        render(related = RelatedNotesState(isIndexReady = true))
+
+        assertEquals(
+            expected = Pair<Any?, List<Any>>(FOOT_LINE_KEY, emptyList()),
+            actual = withConnections.firstOrNull() to keys
         )
     }
 
@@ -237,16 +254,19 @@ class ConnectionItemsScreenTest {
         onScene: (ImageComposeScene) -> Unit = {}
     ): List<String> {
         var texts = emptyList<String>()
+        val list = LazyListState()
 
         UiThread.run {
             ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
-                    LazyColumn {
-                        listOf(true, false).forEach { isLinked ->
-                            mentionItems(mentions, isLinked, onMentionsIntent, actions) { it() }
-                        }
-
-                        relatedItems(related, {}, actions) { it() }
+                    LazyColumn(state = list) {
+                        connectionItems(
+                            related = related,
+                            mentions = mentions,
+                            onRelatedIntent = {},
+                            onMentionsIntent = onMentionsIntent,
+                            actions = actions
+                        ) { it() }
                     }
                 }
             }.use { scene ->
@@ -255,6 +275,7 @@ class ConnectionItemsScreenTest {
                 hoverText?.let { hover(scene = scene, text = it) }
 
                 texts = scene.texts()
+                keys = list.layoutInfo.visibleItemsInfo.map { it.key }
                 onScene(scene)
 
                 clicks.forEach {
