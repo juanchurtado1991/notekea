@@ -1,12 +1,9 @@
 package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.model.ModelJson
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.writing.PastedText
-import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -45,21 +42,14 @@ internal class RequestReader(
     }
 
     private suspend fun readOf(said: String): Asked? {
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = RequestPrompt.of(said = said),
-                options = GenerationOptions(
-                    maxTokens = llmEngine.countTokens(text = RequestPrompt.longestOf(said = said)),
-                    temperature = 0f,
-                    jsonSchema = RequestPrompt.SCHEMA
-                )
-            )
-        } catch (_: LlmException) {
-            return null
-        }
+        val fields = ModelQuestion.fieldsOf(
+            llmEngine = llmEngine,
+            modelJson = modelJson,
+            messages = RequestPrompt.of(said = said),
+            maxTokens = llmEngine.countTokens(text = RequestPrompt.longestOf(said = said)),
+            schema = RequestPrompt.SCHEMA
+        ) ?: return null
 
-        val fields = modelJson.fields(json = json) ?: return null
         val changes = fields[RequestPrompt.CHANGES].orEmpty().lines()
 
         return Asked(

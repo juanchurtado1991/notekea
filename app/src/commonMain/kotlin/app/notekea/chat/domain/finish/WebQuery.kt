@@ -1,13 +1,11 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.model.ModelJson
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -24,25 +22,16 @@ class WebQuery(
         val said = PastedText.wordsOf(request = task)
         val reply = "{\n  \"$QUERY\": \"${said.take(n = MOST_CHARS)}\"\n}"
 
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = messagesOf(task = said),
-                options = GenerationOptions(
-                    maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
-                    temperature = 0f,
-                    jsonSchema = SCHEMA
-                )
-            )
-        } catch (_: LlmException) {
-            return null
-        }
+        // A model that failed has no query, as one whose query is not made of the request's words.
+        val fields = ModelQuestion.fieldsOf(
+            llmEngine = llmEngine,
+            modelJson = modelJson,
+            messages = messagesOf(task = said),
+            maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
+            schema = SCHEMA
+        )
 
-        val query = modelJson
-            .fields(json = json)
-            ?.get(QUERY)
-            ?.trim()
-            .orEmpty()
+        val query = fields?.get(QUERY)?.trim().orEmpty()
 
         val asked = wordsOf(text = said).toSet()
         val isTheirs = query.isNotEmpty() && wordsOf(text = query).all { it in asked }

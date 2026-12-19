@@ -4,14 +4,12 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.model.ModelJson
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 
 /**
  * The notes of a change to many, each marked by the model as one the task asks to change or not, by what it holds,
@@ -61,30 +59,22 @@ internal class ProposalReview(
         val ids = notes.indices.map { "\"$ID${it + 1}\"" }
         val mark = "{\"enum\":[\"${FramePrompts.YES}\",\"${FramePrompts.NO}\"]}"
 
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = listOf(
-                    ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
-                    ChatMessage(
-                        role = ChatRole.USER,
-                        text = "What was found:\n${found.joinToString(separator = "\n\n")}\n\n" +
-                            "Request: ${state.task}\n\nNotes:\n$listed"
-                    )
-                ),
-                options = GenerationOptions(
-                    maxTokens = TOKENS + MARK_TOKENS * notes.size,
-                    temperature = 0f,
-                    jsonSchema = "{\"type\":\"object\",\"properties\":{" +
-                        ids.joinToString(separator = ",") { "$it:$mark" } +
-                        "},\"required\":[${ids.joinToString(separator = ",")}]}"
+        return ModelQuestion.fieldsOf(
+            llmEngine = llmEngine,
+            modelJson = modelJson,
+            messages = listOf(
+                ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
+                ChatMessage(
+                    role = ChatRole.USER,
+                    text = "What was found:\n${found.joinToString(separator = "\n\n")}\n\n" +
+                        "Request: ${state.task}\n\nNotes:\n$listed"
                 )
-            )
-        } catch (_: LlmException) {
-            return null
-        }
-
-        return modelJson.fields(json = json)
+            ),
+            maxTokens = TOKENS + MARK_TOKENS * notes.size,
+            schema = "{\"type\":\"object\",\"properties\":{" +
+                ids.joinToString(separator = ",") { "$it:$mark" } +
+                "},\"required\":[${ids.joinToString(separator = ",")}]}"
+        )
     }
 
     // The notes the changes act on, each once, as they were written: a new note's sources are what it is written
