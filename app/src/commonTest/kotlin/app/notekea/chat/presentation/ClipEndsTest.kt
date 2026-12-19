@@ -20,6 +20,7 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -52,13 +53,20 @@ class ClipEndsTest : ViewModelTestBase() {
             vaultPath: String,
             pages: List<SourcePage>,
             onProgress: suspend (PageProgress) -> Unit
-        ): List<ClippedPage> = pages.map {
-            ClippedPage(
-                path = RelativePath(value = "Web sources/Docs/Store.md"),
-                text = "A store needs the shop plugin."
-            )
+        ): List<ClippedPage> {
+            held?.await()
+
+            return pages.map {
+                ClippedPage(
+                    path = RelativePath(value = "Web sources/Docs/Store.md"),
+                    text = "A store needs the shop plugin."
+                )
+            }
         }
     }
+
+    // A clip waits for it, when set.
+    private var held: CompletableDeferred<Unit>? = null
 
     // Whether the model fails on the answer from the pages clipped.
     private var failsOnPages = false
@@ -89,6 +97,27 @@ class ClipEndsTest : ViewModelTestBase() {
             assertEquals(
                 expected = TurnOutcome.FAILED to ChatError.Model(error = LlmError.EngineFailed),
                 actual = clipped.outcome to clipped.error
+            )
+        }
+
+    @Test
+    fun `a clip stopped before it answered keeps its pages, which clip again`() =
+        runTest(testDispatcher) {
+            val viewModel = withSites()
+            held = CompletableDeferred()
+            clipped(viewModel = viewModel)
+            send(viewModel, ChatIntent.OnStop)
+            val stopped = viewModel.state.value.entries.last()
+            held = null
+            send(viewModel, ChatIntent.OnSiteClip(id = stopped.id))
+
+            assertEquals(
+                expected = listOf<Any?>(TurnOutcome.STOPPED, listOf(page), TurnOutcome.ANSWERED),
+                actual = listOf(
+                    stopped.outcome,
+                    stopped.sitePages,
+                    viewModel.state.value.entries.last().outcome
+                )
             )
         }
 
