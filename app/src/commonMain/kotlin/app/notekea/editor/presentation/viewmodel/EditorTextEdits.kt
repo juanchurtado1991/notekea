@@ -1,7 +1,9 @@
 package app.notekea.editor.presentation.viewmodel
 
 import androidx.compose.ui.text.TextRange
+import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.tasks.TaskFinder
@@ -9,6 +11,8 @@ import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.ListAction
 import app.notekea.editor.domain.ListEditing
 import app.notekea.editor.domain.MarkdownFormatter
+import app.notekea.editor.domain.NoteBlocks
+import app.notekea.editor.domain.NoteCard
 import app.notekea.editor.domain.TableAction
 import app.notekea.editor.domain.TableEditing
 import app.notekea.editor.presentation.model.EditorEffect
@@ -139,7 +143,37 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
         pickerSelection = null
 
-        return selection
+        return outsideCard(selection = selection)
+    }
+
+    /** What is inserted with a card selected goes on a line of its own under it, never in its place. */
+    fun outsideCard(selection: TextRange): TextRange {
+        val text = host.buffer.text
+        val hasCards = !host.state.value.isSourceMode && text.isNotEmpty()
+        if (!hasCards) return selection
+        val blocks = NoteBlocks.of(text = text, isDeck = host.state.value.isDeck)
+        val block = blocks.at(offset = selection.min)
+        val start = blocks.start(index = block)
+        val end = blocks.end(index = block)
+
+        val card = NoteCard
+            .of(
+                text = text.substring(startIndex = start, endIndex = end),
+                start = start,
+                isDeck = host.state.value.isDeck
+            )
+            ?.takeIf { selection.max <= it.end }
+            ?: return selection
+
+        val under = card.end + 1
+
+        val hasEmptyLine = under <= text.length && text.lineEndAt(index = under) == under
+
+        if (!hasEmptyLine) {
+            host.buffer.edit { replace(start = card.end, end = card.end, text = NEW_LINE) }
+        }
+
+        return TextRange(index = under)
     }
 
     /**

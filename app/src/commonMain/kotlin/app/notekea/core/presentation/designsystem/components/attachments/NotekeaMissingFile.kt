@@ -77,6 +77,8 @@ fun NotekeaMissingFile(
             NotekeaButton(
                 text = locateLabel,
                 onClick = onLocate,
+                // The note's menu for the file is at the card's corner, beside the button.
+                modifier = Modifier.padding(end = NotekeaDimensions.CompactControlSize),
                 style = NotekeaButtonStyle.SECONDARY
             )
         }

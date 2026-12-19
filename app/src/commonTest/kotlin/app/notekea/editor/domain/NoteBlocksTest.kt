@@ -33,10 +33,35 @@ class NoteBlocksTest {
     }
 
     @Test
+    fun `in a deck, text right under a card is a block of its own`() {
+        assertEquals(
+            expected = listOf("Q::A\n", "After\n"),
+            actual = blocksOf(text = "Q::A\nAfter\n", isDeck = true)
+        )
+    }
+
+    @Test
+    fun `the line being typed is not yet a card, and its fence does not take the rest of the note`() {
+        assertEquals(
+            expected = listOf("Q::A\n", "R::B\n", "One\n\n", "```\n", "Two\n"),
+            actual = blocksOf(text = "Q::A\nR::B\n", isDeck = true, written = 5) +
+                blocksOf(text = "One\n\n```\nTwo\n", written = 5)
+        )
+    }
+
+    @Test
     fun `a note is cut at its blank lines and each block keeps the blank lines after it`() {
         assertEquals(
             expected = listOf("# Arepas\n\n", "Mix the flour.\nAdd water.\n\n\n", "Rest the dough.\n"),
             actual = blocksOf(text = "# Arepas\n\nMix the flour.\nAdd water.\n\n\nRest the dough.\n")
+        )
+    }
+
+    @Test
+    fun `a divider is a block of its own, and dashes right under a text are its title's`() {
+        assertEquals(
+            expected = listOf("One\n", "***\n", "Two\n\n", "---\n", "# Three\n", "---\n", "Four\n---\n"),
+            actual = blocksOf(text = "One\n***\nTwo\n\n---\n# Three\n---\nFour\n---\n")
         )
     }
 
@@ -64,7 +89,7 @@ class NoteBlocksTest {
         val code = "```sh\n# a comment\n```\n"
 
         assertEquals(
-            expected = listOf("Intro\n", "## Dough\nMix.\n", "###### Rest\n$code", "#hashtag and ####### seven\n"),
+            expected = listOf("Intro\n", "## Dough\nMix.\n", "###### Rest\n", code, "#hashtag and ####### seven\n"),
             actual = blocksOf(text = "Intro\n## Dough\nMix.\n###### Rest\n$code\n#hashtag and ####### seven\n")
                 .map {
                     it.trimEnd('\n') + "\n"
@@ -80,6 +105,30 @@ class NoteBlocksTest {
         assertEquals(
             expected = listOf("Before\n\n", tildes, long, "After"),
             actual = blocksOf(text = "Before\n\n$tildes${long}After")
+        )
+    }
+
+    @Test
+    fun `a file's line and a code block are blocks of their own, with no blank line around them`() {
+        val code = "```\none\n\ntwo\n```\n"
+
+        assertEquals(
+            expected = listOf("Text\n", "![[a.png]]\n", "![[b.pdf]]\n", code, "More\n"),
+            actual = blocksOf(text = "Text\n![[a.png]]\n![[b.pdf]]\n${code}More\n")
+        )
+    }
+
+    @Test
+    fun `a file in a line of text, and code in a quote or a list, stay in their block`() {
+        val texts = listOf(
+            "See ![[a.png]]\nMore",
+            "> one\n> ```\n> code\n> ```\n> two",
+            "- one\n  ```\n  code\n  ```\n- two"
+        )
+
+        assertEquals(
+            expected = texts.map { listOf(it) },
+            actual = texts.map { blocksOf(text = it) }
         )
     }
 
@@ -140,8 +189,12 @@ class NoteBlocksTest {
         )
     }
 
-    private fun blocksOf(text: String, isDeck: Boolean = false): List<String> {
-        val blocks = NoteBlocks.of(text = text, isDeck = isDeck)
+    private fun blocksOf(
+        text: String,
+        isDeck: Boolean = false,
+        written: Int? = null
+    ): List<String> {
+        val blocks = NoteBlocks.of(text = text, isDeck = isDeck, written = written)
 
         return List(size = blocks.size) {
             text.substring(
