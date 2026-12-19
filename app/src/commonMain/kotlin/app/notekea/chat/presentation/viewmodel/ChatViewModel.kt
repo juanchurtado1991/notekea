@@ -102,7 +102,9 @@ class ChatViewModel(
         vaultPath = vaultPath,
         sources = sources,
         host = host,
-        onAnswered = { keeping.save() }
+        onAnswered = { keeping.save() },
+        // A clip's model failure shows on the model as a turn's does (the review of 2026-12-19).
+        onModelFailed = { modelCheck.noteOf(error = it) }
     )
 
     private val attaching = ChatAttaching(
