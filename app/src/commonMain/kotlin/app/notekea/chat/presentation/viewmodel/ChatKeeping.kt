@@ -89,7 +89,11 @@ internal class ChatKeeping(
         compaction = host.launch { compacted() }
     }
 
-    /** The chat so far written into its summary before a question asked after a while. */
+    /**
+     * The chat so far written into its summary before a question asked after a while: the one compaction running, so
+     * another asked meanwhile waits for none of its own. Run in place, it left [compaction] unset, and a second one
+     * ran beside it, its end clearing Compacting early (the review of 2026-12-19, P7).
+     */
     suspend fun compactIfIdle() {
         val now = clock.now()
 
@@ -98,7 +102,10 @@ internal class ChatKeeping(
         } == true
 
         lastAsked = now
-        if (isIdle && compaction?.isActive != true) compacted()
+        if (!isIdle || compaction?.isActive == true) return
+        val running = host.launch { compacted() }
+        compaction = running
+        running.join()
     }
 
     /** The conversation written to the vault's history; the memory measured again first. */
