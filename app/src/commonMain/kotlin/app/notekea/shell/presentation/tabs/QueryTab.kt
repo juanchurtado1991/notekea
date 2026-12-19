@@ -10,6 +10,8 @@ import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.view.LocalQueryBlock
+import app.notekea.query.domain.QueryResult
+import app.notekea.query.domain.VaultQuery
 import app.notekea.query.presentation.QueryBlock
 import app.notekea.query.presentation.QueryEffect
 import app.notekea.query.presentation.QueryIntent
@@ -100,6 +102,8 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
 /** What the notes' query blocks follow, for [content]: each runs against the notes [query] knows. */
 @Composable
 internal fun FollowQueryBlocks(query: QueryViewModel, content: @Composable () -> Unit) {
+    val found = remember(query) { mutableMapOf<VaultQuery, QueryResult>() }
+
     val block: @Composable (String, String) -> Unit = remember(query) {
         { text, source ->
             val queryState by query.state.collectAsState()
@@ -112,7 +116,8 @@ internal fun FollowQueryBlocks(query: QueryViewModel, content: @Composable () ->
                 onIntent = query::onIntent,
                 notice = queryState.notice.takeIf {
                     it is QueryNotice.WriteFailed
-                }
+                },
+                found = found
             )
         }
     }
