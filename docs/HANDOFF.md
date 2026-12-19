@@ -114,6 +114,14 @@ so byte-identical prompts could not be promised. The refactor was proven by a re
 the eight suites and both pools asked the model nothing and gave the same results. Measured on this PC's GPU against
 main measured there too: suite 58/66 (main 58), first batch 26/32 (26), sealed batch 30/32 (30), pool 389+391 = 780
 (main 388+391 = 779), no note changed unasked, none lost.
+Then, same branch: P1 fixed (the failed turn still shows FAILED, as the existing test expects; the panel keeps the
+turns and their Retry shown, and a turn that ends without a model failure sets the model back to READY). Step 5 done
+after all: what a turn found is typed by its origin (`Found`, `FoundOrigin`), and `isResult` and the bracket check
+are functions of the origin that answer exactly as the prefix checks did (a tool's result, a held call and a cut entry
+are still told by their text, which keeps the old quirks). Also: the copied-words check is one (`CopiedWords`, an
+explicit option for the two readers' difference), the "ending tools" and withheld-tools decisions are one each,
+`ChatAsking` takes the turn starting out of `ChatViewModel`, and the chat's history comments moved to
+`docs/chat-history-notes.md`. To prove: replay-only run of the suites (no prompt should change).
 
 **2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
 what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,

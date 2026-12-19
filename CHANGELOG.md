@@ -108,6 +108,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A model that fails on the final answer, or while answering from clipped pages, says so with Retry instead of "not
   found"; a stopped clip keeps its pages to clip again; a follow-up whose turn fails leaves its card as it was.
 - The vault's charts are offered to the chat again; a list numbered with many digits takes its next number.
+- A model that fails in one turn (a prompt over its context, say) no longer hides the chat until it is reopened: the
+  turns stay shown with their Retry, and a turn that then answers shows the model ready again.
 - Ask about Settings and Kanban's "Describe what you want" no longer take a question when there is no AI model, or
   the one chosen does not fit this computer's memory: as the chat, they say why with Choose a model, and come back
   once a model can answer. Kanban said "could not be turned into rules" when the model did not fit.
