@@ -49,9 +49,10 @@ class ConnectionItemsScreenTest {
             related = RelatedNotesState(isIndexReady = true, error = IndexRunError.Model)
         )
 
+        val titles = listOf("Linked from", "Mentioned without a link", "Related")
+
         assertTrue(
-            actual = listOf("Linked from", "Mentioned without a link", "Related").all { it in shown } &&
-                shown.count { it == "1" } == 3,
+            actual = shown.containsAll(elements = titles) && shown.count { it == "1" } == 3,
             message = shown.toString()
         )
 
