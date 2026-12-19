@@ -216,7 +216,7 @@ internal class TurnEnd(
         val isPrivate = state.isPrivate || (
             isOffered &&
                 !state.isWeb &&
-                isAboutPerson(state.task)
+                isOfPerson(state = state)
             )
 
         val isWebOffered = isOffered && !isPrivate
@@ -248,6 +248,10 @@ internal class TurnEnd(
             null -> isOfNoNote(state = state)
         }
     }
+
+    // Whether the task is about a private person: the router's answer when it asked, else asked once and kept.
+    private suspend fun isOfPerson(state: TurnState): Boolean =
+        state.person.firstOrNull() ?: isAboutPerson(state.task).also { state.person += it }
 
     // Neither a page read nor a sum worked out is the notes lacking it.
     private fun isOfNoNote(state: TurnState): Boolean =
@@ -373,7 +377,7 @@ internal class TurnEnd(
         val isPrivate =
             step is AgentStep.Finished &&
                 step.isWebOffered &&
-                (state.isPrivate || isAboutPerson(state.task))
+                (state.isPrivate || isOfPerson(state = state))
 
         return when {
             step !is AgentStep.Finished || !step.isWebOffered -> step
