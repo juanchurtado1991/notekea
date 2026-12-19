@@ -29,7 +29,6 @@ private const val OUTLINE_SHOWN = "Arepas guide"
 private const val NARROW_WIDTH = 900
 private const val NARROW_HEIGHT = 800
 private const val NOTE_INFO = "Note info"
-private const val WIDE_WIDTH = 1900
 
 /** The cases of 1.9, the outline beside the note and the side panel (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.outlineCases() {
@@ -152,7 +151,7 @@ private fun SuiteBuilder.sidePanelHides() {
 private fun SuiteBuilder.narrowSidePanel() {
     automated(
         id = "1.9-07",
-        title = "In a narrow window the side panel floats over the note, and the outline is a button",
+        title = "In a narrow window the side panel floats over the note, and the outline still opens",
         window = WindowSize(width = NARROW_WIDTH, height = NARROW_HEIGHT)
     ) {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
@@ -178,16 +177,25 @@ private fun SuiteBuilder.outlineOfNewNote() {
 }
 
 private fun SuiteBuilder.outlineInMargin() {
-    automated(
-        id = "1.9-09",
-        title = "In a wide window the outline sits in the note's margin, without its button",
-        window = WindowSize(width = WIDE_WIDTH, height = NARROW_HEIGHT)
-    ) {
-        openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
-        expectInOutline(heading = "Cooking")
-        expectNoLabel(label = "Outline")
-        clickInOutline(heading = "Serving")
-        expectSelected(heading = "Serving")
+    manual(id = "1.9-09", reason = ManualReason.EYES) {
+        prepare(PLAYGROUND)
+        title(text = "El índice en el borde de la nota")
+
+        steps(
+            text =
+            "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre " +
+                "la nota Editor › Outline practice y desplázala despacio.\n3. Pasa el ratón " +
+                "por las rayitas del borde derecho, haz clic en Serving y aleja el ratón."
+        )
+
+        expected(
+            text =
+            "En el borde derecho hay una rayita por encabezado, más corta cuanto más " +
+                "profundo, sin quitarle ancho al texto; la del encabezado actual va en azul y " +
+                "sigue al desplazarse. Al pasar el ratón se abre una tarjeta con los " +
+                "encabezados sobre la nota; Serving lleva a ese encabezado y la tarjeta se " +
+                "cierra al alejar el ratón."
+        )
     }
 }
 
@@ -205,12 +213,6 @@ private fun CaseScope.typeInNoteBody(text: String) {
             clickWhenStill()
             performTextInput(text = text)
         }
-}
-
-private fun CaseScope.expectNoLabel(label: String) {
-    ui.waitUntil(timeoutMillis = 10_000) {
-        !hasLabel(label = label)
-    }
 }
 
 private fun CaseScope.expectSelected(heading: String) {

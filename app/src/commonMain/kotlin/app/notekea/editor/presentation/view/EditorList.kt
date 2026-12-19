@@ -24,7 +24,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -68,9 +67,6 @@ private const val PREVIEW_WIDTH_DP = 760
 private const val SKELETON_KEY = "skeleton"
 private val SKELETON_WIDTHS = listOf(0.9f, 0.75f, 0.85f, 0.6f, 0.8f, 0.4f)
 internal const val TOOLBAR_KEY = "toolbar"
-
-/** The room kept free at the page's right for the outline in the margin; the page is centred in what is left. */
-internal val LocalPageEndRoom = staticCompositionLocalOf { 0.dp }
 
 /**
  * The page's width as the pane allows and Settings → Editor asks ([lineWidth]): wide, [PAGE_SHARE] of it between
@@ -128,8 +124,7 @@ internal fun EditorList(
     header: EditorHeaderData,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
-    modifier: Modifier = Modifier,
-    outlineButton: (@Composable () -> Unit)? = null
+    modifier: Modifier = Modifier
 ) {
     val defaultBringIntoView = LocalBringIntoViewSpec.current
     val marks = rememberFindMarks(find = state.find)
@@ -157,7 +152,6 @@ internal fun EditorList(
                             propertyChoices = state.propertyChoices,
                             platformConventions = platformConventions,
                             onIntent = onIntent,
-                            outline = outlineButton,
                             modifier = Modifier.onSizeChanged {
                                 page.toolbarHeight = it.height.toFloat()
                             },
@@ -306,7 +300,7 @@ private fun PageItem(
     content: @Composable () -> Unit
 ) {
     Box(
-        modifier = modifier.fillMaxWidth().padding(end = LocalPageEndRoom.current),
+        modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.TopCenter
     ) {
         val column = Modifier

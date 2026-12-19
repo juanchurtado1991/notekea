@@ -18,23 +18,20 @@ private const val WAIT_MILLIS = 10_000L
 fun inOutline(heading: String): SemanticsMatcher = hasText(text = heading) and
     hasAnyAncestor(matcher = hasContentDescription(value = OUTLINE_LABEL))
 
-/**
- * Shows the note's outline: a wide pane has it in the margin already, a narrow one opens it from its toolbar button
- * (the Auto-Test window's default width gives the note a narrow pane).
- */
+/** Shows the note's outline: a click on its dashes at the page's right edge opens the headings' card. */
 fun CaseScope.showOutline() {
-    awaitOutline(failure = "expected the outline, in the margin or as a button") {
+    awaitOutline(failure = "expected the outline's dashes at the page's edge") {
         hasLabel(label = OUTLINE_LABEL) || hasLabel(label = OUTLINE_BUTTON)
     }
 
     if (!hasLabel(label = OUTLINE_LABEL)) clickIcon(label = OUTLINE_BUTTON)
 
-    awaitOutline(failure = "expected the outline to open from its button") {
+    awaitOutline(failure = "expected the outline's card to open from its dashes") {
         hasLabel(label = OUTLINE_LABEL)
     }
 }
 
-/** Waits until a note without headings shows no outline: no list in the margin and no button on the toolbar. */
+/** Waits until a note without headings shows no outline: no dashes and no card. */
 fun CaseScope.expectNoOutline() {
     step(description = "Expect no outline")
 
@@ -53,7 +50,7 @@ fun CaseScope.expectInOutline(heading: String) {
     ) { shown(heading = heading) }
 }
 
-/** Shows the outline, then clicks [heading] in it; a narrow pane's outline closes as the note goes there. */
+/** Shows the outline, then clicks [heading] in it. */
 fun CaseScope.clickInOutline(heading: String) {
     showOutline()
     step(description = "Click “$heading” in the outline")
