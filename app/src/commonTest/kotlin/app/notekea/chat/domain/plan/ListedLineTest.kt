@@ -31,6 +31,19 @@ class ListedLineTest {
         )
     }
 
+    // The review of 2026-12-19 (T11): a list numbered past an Int threw while the append was composed.
+    @Test
+    fun `a line under a list numbered with many digits takes the next number`() {
+        val written = listOf("9. Mix\n10. Fold", "9999999998. Mix\n9999999999. Fold").map {
+            ListedLine.of(text = "Rest it", body = it)
+        }
+
+        assertEquals(
+            expected = listOf("11. Rest it", "10000000000. Rest it"),
+            actual = written
+        )
+    }
+
     @Test
     fun `any other text, or one under no list, stays as it is`() {
         val list = "- Dune\n- Sapiens"
