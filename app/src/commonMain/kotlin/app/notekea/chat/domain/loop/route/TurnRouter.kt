@@ -122,10 +122,11 @@ class TurnRouter(
                 )
             )
         } catch (_: LlmException) {
-            return NONE
+            return routeOf(kind = WorkKind.ASK, skills = skills, skill = null)
         }
 
-        val fields = modelJson.fields(json = json) ?: return NONE
+        val fields = modelJson.fields(json = json)
+            ?: return routeOf(kind = WorkKind.ASK, skills = skills, skill = null)
 
         val skill = skills.firstOrNull { skill ->
             skill.name == fields[SKILL]
@@ -142,7 +143,13 @@ class TurnRouter(
             said
         }
 
-        // A skill's own tools are only for its work: a step made twice is not followed by cards or a chart.
+        return routeOf(kind = kind, skills = skills, skill = skill)
+    }
+
+    // A skill's own tools are only for its work: a step made twice is not followed by cards or a chart. With none
+    // chosen, a router that failed too, every skill's tools are withheld: its route offered them all (the review of
+    // 2026-12-19, L7).
+    private fun routeOf(kind: WorkKind, skills: List<Skill>, skill: Skill?): TurnRoute {
         val withheld =
             skills.flatMap { it.tools } - skill?.tools.orEmpty() + skill?.instead.orEmpty()
 
@@ -281,7 +288,5 @@ class TurnRouter(
             WorkKind.WEB,
             WorkKind.HELP
         )
-
-        val NONE = TurnRoute(kind = WorkKind.ASK, skill = null)
     }
 }
