@@ -208,10 +208,15 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             send(viewModel, ChatIntent.OnIndexChange(isReady = true))
             send(viewModel, ChatIntent.OnQuestionChange(text = "how do I open a store?"))
             viewModel.onIntent(intent = ChatIntent.OnSend)
-            viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = "Tell me more"))
+            val answering = viewModel.state.value.entries.last().id
+
+            viewModel.onIntent(
+                intent = ChatIntent.OnFollowUp(id = answering, text = "Tell me more")
+            )
+
             val during = viewModel.state.value.entries.size
             advanceUntilIdle()
-            send(viewModel, ChatIntent.OnFollowUp(text = "Tell me more"))
+            send(viewModel, ChatIntent.OnFollowUp(id = answering, text = "Tell me more"))
 
             assertEquals(
                 expected = listOf(1, 2),

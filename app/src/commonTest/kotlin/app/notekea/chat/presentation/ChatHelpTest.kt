@@ -164,7 +164,14 @@ class ChatHelpTest : ViewModelTestBase() {
             route = """{"work":"talk","skill":"none"}"""
 
             asked(viewModel = viewModel, question = "hola")
-            viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = "Recetas…"))
+
+            viewModel.onIntent(
+                intent = ChatIntent.OnFollowUp(
+                    id = viewModel.state.value.entries.last().id,
+                    text = "Recetas…"
+                )
+            )
+
             advanceUntilIdle()
 
             assertEquals(

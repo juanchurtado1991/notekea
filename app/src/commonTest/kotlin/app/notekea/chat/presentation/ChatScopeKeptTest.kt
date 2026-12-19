@@ -76,7 +76,14 @@ class ChatScopeKeptTest : ViewModelTestBase() {
             asked(viewModel = viewModel, question = "flour beans")
             looked()
             val before = engine.generated.size
-            viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = "flour of plantain"))
+
+            viewModel.onIntent(
+                intent = ChatIntent.OnFollowUp(
+                    id = viewModel.state.value.entries.last().id,
+                    text = "flour of plantain"
+                )
+            )
+
             advanceUntilIdle()
             val followed = viewModel.state.value.entries.last()
 

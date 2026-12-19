@@ -95,7 +95,13 @@ class ChatLoopTest : ViewModelTestBase() {
 
             val asked = viewModel.state.value.entries.last()
 
-            viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = asked.options.first()))
+            viewModel.onIntent(
+                intent = ChatIntent.OnFollowUp(
+                    id = asked.id,
+                    text = asked.options.first()
+                )
+            )
+
             advanceUntilIdle()
 
             assertEquals(
@@ -153,7 +159,11 @@ class ChatLoopTest : ViewModelTestBase() {
             advanceUntilIdle()
 
             val typed = viewModel.state.value.entries.last()
-            viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = "Work/Budget 2026"))
+
+            viewModel.onIntent(
+                intent = ChatIntent.OnFollowUp(id = typed.id, text = "Work/Budget 2026")
+            )
+
             advanceUntilIdle()
 
             val chosen = viewModel.state.value.entries.last()
@@ -166,6 +176,31 @@ class ChatLoopTest : ViewModelTestBase() {
                         "Asked back: Which budget?\nThe person answers: Work/Budget 2026"
                 ),
                 actual = listOf(typed.question, typed.task, chosen.task)
+            )
+        }
+
+    // The review of 2026-12-19 (P3): an answer chosen under an older turn was asked as answering the newest one.
+    @Test
+    fun `an answer chosen under an older question back answers that question`() =
+        runTest(testDispatcher) {
+            val viewModel = asked()
+            val older = viewModel.state.value.entries.last()
+            route = """{"work":"talk","skill":"none"}"""
+            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "hello"))
+            viewModel.onIntent(intent = ChatIntent.OnSend)
+            advanceUntilIdle()
+
+            route = ROUTE
+
+            viewModel.onIntent(
+                intent = ChatIntent.OnFollowUp(id = older.id, text = "Work/Budget 2026")
+            )
+
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = "open the budget\n\nAsked back: Which budget?\nThe person answers: Work/Budget 2026",
+                actual = viewModel.state.value.entries.last().task
             )
         }
 
