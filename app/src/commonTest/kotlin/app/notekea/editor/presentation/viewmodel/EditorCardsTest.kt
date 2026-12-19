@@ -81,6 +81,32 @@ class EditorCardsTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `a card of the note is edited in the dialog, in its own line`() = runCardTest {
+        fixture.store.texts[DECK] = DECK_TEXT + SCHEDULED
+        send(intent = EditorIntent.OnOpen(path = DECK))
+        val start = viewModel.buffer.text.indexOf(string = "Rent?")
+        val line = SCHEDULED.lines().first()
+        send(intent = EditorIntent.OnCardEdit(range = start until start + line.length))
+        val draft = viewModel.state.value.cardDraft
+        send(intent = EditorIntent.OnCardAdd(question = "Rent now?", answer = "700 USD"))
+
+        assertEquals(
+            expected = listOf(
+                "Rent?" to "650 USD",
+                null,
+                DECK_TEXT + SCHEDULED.replace("Rent?::650 USD", "Rent now?::700 USD")
+            ),
+            actual = listOf(
+                draft?.let {
+                    it.question to it.answer
+                },
+                viewModel.state.value.cardDraft,
+                fixture.store.texts[DECK]
+            )
+        )
+    }
+
     /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
     private fun TestScope.send(intent: EditorIntent) {
         viewModel.onIntent(intent = intent)
@@ -103,6 +129,7 @@ class EditorCardsTest : ViewModelTestBase() {
     companion object {
         private const val LEASE_TEXT = "# Lease\n\nThe rent is 650 USD.\n"
         private const val CARDS = "\n## Flashcards\n\n#flashcards\n\nRent?::650 USD\n"
+        private const val SCHEDULED = "Rent?::650 USD\n<!--SR:!2026-12-01,3,250-->\n"
         private const val SETTLE_MILLIS = 2_000L
         private const val DECK_TEXT = "---\ntags: [flashcards]\n---\n# Rent\n"
         private val DECK = RelativePath(value = "Rent.md")
