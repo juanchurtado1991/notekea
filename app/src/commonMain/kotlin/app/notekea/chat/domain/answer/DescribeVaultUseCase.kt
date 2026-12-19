@@ -51,15 +51,15 @@ class DescribeVaultUseCase(
             .inLanguage(language = language)
 
         // Room for what it is given told again: an overview giving each note's first words was cut short at 600 tokens,
-        // in the middle of its recipes (held-out 12, batch 18p). Never past the context less the prompt itself.
+        // in the middle of its recipes (held-out 12, batch 18p). Never past the context less the prompt itself, even
+        // below the usual room: it was held to that room at least, past the context (the review of 2026-12-19, L6).
         val givenTokens = messages.first().text.length / CHARS_PER_TOKEN
         val prompt = messages.joinToString(separator = "\n") { it.text }
         val context = ModelProfile.of(llmEngine = llmEngine).contextTokens
-        val room = context - llmEngine.countTokens(text = prompt)
-        val most = room.coerceAtLeast(minimumValue = MAX_TOKENS)
+        val room = (context - llmEngine.countTokens(text = prompt)).coerceAtLeast(minimumValue = 1)
 
         val options = GenerationOptions(
-            maxTokens = (MAX_TOKENS + givenTokens).coerceAtMost(maximumValue = most),
+            maxTokens = (MAX_TOKENS + givenTokens).coerceAtMost(maximumValue = room),
             temperature = 0f
         )
 
