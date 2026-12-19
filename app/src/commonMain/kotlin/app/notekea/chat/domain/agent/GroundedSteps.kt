@@ -2,6 +2,7 @@ package app.notekea.chat.domain.agent
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.Placeholders
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.core.notes.domain.RelativePath
@@ -15,16 +16,21 @@ internal object GroundedSteps {
     /** The steps whose text the model writes. */
     val WRITTEN = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
 
-    fun of(proposal: AgentProposal, read: List<RelativePath>): AgentProposal {
+    fun of(proposal: AgentProposal, read: List<RelativePath>, task: String): AgentProposal {
         if (read.isEmpty()) return proposal
 
         val names = read.map { it.bare() }
+
+        // A request that gives the note its text (`PastedText`) has it written as the person wrote it, whatever was
+        // read on the way; written from the notes, the card would show the model's text in its place.
+        val isPasted = PastedText.of(request = task) != null
 
         return proposal.copy(
             steps = proposal.steps.map { step ->
                 // A note asked for empty (no text to write) stays empty, whatever was read on the way.
                 val isFree =
                     step.kind == ActionKind.CREATE_NOTE &&
+                        !isPasted &&
                         step[ActionField.TEMPLATE] == null &&
                         step[ActionField.TEXT] != null
 
@@ -49,21 +55,6 @@ internal object GroundedSteps {
                 }
             }
         )
-    }
-
-    /**
-     * The proposal a task ends on when the model ends without one: the [planned] steps that write a note, written
-     * from what was [read]; null when the plan wrote none or nothing was read.
-     */
-    fun asked(planned: List<PlannedStep>, read: List<RelativePath>): AgentProposal? {
-        val isWriting =
-            planned.isNotEmpty() &&
-                planned.all { it.kind.isConfirmed } &&
-                planned.any { it.kind in WRITTEN }
-
-        if (!isWriting || read.isEmpty()) return null
-
-        return of(proposal = AgentProposal(steps = planned), read = read)
     }
 
     // What to write, in the model's words; the note itself written there as placeholders, before anything was read

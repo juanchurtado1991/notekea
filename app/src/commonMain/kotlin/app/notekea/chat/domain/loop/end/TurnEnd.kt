@@ -336,7 +336,8 @@ internal class TurnEnd(
                     task = state.turn.task
                 )
             ),
-            read = state.turn.reads.sources
+            read = state.turn.reads.sources,
+            task = state.task
         )
 
         val step = proposal.stepOf(
