@@ -102,7 +102,7 @@ internal fun ChatMessages(
                 if (index == entries.lastIndex) {
                     ChatFollowUps(
                         entry = entry,
-                        onAsk = { onIntent(ChatIntent.OnFollowUp(text = it)) },
+                        onAsk = { onIntent(ChatIntent.OnFollowUp(id = entry.id, text = it)) },
                         modifier = Modifier.padding(top = NotekeaDimensions.SpacingS)
                     )
                 }
@@ -289,7 +289,7 @@ private fun AnswerContent(
                 isWriting = isWriting,
                 onSourceClick = onSourceClick,
                 onOfferedClick = { onIntent(ChatIntent.OnOfferedClick(id = entry.id)) },
-                onOptionChoose = { onIntent(ChatIntent.OnFollowUp(text = it)) },
+                onOptionChoose = { onIntent(ChatIntent.OnFollowUp(id = entry.id, text = it)) },
                 onRemember = { onIntent(ChatIntent.OnRemember(line = it)) },
                 onWebSaveClose = { onIntent(ChatIntent.OnWebSaveClose(id = entry.id)) }
             )
