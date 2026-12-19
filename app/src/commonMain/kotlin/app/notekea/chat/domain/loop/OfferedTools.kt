@@ -30,6 +30,10 @@ internal object OfferedTools {
             isPageless
     }
 
+    /** What [next], the tools the next call may be, leaves once the turn must end: only those that change or end. */
+    fun leftOf(state: TurnState, next: ToolRegistry = state.tools): ToolRegistry =
+        if (state.mustEnd) next.ending() else next
+
     fun of(state: TurnState, isEnding: Boolean): ToolRegistry {
         // Held back for a question it must ask: only that one.
         val asking = state
@@ -82,8 +86,8 @@ internal object OfferedTools {
             Move.ASK !in state.asked && ChatRules.NO_ASKING.any { name -> name in state.told }
         }
 
-        val withheld = (listOfNotNull(again) + state.withheld + unasked)
-            .fold(initial = offered) { left, name -> left.without(name = name) }
+        val withheld = offered
+            .without(names = listOfNotNull(again) + state.withheld + unasked)
             .takeIf { it.tools.isNotEmpty() }
 
         return withheld ?: offered

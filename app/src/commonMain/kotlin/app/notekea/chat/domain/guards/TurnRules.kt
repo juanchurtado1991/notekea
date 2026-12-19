@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.loop.ReadFirst
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
@@ -34,7 +35,7 @@ internal class TurnRules(
     ): String? {
         if (tool == null) return "(No tool \"${call.name}\". Call one of the tools listed.)"
         val move = Move.of(call = call, tool = tool)
-        val left = if (state.mustEnd) next.ending() else next
+        val left = OfferedTools.leftOf(state = state, next = next)
 
         return rules
             .filter {
