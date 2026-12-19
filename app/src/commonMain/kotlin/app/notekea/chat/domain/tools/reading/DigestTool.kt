@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.reading
 
+import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.DistinctCalls
@@ -12,8 +13,6 @@ import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.chat.domain.writing.TextParts
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.NoteTextCache
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -116,17 +115,13 @@ class DigestTool(
     // What a part says; null when the model failed on it. The code review of 2026-11-22: the failure
     // was not caught, and one part that failed ended the whole turn.
     private suspend fun saidOf(note: OpenedNote, question: String, part: String): String? {
-        val text = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = WritePrompt.digest(request = question, name = note.shown, text = part),
-                options = GenerationOptions(maxTokens = DIGEST_TOKENS, temperature = TEMPERATURE)
-            )
-        } catch (_: LlmException) {
-            return null
-        }
+        val text = ModelQuestion.replyOf(
+            llmEngine = llmEngine,
+            messages = WritePrompt.digest(request = question, name = note.shown, text = part),
+            options = GenerationOptions(maxTokens = DIGEST_TOKENS, temperature = TEMPERATURE)
+        )
 
-        return text.trim()
+        return text?.trim()
     }
 
     companion object {

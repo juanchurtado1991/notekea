@@ -2,10 +2,7 @@ package app.notekea.chat.domain.model
 
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -26,21 +23,13 @@ internal class ModelWordsReader(
     }
 
     private suspend fun readOf(question: WordsQuestion, text: String): Map<String, String>? {
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = messagesOf(question = question, text = text),
-                options = GenerationOptions(
-                    maxTokens = question.fields.size * FIELD_TOKENS,
-                    temperature = 0f,
-                    jsonSchema = question.schema
-                )
-            )
-        } catch (_: LlmException) {
-            return null
-        }
-
-        val fields = modelJson.fields(json = json) ?: return null
+        val fields = ModelQuestion.fieldsOf(
+            llmEngine = llmEngine,
+            modelJson = modelJson,
+            messages = messagesOf(question = question, text = text),
+            maxTokens = question.fields.size * FIELD_TOKENS,
+            schema = question.schema
+        ) ?: return null
 
         return question.fields.associate { (name, _) ->
             name to copiedOf(
