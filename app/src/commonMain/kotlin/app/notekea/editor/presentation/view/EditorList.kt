@@ -383,7 +383,10 @@ private fun FollowFootReveal(page: EditorPageState, isEditable: Boolean, foot: F
     }
 }
 
-/** One item of the page, centred at a readable width with [inset] at its sides; what scrolls inside it does so as usual ([bringIntoView]). */
+/**
+ * One item of the page, centred at a readable width with [inset] at its sides; what scrolls inside it does so as usual
+ * ([bringIntoView]).
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PageItem(

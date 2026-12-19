@@ -42,9 +42,9 @@ internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): 
     )
 
 /**
- * The active note's connections at its foot: "Linked from" and "Mentioned without a link" ([mentions]), then
- * "Related" ([related]), under a line that ends the note, read from their states in the page's list. A row opens its note (a mention where it names
- * the open one), opens it beside, or links to it at the active editor's cursor, among the vault's [notes].
+ * The active note's connections under a line that ends it: "Linked from" and "Mentioned without a link" ([mentions]),
+ * then "Related" ([related]), read from their [states]. A row opens its note (a mention where it names the open one),
+ * opens it beside, or links to it at the active editor's cursor, among the vault's [notes].
  */
 internal fun connectionsFooter(
     workspace: WorkspaceViewModel,
