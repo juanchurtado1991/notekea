@@ -83,7 +83,7 @@ private fun EditorPageState.dragTarget(position: Offset): Int? {
 
     if (isInField(y = inField.y)) {
         return currentLayout()?.let {
-            shown.toNote(offset = it.getOffsetForPosition(position = inField))
+            shown.toNote(offset = it.getOffsetForPosition(position = inField - textInset))
         }
     }
 

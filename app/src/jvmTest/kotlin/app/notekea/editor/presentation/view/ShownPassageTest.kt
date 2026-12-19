@@ -8,17 +8,16 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A passage selected only to be read, as a source cited in the chat is (the developer's request of 2026-11-14): its
- * lines stay drawn as the note reads, their Markdown marks hidden, until the person selects something else.
+ * A passage selected to be read, as a source cited in the chat is (the developer's request of 2026-11-14), and any
+ * other selection or cursor: the lines stay as the note reads, their Markdown marks hidden, but in Source.
  */
 class ShownPassageTest {
-    private fun shownText(selection: TextRange, passage: IntRange?): String {
+    private fun shownText(selection: TextRange, isSource: Boolean = false): String {
         val page = EditorPageState(
             buffer = TextFieldState(initialText = BODY, initialSelection = selection),
             listState = LazyListState(),
             focusRequester = FocusRequester(),
-            isSource = { false },
-            shownPassage = { passage }
+            isSource = { isSource }
         )
 
         page.hasFocus = true
@@ -27,21 +26,15 @@ class ShownPassageTest {
     }
 
     @Test
-    fun `the passage shown keeps its marks hidden, and any other selection edits its lines as before`() {
+    fun `a selection and a cursor keep the marks hidden, and Source shows them`() {
         val passage = TextRange(start = 2, end = 10)
 
         assertEquals(
-            expected = listOf(READ, BODY, BODY),
+            expected = listOf(READ, READ, BODY),
             actual = listOf(
-                shownText(
-                    selection = passage,
-                    passage = 2..9
-                ),
-                shownText(selection = passage, passage = null),
-                shownText(
-                    selection = TextRange(index = 4),
-                    passage = 2..9
-                )
+                shownText(selection = passage),
+                shownText(selection = TextRange(index = 4)),
+                shownText(selection = passage, isSource = true)
             )
         )
     }

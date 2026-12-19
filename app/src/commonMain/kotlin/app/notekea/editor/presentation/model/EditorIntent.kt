@@ -4,7 +4,9 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.FeedIntent
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FormatAction
+import app.notekea.editor.domain.LineCompletion
 import app.notekea.editor.domain.ListAction
+import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.domain.TableAction
 import app.notekea.editor.presentation.reading.ReadLink
 import kotlinx.coroutines.CompletableDeferred
@@ -34,6 +36,9 @@ sealed interface EditorIntent {
 
     /** A chart put in the note: one of the vault's, or a new one named ([ChartPick]). */
     sealed interface ChartPicking : EditorIntent
+
+    /** A piece of the note changed by its button or its menu instead of in the text ([PieceDraft]). */
+    sealed interface Piece : EditorIntent
 
     /** The deleted note is closed instead of restored. */
     data object OnCloseDeleted : Note
@@ -69,6 +74,12 @@ sealed interface EditorIntent {
 
     /** The toolbar's Link to a note (`Mod+K`): the window lets the person pick the note to link. */
     data object OnNoteLinkRequest : Edit
+
+    /** Enter at the end of a line that starts an element ([LineCompletion]): it becomes the whole element. */
+    data object OnLineComplete : Piece
+
+    /** More › Embed a note: the window lets the person pick the note, which is shown inside this one. */
+    data object OnNoteEmbedRequest : Piece
 
     /** A `#tag` clicked: it is searched in all notes. */
     data class OnTagClick(val tag: String) : Navigation
@@ -218,9 +229,39 @@ sealed interface EditorIntent {
     /** The card's dialog closed without a card. */
     data object OnCardClose : Card
 
-    /** The card written: added at the note's end. */
+    /** The study card whose line is at [range] of the text: its dialog opens with it. */
+    data class OnCardEdit(val range: IntRange) : Card
+
+    /** The card written: added at the note's end, or in place of the one being edited. */
     data class OnCardAdd(
         val question: String,
         val answer: String
     ) : Card
+
+    /** The toolbar's Code block and Query: [content] is written in the dialog, then put where the cursor was. */
+    data class OnPieceAdd(val content: PieceContent) : Piece
+
+    /** The Edit button of the code, query, link or video title at [range] of the text: its dialog opens. */
+    data class OnPieceEdit(val range: IntRange) : Piece
+
+    /** The piece's dialog closed with no change. */
+    data object OnPieceClose : Piece
+
+    /** The piece's dialog saved: [content] takes the piece's place, or goes where the cursor was when it is new. */
+    data class OnPieceSave(val content: PieceContent) : Piece
+
+    /** The note [link] leads to is looked for in the quick switcher; its text, as it is now, is kept meanwhile. */
+    data class OnLinkNotePick(val link: PieceContent.Link) : Piece
+
+    /** The link being edited becomes the text it shows. */
+    data object OnLinkRemove : Piece
+
+    /** An image's menu: the embed at [range] asks for a [width] in dp, or for the image's own when null. */
+    data class OnEmbedResize(
+        val range: IntRange,
+        val width: Int?
+    ) : Piece
+
+    /** A card's menu: it goes from the note with its line; its file stays in the vault. */
+    data class OnCardRemove(val range: IntRange) : Piece
 }

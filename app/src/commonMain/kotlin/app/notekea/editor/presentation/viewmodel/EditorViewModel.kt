@@ -82,6 +82,7 @@ class EditorViewModel(
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host = host, textEdits = textEdits)
+    private val pieces = EditorPieces(host, textEdits, files::addVideo, files::describeVideo)
     private val cards = EditorCards(host = host, handCards = handCards)
 
     private var autosaveJob: Job? = null
@@ -100,6 +101,8 @@ class EditorViewModel(
             is EditorIntent.Edit -> onEditIntent(intent = intent)
 
             is EditorIntent.Card -> cards.on(intent = intent)
+
+            is EditorIntent.Piece -> pieces.on(intent = intent)
 
             is EditorIntent.Find -> onFindIntent(intent = intent)
 
@@ -130,7 +133,8 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFormat -> {
-                textEdits.format(action = intent.action)
+                val isTaken = pieces.takeNote(action = intent.action)
+                if (!isTaken) textEdits.format(action = intent.action)
             }
 
             is EditorIntent.OnListKey -> {
@@ -272,7 +276,8 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFocusRequest -> {
-                focus.request(path = intent.path)
+                val isBackInDialog = pieces.resumeDialog()
+                if (!isBackInDialog) focus.request(path = intent.path)
             }
 
             EditorIntent.OnBookmarkToggle -> {

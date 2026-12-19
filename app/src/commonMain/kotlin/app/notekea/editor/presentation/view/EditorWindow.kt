@@ -20,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.semantics.semantics
@@ -36,19 +38,25 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
 import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.presentation.designsystem.components.markdown.calloutColor
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.find.FindState
+import app.notekea.editor.presentation.markdown.CardInput
 import app.notekea.editor.presentation.markdown.CellInput
 import app.notekea.editor.presentation.markdown.KeepInWindow
+import app.notekea.editor.presentation.markdown.KeepMarks
 import app.notekea.editor.presentation.markdown.MarkdownOutputTransformation
 import app.notekea.editor.presentation.markdown.MarkdownStyles
 import app.notekea.editor.presentation.markdown.OnlyNewLines
+import app.notekea.editor.presentation.markdown.TypedLine
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
+import app.notekea.editor.presentation.reading.ReadLink
 import app.notekea.editor.presentation.reading.ReadingView
+import app.notekea.editor.presentation.reading.openLink
 import app.notekea.editor.presentation.toolbar.formatActions
 import app.notekea.resources.Res
 import app.notekea.resources.editor_body_label
@@ -75,6 +83,7 @@ private fun rememberHighlighting(
                 codeFontFamily = codeFontFamily
             ),
             shown = { page.shown },
+            calloutColor = { calloutColor(kind = it, colors = colors) },
             findState = { currentFind.value }
         )
     }
@@ -90,6 +99,7 @@ internal fun EditorWindow(
     page: EditorPageState,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
+    attachments: List<AttachmentView>,
     find: FindState?,
     modifier: Modifier = Modifier
 ) {
@@ -105,9 +115,15 @@ internal fun EditorWindow(
         )
     }
 
+    val currentAttachments by rememberUpdatedState(newValue = attachments)
+    val currentUriHandler by rememberUpdatedState(newValue = LocalUriHandler.current)
     val currentOnIntent by rememberUpdatedState(newValue = onIntent)
     // Changes only as the pointer crosses a link's edge: the hand is shown over it.
     var isOverLink by remember(page) { mutableStateOf(value = false) }
+
+    // On its way to a click the cursor is at its block's start for a frame, where it is not shown.
+    val isOnItsWay = page.placement != null
+    val cursorColor = if (isOnItsWay) Color.Transparent else MaterialTheme.colorScheme.primary
 
     KeepComposed(page = page)
     PlaceClick(page = page)
@@ -117,15 +133,29 @@ internal fun EditorWindow(
         inputTransformation = remember(page) {
             OnlyNewLines
                 .then(next = KeepInWindow { page.fieldRange })
+                .then(next = CardInput { page.card })
+                .then(next = KeepMarks { page.shown })
                 .then(
                     next = CellInput { page.cell != null }
                 )
+                .then(next = TypedLine { page.typedLine = it })
         },
         modifier = modifier
+            .cursorInView(page = page)
             .fillMaxWidth()
             .linkClicks(
                 page = page,
-                onIntent = { currentOnIntent }
+                onLink = {
+                    if (it is ReadLink.External) {
+                        currentUriHandler.openUri(uri = it.uri)
+                    } else {
+                        openLink(
+                            link = it,
+                            attachments = currentAttachments,
+                            onIntent = currentOnIntent
+                        )
+                    }
+                }
             )
             .linkHovers(
                 page = page,
@@ -145,16 +175,10 @@ internal fun EditorWindow(
             color = MaterialTheme.colorScheme.onSurface,
             fontFeatureSettings = NO_LIGATURES
         ),
-        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(value = cursorColor),
         onTextLayout = { getResult -> page.layout = getResult },
         outputTransformation = rememberHighlighting(page = page, find = find),
-        decorator = remember(page, onIntent) {
-            decoratorOf(
-                layout = page::currentLayout,
-                shown = { page.shown },
-                onIntent = onIntent
-            )
-        }
+        decorator = remember(page, onIntent) { decoratorOf(page = page, onIntent = onIntent) }
     )
 }
 
@@ -229,6 +253,7 @@ private fun KeepComposed(page: EditorPageState) {
             pin?.release()
             page.layout = { null }
             page.fieldPlace = null
+            page.textPlace = null
         }
     }
 }
@@ -257,6 +282,7 @@ private fun EditorWindowPreview() {
         EditorWindow(
             page = page,
             find = null,
+            attachments = emptyList(),
             platformConventions = EditorPreviewData.platformConventions,
             onIntent = {}
         )

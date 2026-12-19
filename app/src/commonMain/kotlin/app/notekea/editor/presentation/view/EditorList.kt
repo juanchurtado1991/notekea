@@ -142,6 +142,7 @@ internal fun EditorList(
 ) {
     val defaultBringIntoView = LocalBringIntoViewSpec.current
 
+    FollowWindow(page = page)
     FollowFootReveal(page = page, isEditable = state.isEditable, foot = foot)
 
     val footerItem: @Composable (@Composable () -> Unit) -> Unit = remember(defaultBringIntoView) {
@@ -319,7 +320,6 @@ private fun LazyListScope.blocks(
                     onCellClick = { row, column, x ->
                         page.clickCell(block = block, row = row, column = column, x = x)
                     },
-                    onCardClick = { page.clickCard(block = block, start = it) },
                     isDeck = state.isDeck,
                     marks = marks
                 )

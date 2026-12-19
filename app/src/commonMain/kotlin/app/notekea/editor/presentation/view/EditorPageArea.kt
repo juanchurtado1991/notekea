@@ -90,7 +90,6 @@ private fun EditorPageAreaPreview() {
             listState = listState,
             focusRequester = FocusRequester(),
             isSource = { false },
-            shownPassage = { null },
             isDeck = { false }
         )
     }

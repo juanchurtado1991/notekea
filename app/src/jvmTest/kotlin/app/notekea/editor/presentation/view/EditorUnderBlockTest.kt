@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.editor.presentation.markdown.ShownText
 import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,14 +42,14 @@ class EditorUnderBlockTest {
         }
 
     @Test
-    fun `one line under it the callout is still text, as on its own lines`() = runComposeUiTest {
+    fun `one line under it the callout is in the field, without its marks`() = runComposeUiTest {
         show()
 
         buffer.edit { selection = TextRange(index = BODY.length - 1) }
         waitForIdle()
 
         assertEquals(
-            expected = BODY.substringAfter(delimiter = "\n\n"),
+            expected = ShownText.ICON_ROOM + "Tip\nRest the dough\n\n",
             actual = fieldText()
         )
     }
