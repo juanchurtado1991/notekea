@@ -45,6 +45,14 @@ class ReadModeLinksTest {
     }
 
     @Test
+    fun `the tag that makes a note a deck is not shown, the others are`() {
+        assertEquals(
+            expected = "\nUse [#recipe](notekea-tag:recipe) and [#flashcards/corn](notekea-tag:flashcards/corn)",
+            actual = links.prepare(body = "#flashcards\nUse #recipe and #flashcards/corn")
+        )
+    }
+
+    @Test
     fun `tags inside code, links and web addresses, headings and numbers stay as they are`() {
         val body =
             "`#code` [#label](https://a.com) [[Note#Part]] <https://a.com/#x> https://a.com/#y\n" +

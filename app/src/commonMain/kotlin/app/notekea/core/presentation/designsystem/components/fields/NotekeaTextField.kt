@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_ERROR = "Choose a name without characters like / or :"
@@ -41,7 +42,7 @@ private val TEXT_MIN_HEIGHT = NotekeaDimensions.ControlHeight - NotekeaDimension
 /**
  * Single- or multi-line text input, one line as tall as the app's other controls ([NotekeaDimensions.ControlHeight]).
  * [errorText] shows a validation message under the field while keeping the typed value. [onSubmit] runs on Enter in a
- * single-line field, as a key event so it behaves the same on every platform; [isSecret] shows dots for a token.
+ * single-line field, the same on every platform; [isSecret] shows dots for a token, [isCode] the code's letters.
  */
 @Composable
 fun NotekeaTextField(
@@ -52,6 +53,7 @@ fun NotekeaTextField(
     singleLine: Boolean = true,
     errorText: String? = null,
     isSecret: Boolean = false,
+    isCode: Boolean = false,
     onSubmit: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
@@ -61,6 +63,12 @@ fun NotekeaTextField(
     val shown = if (isSecret) PasswordVisualTransformation() else VisualTransformation.None
 
     val isError = errorText != null
+
+    val style = if (isCode) {
+        LocalNotekeaCodeTextStyle.current
+    } else {
+        MaterialTheme.typography.bodyMedium
+    }
 
     BasicTextField(
         value = value,
@@ -78,7 +86,7 @@ fun NotekeaTextField(
                 if (isSubmit) onSubmit()
                 isSubmit
             },
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+        textStyle = style.copy(color = colors.onSurface),
         cursorBrush = SolidColor(value = if (isError) colors.error else colors.primary),
         singleLine = singleLine,
         visualTransformation = shown,
