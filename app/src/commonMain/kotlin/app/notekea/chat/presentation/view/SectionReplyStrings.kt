@@ -19,6 +19,8 @@ import app.notekea.resources.chat_follow_up_title
 import app.notekea.resources.chat_follow_up_title_es
 import app.notekea.resources.chat_problem_cannot_undo
 import app.notekea.resources.chat_problem_cannot_undo_es
+import app.notekea.resources.chat_problem_shared
+import app.notekea.resources.chat_problem_shared_es
 import app.notekea.resources.chat_problem_unrelated
 import app.notekea.resources.chat_problem_unrelated_es
 import app.notekea.resources.chat_section_clip
@@ -88,6 +90,7 @@ internal val SECTION_SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_action_root to Res.string.chat_action_root_es,
     Res.string.chat_action_confirm_some to Res.string.chat_action_confirm_some_es,
     Res.string.chat_problem_unrelated to Res.string.chat_problem_unrelated_es,
+    Res.string.chat_problem_shared to Res.string.chat_problem_shared_es,
     Res.string.chat_action_new_folder to Res.string.chat_action_new_folder_es,
     Res.string.chat_action_inside to Res.string.chat_action_inside_es,
     Res.string.chat_action_folder_name to Res.string.chat_action_folder_name_es,

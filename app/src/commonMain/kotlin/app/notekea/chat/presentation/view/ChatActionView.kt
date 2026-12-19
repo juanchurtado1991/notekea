@@ -59,6 +59,7 @@ import app.notekea.resources.chat_problem_nothing_to_read
 import app.notekea.resources.chat_problem_page
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_failed
+import app.notekea.resources.chat_problem_shared
 import app.notekea.resources.chat_problem_task
 import app.notekea.resources.chat_problem_unrelated
 import app.notekea.resources.chat_section_found
@@ -239,6 +240,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.UnknownFolder -> {
         replyString(Res.string.chat_problem_folder, problem.name)
+    }
+
+    is ActionProblem.SharedName -> {
+        replyString(Res.string.chat_problem_shared, problem.name, problem.paths.joinToString())
     }
 
     is ActionProblem.PageUnread -> {

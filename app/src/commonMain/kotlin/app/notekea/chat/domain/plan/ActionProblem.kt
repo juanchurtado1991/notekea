@@ -9,6 +9,12 @@ sealed interface ActionProblem {
 
     data class UnknownFolder(val name: String) : ActionProblem
 
+    /** A name several notes or folders share, those at [paths]: which one is meant is asked, never the first taken. */
+    data class SharedName(
+        val name: String,
+        val paths: List<String>
+    ) : ActionProblem
+
     /** A web page named as a note's source that the turn did not read: a note is never written from an address. */
     data class PageUnread(val url: String) : ActionProblem
 
