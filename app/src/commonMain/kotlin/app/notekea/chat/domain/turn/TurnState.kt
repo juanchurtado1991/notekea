@@ -32,11 +32,16 @@ internal class TurnState(
     // The router said the request asks for the web; or for a private person's, which is neither searched nor offered.
     val isWeb: Boolean = false,
     val isPrivate: Boolean = false,
+    // Whether the request is about a private person, when the router asked it.
+    aboutPerson: Boolean? = null,
     // What the request asks for, when it could be read (`TurnRoute.asked`).
     val reading: Asked? = null
 ) {
     val writes: Writes? = reading?.writes
     val short: String = reading?.short.orEmpty()
+
+    // Whether the request is about a private person, once the model said it: asked once a turn at most.
+    val person = listOfNotNull(aboutPerson).toMutableList()
 
     val found = mutableListOf<Found>()
     val made = mutableSetOf<String>()
