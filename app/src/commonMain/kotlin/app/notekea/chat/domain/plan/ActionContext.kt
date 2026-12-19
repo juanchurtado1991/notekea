@@ -38,9 +38,12 @@ data class ActionContext(
      * chart" appended to a chart named as a note was refused (dogfood 2026-12-08).
      */
     fun described(): String {
-        val (charts, lastOnes) = lastNotes.partition { it.endsWith(suffix = ChartFile.EXTENSION) }
+        // The last answer's charts apart from the vault's: named [charts] too, they hid the vault's, never listed,
+        // and listed the last answer's twice (the review of 2026-12-19, T10).
+        val (lastCharts, lastOnes) =
+            lastNotes.partition { it.endsWith(suffix = ChartFile.EXTENSION) }
 
-        val chartNames = charts.map { it.removeSuffix(suffix = ChartFile.EXTENSION) }
+        val chartNames = lastCharts.map { it.removeSuffix(suffix = ChartFile.EXTENSION) }
 
         return listOfNotNull(
             "Today: $today",
