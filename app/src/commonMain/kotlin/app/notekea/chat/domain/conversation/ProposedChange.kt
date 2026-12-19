@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.conversation
 
-import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.core.notes.domain.RelativePath
 
 /**

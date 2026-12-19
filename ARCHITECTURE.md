@@ -320,10 +320,13 @@ end: an answer from what was found (streamed, with its sources and tables) · a 
      the card of its changes (written out, done only on Do it) · a step shown at once · talk, help, overview
 ```
 
-- **`chat/domain/loop`** holds the loop (`RunTurnUseCase`, `TurnRouter`, `TaskFramer`, `TurnChecks`, `TurnEnd`);
-  **`chat/domain/tool`** its tools, a small set for each kind of work (`LoopTools`, `Toolsets`, 25 at most): looking
-  (search, read, find, list, links, tasks), figures worked out by the app (tally, calculate, days, count), changes
-  (`ChangeTools`, proposed, never done by the model), the app (shown at once), the web, the memory, and the ends.
+- **`chat/domain`** is laid out by the turn's stages: `turn` (`RunTurnUseCase`, its state), `understand` (the router,
+  what a request asks), `frame` (which notes it means), `loop` (the step loop, its prompt and offered tools), `guards`
+  (`ChatRules` and the holds), `finish` (the answer, the card's grounding and review, the web offer), `tools` (a small
+  set for each kind of work, `LoopTools`, `Toolsets`, 25 at most: looking, figures worked out by the app, changes
+  proposed and never done by the model, the app, the web, the memory, the ends), `actions` (`ActionStep`, `VaultNames`,
+  `CheckPlanUseCase`), `writing` (the notes a card writes, clips), `model` (`ModelJson`, the words the model copies)
+  and `replies` (talk, help, the overview).
 - **Ports:** `LlmEngine` (generation, streaming and grammar-constrained JSON, and the reranker) implemented in
   `jvmMain` with java-llama.cpp; `PassageSearch` gives the reranked passages of the index (none under its gate).
 - **Structured steps never parse free text:** every call is JSON constrained by a grammar and parsed with Ghost;

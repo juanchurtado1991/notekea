@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.answer
 
+import app.notekea.chat.domain.replies.DescribeVaultUseCase
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar

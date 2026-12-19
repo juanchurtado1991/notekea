@@ -1,14 +1,14 @@
 package app.notekea.chat.domain
 
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.CheckPlanUseCase
+import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.answer.Answer
 import app.notekea.chat.domain.answer.PropertyPassages
 import app.notekea.chat.domain.answer.SumsChecked
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.language.inLanguage
-import app.notekea.chat.domain.plan.ActionField
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.CheckPlanUseCase
-import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.prompt.ConversePrompt
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole

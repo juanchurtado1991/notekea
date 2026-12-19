@@ -17,9 +17,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.LineEdit
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions

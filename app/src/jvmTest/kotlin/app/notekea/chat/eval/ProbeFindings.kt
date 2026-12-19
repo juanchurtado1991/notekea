@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.answer.VaultFindings
+import app.notekea.chat.domain.replies.VaultFindings
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder

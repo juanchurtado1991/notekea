@@ -2,9 +2,9 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.NoteDraft
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry

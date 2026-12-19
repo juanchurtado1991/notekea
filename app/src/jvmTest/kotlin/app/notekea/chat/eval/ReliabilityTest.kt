@@ -1,7 +1,7 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.turn.AgentStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.turn.AgentStep
 
 /**
  * A task of the wider agent evaluation (`docs/agent-loop.md`, step 0), over the `Agent Eval` vault: what is asked,

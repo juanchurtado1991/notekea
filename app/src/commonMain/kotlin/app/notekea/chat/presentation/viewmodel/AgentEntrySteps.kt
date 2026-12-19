@@ -1,9 +1,9 @@
 package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.plan.ActionProblem
+import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatAction

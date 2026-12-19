@@ -2,11 +2,11 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
-import app.notekea.chat.domain.loop.route.WorkKind
-import app.notekea.chat.domain.loop.steps.Toolsets
-import app.notekea.chat.domain.plan.PastedText
-import app.notekea.chat.domain.tool.lookup.ReadTool
-import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.lookup.ReadTool
+import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.PastedText
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine

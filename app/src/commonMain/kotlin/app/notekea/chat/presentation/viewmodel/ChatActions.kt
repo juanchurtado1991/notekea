@@ -1,9 +1,9 @@
 package app.notekea.chat.presentation.viewmodel
 
-import app.notekea.chat.domain.plan.ActionContext
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionRunner
-import app.notekea.chat.domain.plan.NewNotePlace
+import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionRunner
+import app.notekea.chat.domain.actions.NewNotePlace
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatEntry

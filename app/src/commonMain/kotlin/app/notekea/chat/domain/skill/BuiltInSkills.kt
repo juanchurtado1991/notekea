@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.skill
 
-import app.notekea.chat.domain.loop.route.WorkKind
-import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.understand.WorkKind
 
 /**
  * The skills Notekea ships with: for a small model the shape of a task said plainly is worth more than a longer

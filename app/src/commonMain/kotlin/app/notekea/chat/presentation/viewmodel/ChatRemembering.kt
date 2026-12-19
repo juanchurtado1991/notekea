@@ -1,8 +1,8 @@
 package app.notekea.chat.presentation.viewmodel
 
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionRunner
-import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionRunner
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent

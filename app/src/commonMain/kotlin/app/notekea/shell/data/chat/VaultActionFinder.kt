@@ -1,11 +1,11 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionProblem
-import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.FoundNotes
-import app.notekea.chat.domain.plan.FoundRow
-import app.notekea.chat.domain.plan.TaskMatch
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.FoundNotes
+import app.notekea.chat.domain.actions.FoundRow
+import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar

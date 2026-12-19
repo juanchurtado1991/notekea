@@ -1,7 +1,7 @@
 package app.notekea.chat.eval.web
 
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.tool.web.WebSearchTool
+import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.eval.FairText
 import app.notekea.chat.eval.WordedNotFound
 import app.notekea.chat.eval.web.WebExamCase.End

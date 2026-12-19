@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.loop.web
 
-import app.notekea.chat.domain.loop.frame.FrameWords
-import app.notekea.chat.domain.plan.PastedText
-import app.notekea.chat.domain.plan.UrlsNamed
+import app.notekea.chat.domain.actions.UrlsNamed
+import app.notekea.chat.domain.frame.FrameWords
+import app.notekea.chat.domain.writing.PastedText
 
 /**
  * What a request asks of the web by what it writes (`docs/agent-web.md`): the pages whose address it writes.

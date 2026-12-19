@@ -1,7 +1,7 @@
 package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.writing.PastedText
 import app.notekea.chat.presentation.model.ChatEntry
 
 /**

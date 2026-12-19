@@ -1,7 +1,7 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.tool.web.WebSearchTool
+import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.turn.AgentStep
 
 /**
  * The web evaluation's report: each task with its rubric, every turn the person took with what they asked, its

@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.skill
 
-import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.understand.WorkKind
 
 /**
  * Short instructions for one kind of work (`docs/agent-loop.md`): its [name], a [description] the router chooses it

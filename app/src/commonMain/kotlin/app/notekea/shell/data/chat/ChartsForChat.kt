@@ -2,8 +2,8 @@ package app.notekea.shell.data.chat
 
 import app.notekea.charts.domain.ChartCodec
 import app.notekea.charts.domain.ChartScript
-import app.notekea.chat.domain.plan.ChartMaker
-import app.notekea.chat.domain.plan.ChartPlace
+import app.notekea.chat.domain.actions.ChartPlace
+import app.notekea.chat.domain.writing.ChartMaker
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteContentStore

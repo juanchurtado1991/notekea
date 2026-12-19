@@ -1,16 +1,16 @@
 package app.notekea.chat.domain.loop.web
 
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.loop.ReadingReply
-import app.notekea.chat.domain.loop.loopTurn
-import app.notekea.chat.domain.loop.route.WorkKind
-import app.notekea.chat.domain.loop.steps.Toolsets
-import app.notekea.chat.domain.plan.ActionContext
-import app.notekea.chat.domain.tool.lookup.FetchTool
-import app.notekea.chat.domain.tool.web.WebSearchTool
-import app.notekea.chat.domain.tool.web.pagePassagesOf
-import app.notekea.chat.domain.tool.work.AnswerTool
-import app.notekea.chat.domain.tool.work.AskUserTool
+import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.lookup.FetchTool
+import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.tools.web.pagePassagesOf
+import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.loopTurn
+import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore

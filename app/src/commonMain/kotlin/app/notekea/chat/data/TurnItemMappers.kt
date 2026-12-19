@@ -1,12 +1,12 @@
 package app.notekea.chat.data
 
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ReadPage
-import app.notekea.chat.domain.tool.ToolOrigin
+import app.notekea.chat.domain.tools.ToolOrigin
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
 
 /** A turn's [TurnItem]s to and from what the history file holds; an item of a kind not known is left out. */

@@ -4,7 +4,7 @@ import app.notekea.chat.domain.AnswerFeedback
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.FeedbackExpected
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.plan.SectionAsked
+import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.EntryFeedback

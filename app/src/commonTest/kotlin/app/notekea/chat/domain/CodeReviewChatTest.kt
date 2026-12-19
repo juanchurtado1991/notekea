@@ -2,7 +2,7 @@ package app.notekea.chat.domain
 
 import app.notekea.chat.domain.answer.AnswerCitations
 import app.notekea.chat.domain.answer.SumsChecked
-import app.notekea.chat.domain.plan.TextParts
+import app.notekea.chat.domain.writing.TextParts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

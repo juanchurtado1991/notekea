@@ -1,23 +1,23 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.plan.ActionField
-import app.notekea.chat.domain.plan.ActionField.DUE
-import app.notekea.chat.domain.plan.ActionField.FOLDER
-import app.notekea.chat.domain.plan.ActionField.NOTE
-import app.notekea.chat.domain.plan.ActionField.NOTES
-import app.notekea.chat.domain.plan.ActionField.PANEL
-import app.notekea.chat.domain.plan.ActionField.PERIOD
-import app.notekea.chat.domain.plan.ActionField.PROPERTY
-import app.notekea.chat.domain.plan.ActionField.REQUEST
-import app.notekea.chat.domain.plan.ActionField.TAG
-import app.notekea.chat.domain.plan.ActionField.TARGET
-import app.notekea.chat.domain.plan.ActionField.TEMPLATE
-import app.notekea.chat.domain.plan.ActionField.TEXT
-import app.notekea.chat.domain.plan.ActionField.THEME
-import app.notekea.chat.domain.plan.ActionField.TITLE
-import app.notekea.chat.domain.plan.ActionField.URL
-import app.notekea.chat.domain.plan.ActionField.VALUE
-import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionField.DUE
+import app.notekea.chat.domain.actions.ActionField.FOLDER
+import app.notekea.chat.domain.actions.ActionField.NOTE
+import app.notekea.chat.domain.actions.ActionField.NOTES
+import app.notekea.chat.domain.actions.ActionField.PANEL
+import app.notekea.chat.domain.actions.ActionField.PERIOD
+import app.notekea.chat.domain.actions.ActionField.PROPERTY
+import app.notekea.chat.domain.actions.ActionField.REQUEST
+import app.notekea.chat.domain.actions.ActionField.TAG
+import app.notekea.chat.domain.actions.ActionField.TARGET
+import app.notekea.chat.domain.actions.ActionField.TEMPLATE
+import app.notekea.chat.domain.actions.ActionField.TEXT
+import app.notekea.chat.domain.actions.ActionField.THEME
+import app.notekea.chat.domain.actions.ActionField.TITLE
+import app.notekea.chat.domain.actions.ActionField.URL
+import app.notekea.chat.domain.actions.ActionField.VALUE
+import app.notekea.chat.domain.actions.ActionKind
 
 /**
  * An action of today's planner written as the loop's tools will be (`docs/agent-loop.md`): a name, a description

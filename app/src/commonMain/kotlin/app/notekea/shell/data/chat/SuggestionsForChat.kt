@@ -1,6 +1,6 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.answer.VaultFindings
+import app.notekea.chat.domain.replies.VaultFindings
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar

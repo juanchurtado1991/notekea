@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.plan.ReadPage
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test

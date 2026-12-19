@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.actions.ActionContext
 import java.io.File
 
 /** What the Sample Vault names, as committed (local edits to `smoke-data` change no number), for a request. */

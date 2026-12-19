@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.turn.AgentStep
 
 /**
  * One task of an evaluation set as it ran: its steps, how long it took, and what was wrong (null: right); [asked] is

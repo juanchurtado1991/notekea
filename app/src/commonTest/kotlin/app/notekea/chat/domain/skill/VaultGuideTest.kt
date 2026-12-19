@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.skill
 
-import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry

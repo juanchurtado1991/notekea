@@ -1,7 +1,8 @@
 package app.notekea.chat.domain.loop.web
 
-import app.notekea.chat.domain.loop.TurnState
-import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.guards.WebChecks
+import app.notekea.chat.domain.tools.lookup.FetchTool
+import app.notekea.chat.domain.turn.TurnState
 
 /**
  * A page the turn may read and has not read: the loop reads the first one itself, before the model's next call. Told

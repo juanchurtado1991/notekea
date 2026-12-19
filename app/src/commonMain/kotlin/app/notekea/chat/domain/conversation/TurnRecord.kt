@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.conversation
 
 import app.notekea.chat.domain.ChatTurn
-import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.actions.ActionKind
 
 /**
  * What the chat did in a turn, as the model reads it later: what it looked up, what it proposed and how that ended,

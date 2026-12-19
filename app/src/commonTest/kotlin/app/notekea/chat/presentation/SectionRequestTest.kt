@@ -1,8 +1,8 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.plan.ClipAsked
-import app.notekea.chat.domain.plan.ClipRequest
-import app.notekea.chat.domain.plan.SectionAsked
+import app.notekea.chat.domain.writing.ClipAsked
+import app.notekea.chat.domain.writing.ClipRequest
+import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.chat.presentation.viewmodel.SectionRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals

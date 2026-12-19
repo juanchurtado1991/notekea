@@ -1,0 +1,85 @@
+package app.notekea.chat.domain.turn
+
+import app.notekea.chat.data.GhostTextNotesReader
+import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.actions.CheckPlanUseCase
+import app.notekea.chat.domain.finish.ProposalCheck
+import app.notekea.chat.domain.finish.TurnEnd
+import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.tools.change.ProposeTool
+import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.ComposeNotesUseCase
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteTextCache
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Clock
+
+/**
+ * A turn that added no change never says it made one: the loop's eighth run ended "Lowered the rating to 3 for
+ * Atomic Habits and Sapiens" with every set_property refused, the summary of an empty proposal shown as done.
+ */
+class UnchangedEndTest {
+    private val engine = FakeLlmEngine()
+
+    private val cache = NoteTextCache(
+        contentStore = FakeNoteContentStore()
+    )
+
+    private val runTurn = loopTurn(
+        engine = engine,
+        cache = cache,
+        toolsets = Toolsets(
+            byKind = mapOf(
+                WorkKind.ORGANIZE to listOf(
+                    ChangeTools.setProperty,
+                    ProposeTool()
+                )
+            )
+        )
+    )
+
+    @Test
+    fun `an empty proposal ends on an answer written knowing nothing was changed, not on its summary`() =
+        runTest {
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
+                    asked.startsWith(prefix = CALLS) -> PROPOSE
+                    else -> SAID
+                }
+            }
+
+            val last = runTurn(
+                task = "lower the rating of Sapiens to 3",
+                vaultPath = VAULT,
+                notes = listOf(entry(path = "Books/Sapiens.md")),
+                context = ActionContext(today = "2026-11-17", notes = listOf("Books/Sapiens")),
+                openNote = null
+            )
+                .toList()
+                .last()
+
+            val written = engine.generated.last().joinToString(separator = "\n") { it.text }
+
+            assertEquals(
+                expected = listOf(AgentStep.Finished(summary = SAID), true),
+                actual = listOf(last, TurnEnd.NOTHING_CHANGED in written)
+            )
+        }
+
+    private companion object {
+        const val SAID = "I could not change the rating."
+        const val CALLS = "You work on a task in the person's notes"
+        const val PROPOSE = """{"tool":"propose","summary":"Lowered the rating of Sapiens to 3."}"""
+    }
+}

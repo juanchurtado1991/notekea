@@ -1,0 +1,85 @@
+package app.notekea.chat.domain.writing
+
+import app.notekea.chat.domain.language.SpokenLanguage
+
+/**
+ * A note written from web pages lists, by the code, the pages it was written from that its text does not link: the
+ * model named them as plain sites ("Rome2rio.com") or left one out (the live web suite, batch 12, 2026-12-12).
+ */
+internal object PageSources {
+    /**
+     * [text] with every page of [pages] it does not link listed under it, in the language of [request]: under the
+     * sources heading the text ends with, if it has one, else under a new one.
+     */
+    fun listed(text: String, pages: List<ReadPage>, request: String): String {
+        val linked = PageLinks.ADDRESS
+            .findAll(input = text)
+            .map { it.value }
+            .toSet()
+
+        val unlinked = pages
+            .distinctBy { it.address }
+            .filterNot {
+                it.address in linked
+            }
+
+        if (unlinked.isEmpty()) return text
+
+        val lines = unlinked.joinToString(separator = "\n") { page ->
+            "- [${nameOf(page = page)}](${page.address})"
+        }
+
+        val body = text.trimEnd()
+        if (isSourcesLast(text = body)) return "$body\n$lines"
+
+        val heading = HEADINGS[SpokenLanguage.of(text = request)] ?: HEADING
+        return "$body\n\n## $heading\n$lines"
+    }
+
+    // Whether the text's last heading is one of sources, in any language it is written in: its list goes on there.
+    private fun isSourcesLast(text: String): Boolean {
+        val last = HEADING_LINE
+            .findAll(input = text)
+            .lastOrNull()
+            ?.groupValues
+            ?.get(1)
+            ?.trim()
+            ?.lowercase()
+            ?: return false
+
+        return SOURCE_WORDS.any { last.startsWith(prefix = it) }
+    }
+
+    // The page's title when it has one, else its site; brackets dropped, as they would end the link's text.
+    private fun nameOf(page: ReadPage): String {
+        val title = page
+            .title
+            .trim()
+            .removePrefix(prefix = "# ")
+            .replace(regex = BRACKETS, replacement = "")
+            .take(n = MOST_TITLE)
+
+        return title.ifBlank {
+            page
+                .address
+                .substringAfter(delimiter = "://")
+                .substringBefore(delimiter = '/')
+        }
+    }
+
+    private const val HEADING = "Sources"
+
+    private val HEADINGS = mapOf(
+        "Spanish" to "Fuentes",
+        "French" to "Sources",
+        "Portuguese" to "Fontes"
+    )
+
+    // The words a sources heading begins with: "Sources", "Fuente", "Fontes", "References", "Referencias".
+    private val SOURCE_WORDS =
+        listOf("source", "fuente", "fonte", "référence", "reference", "referencia")
+
+    private val HEADING_LINE = Regex(pattern = "(?m)^#{1,6}\\s+(.+)$")
+    private const val MOST_TITLE = 100
+    private val BRACKETS = Regex(pattern = "[\\[\\]]")
+}

@@ -4,8 +4,8 @@ import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
 import app.notekea.chat.domain.ChatExchange
-import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.clips.data.DuckDuckGoSearch
 import app.notekea.clips.data.KtorPageFetcher
 import app.notekea.clips.data.ReadabilityArticleExtractor

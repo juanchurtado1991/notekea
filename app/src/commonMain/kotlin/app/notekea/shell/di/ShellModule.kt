@@ -1,13 +1,13 @@
 package app.notekea.shell.di
 
 import app.notekea.cards.domain.CardFormat
-import app.notekea.chat.domain.answer.VaultFindings
-import app.notekea.chat.domain.plan.ActionRunner
-import app.notekea.chat.domain.plan.CardMaker
-import app.notekea.chat.domain.plan.ChartMaker
-import app.notekea.chat.domain.plan.PageReader
-import app.notekea.chat.domain.plan.WebPageClipper
+import app.notekea.chat.domain.actions.ActionRunner
+import app.notekea.chat.domain.replies.VaultFindings
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.writing.CardMaker
+import app.notekea.chat.domain.writing.ChartMaker
+import app.notekea.chat.domain.writing.PageReader
+import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.templates.TodayNote
 import app.notekea.editor.domain.HandCards

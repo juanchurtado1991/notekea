@@ -7,8 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.chat.domain.plan.ClipAsked
-import app.notekea.chat.domain.plan.SectionAsked
+import app.notekea.chat.domain.writing.ClipAsked
+import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes

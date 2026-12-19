@@ -5,15 +5,15 @@ import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.agent.Remembering
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.TurnItem
+import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.language.ReplyLanguage
-import app.notekea.chat.domain.plan.PageProgress
-import app.notekea.chat.domain.plan.PastedText
-import app.notekea.chat.domain.plan.ReadPage
-import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.chat.domain.sources.SourcePage
+import app.notekea.chat.domain.writing.PageProgress
+import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.FoundSource
 

@@ -1,6 +1,6 @@
 package app.notekea.chat.data
 
-import app.notekea.chat.domain.tool.ModelJson
+import app.notekea.chat.domain.model.ModelJson
 import com.ghost.serialization.Ghost
 import com.ghost.serialization.exception.GhostJsonException
 import com.ghost.serialization.types.RawJson

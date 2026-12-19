@@ -1,8 +1,8 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatScope
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.plan.ReadPage
+import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatStep

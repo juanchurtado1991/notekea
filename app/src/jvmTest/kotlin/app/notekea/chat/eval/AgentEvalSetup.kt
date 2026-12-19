@@ -1,9 +1,9 @@
 package app.notekea.chat.eval
 
 import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.plan.ActionContext
-import app.notekea.chat.domain.plan.ActionRunner
-import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.actions.ActionRunner
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.llm.domain.LlmEngine

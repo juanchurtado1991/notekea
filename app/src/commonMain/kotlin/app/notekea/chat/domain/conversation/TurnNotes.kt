@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.conversation
 
 import app.notekea.chat.domain.ChatTurn
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.NoteFileName
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.core.notes.domain.ChartFile
 
 /**

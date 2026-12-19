@@ -4,7 +4,7 @@ import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
 import app.notekea.chat.data.GhostModelJson
-import app.notekea.chat.domain.loop.route.TurnRouter
+import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.eval.blind.BlindPool
 import app.notekea.chat.eval.web.WebExamCase.Kind
 import app.notekea.chat.eval.web.WebExams
