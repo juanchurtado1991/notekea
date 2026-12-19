@@ -132,8 +132,11 @@ private fun ChatColumn(
             )
         }
 
+        // A model that failed in a turn leaves the turns shown, so the failed one's Retry can ask again.
+        val isShown = isReady || state.model == ModelReadiness.FAILED
+
         Box(modifier = Modifier.weight(weight = 1f).fillMaxWidth()) {
-            if (isReady && state.entries.isNotEmpty()) {
+            if (isShown && state.entries.isNotEmpty()) {
                 CompositionLocalProvider(LocalVaultFolders provides state.folders) {
                     ChatMessages(entries = state.entries, onIntent = onIntent)
                 }
