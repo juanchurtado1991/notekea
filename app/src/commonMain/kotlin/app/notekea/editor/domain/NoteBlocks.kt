@@ -1,13 +1,11 @@
 package app.notekea.editor.domain
 
-import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
-import app.notekea.core.domain.markdown.FenceTracker
-import app.notekea.core.notes.domain.CardLine
+import app.notekea.core.domain.lineEndAt
 
 /**
  * A note's text cut into blocks at its blank lines and its headings, so the editor lays out only the blocks on screen;
- * in a deck's note, study cards one after another stay one block, drawn as cards. A block holds the blank lines after
- * it, up to the next one: every character of the note is in one block.
+ * a file's line, a divider and a code block are blocks of their own ([NoteCard]), and so are a deck's study cards, one
+ * after another. A block holds the blank lines after it: every character of the note is in one block.
  */
 class NoteBlocks private constructor(
     private val starts: IntArray,
@@ -56,56 +54,18 @@ class NoteBlocks private constructor(
 
     companion object {
         private const val HASH_PRIME = 31
-        private const val HEADING_MARK = '#'
-        private const val MAX_HEADING_LEVEL = 6
-        private const val CARD_MARK = ':'
-        private const val SCHEDULE_START = "<!--SR:"
 
-        fun of(text: CharSequence, isDeck: Boolean = false): NoteBlocks {
+        /** The blocks of [text]; the line [written] starts is being typed: not a study card, nor code's fence, yet. */
+        fun of(text: CharSequence, isDeck: Boolean = false, written: Int? = null): NoteBlocks {
             val starts = mutableListOf(0)
-            // Fences as every other reader takes them: only a fence of the same character, as long, closes one.
-            val fences = FenceTracker()
+            val reader = BlockReader(text = text, isDeck = isDeck, written = written)
+            var line = LineRead()
             var lineStart = 0
-            var isAfterBlank = false
-            var hasContent = false
-            var isAfterCard = false
 
             while (lineStart < text.length) {
-                val lineEnd = text
-                    .indexOf(
-                        char = NEW_LINE_CHAR,
-                        startIndex = lineStart
-                    ).takeIf { it >= 0 } ?: text.length
-
-                val textStart = (lineStart until lineEnd).firstOrNull {
-                    !text[it].isWhitespace()
-                }
-
-                // An indented line after a blank one goes on with the list item or the code above it.
-                val isHeading = isHeading(text = text, start = lineStart, end = lineEnd)
-
-                val isCard =
-                    isDeck &&
-                        !isHeading &&
-                        isCard(text = text, start = lineStart, end = lineEnd)
-
-                val opensBlock =
-                    textStart == lineStart &&
-                        (isAfterBlank || isHeading) &&
-                        hasContent &&
-                        !fences.isOpen &&
-                        !(isCard && isAfterCard)
-
-                if (opensBlock) starts += lineStart
-
-                if (textStart != null) {
-                    hasContent = true
-                    isAfterCard = isCard && !fences.isOpen
-                }
-
-                fences.read(text = text, start = lineStart, end = lineEnd)
-
-                isAfterBlank = textStart == null
+                val lineEnd = text.lineEndAt(index = lineStart)
+                line = reader.read(before = line, start = lineStart, end = lineEnd)
+                if (line.opensBlock) starts += lineStart
                 lineStart = lineEnd + 1
             }
 
@@ -113,32 +73,6 @@ class NoteBlocks private constructor(
                 starts = starts.toIntArray(),
                 textLength = text.length
             )
-        }
-
-        // Read on every key: only a line with the card's mark is copied to be read.
-        private fun isCard(text: CharSequence, start: Int, end: Int): Boolean {
-            var isMarked = text.startsWith(prefix = SCHEDULE_START, startIndex = start)
-            var index = start
-
-            while (!isMarked && index < end - 1) {
-                isMarked = text[index] == CARD_MARK && text[index + 1] == CARD_MARK
-                index++
-            }
-
-            if (!isMarked) return false
-            val line = text.substring(startIndex = start, endIndex = end)
-            return CardLine.of(line = line) != null || CardLine.isSchedule(line = line)
-        }
-
-        /** A line of one to six `#` and a space, as the outline reads headings: it opens a block with no blank line. */
-        private fun isHeading(text: CharSequence, start: Int, end: Int): Boolean {
-            val marks = (start until end).takeWhile {
-                text[it] == HEADING_MARK
-            }.size
-
-            return marks in 1..MAX_HEADING_LEVEL &&
-                start + marks < end &&
-                text[start + marks].isWhitespace()
         }
     }
 }
