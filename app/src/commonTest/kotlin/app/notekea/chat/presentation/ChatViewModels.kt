@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.chat.domain.FakeActionRunner
@@ -13,8 +14,8 @@ import app.notekea.chat.domain.replies.HelpGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.tools.web.pagePassagesOf
-import app.notekea.chat.domain.turn.ChatLoop
 import app.notekea.chat.domain.turn.loopTurn
+import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.chat.presentation.viewmodel.ChatSources
@@ -117,10 +118,9 @@ internal fun chatViewModel(
             answerFromPages = AnswerFromPagesUseCase(llmEngine = engine),
             sourceSites = sourceSites
         ),
-        loop = ChatLoop(
-            runTurn = loopTurn(engine = engine, cache = cache, toolsets = tools, clipper = clipper),
-            preferencesStore = preferences
-        ),
+        runTurn = loopTurn(engine = engine, cache = cache, toolsets = tools, clipper = clipper),
+        router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()),
+        preferencesStore = preferences,
         documentReader = documentReader
     )
 }
