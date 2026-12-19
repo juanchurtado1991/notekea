@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionField
-import app.notekea.chat.domain.finish.AgentFinalAnswer
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
@@ -19,7 +18,10 @@ internal object UnfilledText {
         val slot = Placeholders.slotIn(
             text = call.text(name = ActionField.TEXT.written),
             // What the loop said of it, this check's own word first, writes the slot and is no source of it.
-            sources = state.found.filter { AgentFinalAnswer.isResult(entry = it) } + state.task
+            sources = state
+                .found
+                .filter { it.isResult }
+                .map { it.text } + state.task
         ) ?: return null
 
         // Words left to be filled may be what is asked for.

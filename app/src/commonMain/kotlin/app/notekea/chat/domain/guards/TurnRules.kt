@@ -87,9 +87,8 @@ internal class TurnRules(
 
     // Asked by a rule this turn, or by the last tool's result ("ask_user with them as the options").
     private fun isAsked(move: Move, state: TurnState): Boolean {
-        val isToolAsking =
-            move == Move.ASK && state.found.lastOrNull()?.contains(other = AskUserTool.NAME) == true
-
+        val last = state.found.lastOrNull()?.text
+        val isToolAsking = move == Move.ASK && last?.contains(other = AskUserTool.NAME) == true
         return isToolAsking || move in state.asked
     }
 }

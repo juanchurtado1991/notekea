@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.context.ContextBudget
+import app.notekea.chat.domain.turn.foundOf
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -26,7 +27,7 @@ class FinalAnswerTest {
             val answers = listOf(kept, again, above).map {
                 finalAnswer.written(
                     task = "how much is the rent?",
-                    found = listOf(it),
+                    found = foundOf(it),
                     summary = SUMMARY,
                     memory = emptyList(),
                     onText = {}
@@ -49,7 +50,7 @@ class FinalAnswerTest {
         val whole = listOf(true, false).map { isFromWeb ->
             val answer = finalAnswer.written(
                 task = "how are they made?",
-                found = listOf("read Arepas:\nMix the flour."),
+                found = foundOf("read Arepas:\nMix the flour."),
                 summary = SUMMARY,
                 memory = emptyList(),
                 onText = {},
@@ -81,7 +82,7 @@ class FinalAnswerTest {
 
             val answer = finalAnswer.written(
                 task = "¿En qué Juegos Olímpicos debutó el triatlón?",
-                found = listOf("read Carrera/Mi primer triatlón:\nNadé 750 m en 16 minutos."),
+                found = foundOf("read Carrera/Mi primer triatlón:\nNadé 750 m en 16 minutos."),
                 summary = SUMMARY,
                 memory = emptyList(),
                 onText = {}
@@ -127,7 +128,7 @@ class FinalAnswerTest {
             val answers = listOf(none, unknown, invented).map {
                 finalAnswer.written(
                     task = "does anyone keep a dog?",
-                    found = listOf("read Neighbours/Ana:\nTwo cats."),
+                    found = foundOf("read Neighbours/Ana:\nTwo cats."),
                     summary = it,
                     memory = emptyList(),
                     onText = {}
@@ -163,7 +164,7 @@ class FinalAnswerTest {
             val answers = listOf(backed, invented).map { summary ->
                 finalAnswer.written(
                     task = "october's meetings, quick summary",
-                    found = listOf(
+                    found = foundOf(
                         "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
                         "search \"october\":\n- Vendor call: Quartz."
                     ),
@@ -193,7 +194,7 @@ class FinalAnswerTest {
 
         val answer = finalAnswer.written(
             task = "october's meetings, quick summary",
-            found = listOf(
+            found = foundOf(
                 "read \"Kickoff\" (2 words):\nThe launch.",
                 "read \"Vendor call\" (1 word):\nQuartz."
             ),
@@ -225,7 +226,7 @@ class FinalAnswerTest {
             val answers = listOf(true, false).map { isOfEach ->
                 finalAnswer.written(
                     task = "october's meetings, quick summary",
-                    found = listOf(
+                    found = foundOf(
                         "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
                         "read \"Vendor call\" (2 words):\nQuartz."
                     ),
@@ -251,7 +252,7 @@ class FinalAnswerTest {
 
         finalAnswer.written(
             task = "move the lease to Archive",
-            found = listOf("read Lease:\nThe rent is 950 euros."),
+            found = foundOf("read Lease:\nThe rent is 950 euros."),
             summary = "There is no Archive folder, so the lease cannot be moved.",
             memory = emptyList(),
             onText = {}
@@ -276,7 +277,7 @@ class FinalAnswerTest {
         val answers = listOf("Dune, by Frank Herbert, rated 5.", "").map { summary ->
             finalAnswer.written(
                 task = "summarize my book notes",
-                found = listOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
+                found = foundOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
                 summary = summary,
                 memory = emptyList(),
                 onText = {},
@@ -303,7 +304,7 @@ class FinalAnswerTest {
 
                 finalAnswer.written(
                     task = "when do I plant the tomatoes?",
-                    found = listOf("read Garden plan:\nTomatoes: bed 2"),
+                    found = foundOf("read Garden plan:\nTomatoes: bed 2"),
                     summary = SUMMARY,
                     memory = emptyList(),
                     onText = {}
@@ -332,7 +333,7 @@ class FinalAnswerTest {
 
             finalAnswer.written(
                 task = "when is the best time to visit Sintra?",
-                found = listOf("read Trip to Lisbon:\nFrom 2027-04-03 to 2027-04-09. A day in Sintra."),
+                found = foundOf("read Trip to Lisbon:\nFrom 2027-04-03 to 2027-04-09. A day in Sintra."),
                 summary = "The best time is 2027-04-03, as Trip to Lisbon says.",
                 memory = emptyList(),
                 onText = {},

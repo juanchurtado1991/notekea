@@ -8,6 +8,8 @@ import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.figures.FigureValues
 
@@ -58,10 +60,10 @@ internal object AnswerFigures {
             .of(
                 text = text,
                 note = call.text(name = ActionField.NOTE.written),
-                found = state.found
+                found = Found.textsOf(entries = state.found)
             )
             .takeIf { isWritten }
-            ?.also { state.found += it }
+            ?.also { state.found += Found(text = it, origin = FoundOrigin.WORKED) }
 
         val given = sums?.let { " The app worked out the $it." }.orEmpty()
 
@@ -144,8 +146,10 @@ internal object AnswerFigures {
 
     // The loop's own notes, in brackets, back none: held, "the text added says 2950, 360" backed the same wrong total
     // called again (held-out 2, batch 18y).
-    private fun resultsOf(state: TurnState): List<String> =
-        state.found.filterNot { it.startsWith(prefix = "(") }
+    private fun resultsOf(state: TurnState): List<String> = state
+        .found
+        .filterNot { it.isBracketed }
+        .map { it.text }
 
     // What calculate and tally worked out this turn, a line each: "(4500 + 300) - 120 = 4680".
     private fun workedOutOf(state: TurnState): List<String> = resultsOf(state = state)

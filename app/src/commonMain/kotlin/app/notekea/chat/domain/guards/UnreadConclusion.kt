@@ -114,7 +114,7 @@ internal object UnreadConclusion {
         .foundAt
         .filterKeys { it.startsWith(prefix = "${ReadTool.NAME}:") }
         .values
-        .mapNotNull { state.found.getOrNull(index = it) }
+        .mapNotNull { state.found.getOrNull(index = it)?.text }
         .flatMap { it.lines() }
 
     // With nothing read, the first note the search showed, once.

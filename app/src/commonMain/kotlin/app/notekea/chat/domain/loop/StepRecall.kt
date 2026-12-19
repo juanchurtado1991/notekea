@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.lookup.RecallTool
+import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.TurnState
 
 /**
@@ -23,7 +24,7 @@ internal object StepRecall {
 
         return state.budget.recalled(
             about = call.text(name = RecallTool.ABOUT),
-            entries = state.found,
+            entries = Found.textsOf(entries = state.found),
             hidden = state.hidden
         )
             ?: RecallTool.NOTHING
@@ -38,12 +39,12 @@ internal object StepRecall {
             it in state.hidden
         } ?: return null
 
-        return AgentFinalAnswer.SHOWN_AGAIN + state.found[at]
+        return AgentFinalAnswer.SHOWN_AGAIN + state.found[at].text
     }
 
     /** The prompt's results for the next step, the results it leaves hidden kept in [state]. */
     suspend fun shownOf(state: TurnState): FittedContext {
-        val fitted = state.budget.shown(state.found, state.dropped)
+        val fitted = state.budget.shown(Found.textsOf(entries = state.found), state.dropped)
         state.drops += fitted.dropped
         state.hidden.clear()
         state.hidden += fitted.hidden

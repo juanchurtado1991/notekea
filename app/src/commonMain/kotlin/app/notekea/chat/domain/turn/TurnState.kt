@@ -38,7 +38,7 @@ internal class TurnState(
     val writes: Writes? = reading?.writes
     val short: String = reading?.short.orEmpty()
 
-    val found = mutableListOf<String>()
+    val found = mutableListOf<Found>()
     val made = mutableSetOf<String>()
 
     // The calls made again, and what the budget dropped at each fit: lists, as the domain holds no `var`.
