@@ -1,6 +1,8 @@
 package app.notekea.chat.domain
 
 import app.notekea.chat.data.GhostTextNotesReader
+import app.notekea.chat.domain.agent.AgentProposal
+import app.notekea.chat.domain.agent.GroundedSteps
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
@@ -311,6 +313,33 @@ class GroundedWorkTest {
                 actual = listOf(written, engine.generated.size)
             )
         }
+
+    // The review of 2026-12-19 (L2): a note of pasted text, made in a turn that read a note, was written from that
+    // note by the model, and the card proposed its text in place of the person's.
+    @Test
+    fun `a new note of pasted text stays the person's text, whatever the turn read`() {
+        val made = PlannedStep(
+            kind = ActionKind.CREATE_NOTE,
+            fields = mapOf(
+                ActionField.TITLE to "Lease terms",
+                ActionField.TEXT to "the lease terms pasted"
+            )
+        )
+
+        fun kindOf(task: String): ActionKind = GroundedSteps
+            .of(proposal = AgentProposal(steps = listOf(made)), read = listOf(note), task = task)
+            .steps
+            .single()
+            .kind
+
+        assertEquals(
+            expected = listOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES),
+            actual = listOf(
+                kindOf(task = "make a note Lease terms with this:\n$TERMS"),
+                kindOf(task = "make a note Lease terms about the contract")
+            )
+        )
+    }
 
     @Test
     fun `a file of the vault planned as a page to clip is left to the step that reads it`() {
