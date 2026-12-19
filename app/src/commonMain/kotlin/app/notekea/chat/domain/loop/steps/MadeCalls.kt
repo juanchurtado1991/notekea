@@ -97,5 +97,19 @@ internal object MadeCalls {
         }
     }
 
+    /**
+     * [call], held or a show that failed: the model is told [told] instead. Not made again, it counts as made again,
+     * as a call repeated does; true when the turn must then stop, even on an ending call, which a turn that must stop
+     * is still offered. Never counted, a model stuck on such a call used every step (the review of 2026-12-19, L4).
+     */
+    suspend fun notMade(call: ToolCall, told: String, state: TurnState): Boolean {
+        val key = state.tools.keyOf(call, state.turn)
+        val isAgain = !state.told.add(element = "$NOT_MADE$key")
+        if (isAgain) state.repeated += key
+        state.found += told
+        return state.mustStop
+    }
+
     private const val BACK = "back "
+    private const val NOT_MADE = "not made "
 }

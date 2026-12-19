@@ -23,6 +23,7 @@ import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.rules.ChatRules
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.MadeCalls
+import app.notekea.chat.domain.loop.steps.MadeCalls.notMade
 import app.notekea.chat.domain.loop.steps.OfferedTools
 import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.loop.steps.Toolsets
@@ -271,7 +272,7 @@ class RunTurnUseCase(
                 state = state,
                 left = MAX_STEPS - number + 1,
                 isEnding = isEnding
-            ) ?: return emit(value = turnEnd.unread(state) { emit(value = it) })
+            ) ?: return unread(state)
 
             val tool = state.tools[call.name]
             val draft = call.text(name = AnswerTool.TEXT)
@@ -280,28 +281,24 @@ class RunTurnUseCase(
 
             // Looping still on a change after it may only end: the turn ends on what it has.
             val isStopped = state.mustStop && tool?.effect != ToolEffect.ENDS
-            if (isStopped) return emit(value = turnEnd.unread(state) { emit(value = it) })
+            if (isStopped) return unread(state)
 
             // A conclusion from search results alone: the loop reads the note first, and the model works it out again.
             val held = heldOf(number = number, call = call, state = state, tool = tool)
 
             when {
-                held != null -> state.found += held
+                held != null -> if (notMade(call, held, state)) return unread(state)
 
                 tool == null -> Unit
 
                 tool is HandTool -> return cardOr(AgentStep.Replied(kind = tool.kind), state)
 
-                tool is ShowTool -> when (val shown = tool.shown(call, state.turn)) {
-                    is Outcome.Success -> return cardOr(AgentStep.Shown(steps = shown.value), state)
-                    is Outcome.Failure -> state.found += shown.error
+                tool is ShowTool -> when (val show = tool.shown(call, state.turn)) {
+                    is Outcome.Success -> return cardOr(AgentStep.Shown(steps = show.value), state)
+                    is Outcome.Failure -> if (notMade(call, show.error, state)) return unread(state)
                 }
 
-                tool.effect == ToolEffect.ENDS -> return ended(
-                    call = call,
-                    tool = tool,
-                    state = state
-                )
+                tool.effect == ToolEffect.ENDS -> return ended(call, tool, state)
 
                 else -> made(number = number, call = call, tool = tool, state = state)
             }
@@ -319,11 +316,8 @@ class RunTurnUseCase(
         }
 
         // Held on the last step for the question it must ask: one call more, which may only ask it.
-        val asked = if (UnsettledEnd.mustAsk(state = state)) {
-            callOf(state, left = 1, isEnding = true)
-        } else {
-            null
-        }
+        val mustAsk = UnsettledEnd.mustAsk(state = state)
+        val asked = if (mustAsk) callOf(state, left = 1, isEnding = true) else null
 
         val asking = asked?.let {
             state.tools[it.name]
@@ -341,6 +335,10 @@ class RunTurnUseCase(
     // An end that shows no card keeps the changes the turn added: their card comes in its place ([TurnEnd.cardOr]).
     private suspend fun FlowCollector<AgentStep>.cardOr(step: AgentStep, state: TurnState) =
         emit(value = turnEnd.cardOr(step = step, state = state) { emit(value = it) })
+
+    // The turn ended on what it has: the changes it added on their card, else an answer from what it found.
+    private suspend fun FlowCollector<AgentStep>.unread(state: TurnState) =
+        emit(value = turnEnd.unread(state) { emit(value = it) })
 
     // What the model is told instead of its call being made, else null: a conclusion from search results alone has
     // the note read first, by the loop.
