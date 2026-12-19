@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.prompt
 
-import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 

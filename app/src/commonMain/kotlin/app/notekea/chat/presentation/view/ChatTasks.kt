@@ -10,8 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.chat.domain.tool.lookup.ReadTool
-import app.notekea.chat.domain.tool.lookup.SearchTool
+import app.notekea.chat.domain.tools.lookup.ReadTool
+import app.notekea.chat.domain.tools.lookup.SearchTool
 import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatGoal

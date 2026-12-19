@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.sources
 
-import app.notekea.chat.domain.plan.PageProgress
+import app.notekea.chat.domain.writing.PageProgress
 
 /**
  * The sites the vault has web sources of, for a question its notes do not answer (the developer's request of

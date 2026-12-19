@@ -1,7 +1,7 @@
 package app.notekea.chat.presentation.view
 
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.resources.Res
 import app.notekea.resources.chat_action_add_tag
 import app.notekea.resources.chat_action_add_task

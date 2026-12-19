@@ -2,7 +2,7 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
-import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.writing.PastedText
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.embedding.domain.FakeTextEmbedder

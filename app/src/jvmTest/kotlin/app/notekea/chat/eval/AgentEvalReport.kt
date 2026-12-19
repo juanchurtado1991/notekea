@@ -1,7 +1,7 @@
 package app.notekea.chat.eval
 
 import app.notekea.ai.domain.ModelSize
-import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.turn.AgentStep
 
 /** The report of one evaluation set (`build/reports/<set>-<size>.md`): the share right, and each task's calls. */
 internal class AgentEvalReport(

@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.prompt
 
-import app.notekea.chat.domain.plan.NoteProperties
+import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.notes.domain.NoteEntry

@@ -1,11 +1,11 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.plan.NoteDraft
-import app.notekea.chat.domain.plan.PageProblem
-import app.notekea.chat.domain.plan.PageProgress
-import app.notekea.chat.domain.plan.PageReader
-import app.notekea.chat.domain.plan.SectionAsked
-import app.notekea.chat.domain.plan.WebPageClipper
+import app.notekea.chat.domain.writing.NoteDraft
+import app.notekea.chat.domain.writing.PageProblem
+import app.notekea.chat.domain.writing.PageProgress
+import app.notekea.chat.domain.writing.PageReader
+import app.notekea.chat.domain.writing.SectionAsked
+import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.clips.domain.ArticleExtractor
 import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.ClipSectionUseCase

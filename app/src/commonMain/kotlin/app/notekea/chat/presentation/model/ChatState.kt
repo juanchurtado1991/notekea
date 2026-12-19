@@ -1,9 +1,9 @@
 package app.notekea.chat.presentation.model
 
 import app.notekea.chat.domain.ChatScope
+import app.notekea.chat.domain.actions.NewNotePlace
 import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.context.WorkContext
-import app.notekea.chat.domain.plan.NewNotePlace
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.notes.domain.NoteEntry

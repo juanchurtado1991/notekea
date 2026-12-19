@@ -1,10 +1,10 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionProblem
-import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.DonePlan
-import app.notekea.chat.domain.plan.NoteDraft
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.DonePlan
+import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.FakeAppearanceStore
 import app.notekea.core.domain.FakeClock

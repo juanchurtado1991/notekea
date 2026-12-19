@@ -1,7 +1,7 @@
 package app.notekea.chat.presentation.model
 
-import app.notekea.chat.domain.loop.route.WorkKind
-import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tools.change.ChangeTools
+import app.notekea.chat.domain.understand.WorkKind
 
 /**
  * What a turn sets out to do, as the folded list of its steps is titled: told by the code from the work the router

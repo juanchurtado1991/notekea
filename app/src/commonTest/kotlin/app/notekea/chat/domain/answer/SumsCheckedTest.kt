@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.answer
 
-import app.notekea.chat.domain.agent.AgentFinalAnswer
+import app.notekea.chat.domain.finish.AgentFinalAnswer
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

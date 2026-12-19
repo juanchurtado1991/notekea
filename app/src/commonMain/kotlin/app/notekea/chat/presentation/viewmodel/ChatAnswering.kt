@@ -1,7 +1,7 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.loop.web.WebAsked
-import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 

@@ -1,8 +1,8 @@
 package app.notekea.shell.data
 
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.NoteDraft
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

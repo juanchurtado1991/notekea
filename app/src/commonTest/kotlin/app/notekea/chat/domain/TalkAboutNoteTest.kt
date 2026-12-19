@@ -1,7 +1,7 @@
 package app.notekea.chat.domain
 
 import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.answer.ConverseUseCase
+import app.notekea.chat.domain.replies.ConverseUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT

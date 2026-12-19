@@ -1,8 +1,8 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.presentation.viewmodel.DoneAgain
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test

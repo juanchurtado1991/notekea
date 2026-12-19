@@ -3,7 +3,7 @@ package app.notekea.chat.presentation.view
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
-import app.notekea.chat.domain.plan.ActionProblem
+import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme

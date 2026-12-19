@@ -2,7 +2,7 @@ package app.notekea.chat.domain
 
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.TurnItem
-import app.notekea.chat.domain.plan.ReadPage
+import app.notekea.chat.domain.writing.ReadPage
 
 /**
  * A question of the chat and all that followed: asked of [scope] (the note or folder [scopeName] names, when not the

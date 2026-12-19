@@ -1,6 +1,6 @@
 package app.notekea.chat.data
 
-import app.notekea.chat.domain.plan.TextNotesReader
+import app.notekea.chat.domain.writing.TextNotesReader
 import com.ghost.serialization.Ghost
 import com.ghost.serialization.exception.GhostJsonException
 

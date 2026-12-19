@@ -4,10 +4,10 @@ import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.plan.PageProgress
 import app.notekea.chat.domain.sources.ClippedPage
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel

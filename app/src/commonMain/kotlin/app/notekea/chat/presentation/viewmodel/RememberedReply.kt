@@ -1,6 +1,6 @@
 package app.notekea.chat.presentation.viewmodel
 
-import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.actions.ActionStep
 
 /**
  * The reply under lines the chat kept at once ("remember that…"), written by the code in the chat's [language]: the

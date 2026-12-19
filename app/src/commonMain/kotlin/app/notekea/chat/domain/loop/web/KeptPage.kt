@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.loop.web
 
-import app.notekea.chat.domain.loop.TurnState
-import app.notekea.chat.domain.loop.route.Writes
+import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.understand.Writes
 
 /**
  * A page the request asks to keep as a note, in its own words and of no note of the vault it names: "save <address>

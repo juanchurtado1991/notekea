@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.answer
 
-import app.notekea.chat.domain.plan.NoteProperties
+import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder

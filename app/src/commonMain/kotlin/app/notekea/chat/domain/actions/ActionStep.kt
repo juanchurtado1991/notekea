@@ -1,0 +1,48 @@
+package app.notekea.chat.domain.actions
+
+import app.notekea.chat.domain.writing.NoteDraft
+import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.core.notes.domain.RelativePath
+
+/**
+ * A planned step checked against the vault (3.9): its [notes], found by their names, the fields as written ([line]
+ * a line or a note as it is now, [text] as it will be), the [pages] read that a note is written from, and [content],
+ * the text it will write, prepared before the card so the person confirms it.
+ */
+data class ActionStep(
+    val kind: ActionKind,
+    val notes: List<RelativePath> = emptyList(),
+    val folder: RelativePath? = null,
+    val target: RelativePath? = null,
+    val template: RelativePath? = null,
+    val title: String? = null,
+    val text: String? = null,
+    val line: String? = null,
+    val property: String? = null,
+    val value: String? = null,
+    val tag: String? = null,
+    val due: String? = null,
+    val period: String? = null,
+    val panel: String? = null,
+    val theme: String? = null,
+    val request: String? = null,
+    val url: String? = null,
+    val pages: List<ReadPage> = emptyList(),
+    val content: List<NoteDraft> = emptyList(),
+    // The figures a note written again no longer holds, shown on the card.
+    val dropped: List<String> = emptyList()
+) {
+    /**
+     * The folder the note a new note's step writes goes to: the one asked for, else, written from notes, beside them
+     * when they share one; null is the root. Checked at the root, one already there failed only at Do it (the review
+     * of 2026-12-19, T6).
+     */
+    val newNoteFolder: RelativePath?
+        get() = folder ?: besideOf(notes = notes).takeIf { kind == ActionKind.WRITE_FROM_NOTES }
+
+    companion object {
+        /** The folder [notes] share, where a note written from them goes; null when they share none. */
+        fun besideOf(notes: List<RelativePath>): RelativePath? =
+            notes.map { it.parent }.distinct().singleOrNull()
+    }
+}

@@ -1,7 +1,7 @@
 package app.notekea.chat.data
 
 import app.notekea.chat.domain.conversation.TurnItem
-import app.notekea.chat.domain.plan.ReadPage
+import app.notekea.chat.domain.writing.ReadPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

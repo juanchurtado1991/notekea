@@ -1,9 +1,9 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.chat.domain.plan.PageProgress
 import app.notekea.chat.domain.sources.ClippedPage
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.clips.domain.FoundSourcePage
 import app.notekea.clips.domain.WebSourceSearch
 import app.notekea.core.domain.time.CalendarDate

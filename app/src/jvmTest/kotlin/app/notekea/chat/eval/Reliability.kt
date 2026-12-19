@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.core.domain.figures.BackedFigures
 
 /**

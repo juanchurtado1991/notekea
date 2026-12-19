@@ -1,6 +1,6 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.help.HelpGuide
+import app.notekea.chat.domain.replies.HelpGuide
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
