@@ -13,7 +13,9 @@ import com.testbuddy.SuiteBuilder
 
 private const val READ_MODE = "Read mode"
 private const val RAW_BOLD = "Some **bold**"
-private const val DRAWN_TASK = "A task to do"
+
+// A drawn task has the room of its box, but not the dash it is written with.
+private const val DRAWN_TASK = "[ ] A task to do"
 private const val OPEN_READ_MODE =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre la nota Editor › Read mode."
 

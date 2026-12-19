@@ -1,12 +1,10 @@
 package app.notekea.autotest.cases.m1
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
-import androidx.compose.ui.text.TextRange
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.noteText
@@ -41,8 +39,11 @@ private fun SuiteBuilder.embedsInEdit() {
         }
 
         val field = noteText(part = IMAGES_SHOWN)
-        field.performTextInputSelection(selection = TextRange(index = 0))
-        field.performTextInput(text = "A line at the top.\n")
+        // The note opens with a title, whose mark is not seen: Enter at its start makes a line over it.
+        cursorToNoteStart()
+        press(key = Key.Enter)
+        press(key = Key.DirectionUp)
+        type(text = "A line at the top.")
 
         expectFile(path = IMAGES_FILE, content = "A line at the top.\n$original")
 
