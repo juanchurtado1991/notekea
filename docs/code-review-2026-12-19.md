@@ -1,0 +1,127 @@
+# Chat code review, 2026-12-19
+
+Main at `34927ebe2`. Read-only review of `app/src/commonMain/kotlin/app/notekea/chat/` (398 files, about 34,000
+lines) and of `shell/presentation/follow/`. The review split it in four parts: the turn loop, the tools and plans,
+the presentation, and the architecture. Each finding below was traced through its callers. Those marked "checked"
+were also read again by hand afterwards. Nothing was changed.
+
+## 1. Bugs
+
+Paths are relative to `app/src/commonMain/kotlin/app/notekea/`.
+
+### Notes changed or written other than asked
+
+| # | Where | What goes wrong | Severity |
+|---|---|---|---|
+| T1 | `chat/domain/plan/TaskMatch.kt:88` | Lines are matched by substring: "tea" matches "- Steak", "rent" matches "Current balance", "call" matches "Recall invoice". So a strike, change_line or complete_task card can target a line the person never named. Checked. | high |
+| T2 | `chat/domain/tool/change/PointedNote.kt:120` | `isPointed` takes any name word of 2+ letters as a substring of the task. "To Do", "My Ideas" and "Home" count as named in almost any task, which lets rewrite_note and append reach notes nobody named. Checked. | high |
+| T3 | `chat/domain/plan/VaultNames.kt:297,342` | A name shared by two notes or folders resolves to the first one when there is no frame, and no question is asked. | medium |
+| T4 | `chat/domain/plan/ComposeNotesUseCase.kt:93,421` | `cleaned()` runs on pasted text too: it drops every `# ` line (H1 headings, and comments inside code fences) and unlinks `[[links]]` to notes that do not exist yet. The tool promises "kept as written". | medium |
+| L2 | `chat/domain/agent/GroundedSteps.kt:26` | A create_note carrying pasted text becomes write_from_notes as soon as the turn read any note, with no `PastedText` guard like `ProposalCheck.isWrittenBlind` has. The card then proposes a note the model wrote instead of the person's text. Plausible. | medium |
+| T5 | `chat/domain/tool/change/ChangeChecks.kt:194` | Over the trash limit, `work.drop` also drops every other change to those notes (set_property, append, move), and the model is told only of the trash. | medium |
+| L3 | `chat/domain/loop/RunTurnUseCase.kt:314` | A turn that ends on the web source picker, on `HandTool` or on a successful `show` drops the changes already added. Nothing says they were lost. Checked. | medium |
+
+### Turns that fail and say the wrong thing
+
+| # | Where | What goes wrong | Severity |
+|---|---|---|---|
+| P1 | `chat/presentation/viewmodel/ChatModelCheck.kt:30` | Any `EngineFailed` during a turn, such as a prompt longer than the context after a big paste, sets the model to FAILED. The panel then hides the whole chat behind "Choose a model" until it is reopened. Checked. | high |
+| P2 | `chat/presentation/viewmodel/ChatAnswering.kt:59` | A follow-up marks the earlier card REPLACED, and the mark is only undone when the turn returns normally. Stop or an exception leaves that card as "Replaced" with no Do it, saved as CANCELLED. Checked. | medium |
+| P3 | `chat/presentation/viewmodel/ChatViewModel.kt:268` | `OnFollowUp` always acts on the newest entry. Options, "Search the web" and "Save as new note" under older turns are therefore answered with the newest turn's question, scope and place. `OnAnswerSave` already passes the entry id. Checked. | medium |
+| L1 | `chat/domain/agent/AgentFinalAnswer.kt:59` with `loop/end/TurnEnd.kt:114` | A model failure while writing the final answer returns an empty answer. That reads as "the notes don't hold it", and the web is offered instead of an error. | medium |
+| P4 | `chat/presentation/view/ChatWebSave.kt:41`, `ChatAskedOptions.kt:52` | The save offer is closed, and stored as closed, even when the save was dropped because a newer turn was answering. | medium |
+| L5 | `chat/domain/sources/AnswerFromPagesUseCase.kt:20` | It never catches `LlmException`, so a model failure after clipping is shown as "the pages don't say". | low |
+| P5 | `chat/presentation/viewmodel/ChatSiteSearch.kt:131` | A stopped clip clears its pages, and the turn has no Retry or site offer afterwards. | low |
+| P6 | `chat/presentation/viewmodel/ChatViewModel.kt:447` | If `siteSearch.offer` throws, `keeping.save()` is skipped, so the answer can be missing from history. | low |
+
+### Loop budget and smaller ones
+
+| # | Where | What goes wrong | Severity |
+|---|---|---|---|
+| L4 | `chat/domain/loop/RunTurnUseCase.kt:290,298` | Held calls and failed `show` calls never reach `MadeCalls.record`. A model stuck on them uses all 30 steps or 10 minutes. The `show` errors don't start with "(", so they also count as found results. | medium |
+| L7 | `chat/domain/loop/route/TurnRouter.kt:124` | A failed router call gives `NONE`, which withholds nothing, so an ASK turn is offered every skill tool. | low |
+| L6 | `chat/domain/answer/DescribeVaultUseCase.kt:55` | `coerceAtLeast(MAX_TOKENS)` can set the reply budget past the room the prompt leaves. | low |
+| T6 | `chat/domain/tool/change/ChangeChecks.kt:212` | The existence check for write_note looks at the root. The note is written beside its sources, so Do it fails with Exists, possibly after earlier steps of the card were applied. | low |
+| T7 | `chat/domain/plan/VaultNames.kt:423` | A rename registers `"$title.md"` raw ("Ideas.md" becomes `Ideas.md.md`). Characters the writer rejects only fail at Do it, reported as `UnknownNote`. | low |
+| T8 | `chat/domain/tool/change/ChangeChecks.kt:307` | Two appends to one note that begin with the same line count as a correction, so the first append is lost. | low |
+| T10 | `chat/domain/plan/ActionContext.kt:41` | The local `charts` shadows the property, so the vault's charts never reach the model and the last answer's charts are listed twice. Checked. | low |
+| T11 | `chat/domain/plan/ListedLine.kt:106` | `toInt()` on a list number with 10+ digits throws while an append is composed. | low |
+| P7 | `chat/presentation/viewmodel/ChatKeeping.kt:93` | `compactIfIdle` does not set `compaction`, so two compactions can run at once and the Compacting flag clears early. | low |
+
+Sound on review: the apply side (`NoteWriter`, `EntryMoves`, `OkioNoteFileOperations`) refuses taken names and stale
+rewrites. Lazy-list keys, Do it and Undo double-click guards, per-vault ViewModel stores, and per-turn state with no
+leak between turns are also sound.
+
+## 2. Architecture
+
+The core is in reasonable shape: one loop (`RunTurnUseCase`), one tool registry, one rule registry with a clash
+check. The weight is around it.
+
+- **Model-question boilerplate in 16 files.** Each has its own `ReplyText.of`, schema, `catch LlmException` and
+  parse. `HeldReader` parses with a regex instead of `ModelJson`, and the "words copied" check exists twice. Checked.
+- **One decision made in several places.**
+  - The work kind is set by the router and adjusted in four more spots (`isAnswered`, `isOffGuide`, `NamedInTalk`,
+    router web/help).
+  - "Private person" is asked up to three times. "When" is read twice.
+  - Which tools are offered is decided in six places.
+  - Three model reviews check that a change hits the right notes: `OtherTargets`, `ConditionMembers` and
+    `ProposalReview`.
+- **Holds outside the registry.** `ChatRules` says it holds every rule, but `UnreadConclusion` and `UnansweredPages`
+  run before it. About 20 refusal classes live in `tool/change`, plus the `WebChecks`, `ProposalCheck` and
+  `LinkCheck` families.
+- **A transcript of strings.** `TurnState.found` is a `MutableList<String>`, and kinds are told apart by text
+  prefixes; this already caused a bug on 2026-11-17. `TurnState` has 32 fields, and `TurnSetup.contextOf` takes 20
+  parameters.
+- **Pass-throughs.**
+  - `ChatLoop` holds three preference reads and `runTurn`. Checked.
+  - `ChatAgent` forwards three router questions through a public `router` on the use case.
+  - The own/looked note filtering is duplicated in `ChatAgent.takeOver` and `RunTurnUseCase.started`.
+  - `ModelWordsReader` is made twice per turn (`RunTurnUseCase.kt:118,205`). Checked.
+- **Names from retired engines.**
+  - `domain/plan`, 55 files, now holds the action model, validation, writing and clipping.
+  - `domain/agent` holds answer writing and proposal grounding.
+  - Prompts sit in six packages.
+  - Three different things are called "context".
+- **Language-bound lists and one-case rules** that remain:
+  - `AnswerLinks.EMPTY_WORDS`
+  - `FrameWords.NOTE_WORDS`
+  - "this note"/"esta nota" in `VaultNames`
+  - `PageSources`
+  - `NamedInTalk`'s digit rule
+  - `TurnRouter.isAnswered`
+- **Cost per turn, by code path.** About 7 model calls for a change and about 9 for a question, plus up to 3 with
+  history. The final answer is written twice: once as the `answer` tool's text, then again by `FoundAnswerPrompt`.
+
+### Target layout
+
+```
+chat/domain/
+  turn/        RunTurnUseCase = TurnStart -> StepLoop -> TurnFinish
+  understand/  request reading, routing, follow-ups -> one Understanding, each field decided once
+  frame/       as now, out of loop/
+  loop/        step loop, LoopPrompt, OfferedTools, budget, typed Transcript
+  guards/      ChatRules with every hold in one ordered list
+  finish/      answer writing, proposal grounding, sources, web offer
+  tools/       as now; each change tool's refusals in one ordered list
+  actions/     ActionStep/Kind/Field, VaultNames, ActionCheck
+  writing/     NotesWriter, ComposeNotes, NoteRewriter, clip
+  model/       ModelQuestion (ask -> fields), ModelJson, copied-words check
+  replies/     Converse, Help, Overview
+```
+
+### Steps
+
+Steps 1–8 keep the model's input byte-identical. `ReplyCache` keys each reply by model, messages and options, so a
+replay that asks the model nothing proves the prompts did not change. No GPU is needed.
+
+| # | Step | Risk |
+|---|---|---|
+| 1 | Replay-only mode for `ReplyCache` (a miss fails), recorded once on main | none |
+| 2 | Package moves and renames only | identical |
+| 3 | Drop `ChatLoop` and the forwards; filter notes once; one `ModelWordsReader` per turn | identical |
+| 4 | One `ModelQuestion` for the 16 copies; one copied-words check | identical prompts; `HeldReader` parsing may differ on bad JSON |
+| 5 | Typed transcript rendered to today's exact strings | identical if byte-equal |
+| 6 | One `Understanding` with a fixed order for kind, web and private | identical if the order is kept |
+| 7 | `UnreadConclusion` and `UnansweredPages` into `ChatRules`; each change tool's refusals in one list | identical if the order is kept |
+| 8 | Split `RunTurnUseCase` and `ChatViewModel`; dated history comments to docs | identical |
+| 9 | Behaviour changes, each with a GPU exam: merge the three target reviews, one "when" read, fold `isAboutPerson`, replace the word lists, write the answer once | changes output |
