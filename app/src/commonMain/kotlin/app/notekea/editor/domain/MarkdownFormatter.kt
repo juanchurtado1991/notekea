@@ -102,12 +102,25 @@ class MarkdownFormatter {
             )
         }
 
+        is FormatAction.Strikethrough -> {
+            wrap(text, start, end, MarkdownSyntax.STRIKETHROUGH, action.placeholder)
+        }
+
+        is FormatAction.Highlight -> {
+            wrap(text, start, end, MarkdownSyntax.HIGHLIGHT, action.placeholder)
+        }
+
+        is FormatAction.InlineCode -> {
+            wrap(text, start, end, MarkdownSyntax.INLINE_CODE, action.placeholder)
+        }
+
         is FormatAction.NoteLink -> {
             noteLink(text = text, start = start, end = end, action = action)
         }
 
         is FormatAction.WebLink -> {
-            webLink(text = text, start = start, end = end, placeholder = action.placeholder)
+            val cursor = start + action.markdown.length
+            TextEdit(start, end, action.markdown, cursor, cursor)
         }
 
         is FormatAction.Tag -> {
@@ -355,38 +368,6 @@ class MarkdownFormatter {
             MarkdownSyntax.WIKI_LINK_OPEN + target + labelPart + MarkdownSyntax.WIKI_LINK_CLOSE
 
         return TextEdit(start, end, link, start + link.length, start + link.length)
-    }
-
-    /** `[text](https://)`: the selection or [placeholder] as the text, the address selected when there is text. */
-    private fun webLink(text: String, start: Int, end: Int, placeholder: String): TextEdit {
-        val selected = text.substring(startIndex = start, endIndex = end)
-
-        val target = MarkdownSyntax.LINK_TEXT_CLOSE + MarkdownSyntax.LINK_TARGET_OPEN +
-            MarkdownSyntax.WEB_ADDRESS +
-            MarkdownSyntax.LINK_TARGET_CLOSE
-
-        if (selected.isEmpty()) {
-            return insert(
-                start = start,
-                end = end,
-                before = MarkdownSyntax.LINK_TEXT_OPEN,
-                selected = placeholder,
-                after = target
-            )
-        }
-
-        val link = MarkdownSyntax.LINK_TEXT_OPEN + selected + target
-
-        val addressStart = start + MarkdownSyntax.LINK_TEXT_OPEN.length + selected.length +
-            MarkdownSyntax.LINK_TEXT_CLOSE.length + MarkdownSyntax.LINK_TARGET_OPEN.length
-
-        return TextEdit(
-            start,
-            end,
-            link,
-            addressStart,
-            addressStart + MarkdownSyntax.WEB_ADDRESS.length
-        )
     }
 
     /** The tag in place of the selection, with a space before it when needed and one after it to keep typing. */

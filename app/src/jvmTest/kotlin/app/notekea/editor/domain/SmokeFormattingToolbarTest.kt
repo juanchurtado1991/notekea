@@ -171,7 +171,7 @@ class SmokeFormattingToolbarTest {
     }
 
     @Test
-    fun `1_17-05 a web link selects its address to type, and a vault tag and a new one end the heading line`() {
+    fun `1_17-05 a web link takes the selected words, and a vault tag and a new one end the heading line`() {
         val steps = FormattingSteps(text = practice)
 
         steps.atLineOf(
@@ -181,11 +181,8 @@ class SmokeFormattingToolbarTest {
 
         steps.select(
             part = "hot pan",
-            action = FormatAction.WebLink(placeholder = "link text")
+            action = FormatAction.WebLink(markdown = "[hot pan](https://example.com)")
         )
-
-        val address = steps.selected()
-        steps.type(text = "https://example.com")
 
         steps.at(
             index = steps.text.indexOf(string = "arepas\n") + "arepas".length,
@@ -199,11 +196,10 @@ class SmokeFormattingToolbarTest {
 
         assertEquals(
             expected = listOf(
-                "https://",
                 "Fry the arepas in a [hot pan](https://example.com) and serve them with coffee.",
                 "## Weekend arepas #recipe #weekend "
             ),
-            actual = listOf(address, steps.lineWith(part = "Fry"), steps.lineWith(part = "Weekend"))
+            actual = listOf(steps.lineWith(part = "Fry"), steps.lineWith(part = "Weekend"))
         )
     }
 
@@ -248,10 +244,13 @@ class SmokeFormattingToolbarTest {
 
         steps.at(
             index = steps.text.length,
-            action = FormatAction.CodeBlock(placeholder = "code", language = "kotlin")
+            // As the dialog of More › Code block puts it in the note.
+            action = FormatAction.Embed(
+                markdown = PieceText.write(
+                    content = PieceContent.Code(language = "kotlin", text = "code")
+                )
+            )
         )
-
-        val code = steps.selected()
 
         steps.at(index = steps.text.length, action = FormatAction.Divider)
 
@@ -261,13 +260,12 @@ class SmokeFormattingToolbarTest {
         )
 
         assertEquals(
-            expected = Triple(
+            expected = Pair(
                 "| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n" +
                     "| Text | Text | Text |\n| Text | Text | Text |\n\n```kotlin\ncode\n```\n\n---\n\n> Quote",
-                "Column 1",
-                "code"
+                "Column 1"
             ),
-            actual = Triple(steps.text.substringAfter(delimiter = "$REMINDER\n\n"), header, code)
+            actual = Pair(steps.text.substringAfter(delimiter = "$REMINDER\n\n"), header)
         )
     }
 

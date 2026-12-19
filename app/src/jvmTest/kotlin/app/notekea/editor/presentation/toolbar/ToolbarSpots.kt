@@ -31,8 +31,8 @@ internal object ToolbarSpots {
     val TIP = ToolbarSpot.Row(text = "Tip")
 
     /** The cell of the table grid four columns across and three rows down, with More › Table open. */
-    // The grid opens beside Table, which moves up as the More menu grows (Chart, Study card).
-    val FOUR_BY_THREE = ToolbarSpot.At(position = Offset(x = 460f, y = 686f))
+    // The grid opens beside Table, which moves up as the More menu grows (Chart, Study card, Query).
+    val FOUR_BY_THREE = ToolbarSpot.At(position = Offset(x = 460f, y = 752f))
 
     /** Bold where the toolbar is when the note is not scrolled. */
     val BOLD_SPOT = Offset(x = 625f, y = 78f)

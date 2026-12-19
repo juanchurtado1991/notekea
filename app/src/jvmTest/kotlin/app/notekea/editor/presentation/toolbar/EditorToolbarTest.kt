@@ -17,6 +17,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.keyDown
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.ListAction
+import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.BOLD
@@ -84,8 +85,8 @@ class EditorToolbarTest {
 
         assertEquals(
             expected = listOf<EditorIntent>(
-                EditorIntent.OnFormat(
-                    action = FormatAction.CodeBlock(placeholder = "code", language = "kotlin")
+                EditorIntent.OnPieceAdd(
+                    content = PieceContent.Code(language = "kotlin", text = "")
                 ),
                 EditorIntent.OnFormat(
                     action = FormatAction.Table(
@@ -96,6 +97,30 @@ class EditorToolbarTest {
                 )
             ),
             actual = intents
+        )
+    }
+
+    @Test
+    fun `More writes the formats of words that have no button, and a query to change in its dialog`() {
+        val rows = listOf("Strikethrough", "Highlight", "Inline code", "Query", "Embed a note")
+
+        assertEquals(
+            expected = listOf(
+                EditorIntent.OnFormat(
+                    action = FormatAction.Strikethrough(placeholder = "crossed out text")
+                ),
+                EditorIntent.OnFormat(
+                    action = FormatAction.Highlight(placeholder = "highlighted text")
+                ),
+                EditorIntent.OnFormat(action = FormatAction.InlineCode(placeholder = "code")),
+                EditorIntent.OnPieceAdd(
+                    content = PieceContent.Query(text = FormatActions.QUERY_TEXT)
+                ),
+                EditorIntent.OnNoteEmbedRequest
+            ),
+            actual = clickAll(
+                positions = rows.flatMap { listOf(MORE, ToolbarSpot.Row(text = it)) }
+            )
         )
     }
 
@@ -155,7 +180,7 @@ class EditorToolbarTest {
                 EditorIntent.OnFormat(action = FormatAction.Bold(placeholder = "bold text")),
                 EditorIntent.OnFormat(action = FormatAction.Italic(placeholder = "italic text")),
                 EditorIntent.OnNoteLinkRequest,
-                EditorIntent.OnFormat(action = FormatAction.WebLink(placeholder = "link text"))
+                EditorIntent.OnPieceAdd(content = FormatActions.NEW_WEB_LINK)
             ),
             actual = intents.filterNot { it == EditorIntent.OnFocusLost }
         )
