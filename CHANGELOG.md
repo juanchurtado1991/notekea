@@ -39,7 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The note holds what the side panel's Inspector showed, and the panel is the chat's alone:
   - the outline is a row of dashes at the note's right edge, one per heading, the current one in color. Hovering them
     shows the headings in a card; Mod+Shift+O opens it with the keyboard in it.
-  - Linked from, Mentioned without a link and Related are at the note's foot, each shown only when it has notes.
+  - Linked from, Mentioned without a link and Related are at the note's foot, under a line, each shown only when it has
+    notes. The lines they quote leave out comments and, from a deck, its tag and its cards' marks.
   - the line under the title adds the reading time and the tasks done; hovering it shows Note info's table.
   - the graph shows the selected note in a card over its map, which Space or the toolbar's Note details hides.
 - A note's properties are one line of chips under its title, and the formatting bar is one outlined capsule.

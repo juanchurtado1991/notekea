@@ -89,4 +89,18 @@ class MarkdownLineStripperTest {
             actual = plain.text to plain.ranges.map { plain.text.substring(range = it) }
         )
     }
+
+    @Test
+    fun `a comment is left out, also one cut before its end, and kept in code`() {
+        val lines = listOf(
+            "Knead it <!--source: rest--> well",
+            "Knead it <!--source: re",
+            "Write `<!-- this -->`"
+        )
+
+        assertEquals(
+            expected = listOf("Knead it well", "Knead it", "Write <!-- this -->"),
+            actual = lines.map { stripper.strip(line = it, ranges = emptyList()).text }
+        )
+    }
 }

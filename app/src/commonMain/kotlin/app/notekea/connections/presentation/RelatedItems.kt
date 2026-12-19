@@ -3,7 +3,6 @@ package app.notekea.connections.presentation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,7 +24,6 @@ import app.notekea.core.notes.domain.index.PassageSnippet
 import app.notekea.core.notes.domain.index.RelatedNote
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaPassageRow
-import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
@@ -51,13 +49,11 @@ fun LazyListScope.relatedItems(
     actions: ConnectionActions,
     page: @Composable (content: @Composable () -> Unit) -> Unit
 ) {
-    if (state.related.isEmpty() && state.error == null) return
+    if (!state.isShown) return
 
     item(key = HEADER_ITEM, contentType = HEADER_ITEM) {
         page {
-            Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingL))
-
-            NotekeaSectionHeader(
+            ConnectionsHeader(
                 title = stringResource(resource = Res.string.connections_related),
                 count = state.related.size.takeIf { it > 0 }
             )
@@ -136,7 +132,7 @@ private fun LazyListScope.linkedItems(
 
     item(key = LINKED_HEADER_ITEM, contentType = LINKED_HEADER_ITEM) {
         page {
-            NotekeaSectionHeader(
+            ConnectionsHeader(
                 title = stringResource(Res.string.related_linked),
                 isOpen = state.isLinkedOpen,
                 onToggle = { onIntent(RelatedNotesIntent.OnLinkedToggle) },
