@@ -8,8 +8,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 
 /**
- * How `Mod+Shift+O` reaches the active pane's outline: its list takes the keyboard from [requester], and while the
- * outline is a button on the toolbar, each request ([opens] counts them) opens it first.
+ * How `Mod+Shift+O` reaches the active pane's outline: each request ([opens] counts them) opens its card at the page's
+ * edge, whose list then takes the keyboard from [requester].
  */
 @Stable
 class OutlineFocus {
@@ -18,7 +18,7 @@ class OutlineFocus {
     var opens by mutableIntStateOf(value = 0)
         private set
 
-    /** Opens the outline if it is a button, then gives its list the keyboard once it is laid out. */
+    /** Opens the outline's card, then gives its list the keyboard once it is laid out. */
     suspend fun focus() {
         opens++
 
