@@ -4,7 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 
 /**
  * The tools' own words out of an answer, where a source is named by the result it was read in: "according to the note
- * `read "Atomic Habits" (13 words)`" is that note, and "(show_tasks)" says nothing (practice web 13, 2026-12-15).
+ * `read "Atomic Habits" (13 words)`" is that note, and "(show_tasks)" says nothing.
  */
 internal object ToolTraces {
     /** [answer] with each result it cites named by its note, or left out when it names none. */
@@ -17,7 +17,7 @@ internal object ToolTraces {
     fun ofChange(summary: String): String =
         if (CALL.containsMatchIn(input = summary)) "" else summary
 
-    // "create_note(title=…)" and "set_property: Books/Dune, year, 2021" (the suite's web 3, 2026-12-16).
+    // A change's call written out: "create_note(title=…)" and "set_property: Books/Dune, year, 2021".
     private val CALLS = ActionKind
         .entries
         .map { it.written }
@@ -33,7 +33,7 @@ internal object ToolTraces {
     private val LISTED =
         Regex(pattern = "[ \\t]*\\((?:(?:note|nota): ?)?`?(?:find_notes|show_tasks)\\b[^)`\\n]*`?\\)")
 
-    // "… (no date) from `show_tasks`" (suite 28, 2026-12-15).
+    // A source named by the tool it came from: "… (no date) from `show_tasks`".
     private val FROM =
         Regex(pattern = "[ \\t]*\\b(?:from|in|de|en) `(?:find_notes|show_tasks)\\b[^`\\n]*`")
 }

@@ -30,8 +30,8 @@ internal object NeedlessEnd {
     }
 
     /**
-     * An answer to a request read as a change, with none made: told once, as it may say why it cannot be done (the
-     * second batch, 2026-12-16). Of a message that goes on with one before ("gracias!!"), the change may be that one's.
+     * An answer to a request read as a change, with none made: told once, as it may say why it cannot be done. Of a
+     * message that goes on with one before ("gracias!!"), the change may be that one's.
      */
     fun answeredOf(state: TurnState): String? {
         val isAsked =

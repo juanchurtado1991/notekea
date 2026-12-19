@@ -5,9 +5,8 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /**
- * The sum of each column of figures of the last table the turn read as wide as a row added under it: held twice, the
- * 12B wrote the same wrong total row a third time and never called tally (held-out 2, batches 18u to 18z). The app
- * adds; the model writes what it is given, or leaves it.
+ * The sum of each column of figures of the last table the turn read as wide as a row added under it: a model held
+ * twice may write the same wrong total and never call tally. The app adds; the model writes what it is given.
  */
 internal object TableSums {
     /**

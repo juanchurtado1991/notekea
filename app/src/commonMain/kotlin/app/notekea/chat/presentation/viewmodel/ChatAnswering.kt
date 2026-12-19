@@ -24,7 +24,7 @@ internal class ChatAnswering(
         val openNote = entry.place ?: host.activeNote
 
         // Stopped or failed as much as ended, a turn that made no card of its own leaves the card it replaced
-        // waiting, as it was: left Replaced, it had no Do it and was kept as cancelled (the review of 2026-12-19, P2).
+        // waiting, as it was: left Replaced, it would have no Do it and be kept as cancelled.
         try {
             val reply = agent.takeOver(
                 id = id,
@@ -67,14 +67,15 @@ internal class ChatAnswering(
         if (isRestored) keeping.keep()
     }
 
-    // A message that only goes on with the request before it ("créala", dogfood 2026-12-08) is worked on with that
+    // A message that only goes on with the request before it ("créala") is worked on with that
     // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file. One
-    // that asks to keep the answer before it ("ok save that") does what Save as note does (the developer, 2026-12-10).
+    // that asks to keep the answer before it ("ok save that") does what Save as note does.
     private suspend fun followedOf(entry: ChatEntry, task: String): String {
         if (task != entry.question) return task
         val earlier = keeping.lastKeptBefore(id = entry.id)
 
-        // "conecta las notas relacionadas" after "abre la nota de Python" opened it again (the developer, 2026-12-14).
+        // A request that only showed a note is not gone on with: "conecta las notas relacionadas" after "abre la nota
+        // de Python" would open it again.
         val going = earlier?.takeUnless { it.action?.isOver == true }
 
         val asked = searchedOf(task = task, earlier = earlier)
@@ -94,7 +95,7 @@ internal class ChatAnswering(
         .orEmpty()
 
     // The request the web's offer under [earlier] words, when [task] takes it; else null. "dale" is no word that asks
-    // for the web, so the notes were searched again (practice web 3, 4 and 12, 2026-12-15).
+    // for the web, yet taken as the offer's answer: else the notes are searched again.
     private suspend fun searchedOf(task: String, earlier: ChatEntry?): String? {
         val offering = earlier?.takeIf { it.canSearchWeb } ?: return null
         val isTaken = agent.isSearchTaken(message = task, question = offering.task)
@@ -109,7 +110,7 @@ internal class ChatAnswering(
     }
 
     // The card of the request entry [id] goes on with, if it still waits, is replaced by the one this turn makes:
-    // "créala" with it waiting was told it was proposed already, and nothing was made (the Mac probe, 2026-12-08).
+    // else "créala" with it waiting is told it was proposed already, and nothing is made.
     // Its id, or null when it waits no more (done meanwhile, or none).
     private fun replacedBefore(id: Long): Long? {
         val earlier = keeping.lastKeptBefore(id = id) ?: return null

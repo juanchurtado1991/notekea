@@ -35,7 +35,7 @@ internal class ChatKeeping(
     private var lastAsked: Instant? = null
 
     // One write of the history at a time, each of the conversation as it stands then: the last one on disk is the
-    // newest, however long an earlier one takes (the code review of 2026-12-01).
+    // newest, however long an earlier one takes.
     private val writing = Mutex()
 
     /** The chat of an earlier session as entries, numbered by [nextId]; its next question compacts it first. */
@@ -91,8 +91,8 @@ internal class ChatKeeping(
 
     /**
      * The chat so far written into its summary before a question asked after a while: the one compaction running, so
-     * another asked meanwhile waits for none of its own. Run in place, it left [compaction] unset, and a second one
-     * ran beside it, its end clearing Compacting early (the review of 2026-12-19, P7).
+     * another asked meanwhile waits for none of its own: set in [compaction], so no second one runs beside it and
+     * clears Compacting early.
      */
     suspend fun compactIfIdle() {
         val now = clock.now()
@@ -152,8 +152,7 @@ internal class ChatKeeping(
         )
     }
 
-    // The ring says Compacting only while this runs: ended, failed or cancelled, it says the memory again (the
-    // Auto-Test on the real app, 2026-11-11, found it stuck on Compacting).
+    // The ring says Compacting only while this runs: ended, failed or cancelled, it says the memory again.
     private suspend fun compacted() {
         host.reduce { it.copy(isCompacting = true) }
 

@@ -4,8 +4,8 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A note written from web pages has each line that says something cite its page, by the code: the 12B left a
- * callout of conflicts with no link (held-out web 5, batch 17b, 2026-12-12). Only a line a page backs is cited.
+ * A note written from web pages has each line that says something cite its page, by the code, as the model leaves
+ * lines with no link. Only a line a page backs is cited.
  */
 internal object PageCited {
     /**
@@ -31,8 +31,8 @@ internal object PageCited {
 
     /**
      * [text] with each table that links nothing given, under it, the links of the pages that back more than half of its
-     * rows: seventeen plants of one page were a table with no source (held-out web 5, 2026-12-15). Never where a line
-     * after it links already, nor in code.
+     * rows, so a table from one page is not left with no source. Never where a line after it links already, nor in
+     * code.
      */
     fun tablesOf(text: String, pages: List<ReadPage>): String {
         val read = readOf(pages = pages)
@@ -104,8 +104,8 @@ internal object PageCited {
 
     /**
      * [text] with the link of the page that backs it whole under it, when it links none and is no table, which a line
-     * under it would end: a line of opening hours says too little to be cited alone (the first batch's web 4 and 6,
-     * 2026-12-15). A page [read] in the turn backs it by its figures too, the ones the person's [task] writes aside.
+     * under it would end: a line of opening hours says too little to be cited alone. A page [read] in the turn backs
+     * it by its figures too, the ones the person's [task] writes aside.
      */
     fun underOf(
         text: String,
@@ -131,7 +131,7 @@ internal object PageCited {
     }
 
     // The one page that writes every figure of [text], two or more: the words of a page in another language back
-    // none, as cooking times read in Spanish and added in English had no link (practice web 3, 2026-12-16).
+    // none, as cooking times read in Spanish are added in English.
     private fun figuredOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val figures = figuresOf(text = text) - figuresOf(text = task)
         if (figures.size < FIGURES) return null
@@ -142,7 +142,7 @@ internal object PageCited {
     }
 
     // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
-    // estación", practice web, 2026-12-18); none when the person's [task] writes them.
+    // estación"); none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val line = LineEdit.textOf(line = text.trim()).trim('[', ']', '*', '"')
         val said = TextFolder.fold(text = line).lowercase()
@@ -187,8 +187,7 @@ internal object PageCited {
     }
 
     // A line of its own words: not a heading, a table's row, a tag line, nor one that links already; nor a task,
-    // whose date ends it, nor a line a block id ends ("^tip"), whose link would cut either off (the review of
-    // AnswerCited, 2026-12-13).
+    // whose date ends it, nor a line a block id ends ("^tip"), whose link would cut either off.
     private fun isClaim(line: String): Boolean {
         val trimmed = line.trim()
         val isTask = TASK.containsMatchIn(input = trimmed)
@@ -210,7 +209,7 @@ internal object PageCited {
 
     // The page with two thirds of the line's words in one stretch of it, the one with most when more than one has.
     // Four of them at least: words are cut to their first letters, so two of a short line ("companion planting",
-    // "compact plant") would share them by chance (the review of the cut, 2026-12-13).
+    // "compact plant") would share them by chance.
     // A stretch, not the whole page: a long page on the subject holds any line's words somewhere.
     private fun backingOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): ReadPage? {
         val words = wordsOf(text = line).toSet()
@@ -242,8 +241,8 @@ internal object PageCited {
     }
 
     // Its figures and its words of four letters or more, in order, the ones that say what it is about; each word by
-    // its first letters, so "pinch" is the page's "pinching" (suite3 web 5, batch 17w, 2026-12-13). "Germination:
-    // 6-14 days (at 80°F)" has little but its figures to be known by (the first batch's web 1, 2026-12-15).
+    // its first letters, so "pinch" is the page's "pinching". "Germination: 6-14 days (at 80°F)" has little but its
+    // figures to be known by.
     private fun wordsOf(text: String): List<String> = WORD
         .findAll(
             input = LIST_NUMBER.replace(

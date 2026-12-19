@@ -69,7 +69,7 @@ object SpokenLanguage {
 
     /**
      * The language of [text], or when it is too short to tell ("gracias!"), the one of the latest question of
-     * [history] that tells (the chat probe, 2026-11-11: a Spanish chat thanked was answered in English).
+     * [history] that tells, so a Spanish chat thanked is answered in Spanish.
      */
     fun inChat(text: String, history: List<ChatExchange>): String? = of(text = text) ?: history
         .asReversed()

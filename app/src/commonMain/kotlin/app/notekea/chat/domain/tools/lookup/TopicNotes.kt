@@ -54,8 +54,8 @@ internal object TopicNotes {
             .take(n = MOST)
     }
 
-    // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet. Told to
-    // read the other meetings, the 12B put their decisions in it (held-out 20 and suite 2, 2026-12-16).
+    // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet, or
+    // told to read the other meetings, a model puts their decisions in it.
     // A heading that links a note says something: an index's "## [[Basil]]".
     private fun isBlank(text: String): Boolean = text.lines().all { line ->
         val isBareHeading =

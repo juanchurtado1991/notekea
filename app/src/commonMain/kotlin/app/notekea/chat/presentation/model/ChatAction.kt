@@ -21,8 +21,7 @@ data class ChatAction(
 ) {
     /**
      * A request that only showed a note ("abre la nota de Python") leaves nothing to go on with: the next message is
-     * its own (the developer, 2026-12-14). A change made still may be ("sapiens también" after the five-star books
-     * were moved, held-out 15; "agenda: …" after the meeting note, held-out 20).
+     * its own. A change made still may be ("sapiens también" after the five-star books were moved).
      */
     val isOver: Boolean get() = shown.isNotEmpty()
 

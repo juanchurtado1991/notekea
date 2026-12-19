@@ -70,8 +70,8 @@ class ContextBudget(
         )
     }
 
-    // The newest entry alone over the room overflowed the call, which was then taken for an unreadable one (the bug
-    // hunt of 2026-11-17, E4): it is cut to the room, its start kept, rather than sent whole.
+    // The newest entry alone over the room would overflow the call, which then reads as an unreadable one: it is cut
+    // to the room, its start kept, rather than sent whole.
     private suspend fun keptOf(entries: List<String>, room: Int): List<String> {
         val newest = entries.singleOrNull() ?: return entries
         val size = countOf(text = newest)

@@ -21,7 +21,7 @@ internal class ChatOffers(
 
     /**
      * [text] asked as a turn that follows entry [id], of what it was asked of: a follow-up, the answer chosen of a
-     * question back, the web's search; under an older answer too, that answer's (the review of 2026-12-19, P3).
+     * question back, the web's search; under an older answer too, that answer's, not the newest's.
      */
     fun followUp(id: Long, text: String) {
         val entry = host.state.value.entries.firstOrNull { it.id == id } ?: return

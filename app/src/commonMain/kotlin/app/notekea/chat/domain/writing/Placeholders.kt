@@ -34,7 +34,7 @@ internal object Placeholders {
 
     /**
      * The words in square brackets [text] leaves to be filled, inside a line too, that no source writes: "Plant in
-     * [Sowing Month]" (practice web, 2026-12-17). Not a link, a citation, a callout, a task's box nor code.
+     * [Sowing Month]". Not a link, a citation, a callout, a task's box nor code.
      */
     fun slotIn(text: String, sources: List<String>): String? {
         val written = TextFolder.fold(text = sources.joinToString(separator = "\n"))

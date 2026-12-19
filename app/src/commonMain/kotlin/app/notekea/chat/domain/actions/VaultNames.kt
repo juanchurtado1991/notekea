@@ -156,7 +156,7 @@ internal class VaultNames(
     // A source as a small model names it from what the turn showed: under its result's heading (read "No-Till
     // Notes" (33 words)), what the heading names; and where that is no note of the vault nor an address, the one
     // page read whose address holds it or whose title begins with it ("10-Compositores-de-Pasillo", "Pasillo
-    // ecuatoriano - Wikipedia"), by its address. The E2B's research of 2026-12-03: nine turns named sources so.
+    // ecuatoriano - Wikipedia"), by its address, as small models name sources so.
     private fun shownOf(source: String): String {
         if (isNote(name = source)) return source
 
@@ -236,9 +236,8 @@ internal class VaultNames(
         return listOfNotNull(openNote)
     }
 
-    // A link from a note to a note or one of the vault's charts ("conéctalo con el gráfico", the developer's use of
-    // 2026-12-10: the chart was not found, as the chat knew only notes). A chart holds no link: one named as the
-    // note that gets it is put in the other, the note.
+    // A link from a note to a note or one of the vault's charts ("conéctalo con el gráfico"). A chart holds no link:
+    // one named as the note that gets it is put in the other, the note.
     private fun linked(note: String, target: String): StepTargets {
         val chart = namedOf(name = note).takeIf { it.isChart }
 
@@ -259,8 +258,8 @@ internal class VaultNames(
     }
 
     // The vault's chart [name] names, by its path or name; unless [isWhole], also by a part of its name in whole
-    // words when one chart's alone holds it: the E4B wrote "Ecosistema Qwen" for "Ecosistema Qwen y Study Cards",
-    // and the 12B at 3 bits split it at its "y" into two links, the second "Study Cards" (the feedback suite).
+    // words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for "Ecosistema Qwen y Study
+    // Cards", or splits it at its "y" into two links.
     private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
         val wanted = name
             .trim()
@@ -386,7 +385,7 @@ internal class VaultNames(
         if (existing != null) return existing
 
         // "Recipes/Desserts" lands in the vault's Recipes, as the person sees it, whatever its case; the folder made is
-        // named in lowercase, as every folder Notekea makes (the developer's choice of 2026-12-14).
+        // named in lowercase, as every folder Notekea makes.
         val parent = wanted.substringBeforeLast(delimiter = '/', missingDelimiterValue = "")
 
         val base = if (parent.isEmpty()) RelativePath.ROOT else folderOf(name = parent)

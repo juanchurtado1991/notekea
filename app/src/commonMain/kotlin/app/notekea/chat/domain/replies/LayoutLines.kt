@@ -5,8 +5,7 @@ import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A layout's lines the vault itself shows wrong, left out by the code: a note sent to the folder it is already
- * in, and a line said again. Asked how its folders could be laid out, the 12B moved Reading list "to Books" and every
- * recipe to Recipes, some twice (held-out 14 and fresh 22, batch 20p).
+ * in, and a line said again: Reading list moved "to Books" when it is there, a recipe moved to Recipes twice.
  */
 internal class LayoutLines(notes: Collection<NoteEntry>) {
     // Each note by its plain name and its folder; a note at the root is in no folder to be sent to.
@@ -103,14 +102,14 @@ internal class LayoutLines(notes: Collection<NoteEntry>) {
     }
 
     // [line] past the folders it writes whole: "Meetings" names no template Meeting, nor "Journal/Daily" the template
-    // Daily, while "Meeting to Templates" names that note, sent where it is (fresh 22, batches 20s and 21d).
+    // Daily, while "Meeting to Templates" names that note, sent where it is.
     private fun withoutFolders(line: String): String {
         var left = line
         folders.forEach { left = left.replace(regex = it, replacement = " ") }
         return left
     }
 
-    // Each word by its stem, its first letters: "Property notes" names the note Properties (fresh 22, batch 20r). The
+    // Each word by its stem, its first letters: "Property notes" names the note Properties. The
     // "/" between two folders is a word of its own.
     private fun plainOf(text: String): String = TextFolder
         .fold(text = text)

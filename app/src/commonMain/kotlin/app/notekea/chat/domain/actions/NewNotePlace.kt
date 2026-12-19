@@ -5,16 +5,16 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Where a note the chat creates goes: shown on its card and chosen there before Do it (the developer's smoke of
- * 2026-11-14: a note was created at the vault's root without a word about where).
+ * Where a note the chat creates goes: shown on its card and chosen there before Do it, never put at the vault's root
+ * without a word about where.
  */
 object NewNotePlace {
     private val PLACED =
         setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
 
     /**
-     * Whether [step] creates notes whose folder can be chosen: one note, or several in one folder, moved together (the
-     * developer's smoke of 2026-12-14: notes by topic went to a folder the card never asked about).
+     * Whether [step] creates notes whose folder can be chosen: one note, or several in one folder, moved together, so
+     * notes by topic never go to a folder the card did not ask about.
      */
     fun isChosenFor(step: ActionStep): Boolean {
         val folders = step
@@ -45,8 +45,7 @@ object NewNotePlace {
     )
 
     // The index of notes made from a text, the note named as the folder it is in, named and titled as [folder]; at the
-    // root, which has no name, its own. Known by its own path: the step's folder may say another (the smoke of
-    // 2026-12-14 left "contrato/Kmp").
+    // root, which has no name, its own. Known by its own path: the step's folder may say another.
     private fun indexIn(step: ActionStep, draft: NoteDraft, folder: RelativePath): NoteDraft? {
         val old = draft.path.parent ?: return null
 
@@ -68,7 +67,7 @@ object NewNotePlace {
 
     /**
      * The vault's root, then every folder that holds one of [notes] or is among [known] (the vault's folders, those
-     * holding only charts or nothing too: the developer's smoke of 2026-12-14), by path.
+     * holding only charts or nothing too), by path.
      */
     fun foldersOf(
         notes: Collection<NoteEntry>,

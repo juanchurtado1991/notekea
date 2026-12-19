@@ -80,7 +80,7 @@ class TaskFramer(
         val said = saidOf(task = task, reply = reply)
 
         // A set found by the word for a note alone ("that note" found "Related notes") names no note: the notes the
-        // chat is on are asked first (the user suite, 2026-12-08). "La nota de Fernández" still names Fernández.
+        // chat is on are asked first. "La nota de Fernández" still names Fernández.
         val named = groupOf(said.words, said.told, reply, candidates)
         val bare = FrameWords.withoutNoteWord(text = said.told)
         val isNoteWordOnly = talked.isNotEmpty() && groupOf(bare, bare, reply, candidates) == null

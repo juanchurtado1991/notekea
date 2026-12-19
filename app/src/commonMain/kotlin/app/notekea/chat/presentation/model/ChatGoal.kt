@@ -5,7 +5,7 @@ import app.notekea.chat.domain.understand.WorkKind
 
 /**
  * What a turn sets out to do, as the folded list of its steps is titled: told by the code from the work the router
- * chose and the tools its skill owns, whatever the skill is named (the developer, 2026-12-07).
+ * chose and the tools its skill owns, whatever the skill is named.
  */
 enum class ChatGoal {
     LOOK, WRITE, CARDS, CHART, ORGANIZE, WEB, APP;

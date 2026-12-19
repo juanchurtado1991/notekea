@@ -50,6 +50,6 @@ internal object TextOutline {
             }
     }
 
-    /** Counted here, not by the model: asked how many words a note has, it said 109, 128 and 63 (the chat probe). */
+    /** Counted here, not by the model, which gives a different count of words each time it is asked. */
     fun wordsIn(text: String): Int = WORDS.findAll(input = text).count()
 }

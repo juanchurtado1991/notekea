@@ -4,8 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 
 /**
  * Whether a message asks for a change of one kind, asked on its own: the reading of the whole request names the
- * changes it finds, and one it leaves out must not be refused for good ("pasa lo de A a B y borra A", the review of
- * 2026-12-16).
+ * changes it finds, and one it leaves out must not be refused for good ("pasa lo de A a B y borra A").
  */
 internal object ChangeQuestions {
     private const val FIELD = "asked"

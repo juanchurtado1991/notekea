@@ -45,7 +45,7 @@ private const val MINUTE = 60
 private const val SUMMARIZED_PAGES = 40
 
 /**
- * "I found 23 links on this page" (the developer's request of 2026-11-13): always the same ways to go on, a row
+ * "I found 23 links on this page": always the same ways to go on, a row
  * each with what it clips and how much: only the page, its links, a level deeper, or the whole documentation. Once
  * a deep choice was counted, the question is to confirm it. [onChoose] says which.
  */

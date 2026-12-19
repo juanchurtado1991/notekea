@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.writing
 
 /**
- * One short line added to a note that ends in a list is written as its next item, the page it is from linked in it: a
- * book added to a list of books went under it as a paragraph of its own (the second batch's web, 2026-12-16).
+ * One short line added to a note that ends in a list is written as its next item, the page it is from linked in it,
+ * not as a paragraph of its own under the list.
  */
 internal object ListedLine {
     private val ITEM = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s.*\\S")
@@ -27,8 +27,8 @@ internal object ListedLine {
         body = body
     ) ?: itemOf(text = text, body = body)
 
-    // Bullets under a list of links with boxes take its open box: three books went to a reading list as plain bullets
-    // under "- [ ] [[Dune]]" (the first batch's web 6, 2026-12-16). Null when [text] or [body] is anything else.
+    // Bullets under a list of links with boxes take its open box, as books added under "- [ ] [[Dune]]" are no plain
+    // bullets. Null when [text] or [body] is anything else.
     private fun boxedOf(text: String, body: String): String? {
         val lines = text.trim().lines()
 
@@ -111,8 +111,7 @@ internal object ListedLine {
             )
     }
 
-    // The number after [number], counted on its digits: one of ten digits or more threw as no Int while an append
-    // was composed (the review of 2026-12-19, T11).
+    // The number after [number], counted on its digits: one of ten digits or more is no Int.
     private fun nextOf(number: String): String {
         val digits = number.toCharArray()
         val nines = digits.takeLastWhile { it == '9' }.size

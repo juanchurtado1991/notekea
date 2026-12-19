@@ -35,8 +35,8 @@ internal object FollowedValue {
             return null
         }
 
-        // "pasa los libros de 5 estrellas a favoritos", then "sapiens también": Sapiens was rated 5 to fit the
-        // condition, besides being moved (the held-out suite, 2026-12-09).
+        // "pasa los libros de 5 estrellas a favoritos", then "sapiens también": Sapiens is moved, not also rated 5 to
+        // fit the condition.
         return "\"$value\" is written only by the earlier request, where it chooses the notes, and the turn of that " +
             "request set no $property. This message does not ask to change $property: do the earlier change to " +
             "the note it names and leave its $property as it is."

@@ -39,8 +39,8 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         .joinToString(separator = " to ")
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        // A range only when the request names a day or a period: asked "q tareas tengo pendientes?", the 12B gave
-        // one anyway, a year or today, and every task with no date was left out (suite3 27, batches 13 to 17o).
+        // A range only when the request names a day or a period: "q tareas tengo pendientes?" gets none, even when
+        // the model gives one, or every task with no date is left out.
         // Of the newest message alone: "y las demás?" after "what's due next week?" names no week of its own.
         val isRanged = context.reading?.time != ""
 
@@ -50,8 +50,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         val days = written.map { dayOf(written = it, context = context) }
 
-        // The code review of 2026-11-22: a day that was not read ("next Friday") was left out
-        // without a word, and every task came back.
+        // A day that is not read ("next Friday") is said, not left out without a word with every task coming back.
         val unread = written.filterIndexed { at, day ->
             day.isNotEmpty() && days[at] == null
         }
@@ -64,12 +63,12 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         val (asked, to) = days
 
-        // From today is from now on: a late task is still open, so it is kept too. "tengo algo pendiente con fecha?"
-        // asked from 2026-12-12 kept none, and the two late ones were answered as none (batches 13 to 16).
+        // From today is from now on: a late task is still open, so it is kept too, or "tengo algo pendiente con
+        // fecha?" asked from today keeps none and the late ones are answered as none.
         val from = asked?.takeIf { it != context.today }
 
-        // "What tasks do I have pending?" asked with a year from today hid the late ones and those with no date, and
-        // was answered "nothing found" (the user suite, 2026-12-08): a range that keeps none says so, then lists all.
+        // "What tasks do I have pending?" asked with a year from today would hide the late ones and those with no date:
+        // a range that keeps none says so, then lists all.
         val range = written.filter { it.isNotEmpty() }.joinToString(separator = " to ")
 
         return foundRows.of(
@@ -87,8 +86,8 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         )
     }
 
-    // Which the range left out, told apart: "16 left out, dated outside it or with no date" had the E4B and the 12B
-    // at 4 bits look on for dated tasks (suite3 29, batch 17g), when all 16 had no date.
+    // Which the range left out, told apart: "16 left out, dated outside it or with no date" sends a model looking for
+    // dated tasks when all 16 have no date.
     private fun leftOutOf(rows: List<FoundRow>): String {
         val undated = rows.count { it.date == null }
 

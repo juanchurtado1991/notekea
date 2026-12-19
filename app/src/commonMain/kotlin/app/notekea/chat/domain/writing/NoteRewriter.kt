@@ -51,7 +51,7 @@ internal class NoteRewriter(
                 )
 
                 // A part left out or cut short by the reply's limit is text lost, which no figure may show: of a note
-                // in parts, one written in under half its length is refused (the review of 2026-12-11).
+                // in parts, one written in under half its length is refused.
                 val isWhole =
                     place == null || rewritten.length * SHORTEST_SHARE >= part.trim().length
 
@@ -67,8 +67,7 @@ internal class NoteRewriter(
         )
 
         // No figure added, each link, picture, block id, tag and task as it was. A figure left out is shown on the
-        // card, as the person may have asked for it: "sin los números de página" took "13" out of "Page 2 of 13",
-        // and the contract was refused (the developer's feedback, 2026-12-10).
+        // card, as the person may have asked for it: "sin los números de página" takes "13" out of "Page 2 of 13".
         // A rewrite whose only change was its boxes, put back as they were, changes nothing: said, never shown as done.
         val isUndone = written.trim() == body.trim() && drafted.trim() != body.trim()
 
@@ -93,8 +92,8 @@ internal class NoteRewriter(
         )
     }
 
-    // The note in parts the context holds, each written again apart: a contract of 2,444 words was refused whole (the
-    // developer's use of 2026-12-10). Its sections in order, as many in a part as fit.
+    // The note in parts the context holds, each written again apart, as a long contract is too long whole. Its
+    // sections in order, as many in a part as fit.
     private suspend fun partsOf(body: String): List<String> {
         val tokens = llmEngine.countTokens(text = body)
         val room = ModelProfile.of(llmEngine = llmEngine).loopTokens / ROOM_SHARE
@@ -109,8 +108,7 @@ internal class NoteRewriter(
         )
     }
 
-    // A part's text written again, and once more when it left sentences out, named this time: Café con leche made a
-    // recipe lost "Mornings in Lisbon taste like this too." and was refused (held-out 16, 2026-12-11).
+    // A part's text written again, and once more when it left sentences out, named this time, rather than refused.
     private suspend fun keptOf(text: String, what: String, place: Pair<Int, Int>?): String {
         val first = rewrittenOf(text = text, what = what, place = place)
 

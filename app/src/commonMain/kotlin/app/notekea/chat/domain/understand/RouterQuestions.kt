@@ -13,9 +13,8 @@ internal object RouterQuestions {
     const val NO = "no"
     private const val ANSWER_SHOWN = 300
 
-    // Asked only of a request that would use the web. The web's runs of 2026-12-03: told to search, the 12B looked
-    // up eight neighbours, clients and students it had rightly said the notes do not hold; a person's details were
-    // refused only when a note is named as they are.
+    // Asked only of a request that would use the web: told to search, a model looks up neighbours, clients and
+    // students the notes rightly do not hold.
     fun personOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
             role = ChatRole.SYSTEM,

@@ -115,8 +115,8 @@ internal class ChatActions(
         host.update(entry.id) { it.copy(action = action.copy(status = ActionStatus.CANCELLED)) }
     }
 
-    // The code review of 2026-11-22: a second Undo while the first ran undid the plan twice, and the
-    // card it had undone said it failed. The card is read as it is now, and one undo of it runs.
+    // The card is read as it is now, and one undo of it runs: a second Undo while the first runs would undo the plan
+    // twice, and say the card it had undone failed.
     suspend fun undo(entry: ChatEntry) {
         val action = entryOf(id = entry.id)?.action ?: return
 

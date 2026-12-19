@@ -8,18 +8,17 @@ import app.notekea.core.llm.domain.ChatRole
  * named, in the task's language.
  */
 object FoundAnswerPrompt {
-    // The answer of a task that changes nothing, written apart from the moves (the developer's smoke of 2026-11-13:
-    // the move's own summary came as one block of text, and filled what the notes lacked from what the model knows).
-    // A page is cited by its link only when one was read: told of links with notes alone, the 4B ended nearly every
-    // answer with one it made up, "[site](https://example.com/greenhouse)" (the loop's fifth run).
+    // The answer of a task that changes nothing, written apart from the moves: the move's own summary is one block of
+    // text, and fills what the notes lack from what the model knows. A page is cited by its link only when one was
+    // read: told of links with notes alone, a small model ends its answers with one it made up.
     private const val PAGES =
         ", and a page's as a Markdown link to its whole address, [site](https://…), never \"page 1\" or a " +
             "site's name alone"
 
     private const val NO_PAGES = " by its name, never as a link: no web page was read"
 
-    // The person's language when the code tells it: "viste en github?" was answered in Portuguese (2026-12-07).
-    // Batch 15 (2026-12-12): answers gave the fact asked alone, the 450 spent without the 2000 planned beside it.
+    // The person's language when the code tells it, as "viste en github?" reads as Portuguese to the model. A fact
+    // asked comes with what its note writes beside it: the 450 spent, with the 2000 planned.
     private fun answerOf(hasPages: Boolean, language: String?): String =
         "Write the answer to the task for the person, using only what was found below, in " +
             "${language ?: "the language of the task"}. Say which note a fact comes from${if (hasPages) PAGES else NO_PAGES}; give the figures an " +
@@ -105,8 +104,8 @@ object FoundAnswerPrompt {
                     conclusion
                         .takeIf { it.isNotBlank() }
                         ?.let {
-                            // Batch 12 (2026-12-12): drafts that named Stone & Co, a meeting's date or Ana's task
-                            // were rewritten shorter and lost them; a fact the found text backs is kept.
+                            // A draft rewritten shorter loses its names, dates and tasks; a fact the found text
+                            // backs is kept.
                             if (short.isNotEmpty()) return@let "\n\nYour conclusion while working: $it"
 
                             "\n\nYour conclusion while working (the answer keeps every fact of it the found text " +

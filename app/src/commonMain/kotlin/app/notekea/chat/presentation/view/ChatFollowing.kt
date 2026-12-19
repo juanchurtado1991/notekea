@@ -22,9 +22,8 @@ import kotlinx.coroutines.flow.drop
 private const val TO_THE_END = 1_000_000f
 
 /**
- * Keeps the newest of [entries] in view in [list] while it is written (the developer's smoke of 2026-11-13: the chat
- * did not follow the text): at each change the list goes to its end, unless the person scrolled up to read, and
- * again once they are back at the end or ask something new.
+ * Keeps the newest of [entries] in view in [list] while it is written: at each change the list goes to its end, unless
+ * the person scrolled up to read, and again once they are back at the end or ask something new.
  */
 @Composable
 internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {

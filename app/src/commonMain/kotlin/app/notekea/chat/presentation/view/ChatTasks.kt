@@ -27,7 +27,7 @@ import app.notekea.resources.chat_goal_steps
 private const val ELLIPSIS = "…"
 
 /**
- * What an answer did and is doing, folded under one line (the developer, 2026-12-07): what it sets out to do, and the
+ * What an answer did and is doing, folded under one line: what it sets out to do, and the
  * step under way or how many moves it made; open, each step it left and each move, a move made again counted once.
  */
 @Composable

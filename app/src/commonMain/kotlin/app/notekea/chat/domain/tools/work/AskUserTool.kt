@@ -52,8 +52,8 @@ class AskUserTool : ChatTool {
         const val QUESTION = "question"
         const val OPTIONS = "options"
 
-        // More than the model is asked for: the fifth of seven meetings, or "all of them" after six notes, was cut
-        // and the person could not choose it (held-out 19 and suite3 39, batch 21d).
+        // More than the model is asked for, so the fifth of seven meetings, or "all of them" after six notes, is not
+        // cut and stays for the person to choose.
         private const val MAX_OPTIONS = 8
 
         /** The answers [call] offers, each once, eight at most. */

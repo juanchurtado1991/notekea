@@ -44,7 +44,7 @@ internal object OfferedTools {
         if (asking != null) return asking
 
         // The web's work with no page to read starts by searching: its first call is offered the search alone, so
-        // what to do first is not the model's to choose (the E2B ended nine web turns with no search at all).
+        // what to do first is not the model's to choose, as a small one may end with no search at all.
         val searching = state
             .tools
             .only(name = WebSearchTool.NAME)

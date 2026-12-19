@@ -8,8 +8,8 @@ import app.notekea.core.llm.domain.LlmEngine
 
 /**
  * What a request asks for, read once by the model instead of looked for in lists of words, which know only their own
- * words and languages (the developer, 2026-12-16). The model copies the person's words, and the code checks that they
- * are theirs: a bare yes was given to "a q hora abre el castillo de sintra?" (held-out case 10).
+ * words and languages. The model copies the person's words, and the code checks that they are theirs: a bare yes is
+ * no copy of "a q hora abre el castillo de sintra?".
  */
 internal class RequestReader(
     private val llmEngine: LlmEngine,
@@ -18,7 +18,7 @@ internal class RequestReader(
     /**
      * What [task] asks for, null when a reply cannot be read. The messages a request goes on in are read apart, the
      * newest first, and what the newest leaves unsaid is taken from the one before: read together, "search how long
-     * seeds take" and "add that to my garden plan" were the search alone (first batch's web 1, 2026-12-16).
+     * seeds take" and "add that to my garden plan" would be the search alone.
      */
     suspend fun of(task: String): Asked? {
         val messages = task.split(PastedText.GOES_ON).reversed()

@@ -6,7 +6,7 @@ import app.notekea.chat.domain.actions.ActionKind
 /**
  * What the chat did in a turn, as the model reads it later: what it looked up, what it proposed and how that ended,
  * and whether a note's text came from the person's notes or from the model alone. Without it a "did you make that
- * up?" was answered from the vault, citing the made-up note (the developer's smoke of 2026-11-14).
+ * up?" would be answered from the vault, citing the made-up note.
  */
 object TurnRecord {
     /** Starts every record, and tells the model the turn was its own work. */
@@ -22,7 +22,7 @@ object TurnRecord {
         if (isEmpty) return null
 
         // What it looked up alone: a change tried is the proposal's, and an attempt it replaced, read back here,
-        // came back in the next turn ("Cooked? -> Cook more", dropped from the chart, drawn again; suite 6, 21b).
+        // would come back in the next turn ("Cooked? -> Cook more", dropped from the chart, drawn again).
         val read = calls
             .filterNot { it.isChange }
             .map { "${it.name} ${it.target}" }

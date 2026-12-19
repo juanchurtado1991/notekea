@@ -57,10 +57,9 @@ internal class ConditionMembers(
     }
 
     // An answer about every note a condition picks out, from the notes the loop found by their words: "the decisions of
-    // the October meetings" read in the meetings that write "decisions", the Budget meeting's never read (batch 13,
-    // 2026-12-12). The notes of a folder where two or more were read, unread or read and left out of the answer (the
-    // Design review and the retro read, then not named, suite3 9, 2026-12-13), are each marked, 24 at most; those
-    // that meet it are named once.
+    // the October meetings" would read only the meetings that write "decisions". The notes of a folder where two or
+    // more were read, unread or read and left out of the answer, are each marked, 24 at most; those that meet it are
+    // named once.
     private suspend fun answeredOf(call: ToolCall, state: TurnState): String? {
         val read = state.turn.reads.read.toSet()
         val answer = call.text(name = AnswerTool.TEXT)
@@ -98,7 +97,7 @@ internal class ConditionMembers(
         state.told += ANSWER_LOOKED
 
         // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question: asked "what was
-        // decided in them", the Budget meeting, whose text never says "decided", was marked no (batch 14).
+        // decided in them", a meeting whose text never says "decided" would be marked no.
         val condition = state.frame?.condition?.ifBlank { null } ?: state.task
 
         val meeting = meetingOf(
@@ -116,9 +115,9 @@ internal class ConditionMembers(
         )
     }
 
-    // Held once, the Retro October was read, marked, and left out again (suite3 9, batch 19c): a note marked as
-    // meeting the request and still not named is named once more, alone. One still unread is read by the code and
-    // given whole: told twice to read the Vendor call, the 12B answered again without it (held-out 11, batch 20m).
+    // A note marked as meeting the request and still not named is named once more, alone, as held once it can be left
+    // out again. One still unread is read by the code and given whole, as a model told to read it may answer again
+    // without it.
     private suspend fun leftAgainOf(
         answer: String,
         read: Set<RelativePath>,
@@ -249,8 +248,8 @@ internal class ConditionMembers(
         candidates.forEach { note ->
             val path = note.file.path
 
-            // Its properties with its text, as a read gives them: shown its text alone, the Vendor call, whose date
-            // and meeting tag are in its frontmatter, was no meeting of October (suite3 31, batch 18w).
+            // Its properties with its text, as a read gives them: shown its text alone, a note whose date and meeting
+            // tag are in its frontmatter is no meeting of October.
             val properties = NoteProperties.of(note = note)
 
             val text = (properties + texts[path].orEmpty()).joinToString(separator = "\n")

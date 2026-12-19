@@ -4,8 +4,8 @@ import app.notekea.core.domain.figures.FigureValues
 
 /**
  * The amount a tally item counts, as the model writes it: a date or a time is no amount, a figure with its
- * currency is the line's amount, else its last figure. The E2B's blind pool, seed 10, 2026-11-28: the row
- * "| 2026-08-05 | Cascade Pacific | gas | $38 |" was counted as 2026, and "Cuota 1 (anteproyecto): $3.500.000" as 1.
+ * currency is the line's amount, else its last figure: the row "| 2026-08-05 | Cascade Pacific | gas | $38 |" is 38,
+ * not 2026, and "Cuota 1 (anteproyecto): $3.500.000" is not 1.
  */
 internal object LineAmount {
     fun of(text: String): Double? {

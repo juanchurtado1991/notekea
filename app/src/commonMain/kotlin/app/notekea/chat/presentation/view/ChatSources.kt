@@ -31,9 +31,9 @@ import app.notekea.resources.chat_from_web
 private const val HEADING_SEPARATOR = " › "
 
 /**
- * What an answer is from, one per line as a document's references (macOS redesign 7B), the notes apart from the web
- * (the developer, 2026-12-07): each note by its citation's number and the heading the passage is under, opening the
- * passage; each page by its title and site, opening it in the browser.
+ * What an answer is from, one per line as a document's references, the notes apart from the web: each note by its
+ * citation's number and the heading the passage is under, opening the passage; each page by its title and site, opening
+ * it in the browser.
  */
 @Composable
 internal fun ChatSources(

@@ -133,8 +133,8 @@ internal object DatePhrases {
     /** [date] as `2026-11-20 (Friday)`. */
     fun written(date: CalendarDate): String = "${date.iso} (${NAMES[date.dayOfWeek - 1]})"
 
-    // A span before or after a written day: "una semana antes de 2026-04-03" was answered 2026-04-03 itself (the
-    // loop's eighth run), as a written day was taken alone.
+    // A span before or after a written day: "una semana antes de 2026-04-03" is a week before it, not the written day
+    // taken alone.
     private fun offset(said: String): CalendarDate? {
         val from = written(said = said) ?: return null
         val span = OFFSET.find(input = said)?.groupValues ?: return null

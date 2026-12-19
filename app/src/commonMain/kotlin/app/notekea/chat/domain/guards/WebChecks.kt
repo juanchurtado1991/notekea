@@ -27,10 +27,9 @@ import app.notekea.core.web.domain.Countries
  * stands with the others, is said in `ChatRules`.
  */
 internal object WebChecks {
-    // A question once a page is read: the person approved the pages and waits for what they say. Asked then, the
-    // models were right 0 times of 25 (the web's runs of 2026-12-02: "did you find it?", "which source shall I
-    // use?", what a note holds). Held every time, and ask_user is no longer offered; one the loop asked for is no
-    // end held here.
+    // A question once a page is read: the person approved the pages and waits for what they say, and such questions
+    // ("did you find it?", "which source shall I use?") are rarely right. Held every time, and ask_user is no longer
+    // offered; one the loop asked for is no end held here.
     fun askedOfPages(state: TurnState): String? {
         if (state.turn.web.pagesRead.isEmpty()) return null
         return NOT_ASKED_OF_PAGES

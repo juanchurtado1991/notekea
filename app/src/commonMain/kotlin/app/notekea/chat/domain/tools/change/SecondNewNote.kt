@@ -7,7 +7,7 @@ import app.notekea.chat.domain.tools.ToolContext
 
 /**
  * A second new note where the task's frame says it is about one thing or none, held once with the first named: the
- * same note titled again ("Meeting: Call with Marta", then "Call with Marta"), and both were made (batch 13).
+ * same note titled again ("Meeting: Call with Marta", then "Call with Marta") would make both.
  */
 internal object SecondNewNote {
     /**

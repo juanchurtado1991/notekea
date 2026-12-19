@@ -13,7 +13,7 @@ import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A new note written from the one note an organizing turn means, held back: "ok ponle un total a la tabla" of Budget
- * 2026 wrote a note Budget Summary from it (held-out 2, batches 13 to 17g, 2026-12-13). What is asked goes in it.
+ * 2026 is no note Budget Summary written from it. What is asked goes in it.
  */
 internal object NewNoteOfTarget {
     /** What [tool] says instead of adding [step], sent to the note the task means once; null for any other step. */
@@ -28,9 +28,8 @@ internal object NewNoteOfTarget {
 
         if (target == null) return null
 
-        // Once the note named has its lines, a new one is added only when the person's words ask for it: told once,
-        // then twice, the books added to the reading list still got notes of their own (the first batch's web 6,
-        // 2026-12-15), and again in a turn that was routed as organizing (2026-12-16).
+        // Once the note named has its lines, a new one is added only when the person's words ask for it: the books
+        // added to the reading list get no notes of their own, however the turn was routed.
         val isDone = context.work.changes.any { it.isTo(note = target, context = context) }
 
         val isUnasked = isDone && !isNoteAsked(context = context)
@@ -78,7 +77,7 @@ internal object NewNoteOfTarget {
     }
 
     // With no note meant, the one note [step] is written from, when the request only changes text: the total asked of
-    // the table made a note of its own again, its frame naming none (held-out 2, 2026-12-16).
+    // a table makes no note of its own, even when its frame names none.
     private fun changedOf(step: PlannedStep, context: ToolContext): RelativePath? {
         val asked = context.reading?.changes.orEmpty()
 
@@ -93,7 +92,7 @@ internal object NewNoteOfTarget {
     }
 
     // The note the request puts something in, by its whole name: "add them to my reading list" of books found on the
-    // web also wrote a note New Books (the first batch's web 6, 2026-12-15).
+    // web writes no note New Books beside it.
     private fun namedOf(context: ToolContext): RelativePath? {
         val reading = context.reading ?: return null
         if (reading.writes != Writes.IN_A_NOTE) return null

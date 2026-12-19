@@ -42,8 +42,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val what = call.text(name = WHAT).lowercase()
         val written = call.text(name = WHERE)
 
-        // A place the task does not write and the vault does not hold ("none" for "how many notes do I have?", the
-        // user suite of 2026-12-08) is left out: the whole vault is counted, as when no place is given.
+        // A place the task does not write and the vault does not hold ("none" for "how many notes do I have?") is
+        // left out: the whole vault is counted, as when no place is given.
         val isMadeUp = notesIn(where = written, context = context) == null &&
             !ChangeMisuse.isWritten(value = written, task = context.task)
 
@@ -57,8 +57,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val tasks = notes.flatMap { it.metadata.tasks }
 
-        // The code review of 2026-11-22: matched as a part of a word, a property named "keywords" was
-        // counted as words and "footnotes" as notes.
+        // Matched as whole words: as a part of a word, a property named "keywords" would count as words and
+        // "footnotes" as notes.
         val asked = what
             .split(regex = NOT_WORD)
             .map { it.removeSuffix(suffix = PLURAL) }

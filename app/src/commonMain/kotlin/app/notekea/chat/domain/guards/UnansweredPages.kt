@@ -9,8 +9,8 @@ import app.notekea.chat.domain.turn.TurnState
 
 /**
  * An answer about to end a turn with nothing found that answers its task, while a page the turn may read is unread:
- * the loop reads the next page and the model answers again. The person approved those pages to be read, and the E2B
- * ended 51 failed web turns so after one page (2026-12-02).
+ * the loop reads the next page and the model answers again. The person approved those pages to be read, and a small
+ * model gives up after one page.
  */
 internal class UnansweredPages(
     private val isAnswered: suspend (state: TurnState, summary: String) -> Boolean
@@ -33,8 +33,7 @@ internal class UnansweredPages(
     }
 
     // The fetch of the first page the turn may read and has not fetched: one read beside another already, or one
-    // still in the turn's reads (the code review of 2026-12-03: past the eighth, the model was told of a page read
-    // above that the fetch had refused).
+    // still in the turn's reads, so the model is never told of a page read above that the fetch refused.
     private suspend fun nextOf(state: TurnState): ToolCall? {
         val web = state.turn.web
 

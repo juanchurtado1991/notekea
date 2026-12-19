@@ -22,7 +22,7 @@ internal class VaultAskReader(private val llmEngine: LlmEngine) {
         if (kinds != listOf(OverviewKind.FOLDERS)) return VaultAsk(kinds = kinds)
 
         // A layout of one folder is told from that folder's notes alone: given the whole map, the 12B laid out every
-        // folder, whatever its prompt said (suite3 33).
+        // folder, whatever its prompt said.
         val folder = folderOf(question = question, notes = notes) ?: return VaultAsk(kinds = kinds)
         return VaultAsk(kinds = listOf(OverviewKind.ONE_FOLDER), folder = folder)
     }

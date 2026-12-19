@@ -22,7 +22,7 @@ internal object SeveralUnread {
         }
 
         // Every one a condition picks: only the notes it outlined while finding them, whose headings say not what
-        // they hold (third suite 26, 2026-12-12), and never as notes the task means.
+        // they hold, and never as notes the task means.
         return when {
             frame.count == FrameCount.SEVERAL && unread.isNotEmpty() ->
                 "(Not done: the task means each of ${frame.notes.joinToString { it.bare() }}, and you have not " +

@@ -53,7 +53,7 @@ private val VIEW_NAMES: Map<WorkPlace, StringResource> = mapOf(
 
 /**
  * Above the question field, where the person is: the place with its section, told to the chat only once clicked
- * (dimmed, "+", until then: the developer's choice of 2026-12-14), and the text selected; each × takes it back.
+ * (dimmed, "+", until then), and the text selected; each × takes it back.
  */
 @Composable
 internal fun ChatWorkChips(

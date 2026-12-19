@@ -21,7 +21,7 @@ internal object WebAsked {
 
     /**
      * The pages [task] asks for: the addresses in the person's own words, and the sources they ticked, listed alone
-     * under it. A file attached is not their words: the shops a CV named were read (the developer, 2026-12-07).
+     * under it. A file attached is not their words, so the addresses it names are not read.
      */
     fun pagesOf(task: String): List<String> {
         // The ticked ones come last, under a blank line: a question of two paragraphs keeps them.

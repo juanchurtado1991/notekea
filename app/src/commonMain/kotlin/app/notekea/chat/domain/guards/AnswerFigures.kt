@@ -20,7 +20,7 @@ import app.notekea.core.domain.figures.FigureValues
  */
 internal object AnswerFigures {
     fun heldOf(call: ToolCall, state: TurnState): String? {
-        // A total row of 2950 and 360 was added under columns that sum 7050 and 760 (held-out 2, batch 18u).
+        // A total row must match what its columns sum: never 2950 and 360 under columns that sum 7050 and 760.
         val (what, text) = when (call.name) {
             AnswerTool.NAME -> {
                 "the answer" to call.text(name = AnswerTool.TEXT)
@@ -42,9 +42,9 @@ internal object AnswerFigures {
 
         val unbacked = unbackedOf(text = text, state = state)
 
-        // A figure written into a note is held twice: held once, the 12B added the same wrong total again (held-out 2,
-        // batch 18w). So is an answer when a tool worked a figure out: told 6290, the 12B said 3,000 twice (practice
-        // 1, 2026-12-16). With nothing worked out it is held once, then said as the model has it.
+        // A figure written into a note is held twice, as held once a model adds the same wrong total again. So is an
+        // answer when a tool worked a figure out. With nothing worked out it is held once, then said as the model has
+        // it.
         val isWritten = call.name == ChangeTools.append.name
         val worked = workedOutOf(state = state)
         val isTwice = isWritten || worked.isNotEmpty()
@@ -95,7 +95,7 @@ internal object AnswerFigures {
 
     /**
      * What the tools worked out, in place of a [conclusion] that still gives a figure none of them gave; null when it
-     * gives none. Held twice with its 6290 beside, the 12B ended on 5,700, and the answer took it (practice 1).
+     * gives none, as a conclusion held twice may still end on a figure of its own.
      */
     fun workedFor(conclusion: String, state: TurnState): String? {
         val worked = workedOutOf(state = state)
@@ -145,8 +145,8 @@ internal object AnswerFigures {
             .distinct()
     }
 
-    // The loop's own notes, in brackets, back none: held, "the text added says 2950, 360" backed the same wrong total
-    // called again (held-out 2, batch 18y).
+    // The loop's own notes, in brackets, back none: a hold saying "the text added says 2950, 360" would back the same
+    // wrong total called again.
     private fun resultsOf(state: TurnState): List<String> = state
         .found
         .filterNot { it.isBracketed }

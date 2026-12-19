@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.NoteEntry
 
 /**
  * Of the notes that share a name, the one the task tells from the others by a word only it is called by: a folder,
- * its title, an alias. "In the lab budget" says Lab/Budget, not Travel/Budget (the E4B asked which, 2026-11-25).
+ * its title, an alias. "In the lab budget" says Lab/Budget, not Travel/Budget, with no need to ask which.
  */
 internal object NamedApart {
     /** The one of [notes] that [task] tells apart; null when it tells none, or more than one. */

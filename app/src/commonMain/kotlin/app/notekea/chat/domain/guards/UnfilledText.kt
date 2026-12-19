@@ -9,7 +9,7 @@ import app.notekea.chat.domain.writing.Placeholders
 
 /**
  * A text added to a note with words left to be filled ("Plant in [Sowing Month]"): never added, as the right line
- * went beside it on the card, and told once it was added with other words around it (practice web, 2026-12-17).
+ * would go beside it on the card, and told once it was added with other words around it.
  */
 internal object UnfilledText {
     suspend fun heldOf(call: ToolCall, state: TurnState): String? {

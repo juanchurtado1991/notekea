@@ -3,8 +3,8 @@ package app.notekea.chat.domain.prompt
 import app.notekea.core.web.domain.WebHost
 
 /**
- * The links of an answer, kept only when they lead where the turn has been: the 4B ended nearly every answer from the
- * notes with a link it made up, "[site](https://example.com/greenhouse)" (the loop's fifth run, 2026-11-16).
+ * The links of an answer, kept only when they lead where the turn has been: a small model may end an answer from the
+ * notes with a link it made up, "[site](https://example.com/greenhouse)".
  */
 internal object AnswerLinks {
     /** A web address, as a task, a search or a page read writes it. */

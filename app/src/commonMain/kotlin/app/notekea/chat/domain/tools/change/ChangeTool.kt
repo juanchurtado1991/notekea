@@ -77,8 +77,7 @@ class ChangeTool(
         val step = placedOf(step = written, earlier = earlier)
 
         // A chart drawn again in the turn replaces its first drawing, one chart kept, as any change put right
-        // does: the 12B redrew the arepas without the step it had made up (third held-out batch 6, 2026-12-10).
-        // The E4B's redrawings were worse (2026-12-06); it has left the app.
+        // does: a chart redrawn without a step made up takes the first one's place.
         val refused = notAddedOf(
             call = call,
             step = step,
@@ -105,8 +104,8 @@ class ChangeTool(
         return added(step = step, called = called, earlier = earlier, context = context)
     }
 
-    // A chart drawn again keeps its new drawing, in the folder the first named when it names none (review of the
-    // redraw fix): the drawing put right in the task's folder never lands where the app puts charts.
+    // A chart drawn again keeps its new drawing, in the folder the first named when it names none: the drawing put
+    // right in the task's folder never lands where the app puts charts.
     private fun placedOf(step: PlannedStep, earlier: PlannedStep?): PlannedStep {
         if (step.kind != ActionKind.CREATE_CHART || step[ActionField.FOLDER] != null) return step
 
@@ -301,7 +300,7 @@ class ChangeTool(
     }
 
     // A folder no one named, beside the changes the proposal holds, is left out, not asked about: "ok save that"
-    // made the note, then asked where to put a folder of its title (held-out 12, 2026-12-11).
+    // makes the note and asks nothing of a folder of its title.
     private fun unaskedOf(step: PlannedStep, context: ToolContext): String? {
         val refused = unasked(context.task, step) ?: return null
 
@@ -352,8 +351,8 @@ class ChangeTool(
         return wrong?.takeIf { context.work.warn(about = "$name misuse") }
     }
 
-    // The text the task gives ([PastedText]) is one note's: the E4B made a note of each of its seven lines, each
-    // holding all of them (a person's first use, 2026-12-04). Notes by topic are notes_from_text's.
+    // The text the task gives ([PastedText]) is one note's, not a note of each of its lines, each holding all of
+    // them. Notes by topic are notes_from_text's.
     private fun pastedTwiceOf(step: PlannedStep, context: ToolContext): String? {
         val title = step[ActionField.TITLE]
 
@@ -368,7 +367,7 @@ class ChangeTool(
         return if (isAnother) PASTED_TWICE else null
     }
 
-    // A new note that takes the text the task gives ([PastedText]): appended again, the E4B wrote it twice.
+    // A new note that takes the text the task gives ([PastedText]): appended again, it would be written twice.
     private fun pastedOf(context: ToolContext): String {
         val isPasted =
             kind == ActionKind.CREATE_NOTE && PastedText.of(request = context.task) != null
@@ -433,7 +432,7 @@ class ChangeTool(
         return (listOf(step.kind.written) + step.notes + fields).joinToString(separator = ", ")
     }
 
-    // A chart's steps and arrows, cut to a line, read as lost to the E4B, which wrote them again and again.
+    // A chart's steps and arrows, shown whole: cut to a line, they read as lost, and a model writes them again.
     private fun shownOf(field: ActionField, value: String): String {
         val isScript = kind == ActionKind.CREATE_CHART && field == ActionField.TEXT
         if (!isScript) return value

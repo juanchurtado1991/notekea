@@ -9,9 +9,8 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.turn.TurnState
 
 /**
- * The changes of a card still waiting that the one replacing it lacks, told once: "márcalo también en la lista" after
- * a card that finished Sapiens and rated it 5 made one with no rating (practice 13, 2026-12-15). The model says
- * whether the newest message takes them back.
+ * The changes of a card still waiting that the one replacing it lacks, told once: "márcalo también en la lista"
+ * after a card that rated a book must not drop the rating. The model says whether the newest message takes them back.
  */
 internal object WaitingChanges {
     /** What the model is told when the turn proposes without a change the card before it held, else null. */

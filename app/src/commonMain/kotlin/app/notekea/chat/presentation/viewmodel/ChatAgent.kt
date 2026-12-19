@@ -61,7 +61,7 @@ internal class ChatAgent(
         host.update(id) { it.copy(step = ChatStep.WORKING) }
 
         // The model is told the names of the notes it may look in, and the folders, tags and properties of the vault:
-        // the person's, never Notekea's own folder ("make_cards" of the folder Notekea, dogfood 2026-12-07).
+        // the person's, never Notekea's own folder, which "make_cards" would otherwise take as a folder of notes.
         val own = TurnSetup.ownOf(notes = notes)
 
         val context = actions.contextOf(
@@ -112,7 +112,7 @@ internal class ChatAgent(
             }
 
             // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to
-            // confirm left it unkept (the developer, 2026-12-10). Any other change waits for Do it.
+            // confirm would leave it unkept. Any other change waits for Do it.
             val isKept =
                 step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
 
@@ -159,7 +159,7 @@ internal class ChatAgent(
     }
 
     // With the memory off, a question back offers no Remember. A line kept at once is answered by the code, as the
-    // model's reply still asked to confirm (third batch case 38, 2026-12-11).
+    // model's reply would still ask to confirm.
     private fun shownOf(
         step: AgentStep,
         isRemembering: Boolean,

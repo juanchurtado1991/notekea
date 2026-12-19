@@ -103,7 +103,7 @@ internal fun ChatActionCard(
 
         val isProposed = action.status == ActionStatus.PROPOSED
 
-        // Each of several changes can be left out before Do it (design C, the developer's pick, 2026-12-14).
+        // Each of several changes can be left out before Do it.
         val isChoosing = isProposed && action.steps.size > 1
 
         action.steps.forEachIndexed { index, step ->

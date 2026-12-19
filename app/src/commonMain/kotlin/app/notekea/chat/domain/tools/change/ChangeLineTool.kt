@@ -32,8 +32,8 @@ class ChangeLineTool(
 
         val entry = context.notes.firstOrNull { it.file.path == path }
 
-        // "take deep work off my reading list" was called with the line and an empty text three times, refused as a
-        // field left out, then written again without it and not kept (practice, 2026-12-16).
+        // "take deep work off my reading list" is called with the line and an empty text: a removal, not a field left
+        // out.
         val isRemoved =
             call.arguments[ActionField.TEXT.written]?.isBlank() == true && said.size == 1
 
@@ -226,8 +226,7 @@ class ChangeLineTool(
     ): ToolResult {
         val written = new?.let { LineEdit.written(old = old, new = it) }
 
-        // Its marks are no change, its box is: "- [ ] Restock gloves" ticked was refused as reading so already, three
-        // times (the 12B's blind pool, seed 10, 2026-11-28).
+        // Its marks are no change, its box is: "- [ ] Restock gloves" ticked does not read so already.
         val isSame = written == null || isAsWritten(written = written, old = old)
 
         if (written == null || isSame) {

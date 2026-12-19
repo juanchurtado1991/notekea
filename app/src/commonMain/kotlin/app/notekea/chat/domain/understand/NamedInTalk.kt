@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.TextFolder
 /**
  * Whether a message routed as talk is about a note all the same: it writes a note's whole name and either opens the
  * chat or gives a figure. "pensandolo bien dune es un 4" was talked about, and told "He registrado que dune es un 4"
- * with nothing changed (practice, 2026-12-18); "gracias por lo de Dune" after an answer is still talk.
+ * with nothing changed; "gracias por lo de Dune" after an answer is still talk.
  */
 internal object NamedInTalk {
     /** [route] as the work of a change when its talk names a note, which may still end in a plain answer. */

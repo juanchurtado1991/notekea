@@ -3,9 +3,8 @@ package app.notekea.chat.domain.tools.app
 import app.notekea.core.domain.figures.FigureValues
 
 /**
- * Every line that writes a word, with the figure it is written with, and what those figures add up to: asked what
- * the fourteen "Spent" of a journal add up to, the 4B read the note, added the first four and answered with that
- * (the loop's fifth run, 2026-11-16). The app gathers them all, so the model neither finds nor adds them.
+ * Every line that writes a word, with the figure it is written with, and what those figures add up to: the fourteen
+ * "Spent" of a journal, all of them. The app gathers them, so the model neither finds nor adds them.
  */
 internal object WrittenFigures {
     /** What count says of [word] in [texts] (each note's name and text), found in [place]; null when none writes it. */

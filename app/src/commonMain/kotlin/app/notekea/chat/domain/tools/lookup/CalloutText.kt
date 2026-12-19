@@ -2,7 +2,7 @@ package app.notekea.chat.domain.tools.lookup
 
 /**
  * A note's callouts as the model reads them: "> [!warning] Waiting" over "> Nothing starts…" becomes "Waiting: Nothing
- * starts…", a line of prose, since the 12B read past the marks and said only the status a callout waits on.
+ * starts…", a line of prose, since a model reads past the marks and says only the status a callout waits on.
  */
 internal object CalloutText {
     /** [text] with each callout written as its title, a colon and its lines; other lines as they are. */

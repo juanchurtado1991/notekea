@@ -7,8 +7,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.LlmEngine
 
 /**
- * How much of what a task asks is in what was found, asked of the model: never read from how an answer is worded (a
- * "Lo siento, no encuentro…" was taken for an answer, and the web never offered: the web exams, 2026-12-01).
+ * How much of what a task asks is in what was found, asked of the model: never read from how an answer is worded,
+ * as "Lo siento, no encuentro…" reads like an answer.
  */
 internal class HeldReader(private val llmEngine: LlmEngine) {
     /** How much of [task] is in [found], or backs its [conclusion]; null when the model fails or does not say. */
@@ -27,8 +27,8 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
                 AnswerFacts.isBacked(answer = conclusion, sources = found + task)
 
         // "No one has a dog, two have cats" is an answer, over many notes that write of no dog: said to be nothing, it
-        // was thrown away and the web offered in its place (pool 11, 2026-12-16). One that names what nothing found
-        // writes is made up, however well it answers.
+        // would be thrown away and the web offered in its place. One that names what nothing found writes is made up,
+        // however well it answers.
         val isAnswer = isDenied && isTold(task = task, answer = conclusion)
         return if (isAnswer) Held.ALL else held
     }

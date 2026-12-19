@@ -76,8 +76,8 @@ internal class TurnEnd(
             else -> {
                 val summary = call.text(name = AnswerTool.TEXT)
 
-                // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered, then answered
-                // twice when told to propose (the user suite, 2026-12-09). The changes go on the card.
+                // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered goes on the
+                // card, not answered. The changes go on the card.
                 when {
                     !isEmpty -> reviewed(summary = summary, state = state, report = report)
                     isRefused -> unchanged(state = state, summary = summary, report = report)
@@ -146,8 +146,8 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         found: List<Found>?
     ): FoundAnswer {
-        // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the 12B
-        // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
+        // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the
+        // answer can deny what the held drafts named.
         val drafted = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
 
         return finalAnswer.written(
@@ -194,13 +194,11 @@ internal class TurnEnd(
 
         val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
 
-        // The web is offered under an answer that says what the notes lack (the developer, 2026-12-10, reversing
-        // 2026-12-07's offer under every answer from the notes; held-out web 1 and 2), never for a private person's
-        // details (holdout web 6: a neighbour's phone offered twice): a question's, or a note's to write ("crea notas
-        // sobre gemma 4" found nothing and offered nothing, 2026-12-14). The router knows when the web was asked;
+        // The web is offered under an answer that says what the notes lack, never for a private person's details: a
+        // question's, or a note's to write ("crea notas sobre gemma 4"). The router knows when the web was asked;
         // else asked of such an answer alone, as it costs a call.
         // What is asked to be written, and the notes lack, is offered it too: "averigua cuántas páginas tiene dune y
-        // ponlo en su nota" (practice web, 2026-12-17). Never a note to delete or tag that is not there.
+        // ponlo en su nota". Never a note to delete or tag that is not there.
         val kind = state.kind ?: WorkKind.ASK
 
         val isLacking = pages.isEmpty() && isLacked

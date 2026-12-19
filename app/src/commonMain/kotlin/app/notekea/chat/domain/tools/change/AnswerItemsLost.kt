@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The things the chat's last answer named in bold that a text added from it leaves out: "add them to my reading list"
- * added four of the five books the answer gave, and said nothing of the fifth (the first batch's web 6, 2026-12-16).
+ * may add four of the five books the answer gave, and say nothing of the fifth.
  */
 internal object AnswerItemsLost {
     /** What the model is told, once, when [step] adds most of what the last answer named and not all, else null. */
@@ -25,8 +25,8 @@ internal object AnswerItemsLost {
             .distinctBy { it.lowercase() }
             .toList()
 
-        // A line with every word of it says it: "Regular pruning and harvesting" was told as lost from "Regular
-        // pruning and frequent harvesting" (suite3 web 5, 2026-12-16).
+        // A line with every word of it says it: "Regular pruning and harvesting" is not lost from "Regular pruning and
+        // frequent harvesting".
         val (added, left) = named.partition { item ->
             val words = wordsOf(text = item)
             lines.any { it.containsAll(elements = words) }

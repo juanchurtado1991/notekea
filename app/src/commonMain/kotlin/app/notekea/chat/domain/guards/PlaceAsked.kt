@@ -7,7 +7,7 @@ import app.notekea.chat.domain.turn.TurnState
 
 /**
  * A question of where a change goes, held back once: the app places a new note, cards or a chart the request places
- * nowhere ("Where should I create the new note 'Focus'?", a fresh batch, 2026-12-13). Asked again, or asked because a
+ * nowhere ("Where should I create the new note 'Focus'?"). Asked again, or asked because a
  * tool said to ask (a note to move with no folder named), it is asked.
  */
 internal object PlaceAsked {

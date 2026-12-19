@@ -122,7 +122,7 @@ object ChangeTools {
         fields = listOf(ActionField.NOTE, ActionField.LINE)
     )
 
-    // "Make the note pretty", "format it": the developer's CV note could only be written anew (2026-12-07).
+    // "Make the note pretty", "format it": a note's own text written anew, in order.
     val rewriteNote = ChangeTool(
         name = "rewrite_note",
         description = "a note's own text written again as the task asks (formatted with headings, lists, tables " +

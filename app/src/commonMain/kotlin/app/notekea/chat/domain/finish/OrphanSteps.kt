@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.NoteEntry
 
 /**
  * A change of a note that neither the vault holds nor a change written before it makes: left out with the change
- * that would have made it, so "a summary, and a link to it in Home" never links a note left out (review, 2026-12-07).
+ * that would have made it, so "a summary, and a link to it in Home" never links a note left out.
  */
 internal object OrphanSteps {
     fun isOrphan(

@@ -53,7 +53,7 @@ internal object NewNoteFolder {
     }
 
     // The template the note is made from: create_note's, or the one note of a templates' folder write_note writes
-    // from ("a meeting note for my call with Marta, use the template" went to the root, suite3 2 and held-out 20).
+    // from ("a meeting note for my call with Marta, use the template" goes where the template's notes go).
     private fun templateOf(step: PlannedStep, context: ToolContext): RelativePath? {
         val template = step[ActionField.TEMPLATE]
 

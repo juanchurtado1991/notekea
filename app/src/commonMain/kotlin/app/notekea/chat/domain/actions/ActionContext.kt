@@ -34,12 +34,12 @@ data class ActionContext(
     val done: List<ActionStep> = emptyList()
 ) {
     /**
-     * The context as the model reads it, a line each. The last answer's charts are said apart: "add a step to the
-     * chart" appended to a chart named as a note was refused (dogfood 2026-12-08).
+     * The context as the model reads it, a line each. The last answer's charts are said apart, so "add a step to the
+     * chart" is not taken for a note.
      */
     fun described(): String {
-        // The last answer's charts apart from the vault's: named [charts] too, they hid the vault's, never listed,
-        // and listed the last answer's twice (the review of 2026-12-19, T10).
+        // The last answer's charts apart from the vault's: named [charts] too, they would hide the vault's and list
+        // the last answer's twice.
         val (lastCharts, lastOnes) =
             lastNotes.partition { it.endsWith(suffix = ChartFile.EXTENSION) }
 
@@ -48,8 +48,8 @@ data class ActionContext(
         return listOfNotNull(
             "Today: $today",
             working,
-            // Where the person is says the open note already, as what "this note" means: said twice, it read as the
-            // task's subject (the developer's smoke of 2026-12-14).
+            // Where the person is says the open note already, as what "this note" means: said twice, it reads as the
+            // task's subject.
             openNote?.takeIf { working == null }?.let { "Open note: $it" },
             latestNote?.let { "Last changed note: $it" },
             listed(label = "Notes of the last answer", names = lastOnes),

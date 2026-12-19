@@ -13,7 +13,7 @@ import app.notekea.core.domain.Outcome
 class ConversationMemory(private val compactChat: CompactChatUseCase) {
     /**
      * What a question asked after [conversation] is given of it: the summary, the chat's first exchange (its start,
-     * for "going back to the start…", the chat probe of 2026-11-11), then the last exchanges.
+     * for "going back to the start…"), then the last exchanges.
      */
     fun historyOf(conversation: Conversation): List<ChatExchange> {
         val earlier = conversation.summary?.let { ChatExchange(question = EARLIER, reply = it) }
@@ -74,8 +74,8 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         )
     }
 
-    // A summary never fills the memory more than what it replaces: compacting a short chat raised the ring (the
-    // Auto-Test on the real app, 2026-11-11). It is cut at a sentence when longer; null when no sentence fits.
+    // A summary never fills the memory more than what it replaces, or compacting a short chat would raise the ring.
+    // It is cut at a sentence when longer; null when no sentence fits.
     private fun within(text: String, chars: Int): String? {
         if (text.length <= chars) return text
         val cut = text.take(n = chars)
@@ -90,9 +90,8 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         .filter { repliedOf(turn = it).isNotBlank() }
 
     // What it said, and under it what it did: an agent's proposal has a summary of its own, which alone would
-    // leave out what it read and how the note's text was written (code review, 2026-11-14). The last answer is
-    // given whole, as a follow-up may take it: "add it to my garden plan" of a web answer had its first 400
-    // characters, one tip and no link of five (suite3 web 5, 2026-12-13).
+    // leave out what it read and how the note's text was written. The last answer is given whole, as a follow-up
+    // may take it: "add it to my garden plan" of a web answer needs all its tips and links.
     private fun repliedOf(turn: ChatTurn, isLast: Boolean = false): String {
         val said = turn.answer.take(n = if (isLast) LAST_REPLY_CHARS else REPLY_CHARS)
 

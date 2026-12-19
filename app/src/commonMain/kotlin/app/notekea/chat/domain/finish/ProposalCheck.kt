@@ -29,8 +29,8 @@ class ProposalCheck(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         // A page is clipped only from an address the task itself writes: a note or a page read on the way cannot
-        // have the agent fetch an address of its own, with what it read in it (code review, 2026-11-13).
-        // The pages the person asks for, never one a file attached names (the CV's shops, 2026-12-07).
+        // have the agent fetch an address of its own, with what it read in it.
+        // The pages the person asks for, never one a file attached names.
         val confirmed = UrlsNamed.shaped(
             steps = proposal.steps.filter { it.kind.isConfirmed },
             request = WebAsked.pagesOf(task = task).joinToString(separator = "\n")
@@ -84,7 +84,7 @@ class ProposalCheck(
     }
 
     // The changes [checked] written out for the card. A change that could not be written is left out and said; the
-    // others are still proposed (the developer's clip of two pages, 2026-12-07). Nothing written stops the turn.
+    // others are still proposed. Nothing written stops the turn.
     private suspend fun writtenOf(
         checked: List<ActionStep>,
         task: String,
@@ -142,7 +142,7 @@ class ProposalCheck(
         }
 
         // A note about what the notes do not hold ends as an answer that found nothing, with the web offered when the
-        // turn has not read it yet (the developer, 2026-12-14).
+        // turn has not read it yet.
         val isNotInNotes = composed.isEmpty() && failures.firstOrNull() == ActionProblem.NotInNotes
 
         if (isNotInNotes) {

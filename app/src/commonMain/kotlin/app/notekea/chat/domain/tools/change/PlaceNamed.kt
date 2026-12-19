@@ -8,8 +8,8 @@ import app.notekea.core.notes.domain.TextFolder
 
 /**
  * Whether the task names the place a change goes. A folder the vault does not have is named only where the request
- * says something goes ("in Drinks"): "make me some flashcards" names no folder "Flashcards", which the model made up,
- * then asked where to put the cards when the vault had none (a fresh batch, 2026-12-13).
+ * says something goes ("in Drinks"): "make me some flashcards" names no folder "Flashcards", which the model may make
+ * up and then ask where to put the cards when the vault has none.
  */
 internal object PlaceNamed {
     /** Whether the task names [value], the [field] of a step titled [title]. */

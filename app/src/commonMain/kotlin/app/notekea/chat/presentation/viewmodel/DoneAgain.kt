@@ -5,7 +5,7 @@ import app.notekea.chat.domain.turn.AgentStep
 
 /**
  * A message that goes on with a request already done is worked on with it, so the card may hold its steps again:
- * "ponlo también en la nota del launch" added the task to 1-1 Ana a second time (fresh 8, batch 20c). A step the
+ * "ponlo también en la nota del launch" would add the task to 1-1 Ana a second time. A step the
  * person already made is left out of the new card; a card of nothing but them is kept as it is.
  */
 internal object DoneAgain {

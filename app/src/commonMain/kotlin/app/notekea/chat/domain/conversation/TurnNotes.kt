@@ -6,8 +6,8 @@ import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.core.notes.domain.ChartFile
 
 /**
- * The notes a turn worked on, the ones a follow-up's "that note" means (dogfood 2026-12-07: "ahora formatea esa nota"
- * after a recipe was written changed another note): those it wrote or changed, or those its answer cited.
+ * The notes a turn worked on, the ones a follow-up's "that note" means ("ahora formatea esa nota" after a recipe is
+ * written): those it wrote or changed, or those its answer cited.
  */
 object TurnNotes {
     private val WRITTEN = setOf(ProposalOutcome.DONE, ProposalOutcome.PROPOSED)
@@ -18,9 +18,9 @@ object TurnNotes {
             it.outcome in WRITTEN
         }
 
-        // A note written from others is the new one: its sources are what it read, not what it changed (the user
-        // suite, 2026-12-09: "now format that note" after a summary of Dune rewrote Books/Dune itself). A new note
-        // by its file's name, as its title is written to the file.
+        // A note written from others is the new one: its sources are what it read, not what it changed ("now format
+        // that note" after a summary of Dune is the summary, not Books/Dune). A new note by its file's name, as its
+        // title is written to the file.
         val changed = proposal?.changes.orEmpty().flatMap { change ->
             val title = change
                 .title

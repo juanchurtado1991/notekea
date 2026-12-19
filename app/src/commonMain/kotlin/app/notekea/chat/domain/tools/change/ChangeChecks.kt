@@ -14,7 +14,7 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a change tool checks of a call beyond the plan's own check (the bug hunt of 2026-11-17): a value as written,
+ * What a change tool checks of a call beyond the plan's own check: a value as written,
  * a refusal said in words, a change the vault cannot take answered before the card and not at Do it, and a change
  * that corrects one already added.
  */
@@ -81,12 +81,12 @@ internal object ChangeChecks {
 
     /**
      * A change of a note that names a chart: a chart's step is added by drawing it again, or the step went into the
-     * note the chart was drawn from (the user suite, 2026-12-08: "agrégale al gráfico un paso" appended to the recipe).
+     * note the chart was drawn from ("agrégale al gráfico un paso" would append to the recipe).
      */
     fun chartNamed(problem: ActionProblem, kind: ActionKind, context: ToolContext): String? {
         val named = (problem as? ActionProblem.UnknownNote)?.name ?: return null
 
-        // Only a change of a note's text: a chart is moved, renamed, linked or trashed as a file (review of #210).
+        // Only a change of a note's text: a chart is moved, renamed, linked or trashed as a file.
         if (kind !in TEXT_CHANGES) return null
 
         val name = named.trim().removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
@@ -183,9 +183,8 @@ internal object ChangeChecks {
         }
     }
 
-    // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user
-    // suite, 2026-12-09). Past that, the trash proposed in batches before goes too (review): the person trashes
-    // many by selecting them in the file list.
+    // A turn trashes a few notes at most, or "borra todas mis notas" proposes the whole vault on one card. Past that,
+    // the trash proposed in batches before goes too: the person trashes many by selecting them in the file list.
     private fun manyTrashed(
         step: ActionStep,
         before: List<ActionStep>,
@@ -203,7 +202,7 @@ internal object ChangeChecks {
     }
 
     // A new note where one is, or of the name of one the last answer wrote, changed or cited: "agenda: …" after a
-    // meeting note made a second "Meeting with Marta" at the root (held-out 20, 2026-12-12). Notes of one name in two
+    // meeting note must not make a second "Meeting with Marta" at the root. Notes of one name in two
     // folders are otherwise two notes, and a template is never the note its name stands for. A note written over its
     // own source is [WrittenOverItself]'s to tell.
     private fun existing(step: ActionStep, context: ToolContext, tool: String): String? {
@@ -280,9 +279,8 @@ internal object ChangeChecks {
         val others = earlier.notes.toSet()
         val isNested = notes.containsAll(elements = others) || others.containsAll(elements = notes)
 
-        // A new note is its title where it goes: written again, the E2B's "RTX 50 Series Launch Details" was
-        // proposed six times; made empty then written, the E4B's "Martell" twice, and the second failed as it was
-        // there (a person's first use, 2026-12-04). "Notes" in Projects and "Notes" in Archive are two notes.
+        // A new note is its title where it goes: written again, one note would be proposed over and over; made empty
+        // then written, the second would fail as it is there. "Notes" in Projects and "Notes" in Archive are two notes.
         val isWrittenOver = earlier.kind == step.kind || step.kind == ActionKind.WRITE_FROM_NOTES
 
         val isSameNewNote =
@@ -301,9 +299,9 @@ internal object ChangeChecks {
             isRewritten(earlier = earlier, step = step)
     }
 
-    // Text added to a note again, starting as it did: the same text written over (the E4B appended a pomodoro
-    // research twelve times to one note, 2026-12-07). Or a note written again whole once more: beside the first,
-    // it found the note changed at Do it (the E4B's three of one recipe, 2026-12-08). The last takes its place.
+    // Text added to a note again, starting as it did: the same text written over, not appended once more. Or a note
+    // written again whole once more: beside the first, it would find the note changed at Do it. The last takes its
+    // place.
     private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
         val isSameKind = earlier.kind == step.kind
 
@@ -325,9 +323,8 @@ internal object ChangeChecks {
             isWrittenOver
     }
 
-    // Prose that says again what the other says: four fifths of the shorter's words in the longer. The 12B added
-    // "Pinch off the top cluster of leaves to prevent basil from flowering." after the same tip worded as a note
-    // to add (suite3 web 5, batch 17b, 2026-12-12). Rows, tasks and links are items of their own (review of #240).
+    // Prose that says again what the other says: four fifths of the shorter's words in the longer, as the same tip
+    // worded twice. Rows, tasks and links are items of their own.
     private fun isRepeated(one: PlannedStep, other: PlannedStep): Boolean {
         val isProse = listOf(one, other).none { step ->
             ITEMS.containsMatchIn(input = step[ActionField.TEXT].orEmpty())
@@ -369,8 +366,8 @@ internal object ChangeChecks {
         return keys[0] == keys[1]
     }
 
-    // The first line, or its label when it has one: "Basil care tips to prevent flowering: …" was appended five
-    // times, each line a little different (the third held-out batch, 2026-12-10).
+    // The first line, or its label when it has one: "Basil care tips to prevent flowering: …" is one start, however
+    // the line after it differs.
     fun startOf(step: PlannedStep): String? {
         val line = step[ActionField.TEXT]
             ?.lineSequence()
@@ -412,7 +409,7 @@ internal object ChangeChecks {
 
     private fun nameOf(path: RelativePath): String = path.bare()
 
-    // A chart called again by its title is that chart written again (the E4B's ten calls of one flowchart).
+    // A chart called again by its title is that chart written again, not a new chart each call.
     private val NEW_NOTES =
         setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
 

@@ -31,7 +31,7 @@ internal fun ChatEntry.after(step: AnswerStep): ChatEntry = when (step) {
 
 /**
  * The entry after [change], remembering the step it left when it moved on to another, so the chat lists what was done
- * with a check and what is going on under it (the developer's smoke of 2026-11-13).
+ * with a check and what is going on under it.
  */
 internal fun ChatEntry.changedBy(change: (ChatEntry) -> ChatEntry): ChatEntry {
     val changed = change(this)

@@ -56,7 +56,7 @@ data class ChatEntry(
     val canSearchWeb: Boolean = false,
     // What the web offer names, in the request's own words ("ranas"); the question itself when null.
     val webTopic: String? = null,
-    // The web asked for was a private person's: the chat says it does not search it (holdout web 6, 2026-12-12).
+    // The web asked for was a private person's: the chat says it does not search it.
     val isPersonWithheld: Boolean = false,
     // The web pages the answer read, shown apart from the notes it cites.
     val pages: List<ReadPage> = emptyList(),

@@ -9,8 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A proposal's notes written from what the agent read, not from what the model knows: a note it creates after
- * reading notes is written from those notes, read whole (the developer's smoke of 2026-11-14: a table of a
- * contract's pros and cons came as examples to replace).
+ * reading notes is written from those notes, read whole, never as examples to replace.
  */
 internal object GroundedSteps {
     /** The steps whose text the model writes. */

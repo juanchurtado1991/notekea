@@ -7,7 +7,7 @@ import app.notekea.core.web.domain.SourceTrust
 import kotlin.random.Random
 
 /**
- * What a turn found on the web (`docs/agent-web.md`, #144): the pages it may read ([readable]) and the sources waiting
+ * What a turn found on the web (`docs/agent-web.md`): the pages it may read ([readable]) and the sources waiting
  * for the person ([found]), only when Settings says to ask before reading pages ([asksFirst], off by default).
  */
 class TurnWeb(val asksFirst: Boolean = false) {
@@ -29,7 +29,7 @@ class TurnWeb(val asksFirst: Boolean = false) {
     /** How many sources were left out as not trusted, said under the list. */
     val omitted: Int get() = waiting.count { it.trust == SourceTrust.Trust.NOT_TRUSTED }
 
-    // The searches and the pages read this turn: three and eight at most (#144).
+    // The searches and the pages read this turn: three and eight at most.
     private val searches = mutableListOf<String>()
     private val pages = mutableListOf<String>()
     private val texts = mutableListOf<ReadPage>()
