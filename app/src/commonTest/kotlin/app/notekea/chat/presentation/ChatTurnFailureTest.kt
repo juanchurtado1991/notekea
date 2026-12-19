@@ -30,6 +30,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatTurnFailureTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
+    private val history = FakeChatHistoryStore()
 
     // The vault's web sources cannot be listed: the work after a turn not found fails.
     private val sites = object : SourceSites {
@@ -69,6 +70,28 @@ class ChatTurnFailureTest : ViewModelTestBase() {
             )
         }
 
+    // The review of 2026-12-19 (P6): the failure skipped the history's write, which held the turn as answering.
+    @Test
+    fun `a failure of the work after a turn still keeps the turn in the history as it ended`() =
+        runTest(testDispatcher) {
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = ROUTER) -> ASK
+                    asked.startsWith(prefix = CALLS) -> NOT_FOUND_CALL
+                    else -> "NOT_FOUND"
+                }
+            }
+
+            asked(question = "how do I open a store?")
+
+            assertEquals(
+                expected = listOf(TurnOutcome.NOT_FOUND),
+                actual = history.turns.values.single().map { it.outcome }
+            )
+        }
+
     @Test
     fun `a failure of the answer that is not the model's ends the turn failed, the model still ready`() =
         runTest(testDispatcher) {
@@ -89,7 +112,7 @@ class ChatTurnFailureTest : ViewModelTestBase() {
             index = FakeVectorIndex(),
             embedder = FakeTextEmbedder(),
             runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
+            history = history,
             clipboard = FakeTextClipboard(),
             sourceSites = sites
         )
