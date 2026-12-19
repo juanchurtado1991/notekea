@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
+- A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
+  address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the
+  quick switcher instead of typed, so it is never a wrong name. An address written alone (`https://…`) is a link too.
+- Web link in the toolbar (Ctrl+Shift+K, Cmd+Shift+K) opens a dialog for the text and the address, which is checked and
+  gets its `https://`. A YouTube address becomes its video.
+- A file inside a sentence is a link that opens it.
+- Embed a note in the toolbar's More: the note is chosen in the quick switcher and shown inside this one.
+- Enter after ``` (or ```query), a table's header or a YouTube address writes the whole code block, query, table or
+  video.
+- A deck's study cards are always cards: a click edits one, and its ⋯ menu edits it, adds another or takes it out.
+- The ⋯ menu of a file, picture, video, chart or embedded note in a note: open it, replace it, change a YouTube video's
+  title and address or a picture's width, and take it out of the note (the file stays in the vault).
 - Open graph in a note's menu, in the sidebar, on its tab and as a button beside its star: the graph's tab opens
   around that note. The tool rail no longer has its own Graph button (Ctrl+G, Cmd+G, still opens it).
 - Several notes and folders chosen at once in the sidebar, as in a file explorer: Ctrl+click (Cmd+click) adds or
@@ -36,6 +49,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A note no longer turns into Markdown where the cursor is: bold, italic, strikethrough, highlight, inline code,
+  headings, lists, quotes and callouts look the same while you write in them. Markdown still works as you type it, and
+  deleting never leaves a mark alone. Source shows the note as written.
+- Files, pictures, videos, charts, embedded notes, dividers, code and queries are always cards: the arrows choose one, Enter adds a
+  line under it and Backspace takes it out of the note.
+- The tag that makes a note a study deck, #flashcards, is no longer shown in the note; it stays in the file.
 - The note holds what the side panel's Inspector showed, and the panel is the chat's alone:
   - the outline is a row of dashes at the note's right edge, one per heading, the current one in color. Hovering them
     shows the headings in a card; Mod+Shift+O opens it with the keyboard in it.
