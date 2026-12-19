@@ -103,11 +103,23 @@ internal object ListedLine {
 
         return NUMBERED
             .replace(input = marks) { found ->
-                "${found.groupValues[1].toInt() + 1}${found.groupValues[2]}"
+                "${nextOf(number = found.groupValues[1])}${found.groupValues[2]}"
             }
             .replace(
                 regex = BOX,
                 replacement = if (isLinked) "[ ] " else ""
             )
+    }
+
+    // The number after [number], counted on its digits: one of ten digits or more threw as no Int while an append
+    // was composed (the review of 2026-12-19, T11).
+    private fun nextOf(number: String): String {
+        val digits = number.toCharArray()
+        val nines = digits.takeLastWhile { it == '9' }.size
+        val at = digits.size - nines - 1
+        for (index in at + 1..digits.lastIndex) digits[index] = '0'
+        if (at < 0) return "1" + digits.concatToString()
+        digits[at] = digits[at] + 1
+        return digits.concatToString()
     }
 }
