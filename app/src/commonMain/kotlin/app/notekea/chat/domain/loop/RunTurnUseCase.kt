@@ -2,7 +2,6 @@ package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.agent.AgentFinalAnswer
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.agent.GroundedSteps
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.agent.Remembering
@@ -291,10 +290,10 @@ class RunTurnUseCase(
 
                 tool == null -> Unit
 
-                tool is HandTool -> return emit(value = AgentStep.Replied(kind = tool.kind))
+                tool is HandTool -> return cardOr(AgentStep.Replied(kind = tool.kind), state)
 
                 tool is ShowTool -> when (val shown = tool.shown(call, state.turn)) {
-                    is Outcome.Success -> return emit(value = AgentStep.Shown(steps = shown.value))
+                    is Outcome.Success -> return cardOr(AgentStep.Shown(steps = shown.value), state)
                     is Outcome.Failure -> state.found += shown.error
                 }
 
@@ -312,8 +311,9 @@ class RunTurnUseCase(
             val isApproved = WebAsked.pagesOf(task = state.task).isNotEmpty()
 
             if (web.isWaiting && !isApproved) {
-                return emit(
-                    value = AgentStep.SourcesFound(sources = web.found, omitted = web.omitted)
+                return cardOr(
+                    step = AgentStep.SourcesFound(sources = web.found, omitted = web.omitted),
+                    state = state
                 )
             }
         }
@@ -337,6 +337,10 @@ class RunTurnUseCase(
 
         emit(value = turnEnd.unread(state) { emit(value = it) })
     }
+
+    // An end that shows no card keeps the changes the turn added: their card comes in its place ([TurnEnd.cardOr]).
+    private suspend fun FlowCollector<AgentStep>.cardOr(step: AgentStep, state: TurnState) =
+        emit(value = turnEnd.cardOr(step = step, state = state) { emit(value = it) })
 
     // What the model is told instead of its call being made, else null: a conclusion from search results alone has
     // the note read first, by the loop.
