@@ -14,6 +14,8 @@ import app.notekea.autotest.openNote
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import com.testbuddy.CaseFailure
+import app.notekea.autotest.expectSidePanel
+import app.notekea.autotest.expectNoSidePanel
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
@@ -22,7 +24,6 @@ import com.testbuddy.SuiteBuilder
 private const val TASKS = "Tasks and callouts"
 private const val TASKS_TEXT = "Buy corn flour"
 private const val OUTLINE_LIST = "Headings of this note"
-private const val NOTE_INFO = "Note info"
 private const val WELCOME_TEXT = "This is a sample vault"
 
 /** The cases of 1.14 about the side panel, the status bar and the zoom (`MVP_SMOKE_TEST.md`). */
@@ -38,42 +39,30 @@ fun SuiteBuilder.workspaceLookCases() {
 private fun SuiteBuilder.noteInfo() {
     automated(
         id = "1.14-08",
-        title = "Note info counts the note, its fold is kept, and the outline opens beside it"
+        title = "The line under the title counts the note, follows its tasks, and the outline opens"
     ) {
         openPlaygroundNote(name = TASKS, shownText = TASKS_TEXT)
-
-        listOf("Words", "236", "Reading time", "2 min", "Links", "Tags", "4 of 9", "Created", "Modified")
-            .forEach { expectText(text = it) }
+        expectText(text = "236 words · 2 min read · 4 of 9 tasks done", substring = true)
 
         firstTask(state = "not checked").clickWhenStill()
-        expectText(text = "5 of 9")
+        expectText(text = "5 of 9 tasks done", substring = true)
 
         expectFile(path = "$PLAYGROUND/Editor/$TASKS.md", containing = "- [x] Buy corn flour\n")
 
-        click(text = NOTE_INFO)
-        expectNoText(text = "Reading time")
-        relaunch()
-        expectText(text = NOTE_INFO)
-        expectNoText(text = "Reading time")
         pressInWindow(shortcut = Mod + Shift + Key.O)
         expectLabel(label = OUTLINE_LIST)
     }
 }
 
 private fun SuiteBuilder.chatPanel() {
-    automated(id = "1.14-09", title = "Chat takes the panel's place, and the panel remembers it") {
+    automated(id = "1.14-09", title = "The side panel holds only the chat, and Mod+L brings it back") {
         openPlaygroundNote(name = WELCOME, shownText = WELCOME_TEXT)
-        expectText(text = NOTE_INFO)
-        click(text = "Chat")
-        expectNoText(text = NOTE_INFO)
-        relaunch()
-
-        // The note shows once the window is back, and the panel with it.
-        expectText(text = WELCOME_TEXT, substring = true)
-        expectNoText(text = NOTE_INFO)
-        pressInWindow(shortcut = Mod + Shift + Key.O)
-        expectLabel(label = OUTLINE_LIST)
-        expectText(text = NOTE_INFO)
+        expectSidePanel()
+        expectNoText(text = "Inspector")
+        press(shortcut = Mod + Shift + Key.Backslash)
+        expectNoSidePanel()
+        pressInWindow(shortcut = Mod + Key.L)
+        expectSidePanel()
     }
 }
 

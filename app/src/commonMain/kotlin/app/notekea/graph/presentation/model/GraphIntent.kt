@@ -47,7 +47,7 @@ sealed interface GraphIntent {
     /** `Esc`: back to the note the graph was opened from. */
     data object OnBack : GraphIntent
 
-    /** `Space`. */
+    /** `Space` or the toolbar's Note details: the card of the selected note shows or hides. */
     data object OnInspectorToggle : GraphIntent
 
     data object OnRelatedToggle : GraphIntent

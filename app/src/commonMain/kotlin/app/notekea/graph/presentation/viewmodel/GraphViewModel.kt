@@ -117,7 +117,7 @@ class GraphViewModel(
 
             GraphIntent.OnBack -> openedFrom?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
 
-            GraphIntent.OnInspectorToggle -> emit(effect = GraphEffect.ToggleInspector)
+            GraphIntent.OnInspectorToggle -> reduce { it.copy(isInspectorOpen = !it.isInspectorOpen) }
 
             GraphIntent.OnRelatedToggle -> change { it.copy(showsRelated = !it.showsRelated) }
 

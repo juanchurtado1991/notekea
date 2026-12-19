@@ -1,5 +1,7 @@
 package app.notekea.autotest.cases.m1
 
+import app.notekea.autotest.expectNoSidePanel
+import app.notekea.autotest.expectSidePanel
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -28,7 +30,6 @@ private const val OUTLINE_FILE = "$PLAYGROUND/Editor/Outline practice.md"
 private const val OUTLINE_SHOWN = "Arepas guide"
 private const val NARROW_WIDTH = 900
 private const val NARROW_HEIGHT = 800
-private const val NOTE_INFO = "Note info"
 
 /** The cases of 1.9, the outline beside the note and the side panel (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.outlineCases() {
@@ -130,21 +131,21 @@ private fun SuiteBuilder.sidePanelHides() {
     automated(id = "1.9-06", title = "The side panel hides and shows, and stays as it was left") {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
         clickIcon(label = "Minimize side panel")
-        expectNoText(text = NOTE_INFO)
+        expectNoSidePanel()
         clickIcon(label = "Side panel")
-        expectText(text = NOTE_INFO)
+        expectSidePanel()
         press(shortcut = Mod + Shift + Key.Backslash)
-        expectNoText(text = NOTE_INFO)
+        expectNoSidePanel()
         relaunch()
 
         // The note is back before the panel is looked for: while the vault opens there is no panel at all.
         expectText(text = OUTLINE_SHOWN, substring = true)
-        expectNoText(text = NOTE_INFO)
+        expectNoSidePanel()
 
         // The outline is beside the note, so its shortcut opens it and leaves the panel hidden.
         pressInWindow(shortcut = Mod + Shift + Key.O)
         expectInOutline(heading = "Ingredients")
-        expectNoText(text = NOTE_INFO)
+        expectNoSidePanel()
     }
 }
 
@@ -155,11 +156,11 @@ private fun SuiteBuilder.narrowSidePanel() {
         window = WindowSize(width = NARROW_WIDTH, height = NARROW_HEIGHT)
     ) {
         openPlaygroundNote(name = OUTLINE_NOTE, shownText = OUTLINE_SHOWN)
-        expectNoText(text = NOTE_INFO)
+        expectNoSidePanel()
         clickIcon(label = "Side panel")
-        expectText(text = NOTE_INFO)
+        expectSidePanel()
         clickIcon(label = "Side panel")
-        expectNoText(text = NOTE_INFO)
+        expectNoSidePanel()
         clickInOutline(heading = "Cooking")
         expectSelected(heading = "Cooking")
     }

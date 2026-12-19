@@ -3,14 +3,11 @@ package app.notekea.shell.presentation.workspace
 import androidx.compose.ui.unit.IntSize
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
-import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
-import app.notekea.core.notes.domain.sidepanel.SidePanelMode
-import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import app.notekea.core.presentation.FeedIntent
 
 /** What the user did with the tabs and panes, or what the panes around them report. */
 sealed interface WorkspaceIntent {
-    /** The side panel: shown or not, its width, its mode, its sections and where the keyboard goes in it. */
+    /** The side panel: shown or not, its width and where the keyboard goes in it. */
     sealed interface SidePanel : WorkspaceIntent
 
     /** The vault's files changed; [isLoaded] once the first scan is done, when the last run's tabs can be restored. */
@@ -90,16 +87,9 @@ sealed interface WorkspaceIntent {
 
     data class OnSidePanelResize(val widthDp: Int) : SidePanel
 
-    data class OnSidePanelModeSelect(val mode: SidePanelMode) : SidePanel
-
-    data class OnSidePanelSectionToggle(val section: SidePanelSection) : SidePanel
-
-    /** Connections shows [tab]: Related, Linked or Unlinked. */
-    data class OnConnectionsTabSelect(val tab: ConnectionsTab) : SidePanel
-
-    /** `Mod+Shift+O`: the outline takes the keyboard, the panel shown on the inspector and the outline opened first. */
+    /** `Mod+Shift+O`: the active note's outline opens and takes the keyboard. */
     data object OnOutlineFocusRequest : SidePanel
 
-    /** `Mod+L`: the chat's question field takes the keyboard, the panel shown on the chat. */
+    /** `Mod+L`: the chat's question field takes the keyboard, the panel shown. */
     data object OnChatFocusRequest : SidePanel
 }

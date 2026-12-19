@@ -75,7 +75,7 @@ private fun CaseScope.awaitNewNotekea(quitting: CaseApp) {
 /**
  * Opens the vault [name] of the case's data with Open folder…, the picker answering it, until [shownText] shows and,
  * unless [waitsForIndex] is false (a vault too large to index in a case's wait), its notes are ready to search: the
- * inspector's sections then show what they show for good, so a case meets the same window every run.
+ * note's connections then show what they show for good, so a case meets the same window every run.
  */
 fun CaseScope.openVault(name: String, shownText: String, waitsForIndex: Boolean = true) {
     notekea().folderPicker.nextPick = notekea().vaultPath(name = name)
@@ -150,7 +150,7 @@ fun CaseScope.expectNoResult(name: String) {
     )
 }
 
-/** Waits until the tree shows no row with [text]; the same name elsewhere (a tab, the inspector) does not count. */
+/** Waits until the tree shows no row with [text]; the same name elsewhere (a tab, the note's foot) does not count. */
 fun CaseScope.expectNotInTree(text: String) {
     step(description = "Expect no “$text” in the tree")
 

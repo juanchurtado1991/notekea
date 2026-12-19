@@ -16,6 +16,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,6 +49,7 @@ import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.graph.presentation.model.GraphPreviewData
 import app.notekea.graph.presentation.model.GraphState
 import app.notekea.graph.presentation.view.GraphCanvas
+import app.notekea.graph.presentation.view.GraphInspector
 import app.notekea.graph.presentation.view.GraphToolbar
 import app.notekea.graph.presentation.view.folderColor
 import app.notekea.resources.Res
@@ -59,13 +64,15 @@ import app.notekea.resources.graph_no_note_title
 import app.notekea.resources.graph_too_large
 import org.jetbrains.compose.resources.stringResource
 
+private const val INSPECTOR_MAX_HEIGHT_DP = 460
+private const val INSPECTOR_WIDTH_DP = 280
 private const val LEGEND_DOT_DP = 8
 private const val EXCLUDED_ALPHA = 0.45f
 
 /**
  * The graph tab: a compact toolbar, the map and the legend of folders, which also leaves a folder out when clicked. The
  * keyboard walks the map in the pane it is in ([isActive]): arrows move between connected notes, `Enter` opens one,
- * `Space` toggles the side panel, `Esc` goes back to the note and `Mod+F` finds a note.
+ * `Space` shows or hides the selected note's card, `Esc` goes back to the note and `Mod+F` finds a note.
  */
 @Composable
 fun GraphContent(
@@ -138,6 +145,16 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
             )
         }
 
+        if (state.isInspectorOpen && !state.isEmpty && !state.needsNote) {
+            InspectorCard(
+                state = state,
+                onIntent = onIntent,
+                modifier = Modifier
+                    .align(alignment = Alignment.TopStart)
+                    .padding(all = NotekeaDimensions.SpacingS)
+            )
+        }
+
         if (state.isSearching) {
             SearchBar(
                 state = state,
@@ -147,6 +164,29 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
                 ).padding(all = NotekeaDimensions.SpacingS)
             )
         }
+    }
+}
+
+/** The selected note's card over the map, its inspector (Finder's, for a file): it stays until hidden. */
+@Composable
+private fun InspectorCard(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
+    Surface(
+        modifier = modifier
+            .width(width = INSPECTOR_WIDTH_DP.dp)
+            .heightIn(max = INSPECTOR_MAX_HEIGHT_DP.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = NotekeaDimensions.BorderWidth,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        shadowElevation = NotekeaDimensions.SpacingS
+    ) {
+        GraphInspector(
+            state = state,
+            onIntent = onIntent,
+            modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingS)
+        )
     }
 }
 

@@ -2,7 +2,6 @@ package app.notekea.shell.presentation.follow
 
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.core.notes.domain.sidepanel.SidePanelMode
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
@@ -108,10 +107,6 @@ private fun showPanel(panel: String, viewModels: WorkspaceViewModels, editors: P
             editors.revealActiveFoot()
         }
 
-        else -> {
-            workspace.onIntent(
-                intent = WorkspaceIntent.OnSidePanelModeSelect(mode = SidePanelMode.INSPECTOR)
-            )
-        }
+        else -> {}
     }
 }

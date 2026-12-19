@@ -6,9 +6,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.sidepanel.SidePanelMode
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
-import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.core.presentation.designsystem.images.scaledToCover
@@ -153,38 +151,14 @@ class WorkspaceViewModel(
                 updateSidePanel { it.copy(widthDp = intent.widthDp) }
             }
 
-            // The outline is beside the note, in its margin or on its toolbar: the panel stays as it is.
+            // The outline is at the note's edge: the panel stays as it is.
             WorkspaceIntent.OnOutlineFocusRequest -> {
                 emit(effect = WorkspaceEffect.FocusOutline)
             }
 
             WorkspaceIntent.OnChatFocusRequest -> {
-                val panel = state.value.sidePanel
-                val shown = panel.copy(isVisible = true, mode = SidePanelMode.CHAT)
-                if (shown != panel) updateSidePanel { shown }
+                if (!state.value.sidePanel.isVisible) updateSidePanel { it.copy(isVisible = true) }
                 emit(effect = WorkspaceEffect.FocusChat)
-            }
-
-            is WorkspaceIntent.OnSidePanelModeSelect -> {
-                updateSidePanel { it.copy(mode = intent.mode) }
-            }
-
-            is WorkspaceIntent.OnConnectionsTabSelect -> {
-                updateSidePanel { it.copy(connections = intent.tab) }
-            }
-
-            is WorkspaceIntent.OnSidePanelSectionToggle -> {
-                updateSidePanel {
-                    val folded = it.foldedSections
-
-                    val foldedSections = if (intent.section in folded) {
-                        folded - intent.section
-                    } else {
-                        folded + intent.section
-                    }
-
-                    it.copy(foldedSections = foldedSections)
-                }
             }
         }
     }

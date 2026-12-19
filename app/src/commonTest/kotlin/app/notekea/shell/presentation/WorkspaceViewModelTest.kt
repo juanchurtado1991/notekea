@@ -11,10 +11,7 @@ import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
-import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
-import app.notekea.core.notes.domain.sidepanel.SidePanelMode
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
-import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import app.notekea.core.presentation.effectsOf
 import app.notekea.editor.domain.FakeEditorPreferencesStore
 import app.notekea.shell.domain.EditorPane
@@ -240,59 +237,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
         }
 
     @Test
-    fun `a section folds, Chat and a Connections tab are chosen, and the outline shortcut leaves them`() =
-        runWorkspaceTest {
-            val viewModel = started()
-            runCurrent()
-
-            viewModel.onIntent(
-                intent = WorkspaceIntent.OnSidePanelSectionToggle(
-                    section = SidePanelSection.NOTE_INFO
-                )
-            )
-
-            viewModel.onIntent(
-                intent = WorkspaceIntent.OnSidePanelSectionToggle(
-                    section = SidePanelSection.OUTLINE
-                )
-            )
-
-            viewModel.onIntent(
-                intent = WorkspaceIntent.OnSidePanelModeSelect(mode = SidePanelMode.CHAT)
-            )
-
-            viewModel.onIntent(
-                intent = WorkspaceIntent.OnConnectionsTabSelect(tab = ConnectionsTab.LINKED)
-            )
-
-            advanceUntilIdle()
-            val chosen = preferences.sidePanel
-
-            viewModel.onIntent(
-                intent = WorkspaceIntent.OnSidePanelSectionToggle(
-                    section = SidePanelSection.NOTE_INFO
-                )
-            )
-
-            viewModel.onIntent(intent = WorkspaceIntent.OnOutlineFocusRequest)
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = SidePanelPreferences(
-                    mode = SidePanelMode.CHAT,
-                    foldedSections = setOf(SidePanelSection.NOTE_INFO, SidePanelSection.OUTLINE),
-                    connections = ConnectionsTab.LINKED
-                ) to SidePanelPreferences(
-                    mode = SidePanelMode.CHAT,
-                    foldedSections = setOf(SidePanelSection.OUTLINE),
-                    connections = ConnectionsTab.LINKED
-                ),
-                actual = chosen to preferences.sidePanel
-            )
-        }
-
-    @Test
-    fun `the chat shortcut shows the hidden panel on the chat and gives its field the keyboard`() =
+    fun `the chat shortcut shows the hidden panel and gives the chat's field the keyboard`() =
         runWorkspaceTest {
             val viewModel = started()
             val effects = effectsOf(viewModel = viewModel)
@@ -303,10 +248,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
             runCurrent()
 
             assertEquals(
-                expected = SidePanelPreferences(
-                    isVisible = true,
-                    mode = SidePanelMode.CHAT
-                ) to listOf<WorkspaceEffect>(WorkspaceEffect.FocusChat),
+                expected = SidePanelPreferences(isVisible = true) to listOf<WorkspaceEffect>(WorkspaceEffect.FocusChat),
                 actual = preferences.sidePanel to effects.toList()
             )
         }

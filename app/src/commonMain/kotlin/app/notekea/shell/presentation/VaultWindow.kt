@@ -306,8 +306,7 @@ private fun FollowVault(
     FollowTools(
         viewModels = viewModels,
         state = state,
-        searchIndex = searchIndex,
-        sidePanel = sidePanel
+        searchIndex = searchIndex
     )
 }
 

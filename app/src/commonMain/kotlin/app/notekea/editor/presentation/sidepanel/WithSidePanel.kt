@@ -17,7 +17,6 @@ import app.notekea.core.presentation.designsystem.components.layout.PaneSide
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
-import app.notekea.editor.presentation.noteinfo.NoteInfo
 import kotlin.math.roundToInt
 
 private const val EDITOR_MIN_WIDTH_DP = 480
@@ -35,13 +34,9 @@ fun WithSidePanel(
     preferences: SidePanelPreferences,
     sidePanel: SidePanelHost,
     platformConventions: PlatformConventions,
-    info: NoteInfo?,
     modifier: Modifier = Modifier,
-    inspector: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val actions = remember(sidePanel) { actionsOf(sidePanel = sidePanel) }
-
     BoxWithConstraints(modifier = modifier) {
         val room = maxWidth - EDITOR_MIN_WIDTH_DP.dp
         val isOverlay = room < SidePanelPreferences.MIN_WIDTH_DP.dp
@@ -66,11 +61,8 @@ fun WithSidePanel(
             maxPanelWidth = maxPanelWidth,
             panel = {
                 SidePanel(
-                    preferences = preferences,
                     platformConventions = platformConventions,
-                    actions = actions,
-                    info = info,
-                    inspector = inspector,
+                    onHide = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) },
                     chat = { sidePanel.chat(sidePanel.chatFocus) }
                 )
             },
@@ -80,15 +72,6 @@ fun WithSidePanel(
         )
     }
 }
-
-/** The panel's controls: its modes, sections and minimize button go to [sidePanel]. */
-private fun actionsOf(sidePanel: SidePanelHost): SidePanelActions = SidePanelActions(
-    onModeSelect = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelModeSelect(mode = it)) },
-    onSectionToggle = {
-        sidePanel.onIntent(intent = EditorIntent.OnSidePanelSectionToggle(section = it))
-    },
-    onHide = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) }
-)
 
 @Preview
 @Composable
@@ -100,8 +83,7 @@ private fun WithSidePanelPreview() {
             WithSidePanel(
                 preferences = SidePanelPreferences.DEFAULT,
                 sidePanel = remember { SidePanelHost(send = {}) },
-                platformConventions = EditorPreviewData.platformConventions,
-                info = EditorPreviewData.info
+                platformConventions = EditorPreviewData.platformConventions
             ) { Text(text = PREVIEW_CONTENT) }
         }
     }
