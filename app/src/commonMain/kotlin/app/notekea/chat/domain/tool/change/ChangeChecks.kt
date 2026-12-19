@@ -194,16 +194,8 @@ internal object ChangeChecks {
         val trashed = (before.filter { it.kind == ActionKind.TRASH } + step).sumOf { it.notes.size }
         if (trashed <= MOST_TRASHED) return null
 
-        val proposed = context
-            .work
-            .changes
-            .filter { it.kind == ActionKind.TRASH }
-            .flatMap { it.notes }
-            .toSet()
-
-        context.work.drop {
-            it in proposed
-        }
+        // Only the trash goes: the other changes to those notes (a property, a line, a move) were asked for too.
+        context.work.remove { it.kind == ActionKind.TRASH }
 
         return "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed: none is trashed, the " +
             "ones proposed before taken out too. Answer that the chat trashes a few notes at a time, and that " +
