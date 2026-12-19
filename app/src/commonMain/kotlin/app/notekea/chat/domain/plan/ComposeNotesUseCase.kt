@@ -76,7 +76,7 @@ class ComposeNotesUseCase(
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): Outcome<ActionStep, ActionProblem> = try {
-        val content = when (step.kind) {
+        val drafted = when (step.kind) {
             ActionKind.CREATE_NOTE -> {
                 newNote(step = step, request = request)
             }
@@ -86,25 +86,30 @@ class ComposeNotesUseCase(
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
-                fromText(step = step, request = request)
+                Drafted(drafts = fromText(step = step, request = request))
             }
 
             else -> {
-                emptyList()
+                Drafted(drafts = emptyList())
             }
         }
+
+        val content = drafted.drafts
 
         val known = (notes.map { it.file.path } + content.map { it.path })
             .mapTo(destination = HashSet()) { it.nameWithoutExtension.lowercase() }
 
+        // The person's own text is kept as written: its headings, code and links are theirs, not a model's slips.
+        val written = if (drafted.isKept) {
+            content
+        } else {
+            content.map { it.copy(text = cleaned(text = it.text, known = known)) }
+        }
+
         Outcome.Success(
             value = step.copy(
                 pages = step.pages.map { it.named() },
-                content = content.map {
-                    it.copy(
-                        text = cleaned(text = it.text, known = known)
-                    )
-                }
+                content = written
             )
         )
     } catch (exception: LlmException) {
@@ -297,10 +302,10 @@ class ComposeNotesUseCase(
         return if (isAlone) asked else asked.copy(isOnly = true)
     }
 
-    private suspend fun newNote(step: ActionStep, request: String): List<NoteDraft> {
+    private suspend fun newNote(step: ActionStep, request: String): Drafted {
         val title = step.title.orEmpty()
         val what = step.text
-        if (step.template != null) return emptyList()
+        if (step.template != null) return Drafted(drafts = emptyList())
 
         // The text the request gives the note is its body, as written; with none and nothing asked of it, it is empty.
         val pasted = PastedText.of(request = request)
@@ -311,22 +316,22 @@ class ComposeNotesUseCase(
                 text = "# $title\n\n$pasted\n"
             )
 
-            return listOf(draft)
+            return Drafted(drafts = listOf(draft), isKept = true)
         }
 
-        if (what == null) return emptyList()
+        if (what == null) return Drafted(drafts = emptyList())
 
         val body = written(
             messages = WritePrompt.fromRequest(request = request, what = what),
             maxTokens = FREE_TOKENS
         )
 
-        return listOf(
-            NoteDraft(
-                path = pathOf(folder = step.folder, title = title),
-                text = "# $title\n\n$body\n"
-            )
+        val draft = NoteDraft(
+            path = pathOf(folder = step.folder, title = title),
+            text = "# $title\n\n$body\n"
         )
+
+        return Drafted(drafts = listOf(draft))
     }
 
     private suspend fun fromNotes(
@@ -334,12 +339,21 @@ class ComposeNotesUseCase(
         request: String,
         vaultPath: String,
         notes: Collection<NoteEntry>
-    ): List<NoteDraft> {
+    ): Drafted {
         // With nothing to write it from, the note is what the person dictated, as they said it.
         val dictated = DictatedNote.textOf(step = step, request = request)
 
-        val body = dictated ?: unreadOr(request = request) {
-            notesWriter.bodyOf(step = step, request = request, vaultPath = vaultPath, notes = notes)
+        val (body, isKept) = if (dictated != null) {
+            dictated to false
+        } else {
+            unreadOr(request = request) {
+                notesWriter.bodyOf(
+                    step = step,
+                    request = request,
+                    vaultPath = vaultPath,
+                    notes = notes
+                )
+            }
         }
 
         val title = step.title.orEmpty()
@@ -347,12 +361,12 @@ class ComposeNotesUseCase(
         // The note goes to the folder asked for, else beside the notes it comes from when they share one.
         val folder = step.folder ?: step.notes.map { it.parent }.distinct().singleOrNull()
 
-        return listOf(
-            NoteDraft(
-                path = pathOf(folder = folder, title = title),
-                text = "# $title\n\n$body\n"
-            )
+        val draft = NoteDraft(
+            path = pathOf(folder = folder, title = title),
+            text = "# $title\n\n$body\n"
         )
+
+        return Drafted(drafts = listOf(draft), isKept = isKept)
     }
 
     private suspend fun fromText(step: ActionStep, request: String): List<NoteDraft> {
@@ -454,13 +468,23 @@ class ComposeNotesUseCase(
     }
 
     // The body [write] gives, or, when the notes it is written from hold nothing to read (an untitled note left
-    // empty), the text the request gives the note.
-    private suspend fun unreadOr(request: String, write: suspend () -> String): String = try {
-        write()
+    // empty), the text the request gives the note, which is then the person's own (true).
+    private suspend fun unreadOr(
+        request: String,
+        write: suspend () -> String
+    ): Pair<String, Boolean> = try {
+        write() to false
     } catch (problem: ComposeProblem) {
         val isUnread = problem.problem is ActionProblem.NothingToRead
-        PastedText.of(request = request)?.takeIf { isUnread } ?: throw problem
+        val pasted = PastedText.of(request = request)?.takeIf { isUnread } ?: throw problem
+        pasted to true
     }
+
+    /** The notes a step writes; [isKept] when their text is the person's own, pasted, and never cleaned. */
+    private class Drafted(
+        val drafts: List<NoteDraft>,
+        val isKept: Boolean = false
+    )
 
     private fun pathOf(title: String, folder: RelativePath?): RelativePath =
         (folder ?: RelativePath.ROOT).child(name = NoteFileName.of(title = title) + MARKDOWN)
