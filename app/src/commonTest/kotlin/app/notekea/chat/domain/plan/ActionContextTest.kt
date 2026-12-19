@@ -45,6 +45,27 @@ class ActionContextTest {
         )
     }
 
+    // The review of 2026-12-19 (T10): the vault's charts were never told, and the last answer's were told twice.
+    @Test
+    fun `the vault's charts are told once, apart from the last answer's`() {
+        val context = ActionContext(
+            today = "2026-12-19",
+            lastNotes = listOf("Cómo preparar Arepas.canvas"),
+            charts = listOf("Plans/Roadmap.canvas")
+        )
+
+        val charts = context.described().lines().filter { it.startsWith(prefix = "Charts") }
+
+        assertEquals(
+            expected = listOf(
+                "Charts of the last answer (a chart is changed by make_chart, drawn again whole with its title): " +
+                    "Cómo preparar Arepas",
+                "Charts (put in a note by link, changed by make_chart): Plans/Roadmap"
+            ),
+            actual = charts
+        )
+    }
+
     // The developer's smoke of 2026-12-14: told twice, the open place read as what the task was about.
     @Test
     fun `the open note is said once, as where the person is when that is known`() {
