@@ -13,6 +13,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,6 +46,10 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.noteinfo.NoteInfo
+import app.notekea.editor.presentation.noteinfo.NoteInfoRows
+import app.notekea.core.presentation.designsystem.components.feedback.NotekeaCardTooltip
+import app.notekea.resources.editor_meta_reading
+import app.notekea.resources.editor_meta_tasks
 import app.notekea.editor.presentation.properties.PropertiesView
 import app.notekea.resources.Res
 import app.notekea.resources.editor_bookmark_add
@@ -57,6 +64,7 @@ import app.notekea.resources.status_words
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val INFO_CARD_WIDTH_DP = 260
 private const val META_SEPARATOR = " · "
 private const val PATH_SEPARATOR = " / "
 
@@ -167,26 +175,37 @@ internal fun EditorHeader(
 }
 
 /**
- * Under the title, one muted line (macOS redesign 6A): when the note was last edited and how many words it has, from
- * what Note info knows; nothing until it knows.
+ * Under the title, one muted line (macOS redesign 6A, Note info since 2026-12-18): when the note was last edited, its
+ * words, reading time and, when it has tasks, how many are done; hovering it shows all of Note info. Nothing until it
+ * knows.
  */
 @Composable
 private fun NoteMetaLine(info: NoteInfo) {
+    val stats = info.stats
+
     val parts = listOfNotNull(
         info.modifiedAt?.let {
             stringResource(Res.string.editor_meta_edited, readableDate(date = it.date))
         },
-        info.stats?.let { pluralStringResource(Res.plurals.status_words, it.words, it.words) }
+        stats?.let { pluralStringResource(Res.plurals.status_words, it.words, it.words) },
+        stats?.let { stringResource(Res.string.editor_meta_reading, it.readingMinutes) },
+        stats?.takeIf { it.tasks > 0 }?.let {
+            pluralStringResource(Res.plurals.editor_meta_tasks, it.tasks, it.doneTasks, it.tasks)
+        }
     )
 
     if (parts.isEmpty()) return
 
-    Text(
-        text = parts.joinToString(separator = META_SEPARATOR),
-        modifier = Modifier.padding(top = NotekeaDimensions.SpacingXs),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    NotekeaCardTooltip(
+        card = { Box(modifier = Modifier.width(width = INFO_CARD_WIDTH_DP.dp)) { NoteInfoRows(info = info) } }
+    ) {
+        Text(
+            text = parts.joinToString(separator = META_SEPARATOR),
+            modifier = Modifier.padding(top = NotekeaDimensions.SpacingXs),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 /** Beside the star: the graph's tab opened around the note, where the window offers it ([LocalGraphOpener]). */

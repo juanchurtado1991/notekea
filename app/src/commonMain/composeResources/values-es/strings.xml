@@ -658,6 +658,11 @@
     <string name="date_short">%1$d %2$s</string>
     <string name="date_with_time">%1$s, %2$s</string>
     <string name="editor_meta_edited">Editada el %1$s</string>
+    <string name="editor_meta_reading">%1$d min de lectura</string>
+    <plurals name="editor_meta_tasks">
+        <item quantity="one">%1$d de %2$d tarea hecha</item>
+        <item quantity="other">%1$d de %2$d tareas hechas</item>
+    </plurals>
     <string name="calendar_next_month">Mes siguiente</string>
     <string name="calendar_previous_month">Mes anterior</string>
     <string name="calendar_today">Hoy</string>
