@@ -36,7 +36,10 @@ internal class RequestReader(
             // The newest message's own: the length the one before asked was of its answer.
             short = read.first().short,
             time = read.first().time,
-            isTimed = read.any { it.isTimed },
+            timed = read
+                .map { it.time }
+                .filter { it.isNotEmpty() }
+                .joinToString(separator = " "),
             place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty()
         )
     }

@@ -259,20 +259,22 @@ internal class TurnEnd(
             state.turn.web.pagesRead.isEmpty() &&
             !AnswerFigures.isWorked(state = state)
 
-    // Whether the request names a day, or the text it gives, which is asked only for a task due today; one that could
-    // not be read may name one.
-    private suspend fun isTimed(state: TurnState): Boolean {
-        if (state.reading?.isTimed != false) return true
+    // The words that name a day: the request's, as it was read once; when it names none, those of the text it gives,
+    // asked only for a task due today. A request that could not be read, or a text whose words could not be read,
+    // stands whole for them.
+    private suspend fun timeOf(state: TurnState): String {
+        val reading = state.reading ?: return state.task
+        if (reading.isTimed) return reading.timed
 
-        val given = PastedText.of(request = state.task) ?: return false
+        val given = PastedText.of(request = state.task) ?: return ""
         val today = state.turn.today?.iso
 
         val isDueToday = state.turn.work.changes.any {
             it[ActionField.DUE] == today
         }
 
-        return isDueToday &&
-            state.turn.wordsFor(question = WordsQuestions.WHEN, text = given) != ""
+        if (!isDueToday) return ""
+        return state.turn.wordsFor(question = WordsQuestions.WHEN, text = given) ?: given
     }
 
     // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
@@ -345,8 +347,7 @@ internal class TurnEnd(
                             changes = state.turn.work.changes,
                             context = state.turn
                         ),
-                        task = state.turn.task,
-                        isTimed = isTimed(state = state),
+                        time = timeOf(state = state),
                         today = state.turn.today
                     ),
                     answer = state.turn.lastAnswer,
