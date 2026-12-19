@@ -92,7 +92,9 @@ class EditorTaskCheckboxTest {
             .fetchSemanticsNode()
             .boundsInRoot
 
-        val text = onNode(matcher = hasText(text = "Buy flour") and !hasSetTextAction())
+        val text = onNode(
+            matcher = hasText(text = "Buy flour", substring = true) and !hasSetTextAction()
+        )
             .fetchSemanticsNode()
             .boundsInRoot
 

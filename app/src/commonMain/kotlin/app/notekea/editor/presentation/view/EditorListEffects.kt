@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.view
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -60,6 +61,38 @@ internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: Scr
 
         if (memory != null) {
             snapshotFlow { page.place() }.collect { memory.keep(path = path, place = it) }
+        }
+    }
+}
+
+/**
+ * Keeps the page still when the cursor goes to another block: the list follows the key of its first item in view, and
+ * the text field's key goes with the cursor, so the page would jump with it.
+ */
+@Composable
+internal fun FollowWindow(page: EditorPageState) {
+    val items = page.items
+    val last = remember(page) { mutableStateOf(value = items) }
+
+    SideEffect {
+        val before = last.value
+        if (before == items) return@SideEffect
+        last.value = items
+        val list = page.listState
+        val block = before.window.first
+
+        val isFieldFirst = before.isWindow(item = list.firstVisibleItemIndex - LEADING_ITEMS)
+
+        val isFieldMoved =
+            isFieldFirst &&
+                items.window.first != block &&
+                block < items.blocks.size
+
+        if (isFieldMoved) {
+            list.requestScrollToItem(
+                index = LEADING_ITEMS + items.itemOf(block = block),
+                scrollOffset = list.firstVisibleItemScrollOffset
+            )
         }
     }
 }

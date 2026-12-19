@@ -20,6 +20,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.ReadingMarkdown
@@ -28,12 +29,19 @@ import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyl
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
+import com.mikepenz.markdown.model.MarkdownAnnotator
 import com.mikepenz.markdown.model.MarkdownTypography
 import com.mikepenz.markdown.model.markdownAnnotator
+import com.mikepenz.markdown.model.markdownAnnotatorConfig
 import com.mikepenz.markdown.model.markdownExtendedSpans
 import com.mikepenz.markdown.model.markdownInlineContent
+import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberMarkdownState
+import org.intellij.markdown.MarkdownElementTypes
+import org.intellij.markdown.ast.ASTNode
+import org.intellij.markdown.ast.getTextInNode
 
+private const val BACKTICK = '`'
 private const val DARK_LUMINANCE = 0.5f
 private const val PREVIEW_MARKDOWN =
     "# Arepas\n\nMade with **corn flour**, see [the recipe](https://example.com).\n\n" +
@@ -41,9 +49,9 @@ private const val PREVIEW_MARKDOWN =
 private const val PREVIEW_WIDTH_DP = 520
 
 /**
- * Markdown in the Notekea theme: callouts as cards, links opened by the system unless [onLinkClick] takes them,
- * [onTaskClick] task boxes (which of how many), [marks] behind its texts. A link to `inline:<id>` is drawn as
- * [inlineContent]'s `<id>` ([InlineLinks]); [isCompact] is the interface's type scale, for a panel and not a note.
+ * Markdown in the Notekea theme. [onTaskClick] gets which task box, of how many; [marks] go behind the texts, and an
+ * `inline:<id>` link is [inlineContent]'s `<id>` ([InlineLinks]). [isCompact] is the interface's type scale, for a
+ * panel; with [isAsWritten] every line is where the editor's text field writes it.
  */
 @Composable
 fun NotekeaMarkdown(
@@ -55,7 +63,9 @@ fun NotekeaMarkdown(
     imagePainter: (String) -> Painter? = { null },
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
     isCompact: Boolean = false,
-    onTaskClick: ((index: Int, count: Int) -> Unit)? = null
+    onTaskClick: ((index: Int, count: Int) -> Unit)? = null,
+    linkEditing: LinkEditing? = null,
+    isAsWritten: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.luminance() < DARK_LUMINANCE
@@ -82,9 +92,11 @@ fun NotekeaMarkdown(
                     isDark = isDark,
                     imagePainter = imagePainter,
                     onTaskClick = onTaskClick,
+                    linkEditing = linkEditing,
                     marks = marks,
                     inlineContent = inlineContent,
-                    isCompact = isCompact
+                    isCompact = isCompact,
+                    isAsWritten = isAsWritten
                 )
             }
         } else {
@@ -94,9 +106,11 @@ fun NotekeaMarkdown(
                     isDark = isDark,
                     imagePainter = imagePainter,
                     onTaskClick = onTaskClick,
+                    linkEditing = linkEditing,
                     marks = marks,
                     inlineContent = inlineContent,
-                    isCompact = isCompact
+                    isCompact = isCompact,
+                    isAsWritten = isAsWritten
                 )
             }
         }
@@ -110,7 +124,9 @@ private fun ThemedMarkdown(
     imagePainter: (String) -> Painter?,
     inlineContent: Map<String, InlineTextContent>,
     isCompact: Boolean,
+    isAsWritten: Boolean,
     onTaskClick: ((index: Int, count: Int) -> Unit)?,
+    linkEditing: LinkEditing?,
     marks: TextMarks?
 ) {
     val colors = MaterialTheme.colorScheme
@@ -118,6 +134,10 @@ private fun ThemedMarkdown(
     val hasTaskClicks = onTaskClick != null
 
     val readingMarkdown = remember { ReadingMarkdown() }
+
+    val plainAnnotator = remember { markdownAnnotator(annotate = InlineLinks::annotate) }
+    val annotator = if (isAsWritten) writtenAnnotator() else plainAnnotator
+    val padding = if (isAsWritten) markdownPadding(block = 0.dp) else markdownPadding()
 
     val images = remember(imagePainter) { NotekeaImageTransformer(painterOf = imagePainter) }
 
@@ -128,16 +148,20 @@ private fun ThemedMarkdown(
             text = colors.onSurface,
             codeBackground = colors.surfaceVariant,
             inlineCodeBackground = colors.surfaceVariant,
-            dividerColor = colors.outline
+            dividerColor = colors.outline,
+            // As the editor marks it while it is written.
+            highlightText = colors.onSecondaryContainer,
+            highlightBackground = colors.secondaryContainer
         ),
         typography = notekeaMarkdownTypography(isCompact = isCompact),
         modifier = Modifier.fillMaxWidth(),
-        annotator = remember { markdownAnnotator(annotate = InlineLinks::annotate) },
+        padding = padding,
+        annotator = annotator,
         inlineContent = markdownInlineContent(content = inlineContent),
         extendedSpans = markdownExtendedSpans(
             extendedSpans = remember(marks) { marks?.spans() }
         ),
-        components = remember(isDark, hasTaskClicks) {
+        components = remember(isDark, hasTaskClicks, linkEditing, isAsWritten) {
             val taskClicks = { index: Int, count: Int ->
                 currentOnTaskClick?.invoke(index, count) ?: Unit
             }
@@ -145,10 +169,42 @@ private fun ThemedMarkdown(
             notekeaMarkdownComponents(
                 readingMarkdown = readingMarkdown,
                 isDark = isDark,
-                onTaskClick = taskClicks.takeIf { hasTaskClicks }
+                onTaskClick = taskClicks.takeIf { hasTaskClicks },
+                linkEditing = linkEditing,
+                isAsWritten = isAsWritten
             )
         }
     )
+}
+
+/** Draws a text as the editor's field shows it: its line breaks are kept, and code has no room of its own around it. */
+@Composable
+private fun writtenAnnotator(): MarkdownAnnotator {
+    val background = MaterialTheme.colorScheme.surfaceVariant
+    val family = LocalNotekeaCodeTextStyle.current.fontFamily
+
+    return remember(background, family) {
+        val code = SpanStyle(fontFamily = family, background = background)
+
+        markdownAnnotator(
+            config = markdownAnnotatorConfig(eolAsNewLine = true),
+            annotate = { content, child ->
+                if (child.type == MarkdownElementTypes.CODE_SPAN) {
+                    withStyle(style = code) { append(text = codeOf(content, node = child)) }
+                    true
+                } else {
+                    InlineLinks.annotate(builder = this, content = content, child = child)
+                }
+            }
+        )
+    }
+}
+
+/** The text of a code span without the backticks at its ends. */
+private fun codeOf(content: String, node: ASTNode): String {
+    val written = node.getTextInNode(allFileText = content).toString()
+    val mark = written.takeWhile { it == BACKTICK }
+    return written.removeSurrounding(delimiter = mark)
 }
 
 /**

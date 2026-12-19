@@ -8,8 +8,8 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.TextEdit
 
 /**
- * The blocks the formatting toolbar writes: a callout, a table, a code block, a divider or an
- * embedded file, always on lines of their own, holding the selection when there is one ([MarkdownFormatter]).
+ * The blocks the formatting toolbar writes: a callout, a table, a divider or an embedded file, always on lines of
+ * their own, holding the selection when there is one ([MarkdownFormatter]).
  */
 class MarkdownBlocks {
     /** How a block action builds its text from the selection; null for other actions. */
@@ -20,10 +20,6 @@ class MarkdownBlocks {
 
         is FormatAction.Table -> {
             { _ -> table(action = action) }
-        }
-
-        is FormatAction.CodeBlock -> {
-            { selected -> code(action = action, selected = selected) }
         }
 
         is FormatAction.Embed -> {
@@ -125,15 +121,5 @@ class MarkdownBlocks {
 
         return lines.joinToString(separator = NEW_LINE) to
             (headerStart until headerStart + firstHeader.length)
-    }
-
-    private fun code(action: FormatAction.CodeBlock, selected: String?): Pair<String, IntRange> {
-        val body = selected ?: action.placeholder
-        val opening = MarkdownSyntax.FENCE + action.language
-        val start = opening.length + NEW_LINE.length
-        val selectedLength = if (selected == null) body.length else 0
-
-        return opening + NEW_LINE + body + NEW_LINE + MarkdownSyntax.FENCE to
-            (start until start + selectedLength)
     }
 }
