@@ -13,6 +13,8 @@ import app.notekea.editor.domain.CompressStep
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FilesShownHere
 import app.notekea.editor.domain.FormatAction
+import app.notekea.editor.domain.PieceContent
+import app.notekea.editor.domain.PieceText
 import app.notekea.editor.domain.VideoLimits
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.attachments.EditorAttachments
@@ -137,15 +139,12 @@ internal class EditorFiles(
             if (!isOpen(note = note)) return@launch
 
             // A YouTube video's address pasted alone becomes its card, then gets its title (#141).
-            val youTubeId = text?.trim()?.let { YouTubeLinks.idOf(url = it) }
+            val address = text?.trim()?.takeIf {
+                YouTubeLinks.idOf(url = it) != null
+            }
 
-            if (text != null && youTubeId != null) {
-                pasteYouTube(
-                    note = note,
-                    id = youTubeId,
-                    address = text.trim()
-                )
-
+            if (address != null) {
+                addVideo(video = PieceContent.Title(title = "", address = address))
                 return@launch
             }
 
@@ -159,8 +158,10 @@ internal class EditorFiles(
 
     /** Puts [pasted] in place of the selection; in a table's cell, by the cell's rules as typing would. */
     private fun insertPasted(pasted: String) {
+        val target = textEdits.outsideCard(selection = host.buffer.selection)
+
         host.buffer.edit {
-            val start = selection.min
+            val start = target.min
 
             // An edit made here skips the field's own rules, so a cell's are applied here.
             val isInRow = isTableRow(
@@ -170,23 +171,41 @@ internal class EditorFiles(
 
             val kept = if (isInRow) CellInput.cellText(text = pasted) else pasted
 
-            replace(start = start, end = selection.max, text = kept)
+            replace(start = start, end = target.max, text = kept)
 
             selection = TextRange(index = start + kept.length)
         }
     }
 
-    /**
-     * Writes the embed of a pasted YouTube video, `![](address)`, then asks YouTube once for its title and picture and
-     * puts the title in the embed, as long as the same note is open and the embed is still there as written.
-     */
-    private suspend fun pasteYouTube(note: RelativePath, id: String, address: String) {
-        val embed = "![]($address)"
-        textEdits.format(action = FormatAction.Embed(markdown = embed))
+    /** Puts [video], of YouTube, in the note as pasting its address does: without a title, it gets its own. */
+    fun addVideo(video: PieceContent.Title) {
+        textEdits.format(
+            action = FormatAction.Embed(markdown = PieceText.write(content = video))
+        )
 
-        val title = tools.youTubeDetails.fetch(id = id) ?: return
-        if (!isOpen(note = note)) return
-        val titled = "![${title.replace(BRACKETS, " ").trim()}]($address)"
+        describeVideo(video = video)
+    }
+
+    /**
+     * Asks YouTube once for the title and picture of a [video] just written in the note, and puts the title in its
+     * embed when it has none, as long as the same note is open and the embed is still there as written.
+     */
+    fun describeVideo(video: PieceContent.Title) {
+        val note = host.state.value.notePath ?: return
+        val id = YouTubeLinks.idOf(url = video.address) ?: return
+
+        host.launch {
+            val title = tools.youTubeDetails.fetch(id = id)
+            val isDropped = title == null || !isOpen(note = note)
+            if (isDropped) return@launch
+            if (video.title.isBlank()) titleVideo(video = video, title = title)
+            // The picture is there now, and the text may have stayed the same.
+            update(body = host.buffer.text.toString())
+        }
+    }
+
+    private fun titleVideo(video: PieceContent.Title, title: String) {
+        val embed = PieceText.write(content = video)
 
         host.buffer.edit {
             val at = toString().indexOf(string = embed)
@@ -195,7 +214,7 @@ internal class EditorFiles(
                 replace(
                     start = at,
                     end = at + embed.length,
-                    text = titled
+                    text = PieceText.write(content = video.copy(title = title))
                 )
             }
         }
@@ -426,8 +445,5 @@ internal class EditorFiles(
 
     companion object {
         private val PAUSE = 150.milliseconds
-
-        // A title's brackets would end its embed's alt text early.
-        private val BRACKETS = Regex(pattern = "[\\[\\]]")
     }
 }
