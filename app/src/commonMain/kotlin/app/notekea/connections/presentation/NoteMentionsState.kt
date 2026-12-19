@@ -14,4 +14,12 @@ data class NoteMentionsState(
     val isLoading: Boolean = false,
     val searchFailed: Boolean = false,
     val linkFailed: RelativePath? = null
-)
+) {
+    /** Whether Linked from has something to show or say. */
+    val showsLinked: Boolean
+        get() = mentions.linked.isNotEmpty() || searchFailed
+
+    /** Whether Mentioned without a link has something to show or say. */
+    val showsUnlinked: Boolean
+        get() = mentions.unlinked.isNotEmpty() || linkFailed != null
+}

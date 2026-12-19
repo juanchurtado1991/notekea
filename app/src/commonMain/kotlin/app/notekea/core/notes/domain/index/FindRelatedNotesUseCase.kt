@@ -3,10 +3,12 @@ package app.notekea.core.notes.domain.index
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
+import app.notekea.core.notes.domain.CardLine
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 
@@ -141,20 +143,25 @@ class FindRelatedNotesUseCase(
         val body = NoteDocument.fromText(text = stored).body
         if (hit.range.last >= body.length) return null
 
+        val isDeck = StudyDeck.isTagged(text = stored)
+
         val snippet = PassageSnippet.of(
             passage = body.substring(range = hit.range),
             words = words,
-            plain = ::plainLine
+            plain = { plainLine(line = it, isDeck = isDeck) }
         )
 
         return RelatedNote(path = hit.note, score = hit.score, snippet = snippet)
     }
 
-    /** [line] as a reader sees it, without its Markdown marks. */
-    private fun plainLine(line: String): String = stripper.strip(
-        line = line,
-        ranges = emptyList()
-    ).text
+    /** [line] as a reader sees it, without its Markdown marks; in a deck, nor its tag nor its cards' separator. */
+    private fun plainLine(line: String, isDeck: Boolean): String {
+        val text = stripper.strip(line = line, ranges = emptyList()).text
+        if (!isDeck) return text
+        if (text.trim().equals(other = "#${StudyDeck.TAG}", ignoreCase = true)) return ""
+        val card = CardLine.of(line = text) ?: return text
+        return "${card.question} ${card.answer}"
+    }
 
     companion object {
         /** How many related notes the panel shows. */

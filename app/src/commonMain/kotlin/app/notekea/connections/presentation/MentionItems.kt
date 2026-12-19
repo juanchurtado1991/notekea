@@ -32,7 +32,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaPassageRow
-import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
@@ -67,32 +66,25 @@ fun LazyListScope.mentionItems(
     actions: ConnectionActions,
     page: @Composable (content: @Composable () -> Unit) -> Unit
 ) {
+    val isShown = if (isLinked) state.showsLinked else state.showsUnlinked
+    if (!isShown) return
     val mentions = if (isLinked) state.mentions.linked else state.mentions.unlinked
     val prefix = if (isLinked) LINKED_PREFIX else UNLINKED_PREFIX
     val isFailed = isLinked && state.searchFailed
     val linkFailed = state.linkFailed.takeUnless { isLinked }
-
-    if (mentions.isEmpty() &&
-        !isFailed &&
-        linkFailed == null
-    ) {
-        return
-    }
 
     item(
         key = prefix + HEADER_ITEM,
         contentType = HEADER_ITEM
     ) {
         page {
-            Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingL))
-
             val title = if (isLinked) {
                 Res.string.connections_linked_from
             } else {
                 Res.string.connections_mentioned
             }
 
-            NotekeaSectionHeader(
+            ConnectionsHeader(
                 title = stringResource(resource = title),
                 count = mentions.size.takeIf { it > 0 }
             )

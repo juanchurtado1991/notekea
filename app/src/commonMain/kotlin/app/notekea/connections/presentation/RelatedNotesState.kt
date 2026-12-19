@@ -18,4 +18,8 @@ data class RelatedNotesState(
     val error: IndexRunError? = null,
     val isLinkedOpen: Boolean = false,
     val isTooLong: Boolean = false
-)
+) {
+    /** Whether Related has something to show or say. */
+    val isShown: Boolean
+        get() = related.isNotEmpty() || error != null
+}

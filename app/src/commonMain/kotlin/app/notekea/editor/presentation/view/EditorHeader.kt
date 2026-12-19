@@ -170,7 +170,7 @@ internal fun EditorHeader(
     PropertiesView(
         state = state,
         onIntent = onIntent,
-        modifier = Modifier.padding(top = NotekeaDimensions.SpacingXs)
+        modifier = Modifier.padding(top = NotekeaDimensions.SpacingL)
     )
 }
 
@@ -204,7 +204,7 @@ private fun NoteMetaLine(info: NoteInfo) {
     ) {
         Text(
             text = parts.joinToString(separator = META_SEPARATOR),
-            modifier = Modifier.padding(top = NotekeaDimensions.SpacingXs),
+            modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

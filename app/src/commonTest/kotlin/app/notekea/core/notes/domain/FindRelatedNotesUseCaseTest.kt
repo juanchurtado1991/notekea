@@ -155,6 +155,23 @@ class FindRelatedNotesUseCaseTest {
         )
     }
 
+    // The developer's smoke of 2026-12-18: Related quoted "#flashcards", "::" and the cards' comments.
+    @Test
+    fun `a deck's passage reads as its questions and answers, without its tag, marks or comments`() =
+        runTest {
+            indexed(
+                SOUP to "#flashcards\nWhat ripens in July?::Tomatoes <!--source: They ripen.-->"
+            )
+
+            val found =
+                findRelated(vaultPath = VAULT, note = GARDEN, text = "Tomatoes.", notes = ALL)
+
+            assertEquals(
+                expected = listOf("What ripens in July? Tomatoes"),
+                actual = (found as Outcome.Success).value.related.map { it.snippet.text }
+            )
+        }
+
     /** Writes the notes and indexes them as the app does. */
     private suspend fun indexed(vararg notes: Pair<RelativePath, String>) {
         val files = notes.map { (path, text) ->
