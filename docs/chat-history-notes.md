@@ -163,6 +163,7 @@ file, paths relative to the chat package; each line keeps the run, review or dat
   offer under every answer (held-out web 1 and 2). Holdout web 6: a neighbour's phone offered twice. 2026-12-14: "crea
   notas sobre gemma 4" found nothing and offered nothing. Practice web, 2026-12-17: "averigua cuántas páginas tiene dune
   y ponlo en su nota".
+- Review of 2026-12-19, step 9: the private-person question asked once a turn at most, the router's answer kept.
 
 ## domain/finish/TurnSources.kt
 
@@ -308,6 +309,8 @@ file, paths relative to the chat package; each line keeps the run, review or dat
 
 - The loop's fifth run, 2026-11-16: the 4B ended nearly every answer from the notes with a made-up link,
   "[site](https://example.com/greenhouse)".
+- Review of 2026-12-19, step 9: the list of empty link words (English and Spanish) replaced by what the turn has
+  seen.
 
 ## domain/prompt/FoundAnswerPrompt.kt
 
@@ -586,6 +589,8 @@ file, paths relative to the chat package; each line keeps the run, review or dat
 
 - Today put as a due date the person never gave (a fresh batch, 2026-12-13); "before march 1" said in December (practice
   10, 2026-12-15).
+- Review of 2026-12-19, step 9: the month and year are looked for in the request's words that name the day, read once,
+  not in the whole request.
 
 ## domain/tools/change/UnwrittenWords.kt
 
@@ -681,6 +686,8 @@ file, paths relative to the chat package; each line keeps the run, review or dat
 
 - Practice, 2026-12-18: "pensandolo bien dune es un 4" was talked about and told "He registrado que dune es un 4" with
   nothing changed.
+- Review of 2026-12-19, step 9: the figure rule (a digit in the message) replaced by the change the request was read
+  to ask.
 
 ## domain/understand/RequestReader.kt
 
@@ -784,6 +791,7 @@ file, paths relative to the chat package; each line keeps the run, review or dat
 ## domain/writing/PageSources.kt
 
 - Live web suite, batch 12, 2026-12-12: the model named pages as plain sites ("Rome2rio.com") or left one out.
+- Review of 2026-12-19, step 9: the sources heading's six words replaced by what its list holds (links, sites).
 
 ## domain/writing/Placeholders.kt
 

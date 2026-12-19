@@ -122,6 +122,12 @@ are still told by their text, which keeps the old quirks). Also: the copied-word
 explicit option for the two readers' difference), the "ending tools" and withheld-tools decisions are one each,
 `ChatAsking` takes the turn starting out of `ChatViewModel`, and the chat's history comments moved to
 `docs/chat-history-notes.md`. To prove: replay-only run of the suites (no prompt should change).
+Then step 9 (behaviour changes, to measure on the GPU against main): the private-person question asked once a turn
+(the router's answer carried to the end), a task's due day checked against the request's one reading of when, and
+three of the six word lists or one-case rules replaced by structure (`NamedInTalk` by the reading's changes,
+`AnswerLinks` by what the turn saw, `PageSources` by what the list holds). Skipped, with why, in
+`docs/code-review-2026-12-19.md`: merging the three target reviews, writing the answer once, `FrameWords.NOTE_WORDS`,
+"this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
 **2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
 what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,
