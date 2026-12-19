@@ -6,6 +6,7 @@ import app.notekea.autotest.cursorToNoteStart
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
+import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
 import com.testbuddy.WindowSize
@@ -60,8 +61,9 @@ private fun SuiteBuilder.tableCodeDividerQuote() {
             .forEach { expectText(text = it) }
 
         click(text = "Kotlin")
+        type(text = "code")
+        click(text = "Save")
         expectInNote(text = "```kotlin\ncode\n```")
-        expectSelected(words = "code")
         cursorAtEnd()
         openFromMore(item = "Divider")
         expectInNote(text = "\n---")
@@ -166,9 +168,11 @@ private fun SuiteBuilder.codeTyping() {
     automated(id = "1.17-11", title = "Typing in a code block keeps every character as typed") {
         openFormatting()
         editor().performTextReplacement(text = editorText() + "\n```kotlin\ncode\n```\n")
-        select(words = "code\n```")
-        select(words = "code")
+        cursorAt(words = "Weekend arepas")
+        clickIcon(label = "Edit code")
+        press(shortcut = Mod + Key.A)
         type(text = TYPED_CODE)
+        click(text = "Save")
         expectInNote(text = "```kotlin\n$TYPED_CODE\n```")
         cursorAt(words = "Weekend arepas")
         type(text = " ->")

@@ -144,15 +144,17 @@ private fun SuiteBuilder.embedsInEdit() {
         val text = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
 
         field.clickWhenStill()
-        field.performTextInputSelection(selection = TextRange(index = text.indexOf("![[Pantry]]")))
-        field.performTextInput(text = "Shopping\n\n")
+        // The empty line above the embed, which is a card and takes no text.
+        val above = text.indexOf("![[Pantry]]") - 1
+        field.performTextInputSelection(selection = TextRange(index = above))
+        field.performTextInput(text = "Shopping\n")
 
         expectFile(
             path = "$PLAYGROUND/Editor/Embeds/$EMBEDS.md",
             containing = "Shopping\n\n![[Pantry]]"
         )
 
-        // The cursor leaves the embed's block, which shows its line as written while the cursor is in it.
+        // With the cursor on it the embed is still drawn.
         field.performTextInputSelection(selection = TextRange(index = text.indexOf("![[Pantry]]")))
         expectText(text = "Corn flour, rice and beans.")
     }
