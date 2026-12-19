@@ -1,6 +1,6 @@
 package app.notekea.connections.presentation
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,9 +14,7 @@ import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.notes.domain.index.PassageSnippet
 import app.notekea.core.notes.domain.index.RelatedNote
 import app.notekea.core.notes.domain.mentions.NoteMention
-import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
 import app.notekea.core.presentation.SceneClock
-import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.clickDescription
 import app.notekea.core.presentation.clickText
@@ -29,10 +27,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The inspector's Connections, rendered headless: the picker and its counts, what
- * each tab says when it lists nothing, its rows, and what their clicks and hover actions send.
+ * The connections at the note's foot, rendered headless: which sections show and their counts, the errors they say,
+ * their rows, and what their clicks and hover actions send.
  */
-class ConnectionsSectionScreenTest {
+class ConnectionItemsScreenTest {
     private val clock = SceneClock(frames = 5)
     private val sent = mutableListOf<String>()
     private val actions = ConnectionActions(
@@ -43,48 +41,27 @@ class ConnectionsSectionScreenTest {
     )
 
     @Test
-    fun `before indexing, with nothing related, or with an error, Related says why`() {
-        val states = listOf(
-            RelatedNotesState(),
-            RelatedNotesState(isIndexReady = true),
-            RelatedNotesState(isIndexReady = true, error = IndexRunError.Model)
-        )
+    fun `each section shows with its count only when it has notes, and Related says an error`() {
+        val shown = render(mentions = MENTIONS)
+        val empty = render(related = RelatedNotesState(isIndexReady = true))
 
-        val said = states.map {
-            render(related = it).first { text ->
-                text.startsWith(prefix = "Related ") ||
-                    text.startsWith(prefix = "No ")
-            }
-        }
-
-        assertEquals(
-            expected = listOf(
-                "Related notes appear after indexing.",
-                "No related notes yet. They show as the vault grows.",
-                "Related notes need the search model, which could not be loaded."
-            ),
-            actual = said
-        )
-    }
-
-    @Test
-    fun `the picker says how many each tab holds and a click chooses one`() {
-        val chosen = mutableListOf<ConnectionsTab>()
-
-        val shown = render(
-            mentions = MENTIONS,
-            onTabSelect = { chosen += it },
-            textClicks = listOf("Unlinked")
+        val failed = render(
+            related = RelatedNotesState(isIndexReady = true, error = IndexRunError.Model)
         )
 
         assertTrue(
-            actual = listOf("Related", "1", "Linked", "Unlinked").all {
-                it in shown
-            },
+            actual = listOf("Linked from", "Mentioned without a link", "Related").all { it in shown } &&
+                shown.count { it == "1" } == 3,
             message = shown.toString()
         )
 
-        assertEquals(expected = listOf(ConnectionsTab.UNLINKED), actual = chosen)
+        assertEquals(
+            expected = listOf(
+                emptyList(),
+                listOf("Related", "Related notes need the search model, which could not be loaded.")
+            ),
+            actual = listOf(empty, failed)
+        )
     }
 
     @Test
@@ -104,7 +81,7 @@ class ConnectionsSectionScreenTest {
     @Test
     fun `a linked row reveals the mention in its note and says how many times it names the note`() {
         val shown = render(
-            tab = ConnectionsTab.LINKED,
+            related = RelatedNotesState(),
             mentions = MENTIONS,
             textClicks = listOf("Weekly menu")
         )
@@ -120,36 +97,25 @@ class ConnectionsSectionScreenTest {
     }
 
     @Test
-    fun `an unlinked row links on its Link button, and a tab with nothing says so`() {
+    fun `an unlinked row links on its Link button`() {
         val intents = mutableListOf<NoteMentionsIntent>()
 
         render(
-            tab = ConnectionsTab.UNLINKED,
             mentions = MENTIONS,
             onMentionsIntent = { intents += it },
             hoverText = "Lisbon trip",
             textClicks = listOf("Link")
         )
 
-        val empty = render(
-            tab = ConnectionsTab.UNLINKED,
-            mentions = NoteMentionsState(note = RelativePath(value = AREPAS))
-        )
-
         assertEquals(
             expected = listOf<NoteMentionsIntent>(NoteMentionsIntent.OnLink(mention = UNLINKED)),
             actual = intents
-        )
-
-        assertTrue(
-            actual = "No other note names “Arepas” without a link." in empty,
-            message = empty.toString()
         )
     }
 
     @Test
     fun `a row's menu opens its note, or opens it to the side`() {
-        render(tab = ConnectionsTab.LINKED, mentions = MENTIONS, onScene = ::openThenOpenBeside)
+        render(mentions = MENTIONS, onScene = ::openThenOpenBeside)
 
         render(
             related = RELATED.copy(
@@ -167,7 +133,7 @@ class ConnectionsSectionScreenTest {
 
     @Test
     fun `an unlinked row shows Link without the pointer on it`() {
-        val shown = render(tab = ConnectionsTab.UNLINKED, mentions = MENTIONS)
+        val shown = render(mentions = MENTIONS)
 
         assertTrue(
             actual = "Link" in shown,
@@ -181,8 +147,8 @@ class ConnectionsSectionScreenTest {
         var related = emptyList<String>()
 
         render(
-            tab = ConnectionsTab.UNLINKED,
-            mentions = MENTIONS,
+            mentions = MENTIONS.copy(mentions = NoteMentions(linked = emptyList(), unlinked = listOf(UNLINKED))),
+            related = RelatedNotesState(),
             onScene = { unlinked = it.customActionLabels() }
         )
 
@@ -207,63 +173,35 @@ class ConnectionsSectionScreenTest {
         val intents = mutableListOf<NoteMentionsIntent>()
 
         val shown = render(
-            tab = ConnectionsTab.LINKED,
             mentions = NoteMentionsState(note = RelativePath(value = AREPAS), searchFailed = true),
             onMentionsIntent = { intents += it },
             textClicks = listOf("Try again")
         )
 
         assertEquals(
-            expected = Triple(true, false, listOf<NoteMentionsIntent>(NoteMentionsIntent.OnRetry)),
+            expected = Triple(true, true, listOf<NoteMentionsIntent>(NoteMentionsIntent.OnRetry)),
             actual = Triple(
                 "The notes could not be searched." in shown,
-                "No other note links here yet." in shown,
+                "Linked from" in shown,
                 intents
             )
         )
     }
 
     @Test
-    fun `bars stand in for the rows the first time they are found, in Linked and in Related`() {
-        val mentions = NoteMentionsState(note = RelativePath(value = AREPAS), isLoading = true)
+    fun `a long list of mentions composes only its visible rows`() {
+        val many = (1..MANY_MENTIONS).map { index ->
+            UNLINKED.copy(source = RelativePath(value = "Note $index.md"))
+        }
 
-        val related = RelatedNotesState(isIndexReady = true, isLoading = true)
-
-        val loading = listOf(
-            isLoadingShown(tab = ConnectionsTab.LINKED, mentions = mentions),
-            isLoadingShown(tab = ConnectionsTab.RELATED, related = related),
-            isLoadingShown(
-                tab = ConnectionsTab.LINKED,
-                mentions = MENTIONS.copy(isLoading = true)
-            )
+        val shown = render(
+            related = RelatedNotesState(),
+            mentions = NoteMentionsState(mentions = NoteMentions(linked = many, unlinked = emptyList()))
         )
 
-        assertEquals(
-            expected = listOf(true, true, false),
-            actual = loading
-        )
-    }
+        val rows = shown.count { it.startsWith(prefix = "Note ") }
 
-    private fun isLoadingShown(
-        tab: ConnectionsTab,
-        related: RelatedNotesState = RELATED,
-        mentions: NoteMentionsState = NoteMentionsState()
-    ): Boolean {
-        var isShown = false
-
-        render(
-            tab = tab,
-            related = related,
-            mentions = mentions,
-            onScene = { scene ->
-                isShown = scene.nodes().any { node ->
-                    node.config.getOrNull(SemanticsProperties.TestTag) ==
-                        TestTags.CONNECTIONS_LOADING
-                }
-            }
-        )
-
-        return isShown
+        assertTrue(actual = rows in 1..MAX_COMPOSED_ROWS, message = "$rows rows")
     }
 
     private fun openThenOpenBeside(scene: ImageComposeScene) {
@@ -282,10 +220,8 @@ class ConnectionsSectionScreenTest {
     }
 
     private fun render(
-        tab: ConnectionsTab = ConnectionsTab.RELATED,
         related: RelatedNotesState = RELATED,
         mentions: NoteMentionsState = NoteMentionsState(),
-        onTabSelect: (ConnectionsTab) -> Unit = {},
         onMentionsIntent: (NoteMentionsIntent) -> Unit = {},
         hoverText: String? = null,
         clicks: List<String> = emptyList(),
@@ -297,18 +233,12 @@ class ConnectionsSectionScreenTest {
         UiThread.run {
             ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
-                    Column {
-                        ConnectionsSection(
-                            tab = tab,
-                            onTabSelect = onTabSelect,
-                            isOpen = true,
-                            onToggle = {},
-                            related = related,
-                            mentions = mentions,
-                            onRelatedIntent = {},
-                            onMentionsIntent = onMentionsIntent,
-                            actions = actions
-                        )
+                    LazyColumn {
+                        listOf(true, false).forEach { isLinked ->
+                            mentionItems(mentions, isLinked, onMentionsIntent, actions) { it() }
+                        }
+
+                        relatedItems(related, {}, actions) { it() }
                     }
                 }
             }.use { scene ->
@@ -353,6 +283,8 @@ class ConnectionsSectionScreenTest {
         const val MENU = "Recipes/Weekly menu.md"
         const val SOUP = "Recipes/Tomato soup.md"
         const val PASSAGE = "Summer tomatoes from the beds make it sweeter."
+        const val MANY_MENTIONS = 500
+        const val MAX_COMPOSED_ROWS = 30
         const val MENU_CLOSE_SETTLES = 10
         const val WIDTH = 320
         const val HEIGHT = 600

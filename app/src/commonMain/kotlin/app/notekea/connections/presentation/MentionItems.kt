@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,18 +33,18 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaPassageRow
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
+import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
+import app.notekea.resources.connections_linked_from
+import app.notekea.resources.connections_mentioned
 import app.notekea.resources.mentions_count
 import app.notekea.resources.mentions_failed
 import app.notekea.resources.mentions_link
 import app.notekea.resources.mentions_link_failed
-import app.notekea.resources.mentions_linked_empty
-import app.notekea.resources.mentions_unlinked_empty
 import app.notekea.resources.related_open_beside
 import app.notekea.resources.tree_retry
 import org.jetbrains.compose.resources.pluralStringResource
@@ -56,85 +56,50 @@ private const val PREVIEW_HEIGHT_DP = 160
 private const val PILL_GAP_DP = 4
 
 /**
- * Connections' Linked or Unlinked tab: a row per note that names the open one, with the line where it does; a click
- * opens that note. A linked row offers Open to the side, an unlinked one a Link button. Bars stand in for the rows the
- * first time, and a failed search says so, with Try again.
+ * At the note's foot, "Linked from" ([isLinked]) or "Mentioned without a link": a row per note that names the open one,
+ * with the line where it does, a click opening that note; a linked row offers Open to the side, an unlinked one Link.
+ * Left out while it has nothing to show or say; [page] draws each item at the page's width.
  */
-@Composable
-fun MentionList(
+fun LazyListScope.mentionItems(
     state: NoteMentionsState,
     isLinked: Boolean,
     onIntent: (NoteMentionsIntent) -> Unit,
-    actions: ConnectionActions
+    actions: ConnectionActions,
+    page: @Composable (content: @Composable () -> Unit) -> Unit
 ) {
     val mentions = if (isLinked) state.mentions.linked else state.mentions.unlinked
-    val listState = rememberLazyListState()
+    val prefix = if (isLinked) LINKED_PREFIX else UNLINKED_PREFIX
+    val isFailed = isLinked && state.searchFailed
+    val linkFailed = state.linkFailed.takeUnless { isLinked }
 
-    NotekeaLazyScrollArea(state = listState) {
-        LazyColumn(state = listState) {
-            item(key = STATUS_ITEM, contentType = STATUS_ITEM) {
-                MentionsStatus(
-                    state = state,
-                    isLinked = isLinked,
-                    isEmpty = mentions.isEmpty(),
-                    onIntent = onIntent
-                )
+    if (mentions.isEmpty() && !isFailed && linkFailed == null) return
+
+    item(key = prefix + HEADER_ITEM, contentType = HEADER_ITEM) {
+        page {
+            Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingL))
+
+            val title = if (isLinked) Res.string.connections_linked_from else Res.string.connections_mentioned
+
+            NotekeaSectionHeader(
+                title = stringResource(resource = title),
+                count = mentions.size.takeIf { it > 0 }
+            )
+
+            linkFailed?.let {
+                ConnectionsMuted(text = stringResource(Res.string.mentions_link_failed, it.nameWithoutExtension))
             }
 
-            items(
-                items = mentions,
-                key = { it.source.value },
-                contentType = { MENTION_ITEM }
-            ) { mention ->
-                MentionRow(
-                    mention = mention,
-                    isLinked = isLinked,
-                    onIntent = onIntent,
-                    actions = actions
-                )
-            }
+            if (isFailed) MentionsFailed(onRetry = { onIntent(NoteMentionsIntent.OnRetry) })
         }
     }
-}
 
-/** What is said above the rows: a Link that failed, and a search that failed, under way or that found nothing. */
-@Composable
-private fun MentionsStatus(
-    state: NoteMentionsState,
-    isLinked: Boolean,
-    isEmpty: Boolean,
-    onIntent: (NoteMentionsIntent) -> Unit
-) {
-    Column {
-        state
-            .linkFailed
-            ?.takeUnless { isLinked }
-            ?.let {
-                ConnectionsMuted(
-                    text = stringResource(Res.string.mentions_link_failed, it.nameWithoutExtension)
-                )
-            }
-
-        when {
-            state.searchFailed -> {
-                MentionsFailed(onRetry = { onIntent(NoteMentionsIntent.OnRetry) })
-            }
-
-            isEmpty && state.isLoading -> {
-                ConnectionsSkeleton()
-            }
-
-            isEmpty -> {
-                val name = state.note?.nameWithoutExtension.orEmpty()
-
-                val emptyText = if (isLinked) {
-                    stringResource(resource = Res.string.mentions_linked_empty)
-                } else {
-                    stringResource(Res.string.mentions_unlinked_empty, name)
-                }
-
-                ConnectionsMuted(text = emptyText)
-            }
+    items(
+        items = mentions,
+        key = { prefix + it.source.value },
+        contentType = { MENTION_ITEM }
+    ) { mention ->
+        page {
+            MentionRow(mention = mention, isLinked = isLinked, onIntent = onIntent, actions = actions)
         }
     }
 }
@@ -246,33 +211,37 @@ private fun LinkButton(onClick: () -> Unit) {
     }
 }
 
+private const val HEADER_ITEM = "mentions-header"
+private const val LINKED_PREFIX = "linked-from:"
 private const val MENTION_ITEM = "mention"
-private const val STATUS_ITEM = "status"
+private const val UNLINKED_PREFIX = "mentioned:"
 private const val SUBTITLE_SEPARATOR = " · "
 
 @Preview
 @Composable
-private fun MentionListPreview() {
+private fun MentionItemsPreview() {
     val passage = "We found arepas at a small place by the river."
 
+    val state = NoteMentionsState(
+        note = RelativePath(value = "Recipes/Arepas.md"),
+        mentions = NoteMentions(
+            linked = emptyList(),
+            unlinked = listOf(
+                NoteMention(
+                    source = RelativePath(value = "Travel/Lisbon trip.md"),
+                    range = 9..14,
+                    count = 2,
+                    passage = passage,
+                    highlight = 9..14
+                )
+            )
+        )
+    )
+
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)) {
-            MentionList(
-                state = NoteMentionsState(
-                    note = RelativePath(value = "Recipes/Arepas.md"),
-                    mentions = NoteMentions(
-                        linked = emptyList(),
-                        unlinked = listOf(
-                            NoteMention(
-                                source = RelativePath(value = "Travel/Lisbon trip.md"),
-                                range = 9..14,
-                                count = 2,
-                                passage = passage,
-                                highlight = 9..14
-                            )
-                        )
-                    )
-                ),
+        LazyColumn(modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)) {
+            mentionItems(
+                state = state,
                 isLinked = false,
                 onIntent = {},
                 actions = ConnectionActions(
@@ -280,7 +249,8 @@ private fun MentionListPreview() {
                     onReveal = { _, _ -> },
                     onOpenBeside = {},
                     onInsertLink = {}
-                )
+                ),
+                page = { it() }
             )
         }
     }

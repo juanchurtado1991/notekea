@@ -53,7 +53,8 @@ import app.notekea.shell.presentation.follow.FollowWorkspace
 import app.notekea.shell.presentation.follow.SyncConflictsOf
 import app.notekea.shell.presentation.follow.VaultStatusOf
 import app.notekea.shell.presentation.follow.WithVaultLocals
-import app.notekea.shell.presentation.follow.connectionsSidePanel
+import app.notekea.shell.presentation.follow.chatSidePanel
+import app.notekea.shell.presentation.follow.connectionsFooter
 import app.notekea.shell.presentation.tabs.FollowTools
 import app.notekea.shell.presentation.tabs.TabKind
 import app.notekea.shell.presentation.workspace.PaneEditors
@@ -117,18 +118,23 @@ fun VaultWindow(
     val state by viewModel.state.collectAsState()
     val workspaceState by workspaceViewModel.state.collectAsState()
 
-    val editors = remember(workspaceViewModel, editorViewModels) {
-        PaneEditors(workspaceViewModel, editorViewModels)
+    val editors = remember(workspaceViewModel, editorViewModels, panes) {
+        PaneEditors(workspaceViewModel, editorViewModels, panes)
     }
 
-    val sidePanel = rememberSidePanel(
-        workspaceViewModel,
-        relatedViewModel,
-        mentionsViewModel,
-        chatViewModel,
-        editors,
-        state
-    )
+    val sidePanel = remember(workspaceViewModel, chatViewModel) {
+        chatSidePanel(workspace = workspaceViewModel, chat = chatViewModel)
+    }
+
+    val currentNotes by rememberUpdatedState(newValue = state.tree.notes.keys)
+    // Read in the footer's items, so a change lays out the note's list again, not the workspace.
+    val connections = relatedViewModel.state.collectAsState() to mentionsViewModel.state.collectAsState()
+
+    val footer = remember(workspaceViewModel, relatedViewModel, mentionsViewModel, editors) {
+        connectionsFooter(workspaceViewModel, relatedViewModel, mentionsViewModel, connections, editors) {
+            currentNotes
+        }
+    }
 
     val viewModels = WorkspaceViewModels(
         graph = graphViewModel,
@@ -166,6 +172,7 @@ fun VaultWindow(
                 panes = panes,
                 sidePanel = sidePanel,
                 onSwitchVault = onSwitchVault,
+                footer = footer,
                 searchIndex = {
                     VaultStatusOf(syncViewModel, searchIndexViewModel, modelDownloadViewModel)
                 },
@@ -225,23 +232,6 @@ private fun FollowActiveTab(name: String?, onChange: (String?) -> Unit) {
 
     DisposableEffect(Unit) {
         onDispose { currentOnChange(null) }
-    }
-}
-
-/** The side panel with Connections and the [chat] ([connectionsSidePanel]), on the [editors] and the [tree]. */
-@Composable
-private fun rememberSidePanel(
-    workspace: WorkspaceViewModel,
-    related: RelatedNotesViewModel,
-    mentions: NoteMentionsViewModel,
-    chat: ChatViewModel,
-    editors: PaneEditors,
-    tree: VaultTreeState
-): SidePanelHost {
-    val currentNotes by rememberUpdatedState(newValue = tree.tree.notes.keys)
-
-    return remember(workspace, related, mentions, chat, editors) {
-        connectionsSidePanel(workspace, related, mentions, chat, editors) { currentNotes }
     }
 }
 

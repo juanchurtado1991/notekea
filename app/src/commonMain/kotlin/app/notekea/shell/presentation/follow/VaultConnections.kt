@@ -5,7 +5,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.connections.presentation.ConnectionActions
-import app.notekea.connections.presentation.ConnectionsSection
+import app.notekea.connections.presentation.mentionItems
+import app.notekea.connections.presentation.relatedItems
+import app.notekea.editor.presentation.view.NoteFooter
+import androidx.compose.runtime.State
+import app.notekea.connections.presentation.NoteMentionsState
+import app.notekea.connections.presentation.RelatedNotesState
 import app.notekea.connections.presentation.FollowNoteMentions
 import app.notekea.connections.presentation.FollowRelatedNotes
 import app.notekea.connections.presentation.NoteMentionsViewModel
@@ -22,44 +27,47 @@ import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.tree.presentation.model.VaultTreeState
 
+/** The side panel's host, with the vault's [chat]; its requests go to the tabs ([workspace]). */
+internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): SidePanelHost =
+    SidePanelHost(
+        send = { workspace.onIntent(intent = workspaceIntentOf(intent = it)) },
+        chat = { inputFocus -> VaultChatPanel(chat = chat, inputFocus = inputFocus) }
+    )
+
 /**
- * The side panel's host, with the vault's [chat] and the inspector's Connections: a row opens its note (a mention
- * where it names the open one), opens it beside, or links to it at the active editor's cursor, among the vault's
- * [notes]; the tab shown is the tabs' side panel preference.
+ * The active note's connections at its foot: "Linked from" and "Mentioned without a link" ([mentions]), then
+ * "Related" ([related]), read from their states in the page's list. A row opens its note (a mention where it names
+ * the open one), opens it beside, or links to it at the active editor's cursor, among the vault's [notes].
  */
-internal fun connectionsSidePanel(
+internal fun connectionsFooter(
     workspace: WorkspaceViewModel,
     related: RelatedNotesViewModel,
     mentions: NoteMentionsViewModel,
-    chat: ChatViewModel,
+    states: Pair<State<RelatedNotesState>, State<NoteMentionsState>>,
     editors: PaneEditors,
     notes: () -> Set<RelativePath>
-): SidePanelHost {
+): NoteFooter {
     val actions = connectionActions(workspace = workspace, editors = editors, notes = notes)
+    val (relatedState, mentionsState) = states
 
-    return SidePanelHost(
-        send = { workspace.onIntent(intent = workspaceIntentOf(intent = it)) },
-        connections = { isOpen, onToggle ->
-            val workspaceState by workspace.state.collectAsState()
-            val relatedState by related.state.collectAsState()
-            val mentionsState by mentions.state.collectAsState()
-
-            ConnectionsSection(
-                tab = workspaceState.sidePanel.connections,
-                onTabSelect = {
-                    workspace.onIntent(intent = WorkspaceIntent.OnConnectionsTabSelect(tab = it))
-                },
-                isOpen = isOpen,
-                onToggle = onToggle,
-                related = relatedState,
-                mentions = mentionsState,
-                onRelatedIntent = related::onIntent,
-                onMentionsIntent = mentions::onIntent,
-                actions = actions
+    return NoteFooter { page ->
+        listOf(true, false).forEach { isLinked ->
+            mentionItems(
+                state = mentionsState.value,
+                isLinked = isLinked,
+                onIntent = mentions::onIntent,
+                actions = actions,
+                page = page
             )
-        },
-        chat = { inputFocus -> VaultChatPanel(chat = chat, inputFocus = inputFocus) }
-    )
+        }
+
+        relatedItems(
+            state = relatedState.value,
+            onIntent = related::onIntent,
+            actions = actions,
+            page = page
+        )
+    }
 }
 
 /** What Connections' rows do on the tabs and the [editors]. */

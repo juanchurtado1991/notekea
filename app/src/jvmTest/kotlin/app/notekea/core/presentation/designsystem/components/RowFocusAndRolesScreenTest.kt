@@ -16,7 +16,9 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.connections.presentation.ConnectionActions
-import app.notekea.connections.presentation.RelatedList
+import app.notekea.core.notes.domain.index.IndexRunError
+import app.notekea.connections.presentation.relatedItems
+import androidx.compose.foundation.lazy.LazyColumn
 import app.notekea.connections.presentation.RelatedNotesState
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
@@ -58,20 +60,25 @@ class RowFocusAndRolesScreenTest {
     @Test
     fun `an already linked row draws the focus border`() {
         val pixel = edgePixelFocusedAt(text = LINKED, tabs = 2) {
-            RelatedList(
-                state = RelatedNotesState(
-                    linked = listOf(RelativePath(value = "$LINKED.md")),
-                    isLinkedOpen = true,
-                    isIndexReady = true
-                ),
-                onIntent = {},
-                actions = ConnectionActions(
-                    onOpen = {},
-                    onReveal = { _, _ -> },
-                    onOpenBeside = {},
-                    onInsertLink = {}
+            LazyColumn {
+                relatedItems(
+                    state = RelatedNotesState(
+                        // An error keeps Related shown without rows, so the second Tab reaches the linked row.
+                        error = IndexRunError.Index,
+                        linked = listOf(RelativePath(value = "$LINKED.md")),
+                        isLinkedOpen = true,
+                        isIndexReady = true
+                    ),
+                    onIntent = {},
+                    actions = ConnectionActions(
+                        onOpen = {},
+                        onReveal = { _, _ -> },
+                        onOpenBeside = {},
+                        onInsertLink = {}
+                    ),
+                    page = { it() }
                 )
-            )
+            }
         }
 
         assertEquals(expected = true, actual = pixel)

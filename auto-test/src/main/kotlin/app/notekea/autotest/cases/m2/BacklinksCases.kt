@@ -1,18 +1,13 @@
 package app.notekea.autotest.cases.m2
 
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import app.notekea.autotest.cases.m1.SAMPLE
+import app.notekea.autotest.cases.m1.scrollNoteTo
 import app.notekea.autotest.openNote
 import app.notekea.autotest.openVault
-import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-private const val TAB_CLICKS = 3
-private const val TAB_MILLIS = 2_000L
 private const val AREPAS = "Arepas"
 private const val AREPAS_TEXT = "pre-cooked corn flour"
 private const val TASKS_LINE = "Buy flour for the arepas"
@@ -20,7 +15,7 @@ private const val OPEN_AREPAS =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
         "diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y mira Conexiones en el panel de la derecha."
 
-/** The cases of 2.5, backlinks (`MVP_SMOKE_TEST.md`): Connections' Linked and Unlinked tabs. */
+/** The cases of 2.5, backlinks (`MVP_SMOKE_TEST.md`): "Linked from" and "Mentioned without a link" at the note's foot. */
 fun SuiteBuilder.backlinksCases() {
     linkedMentions()
     linkUnlinked()
@@ -31,11 +26,11 @@ fun SuiteBuilder.backlinksCases() {
 private fun SuiteBuilder.linkedMentions() {
     automated(
         id = "2.5-01",
-        title = "Linked lists the notes that link to the open one, embeds and headings too"
+        title = "Linked from lists the notes that link to the open one, embeds and headings too"
     ) {
         openVault(name = SAMPLE, shownText = "Recipes")
         openNote(name = AREPAS, shownText = AREPAS_TEXT)
-        openConnections(tab = "Linked")
+        scrollNoteTo(text = LINKED_FROM)
         // Weekly menu links to Arepas and embeds its ^dough block; Embeds embeds its Ingredients heading.
         expectText(text = "Recipes · 2 mentions")
         expectText(text = "Arepas#Ingredients", substring = true)
@@ -46,13 +41,13 @@ private fun SuiteBuilder.linkedMentions() {
 private fun SuiteBuilder.linkUnlinked() {
     automated(
         id = "2.5-02",
-        title = "Link turns a plain mention into a link, and it moves to Linked"
+        title = "Link turns a plain mention into a link, and it moves to Linked from"
     ) {
         openVault(name = SAMPLE, shownText = "Recipes")
 
         openNote(name = AREPAS, shownText = AREPAS_TEXT)
 
-        openConnections(tab = "Unlinked")
+        scrollNoteTo(text = MENTIONED)
 
         expectText(text = TASKS_LINE, substring = true)
 
@@ -63,31 +58,10 @@ private fun SuiteBuilder.linkUnlinked() {
             containing = "Buy flour for the [[Arepas|arepas]]"
         )
 
-        openConnections(tab = "Linked")
+        scrollNoteTo(text = LINKED_FROM)
 
         expectText(text = "Buy flour for the arepas", substring = true)
     }
-}
-
-/**
- * Clicks a [tab] of Connections until it is the selected one. The panel's sections still move while the note's
- * outline and counts come in, and a press that lands while they move takes the focus but selects nothing: macOS's
- * runner failed 2.5-01 and 2.5-02 that way, on Related with the focus on the tab clicked.
- */
-private fun CaseScope.openConnections(tab: String) {
-    val selected = hasText(text = tab) and isSelected()
-
-    repeat(times = TAB_CLICKS) {
-        click(text = tab)
-
-        val isOpen = runCatching {
-            ui.waitUntilAtLeastOneExists(matcher = selected, timeoutMillis = TAB_MILLIS)
-        }.isSuccess
-
-        if (isOpen) return
-    }
-
-    throw CaseFailure(message = "expected the $tab tab of Connections to open, it stayed closed")
 }
 
 private fun SuiteBuilder.rightClickMenus() {
@@ -102,7 +76,7 @@ private fun SuiteBuilder.rightClickMenus() {
 
         steps(
             text =
-            "$OPEN_AREPAS\n3. Haz clic en Enlazadas y haz clic derecho en una fila.\n4. Haz " +
+            "$OPEN_AREPAS\n3. En Linked from, haz clic derecho en una fila.\n4. Haz " +
                 "clic derecho en un encabezado del Índice.\n5. Haz clic en la carpeta Recipes en " +
                 "el árbol para abrir su pestaña, y haz clic derecho en una tarjeta.\n6. Cierra " +
                 "la bóveda y haz clic derecho en una bóveda reciente."
@@ -120,23 +94,25 @@ private fun SuiteBuilder.rightClickMenus() {
 private fun SuiteBuilder.connectionsLook() {
     manual(id = "2.5-03", reason = ManualReason.EYES) {
         prepare(SAMPLE)
-        title(text = "Conexiones se lee bien, y una mención se abre donde está")
+        title(text = "Las conexiones al pie de la nota se leen bien, y una mención se abre donde está")
 
         steps(
             text =
-            "$OPEN_AREPAS\n3. Haz clic por turnos en Relacionadas, Enlazadas y Sin " +
-                "enlazar.\n4. En Enlazadas, haz clic en la fila Weekly menu; vuelve a Arepas y, " +
-                "en otra fila, haz clic en Abrir al lado (aparece bajo el puntero).\n5. Cierra " +
-                "la bóveda y ábrela de nuevo."
+            "$OPEN_AREPAS\n3. Mira Linked from, Mentioned without a link y Related.\n4. En " +
+                "Linked from, haz clic en la fila Weekly menu; vuelve a Arepas y, en otra fila, " +
+                "haz clic en Abrir al lado (aparece bajo el puntero)."
         )
 
         expected(
             text =
-            "Cada pestaña dice cuántas contiene; cada fila muestra la nota, su carpeta y la " +
-                "línea que nombra Arepas con el nombre resaltado, sin marcas de Markdown. Hacer " +
-                "clic en Weekly menu la abre con la mención seleccionada y a la vista; Abrir al " +
-                "lado divide el editor. Información de la nota se lee como una tabla pequeña. Al " +
-                "reabrir, la pestaña que dejaste elegida sigue elegida."
+            "Bajo la última línea de la nota, cada sección dice cuántas notas contiene y una " +
+                "sección sin notas no aparece; cada fila muestra la nota, su carpeta y la línea " +
+                "que nombra Arepas con el nombre resaltado, sin marcas de Markdown. Hacer clic en " +
+                "Weekly menu la abre con la mención seleccionada y a la vista; Abrir al lado " +
+                "divide el editor. El panel de la derecha ya no tiene Conexiones."
         )
     }
 }
+
+private const val LINKED_FROM = "Linked from"
+private const val MENTIONED = "Mentioned without a link"

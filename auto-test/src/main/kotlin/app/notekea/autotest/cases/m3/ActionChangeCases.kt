@@ -82,8 +82,8 @@ private fun SuiteBuilder.shownAtOnce() {
         expectText(text = "✓ Switched to the", substring = true)
         ask(question = "show the backlinks")
 
-        // The backlinks show in the side panel, where the chat was: Mod+L brings it back.
-        expectText(text = "Linked", substring = true)
+        // The note scrolls to its foot, where its backlinks are; the chat stays: Mod+L gives it the keyboard.
+        expectText(text = "Linked from", substring = true)
         pressInWindow(shortcut = Mod + Key.L)
         expectText(text = "✓ Showed", substring = true)
         expectNoText(text = "Do it")

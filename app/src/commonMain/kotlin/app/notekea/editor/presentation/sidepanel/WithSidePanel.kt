@@ -71,7 +71,6 @@ fun WithSidePanel(
                     actions = actions,
                     info = info,
                     inspector = inspector,
-                    connections = sidePanel.connections,
                     chat = { sidePanel.chat(sidePanel.chatFocus) }
                 )
             },

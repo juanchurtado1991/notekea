@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -56,6 +57,7 @@ import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
 import kotlin.math.roundToInt
 
 private const val END_KEY = "end"
+private const val END_ROOM_ABOVE_FOOTER_DP = 96
 private const val END_ROOM_DP = 320
 private const val HEADER_KEY = "header"
 private const val PAGE_MAX_WIDTH_DP = 1100
@@ -112,8 +114,9 @@ private fun rememberFindMarks(find: FindState?): TextMarks? {
 }
 
 /**
- * The note's page as a list, so only what is in view is composed: the sticky toolbar, its header, then the note's
- * blocks, drawn as they read except the ones the cursor is in, which are the text field ([EditorWindow]).
+ * The note's page as a list, so only what is in view is composed: the sticky toolbar, its header, the note's blocks
+ * (drawn as they read except the ones the cursor is in, the text field [EditorWindow]), then its [footer], which
+ * [foot] asks to show.
  * A block has no identity of its own, so its place in the note is its key.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -124,9 +127,18 @@ internal fun EditorList(
     header: EditorHeaderData,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    footer: NoteFooter? = null,
+    foot: FootReveal? = null
 ) {
     val defaultBringIntoView = LocalBringIntoViewSpec.current
+
+    FollowFootReveal(page = page, foot = foot, hasEnd = state.isEditable)
+
+    val footerItem: @Composable (@Composable () -> Unit) -> Unit = remember(defaultBringIntoView) {
+        { content -> PageItem(bringIntoView = defaultBringIntoView, content = content) }
+    }
+
     val marks = rememberFindMarks(find = state.find)
     val title = state.notePath?.nameWithoutExtension
     val isTitleHidden = rememberTitleHidden(page = page, title = title)
@@ -197,16 +209,19 @@ internal fun EditorList(
                     platformConventions = platformConventions,
                     onIntent = onIntent,
                     isTitleHidden = isTitleHidden,
-                    marks = marks
+                    marks = marks,
+                    hasFooter = footer != null
                 )
+
+                footer?.items?.invoke(this, footerItem)
             }
         }
     }
 }
 
 /**
- * The note's blocks, then room below its last line, where a click puts the cursor at the note's end. The first block
- * is left out while [isTitleHidden] says it is the title's heading alone ([TitleHeading]).
+ * The note's blocks, then room below its last line (less above a footer), where a click puts the cursor at its end.
+ * The first block is left out while [isTitleHidden] says it is the title's heading alone ([TitleHeading]).
  */
 private fun LazyListScope.blocks(
     state: EditorState,
@@ -215,7 +230,8 @@ private fun LazyListScope.blocks(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
     isTitleHidden: State<Boolean>,
-    marks: TextMarks?
+    marks: TextMarks?,
+    hasFooter: Boolean
 ) {
     val items = page.items
 
@@ -277,7 +293,7 @@ private fun LazyListScope.blocks(
             Spacer(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(height = END_ROOM_DP.dp)
+                    .height(height = if (hasFooter) END_ROOM_ABOVE_FOOTER_DP.dp else END_ROOM_DP.dp)
                     .pointerHoverIcon(icon = PointerIcon.Text)
                     .pointerInput(page, onIntent) {
                         detectTapGestures {
@@ -287,6 +303,22 @@ private fun LazyListScope.blocks(
                         }
                     }
             )
+        }
+    }
+}
+
+/** Scrolls to the note's foot, the first item after its blocks and the room below them, each time [foot] asks. */
+@Composable
+private fun FollowFootReveal(page: EditorPageState, foot: FootReveal?, hasEnd: Boolean) {
+    if (foot == null) return
+
+    val currentHasEnd = rememberUpdatedState(newValue = hasEnd)
+
+    LaunchedEffect(foot, page) {
+        foot.onReveal {
+            // The toolbar and the header come before the blocks.
+            val end = if (currentHasEnd.value) 1 else 0
+            page.listState.animateScrollToItem(index = 2 + page.items.count + end)
         }
     }
 }

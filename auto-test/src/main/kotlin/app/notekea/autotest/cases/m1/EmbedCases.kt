@@ -213,7 +213,7 @@ private fun CaseScope.noteColumn() = ui.onAllNodes(
  * the blocks on screen. An embedded note is read once its frame is on screen, and a slow machine scrolls past the
  * frame before its text shows (macOS's runner did, in 1.15-03 and 1.15-04): a second pass waits at every step.
  */
-private fun CaseScope.scrollNoteTo(text: String) {
+internal fun CaseScope.scrollNoteTo(text: String) {
     val isFound = scrollPassTo(
         text = text,
         stepMillis = 0L

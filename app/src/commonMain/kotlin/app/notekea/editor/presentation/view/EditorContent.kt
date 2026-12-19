@@ -48,7 +48,7 @@ private const val PREVIEW_WIDTH_DP = 760
 
 /**
  * The note editor: the questions that need an answer on top (outside change, deleted note, failed save), then the
- * note's folder, its title, which renames it, and the body, centred at a readable width beside its outline.
+ * note's folder, its title, which renames it, the body, centred at a readable width beside its outline, and a [footer].
  * Leaving the text saves at once. Files dropped anywhere on the editor are attached at the cursor.
  */
 @Composable
@@ -61,6 +61,8 @@ fun EditorContent(
     textFocusRequester: FocusRequester? = null,
     outlineTracker: OutlineTracker? = null,
     outlineFocus: OutlineFocus? = null,
+    footer: NoteFooter? = null,
+    foot: FootReveal? = null,
     dayNeighbors: DayNeighbors? = null,
     isBookmarked: Boolean = false,
     scrollMemory: ScrollMemory? = null
@@ -110,7 +112,9 @@ fun EditorContent(
                 platformConventions = platformConventions,
                 onIntent = withModClicks(pressed = pressed, onIntent = onIntent),
                 tracker = tracker,
-                outlineFocus = outlineFocus
+                outlineFocus = outlineFocus,
+                footer = footer,
+                foot = foot
             )
         }
     }
