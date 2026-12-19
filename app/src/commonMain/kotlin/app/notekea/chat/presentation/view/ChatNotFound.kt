@@ -31,6 +31,7 @@ import app.notekea.resources.chat_site_none
 import app.notekea.resources.chat_site_search
 import app.notekea.resources.chat_site_search_hint
 import app.notekea.resources.chat_site_sources
+import app.notekea.resources.chat_stopped
 
 /**
  * "I couldn't find this in your notes", and what to do about it (the developer's request of 2026-11-13): look for it
@@ -79,6 +80,23 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
                 topic = entry.webTopic ?: entry.question
             )
         }
+    }
+}
+
+/** A clip stopped before it answered: said so, with the pages it was clipping to clip again. */
+@Composable
+internal fun ChatStoppedClip(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        NotekeaMutedText(
+            text = replyString(resource = Res.string.chat_stopped),
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Pages(
+            entry = entry,
+            pages = entry.sitePages.orEmpty(),
+            onIntent = onIntent
+        )
     }
 }
 
