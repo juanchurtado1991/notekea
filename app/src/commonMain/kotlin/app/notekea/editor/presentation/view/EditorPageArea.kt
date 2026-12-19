@@ -27,7 +27,8 @@ private const val PREVIEW_WIDTH_DP = 1000
 
 /**
  * The note's page with its outline at the right edge ([OutlineRail]), over the page rather than beside it; a note
- * without headings has none. [outlineFocus] is the active pane's, which `Mod+Shift+O` reaches.
+ * without headings has none. [outlineFocus] is the active pane's, which `Mod+Shift+O` reaches, as
+ * are its [footer] and the requests to show it ([foot]).
  */
 @Composable
 internal fun EditorPageArea(
@@ -38,7 +39,9 @@ internal fun EditorPageArea(
     onIntent: (EditorIntent) -> Unit,
     tracker: OutlineTracker,
     outlineFocus: OutlineFocus?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    footer: NoteFooter? = null,
+    foot: FootReveal? = null
 ) {
     val currentOnIntent = rememberUpdatedState(newValue = onIntent)
 
@@ -58,7 +61,9 @@ internal fun EditorPageArea(
                 page = page,
                 header = header,
                 platformConventions = platformConventions,
-                onIntent = onIntent
+                onIntent = onIntent,
+                footer = footer,
+                foot = foot
             )
         }
 

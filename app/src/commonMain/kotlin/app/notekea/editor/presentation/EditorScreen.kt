@@ -26,6 +26,7 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.view.EditorContent
+import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.viewmodel.EditorCallbacks
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
@@ -38,6 +39,7 @@ private const val PREVIEW_WIDTH_DP = 720
  * Editor entry point for [notePath] in one pane: opens it (saving the previous note first) and saves before the window
  * closes and when the editor leaves the screen. Shortcuts work in the pane the keyboard is in ([isActive]). The
  * [viewModel] belongs to the vault's pane, so it outlives one note; the side panel's requests go to [sidePanel].
+ * Only the active pane's note shows the [footer], whose connections follow that note.
  */
 @Composable
 fun EditorScreen(
@@ -50,7 +52,8 @@ fun EditorScreen(
     modifier: Modifier = Modifier,
     isActive: Boolean = true,
     dayNeighbors: DayNeighbors? = null,
-    isBookmarked: Boolean = false
+    isBookmarked: Boolean = false,
+    footer: NoteFooter? = null
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -99,6 +102,8 @@ fun EditorScreen(
         textFocusRequester = textFocusRequester,
         outlineTracker = pane.tracker,
         outlineFocus = sidePanel.outline.takeIf { isActive },
+        footer = footer.takeIf { isActive },
+        foot = pane.foot,
         dayNeighbors = dayNeighbors,
         isBookmarked = isBookmarked,
         scrollMemory = pane.scrollMemory

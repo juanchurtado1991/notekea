@@ -1,6 +1,5 @@
 package app.notekea.editor.presentation.sidepanel
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -14,15 +13,11 @@ import app.notekea.editor.presentation.outline.OutlineFocus
 /**
  * How the screen holds the side panel: the active pane's [outline] and the [chatFocus] that `Mod+Shift+O` and `Mod+L`
  * give the keyboard to, and whether a narrow window floats it over the notes ([isOverlay]), open only while used
- * ([isOverlayOpen]). [connections] draws the inspector's Connections and [chat] the chat.
+ * ([isOverlayOpen]). [chat] draws the chat.
  */
 @Stable
 class SidePanelHost(
     private val send: (EditorIntent) -> Unit,
-    val connections: @Composable ColumnScope.(
-        isOpen: Boolean,
-        onToggle: () -> Unit
-    ) -> Unit = { _, _ -> },
     val chat: @Composable (inputFocus: FocusRequester) -> Unit = {}
 ) {
     val outline = OutlineFocus()

@@ -425,8 +425,8 @@ status bar; its card opens with a click on it.
 
 ### 2.4 Related notes panel
 
-The cases run in `smoke-data/vaults/Sample Vault` (40 notes), opened directly; wait until the status bar says "41 notes ready to search". Related is the first tab of Connections, a
-section of the inspector, the panel on the right of the editor. The vault is the repository's: undo any line or link a case adds before the next.
+The cases run in `smoke-data/vaults/Sample Vault` (40 notes), opened directly; wait until the status bar says "41 notes ready to search". Since 2026-12-18 Related is at the
+note's foot, under its last line, after Linked from and Mentioned without a link. The vault is the repository's: undo any line or link a case adds before the next.
 
 | ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
 |---|---|---|---|---|---|---|---|---|
@@ -437,16 +437,16 @@ section of the inspector, the panel on the right of the editor. The vault is the
 
 ### 2.5 Backlinks
 
-The cases run in `smoke-data/vaults/Sample Vault` (40 notes), opened directly; wait until the status bar says "41 notes ready to search". Linked and Unlinked are tabs of Connections, in
-the inspector on the right of the editor, next to Related. The vault is the repository's: undo any change a case makes
+The cases run in `smoke-data/vaults/Sample Vault` (40 notes), opened directly; wait until the status bar says "41 notes ready to search". Since 2026-12-18 "Linked from" and "Mentioned
+without a link" are at the note's foot, under its last line, before Related; a section with no notes does not show. The vault is the repository's: undo any change a case makes
 before the next (Ctrl+Z / Cmd+Z in the note).
 
 | ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
 |---|---|---|---|---|---|---|---|---|
-| 2.5-01 | In the Sample Vault open Recipes/Arepas and click Linked in Connections | Weekly menu ("Recipes · 2 mentions": a link and the embed of its `^dough` block), Black beans and Embeds (the embed of its Ingredients heading) are listed, each with the line that names Arepas, the name highlighted | 2.5 | Auto-Test | `FindMentionsUseCaseTest`, `NoteMentionsViewModelTest`, `ConnectionsSectionScreenTest` | | | |
-| 2.5-02 | In the Sample Vault open Recipes/Arepas, click Unlinked, click Link on the Tasks row; then click Linked; undo the change in Guides/Tasks afterwards | Tasks shows "Buy flour for the arepas" with "arepas" highlighted; Link makes it `[[Arepas\|arepas]]` in Guides/Tasks.md, and Tasks moves to Linked | 2.5 | Auto-Test | `LinkMentionUseCaseTest`, `NoteMentionsViewModelTest` | | | |
-| 2.5-03 | In the Sample Vault open Recipes/Arepas; click Related, Linked and Unlinked; on Linked click the Weekly menu row, go back and click Open to the side on another row; close the vault and open it again | Each tab says how many it holds; rows show the note, its folder and the line naming Arepas without Markdown marks; Weekly menu opens with the mention selected and in view; Open to the side splits the editor; Note info is a small table; after reopening the chosen tab is still chosen | 2.5 | Manual (eyes) | `ConnectionsSectionScreenTest`, `EditorOutlineTest`, `WorkspaceViewModelTest` | | | |
-| 2.5-04 | In the Sample Vault open Recipes/Arepas; right-click a row of Linked, a heading of the outline, then, in the Recipes folder's tab, a card; close the vault and right-click a recent vault | Each right click opens a menu: the row Open and Open to the side, the heading Go to heading, the card the tree's Bookmark, Rename, Show in Files and Delete, the recent vault Open vault and Remove | 2.5 | Manual (eyes) | `ConnectionsSectionScreenTest`, `EntryMenusScreenTest` | | | |
+| 2.5-01 | In the Sample Vault open Recipes/Arepas and scroll to Linked from at its foot | Weekly menu ("Recipes · 2 mentions": a link and the embed of its `^dough` block), Black beans and Embeds (the embed of its Ingredients heading) are listed, each with the line that names Arepas, the name highlighted | 2.5 | Auto-Test | `FindMentionsUseCaseTest`, `NoteMentionsViewModelTest`, `ConnectionItemsScreenTest` | | | |
+| 2.5-02 | In the Sample Vault open Recipes/Arepas, scroll to Mentioned without a link, click Link on the Tasks row; then look at Linked from; undo the change in Guides/Tasks afterwards | Tasks shows "Buy flour for the arepas" with "arepas" highlighted; Link makes it `[[Arepas\|arepas]]` in Guides/Tasks.md, and Tasks moves to Linked from | 2.5 | Auto-Test | `LinkMentionUseCaseTest`, `NoteMentionsViewModelTest` | | | |
+| 2.5-03 | In the Sample Vault open Recipes/Arepas and scroll to its foot; in Linked from click the Weekly menu row, go back and click Open to the side on another row | Linked from, Mentioned without a link and Related each say how many they hold, and a section with no notes is not shown; rows show the note, its folder and the line naming Arepas without Markdown marks; Weekly menu opens with the mention selected and in view; Open to the side splits the editor; the side panel has no Connections | 2.5 | Manual (eyes) | `ConnectionItemsScreenTest`, `EditorOutlineTest`, `WorkspaceViewModelTest` | | | |
+| 2.5-04 | In the Sample Vault open Recipes/Arepas; right-click a row of Linked from, a heading of the outline, then, in the Recipes folder's tab, a card; close the vault and right-click a recent vault | Each right click opens a menu: the row Open and Open to the side, the heading Go to heading, the card the tree's Bookmark, Rename, Show in Files and Delete, the recent vault Open vault and Remove | 2.5 | Manual (eyes) | `ConnectionItemsScreenTest`, `EntryMenusScreenTest` | | | |
 
 ### 2.6 Hybrid search
 

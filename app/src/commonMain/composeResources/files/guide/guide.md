@@ -10,8 +10,8 @@ The first topic, the tour, answers a question about using Notekea that no topic'
 words: how to use notekea, how do i use notekea, how does notekea work, how does it work, guide me, show me around, tutorial, tour, where do i start, cómo usar notekea, como usar notekea, cómo se usa, como se usa, cómo funciona, como funciona, guíame, guiame, enséñame, enseñame, por dónde empiezo, por donde empiezo
 Notekea keeps your notes as Markdown files in a folder, the vault, on this computer. The sidebar lists its notes and
 folders: {newNote} creates a note, {quickSwitcher} opens one by its name, {searchNotes} searches what they say, and
-{today} opens today's note, a page for the day. Write [[ and a note's name to link two notes; the backlinks panel
-shows what links to the open note. Tasks are lines that start with - [ ], gathered in the Tasks tab of the rail on
+{today} opens today's note, a page for the day. Write [[ and a note's name to link two notes; the foot of a note
+shows what links to it. Tasks are lines that start with - [ ], gathered in the Tasks tab of the rail on
 the left. Ask this chat anything about your notes and it answers from them, citing each note; ask it in plain words
 to do something (write a summary, add a task, tag or move notes, draw a chart, make study cards) and it shows a card
 first, with Do it and Cancel. Open the chat with {chat}, and ask "how do I…" about any feature.
@@ -100,7 +100,8 @@ of the toolbar, shows the whole note as written in Markdown.
 words: link, enlace, enlazar, wiki link, vincular, connect notes, conectar notas, link two notes, enlazar dos notas, enlazo dos notas, conectar dos notas
 try: link … to …
 Press {noteLink} (or Link to a note in the toolbar) and choose the note: it writes [[Note]]. {webLink} adds a web link.
-The Backlinks panel lists the notes that link to the open one, and the Related panel suggests notes to link.
+Under a note's last line, Linked from lists the notes that link to it, Mentioned without a link the notes that name it
+(Link makes it a link), and Related suggests notes to link.
 
 # Tasks
 words: task, tarea, checklist, to do, pendiente, checkbox, casilla, tareas
@@ -158,8 +159,8 @@ words: panel, outline, esquema, backlinks, related, relacionadas, inspector, sid
 try: show the backlinks
 A note's outline is the row of dashes at its right edge, one per heading: hover them or click them to see the
 headings. {outline} opens it too; the arrows move, Enter goes to a heading and Esc goes back to the note.
-The side panel on the right holds the Inspector (backlinks, related notes, note info) and the Chat. {toggleSidePanel}
-shows or hides it, {chat} opens the chat. {toggleSidebar} shows or hides the Files sidebar on the left.
+Its connections are at its foot: Linked from, Mentioned without a link and Related. The side panel on the right holds
+the Inspector (note info) and the Chat. {toggleSidePanel} shows or hides it, {chat} opens the chat. {toggleSidebar} shows or hides the Files sidebar on the left.
 
 # Graph
 words: graph, grafo, map, mapa, connections, conexiones
