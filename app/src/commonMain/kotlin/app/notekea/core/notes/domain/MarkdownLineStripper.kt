@@ -2,7 +2,7 @@ package app.notekea.core.notes.domain
 
 /**
  * One line of Markdown as a reader sees it, without the block marker at its start, a callout's kind (`[!note]`), wiki
- * link brackets, the address of Markdown links and images, code backticks and emphasis marks; `#tags` stay.
+ * link brackets, the address of Markdown links and images, code backticks, emphasis marks and comments; `#tags` stay.
  * Highlight ranges move with the text they cover; one whose characters were all removed is dropped.
  */
 class MarkdownLineStripper {
@@ -29,6 +29,13 @@ class MarkdownLineStripper {
         }
 
         removeLinkSyntax(line = line, removed = removed, code = code)
+
+        COMMENT
+            .findAll(input = line)
+            .filter {
+                !code[it.range.first]
+            }
+            .forEach { remove(removed = removed, range = it.range) }
 
         listOf(PAIRED_EMPHASIS, SINGLE_EMPHASIS).forEach { pattern ->
             pattern
@@ -141,6 +148,9 @@ class MarkdownLineStripper {
         private val LEADING_MARKER = Regex(
             pattern = "^\\s*(?:(?:>\\s*)+(?:\\[![^\\]]+][-+]?\\s*)?)?(?:#{1,6}\\s+|(?:[-*+]|\\d+[.)])\\s+(?:\\[[ xX]]\\s+)?)?"
         )
+
+        // To its end, or the line's: a passage can be cut inside one.
+        private val COMMENT = Regex(pattern = "\\s*<!--.*?(?:-->|$)")
         private val INLINE_CODE = Regex(pattern = "(`+)(.+?)\\1")
         private val WIKI_LINK = Regex(pattern = "!?\\[\\[([^\\]|\\n]+)(?:\\|([^\\]\\n]*))?]]")
 

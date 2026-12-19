@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.preferences.domain.LineWidth
@@ -61,7 +62,7 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
 private const val END_KEY = "end"
-private const val END_ROOM_ABOVE_FOOTER_DP = 96
+private const val END_ROOM_ABOVE_FOOTER_DP = 40
 private const val END_ROOM_DP = 320
 private const val FOOT_END_KEY = "foot-end"
 private const val HEADER_KEY = "header"
@@ -144,7 +145,14 @@ internal fun EditorList(
     FollowFootReveal(page = page, isEditable = state.isEditable, foot = foot)
 
     val footerItem: @Composable (@Composable () -> Unit) -> Unit = remember(defaultBringIntoView) {
-        { content -> PageItem(bringIntoView = defaultBringIntoView, content = content) }
+        { content ->
+            // Its rows have a margin of their own for the hover's color, so their text starts where the note's does.
+            PageItem(
+                bringIntoView = defaultBringIntoView,
+                inset = NotekeaDimensions.SpacingXxl - NotekeaDimensions.SpacingM,
+                content = content
+            )
+        }
     }
 
     val marks = rememberFindMarks(find = state.find)
@@ -181,7 +189,7 @@ internal fun EditorList(
                         onIntent = onIntent
                     )
 
-                    Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingM))
+                    Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingL))
                 }
             }
 
@@ -375,12 +383,13 @@ private fun FollowFootReveal(page: EditorPageState, isEditable: Boolean, foot: F
     }
 }
 
-/** One item of the page, centred at a readable width; what scrolls inside it does so as usual ([bringIntoView]). */
+/** One item of the page, centred at a readable width with [inset] at its sides; what scrolls inside it does so as usual ([bringIntoView]). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PageItem(
     bringIntoView: BringIntoViewSpec,
     modifier: Modifier = Modifier,
+    inset: Dp = NotekeaDimensions.SpacingXxl,
     content: @Composable () -> Unit
 ) {
     Box(
@@ -389,7 +398,7 @@ private fun PageItem(
     ) {
         val column = Modifier
             .readableWidth(lineWidth = LocalAppPreferences.current.lineWidth)
-            .padding(horizontal = NotekeaDimensions.SpacingXxl)
+            .padding(horizontal = inset)
 
         Column(modifier = column) {
             CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoView) { content() }

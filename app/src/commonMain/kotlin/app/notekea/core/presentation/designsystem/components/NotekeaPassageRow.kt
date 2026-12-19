@@ -47,10 +47,11 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val TEXT_LINES = 2
+private const val PASSAGE_GAP_DP = 2
 private const val HOVER_ALPHA = 0.05f
 private const val ICON_DP = 14
 private const val TITLE_ROW_DP = 22
-private const val ROW_VERTICAL_DP = 6
+private const val TEXT_START_DP = 22
 
 // The folder gives way to the title: it never takes more than this.
 private const val SUBTITLE_MAX_DP = 150
@@ -61,8 +62,8 @@ private const val PREVIEW_TEXT =
 private const val PREVIEW_HIGHLIGHT_START = 35
 
 /**
- * A row that quotes a passage: [icon], [title], a muted [subtitle] and two lines of [text] with its [highlights]
- * marked, the icon and the folder in muted gray. Its [actions] show under the
+ * A row that quotes a passage: [icon], [title], a muted [subtitle] and, under the title, two lines of [text] with its
+ * [highlights] marked, the icon and the folder in muted gray. Its [actions] show under the
  * pointer or the keyboard, or always when [showsActions]; screen readers get them as [accessibilityActions].
  */
 @Composable
@@ -96,7 +97,6 @@ fun NotekeaPassageRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = NotekeaDimensions.SpacingXs)
             .onFocusChanged { hasFocus = it.hasFocus }
             .clip(shape = shape)
             .focusBorder(color = colors.primary, shape = shape)
@@ -109,7 +109,7 @@ fun NotekeaPassageRow(
                 onClick = onClick
             )
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(horizontal = NotekeaDimensions.SpacingS, vertical = ROW_VERTICAL_DP.dp)
+            .padding(horizontal = NotekeaDimensions.SpacingM, vertical = NotekeaDimensions.SpacingS)
     ) {
         TitleRow(
             title = title,
@@ -197,6 +197,7 @@ private fun Passage(text: String, highlights: List<IntRange>) {
 
     Text(
         text = marked(text = text, ranges = highlights, ink = colors.primary),
+        modifier = Modifier.padding(start = TEXT_START_DP.dp, top = PASSAGE_GAP_DP.dp),
         color = colors.onSurfaceVariant,
         maxLines = TEXT_LINES,
         overflow = TextOverflow.Ellipsis
