@@ -3,6 +3,8 @@ package app.notekea.chat.eval
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LlmError
+import app.notekea.core.llm.domain.LlmException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.nio.file.Files
@@ -14,19 +16,25 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The replies of an evaluation's model kept on disk under what decides each (the model's file, the messages, how it is
- * written), so a round made again asks the model only what changed. Never for a number that stands alone: a kept reply
- * hides that a GPU gives another one now and then (`docs/gemma-plan.md`, section 7).
+ * written), so a round made again asks the model only what changed: never for a number that stands alone (a GPU
+ * gives another reply now and then). Replay-only, a call with no kept reply fails and is written under [MISSES].
  */
 internal class ReplyCache(
     private val engine: LlmEngine,
     private val folder: Path,
-    private val model: String
+    private val model: String,
+    private val isReplayOnly: Boolean = false
 ) : LlmEngine by engine {
     private val kept = AtomicInteger()
     private val asked = AtomicInteger()
+    private val missed = AtomicInteger()
 
-    /** How many replies were read from disk, and how many the model wrote. */
-    val counts: String get() = "replies kept ${kept.get()}, asked ${asked.get()}"
+    /** How many replies were read from disk, and how many the model wrote (replay-only: how many were missing). */
+    val counts: String
+        get() {
+            val read = "replies kept ${kept.get()}, asked ${asked.get()}"
+            return if (isReplayOnly) "$read, missed ${missed.get()}" else read
+        }
 
     override fun generate(
         messages: List<ChatMessage>,
@@ -39,6 +47,8 @@ internal class ReplyCache(
         if (Files.isRegularFile(file)) {
             kept.incrementAndGet()
             emit(value = Files.readString(file))
+        } else if (isReplayOnly) {
+            miss(key = key, messages = messages)
         } else {
             val written = StringBuilder()
 
@@ -59,7 +69,10 @@ internal class ReplyCache(
         }
     }
 
-    /** Writes [counts] at the end of the folder's [ROUNDS], a line a round, for the script that measures. */
+    /**
+     * Writes [counts] at the end of the folder's [ROUNDS], a line a round, for the script that measures, and prints
+     * it. Replay-only, a round with a call that had no kept reply fails here, after every miss was counted.
+     */
     fun note() {
         Files.createDirectories(folder)
 
@@ -69,6 +82,25 @@ internal class ReplyCache(
             StandardOpenOption.CREATE,
             StandardOpenOption.APPEND
         )
+
+        println(counts)
+        val misses = missed.get()
+        check(misses == 0) { "Replay-only: $misses calls had no kept reply, in ${folder.resolve(MISSES)}" }
+    }
+
+    // The call is written under MISSES by its key and printed, and fails as the model would, so the round goes on
+    // and counts every miss.
+    private fun miss(key: String, messages: List<ChatMessage>): Nothing {
+        missed.incrementAndGet()
+
+        val text =
+            messages.joinToString(separator = MESSAGES_APART) { "${it.role.name}:\n${it.text}" }
+
+        val misses = folder.resolve(MISSES)
+        Files.createDirectories(misses)
+        Files.writeString(misses.resolve(key), text)
+        System.err.println("Replay-only miss $key:\n$text")
+        throw LlmException(error = LlmError.EngineFailed)
     }
 
     // Written beside and moved, so a task running side by side never reads half a reply.
@@ -105,6 +137,13 @@ internal class ReplyCache(
         /** The folder Gradle passes as `-PchatReplies`; empty, the default, keeps nothing. */
         const val PROPERTY = "notekea.chat.replies"
 
+        /** `true` with `-PchatReplayOnly=true` or `NOTEKEA_REPLAY_ONLY=1`: no call reaches the model. */
+        const val REPLAY_ONLY_PROPERTY = "notekea.chat.replayOnly"
+
+        /** The folder, inside the replies', where a replay-only round writes each call that had no kept reply. */
+        const val MISSES = "misses"
+        private const val MESSAGES_APART = "\n\n"
+
         /** The file of the folder that says, a line a round, how many replies were kept and asked. */
         const val ROUNDS = "rounds.txt"
         private const val HASH = "SHA-256"
@@ -126,7 +165,8 @@ internal class ReplyCache(
             return ReplyCache(
                 engine = engine,
                 folder = Path.of(folder),
-                model = "${real.fileName}:${Files.size(real)}"
+                model = "${real.fileName}:${Files.size(real)}",
+                isReplayOnly = System.getProperty(REPLAY_ONLY_PROPERTY) == true.toString()
             )
         }
     }

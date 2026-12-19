@@ -92,6 +92,30 @@ class ReplyCacheTest {
         )
     }
 
+    @Test
+    fun `replay-only, a call with no kept reply never reaches the model and fails the round`() =
+        runTest {
+            written(cache = cache)
+
+            val replay = ReplyCache(
+                engine = engine,
+                folder = folder,
+                model = MODEL,
+                isReplayOnly = true
+            )
+
+            written(cache = replay)
+            assertFailsWith<LlmException> { written(cache = replay, task = "another task") }
+            assertEquals(expected = 1, actual = engine.generated.size)
+            assertEquals(expected = "replies kept 1, asked 0, missed 1", actual = replay.counts)
+            assertFailsWith<IllegalStateException> { replay.note() }
+
+            assertEquals(
+                expected = 1,
+                actual = Files.list(folder.resolve(ReplyCache.MISSES)).count()
+            )
+        }
+
     private fun cacheOf(model: String) = ReplyCache(engine = engine, folder = folder, model = model)
 
     private suspend fun written(
