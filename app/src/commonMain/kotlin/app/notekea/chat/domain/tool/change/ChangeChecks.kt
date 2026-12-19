@@ -204,13 +204,15 @@ internal object ChangeChecks {
 
     // A new note where one is, or of the name of one the last answer wrote, changed or cited: "agenda: …" after a
     // meeting note made a second "Meeting with Marta" at the root (held-out 20, 2026-12-12). Notes of one name in two
-    // folders are otherwise two notes, and a template is never the note its name stands for.
+    // folders are otherwise two notes, and a template is never the note its name stands for. A note written over its
+    // own source is [WrittenOverItself]'s to tell.
     private fun existing(step: ActionStep, context: ToolContext, tool: String): String? {
         val name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
-        val path = (step.folder ?: RelativePath.ROOT).child(name = name)
+        val path = (step.newNoteFolder ?: RelativePath.ROOT).child(name = name)
 
         val there = context.notes.firstOrNull { note ->
             val file = note.file.path
+            val isSource = file in step.notes
             val isHere = file.value.equals(other = path.value, ignoreCase = true)
             val isNamed = file.name.equals(other = name, ignoreCase = true)
 
@@ -219,10 +221,12 @@ internal object ChangeChecks {
 
             val isTemplate = context.isTemplate(path = file)
 
-            isHere || (
-                isNamed &&
-                    isLast &&
-                    !isTemplate
+            !isSource && (
+                isHere || (
+                    isNamed &&
+                        isLast &&
+                        !isTemplate
+                    )
                 )
         } ?: return null
 
