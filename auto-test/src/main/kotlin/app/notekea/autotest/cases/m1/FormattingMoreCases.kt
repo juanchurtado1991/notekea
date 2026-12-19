@@ -25,6 +25,7 @@ internal fun SuiteBuilder.formattingMoreCases() {
     undoAndObsidian()
     listEditing()
     codeTyping()
+    hiddenMarkdownCases()
 }
 
 private fun SuiteBuilder.callouts() {
