@@ -65,6 +65,64 @@ class CheckPlanUseCaseTest {
         )
     }
 
+    // The review of 2026-12-19 (T3): a name two notes or folders share went to the first of them, unasked.
+    @Test
+    fun `a name notes or folders share is refused with their paths, never the first of them taken`() {
+        val shared = listOf(
+            "Home/Budget 2026.md",
+            "Work/Budget 2026.md",
+            "2025/Archive/Old.md",
+            "2026/Archive/New.md",
+            "Retro.md"
+        ).map { entry(path = it) }
+
+        fun checkedOf(kind: ActionKind, vararg fields: Pair<ActionField, String>) = check(
+            steps = listOf(
+                PlannedStep(
+                    kind = kind,
+                    fields = fields.toMap()
+                )
+            ),
+            notes = shared,
+            openNote = null
+        )
+
+        assertEquals(
+            expected = listOf(
+                Outcome.Failure(
+                    error = ActionProblem.SharedName(
+                        name = "Budget 2026",
+                        paths = listOf("Home/Budget 2026", "Work/Budget 2026")
+                    )
+                ),
+                Outcome.Failure(
+                    error = ActionProblem.SharedName(
+                        name = "Archive",
+                        paths = listOf("2025/Archive", "2026/Archive")
+                    )
+                ),
+                true
+            ),
+            actual = listOf(
+                checkedOf(
+                    ActionKind.LINK_NOTES,
+                    ActionField.NOTE to "Retro",
+                    ActionField.TARGET to "Budget 2026"
+                ),
+                checkedOf(
+                    ActionKind.MOVE,
+                    ActionField.NOTE to "Retro",
+                    ActionField.TARGET to "Archive"
+                ),
+                checkedOf(
+                    ActionKind.APPEND_TEXT,
+                    ActionField.NOTE to "Work/Budget 2026",
+                    ActionField.TEXT to "- rent"
+                ) is Outcome.Success
+            )
+        )
+    }
+
     @Test
     fun `a note made by an earlier step can be named by a later one`() {
         val result = checked(

@@ -60,6 +60,10 @@ internal object ChangeChecks {
 
         is ActionProblem.UnknownFolder -> "no folder is named \"${problem.name}\""
 
+        is ActionProblem.SharedName ->
+            "${problem.paths.size} notes or folders are named \"${problem.name}\": " +
+                "${problem.paths.joinToString()}; write the whole path of the one the task means"
+
         is ActionProblem.PageUnread ->
             "the page \"${problem.url}\" was not read in this turn: fetch it first, then write from it"
 

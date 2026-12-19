@@ -1290,6 +1290,8 @@
     <string name="chat_problem_not_backed_es">No pude escribirla solo con lo que dicen tus notas, así que no escribí nada en vez de rellenarla con ejemplos.</string>
     <string name="chat_problem_not_in_notes_es">Tus notas no dicen nada de eso, así que no escribí ninguna nota.</string>
     <string name="chat_problem_unrelated">Links between notes whose content is not related were left out.</string>
+    <string name="chat_problem_shared">More than one note or folder is called “%1$s” (%2$s), so I changed nothing: say which one, with its folder.</string>
+    <string name="chat_problem_shared_es">Hay más de una nota o carpeta llamada “%1$s” (%2$s), así que no cambié nada: dime cuál, con su carpeta.</string>
     <string name="chat_problem_unrelated_es">Dejé fuera los enlaces entre notas cuyo contenido no está relacionado.</string>
     <string name="rail_study">Study cards</string>
     <string name="chat_step_working">Working on it, step by step…</string>
