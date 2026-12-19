@@ -98,6 +98,26 @@ class PageSourcesTest {
         )
     }
 
+    // Step 9 of the review of 2026-12-19: a sources list is told by what it lists, links and sites, never by the words
+    // of its heading. One named otherwise goes on; a heading over text of its own gets a list of its own.
+    @Test
+    fun `a list of sites ends the note whatever its heading, a heading over text is no list`() {
+        val untitled = listOf(ReadPage(address = train, text = ""))
+        val listing = "Hi.\n\n## Para leer\n- [Pena]($sintra)\n- cp.pt"
+        val prose = "Hi.\n\n## Sources\nWhat I found on the trains."
+
+        assertEquals(
+            expected = listOf(
+                "$listing\n- [www.rome2rio.com]($train)",
+                "$prose\n\n## Sources\n- [www.rome2rio.com]($train)"
+            ),
+            actual = listOf(
+                listed(listing, untitled, "write a note on Sintra"),
+                listed(prose, untitled, "write a note on Sintra")
+            )
+        )
+    }
+
     private fun listed(text: String, pages: List<ReadPage>, request: String): String =
         PageSources.listed(text = text, pages = pages, request = request)
 }
