@@ -155,3 +155,37 @@ replay that asks the model nothing proves the prompts did not change. No GPU is 
   one and a slipped last word dropped); each reader keeps its results.
 - Step 8 rest: `ChatAsking` out of `ChatViewModel` (send, follow-ups, Retry, a turn's failure), `ViewModelHost`
   unchanged; the dated history comments of the chat package moved to `docs/chat-history-notes.md`.
+
+### Step 9 (same branch)
+
+Each a commit with its tests; none adds a model call or changes a prompt.
+
+- Private person: asked once a turn at most. The router's answer rides on the route into the turn's state, and the
+  turn's end asks only when nobody did (a proposal offering the web asked again after the router's no).
+- One "when": the request reader's words that name a day are kept for every message (`Asked.timed`), and
+  `UnaskedDue` checks the due day against them instead of looking for month names anywhere in the request. A text
+  the request gives is still asked its day only for a task due today: the two reads are of different texts, and
+  reading the given text with the request would change the reader's prompt for every turn.
+- Word lists: `NamedInTalk`'s digit rule is the reading's changes; `AnswerLinks.EMPTY_WORDS` and its verb list are
+  "the words the turn has seen" and the loop's own call format; `PageSources`' heading words are "a list of links or
+  sites under the last heading" (the heading written for a new list still follows the request's language).
+- Skipped:
+  - The three target reviews. `OtherTargets` runs only on a frame of one, `ConditionMembers` on a frame of every,
+    so they never overlap. `ConditionMembers` and `ProposalReview` both look at an "every" change to whole notes, but
+    ask different things: the first reads each note whole and adds the members left out; the second, one call for
+    all, takes out notes the request does not ask to change, lists and index notes included. Where both run, the
+    second is what takes out a list note the first marked as meeting the condition, so dropping either weakens a
+    guard, and joining their questions changes both prompts.
+  - Writing the answer once. The `answer` tool's text is the conclusion `FoundAnswerPrompt` keeps facts against; the
+    second write is where every answer rule lives (the person's language, only what was found, what the notes lack,
+    links only to pages read, a fact with what its row writes beside it, the length asked). The checks that exist
+    (`AnswerFacts.isBacked`, names and digits) cover none of those, so using the tool's text when it passes them would
+    drop guards; the paths where the checks show the tool's text is better (`isSlip`, `isShortOfNotes`) already use
+    it.
+  - `FrameWords.NOTE_WORDS`: the word for a note itself stops "that note" from picking "Related notes". Neither the
+    capitals nor the words seen tell it from "the budget note", whose word the frame needs.
+  - "this note" in `VaultNames`: taking any name that is no note's as the open note would write to the open note
+    whatever the model named; dropping it leaves "this note" unknown. The loop already names the open note's path.
+  - `TurnRouter.isAnswered` already decides from the model's one reading (`Asked.short`, `Asked.writes`). Letting
+    the reading overrule every write would answer requests meant to be written whenever it misses a change.
+
