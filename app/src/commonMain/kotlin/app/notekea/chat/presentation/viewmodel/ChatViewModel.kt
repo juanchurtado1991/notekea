@@ -1,10 +1,7 @@
 package app.notekea.chat.presentation.viewmodel
 
-import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatHistoryStore
-import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.CompactChatUseCase
-import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.context.WorkContext
@@ -18,7 +15,6 @@ import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatState
-import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.model.working
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.domain.time.LocalCalendar
@@ -103,16 +99,17 @@ class ChatViewModel(
         sources = sources,
         host = host,
         onAnswered = { keeping.save() },
-        // A clip's model failure shows on the model as a turn's does (the review of 2026-12-19).
+        // A clip's model failure shows on the model as a turn's does.
         onModelFailed = { modelCheck.noteOf(error = it) }
     )
 
     private val attaching = ChatAttaching(
         host = host,
-        onAsk = ::askAttached,
+        onAsk = { asking.askAttached(request = it) },
         documentReader = documentReader
     )
 
+    // [asking] is made after the parts it uses: they reach it only once a button is clicked.
     private val offers = ChatOffers(host = host, onAsk = ::askAfter)
 
     private val remembering = ChatRemembering(
@@ -120,7 +117,7 @@ class ChatViewModel(
         actionRunner = actionRunner,
         today = { actions.today() },
         host = host,
-        onAsk = ::askAfter
+        onAsk = { from, request -> askAfter(from = from, request = request, message = request) }
     )
 
     private val keeping = ChatKeeping(
@@ -149,18 +146,27 @@ class ChatViewModel(
 
     private var notes: Collection<NoteEntry> = emptyList()
     private var activeNote: RelativePath? = null
-    private var nextId = 0L
 
     private val modelCheck = ChatModelCheck(llmEngine = llmEngine, host = host)
 
     private val work = ChatTurnWork(host = host, keeping = keeping)
 
+    private val asking: ChatAsking = ChatAsking(
+        host = host,
+        keeping = keeping,
+        answering = answering,
+        siteSearch = siteSearch,
+        attaching = attaching,
+        work = work,
+        launchTurn = { onError, block -> launchGuarded(onError = onError, block = block) },
+        log = { throwable, message ->
+            logger.e(throwable = throwable) { message }
+        }
+    )
+
     init {
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
-            val entries = keeping.load {
-                nextId++
-            }
-
+            val entries = keeping.load { asking.newId() }
             reduce { it.copy(entries = entries + it.entries) }
         }
 
@@ -174,7 +180,7 @@ class ChatViewModel(
             }
 
             ChatIntent.OnSend -> {
-                send()
+                asking.send()
             }
 
             ChatIntent.OnStop -> {
@@ -190,7 +196,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnRetry -> {
-                retry(id = intent.id)
+                asking.retry(id = intent.id)
             }
 
             ChatIntent.OnClearHistory -> {
@@ -282,7 +288,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnRequest -> {
-                askRequest(request = intent.text)
+                asking.askRequest(request = intent.text)
             }
 
             is ChatIntent.AttachIntent -> {
@@ -306,7 +312,7 @@ class ChatViewModel(
             is ChatIntent.OnAnswerSave -> {
                 entryOf(id = intent.id)?.let {
                     val request = SavedAnswer.requestOf(request = intent.request, entry = it)
-                    askAfter(from = it, request = request, message = intent.request)
+                    asking.askAfter(from = it, request = request, message = intent.request)
                 }
             }
 
@@ -316,22 +322,8 @@ class ChatViewModel(
         }
     }
 
-    private fun askRequest(request: String) {
-        val isAsked = state.value.copy(question = request).canSend
-        if (isAsked) ask(message = request, scope = ChatScope.VAULT, scopeName = null, place = null)
-    }
-
-    // An action of the file dropped on the chat, sent with it as a typed message would be; what is typed stays.
-    private fun askAttached(request: String) {
-        if (state.value.copy(question = request).canSend) sendAs(reply = request)
-    }
-
-    /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */
-    private fun askAfter(from: ChatEntry, request: String, message: String = request) {
-        // A button of an older turn clicked while one is answering starts no second turn beside it.
-        if (state.value.isAnswering) return
-        askAgainOf(entry = from, task = request, message = message)
-    }
+    private fun askAfter(from: ChatEntry, request: String, message: String) =
+        asking.askAfter(from = from, request = request, message = message)
 
     private fun changeKept(id: Long, change: suspend (ChatEntry) -> Unit) {
         val entry = entryOf(id = id) ?: return
@@ -347,117 +339,6 @@ class ChatViewModel(
     override fun onCleared() {
         work.endAll()
         super.onCleared()
-    }
-
-    private fun send() {
-        val current = state.value
-        if (!current.canSend) return
-        reduce { it.copy(question = "") }
-        sendAs(reply = current.question.trim())
-    }
-
-    // [reply] goes with the file dropped on the chat under its text, the file then taken off; with no file, a reply
-    // after a question back answers it: the loop works on the request with the answer.
-    private fun sendAs(reply: String) {
-        val current = state.value
-        val attached = current.attached
-        val last = current.entries.lastOrNull()
-
-        val askedBack = last?.takeIf { entry ->
-            attached == null && entry.askedBack != null
-        }
-
-        attaching.taken()
-
-        if (askedBack != null) {
-            return askAgainOf(
-                entry = askedBack,
-                task = askedBack.taskAnswered(reply = reply),
-                message = reply
-            )
-        }
-
-        val scope = current.askedScope()
-
-        ask(
-            message = reply,
-            scope = scope,
-            scopeName = current.nameOf(scope = scope),
-            place = activeNote.takeIf { scope != ChatScope.VAULT },
-            task = attached?.requestOf(request = reply) ?: reply
-        )
-    }
-
-    // A clip that reached no page clips its pages again; any other failed turn is asked again in its place.
-    private fun retry(id: Long) {
-        val failed = entryOf(id = id) ?: return
-
-        if (state.value.isAnswering) return
-
-        if (failed.error == ChatError.Clip) {
-            siteSearch.clip(id = id)?.let { work.track(turn = it) }
-            return
-        }
-
-        reduce { current ->
-            current.copy(
-                entries = current.entries.filterNot { it.id == id }
-            )
-        }
-
-        askAgainOf(entry = failed, task = failed.task, message = failed.question)
-    }
-
-    // [task] asked of the note or folder [entry] was asked of, though another note is open now (the code review of
-    // 2026-12-01); a turn of an earlier session no longer knows its note, and is asked of the whole vault.
-    private fun askAgainOf(entry: ChatEntry, task: String, message: String = task) {
-        val isPlaceKnown = entry.scope == ChatScope.VAULT || entry.place != null
-
-        ask(
-            message = message,
-            scope = if (isPlaceKnown) entry.scope else ChatScope.VAULT,
-            scopeName = entry.scopeName.takeIf { isPlaceKnown },
-            place = entry.place,
-            task = task
-        )
-    }
-
-    // [message] is what the person said, [task] what the loop works on: the same, unless a button words it.
-    private fun ask(
-        message: String,
-        scope: ChatScope,
-        scopeName: String?,
-        place: RelativePath?,
-        task: String = message
-    ) {
-        val id = nextId++
-
-        val entry = ChatEntry(
-            id = id,
-            question = message,
-            scope = scope,
-            step = ChatStep.PLANNING,
-            answer = "",
-            sources = emptyList(),
-            scopeName = scopeName,
-            outcome = null,
-            error = null,
-            place = place,
-            language = keeping.languageOf(message = message, id = id),
-            task = task
-        )
-
-        reduce { it.copy(entries = it.entries + entry) }
-        keeping.keep()
-
-        val turn = launchGuarded(onError = { failed(id = id, throwable = it) }) {
-            keeping.compactIfIdle()
-            answering.answer(entry = entry, task = task)
-            siteSearch.offer(id = id)
-            keeping.save()
-        }
-
-        work.track(turn = turn)
     }
 
     // The turn is written to the history once, when its work ends.
@@ -491,26 +372,7 @@ class ChatViewModel(
         reduce { it.withEntry(id = id, change = change) }
     }
 
-    // An unexpected failure is not the model's, which its answer's steps tell (the code review of 2026-12-01: any
-    // failure hid the chat as a failed model). A turn still answering ends failed, with Retry; after it ended, the
-    // failure is the work's after it, and the turn stays as it ended. Kept either way: the history held it as still
-    // answering (the review of 2026-12-19, P6).
-    private fun failed(id: Long, throwable: Throwable) {
-        val isAnswering = entryOf(id = id)?.isAnswering == true
-        val message = if (isAnswering) UNEXPECTED_ERROR_MESSAGE else AFTER_TURN_FAILED_MESSAGE
-        logger.e(throwable = throwable) { message }
-
-        if (isAnswering) {
-            update(id = id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
-        }
-
-        keeping.save()
-    }
-
     private companion object {
-        const val UNEXPECTED_ERROR_MESSAGE = "The chat failed unexpectedly"
-
-        const val AFTER_TURN_FAILED_MESSAGE =
-            "The chat's work after a turn (offering the sites, writing the history) failed"
+        const val UNEXPECTED_ERROR_MESSAGE = ChatAsking.UNEXPECTED_ERROR_MESSAGE
     }
 }
