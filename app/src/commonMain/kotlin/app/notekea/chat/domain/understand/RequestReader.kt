@@ -1,10 +1,10 @@
 package app.notekea.chat.domain.understand
 
+import app.notekea.chat.domain.model.CopiedWords
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.notes.domain.TextFolder
 
 /**
  * What a request asks for, read once by the model instead of looked for in lists of words, which know only their own
@@ -78,26 +78,10 @@ internal class RequestReader(
         )
     }
 
-    // The words the model copied, when the person wrote them; accents, case and spacing aside, as "buscalo en
-    // internet" is copied "búscalo en internet".
-    private fun copiedOf(said: String, words: String?): String {
-        val copied = foldedOf(text = words.orEmpty())
-        val written = foldedOf(text = said)
-        if (copied in written) return copied
-
-        // A copy that slips in its last word ("… monastery in lis본" for "lisbon", fresh web 4, 2026-12-16) is the
-        // person's words up to it. One that differs before is not theirs.
-        val whole = copied.substringBeforeLast(delimiter = " ", missingDelimiterValue = "")
-        return if (" $whole " in " $written ") whole else ""
-    }
-
-    private fun foldedOf(text: String): String = TextFolder
-        .fold(text = text)
-        .lowercase()
-        .replace(regex = SPACES, replacement = " ")
-        .trim()
-
-    private companion object {
-        val SPACES = Regex(pattern = "\\s+")
-    }
+    // The words the model copied, when the person wrote them.
+    private fun copiedOf(said: String, words: String?): String = CopiedWords.of(
+        words = words.orEmpty(),
+        text = said,
+        copy = CopiedWords.Copy.FOLDED
+    )
 }
