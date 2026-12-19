@@ -13,19 +13,15 @@ import app.notekea.core.domain.time.CalendarDate
  */
 internal object UnaskedDue {
     /**
-     * [steps] with no due day [today] on a task added when the request names no time ([isTimed]), and with a day
-     * long past that it names without its year moved to the next one.
+     * [steps] with no due day [today] on a task added when the request names no time ([time], its words that name a
+     * day, as the request was read), and with a day long past that those words name without its year moved to the
+     * next one.
      */
-    fun of(
-        steps: List<PlannedStep>,
-        task: String,
-        isTimed: Boolean,
-        today: CalendarDate?
-    ): List<PlannedStep> {
+    fun of(steps: List<PlannedStep>, time: String, today: CalendarDate?): List<PlannedStep> {
         if (today == null) return steps
 
-        if (isTimed) {
-            return steps.map { comingOf(step = it, task = task, today = today) }
+        if (time.isNotEmpty()) {
+            return steps.map { comingOf(step = it, time = time, today = today) }
         }
 
         return steps.map { step ->
@@ -34,8 +30,9 @@ internal object UnaskedDue {
         }
     }
 
-    // A day a few weeks past may be meant, a task added late; one half a year past is the next year's.
-    private fun comingOf(step: PlannedStep, task: String, today: CalendarDate): PlannedStep {
+    // A day a few weeks past may be meant, a task added late; one half a year past is the next year's. The month and
+    // the year are looked for in the words that name the day, not in the rest of the request.
+    private fun comingOf(step: PlannedStep, time: String, today: CalendarDate): PlannedStep {
         val due = step[ActionField.DUE]?.let { DatePhrases.of(phrase = it, today = today) }
 
         val isPast =
@@ -44,7 +41,7 @@ internal object UnaskedDue {
                 today.epochDay - due.epochDay > HALF_YEAR
 
         val isYearless =
-            due?.month in DatePhrases.monthsOf(text = task) && !YEAR.containsMatchIn(input = task)
+            due?.month in DatePhrases.monthsOf(text = time) && !YEAR.containsMatchIn(input = time)
 
         val next = due?.plusMonths(months = CalendarDate.MONTHS.toLong())
         val isMoved = isPast && isYearless
