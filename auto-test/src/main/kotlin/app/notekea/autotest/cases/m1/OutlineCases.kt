@@ -1,7 +1,5 @@
 package app.notekea.autotest.cases.m1
 
-import app.notekea.autotest.expectNoSidePanel
-import app.notekea.autotest.expectSidePanel
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -13,6 +11,8 @@ import androidx.compose.ui.test.performTextInput
 import app.notekea.autotest.clickInOutline
 import app.notekea.autotest.expectInOutline
 import app.notekea.autotest.expectNoOutline
+import app.notekea.autotest.expectNoSidePanel
+import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.inOutline
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
@@ -118,9 +118,8 @@ private fun SuiteBuilder.outlineKeyboard() {
 
         expected(
             text =
-            "Ctrl+Shift+O abre el índice (en el margen de la nota, o desde su botón Outline " +
-                "de la barra si la ventana es estrecha) con un anillo en el encabezado resaltado, y " +
-                "las flechas lo mueven; Enter va a ese encabezado y la x se escribe al final de su " +
+            "Ctrl+Shift+O abre el índice sobre la nota, donde están las rayitas de su borde " +
+                "derecho, con un anillo en el encabezado resaltado, y las flechas lo mueven; Enter va a ese encabezado y la x se escribe al final de su " +
                 "línea. Después de Esc el teclado vuelve a la nota y la y se escribe donde " +
                 "estaba el cursor."
         )

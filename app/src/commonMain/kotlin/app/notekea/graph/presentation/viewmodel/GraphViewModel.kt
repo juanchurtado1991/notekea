@@ -92,50 +92,93 @@ class GraphViewModel(
 
     override fun handleIntent(intent: GraphIntent) {
         when (intent) {
-            is GraphIntent.OnNotesChange -> changeNotes(notes = intent.notes)
+            is GraphIntent.OnNotesChange -> {
+                changeNotes(notes = intent.notes)
+            }
 
-            is GraphIntent.OnRenamed -> rename(from = intent.from, to = intent.to)
+            is GraphIntent.OnRenamed -> {
+                rename(from = intent.from, to = intent.to)
+            }
 
-            is GraphIntent.OnIndexChange -> changeIndex(isReady = intent.isReady)
+            is GraphIntent.OnIndexChange -> {
+                changeIndex(isReady = intent.isReady)
+            }
 
-            is GraphIntent.OnShownChange -> changeShown(isShown = intent.isShown)
+            is GraphIntent.OnShownChange -> {
+                changeShown(isShown = intent.isShown)
+            }
 
-            is GraphIntent.OnOpen -> open(note = intent.note)
+            is GraphIntent.OnOpen -> {
+                open(note = intent.note)
+            }
 
-            is GraphIntent.OnScopeSelect -> selectScope(scope = intent.scope)
+            is GraphIntent.OnScopeSelect -> {
+                selectScope(scope = intent.scope)
+            }
 
-            is GraphIntent.OnDepthSelect -> change { it.copy(depth = intent.depth) }
+            is GraphIntent.OnDepthSelect -> {
+                change { it.copy(depth = intent.depth) }
+            }
 
-            is GraphIntent.OnNoteSelect -> select(path = intent.path)
+            is GraphIntent.OnNoteSelect -> {
+                select(path = intent.path)
+            }
 
-            is GraphIntent.OnMove -> move(direction = intent.direction)
+            is GraphIntent.OnMove -> {
+                move(direction = intent.direction)
+            }
 
-            GraphIntent.OnOpenSelected ->
+            GraphIntent.OnOpenSelected -> {
                 state.value.selected?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
+            }
 
-            is GraphIntent.OnNoteOpen -> emit(effect = GraphEffect.OpenNote(path = intent.path))
+            is GraphIntent.OnNoteOpen -> {
+                emit(effect = GraphEffect.OpenNote(path = intent.path))
+            }
 
-            GraphIntent.OnBack -> openedFrom?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
+            GraphIntent.OnBack -> {
+                openedFrom?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
+            }
 
-            GraphIntent.OnInspectorToggle -> reduce { it.copy(isInspectorOpen = !it.isInspectorOpen) }
+            GraphIntent.OnInspectorToggle -> {
+                reduce { it.copy(isInspectorOpen = !it.isInspectorOpen) }
+            }
 
-            GraphIntent.OnRelatedToggle -> change { it.copy(showsRelated = !it.showsRelated) }
+            GraphIntent.OnRelatedToggle -> {
+                change { it.copy(showsRelated = !it.showsRelated) }
+            }
 
-            GraphIntent.OnOrphansToggle -> change { it.copy(showsOrphans = !it.showsOrphans) }
+            GraphIntent.OnOrphansToggle -> {
+                change { it.copy(showsOrphans = !it.showsOrphans) }
+            }
 
-            is GraphIntent.OnFolderToggle -> toggleFolder(folder = intent.folder)
+            is GraphIntent.OnFolderToggle -> {
+                toggleFolder(folder = intent.folder)
+            }
 
-            GraphIntent.OnSearchOpen -> reduce { it.copy(isSearching = true) }
+            GraphIntent.OnSearchOpen -> {
+                reduce { it.copy(isSearching = true) }
+            }
 
-            GraphIntent.OnSearchClose -> search.close()
+            GraphIntent.OnSearchClose -> {
+                search.close()
+            }
 
-            is GraphIntent.OnQueryChange -> search.changeQuery(query = intent.query)
+            is GraphIntent.OnQueryChange -> {
+                search.changeQuery(query = intent.query)
+            }
 
-            is GraphIntent.OnMatchStep -> search.step(isForward = intent.isForward)
+            is GraphIntent.OnMatchStep -> {
+                search.step(isForward = intent.isForward)
+            }
 
-            is GraphIntent.OnLink -> linking.link(target = intent.path)
+            is GraphIntent.OnLink -> {
+                linking.link(target = intent.path)
+            }
 
-            GraphIntent.OnLinkUndo -> linking.undo()
+            GraphIntent.OnLinkUndo -> {
+                linking.undo()
+            }
         }
     }
 

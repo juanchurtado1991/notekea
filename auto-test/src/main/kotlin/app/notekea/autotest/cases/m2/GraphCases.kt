@@ -61,7 +61,7 @@ private fun SuiteBuilder.aroundANote() {
             "Arepas está en el centro con sus notas alrededor y un nombre bajo cada una. Los " +
                 "enlaces son líneas continuas, las notas relacionadas discontinuas. Al pasar el " +
                 "puntero se iluminan una nota y sus vecinas. La nota en la que hiciste clic se " +
-                "desliza al centro y el panel de la derecha la muestra."
+                "desliza al centro y la tarjeta sobre el mapa la muestra."
         )
     }
 }

@@ -44,7 +44,9 @@ fun NotekeaCardTooltip(card: @Composable () -> Unit, content: @Composable () -> 
                     ),
                     shadowElevation = NotekeaDimensions.SpacingS
                 ) {
-                    Box(modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) { card() }
+                    Box(modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) {
+                        card()
+                    }
                 }
             }
         },

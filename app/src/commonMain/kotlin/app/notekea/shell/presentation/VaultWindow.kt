@@ -34,6 +34,7 @@ import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.view.EditorPaneTools
+import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.viewmodel.GraphViewModel
 import app.notekea.query.presentation.QueryViewModel
@@ -126,15 +127,8 @@ fun VaultWindow(
         chatSidePanel(workspace = workspaceViewModel, chat = chatViewModel)
     }
 
-    val currentNotes by rememberUpdatedState(newValue = state.tree.notes.keys)
-    // Read in the footer's items, so a change lays out the note's list again, not the workspace.
-    val connections = relatedViewModel.state.collectAsState() to mentionsViewModel.state.collectAsState()
-
-    val footer = remember(workspaceViewModel, relatedViewModel, mentionsViewModel, editors) {
-        connectionsFooter(workspaceViewModel, relatedViewModel, mentionsViewModel, connections, editors) {
-            currentNotes
-        }
-    }
+    val footer =
+        rememberFooter(workspaceViewModel, relatedViewModel, mentionsViewModel, editors, state)
 
     val viewModels = WorkspaceViewModels(
         graph = graphViewModel,
@@ -235,6 +229,25 @@ private fun FollowActiveTab(name: String?, onChange: (String?) -> Unit) {
     }
 }
 
+/** The active note's connections at its foot ([connectionsFooter]), on the [editors] and the [tree]'s notes. */
+@Composable
+private fun rememberFooter(
+    workspace: WorkspaceViewModel,
+    related: RelatedNotesViewModel,
+    mentions: NoteMentionsViewModel,
+    editors: PaneEditors,
+    tree: VaultTreeState
+): NoteFooter {
+    val currentNotes by rememberUpdatedState(newValue = tree.tree.notes.keys)
+
+    // Read in the footer's items, so a change lays out the note's list again, not the workspace.
+    val states = related.state.collectAsState() to mentions.state.collectAsState()
+
+    return remember(workspace, related, mentions, editors) {
+        connectionsFooter(workspace, related, mentions, states, editors) { currentNotes }
+    }
+}
+
 /**
  * The search index follows the vault's notes once the tree's first scan is done, and shows its first large run's
  * notice over the top of the workspace; Connections follow the active editor's note, the
@@ -300,14 +313,8 @@ private fun FollowVault(
     onActiveTabChange: (String?) -> Unit
 ) {
     FollowWorkspace(state = state, viewModels = viewModels, sidePanel = sidePanel)
-
     FollowActiveTab(name = workspaceState.activeTabName, onChange = onActiveTabChange)
-
-    FollowTools(
-        viewModels = viewModels,
-        state = state,
-        searchIndex = searchIndex
-    )
+    FollowTools(viewModels = viewModels, state = state, searchIndex = searchIndex)
 }
 
 /**

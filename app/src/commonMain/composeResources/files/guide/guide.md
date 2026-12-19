@@ -155,12 +155,13 @@ Every note opens in a tab. {closeTab} closes it, {nextTab} and {previousTab} mov
 note beside the other one; you can drag a tab between the two sides.
 
 # Panels: outline, backlinks, related notes, chat
-words: panel, outline, esquema, backlinks, related, relacionadas, inspector, side panel, panel lateral
+words: panel, outline, esquema, backlinks, related, relacionadas, note info, side panel, panel lateral
 try: show the backlinks
 A note's outline is the row of dashes at its right edge, one per heading: hover them or click them to see the
 headings. {outline} opens it too; the arrows move, Enter goes to a heading and Esc goes back to the note.
-Its connections are at its foot: Linked from, Mentioned without a link and Related. The side panel on the right holds
-the Inspector (note info) and the Chat. {toggleSidePanel} shows or hides it, {chat} opens the chat. {toggleSidebar} shows or hides the Files sidebar on the left.
+Its connections are at its foot: Linked from, Mentioned without a link and Related. Hover the line under its title for
+its words, reading time, tasks and dates. The side panel on the right is the chat's: {toggleSidePanel} shows or hides
+it, {chat} opens it. {toggleSidebar} shows or hides the Files sidebar on the left.
 
 # Graph
 words: graph, grafo, map, mapa, connections, conexiones

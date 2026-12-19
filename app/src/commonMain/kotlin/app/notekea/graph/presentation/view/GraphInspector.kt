@@ -59,10 +59,10 @@ fun GraphInspector(
 ) {
     val preview = state.preview
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
-                .weight(weight = 1f)
+                .weight(weight = 1f, fill = false)
                 .fillMaxWidth()
                 .verticalScroll(state = rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)

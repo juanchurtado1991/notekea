@@ -107,7 +107,11 @@ conversations (1248 s before), with the suite, both batches and the pool no lowe
 what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,
 not enough memory or a model that failed, Settings shows the chat's notice (`ModelNotice`, Sync's steps kept) and
 Kanban one line (`QueryModelLine`), both with Choose a model. 4.2-06 now needs a chat model; 3.8-03 and 4.2-09 are
-the new cases. Other UI changes of the round may follow on the same branch.
+the new cases. The same branch took the side panel's Inspector apart (design A · Chips with option 3, then A · Rayitas
+for the outline): the panel is the chat's alone (`SidePanel`), the outline is dashes at the page's edge (`OutlineRail`),
+the connections are items at the end of the note's list (`mentionItems`, `relatedItems`, `NoteFooter`), Note info is
+the line under the title (`NoteMetaLine`, its table in `NotekeaCardTooltip`) and the graph's selected note a card on
+its map (`GraphContent.InspectorCard`). Properties are chips and the formatting bar one capsule without a fill.
 
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
