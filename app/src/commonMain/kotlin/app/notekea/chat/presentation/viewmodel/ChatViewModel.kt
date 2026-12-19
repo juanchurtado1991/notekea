@@ -161,7 +161,8 @@ class ChatViewModel(
         launchTurn = { onError, block -> launchGuarded(onError = onError, block = block) },
         log = { throwable, message ->
             logger.e(throwable = throwable) { message }
-        }
+        },
+        onEnded = { modelCheck.noteEnded(error = it?.error) }
     )
 
     init {

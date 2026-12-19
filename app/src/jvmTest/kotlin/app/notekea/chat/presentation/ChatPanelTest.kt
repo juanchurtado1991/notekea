@@ -16,9 +16,12 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import app.notekea.chat.domain.ChatError
+import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatState
+import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -131,6 +134,30 @@ class ChatPanelTest {
         )
     }
 
+    @Test
+    fun `a model that failed in a turn leaves the turns shown with their Retry`() =
+        runComposeUiTest {
+            val intents = mutableListOf<ChatIntent>()
+
+            val failed = ChatPreviewData.answered.copy(
+                answer = "",
+                outcome = TurnOutcome.FAILED,
+                error = ChatError.Model(error = LlmError.EngineFailed)
+            )
+
+            show(
+                state = ChatState(model = ModelReadiness.FAILED, entries = listOf(failed)),
+                intents = intents
+            )
+
+            onNodeWithText(text = RETRY).performClick()
+
+            assertEquals(
+                expected = listOf<ChatIntent>(ChatIntent.OnRetry(id = failed.id)),
+                actual = intents
+            )
+        }
+
     private companion object {
         const val WIDTH_DP = 340
         const val HEIGHT_DP = 640
@@ -138,5 +165,6 @@ class ChatPanelTest {
         const val MODEL_ACTION = "Choose a model"
         const val STEPS_PLACE = "Arepas › Steps"
         const val QUESTION = "How long does the dough rest?"
+        const val RETRY = "Try again"
     }
 }
