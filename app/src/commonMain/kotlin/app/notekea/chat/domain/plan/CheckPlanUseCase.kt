@@ -76,7 +76,9 @@ class CheckPlanUseCase {
                 folder = found.folder,
                 target = found.target,
                 template = found.template,
-                title = step[ActionField.TITLE],
+                title = step[ActionField.TITLE]?.let {
+                    if (step.kind == ActionKind.RENAME) NoteFileName.renamed(title = it) else it
+                },
                 text = step[ActionField.TEXT],
                 line = step[ActionField.LINE],
                 property = step[ActionField.PROPERTY],

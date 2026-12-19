@@ -13,4 +13,18 @@ object NoteFileName {
         .replace(FORBIDDEN, "")
         .trim()
         .ifEmpty { UNTITLED }
+
+    /**
+     * The name a rename to [title] gives, as a new note's is made, without the ".md" the rename adds itself: "Ideas.md"
+     * was registered as "Ideas.md.md", and a name the writer refuses failed only at Do it (the review of 2026-12-19,
+     * T7).
+     */
+    fun renamed(title: String): String {
+        val trimmed = title.trim()
+        val isMarkdown = trimmed.endsWith(suffix = MARKDOWN, ignoreCase = true)
+        val name = if (isMarkdown) trimmed.dropLast(n = MARKDOWN.length) else trimmed
+        return of(title = name)
+    }
+
+    private const val MARKDOWN = ".md"
 }
