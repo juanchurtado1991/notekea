@@ -6,8 +6,8 @@ import app.notekea.core.notes.domain.TextFolder
 
 /**
  * Whether a message routed as talk is about a note all the same: it writes a note's whole name and either opens the
- * chat or gives a figure. "pensandolo bien dune es un 4" was talked about, and told "He registrado que dune es un 4"
- * with nothing changed; "gracias por lo de Dune" after an answer is still talk.
+ * chat or asks a change, as the request was read. "pensandolo bien dune es un 4" asks one; "gracias por lo de Dune"
+ * after an answer is still talk.
  */
 internal object NamedInTalk {
     /** [route] as the work of a change when its talk names a note, which may still end in a plain answer. */
@@ -18,12 +18,19 @@ internal object NamedInTalk {
         isFirst: Boolean
     ): TurnRoute {
         if (route.kind != WorkKind.TALK) return route
-        val isNamed = isIn(task = task, notes = notes, isFirst = isFirst)
+        val isChange = route.asked?.changes.orEmpty().isNotEmpty()
+
+        val isNamed = isIn(
+            task = task,
+            notes = notes,
+            isTold = isFirst || isChange
+        )
+
         return if (isNamed) route.copy(kind = WorkKind.ORGANIZE) else route
     }
 
-    fun isIn(task: String, notes: Collection<NoteEntry>, isFirst: Boolean): Boolean {
-        val isTold = isFirst || task.any { it.isDigit() }
+    /** Whether [task] writes a note's whole name, when it opens the chat or asks a change ([isTold]). */
+    fun isIn(task: String, notes: Collection<NoteEntry>, isTold: Boolean): Boolean {
         if (!isTold) return false
 
         val said = TextFolder.fold(text = task)
