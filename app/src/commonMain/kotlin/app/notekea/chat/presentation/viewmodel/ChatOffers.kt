@@ -19,6 +19,15 @@ internal class ChatOffers(
         onAsk(entry, request, request)
     }
 
+    /**
+     * [text] asked as a turn that follows entry [id], of what it was asked of: a follow-up, the answer chosen of a
+     * question back, the web's search; under an older answer too, that answer's (the review of 2026-12-19, P3).
+     */
+    fun followUp(id: Long, text: String) {
+        val entry = host.state.value.entries.firstOrNull { it.id == id } ?: return
+        onAsk(entry, entry.taskAnswered(reply = text), text)
+    }
+
     // The person's words stay their message, in their language; the request the button words is the loop's task.
     fun chooseSection(intent: ChatIntent.OnSectionChoose) {
         val entry = host.state.value.entries.firstOrNull { it.id == intent.id } ?: return
