@@ -26,7 +26,8 @@ internal object RulesOfApp {
 
     val rules: TurnRules = ChatRules.of(
         otherTargets = OtherTargets(FakeLlmEngine(), GhostModelJson(), guide),
-        members = ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide)
+        members = ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide),
+        unanswered = UnansweredPages(isAnswered = { _, _ -> false })
     )
 
     fun stateOf(

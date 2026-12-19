@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.loop.ReadFirst
 import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.tools.ToolCall
@@ -13,14 +12,16 @@ import app.notekea.chat.domain.turn.TurnState
  * the loop reads the next page and the model answers again. The person approved those pages to be read, and the E2B
  * ended 51 failed web turns so after one page (2026-12-02).
  */
-internal class UnansweredPages(private val turnEnd: TurnEnd) {
+internal class UnansweredPages(
+    private val isAnswered: suspend (state: TurnState, summary: String) -> Boolean
+) : ReadsFirst {
     /** The read the loop makes before [call]: the next unread page, when [call] answers and nothing found does. */
-    suspend fun readOf(call: ToolCall, state: TurnState): ReadFirst? {
+    override suspend fun readOf(call: ToolCall, state: TurnState): ReadFirst? {
         if (call.name != AnswerTool.NAME) return null
         val fetch = state.tools[FetchTool.NAME] ?: return null
         val next = nextOf(state = state) ?: return null
         val summary = call.text(name = AnswerTool.TEXT)
-        if (turnEnd.isAnswered(state = state, summary = summary)) return null
+        if (isAnswered(state, summary)) return null
         val page = next.text(name = FetchTool.URL)
 
         return ReadFirst(

@@ -13,7 +13,6 @@ import app.notekea.chat.domain.guards.ConditionMembers
 import app.notekea.chat.domain.guards.OtherTargets
 import app.notekea.chat.domain.guards.SharedNames
 import app.notekea.chat.domain.guards.UnansweredPages
-import app.notekea.chat.domain.guards.UnreadConclusion
 import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.MadeCalls
@@ -87,11 +86,10 @@ class RunTurnUseCase(
 
     private val webQuery = WebQuery(llmEngine = llmEngine, modelJson = modelJson)
 
-    private val unanswered = UnansweredPages(turnEnd = turnEnd)
-
     private val rules = ChatRules.of(
         otherTargets = OtherTargets(llmEngine, modelJson, vaultGuide),
-        members = ConditionMembers(llmEngine, modelJson, vaultGuide)
+        members = ConditionMembers(llmEngine, modelJson, vaultGuide),
+        unanswered = UnansweredPages(isAnswered = turnEnd::isAnswered)
     )
 
     private val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
@@ -321,16 +319,15 @@ class RunTurnUseCase(
     private suspend fun FlowCollector<AgentStep>.unread(state: TurnState) =
         emit(value = turnEnd.unread(state) { emit(value = it) })
 
-    // What the model is told instead of its call being made, else null: a conclusion from search results alone has
-    // the note read first, by the loop.
+    // What the model is told instead of its call being made, else null: a hold the loop answers by reading first
+    // has that read made, as the model's own call.
     private suspend fun FlowCollector<AgentStep>.heldOf(
         number: Int,
         call: ToolCall,
         state: TurnState,
         tool: ChatTool?
     ): String? {
-        val first = UnreadConclusion.readOf(call = call, state = state)
-            ?: unanswered.readOf(call = call, state = state)
+        val first = rules.readFirstOf(call = call, state = state)
 
         if (first != null) {
             made(number, first.call, first.tool, state)
