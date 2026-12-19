@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.view.LocalQueryBlock
 import app.notekea.query.presentation.QueryBlock
 import app.notekea.query.presentation.QueryEffect
@@ -27,8 +26,7 @@ import app.notekea.tree.presentation.model.VaultTreeState
 internal fun FollowTools(
     viewModels: WorkspaceViewModels,
     state: VaultTreeState,
-    searchIndex: SearchIndexViewModel,
-    sidePanel: SidePanelHost
+    searchIndex: SearchIndexViewModel
 ) {
     FollowQuery(viewModels = viewModels, state = state)
 
@@ -41,8 +39,7 @@ internal fun FollowTools(
     FollowGraph(
         viewModels = viewModels,
         state = state,
-        searchIndex = searchIndex,
-        sidePanel = sidePanel
+        searchIndex = searchIndex
     )
 }
 

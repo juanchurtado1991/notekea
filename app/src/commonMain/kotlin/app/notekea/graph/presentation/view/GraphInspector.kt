@@ -47,9 +47,9 @@ private const val MAX_CONNECTED = 6
 private const val MAX_SUGGESTED = 5
 
 /**
- * The side panel's inspector while the graph is shown: the selected note, as Finder's inspector shows a file, with its
- * name and a few lines, then what it connects to and what it could link to, under the panel's own section headers,
- * with Open always in reach at the panel's foot. A link just made can be undone here.
+ * The graph's card of the selected note, as Finder's inspector shows a file: its name and a few lines, then what it
+ * connects to and what it could link to, under section headers, with Open always in reach at its foot. A link just
+ * made can be undone here.
  */
 @Composable
 fun GraphInspector(

@@ -1,8 +1,6 @@
 package app.notekea.editor.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.sidepanel.SidePanelMode
-import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import app.notekea.core.presentation.FeedIntent
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FormatAction
@@ -204,12 +202,6 @@ sealed interface EditorIntent {
 
     /** The user finished dragging the side panel's edge to [widthDp]. */
     data class OnSidePanelResize(val widthDp: Int) : SidePanel
-
-    /** The side panel's Inspector | Chat control: it shows [mode]. */
-    data class OnSidePanelModeSelect(val mode: SidePanelMode) : SidePanel
-
-    /** A side panel section's header: the section folds or opens. */
-    data class OnSidePanelSectionToggle(val section: SidePanelSection) : SidePanel
 
     /** The header's arrows of a daily note: the daily note before ([step] -1) or after ([step] 1) is opened. */
     data class OnDayStep(val step: Int) : Navigation

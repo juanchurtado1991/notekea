@@ -28,7 +28,6 @@ import app.notekea.editor.presentation.sidepanel.WithSidePanel
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.GraphContent
-import app.notekea.graph.presentation.view.GraphInspector
 import app.notekea.query.presentation.QueryContent
 import app.notekea.resources.Res
 import app.notekea.resources.tab_missing_message
@@ -135,12 +134,6 @@ private fun WorkspaceBody(
 ) {
     val viewModels = context.viewModels
     val sidePanel = context.sidePanel
-    val activeEditor = viewModels.editors[workspaceState.workspace.activePane]
-    val activeEditorState by activeEditor.state.collectAsState()
-
-    val activeKind = workspaceState.workspace.activePath?.let { workspaceState.kindOf(path = it) }
-
-    val isNoteShown = activeKind == TabKind.NOTE
 
     val findNote = {
         viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES))
@@ -176,11 +169,7 @@ private fun WorkspaceBody(
         WithSidePanel(
             preferences = workspaceState.sidePanel,
             sidePanel = sidePanel,
-            platformConventions = state.platformConventions,
-            info = activeEditorState.info.takeIf { isNoteShown },
-            inspector = graphInspectorOf(viewModels = viewModels).takeIf {
-                activeKind == TabKind.GRAPH
-            }
+            platformConventions = state.platformConventions
         ) {
             FollowQueryBlocks(query = viewModels.query) {
                 PaneArea(state = state, context = context, onFindNote = findNote)
@@ -201,14 +190,6 @@ private fun PaneArea(state: VaultTreeState, context: PaneContext, onFindNote: ()
         startActions = startActionsOf(viewModels = viewModels, onFindNote = onFindNote),
         unsavedPaths = unsavedPathsOf(editors = viewModels.editors)
     ) { pane, path, kind -> PaneContent(pane = pane, path = path, kind = kind, context = context) }
-}
-
-/** What the side panel's inspector shows while the graph's tab is the active one. */
-private fun graphInspectorOf(viewModels: WorkspaceViewModels): @Composable () -> Unit = {
-    GraphInspector(
-        state = viewModels.graph.state.collectAsState().value,
-        onIntent = viewModels.graph::onIntent
-    )
 }
 
 /** The notes the panes' editors hold with changes not saved yet, for their tabs' dots. */

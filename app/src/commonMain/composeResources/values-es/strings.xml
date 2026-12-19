@@ -433,7 +433,6 @@
     <string name="settings_title">Ajustes</string>
     <string name="side_panel_minimize">Minimizar el panel lateral</string>
     <string name="side_panel_chat">Chat</string>
-    <string name="side_panel_inspector">Inspector</string>
     <string name="note_info_created">Creada</string>
     <string name="note_info_links">Enlaces</string>
     <string name="note_info_modified">Modificada</string>
@@ -442,7 +441,6 @@
     <string name="note_info_tags">Etiquetas</string>
     <string name="note_info_tasks">Tareas</string>
     <string name="note_info_tasks_value">%1$d de %2$d</string>
-    <string name="note_info_title">Información de la nota</string>
     <string name="note_info_words">Palabras</string>
     <string name="switcher_content_hint_message">Escribe palabras o una #etiqueta.</string>
     <string name="switcher_content_hint_title">Buscar dentro de tus notas</string>
@@ -780,6 +778,8 @@
         <item>Do</item>
     </string-array>
     <string name="graph_connected_to">Conectada con</string>
+    <string name="graph_details">Detalles de la nota</string>
+    <string name="graph_details_key">Espacio</string>
     <string name="graph_find">Buscar una nota</string>
     <string name="graph_depth_one">1</string>
     <string name="graph_depth_two">2</string>

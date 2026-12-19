@@ -41,7 +41,7 @@ class SidePanelHost(
 
     /**
      * Opens the panel if it floats, then gives the chat's question field the keyboard once it is laid out, which may
-     * take a few frames when the panel was on the inspector.
+     * take a few frames when the panel was hidden.
      */
     suspend fun focusChat() {
         if (isOverlay) isOverlayOpen = true
@@ -65,8 +65,6 @@ class SidePanelHost(
         fun isRequest(intent: EditorIntent): Boolean =
             intent == EditorIntent.OnSidePanelToggle ||
                 intent == EditorIntent.OnOutlineFocusRequest ||
-                intent is EditorIntent.OnSidePanelResize ||
-                intent is EditorIntent.OnSidePanelSectionToggle ||
-                intent is EditorIntent.OnSidePanelModeSelect
+                intent is EditorIntent.OnSidePanelResize
     }
 }
