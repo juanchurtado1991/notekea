@@ -59,10 +59,6 @@ fun SidePanel(
     info: NoteInfo?,
     modifier: Modifier = Modifier,
     inspector: (@Composable () -> Unit)? = null,
-    connections: @Composable ColumnScope.(
-        isOpen: Boolean,
-        onToggle: () -> Unit
-    ) -> Unit = { _, _ -> },
     chat: @Composable () -> Unit = {}
 ) {
     Surface(
@@ -94,8 +90,7 @@ fun SidePanel(
                         InspectorSections(
                             foldedSections = preferences.foldedSections,
                             actions = actions,
-                            info = info,
-                            connections = connections
+                            info = info
                         )
                     }
                 }
@@ -140,26 +135,16 @@ private fun PanelHeader(
     }
 }
 
-/**
- * The inspector's sections while a note is open: Connections, which take what Note info leaves and scroll inside it,
- * then Note info.
- */
+/** The inspector's section while a note is open: Note info (its connections are at the note's foot). */
 @Composable
 private fun InspectorSections(
     foldedSections: Set<SidePanelSection>,
     actions: SidePanelActions,
-    info: NoteInfo?,
-    connections: @Composable ColumnScope.(isOpen: Boolean, onToggle: () -> Unit) -> Unit
+    info: NoteInfo?
 ) {
     if (info == null) return
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.weight(weight = 1f, fill = false)) {
-            connections(SidePanelSection.CONNECTIONS !in foldedSections) {
-                actions.onSectionToggle(SidePanelSection.CONNECTIONS)
-            }
-        }
-
         NoteInfoSection(
             info = info,
             isOpen = SidePanelSection.NOTE_INFO !in foldedSections,
@@ -181,17 +166,9 @@ private fun MinimizeButton(platformConventions: PlatformConventions, onMinimize:
     )
 }
 
-/** A hairline between sections, then Note info: its rows while it is open. */
+/** Note info: its rows while it is open. */
 @Composable
 private fun NoteInfoSection(info: NoteInfo, isOpen: Boolean, actions: SidePanelActions) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = NotekeaDimensions.SpacingM, vertical = NotekeaDimensions.SpacingS)
-            .height(height = NotekeaDimensions.BorderWidth)
-            .background(color = MaterialTheme.colorScheme.outline)
-    )
-
     NotekeaSectionHeader(
         title = stringResource(resource = Res.string.note_info_title),
         isOpen = isOpen,

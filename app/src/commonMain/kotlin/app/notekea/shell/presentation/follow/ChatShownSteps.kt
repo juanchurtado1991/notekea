@@ -44,7 +44,8 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors
         ActionKind.SHOW_PANEL -> {
             showPanel(
                 panel = step.panel.orEmpty().lowercase(),
-                viewModels = viewModels
+                viewModels = viewModels,
+                editors = editors
             )
         }
 
@@ -75,7 +76,7 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors
     }
 }
 
-private fun showPanel(panel: String, viewModels: WorkspaceViewModels) {
+private fun showPanel(panel: String, viewModels: WorkspaceViewModels, editors: PaneEditors) {
     val workspace = viewModels.workspace
 
     when (panel) {
@@ -101,6 +102,10 @@ private fun showPanel(panel: String, viewModels: WorkspaceViewModels) {
 
         "query" -> {
             workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.QUERY))
+        }
+
+        "related", "backlinks" -> {
+            editors.revealActiveFoot()
         }
 
         else -> {

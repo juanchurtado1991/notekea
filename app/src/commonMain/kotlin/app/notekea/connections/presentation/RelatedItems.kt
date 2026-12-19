@@ -4,12 +4,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,70 +27,60 @@ import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaPassageRow
 import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.components.focusBorder
-import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
-import app.notekea.resources.related_empty
+import app.notekea.resources.connections_related
 import app.notekea.resources.related_error_index
 import app.notekea.resources.related_error_model
 import app.notekea.resources.related_insert_link
 import app.notekea.resources.related_linked
-import app.notekea.resources.related_not_ready
 import app.notekea.resources.related_open_beside
-import app.notekea.resources.related_too_long
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Connections' Related tab: a row per related note (name, folder, the passage that
- * matched) with Open to the side and Insert link on hover, a click opening it; or why there is none, bars standing in
- * for the rows the first time they are found; then "Already linked", folded unless opened.
+ * At the note's foot, "Related": a row per note related by meaning (name, folder, the passage that matched) with Open
+ * to the side and Insert link on hover, a click opening it; or the error that keeps them from showing; then "Already
+ * linked", folded unless opened. Left out while it has neither; [page] draws each item at the page's width.
  */
-@Composable
-fun RelatedList(
+fun LazyListScope.relatedItems(
     state: RelatedNotesState,
     onIntent: (RelatedNotesIntent) -> Unit,
-    actions: ConnectionActions
+    actions: ConnectionActions,
+    page: @Composable (content: @Composable () -> Unit) -> Unit
 ) {
-    val listState = rememberLazyListState()
+    if (state.related.isEmpty() && state.error == null) return
 
-    NotekeaLazyScrollArea(state = listState) {
-        LazyColumn(state = listState) {
-            item(key = STATUS_ITEM, contentType = STATUS_ITEM) {
-                Column {
-                    statusText(state = state)?.let { ConnectionsMuted(text = it) }
+    item(key = HEADER_ITEM, contentType = HEADER_ITEM) {
+        page {
+            Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingL))
 
-                    if (state.related.isEmpty() &&
-                        state.isLoading &&
-                        state.error == null
-                    ) {
-                        ConnectionsSkeleton()
-                    }
-                }
-            }
+            NotekeaSectionHeader(
+                title = stringResource(resource = Res.string.connections_related),
+                count = state.related.size.takeIf { it > 0 }
+            )
 
-            items(
-                items = state.related,
-                key = { it.path.value },
-                contentType = { RELATED_ITEM }
-            ) { RelatedRow(note = it, actions = actions) }
-
-            linkedItems(state = state, onIntent = onIntent, actions = actions)
+            errorText(error = state.error)?.let { ConnectionsMuted(text = it) }
         }
     }
+
+    items(
+        items = state.related,
+        key = { RELATED_PREFIX + it.path.value },
+        contentType = { RELATED_ITEM }
+    ) { page { RelatedRow(note = it, actions = actions) } }
+
+    linkedItems(state = state, onIntent = onIntent, actions = actions, page = page)
 }
 
-/** Why no row shows, if none does: the index not ready yet, an error, or nothing related. */
+/** Why the related notes cannot show: the search model or the index failed. */
 @Composable
-private fun statusText(state: RelatedNotesState): String? = when {
-    state.error == IndexRunError.Model -> stringResource(Res.string.related_error_model)
-    state.error == IndexRunError.Index -> stringResource(Res.string.related_error_index)
-    state.related.isNotEmpty() || state.isLoading -> null
-    state.isTooLong -> stringResource(Res.string.related_too_long)
-    !state.isIndexReady -> stringResource(Res.string.related_not_ready)
-    else -> stringResource(Res.string.related_empty)
+private fun errorText(error: IndexRunError?): String? = when (error) {
+    IndexRunError.Model -> stringResource(Res.string.related_error_model)
+    IndexRunError.Index -> stringResource(Res.string.related_error_index)
+    null -> null
 }
 
 @Composable
@@ -135,17 +125,20 @@ private fun RelatedRow(note: RelatedNote, actions: ConnectionActions) {
 private fun LazyListScope.linkedItems(
     state: RelatedNotesState,
     onIntent: (RelatedNotesIntent) -> Unit,
-    actions: ConnectionActions
+    actions: ConnectionActions,
+    page: @Composable (content: @Composable () -> Unit) -> Unit
 ) {
     if (state.linked.isEmpty()) return
 
     item(key = LINKED_HEADER_ITEM, contentType = LINKED_HEADER_ITEM) {
-        NotekeaSectionHeader(
-            title = stringResource(Res.string.related_linked),
-            isOpen = state.isLinkedOpen,
-            onToggle = { onIntent(RelatedNotesIntent.OnLinkedToggle) },
-            count = state.linked.size
-        )
+        page {
+            NotekeaSectionHeader(
+                title = stringResource(Res.string.related_linked),
+                isOpen = state.isLinkedOpen,
+                onToggle = { onIntent(RelatedNotesIntent.OnLinkedToggle) },
+                count = state.linked.size
+            )
+        }
     }
 
     if (!state.isLinkedOpen) return
@@ -157,71 +150,80 @@ private fun LazyListScope.linkedItems(
         },
         contentType = { LINKED_ITEM }
     ) { path ->
-        ConnectionMenu(
-            onOpen = { actions.onOpen(path) },
-            onOpenBeside = { actions.onOpenBeside(path) }
-        ) {
-            Text(
-                text = path.nameWithoutExtension,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusBorder(
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = MaterialTheme.shapes.small
-                    )
-                    .clickable(role = Role.Button) { actions.onOpen(path) }
-                    .pointerHoverIcon(icon = PointerIcon.Hand)
-                    .padding(
-                        horizontal = NotekeaDimensions.SpacingM,
-                        vertical = NotekeaDimensions.SpacingXs
-                    ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        page { LinkedRow(path = path, actions = actions) }
+    }
+}
+
+@Composable
+private fun LinkedRow(path: RelativePath, actions: ConnectionActions) {
+    ConnectionMenu(
+        onOpen = { actions.onOpen(path) },
+        onOpenBeside = { actions.onOpenBeside(path) }
+    ) {
+        Text(
+            text = path.nameWithoutExtension,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusBorder(
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = MaterialTheme.shapes.small
+                )
+                .clickable(role = Role.Button) { actions.onOpen(path) }
+                .pointerHoverIcon(icon = PointerIcon.Hand)
+                .padding(
+                    horizontal = NotekeaDimensions.SpacingM,
+                    vertical = NotekeaDimensions.SpacingXs
+                ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
 @Preview
 @Composable
-private fun RelatedListPreview() {
+private fun RelatedItemsPreview() {
     val snippet = PassageSnippet(
         text = PREVIEW_TEXT,
         highlight = 0..PREVIEW_TEXT.lastIndex
     )
 
+    val state = RelatedNotesState(
+        related = listOf(
+            RelatedNote(
+                path = RelativePath(value = PREVIEW_NOTE),
+                score = 1f,
+                snippet = snippet
+            )
+        ),
+        linked = listOf(RelativePath(value = PREVIEW_LINKED)),
+        isIndexReady = true
+    )
+
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)) {
-            RelatedList(
-                state = RelatedNotesState(
-                    related = listOf(
-                        RelatedNote(
-                            path = RelativePath(value = PREVIEW_NOTE),
-                            score = 1f,
-                            snippet = snippet
-                        )
-                    ),
-                    linked = listOf(RelativePath(value = PREVIEW_LINKED)),
-                    isIndexReady = true
-                ),
+        LazyColumn(modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)) {
+            relatedItems(
+                state = state,
                 onIntent = {},
                 actions = ConnectionActions(
                     onOpen = {},
                     onReveal = { _, _ -> },
                     onOpenBeside = {},
                     onInsertLink = {}
-                )
+                ),
+                page = { it() }
             )
         }
     }
 }
 
+private const val HEADER_ITEM = "related-header"
 private const val LINKED_HEADER_ITEM = "linked-header"
 private const val LINKED_ITEM = "linked"
 private const val LINKED_KEY_PREFIX = "linked:"
 private const val PREVIEW_HEIGHT_DP = 200
 private const val RELATED_ITEM = "related"
-private const val STATUS_ITEM = "status"
+private const val RELATED_PREFIX = "related:"
 private const val PREVIEW_NOTE = "Recipes/Tomato soup.md"
 private const val PREVIEW_LINKED = "Recipes/Weekly menu.md"
 private const val PREVIEW_TEXT = "Summer tomatoes from the beds make it sweeter."

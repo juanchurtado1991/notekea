@@ -23,6 +23,7 @@ import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.editor.presentation.EditorScreen
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.sidepanel.SidePanelHost
+import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.sidepanel.WithSidePanel
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
@@ -75,6 +76,7 @@ internal fun VaultWorkspace(
     panes: List<EditorPaneTools>,
     sidePanel: SidePanelHost,
     onSwitchVault: () -> Unit,
+    footer: NoteFooter? = null,
     searchIndex: @Composable () -> Unit = {},
     banner: @Composable () -> Unit = {}
 ) {
@@ -85,7 +87,7 @@ internal fun VaultWorkspace(
             state = state,
             workspaceState = workspaceState,
             vaultName = vaultName,
-            context = PaneContext(state, workspaceState, viewModels, panes, sidePanel),
+            context = PaneContext(state, workspaceState, viewModels, panes, sidePanel, footer),
             onSwitchVault = onSwitchVault,
             modifier = Modifier.weight(weight = 1f)
         )
@@ -385,7 +387,8 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
         sidePanel = context.sidePanel,
         isActive = context.workspaceState.workspace.activePane == pane,
         dayNeighbors = state.dayNeighbors.takeIf { state.selectedPath == path },
-        isBookmarked = path in state.bookmarks
+        isBookmarked = path in state.bookmarks,
+        footer = context.footer
     )
 }
 

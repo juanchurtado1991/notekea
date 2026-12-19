@@ -735,11 +735,10 @@
     <string name="chat_stopped">Stopped</string>
     <string name="checkbox_checked">marcada</string>
     <string name="checkbox_unchecked">sin marcar</string>
-    <string name="connections_linked">Enlazadas</string>
+    <string name="connections_linked_from">Enlazada desde</string>
+    <string name="connections_mentioned">Mencionada sin enlace</string>
     <string name="connections_open">Abrir</string>
     <string name="connections_related">Relacionadas</string>
-    <string name="connections_title">Conexiones</string>
-    <string name="connections_unlinked">Sin enlazar</string>
     <plurals name="mentions_count">
         <item quantity="one">1 mención</item>
         <item quantity="other">%1$d menciones</item>
@@ -747,15 +746,10 @@
     <string name="mentions_failed">No se pudo buscar en las notas.</string>
     <string name="mentions_link">Enlazar</string>
     <string name="mentions_link_failed">“%1$s” cambió mientras tanto, así que no se enlazó. Inténtalo de nuevo.</string>
-    <string name="mentions_linked_empty">Todavía ninguna otra nota enlaza aquí.</string>
-    <string name="mentions_unlinked_empty">Ninguna otra nota menciona “%1$s” sin un enlace.</string>
-    <string name="related_empty">Todavía no hay notas relacionadas. Aparecen a medida que crece la bóveda.</string>
     <string name="related_error_index">No se puede leer el índice de búsqueda en este momento.</string>
-    <string name="related_too_long">Esta nota es demasiado larga para compararla con las demás.</string>
     <string name="related_error_model">Las notas relacionadas necesitan el modelo de búsqueda, que no se pudo cargar.</string>
     <string name="related_insert_link">Insertar enlace</string>
     <string name="related_linked">Ya enlazada</string>
-    <string name="related_not_ready">Las notas relacionadas aparecen después de indexar.</string>
     <string name="related_open_beside">Abrir al lado</string>
     <string-array name="calendar_months">
         <item>Enero</item>
