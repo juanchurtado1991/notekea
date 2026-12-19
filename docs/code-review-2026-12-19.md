@@ -136,3 +136,22 @@ replay that asks the model nothing proves the prompts did not change. No GPU is 
   for a docs pass. Step 9 not started.
 - Proof: replay-only run of the eight suites and both pools, asked 0, missed 0. Measured against main on the PC:
   equal on suite and both batches, pool +1.
+
+### Second pass (same branch)
+
+- P1 fixed: a turn that ends without a model failure sets the model back to READY, and the panel keeps the turns
+  shown when the model failed, so the failed turn's Retry is reachable (`ChatModelFailedTest`, `ChatPanelTest`).
+- Step 5 done: `TurnState.found` holds `Found` entries typed by `FoundOrigin`. `isResult` and the bracket check
+  (`AnswerFigures`) are functions of the origin; a tool's result, a held call and a cut entry are told by their text,
+  as before, so both keep their old answers, quirks included (a tool's note starting with "(" is no result; a result
+  shown again counts as a bracketed loop line for figures). `FoundTest` pins it. The model sees the same texts.
+- Step 6, tool offers: two pure de-duplications (`OfferedTools.leftOf` for the ending tools of a turn that must end,
+  `ToolRegistry.without(names)` for withheld tools). Left as they are, as each decides at a different moment or would
+  offer other tools if joined: `Toolsets.of` (the work's set and the web's tools, once a turn), `TurnSetup.toolsOf`
+  (the route's withheld skills and recall), `OfferedTools.of` (each step: the only tool asked, made again, recall,
+  ending), and `StepLoop.heldOf`'s last-step `ending()`, which `AnswerFigures` does not take into account (joining them
+  would change what a held figure is told on the last step).
+- Copied words: one `CopiedWords` with an explicit `Copy` option (the text's own characters, or folded with spaces as
+  one and a slipped last word dropped); each reader keeps its results.
+- Step 8 rest: `ChatAsking` out of `ChatViewModel` (send, follow-ups, Retry, a turn's failure), `ViewModelHost`
+  unchanged; the dated history comments of the chat package moved to `docs/chat-history-notes.md`.
