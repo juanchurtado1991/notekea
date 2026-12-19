@@ -524,9 +524,12 @@ class ChatViewModel(
     // failure is the work's after it, and the turn stays as it ended.
     private fun failed(id: Long, throwable: Throwable) {
         val isAnswering = entryOf(id = id)?.isAnswering == true
-        if (!isAnswering) return logger.e(throwable = throwable) { AFTER_TURN_FAILED_MESSAGE }
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-        update(id = id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
+        val message = if (isAnswering) UNEXPECTED_ERROR_MESSAGE else AFTER_TURN_FAILED_MESSAGE
+        logger.e(throwable = throwable) { message }
+        if (isAnswering) update(id = id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
+
+        // Failed after its work too, the turn is kept as it ended: the history held it as still answering (the
+        // review of 2026-12-19, P6).
         keeping.save()
     }
 
