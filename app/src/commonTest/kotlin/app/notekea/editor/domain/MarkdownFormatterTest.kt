@@ -25,6 +25,27 @@ class MarkdownFormatterTest {
     }
 
     @Test
+    fun `strikethrough, highlight and inline code wrap the selection and unwrap it again`() {
+        val formats = listOf(
+            FormatAction.Strikethrough(placeholder = "x") to "~~",
+            FormatAction.Highlight(placeholder = "x") to "==",
+            FormatAction.InlineCode(placeholder = "x") to "`"
+        )
+
+        assertEquals(
+            expected = formats.map { (_, mark) ->
+                listOf("Mix ${mark}corn$mark flour" to "corn", "Mix corn flour" to "corn")
+            },
+            actual = formats.map { (action, mark) ->
+                listOf(
+                    apply(text = "Mix corn flour", selected = "corn", action = action),
+                    apply(text = "Mix ${mark}corn$mark flour", selected = "corn", action = action)
+                )
+            }
+        )
+    }
+
+    @Test
     fun `with the cursor in a word bold formats the word, and a selection holding the marks is unwrapped`() {
         assertEquals(
             expected = listOf(
@@ -169,13 +190,11 @@ class MarkdownFormatterTest {
     }
 
     @Test
-    fun `a table, a code block and a divider are blocks too`() {
+    fun `a table and a divider are blocks too`() {
         assertEquals(
             expected = listOf(
                 "| A | B |\n| --- | --- |\n| Text | Text |\n| Text | Text |\n| Text | Text |\n" to
                     "A",
-                "```\ncode\n```\n" to "code",
-                "```kotlin\ncode\n```\n" to "code",
                 "Intro\n\n---\n\n" to ""
             ),
             actual = listOf(
@@ -187,16 +206,6 @@ class MarkdownFormatterTest {
                         rows = 3,
                         cellText = "Text"
                     )
-                ),
-                apply(
-                    text = "",
-                    cursor = 0,
-                    action = FormatAction.CodeBlock(placeholder = "code")
-                ),
-                apply(
-                    text = "",
-                    cursor = 0,
-                    action = FormatAction.CodeBlock(placeholder = "code", language = "kotlin")
                 ),
                 apply(text = "Intro", cursor = 5, action = FormatAction.Divider)
             )
@@ -215,8 +224,7 @@ class MarkdownFormatterTest {
             expected = listOf(
                 "See [[Arepas]]" to "",
                 "See [[Arepas|the recipe]]" to "",
-                "Open [example](https://)" to "https://",
-                "Open [link text](https://)" to "link text"
+                "Open [example](https://example.com)" to ""
             ),
             actual = listOf(
                 apply(text = "See ", cursor = 4, action = link),
@@ -224,12 +232,7 @@ class MarkdownFormatterTest {
                 apply(
                     text = "Open example",
                     selected = "example",
-                    action = FormatAction.WebLink(placeholder = "link text")
-                ),
-                apply(
-                    text = "Open ",
-                    cursor = 5,
-                    action = FormatAction.WebLink(placeholder = "link text")
+                    action = FormatAction.WebLink(markdown = "[example](https://example.com)")
                 )
             )
         )

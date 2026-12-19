@@ -25,6 +25,9 @@ import app.notekea.resources.format_bold
 import app.notekea.resources.format_bullet_list
 import app.notekea.resources.format_checklist
 import app.notekea.resources.format_heading
+import app.notekea.resources.format_heading_4
+import app.notekea.resources.format_heading_5
+import app.notekea.resources.format_heading_6
 import app.notekea.resources.format_heading_large
 import app.notekea.resources.format_heading_medium
 import app.notekea.resources.format_heading_small
@@ -163,7 +166,7 @@ internal fun PlatformConventions.shortcutLabel(shortcut: Shortcut): String = sho
     operatingSystem = operatingSystem
 )
 
-/** Heading (a menu of three sizes), Bold and Italic. */
+/** Heading (a menu of six sizes), Bold and Italic. */
 @Composable
 private fun TextGroup(
     actions: FormatActions,
@@ -174,7 +177,10 @@ private fun TextGroup(
     val sizes = listOf(
         Res.string.format_heading_large,
         Res.string.format_heading_medium,
-        Res.string.format_heading_small
+        Res.string.format_heading_small,
+        Res.string.format_heading_4,
+        Res.string.format_heading_5,
+        Res.string.format_heading_6
     )
 
     NotekeaMenuButton(

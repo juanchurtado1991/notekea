@@ -13,7 +13,9 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBu
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.editor.domain.CodeLanguages
 import app.notekea.editor.domain.FormatAction
+import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyChoices
@@ -36,10 +38,17 @@ import app.notekea.resources.format_checklist
 import app.notekea.resources.format_code_block
 import app.notekea.resources.format_code_plain
 import app.notekea.resources.format_divider
+import app.notekea.resources.format_highlight
+import app.notekea.resources.format_inline_code
 import app.notekea.resources.format_more
+import app.notekea.resources.format_note_embed
+import app.notekea.resources.format_note_embed_hint
 import app.notekea.resources.format_note_link
 import app.notekea.resources.format_numbered_list
+import app.notekea.resources.format_query
+import app.notekea.resources.format_query_hint
 import app.notekea.resources.format_quote
+import app.notekea.resources.format_strikethrough
 import app.notekea.resources.format_study_card
 import app.notekea.resources.format_study_card_hint
 import app.notekea.resources.format_table
@@ -51,19 +60,7 @@ import app.notekea.resources.properties_add
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The languages of the Code block menu, by name and as written after the fence (the names Preview colors). */
-private val CODE_LANGUAGES = listOf(
-    "Python" to "python",
-    "JavaScript" to "javascript",
-    "TypeScript" to "typescript",
-    "Java" to "java",
-    "Kotlin" to "kotlin",
-    "C#" to "csharp",
-    "C++" to "cpp",
-    "Go" to "go",
-    "Rust" to "rust",
-    "Shell" to "shell"
-)
+private val NEW_QUERY = PieceContent.Query(text = FormatActions.QUERY_TEXT)
 
 /** The buttons [fit] leaves out of the bar, as items for the top of More: the links, the lists and the template. */
 @Composable
@@ -111,8 +108,9 @@ private fun overflowItems(
 }
 
 /**
- * The buttons that do not fit ([fit]) first, then the buttons used less often: Web link and Numbered list; Callout
- * and Code block (types beside the menu), Image or file; Add property; Quote, Divider, Table, Chart and Study card.
+ * The buttons that do not fit ([fit]) first, then the buttons used less often: Strikethrough, Highlight and Inline
+ * code; Web link and Numbered list; Callout and Code block (types beside the menu), Query, Image or file, Embed a note;
+ * Add property; Quote, Divider, Table, Chart and Study card.
  */
 @Composable
 internal fun MoreMenu(
@@ -137,27 +135,19 @@ internal fun MoreMenu(
         icon = NotekeaIcons.More,
         label = stringResource(resource = Res.string.format_more),
         sections = overflow + listOf(
+            textItems(actions = actions, format = format),
             listOf(
                 moreItem(
                     icon = NotekeaIcons.WebLink,
                     label = Res.string.format_web_link,
                     shortcutHint = shortcut
-                ) { format(actions.webLink) },
+                ) { onIntent(EditorIntent.OnPieceAdd(content = FormatActions.NEW_WEB_LINK)) },
                 moreItem(
                     icon = NotekeaIcons.NumberedList,
                     label = Res.string.format_numbered_list
                 ) { format(actions.numberedList) }
             ),
-            listOf(
-                calloutItem(actions = actions, format = format),
-                codeBlockItem(actions = actions, format = format),
-                NotekeaMenuItem(
-                    label = stringResource(resource = Res.string.format_attach),
-                    onClick = { onIntent(EditorIntent.OnAttachmentPick) },
-                    icon = NotekeaIcons.AttachFile,
-                    supportingText = stringResource(resource = Res.string.format_attach_hint)
-                )
-            ),
+            insertItems(actions = actions, format = format, onIntent = onIntent),
             listOf(addPropertyItem(choices = propertyChoices, onIntent = onIntent)),
             listOf(
                 moreItem(
@@ -186,6 +176,55 @@ internal fun MoreMenu(
         takesFocus = false
     )
 }
+
+/** What is put in the note whole: a callout, code, a query, a file and another note. */
+@Composable
+private fun insertItems(
+    actions: FormatActions,
+    format: (FormatAction) -> Unit,
+    onIntent: (EditorIntent) -> Unit
+): List<NotekeaMenuItem> = listOf(
+    calloutItem(actions = actions, format = format),
+    codeBlockItem(onIntent = onIntent),
+    NotekeaMenuItem(
+        label = stringResource(resource = Res.string.format_query),
+        onClick = { onIntent(EditorIntent.OnPieceAdd(content = NEW_QUERY)) },
+        icon = NotekeaIcons.Query,
+        supportingText = stringResource(resource = Res.string.format_query_hint)
+    ),
+    NotekeaMenuItem(
+        label = stringResource(resource = Res.string.format_attach),
+        onClick = { onIntent(EditorIntent.OnAttachmentPick) },
+        icon = NotekeaIcons.AttachFile,
+        supportingText = stringResource(resource = Res.string.format_attach_hint)
+    ),
+    NotekeaMenuItem(
+        label = stringResource(resource = Res.string.format_note_embed),
+        onClick = { onIntent(EditorIntent.OnNoteEmbedRequest) },
+        icon = NotekeaIcons.Note,
+        supportingText = stringResource(resource = Res.string.format_note_embed_hint)
+    )
+)
+
+/** The formats of words used less often than bold and italic. */
+@Composable
+private fun textItems(
+    actions: FormatActions,
+    format: (FormatAction) -> Unit
+): List<NotekeaMenuItem> = listOf(
+    moreItem(
+        icon = NotekeaIcons.Strikethrough,
+        label = Res.string.format_strikethrough
+    ) { format(actions.strikethrough) },
+    moreItem(
+        icon = NotekeaIcons.Highlight,
+        label = Res.string.format_highlight
+    ) { format(actions.highlight) },
+    moreItem(
+        icon = NotekeaIcons.InlineCode,
+        label = Res.string.format_inline_code
+    ) { format(actions.inlineCode) }
+)
 
 /** Add property: the properties of "Add property" beside the menu, those the note has not offered. */
 @Composable
@@ -236,16 +275,21 @@ private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit):
 
 /** Code block: plain text, then the most used languages, which Preview colors, beside the menu. */
 @Composable
-private fun codeBlockItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem {
+private fun codeBlockItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem {
+    val add = { language: String ->
+        val code = PieceContent.Code(language = language, text = "")
+        onIntent(EditorIntent.OnPieceAdd(content = code))
+    }
+
     val plain = NotekeaMenuItem(
         label = stringResource(resource = Res.string.format_code_plain),
-        onClick = { format(actions.codeBlock(language = "")) }
+        onClick = { add("") }
     )
 
-    val languages = CODE_LANGUAGES.map { (name, fence) ->
+    val languages = CodeLanguages.BY_NAME.map { (name, fence) ->
         NotekeaMenuItem(
             label = name,
-            onClick = { format(actions.codeBlock(language = fence)) }
+            onClick = { add(fence) }
         )
     }
 
