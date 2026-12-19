@@ -10,7 +10,8 @@ import kotlinx.coroutines.Job
 
 /**
  * How [ChatViewModel] starts a turn: what is typed, a reply to a question back, a button's request or a Retry, each
- * a new entry answered by [answering]. [launchTurn] starts its work with the given failure handler, [log] logs one.
+ * a new entry answered by [answering]. [launchTurn] starts its work with the given failure handler, [log] logs one,
+ * [onEnded] is told of each turn answered as it ended.
  */
 internal class ChatAsking(
     private val host: ChatHost,
@@ -20,7 +21,8 @@ internal class ChatAsking(
     private val attaching: ChatAttaching,
     private val work: ChatTurnWork,
     private val launchTurn: (onError: (Throwable) -> Unit, block: suspend () -> Unit) -> Job,
-    private val log: (throwable: Throwable, message: String) -> Unit
+    private val log: (throwable: Throwable, message: String) -> Unit,
+    private val onEnded: (entry: ChatEntry?) -> Unit
 ) {
     private var nextId = 0L
 
@@ -148,6 +150,7 @@ internal class ChatAsking(
         val turn = launchTurn({ failed(id = id, throwable = it) }) {
             keeping.compactIfIdle()
             answering.answer(entry = entry, task = task)
+            onEnded(entryOf(id = id))
             siteSearch.offer(id = id)
             keeping.save()
         }
