@@ -183,3 +183,24 @@ private fun ChatNotFoundPreview() {
         }
     }
 }
+
+@Preview
+@Composable
+private fun ChatStoppedClipPreview() {
+    val page = SourcePage(
+        url = "https://example.com/docs/store",
+        about = "Set up an online store",
+        section = "Web sources/Docs.md"
+    )
+
+    NotekeaPreviewThemes {
+        ChatStoppedClip(
+            entry = ChatPreviewData.answered.copy(
+                sites = listOf("example.com"),
+                sitePages = listOf(page),
+                pickedPages = setOf(page.url)
+            ),
+            onIntent = {}
+        )
+    }
+}
