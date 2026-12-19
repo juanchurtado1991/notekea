@@ -2,12 +2,13 @@ package app.notekea.editor.domain
 
 import app.notekea.core.notes.domain.CardLine
 
-/** A block of a deck's note that holds only study cards, each with where its line starts in the block. */
+/** A block of a deck's note that holds only study cards, each with its place in the block. */
 data class DeckBlock(val cards: List<PlacedCard>) {
-    /** A card of the block, its line starting [start] characters into it. */
+    /** A card of the block: its line is at [line] of it, and with its schedule's line under it, at [whole]. */
     data class PlacedCard(
         val card: CardLine,
-        val start: Int
+        val line: IntRange,
+        val whole: IntRange = line
     )
 
     companion object {
@@ -25,7 +26,23 @@ data class DeckBlock(val cards: List<PlacedCard>) {
                         !CardLine.isSchedule(line = line)
 
                 if (isOther) return null
-                if (card != null) cards += PlacedCard(card = card, start = start)
+                val range = start until start + line.length
+
+                val isScheduleOfLast =
+                    card == null &&
+                        line.isNotBlank() &&
+                        cards.isNotEmpty()
+
+                if (card != null) {
+                    cards += PlacedCard(card = card, line = range)
+                } else if (isScheduleOfLast) {
+                    val scheduled = cards.last()
+
+                    cards[cards.lastIndex] = scheduled.copy(
+                        whole = scheduled.line.first..range.last
+                    )
+                }
+
                 start += line.length + 1
             }
 
