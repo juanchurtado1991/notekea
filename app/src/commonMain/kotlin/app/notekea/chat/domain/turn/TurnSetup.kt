@@ -43,6 +43,16 @@ internal object TurnSetup {
     fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> =
         notes.filterNot { MemoryNote.isOwn(path = it.file.path) }
 
+    /** The [own] notes a task asked of a note or a folder means: those in its [scope], or all of them. */
+    fun lookedOf(
+        own: List<NoteEntry>,
+        scope: Set<RelativePath>?
+    ): List<NoteEntry> = scope?.let { only ->
+        own.filter {
+            it.file.path in only
+        }
+    } ?: own
+
     /**
      * [context] as the turn's [tools] may use it: the app's themes are named only to the work that sets one. Beside a
      * note's, in an empty vault the only names the E4B read, they became a folder ("Themes"), a tag searched ("sky")

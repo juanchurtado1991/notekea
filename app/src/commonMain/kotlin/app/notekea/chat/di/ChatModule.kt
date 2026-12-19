@@ -20,8 +20,8 @@ import app.notekea.chat.domain.replies.HelpGuideSource
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.tools.lookup.PagePassages
-import app.notekea.chat.domain.turn.ChatLoop
 import app.notekea.chat.domain.turn.RunTurnUseCase
+import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.TextNotesReader
 import app.notekea.chat.presentation.viewmodel.ChatSources
@@ -85,7 +85,7 @@ val chatModule = module {
         )
     }
 
-    factoryOf(::ChatLoop)
+    factoryOf(::TurnRouter)
     factoryOf(::AnswerHelpUseCase)
     factoryOf(::DescribeVaultUseCase)
     factoryOf(::CompactChatUseCase)
@@ -108,7 +108,9 @@ val chatModule = module {
             clipboard = get(),
             llmEngine = get(),
             sources = ChatSources(answerFromPages = get(), sourceSites = getOrNull()),
-            loop = get(),
+            runTurn = get(),
+            router = get(),
+            preferencesStore = get(),
             documentReader = getOrNull()
         )
     }

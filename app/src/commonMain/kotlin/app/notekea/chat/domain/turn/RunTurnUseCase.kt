@@ -104,8 +104,7 @@ class RunTurnUseCase(
         members = ConditionMembers(llmEngine, modelJson, vaultGuide)
     )
 
-    /** What a message asks, said before its turn starts: whether it goes on with the one before, keeps or searches. */
-    val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
+    private val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
 
     operator fun invoke(
         task: String,
@@ -115,7 +114,9 @@ class RunTurnUseCase(
         openNote: RelativePath?,
         scope: Set<RelativePath>? = null
     ): Flow<AgentStep> = flow {
-        val said = DictatedText(words = ModelWordsReader(llmEngine, modelJson)).of(task = task)
+        // One reader a turn: what it was asked once is remembered.
+        val words = ModelWordsReader(llmEngine, modelJson)
+        val said = DictatedText(words = words).of(task = task)
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         // The route: the kind of work, the skill that fits it, and whether it needs the web.
@@ -145,7 +146,7 @@ class RunTurnUseCase(
         )
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
-        val state = started(said, vaultPath, notes, context, route, remembered, openNote, scope)
+        val state = started(said, vaultPath, notes, context, route, remembered, openNote, scope, words)
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {
@@ -166,18 +167,15 @@ class RunTurnUseCase(
         route: TurnRoute,
         remembered: List<MemoryLine>,
         openNote: RelativePath?,
-        scope: Set<RelativePath>?
+        scope: Set<RelativePath>?,
+        words: ModelWordsReader
     ): TurnState {
         val relevant = TurnSetup.relevantOf(task, remembered, route.isWeb)
 
         val own = TurnSetup.ownOf(notes = notes)
 
         // Asked of a note or a folder, the task means only notes there.
-        val looked = scope?.let { only ->
-            own.filter {
-                it.file.path in only
-            }
-        } ?: own
+        val looked = TurnSetup.lookedOf(own = own, scope = scope)
 
         val frame = TurnSetup
             .frameOf(task, vaultPath, looked, relevant, route.kind, context, frames, openNote)
@@ -202,7 +200,7 @@ class RunTurnUseCase(
             lastAnswer = context.history.lastOrNull()?.reply,
             waiting = context.waiting,
             reading = route.asked?.after(done = context.done),
-            words = ModelWordsReader(llmEngine, modelJson),
+            words = words,
             templates = vaultSettings?.templates(vaultPath = vaultPath)?.folder
         )
 

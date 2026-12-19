@@ -12,13 +12,13 @@ import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.replies.AnswerHelpUseCase
 import app.notekea.chat.domain.replies.ConverseUseCase
 import app.notekea.chat.domain.replies.DescribeVaultUseCase
-import app.notekea.chat.domain.turn.ChatLoop
+import app.notekea.chat.domain.turn.RunTurnUseCase
+import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
-import app.notekea.chat.presentation.model.stopped
 import app.notekea.chat.presentation.model.working
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.domain.time.LocalCalendar
@@ -27,13 +27,13 @@ import app.notekea.core.logging.domain.TextClipboard
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
-import kotlinx.coroutines.Job
 import kotlin.time.Clock
 
 /**
- * The chat of the vault at [vaultPath]: requests worked on by the agent's loop ([ChatLoop]) one at a time, the
+ * The chat of the vault at [vaultPath]: requests worked on by the agent's loop ([RunTurnUseCase]) one at a time, the
  * answer shown as it is written, kept in the vault's history ([historyStore]); the model in use is looked at when the
  * chat shows, so it can offer Settings → AI model instead of a question field that cannot answer.
  */
@@ -51,7 +51,9 @@ class ChatViewModel(
     private val clipboard: TextClipboard,
     private val llmEngine: LlmEngine,
     sources: ChatSources,
-    loop: ChatLoop,
+    runTurn: RunTurnUseCase,
+    router: TurnRouter,
+    preferencesStore: AppPreferencesStore,
     documentReader: DocumentReader? = null
 ) : BaseViewModel<ChatState, ChatIntent, ChatEffect>(initialState = ChatState()) {
 
@@ -131,7 +133,9 @@ class ChatViewModel(
         vaultPath = vaultPath,
         actions = actions,
         host = host,
-        loop = loop
+        runTurn = runTurn,
+        router = router,
+        preferencesStore = preferencesStore
     )
 
     private val answering = ChatAnswering(
@@ -145,11 +149,9 @@ class ChatViewModel(
     private var activeNote: RelativePath? = null
     private var nextId = 0L
 
-    // The work of the turns, answers and clips alike, which Stop and Clear end: a clip of an older turn runs beside
-    // a new question (the code review of 2026-12-01).
     private val modelCheck = ChatModelCheck(llmEngine = llmEngine, host = host)
 
-    private val turns = mutableListOf<Job>()
+    private val work = ChatTurnWork(host = host, keeping = keeping)
 
     init {
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
@@ -174,7 +176,7 @@ class ChatViewModel(
             }
 
             ChatIntent.OnStop -> {
-                stop()
+                work.stop()
             }
 
             is ChatIntent.OnScopeSelect -> {
@@ -292,7 +294,7 @@ class ChatViewModel(
             is ChatIntent.OnSiteSearch,
             is ChatIntent.OnSitePageToggle,
             is ChatIntent.OnSiteClip -> {
-                siteSearch.on(intent = intent)?.let { track(turn = it) }
+                siteSearch.on(intent = intent)?.let { work.track(turn = it) }
             }
 
             is ChatIntent.OnOfferedClick -> {
@@ -341,7 +343,7 @@ class ChatViewModel(
     private fun entryOf(id: Long): ChatEntry? = state.value.entries.firstOrNull { it.id == id }
 
     override fun onCleared() {
-        endTurns()
+        work.endAll()
         super.onCleared()
     }
 
@@ -391,7 +393,7 @@ class ChatViewModel(
         if (state.value.isAnswering) return
 
         if (failed.error == ChatError.Clip) {
-            siteSearch.clip(id = id)?.let { track(turn = it) }
+            siteSearch.clip(id = id)?.let { work.track(turn = it) }
             return
         }
 
@@ -453,17 +455,7 @@ class ChatViewModel(
             keeping.save()
         }
 
-        track(turn = turn)
-    }
-
-    private fun track(turn: Job) {
-        turns.removeAll { it.isCompleted }
-        turns += turn
-    }
-
-    private fun endTurns() {
-        turns.forEach { it.cancel() }
-        turns.clear()
+        work.track(turn = turn)
     }
 
     // The turn is written to the history once, when its work ends.
@@ -472,21 +464,8 @@ class ChatViewModel(
         if (step is AnswerStep.Failed) modelCheck.noteOf(error = step.error)
     }
 
-    /** Stops the answers being written; their text so far stays, with the citations they already hold. */
-    private fun stop() {
-        val answering = state.value.entries.filter { it.isAnswering }
-        if (answering.isEmpty()) return
-        endTurns()
-
-        answering.forEach { entry ->
-            update(id = entry.id) { it.stopped() }
-        }
-
-        keeping.save()
-    }
-
     private fun clear() {
-        endTurns()
+        work.endAll()
         keeping.clear()
         reduce { it.copy(entries = emptyList(), contextUsage = 0f) }
     }

@@ -22,8 +22,8 @@ import app.notekea.chat.domain.replies.HelpGuide
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.tools.web.pagePassagesOf
-import app.notekea.chat.domain.turn.ChatLoop
 import app.notekea.chat.domain.turn.RunTurnUseCase
+import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.writing.CardMaker
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.PageProblem
@@ -369,10 +369,9 @@ class ChatProbeChatModelTest {
                 answerFromPages = AnswerFromPagesUseCase(llmEngine = engine),
                 sourceSites = null
             ),
-            loop = ChatLoop(
-                runTurn = loopOf(runner = runner, answer = answer, cache = cache, cards = cards),
-                preferencesStore = FakeAppPreferencesStore()
-            )
+            runTurn = loopOf(runner = runner, answer = answer, cache = cache, cards = cards),
+            router = TurnRouter(llmEngine = calling, modelJson = GhostModelJson()),
+            preferencesStore = FakeAppPreferencesStore()
         )
     }
 
