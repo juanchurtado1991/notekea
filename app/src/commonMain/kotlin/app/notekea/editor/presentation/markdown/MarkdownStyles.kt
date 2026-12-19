@@ -55,9 +55,11 @@ class MarkdownStyles(
             return MarkdownStyles(
                 byKind = mapOf(
                     HighlightKind.BOLD to SpanStyle(fontWeight = FontWeight.Bold),
+                    HighlightKind.CALLOUT_TITLE to SpanStyle(fontWeight = FontWeight.SemiBold),
                     // A code block's background is drawn behind its whole lines, as a block, by the editor.
                     HighlightKind.CODE_BLOCK to code.copy(background = Color.Unspecified),
                     HighlightKind.CODE_INLINE to code,
+                    // Behind a file's icon and name, as a drawn text has it.
                     HighlightKind.HEADING_1 to headings[0],
                     HighlightKind.HEADING_2 to headings[1],
                     HighlightKind.HEADING_3 to headings[2],
