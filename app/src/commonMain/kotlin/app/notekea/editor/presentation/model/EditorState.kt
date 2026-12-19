@@ -30,9 +30,6 @@ data class EditorState(
     val find: FindState? = null,
     val isSourceMode: Boolean = false,
     val isRevealing: Boolean = false,
-    // A passage selected only to be read (a source cited in the chat): while it is the selection, its lines do not
-    // show their Markdown marks.
-    val shownPassage: IntRange? = null,
     val attachments: List<AttachmentView> = emptyList(),
     val actionError: NotesError? = null,
     val videoCompression: VideoCompression? = null,
@@ -48,6 +45,7 @@ data class EditorState(
     val customProperties: List<CustomProperty> = emptyList(),
     val info: NoteInfo = NoteInfo(),
     val bodyStartLine: Int = 0,
+    val pieceDraft: PieceDraft? = null,
     val cardDraft: CardDraft? = null,
     val chartPick: ChartPick? = null,
     // A note tagged as a deck shows its study cards as cards.

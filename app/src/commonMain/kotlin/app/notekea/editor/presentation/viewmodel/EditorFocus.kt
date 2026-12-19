@@ -1,7 +1,6 @@
 package app.notekea.editor.presentation.viewmodel
 
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.TitleHeading
@@ -25,9 +24,6 @@ internal class EditorFocus(
     // A place of a note to select once it opens: a mention chosen in Connections, dropped if another note opens
     // instead.
     private var revealed: Pair<RelativePath, IntRange>? = null
-
-    // Whether the place waiting in [revealed] is only shown: selected to be read, without the keyboard.
-    private var isRevealedShownOnly = false
 
     /** Another note ([path]) is about to open: the open one's cursor is kept, and a request for a third one dropped. */
     fun leave(path: RelativePath?) {
@@ -60,10 +56,7 @@ internal class EditorFocus(
 
     /** Called once the open note is shown: the text takes the keyboard when a request waited for it. */
     fun onShown(path: RelativePath) {
-        revealed?.takeIf { it.first == path }?.let { (_, range) ->
-            select(range = range, isShownOnly = isRevealedShownOnly)
-        }
-
+        revealed?.takeIf { it.first == path }?.let { (_, range) -> select(range = range) }
         if (pending == path) focusText()
     }
 
@@ -78,31 +71,22 @@ internal class EditorFocus(
         }
 
         if (isOpen) {
-            select(range = range, isShownOnly = isShownOnly)
+            select(range = range)
             if (!isShownOnly) focusText()
         } else {
             revealed = path to range
-            isRevealedShownOnly = isShownOnly
 
             // A passage only shown leaves the keyboard where it is: in the chat, to go on asking.
             pending = path.takeIf { !isShownOnly }
         }
     }
 
-    private fun select(range: IntRange, isShownOnly: Boolean) {
+    private fun select(range: IntRange) {
         revealed = null
-
         val length = host.buffer.text.length
         val start = range.first.coerceAtMost(length)
         val end = (range.last + 1).coerceAtMost(length)
-
-        host.reduce {
-            it.copy(
-                isRevealing = true,
-                shownPassage = (start until end).takeIf { isShownOnly }
-            )
-        }
-
+        host.reduce { it.copy(isRevealing = true) }
         host.buffer.edit { selection = TextRange(start = start, end = end) }
     }
 

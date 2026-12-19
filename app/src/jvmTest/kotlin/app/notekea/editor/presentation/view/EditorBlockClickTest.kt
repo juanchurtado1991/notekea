@@ -3,7 +3,8 @@ package app.notekea.editor.presentation.view
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextRange
@@ -35,7 +36,11 @@ class EditorBlockClickTest {
             }
         }
 
-        onNodeWithText(text = CLICKED).performMouseInput { click() }
+        // The text field holds the whole note, so the line is also in it.
+        onNode(
+            matcher = hasText(text = CLICKED, substring = true) and !hasSetTextAction()
+        ).performMouseInput { click() }
+
         waitForIdle()
 
         val line = BODY.indexOf(string = CLICKED).let {

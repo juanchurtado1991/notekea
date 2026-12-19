@@ -77,7 +77,6 @@ fun EditorContent(
             listState = listState,
             focusRequester = focusRequester,
             isSource = { currentState.value.isSourceMode },
-            shownPassage = { currentState.value.shownPassage },
             isDeck = { currentState.value.isDeck }
         )
     }
@@ -118,6 +117,19 @@ fun EditorContent(
             )
         }
     }
+
+    state
+        .pieceDraft
+        ?.takeUnless { it.isPickingNote }
+        ?.let { draft ->
+            PieceDialog(
+                draft = draft,
+                onNotePick = { onIntent(EditorIntent.OnLinkNotePick(link = it)) },
+                onSave = { onIntent(EditorIntent.OnPieceSave(content = it)) },
+                onRemoveLink = { onIntent(EditorIntent.OnLinkRemove) },
+                onClose = { onIntent(EditorIntent.OnPieceClose) }
+            )
+        }
 
     state.cardDraft?.let { draft ->
         CardDialog(

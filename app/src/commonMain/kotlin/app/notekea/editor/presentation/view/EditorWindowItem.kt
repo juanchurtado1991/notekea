@@ -34,14 +34,15 @@ import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
  * The list's item of the cursor's blocks: the text field ([EditorWindow]) with their pictures and query tables under
- * it. With the cursor under its block's text, past a blank line, the block is drawn (with Find's [marks]) and the
- * field is under it; a block that is one table is drawn with its bar, the field over the cell being edited.
+ * it. With the cursor under its block's text the block is drawn (with Find's [marks]) and the field is under it; a
+ * table is drawn with its bar, the field over the cell being edited; and a card is drawn selected, its field unseen.
  */
 @Composable
 internal fun EditorWindowItem(
@@ -58,21 +59,14 @@ internal fun EditorWindowItem(
     val table = page.table
     val cell = page.cell
     val underStart = page.underStart
+    val card = page.card
     val place = remember(page) { CellPlace() }
 
-    val frame = if (cell == null) {
-        Modifier
-    } else {
-        Modifier
-            .background(color = MaterialTheme.colorScheme.surface)
-            .border(
-                width = NotekeaDimensions.BorderWidth,
-                color = MaterialTheme.colorScheme.primary
-            )
-            .padding(all = NotekeaDimensions.TableCellPadding)
-    }
+    val frame = if (cell == null) Modifier else cellFrame()
 
     KeepInCell(page = page)
+    KeepCardSelected(page = page)
+    ForgetTypedLine(page = page)
 
     Layout(
         content = {
@@ -81,6 +75,7 @@ internal fun EditorWindowItem(
                 platformConventions = platformConventions,
                 onIntent = onIntent,
                 find = find,
+                attachments = attachments,
                 modifier = frame
             )
 
@@ -108,6 +103,20 @@ internal fun EditorWindowItem(
                         )
                     }
 
+                    card != null -> {
+                        EditorBlockCard(
+                            card = card,
+                            text = page.items.textOf(
+                                text = page.buffer.text,
+                                block = page.items.window.first
+                            ),
+                            attachments = attachments,
+                            onIntent = onIntent,
+                            marks = marks,
+                            isSelected = page.hasFocus
+                        )
+                    }
+
                     // Source is the note as written: no pictures nor query tables under it.
                     !isSource -> {
                         WindowEmbeds(page = page, attachments = attachments, onIntent = onIntent)
@@ -116,16 +125,30 @@ internal fun EditorWindowItem(
             }
         },
         modifier = modifier.fillMaxWidth().clipToBounds().onPlaced { place.container = it },
-        measurePolicy = windowPolicy(isBlockDrawn = page.isBlockDrawn, place = place, cell = cell)
+        measurePolicy = windowPolicy(
+            isBlockDrawn = page.isBlockDrawn,
+            isCard = card != null,
+            place = place,
+            cell = cell
+        )
     )
 }
 
+/** The edge and the margins of the field while it is over a table's cell. */
+@Composable
+private fun cellFrame(): Modifier = Modifier
+    .background(color = MaterialTheme.colorScheme.surface)
+    .border(width = NotekeaDimensions.BorderWidth, color = MaterialTheme.colorScheme.primary)
+    .padding(all = NotekeaDimensions.TableCellPadding)
+
 /**
  * Where the text field (the first child) and what is drawn with it (the second) go: the field over the [cell] being
- * edited, where [place] says it is, or under the drawn block, or over its pictures when the block is not drawn.
+ * edited, where [place] says it is, or under the drawn block, or over its pictures when the block is not drawn. The
+ * field of a card ([isCard]) is there only for its keys: it takes no room and is not seen.
  */
 private fun windowPolicy(
     isBlockDrawn: Boolean,
+    isCard: Boolean,
     place: CellPlace,
     cell: TableCell?
 ) = MeasurePolicy { measurables, constraints ->
@@ -142,15 +165,17 @@ private fun windowPolicy(
         )
     }
 
-    val field = measurables[0].measure(constraints = overCell ?: loose)
+    val ownConstraints = if (isCard) loose.copy(maxHeight = 1) else loose
+    val field = measurables[0].measure(constraints = overCell ?: ownConstraints)
 
     val fieldTop = when {
         cell != null -> rect?.top?.roundToInt() ?: 0
+        isCard -> 0
         isBlockDrawn -> rest.height
         else -> 0
     }
 
-    val height = if (cell == null) {
+    val height = if (cell == null && !isCard) {
         field.height + rest.height
     } else {
         max(
@@ -160,7 +185,8 @@ private fun windowPolicy(
     }
 
     // Until the table says where the cell is, the field is not shown: it would cover the table.
-    val fieldAlpha = if (cell != null && rect == null) 0f else 1f
+    val isUnseen = isCard || (cell != null && rect == null)
+    val fieldAlpha = if (isUnseen) 0f else 1f
 
     layout(width = constraints.maxWidth, height = height) {
         rest.place(
@@ -212,7 +238,6 @@ private fun WindowBlock(
         onCellClick = { row, column, x ->
             page.clickCell(block = block, row = row, column = column, x = x)
         },
-        onCardClick = { page.clickCard(block = block, start = it) },
         isDeck = isDeck,
         marks = marks
     )
@@ -281,6 +306,30 @@ private fun KeepInCell(page: EditorPageState) {
             .collect {
                 page.buffer.edit { selection = TextRange(index = it) }
             }
+    }
+}
+
+/** A click, an arrow or an undo that leaves the cursor in a card selects the card whole. */
+@Composable
+private fun KeepCardSelected(page: EditorPageState) {
+    LaunchedEffect(page) {
+        snapshotFlow { page.strayCardSelection() }
+            .filterNotNull()
+            .collect {
+                page.buffer.edit { selection = it }
+            }
+    }
+}
+
+/** A line the cursor left is written: coming back to it does not take its card apart again. */
+@Composable
+private fun ForgetTypedLine(page: EditorPageState) {
+    LaunchedEffect(page) {
+        snapshotFlow {
+            page.typedLine != null && page.writtenAt == null
+        }
+            .filter { it }
+            .collect { page.typedLine = null }
     }
 }
 
