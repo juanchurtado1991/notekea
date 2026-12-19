@@ -38,10 +38,22 @@ sealed interface ChatIntent {
     data class OnAnswerSave(
         val id: Long,
         val request: String
-    ) : ChatIntent
+    ) : AnswerButton
+
+    /**
+     * A button under an answer that asks or keeps something: done only while no turn is answering, as no second
+     * turn runs beside one; else nothing it goes with is kept, and the offer it answers stays open.
+     */
+    sealed interface AnswerButton : ChatIntent
+
+    /** New note of the offer to keep what the web said under entry [id]: [request] asked, and the offer goes. */
+    data class OnWebSave(
+        val id: Long,
+        val request: String
+    ) : AnswerButton
 
     /** The offer to keep what the web said under entry [id], answered: it goes. */
-    data class OnWebSaveClose(val id: Long) : ChatIntent
+    data class OnWebSaveClose(val id: Long) : AnswerButton
 
     /** What the person expected of entry [id], chosen under its thumbs down. */
     data class OnFeedbackExpected(
@@ -135,7 +147,7 @@ sealed interface ChatIntent {
     data class OnFollowUp(
         val id: Long,
         val text: String
-    ) : ChatIntent
+    ) : AnswerButton
 
     /** A file dropped on the chat: taken, dragged over, removed, or asked of with one of its actions. */
     sealed interface AttachIntent : ChatIntent
@@ -156,7 +168,7 @@ sealed interface ChatIntent {
     sealed interface MemoryIntent : ChatIntent
 
     /** Remember was ticked under a question back and an answer chosen: [line] goes into the chat's memory. */
-    data class OnRemember(val line: String) : MemoryIntent
+    data class OnRemember(val line: String) : MemoryIntent, AnswerButton
 
     /** Forget, on a step that used a line of the chat's memory: [line] is taken out of it. */
     data class OnMemoryForget(val line: String) : MemoryIntent
