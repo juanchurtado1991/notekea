@@ -28,12 +28,14 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-private const val BACKGROUND_ALPHA = 0.08f
+/** How much of a callout's color is in its card, here and behind its text in the editor. */
+internal const val CALLOUT_BACKGROUND_ALPHA = 0.08f
 private const val PREVIEW_BODY = "Soak the beans overnight, or the soup takes twice as long."
 private const val PREVIEW_TITLE = "Tip"
 private const val PREVIEW_WARNING = "Hot oil"
@@ -42,7 +44,7 @@ private const val PREVIEW_WIDTH_DP = 480
 /**
  * A callout card (an Obsidian `> [!type]` block, drawn): a background tinted with [color], a header with [icon]
  * and the [title], and the [content] under it. With [onToggle] the callout folds: the header shows a chevron and a
- * click on it shows or hides the content ([isExpanded]); its title is then not selectable, so quick clicks fold it.
+ * click on it shows or hides the content ([isExpanded]), [gap] under it; its title is then not selectable.
  */
 @Composable
 fun NotekeaCallout(
@@ -52,6 +54,7 @@ fun NotekeaCallout(
     modifier: Modifier = Modifier,
     isExpanded: Boolean = true,
     onToggle: (() -> Unit)? = null,
+    gap: Dp = NotekeaDimensions.SpacingS,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = MaterialTheme.shapes.small
@@ -60,9 +63,9 @@ fun NotekeaCallout(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape = shape)
-            .background(color = color.copy(alpha = BACKGROUND_ALPHA))
+            .background(color = color.copy(alpha = CALLOUT_BACKGROUND_ALPHA))
             .padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        verticalArrangement = Arrangement.spacedBy(space = gap)
     ) {
         if (onToggle == null) {
             CalloutHeader(
