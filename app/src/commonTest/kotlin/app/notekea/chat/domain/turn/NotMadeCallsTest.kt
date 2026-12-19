@@ -1,7 +1,11 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.context.ContextBudget
+import app.notekea.chat.domain.loop.MadeCalls
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.ShowTools
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
@@ -60,6 +64,54 @@ class NotMadeCallsTest {
             message = "$calls calls"
         )
     }
+
+    @Test
+    fun `holds that each tell something new are progress, the same call told the same again is not`() =
+        runTest {
+            val state = TurnState(
+                task = "what do my notes say",
+                context = ActionContext(today = "2026-12-19"),
+                system = "",
+                tools = ToolRegistry(tools = listOf(AnswerTool())),
+                turn = TurnSetup.contextOf(
+                    task = "what do my notes say",
+                    vaultPath = VAULT,
+                    notes = emptyList(),
+                    today = "2026-12-19",
+                    remembered = emptyList(),
+                    openNote = null
+                ),
+                budget = ContextBudget(
+                    llmEngine = FakeLlmEngine(),
+                    tokens = 8_000,
+                    fixed = "",
+                    replyTokens = 0
+                )
+            )
+
+            (1..8).forEach {
+                val answer = ToolCall(
+                    name = AnswerTool.NAME,
+                    arguments = mapOf(AnswerTool.TEXT to "answer $it")
+                )
+
+                MadeCalls.notMade(call = answer, told = "(read note $it first)", state = state)
+            }
+
+            val progressed = state.repeated.size
+
+            val same = ToolCall(
+                name = AnswerTool.NAME,
+                arguments = mapOf(AnswerTool.TEXT to "answer 1")
+            )
+
+            MadeCalls.notMade(call = same, told = "(read note 1 first)", state = state)
+
+            assertEquals(
+                expected = listOf(0, 1),
+                actual = listOf(progressed, state.repeated.size)
+            )
+        }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
