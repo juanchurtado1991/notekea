@@ -103,6 +103,18 @@ asks a small question when it needs one (`WordsQuestions`); **never add a word l
 what was tried are in `docs/dogfood-2026-12.md`, the last section. Next is **point 8**: 998 s or less over the same 46
 conversations (1248 s before), with the suite, both batches and the pool no lower.
 
+**2026-12-19, `fix/chat-review-1219` (the developer's goal: fix the review of 2026-12-19 step by step, no worse
+than main):** 21 of the 23 bugs of `docs/code-review-2026-12-19.md` fixed, each with a test that fails without it,
+plus two more an independent review found (a held call that tells something new is progress, not a repeat; a clip's
+model failure shows on the model). Left for the developer: P1 (an existing test expects FAILED after EngineFailed) and
+T8 (a deliberate rule, `RewrittenAppendTest`). Architecture steps 1–4 and 6–8 done: packages by stage (`plan/` and
+`agent/` gone), no `ChatLoop`, one `ModelQuestion`, `TurnUnderstanding`, the read-first holds in `ChatRules`,
+`RunTurnUseCase` split into `TurnStart` and `StepLoop`. Step 5 (typed transcript) skipped: two prefix rules disagree,
+so byte-identical prompts could not be promised. The refactor was proven by a replay-only run (`-PchatReplayOnly`):
+the eight suites and both pools asked the model nothing and gave the same results. Measured on this PC's GPU against
+main measured there too: suite 58/66 (main 58), first batch 26/32 (26), sealed batch 30/32 (30), pool 389+391 = 780
+(main 388+391 = 779), no note changed unasked, none lost.
+
 **2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
 what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,
 not enough memory or a model that failed, Settings shows the chat's notice (`ModelNotice`, Sync's steps kept) and
