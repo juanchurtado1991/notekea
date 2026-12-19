@@ -92,6 +92,16 @@ internal class TurnEnd(
         }
     }
 
+    /**
+     * [step], an end that shows no card (the guide's reply, steps shown, the web's sources to pick), unless the turn
+     * added changes: then their card, as an answer ends, for that end would drop them unsaid.
+     */
+    suspend fun cardOr(
+        step: AgentStep,
+        state: TurnState,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep = if (state.turn.work.changes.isEmpty()) step else reviewed("", state, report)
+
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
     suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
         task = state.task,

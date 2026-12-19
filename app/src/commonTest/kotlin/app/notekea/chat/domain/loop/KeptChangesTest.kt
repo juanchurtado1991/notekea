@@ -7,9 +7,11 @@ import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.tool.app.ShowTools
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.chat.domain.tool.work.HandTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -35,7 +37,9 @@ class KeptChangesTest {
                     ChangeTools.setProperty,
                     ChangeTools.append,
                     AnswerTool(),
-                    ProposeTool()
+                    ProposeTool(),
+                    ShowTools.of { false }.first(),
+                    HandTool.help
                 )
             )
         )
@@ -200,6 +204,29 @@ class KeptChangesTest {
             }
         )
     }
+
+    // The review of 2026-12-19 (L3): a turn that ended on a note opened or on the app's guide dropped the changes it
+    // had added, unsaid.
+    @Test
+    fun `a turn that ends on a note shown or on the guide ends on the card of its changes`() =
+        runTest {
+            val rated = set(property = RATING, value = "4")
+
+            val ends = listOf(
+                """{"tool":"open_note","note":"Books/Sapiens"}""",
+                """{"tool":"help"}"""
+            )
+
+            assertEquals(
+                expected = listOf(listOf<String?>("4"), listOf("4")),
+                actual = ends.map { end ->
+                    proposed(
+                        task = "set the rating of Sapiens to 4 and open it",
+                        calls = listOf(rated, end)
+                    ).map { it.value }
+                }
+            )
+        }
 
     private fun append(text: String) = """{"tool":"append","note":"Books/Sapiens","text":"$text"}"""
 
