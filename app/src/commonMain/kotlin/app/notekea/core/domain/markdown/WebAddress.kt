@@ -1,0 +1,55 @@
+package app.notekea.core.domain.markdown
+
+/** Addresses of the web in a note: the ones written alone, which are links too, and the ones typed for a new link. */
+object WebAddress {
+    /** An address alone in a text, without the punctuation after it; a `(` in it has its `)`. */
+    val BARE = Regex(
+        pattern = "(?<![\\w/])https?://(?:[^\\s<>()|]|\\([^\\s<>()|]*\\))*" +
+            "(?:[^\\s<>()|?!.,:;*_~'\"\\]\\[`]|\\([^\\s<>()|]*\\))",
+        option = RegexOption.IGNORE_CASE
+    )
+    private const val DEFAULT_SCHEME = "https://"
+    private const val MAIL_SCHEME = "mailto:"
+    private val HOST = "(?:localhost|[^\\s/?#:.@]+(?:\\.[^\\s/?#:.@]+)+|\\[[0-9a-fA-F:]+])"
+
+    private val VALID = listOf(
+        Regex(
+            pattern = "https?://(?:[^\\s/?#@]+@)?$HOST(?::\\d{1,5})?(?:[/?#]\\S*)?",
+            option = RegexOption.IGNORE_CASE
+        ),
+        Regex(pattern = "mailto:[^\\s@]+@[^\\s@]+", option = RegexOption.IGNORE_CASE),
+        Regex(
+            pattern = "(?!https?:)[A-Za-z][A-Za-z0-9+.-]*://\\S+",
+            option = RegexOption.IGNORE_CASE
+        )
+    )
+    private val SCHEME = Regex(
+        pattern = "^(?:[a-z][a-z0-9+.-]*://|mailto:)",
+        option = RegexOption.IGNORE_CASE
+    )
+
+    /** A link's own title, as in `[text](address "title")`. */
+    private val TITLE = Regex(pattern = "\\s+(?:\"[^\"]*\"|'[^']*')$")
+
+    /** [typed] as a link's address, with `https://` when it names no scheme; null when it leads nowhere. */
+    fun completed(typed: String): String? {
+        val trimmed = typed.trim()
+        val title = TITLE.find(input = trimmed)?.value.orEmpty()
+        val address = trimmed.removeSuffix(suffix = title)
+        val hasScheme = SCHEME.containsMatchIn(input = address)
+        val whole = if (hasScheme) address else DEFAULT_SCHEME + address
+
+        return (whole + title).takeIf {
+            VALID.any { it.matches(input = whole) }
+        }
+    }
+
+    /**
+     * Whether the link to [address] that shows [text] is one its button edits: it has a text of its own, or it is an
+     * address of the web alone. The others (`a@b.com`) are edited as text.
+     */
+    fun isEditable(address: String, text: String): Boolean {
+        val hasOwnText = address != text && address != MAIL_SCHEME + text
+        return hasOwnText || BARE.matches(input = address)
+    }
+}
