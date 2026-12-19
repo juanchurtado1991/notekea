@@ -56,7 +56,7 @@ class RunTurnUseCase(
         finalAnswer = AgentFinalAnswer(llmEngine = llmEngine),
         proposal = proposal,
         review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson),
-        isAboutPerson = { router.isAboutPerson(task = it) },
+        isAboutPerson = { understanding.isAboutPerson(task = it) },
         webQueryOf = { webQuery.of(task = it) }
     )
 

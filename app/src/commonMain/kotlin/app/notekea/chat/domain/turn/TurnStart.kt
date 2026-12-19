@@ -109,6 +109,7 @@ internal class TurnStart(
             kind = route.kind,
             isWeb = route.isWeb,
             isPrivate = route.isPrivate,
+            aboutPerson = route.aboutPerson,
             reading = route.asked,
             budget = budgetOf(system, task, named)
         )
