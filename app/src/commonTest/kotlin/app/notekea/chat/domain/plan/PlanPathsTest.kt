@@ -172,6 +172,30 @@ class PlanPathsTest {
         )
     }
 
+    @Test
+    fun `words cut inside another word never name a task or a line`() {
+        val tasks = listOf("Steak", "Recall invoice", "Brew tea").map {
+            NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
+        }
+
+        val lines = listOf("Current balance: 40", "- Pay rent")
+
+        assertEquals(
+            expected = listOf<Any>(
+                TaskMatch.One(task = tasks[2]),
+                TaskMatch.None,
+                LineMatch.One(at = 1, line = "- Pay rent"),
+                LineMatch.None
+            ),
+            actual = listOf(
+                TaskMatch.of(tasks = tasks, wanted = "tea"),
+                TaskMatch.of(tasks = tasks, wanted = "call"),
+                LineMatch.of(lines = lines, wanted = "rent"),
+                LineMatch.of(lines = lines, wanted = "bal")
+            )
+        )
+    }
+
     // Dev, 2026-11-24: the Gemma E4B could only write "Payouts v2" as "Payout s v2", and no call found the note.
     @Test
     fun `a name split or joined by the model is the one note of the same letters, and two such notes are none`() {
