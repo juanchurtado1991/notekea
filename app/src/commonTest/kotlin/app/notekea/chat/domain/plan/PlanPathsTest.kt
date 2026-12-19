@@ -86,6 +86,32 @@ class PlanPathsTest {
         )
     }
 
+    // The review of 2026-12-19 (T7): a rename to "Retro 2026.md" was registered as "Retro 2026.md.md", and one to a
+    // name the writer refuses failed at Do it.
+    @Test
+    fun `a rename gives the name the writer gives, which a later step finds`() {
+        val checked = check(
+            steps = listOf(
+                step(ActionKind.RENAME, TITLE to "Retro 2026.md", notes = RETRO),
+                tagged(name = "Retro 2026"),
+                step(ActionKind.RENAME, TITLE to "Lisbon: 2026?", notes = listOf("Lisbon"))
+            ),
+            notes = notes,
+            openNote = null
+        ) as Outcome.Success
+
+        assertEquals(
+            expected = listOf("Retro 2026", "Retro 2026.md", "Lisbon 2026"),
+            actual = checked.value.let {
+                listOf(
+                    it[0].title,
+                    it[1].notes.single().value,
+                    it[2].title
+                )
+            }
+        )
+    }
+
     // The drop's probe of 2026-12-05: cards of the notes a text was made into named their index, and were refused.
     @Test
     fun `a later step finds the index of notes made from a text by the folder's name`() {
