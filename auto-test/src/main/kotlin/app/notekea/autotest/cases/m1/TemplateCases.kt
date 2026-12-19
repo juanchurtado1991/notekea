@@ -5,12 +5,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import app.notekea.autotest.clickInTree
-import app.notekea.autotest.expectInOutline
 import app.notekea.autotest.expectNoResult
-import app.notekea.autotest.inOutline
+import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
 import app.notekea.autotest.openVault
@@ -267,27 +268,21 @@ private fun CaseScope.waitForNameField(name: String) {
     }
 }
 
-// Both panels open 340 dp wide on a first launch: a row of the tree and a row of the outline span their panel.
+/** The sidebar and the side panel are as wide: a row of the tree spans one, the chat's title starts the other. */
 private fun CaseScope.expectSameWidths() {
-    expectInOutline(heading = "Ingredients")
+    expectSidePanel()
 
     val tree = treeRow(text = WELCOME).fetchSemanticsNode().boundsInRoot.width
+    val window = ui.onAllNodes(matcher = isRoot()).onFirst().fetchSemanticsNode().size.width
 
-    val outline = treeRowOf(text = "Ingredients")
+    val title = ui
+        .onAllNodes(matcher = hasText(text = "Chat"))
+        .fetchSemanticsNodes()
+        .maxOf { it.boundsInRoot.left }
 
-    if (abs(tree - outline) > PANEL_WIDTH_SLACK) {
-        throw CaseFailure(message = "expected the panels as wide, $tree and $outline")
-    }
-}
+    val panel = window - title
 
-private fun CaseScope.treeRowOf(text: String): Float {
-    val nodes = ui.onAllNodes(matcher = inOutline(heading = text))
-    val count = nodes.fetchSemanticsNodes().size
-
-    return (0 until count).maxOf { nodes[it].fetchSemanticsNode().boundsInRoot.left }.let { left ->
-        (0 until count)
-            .map { nodes[it].fetchSemanticsNode().boundsInRoot }
-            .first { it.left == left }
-            .width
+    if (abs(tree - panel) > PANEL_WIDTH_SLACK) {
+        throw CaseFailure(message = "expected the panels as wide, $tree and $panel")
     }
 }

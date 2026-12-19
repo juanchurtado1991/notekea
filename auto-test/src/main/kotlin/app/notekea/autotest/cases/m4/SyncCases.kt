@@ -8,6 +8,7 @@ import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.cases.m3.MODEL_CASE_TIMEOUT
 import app.notekea.autotest.cases.m3.awaitReply
 import app.notekea.autotest.cases.m3.expectAnyText
+import app.notekea.autotest.expectNoSidePanel
 import app.notekea.autotest.notekea
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -228,6 +229,10 @@ private fun SuiteBuilder.helpWithoutModel() {
         title = "Without a chat model Ask about Settings has no field: it says so, and Choose a model shows AI model"
     ) {
         openPlayground()
+
+        // The chat beside the notes offers Choose a model too.
+        clickIcon(label = "Minimize side panel")
+        expectNoSidePanel()
         clickIcon(label = "Settings")
         expectText(text = "No AI model yet")
         expectNoText(text = HELP_FIELD)
