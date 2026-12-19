@@ -49,8 +49,8 @@ private fun SuiteBuilder.toolbarButtons() {
         clickIcon(label = "More")
 
         listOf(
-            "Web link", "Numbered list", "Callout", "Code block", "Image or file", "Add property", "Quote", "Divider",
-            "Table"
+            "Strikethrough", "Highlight", "Inline code", "Web link", "Numbered list", "Callout", "Code block", "Query",
+            "Image or file", "Add property", "Quote", "Divider", "Table"
         ).forEach { expectText(text = it) }
 
         press(key = Key.Escape)
@@ -87,6 +87,10 @@ private fun SuiteBuilder.headingAndEmphasis() {
         expectSelected(words = "bold text")
         type(text = "soft")
         expectInNote(text = "Markdown yet.**soft**")
+        select(words = "fresh")
+        clickIcon(label = "More")
+        click(text = "Highlight")
+        expectInNote(text = "==fresh==")
         expectFile(path = FORMATTING_FILE, containing = "## Weekend arepas")
     }
 }
@@ -159,9 +163,9 @@ private fun SuiteBuilder.webLinkAndTags() {
         openFormatting()
         select(words = "hot pan")
         press(shortcut = Mod + Shift + Key.K)
-        expectInNote(text = "[hot pan](https://)")
-        expectSelected(words = "https://")
-        type(text = "https://example.com")
+        expectText(text = "Address")
+        type(text = "example.com")
+        press(key = Key.Enter)
         expectInNote(text = "[hot pan](https://example.com)")
         cursorAt(words = "Weekend arepas")
         clickIcon(label = "Tag")
