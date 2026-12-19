@@ -2,6 +2,7 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.presentation.model.ChatEntry
@@ -124,8 +125,9 @@ internal class ChatSiteSearch(
             )
         }
 
-        // Null while nothing is clipped.
+        // Null while nothing is clipped; the model's failure, if it failed to answer.
         var answer: String? = null
+        var failure: ChatError? = null
 
         try {
             val clipped = sites.clip(
@@ -141,13 +143,15 @@ internal class ChatSiteSearch(
             if (clipped.isNotEmpty()) {
                 answer = ""
 
-                answerFromPages(question = entry.question, pages = clipped).collect { text ->
-                    answer = text
-                    host.update(id) { it.copy(answer = text) }
+                answerFromPages(question = entry.question, pages = clipped).collect { step ->
+                    if (step is AnswerStep.Failed) failure = step.error
+                    if (step !is AnswerStep.Writing) return@collect
+                    answer = step.text
+                    host.update(id) { it.copy(answer = step.text) }
                 }
             }
         } finally {
-            ended(id = id, answer = answer, pages = entry.sitePages)
+            ended(id = id, answer = answer, pages = entry.sitePages, failure = failure)
         }
 
         onAnswered()
@@ -155,13 +159,32 @@ internal class ChatSiteSearch(
 
     // The turn ends on [answer], while it still answers. The code review of 2026-11-22: a clip answer
     // that was stopped was written here as not found or answered, when its work was cancelled.
-    private fun ended(id: Long, answer: String?, pages: List<SourcePage>?) = host.update(id) {
-        if (it.isAnswering) it.endedOn(answer = answer, pages = pages) else it
+    private fun ended(
+        id: Long,
+        answer: String?,
+        pages: List<SourcePage>?,
+        failure: ChatError?
+    ) = host.update(id) {
+        if (it.isAnswering) it.endedOn(answer = answer, pages = pages, failure = failure) else it
     }
 
     // Nothing clipped is the clip's failure, not the pages' silence (the code review of 2026-12-01: offline, it
-    // said not found, with no error and no retry): its [pages] come back for Retry to clip again.
-    private fun ChatEntry.endedOn(answer: String?, pages: List<SourcePage>?): ChatEntry {
+    // said not found, with no error and no retry): its [pages] come back for Retry to clip again. A model that failed
+    // on the answer is its [failure], with Retry.
+    private fun ChatEntry.endedOn(
+        answer: String?,
+        pages: List<SourcePage>?,
+        failure: ChatError?
+    ): ChatEntry {
+        if (failure != null) {
+            return copy(
+                step = ChatStep.DONE,
+                progress = null,
+                outcome = TurnOutcome.FAILED,
+                error = failure
+            )
+        }
+
         if (answer == null) {
             return copy(
                 step = ChatStep.DONE,
