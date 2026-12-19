@@ -112,6 +112,19 @@ for the outline): the panel is the chat's alone (`SidePanel`), the outline is da
 the connections are items at the end of the note's list (`mentionItems`, `relatedItems`, `NoteFooter`), Note info is
 the line under the title (`NoteMetaLine`, its table in `NotekeaCardTooltip`) and the graph's selected note a card on
 its map (`GraphContent.InspectorCard`). Properties are chips and the formatting bar one capsule without a fill.
+The text never turns into Markdown under the cursor, except in Source: `InlineMarkdown` and `LineOpening` read the
+elements and the line marks, `ShownTextBuilder` hides them, `KeepMarks` (`MarkEditing`) and `MarkKeys` keep an edit from
+leaving one alone, and `EditorQuotes` draws a quote or a callout around the text being written. A file's own line, a
+divider, a code block and a deck's study cards are blocks of their own (`BlockReader`, `NoteCard`), always drawn
+(`EditorBlockCard`): the field is there only for the keys (`CardKeys`, `CardInput`). Code, queries, links and YouTube
+videos are edited in `PieceDialog`, through `PieceText` and `EditorPieces`; a link's note is picked in the quick
+switcher (`PieceDraft.isPickingNote`), and `WebAddress` says what a web address is. The line being typed is not yet a
+study card nor code's fence (`TypedLine`, `EditorPageState.writtenAt`), and Enter at its end writes the whole element
+(`LineCompletion`). A drawn block is laid out as the field writes it (`isAsWritten`, `ListGlyphs`), what goes over a
+text is composed in its frame (`WithText`), and `FollowWindow` keeps the page still as the field changes block. Known
+limits: a picture inside a sentence goes under the block while the cursor is in it; with several blocks selected their
+cards show as text with the pictures under it; code and files inside a list or a quote stay text; footnotes, math,
+Mermaid and comments show as written.
 
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
@@ -822,14 +835,13 @@ developer (Windows), each with Notekea QA and their guide (`qa/GUIDE_*.md`).
     taller than its lines in the field.
   - Test Buddy's `scrollTo` and `clickWords` look for the node that draws a text, and scroll lazy lists to it: the
     window's field says the whole note but draws only its blocks.
-  - Auto-Test case 1.15-05 was rewritten: in Edit an embed shows its frame, and its line as written only while the
-    cursor is in its block.
+  - Auto-Test case 1.15-05: an embed shows its frame, also with the cursor on it (2026-12-18).
   - A list cannot be scrolled while it measures: what follows state the list writes waits a frame first
     (`showCursor` in `EditorListEffects`).
   - A drawn block keeps the height of the blank lines that end it, so the page does not move when the window does;
     Preview is a little looser than it was.
-  - While the cursor is in a block, its embedded files and query tables show under the whole block, not under
-    their own lines, and their lines show as written.
+  - While several blocks are selected, their embedded files and query tables show under the whole selection, not
+    under their own lines.
   - Find's marks in a drawn block are searched in the drawn text, which has no Markdown marks, and are painted when
     the block is drawn: tables, code blocks and callout titles take no mark (the renderer draws them without the
     hook), and a match the marks of the note's text split shows marked though Find does not count it. The match
