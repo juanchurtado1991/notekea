@@ -10,8 +10,8 @@ import kotlin.test.assertEquals
 class AnswerLinksTest {
     @Test
     fun `a link to a site the turn never saw is taken out, and a page read keeps its link`() {
-        val known =
-            "read \"Greenhouse\": status active\nfetch https://en.wikipedia.org/wiki/Lisbon: 545,000"
+        val known = "read \"Greenhouse\": status active\nread \"Budget 2026\": total 9,600 USD\n" +
+            "fetch https://en.wikipedia.org/wiki/Lisbon: 545,000"
 
         assertEquals(
             expected = listOf(
@@ -25,6 +25,21 @@ class AnswerLinksTest {
                 "The total is **9,600 USD**, in [Budget 2026](https://example.com/budget-2026).",
                 "Rosa's phone is **8855-2310** [read \"Rosa Quesada\"](https://example.com/notes/Rosa%20Quesada).",
                 "Lisbon has 545,000 people [Wikipedia](https://en.wikipedia.org/wiki/Lisbon)."
+            ).map { AnswerLinks.kept(answer = it, known = known) }
+        )
+    }
+
+    // Step 9 of the review of 2026-12-19: no list of empty words, in two languages, says which words of a made-up
+    // link go; those the turn never saw go with it, in any language, and those it read stay.
+    @Test
+    fun `a made-up link's words stay only when the turn has seen them`() {
+        val known = "read \"Arepas\": corn flour and salt"
+
+        assertEquals(
+            expected = listOf("Corn flour, from Arepas.", "Corn flour."),
+            actual = listOf(
+                "Corn flour, from [Arepas](https://example.com/arepas).",
+                "Corn flour [Quelle](https://example.com/arepas)."
             ).map { AnswerLinks.kept(answer = it, known = known) }
         )
     }
