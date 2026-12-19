@@ -39,6 +39,8 @@ import app.notekea.resources.card_dialog_explanation
 import app.notekea.resources.card_dialog_missing
 import app.notekea.resources.card_dialog_question
 import app.notekea.resources.card_dialog_title
+import app.notekea.resources.deck_card_edit_title
+import app.notekea.resources.piece_save
 import org.jetbrains.compose.resources.stringResource
 
 private const val DIALOG_WIDTH_DP = 440
@@ -46,7 +48,7 @@ private const val PREVIEW_ANSWER = "650 USD"
 
 /**
  * A study card written by hand: its question and its answer (the selection, when there was one), added at the note's
- * end with [onAdd]; a field left empty is said, and nothing is added.
+ * end with [onAdd], or the note's own card, saved with it; a field left empty is said, and nothing is written.
  */
 @Composable
 internal fun CardDialog(
@@ -54,7 +56,7 @@ internal fun CardDialog(
     onAdd: (question: String, answer: String) -> Unit,
     onClose: () -> Unit
 ) {
-    var question by rememberSaveable { mutableStateOf(value = "") }
+    var question by rememberSaveable { mutableStateOf(value = draft.question) }
     var answer by rememberSaveable { mutableStateOf(value = draft.answer) }
     var isMissing by rememberSaveable { mutableStateOf(value = false) }
     val missing = stringResource(resource = Res.string.card_dialog_missing)
@@ -67,11 +69,15 @@ internal fun CardDialog(
         if (!isMissing) onAdd(question.trim(), answer.trim())
     }
 
+    val title = if (draft.isNew) Res.string.card_dialog_title else Res.string.deck_card_edit_title
+    val done = if (draft.isNew) Res.string.card_dialog_add else Res.string.piece_save
+    val explanation = stringResource(resource = Res.string.card_dialog_explanation)
+
     NotekeaFormDialog(
-        title = stringResource(resource = Res.string.card_dialog_title),
+        title = stringResource(resource = title),
         onDismiss = onClose,
         modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = stringResource(resource = Res.string.card_dialog_explanation)
+        explanation = explanation.takeIf { draft.isNew }
     ) {
         CardField(
             label = stringResource(resource = Res.string.card_dialog_question),
@@ -106,10 +112,7 @@ internal fun CardDialog(
                 style = NotekeaButtonStyle.SECONDARY
             )
 
-            NotekeaButton(
-                text = stringResource(resource = Res.string.card_dialog_add),
-                onClick = submit
-            )
+            NotekeaButton(text = stringResource(resource = done), onClick = submit)
         }
     }
 }

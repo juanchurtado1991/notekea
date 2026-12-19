@@ -13,6 +13,7 @@ data class CardLine(
         val SCHEDULE = Regex(pattern = "<!--SR:!(\\d{4})-(\\d{2})-(\\d{2}),(\\d+),(\\d+)-->")
         val SOURCE = Regex(pattern = "<!--source:(.*?)-->")
         private const val LIST_MARK = "- "
+        private val BREAK = Regex(pattern = "\\s*\\n\\s*")
 
         /** The card [line] holds; null when it holds none, or only half of one. */
         fun of(line: String): CardLine? {
@@ -34,6 +35,28 @@ data class CardLine(
             if (isHalf) return null
             return CardLine(question = question, answer = answer)
         }
+
+        /** The card's [line] with another [question] and [answer]; its place in a list and what is after them stay. */
+        fun rewritten(line: String, question: String, answer: String): String {
+            val indent = line.takeWhile { it.isWhitespace() }
+            val isItem = line.startsWith(prefix = LIST_MARK, startIndex = indent.length)
+            val mark = if (isItem) LIST_MARK else ""
+
+            val kept = (SOURCE.findAll(input = line) + SCHEDULE.findAll(input = line))
+                .sortedBy { it.range.first }
+                .joinToString(separator = "") {
+                    " " + it.value
+                }
+
+            return indent + mark + oneLine(text = question) + SEPARATOR +
+                oneLine(text = answer) + kept
+        }
+
+        /** A card is one line, and its first `::` ends its question. */
+        private fun oneLine(text: String): String = text
+            .replace(regex = BREAK, replacement = " ")
+            .replace(oldValue = SEPARATOR, newValue = ":")
+            .trim()
 
         /** Whether [line] is only a card's schedule, written on the line below the card's. */
         fun isSchedule(line: String): Boolean = SCHEDULE.matches(input = line.trim())
