@@ -31,11 +31,18 @@ class NoteMetaLineScreenTest {
                 "${stats.doneTasks} of ${stats.tasks} tasks done"
 
             val before = onAllNodesWithText(text = "Reading time").fetchSemanticsNodes().size
-            onNodeWithText(text = line, substring = true).performMouseInput { moveTo(position = center) }
+
+            onNodeWithText(text = line, substring = true).performMouseInput {
+                moveTo(position = center)
+            }
+
             mainClock.advanceTimeBy(milliseconds = HOVER_MILLIS)
             val after = onAllNodesWithText(text = "Reading time").fetchSemanticsNodes().size
 
-            assertEquals(expected = 0 to 1, actual = before to after)
+            assertEquals(
+                expected = 0 to 1,
+                actual = before to after
+            )
         }
 
     @Test
@@ -44,9 +51,16 @@ class NoteMetaLineScreenTest {
         showHeader(info = NoteInfo(stats = stats))
 
         val shown = onAllNodesWithText(text = "10 words · 1 min read").fetchSemanticsNodes().size
-        val tasks = onAllNodesWithText(text = "tasks done", substring = true).fetchSemanticsNodes().size
 
-        assertEquals(expected = 1 to 0, actual = shown to tasks)
+        val tasks = onAllNodesWithText(
+            text = "tasks done",
+            substring = true
+        ).fetchSemanticsNodes().size
+
+        assertEquals(
+            expected = 1 to 0,
+            actual = shown to tasks
+        )
     }
 
     private fun ComposeUiTest.showHeader(info: NoteInfo) {

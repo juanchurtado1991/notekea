@@ -2,6 +2,8 @@ package app.notekea.editor.presentation.view
 
 import androidx.compose.runtime.Stable
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * How a pane is asked to scroll its note to its foot, where the note's connections are: the chat's "show backlinks"
@@ -16,8 +18,11 @@ class FootReveal {
         requests.trySend(element = Unit)
     }
 
-    /** Runs [scroll] for every request, until the note's list leaves the screen. */
-    suspend fun onReveal(scroll: suspend () -> Unit) {
-        for (request in requests) scroll()
+    /**
+     * Runs [scroll] for every request, until the note's list leaves the screen. Each in its own job: the person
+     * scrolling meanwhile cancels that one, not the requests after it.
+     */
+    suspend fun onReveal(scroll: suspend () -> Unit) = coroutineScope {
+        for (request in requests) launch { scroll() }
     }
 }

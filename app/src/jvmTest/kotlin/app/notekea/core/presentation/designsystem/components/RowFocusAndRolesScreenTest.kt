@@ -1,6 +1,7 @@
 package app.notekea.core.presentation.designsystem.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -16,14 +17,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.connections.presentation.ConnectionActions
-import app.notekea.core.notes.domain.index.IndexRunError
-import app.notekea.connections.presentation.relatedItems
-import androidx.compose.foundation.lazy.LazyColumn
 import app.notekea.connections.presentation.RelatedNotesState
+import app.notekea.connections.presentation.relatedItems
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons

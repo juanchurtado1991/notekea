@@ -23,9 +23,9 @@ import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.editor.presentation.EditorScreen
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.sidepanel.SidePanelHost
-import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.sidepanel.WithSidePanel
 import app.notekea.editor.presentation.view.EditorPaneTools
+import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.GraphContent
 import app.notekea.query.presentation.QueryContent

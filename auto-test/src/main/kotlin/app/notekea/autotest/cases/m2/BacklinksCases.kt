@@ -12,10 +12,11 @@ private const val AREPAS = "Arepas"
 private const val AREPAS_TEXT = "pre-cooked corn flour"
 private const val TASKS_LINE = "Buy flour for the arepas"
 private const val OPEN_AREPAS =
-    "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
-        "diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y mira Conexiones en el panel de la derecha."
+    "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la " +
+        "barra de abajo diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y " +
+        "baja hasta el pie de la nota."
 
-/** The cases of 2.5, backlinks (`MVP_SMOKE_TEST.md`): "Linked from" and "Mentioned without a link" at the note's foot. */
+/** The cases of 2.5 (`MVP_SMOKE_TEST.md`): "Linked from" and "Mentioned without a link" at the note's foot. */
 fun SuiteBuilder.backlinksCases() {
     linkedMentions()
     linkUnlinked()

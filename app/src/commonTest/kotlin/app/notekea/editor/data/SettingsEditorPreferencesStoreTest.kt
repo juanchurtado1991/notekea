@@ -35,20 +35,21 @@ class SettingsEditorPreferencesStoreTest {
         }
 
     @Test
-    fun `a panel an older version left on the Inspector opens on the chat, the only thing it holds now`() = runTest(
-        context = testDispatcher
-    ) {
-        settings.putString(key = "editor.side_panel_folded", value = "OUTLINE,NOTE_INFO")
-        settings.putString(key = "editor.side_panel_mode", value = "INSPECTOR")
-        settings.putString(key = "editor.side_panel_connections", value = "LINKED")
+    fun `a panel an older version left on the Inspector opens on the chat, the only thing it holds now`() =
+        runTest(
+            context = testDispatcher
+        ) {
+            settings.putString(key = "editor.side_panel_folded", value = "OUTLINE,NOTE_INFO")
+            settings.putString(key = "editor.side_panel_mode", value = "INSPECTOR")
+            settings.putString(key = "editor.side_panel_connections", value = "LINKED")
 
-        assertEquals(expected = SidePanelPreferences(), actual = store.sidePanel())
-    }
+            assertEquals(
+                expected = SidePanelPreferences(),
+                actual = store.sidePanel()
+            )
+        }
 
     private companion object {
-        val CHANGED = SidePanelPreferences(
-            widthDp = 420,
-            isVisible = false
-        )
+        val CHANGED = SidePanelPreferences(widthDp = 420, isVisible = false)
     }
 }

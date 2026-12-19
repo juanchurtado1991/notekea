@@ -27,7 +27,9 @@ class SidePanelScreenTest {
                 NotekeaTheme(darkTheme = false) {
                     SidePanel(
                         platformConventions = PreviewPlatformConventions.linux,
-                        onHide = { hidden++ },
+                        onHide = {
+                            hidden++
+                        },
                         chat = { Text(text = CHAT_TEXT) }
                     )
                 }

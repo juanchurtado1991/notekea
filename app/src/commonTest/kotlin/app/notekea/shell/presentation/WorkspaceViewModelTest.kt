@@ -248,7 +248,8 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
             runCurrent()
 
             assertEquals(
-                expected = SidePanelPreferences(isVisible = true) to listOf<WorkspaceEffect>(WorkspaceEffect.FocusChat),
+                expected = SidePanelPreferences(isVisible = true) to
+                    listOf<WorkspaceEffect>(WorkspaceEffect.FocusChat),
                 actual = preferences.sidePanel to effects.toList()
             )
         }

@@ -1,12 +1,12 @@
 package app.notekea.autotest.cases.m3
 
-import app.notekea.autotest.expectNoSidePanel
-import app.notekea.autotest.expectSidePanel
 import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.ChatModels
 import app.notekea.autotest.cases.m1.AREPAS_FLOUR
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlaygroundNote
+import app.notekea.autotest.expectNoSidePanel
+import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.openNote
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
@@ -14,7 +14,6 @@ import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
-
 
 /**
  * The cases of 3.3, the chat panel (`MVP_SMOKE_TEST.md`): those that ask the model run where a chat model is on the
@@ -33,10 +32,7 @@ fun SuiteBuilder.chatCases() {
 }
 
 private fun SuiteBuilder.chatShortcut() {
-    automated(
-        id = "3.3-01",
-        title = "Mod+L shows the hidden chat panel from the note"
-    ) {
+    automated(id = "3.3-01", title = "Mod+L shows the hidden chat panel from the note") {
         openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
         pressInWindow(shortcut = Mod + Shift + Key.Backslash)
         expectNoSidePanel()

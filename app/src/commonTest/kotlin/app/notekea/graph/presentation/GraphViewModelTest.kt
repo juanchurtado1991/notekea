@@ -125,15 +125,19 @@ class GraphViewModelTest : GraphViewModelFixture() {
     }
 
     @Test
-    fun `Space hides the selected note's card, shown at first, and shows it again`() = runGraphTest {
-        val shown = mutableListOf(viewModel.state.value.isInspectorOpen)
-        send(GraphIntent.OnInspectorToggle)
-        shown += viewModel.state.value.isInspectorOpen
-        send(GraphIntent.OnInspectorToggle)
-        shown += viewModel.state.value.isInspectorOpen
+    fun `Space hides the selected note's card, shown at first, and shows it again`() =
+        runGraphTest {
+            val shown = mutableListOf(viewModel.state.value.isInspectorOpen)
+            send(GraphIntent.OnInspectorToggle)
+            shown += viewModel.state.value.isInspectorOpen
+            send(GraphIntent.OnInspectorToggle)
+            shown += viewModel.state.value.isInspectorOpen
 
-        assertEquals(expected = listOf(true, false, true), actual = shown)
-    }
+            assertEquals(
+                expected = listOf(true, false, true),
+                actual = shown
+            )
+        }
 
     // Review: a double click opened the note selected before it, as a double tap never selects.
     @Test

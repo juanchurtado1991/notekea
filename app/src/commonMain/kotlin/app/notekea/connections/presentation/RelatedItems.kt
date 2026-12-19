@@ -3,8 +3,8 @@ package app.notekea.connections.presentation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,9 +68,13 @@ fun LazyListScope.relatedItems(
 
     items(
         items = state.related,
-        key = { RELATED_PREFIX + it.path.value },
+        key = {
+            RELATED_PREFIX + it.path.value
+        },
         contentType = { RELATED_ITEM }
-    ) { page { RelatedRow(note = it, actions = actions) } }
+    ) {
+        page { RelatedRow(note = it, actions = actions) }
+    }
 
     linkedItems(state = state, onIntent = onIntent, actions = actions, page = page)
 }
@@ -190,11 +194,7 @@ private fun RelatedItemsPreview() {
 
     val state = RelatedNotesState(
         related = listOf(
-            RelatedNote(
-                path = RelativePath(value = PREVIEW_NOTE),
-                score = 1f,
-                snippet = snippet
-            )
+            RelatedNote(path = RelativePath(value = PREVIEW_NOTE), score = 1f, snippet = snippet)
         ),
         linked = listOf(RelativePath(value = PREVIEW_LINKED)),
         isIndexReady = true

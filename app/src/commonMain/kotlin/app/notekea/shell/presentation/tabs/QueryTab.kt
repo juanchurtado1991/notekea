@@ -29,18 +29,10 @@ internal fun FollowTools(
     searchIndex: SearchIndexViewModel
 ) {
     FollowQuery(viewModels = viewModels, state = state)
-
     FollowTasks(viewModels = viewModels, state = state)
-
     FollowStudy(viewModels = viewModels, state = state)
-
     FollowCharts(viewModels = viewModels, state = state)
-
-    FollowGraph(
-        viewModels = viewModels,
-        state = state,
-        searchIndex = searchIndex
-    )
+    FollowGraph(viewModels = viewModels, state = state, searchIndex = searchIndex)
 }
 
 /**

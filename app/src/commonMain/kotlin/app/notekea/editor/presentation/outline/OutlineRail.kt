@@ -54,10 +54,9 @@ private const val TICK_MIN_WIDTH_DP = 6
 private const val TICK_STEP_DP = 5
 
 /**
- * The note's outline at the page's right edge (design A, 2026-12-18), taking no room from the text: a dash per
- * heading, shorter the deeper, the current one in the accent. Hovering the dashes shows the headings in a card over
- * the note; a click or [focus]'s request (`Mod+Shift+O`) shows it with the keyboard in it, until a heading is chosen,
- * Esc or the keyboard goes elsewhere.
+ * The note's outline at the page's right edge, taking no room from the text: a dash per heading, shorter the deeper.
+ * Hovering them shows the headings in a card over the note; a click or [focus]'s request (`Mod+Shift+O`) holds it
+ * open with the keyboard in it, until a heading is chosen, Esc or the keyboard goes elsewhere.
  */
 @Composable
 internal fun OutlineRail(
@@ -71,7 +70,10 @@ internal fun OutlineRail(
     val ownRequester = remember { FocusRequester() }
     val requester = focus?.requester ?: ownRequester
 
-    HoldOnRequest(focus = focus, onHold = { isHeld = true })
+    HoldOnRequest(
+        focus = focus,
+        onHold = { isHeld = true }
+    )
 
     Box(
         modifier = modifier.hoverable(interactionSource = hover),
@@ -85,7 +87,10 @@ internal fun OutlineRail(
                 onRelease = { isHeld = false }
             )
         } else {
-            OutlineTicks(content = content, onHold = { isHeld = true })
+            OutlineTicks(
+                content = content,
+                onHold = { isHeld = true }
+            )
         }
     }
 }
@@ -122,7 +127,11 @@ private fun OutlineTicks(content: OutlineContent, onHold: () -> Unit) {
     ) {
         content.headings.forEachIndexed { index, heading ->
             // Read in the dash, so the view scrolling to another heading repaints two dashes, not the rail.
-            val isCurrent = remember(index, content) { { index == content.current() } }
+            val isCurrent = remember(index, content) {
+                {
+                    index == content.current()
+                }
+            }
 
             OutlineTick(depth = heading.depth, isCurrent = isCurrent)
         }
@@ -133,16 +142,22 @@ private fun OutlineTicks(content: OutlineContent, onHold: () -> Unit) {
 private fun OutlineTick(depth: Int, isCurrent: () -> Boolean) {
     val isShownCurrent by remember(isCurrent) { derivedStateOf(calculation = isCurrent) }
     val colors = MaterialTheme.colorScheme
-    val width = (TICK_MAX_WIDTH_DP - depth * TICK_STEP_DP).coerceAtLeast(minimumValue = TICK_MIN_WIDTH_DP)
+
+    val width =
+        (TICK_MAX_WIDTH_DP - depth * TICK_STEP_DP).coerceAtLeast(minimumValue = TICK_MIN_WIDTH_DP)
+
+    val color = if (isShownCurrent) {
+        colors.primary
+    } else {
+        colors.onSurfaceVariant.copy(alpha = TICK_ALPHA)
+    }
 
     Box(
         modifier = Modifier
             .width(width = width.dp)
             .height(height = TICK_HEIGHT_DP.dp)
             .clip(shape = MaterialTheme.shapes.small)
-            .background(
-                color = if (isShownCurrent) colors.primary else colors.onSurfaceVariant.copy(alpha = TICK_ALPHA)
-            )
+            .background(color = color)
     )
 }
 

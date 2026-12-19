@@ -89,7 +89,9 @@ private fun PanelHeader(platformConventions: PlatformConventions, onHide: () -> 
 @Composable
 private fun SidePanelPreview() {
     NotekeaPreviewThemes {
-        Surface(modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)) {
+        Surface(
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+        ) {
             SidePanel(
                 platformConventions = EditorPreviewData.platformConventions,
                 onHide = {},

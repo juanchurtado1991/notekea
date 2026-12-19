@@ -30,7 +30,6 @@ class SettingsEditorPreferencesStore(
         context = dispatchers.io
     ) {
         settings.putInt(key = SIDE_PANEL_WIDTH_KEY, value = preferences.widthDp)
-
         settings.putBoolean(key = SIDE_PANEL_VISIBLE_KEY, value = preferences.isVisible)
     }
 

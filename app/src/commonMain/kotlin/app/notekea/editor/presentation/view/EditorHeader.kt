@@ -5,17 +5,16 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -27,11 +26,13 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DayNeighbors
 import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.feedback.NotekeaCardTooltip
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTitleField
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -47,14 +48,13 @@ import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.noteinfo.NoteInfo
 import app.notekea.editor.presentation.noteinfo.NoteInfoRows
-import app.notekea.core.presentation.designsystem.components.feedback.NotekeaCardTooltip
-import app.notekea.resources.editor_meta_reading
-import app.notekea.resources.editor_meta_tasks
 import app.notekea.editor.presentation.properties.PropertiesView
 import app.notekea.resources.Res
 import app.notekea.resources.editor_bookmark_add
 import app.notekea.resources.editor_bookmark_remove
 import app.notekea.resources.editor_meta_edited
+import app.notekea.resources.editor_meta_reading
+import app.notekea.resources.editor_meta_tasks
 import app.notekea.resources.editor_next_day
 import app.notekea.resources.editor_previous_day
 import app.notekea.resources.editor_reveal_folder
@@ -175,9 +175,8 @@ internal fun EditorHeader(
 }
 
 /**
- * Under the title, one muted line (macOS redesign 6A, Note info since 2026-12-18): when the note was last edited, its
- * words, reading time and, when it has tasks, how many are done; hovering it shows all of Note info. Nothing until it
- * knows.
+ * Under the title, one muted line: when the note was last edited, its words, reading time and, when it has tasks, how
+ * many are done; hovering it shows all of Note info. Nothing until it knows.
  */
 @Composable
 private fun NoteMetaLine(info: NoteInfo) {
@@ -197,7 +196,11 @@ private fun NoteMetaLine(info: NoteInfo) {
     if (parts.isEmpty()) return
 
     NotekeaCardTooltip(
-        card = { Box(modifier = Modifier.width(width = INFO_CARD_WIDTH_DP.dp)) { NoteInfoRows(info = info) } }
+        card = {
+            Box(modifier = Modifier.width(width = INFO_CARD_WIDTH_DP.dp)) {
+                NoteInfoRows(info = info)
+            }
+        }
     ) {
         Text(
             text = parts.joinToString(separator = META_SEPARATOR),

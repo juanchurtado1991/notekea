@@ -71,14 +71,14 @@ menu bar (`PLATFORM_GUIDELINES.md`).
 ┌────────────────────────────────────────────────────────────────────────────────────┐
 │ (native title bar)                                                                 │
 ├──┬─────────────┬──────────────────────────────────────────┬────────────────────────┤
-│N │ Vault ⇅ ⌄ – │ ╭Pricing ✕╮ 2026-10-23 •│ plate.png  ⌄ + │ [Inspector][Chat]    – │
-│▤ │ BOOKMARKS   │──────────────────────────────────────────│ ▾ OUTLINE              │
-│▢ │   Roadmap   │    🗀 Projects                            │   Pricing ideas        │
-│🔍│ FILES       │    Pricing ideas                     ☆   │     Competitors        │
-│📅│ ▾ Projects  │    ╭ Properties 2 ──────────────╮        │ ▾ NOTE INFO            │
-│  │   Notekea   │    │ tags  product  status draft│        │   236 words · 2 min    │
-│  │ ▾ Journal   │    ╰────────────────────────────╯        │ ▾ RELATED (M2)         │
-│  │   2026-10-23│    Edit Preview   [H B I│🔗 #│☑ •│▦│⋯] 🔍│ ▾ BACKLINKS (M2)       │
+│N │ Vault ⇅ ⌄ – │ ╭Pricing ✕╮ 2026-10-23 •│ plate.png  ⌄ + │ Chat                 – │
+│▤ │ BOOKMARKS   │──────────────────────────────────────────│                        │
+│▢ │   Roadmap   │    🗀 Projects                            │ What is left to decide │
+│🔍│ FILES       │    Pricing ideas                     ☆   │ about pricing?         │
+│📅│ ▾ Projects  │    ╭ Properties 2 ──────────────╮        │ The price, after [1].  │
+│  │   Notekea   │    │ tags  product  status draft│        │                        │
+│  │ ▾ Journal   │    ╰────────────────────────────╯        │                        │
+│  │   2026-10-23│    Edit Preview   [H B I│🔗 #│☑ •│▦│⋯] 🔍│ Ask about your notes…  │
 │  │             │    > [!tip] Start simple                 │                        │
 │⇄ │             │    - [x] Compare competitors             │                        │
 │ⓘ │             │    - [ ] Decide price                    │                        │
@@ -96,10 +96,11 @@ menu bar (`PLATFORM_GUIDELINES.md`).
   formatting capsule, always one line), Markdown content. The page takes 70 % of the pane, between 760 and 1100 dp,
   and the whole window zooms with `Mod+=` / `Mod+-` / `Mod+0` (1.14). Without tabs it offers Find a note, New note,
   Today's note and Search in notes. Can be split into two panes side by side.
-- **Right panel** (default 340 dp, min 280, collapsible with `Mod+Shift+\`): an **Inspector | Chat** control at its
-  top (remembered). The inspector has sections that fold on their own (remembered): **Outline** and **Note info**
-  (1.14), then **Related** and **Backlinks** (M2). **Chat** (3.3) fills the panel, since a conversation needs its full
-  height; until it is built it says "Coming soon" (1.14).
+- **Right panel** (default 340 dp, min 280, collapsible with `Mod+Shift+\`): the **chat** (3.3), alone since
+  2026-12-18. What its Inspector showed is on the note itself: the **outline** as a row of dashes at the page's right
+  edge, which opens a card of its headings; **Linked from**, **Mentioned without a link** and **Related** at its foot;
+  and **Note info** in the line under its title, with its table on hover. The graph shows the selected note in a card
+  over its map.
 - **Status bar** (24 dp, since 1.14): where the user is (the vault, the folders and the open file, each shown in Files
   on a click) on the left; on the right the work in progress with a thin progress bar (the vault's first scan, then
   indexing), and for a note the cursor's line:column in the file, its words and whether it is saved (its line endings
