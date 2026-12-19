@@ -1,21 +1,26 @@
 package app.notekea.editor.presentation.markdown
 
 import androidx.compose.ui.text.TextRange
+import app.notekea.core.domain.lineEndAt
+import app.notekea.core.domain.markdown.CalloutParser
+import app.notekea.core.domain.markdown.ListGlyphs
 
 /**
- * What the text field shows of the note's [window], whose text is [source]: [text], without the marks [hidden] (in
- * the note's offsets, in order) and with a dot for each of [bullets], styled by [spans], in its own offsets.
- * [toShown] and [toNote] turn an offset of one text into the other's.
+ * What the text field shows of the note's [window], whose text is [source]: [text], without the marks [hidden] and with
+ * a glyph for some of them ([glyphs]: a list's dot), styled by [spans], in its own offsets. [elements] and [lineMarks]
+ * say which marks belong together. [toShown] and [toNote] turn offsets.
  */
 class ShownText(
     val source: String,
     val window: TextRange,
-    val hidden: List<IntRange>,
-    val bullets: List<Int>,
-    styled: List<HighlightSpan>
+    val hidden: List<IntRange> = emptyList(),
+    val glyphs: List<IndexedValue<Char>> = emptyList(),
+    val elements: List<MarkdownElement> = emptyList(),
+    val lineMarks: List<LineMark> = emptyList(),
+    styled: List<HighlightSpan> = emptyList()
 ) {
     val text: String = StringBuilder(source).also { shown ->
-        bullets.forEach { shown[it - window.min] = BULLET }
+        glyphs.forEach { shown[it.index - window.min] = it.value }
 
         hidden.asReversed().forEach {
             shown.deleteRange(
@@ -39,7 +44,6 @@ class ShownText(
     /** Where the note's [offset] is in the shown text: a hidden mark's characters are all where the mark was. */
     fun toShown(offset: Int): Int {
         val inWindow = offset.coerceIn(minimumValue = window.min, maximumValue = window.max)
-
         var removed = 0
 
         for (range in hidden) {
@@ -62,38 +66,74 @@ class ShownText(
         return inNote
     }
 
-    /**
-     * The note named by the wiki link whose character is at the shown text's [index], when the link is drawn as one
-     * (its marks hidden); null elsewhere, on a link written out on the cursor's line, and on one to a heading of this
-     * note. A table cell's `[[Note\|label]]` names Note.
-     */
-    fun linkAt(index: Int): String? {
-        if (index !in text.indices) return null
-        val inSource = toNote(offset = index) - window.min
-
-        val link = WIKI_LINK.findAll(input = source).firstOrNull {
-            inSource in it.range
-        } ?: return null
-
-        val isDrawn = hidden.any {
-            window.min + link.range.first in it
-        }
-
-        return link
-            .groupValues[1]
-            .replace(oldValue = "\\|", newValue = "|")
-            .substringBefore(delimiter = '|')
-            .substringBefore(delimiter = '#')
-            .trim()
-            .takeIf {
-                isDrawn && it.isNotEmpty()
-            }
+    fun isHidden(offset: Int): Boolean = hidden.any {
+        offset in it
     }
 
-    companion object {
-        const val BULLET = '•'
+    /** The marks of the line whose opening holds the note's [offset], up to where its text starts. */
+    fun lineMarkAt(offset: Int): LineMark? = lineMarks.firstOrNull {
+        offset in it.start..it.end
+    }
 
-        // A wiki link, not an embed: an embedded file's line is shown as written.
-        private val WIKI_LINK = Regex(pattern = "(?<!!)\\[\\[([^\\]\\n]+)]]")
+    /** The link, or the file that is not a picture, whose character is at the shown text's [index]; null elsewhere. */
+    fun linkAt(index: Int): MarkdownElement? {
+        if (index !in text.indices) return null
+        val inNote = toNote(offset = index)
+
+        return elements.firstOrNull {
+            it.isLink &&
+                (!it.isEmbed || it.isFile) &&
+                inNote in it.contentStart until it.contentEnd
+        }
+    }
+
+    /** The quotes of the text, each a run of lines with the mark; what else is in them is not looked at. */
+    val quotes: List<ShownQuote> by lazy {
+        val found = mutableListOf<ShownQuote>()
+
+        lineMarks.filter { it.quoteEnd > it.start }.forEach { mark ->
+            val end = window.min + source.lineEndAt(index = mark.end - window.min)
+            val before = found.lastOrNull()
+
+            if (before?.end == mark.start - 1) {
+                found[found.lastIndex] = before.copy(end = end)
+            } else {
+                found += quoteAt(mark = mark, end = end)
+            }
+        }
+
+        found
+    }
+
+    /** The quote that is all the text, but for the blank lines after it: it is drawn with its margins. */
+    val wholeQuote: ShownQuote?
+        get() = quotes.singleOrNull()?.takeIf {
+            it.start == window.min && source.substring(startIndex = it.end - window.min).isBlank()
+        }
+
+    private fun quoteAt(mark: LineMark, end: Int): ShownQuote {
+        val line = source.substring(
+            startIndex = mark.quoteEnd - window.min,
+            endIndex = end - window.min
+        )
+
+        return ShownQuote(
+            start = mark.start,
+            end = end,
+            header = mark.callout?.let { CalloutParser().header(line = line) },
+            iconAt = mark.quoteEnd,
+            isTitled = end > mark.end
+        )
+    }
+
+    /** The note's characters of [element], its marks included. */
+    fun written(element: MarkdownElement): String = source.substring(
+        startIndex = element.start - window.min,
+        endIndex = element.end - window.min
+    )
+
+    companion object {
+        /** Room for a callout's icon, before its title. */
+        const val ICON_ROOM = ListGlyphs.ICON_ROOM
     }
 }
