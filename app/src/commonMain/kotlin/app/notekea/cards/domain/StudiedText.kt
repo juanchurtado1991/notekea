@@ -3,6 +3,7 @@ package app.notekea.cards.domain
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
@@ -155,7 +156,7 @@ internal class StudiedText private constructor(
             val marks = LineMarks.of(line = line)
             if (marks.isSectionHeading) return emptyList()
 
-            val written = marks.text.trim(TABLE_EDGE, ' ')
+            val written = TableRow.withoutEdges(line = marks.text)
 
             return written
                 .split(SENTENCE_END)
@@ -172,7 +173,6 @@ internal class StudiedText private constructor(
         private val NUMBER = Regex(pattern = "\\d{1,4}(?:[.,]\\d+)?")
         private val TIME = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}|\\d{1,2}:\\d{2}")
         private val LIST_MARKS = Regex(pattern = "[\\s\"',\\[\\]]*")
-        private const val TABLE_EDGE = '|'
         private val TASKS = TaskFinder()
         private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
 

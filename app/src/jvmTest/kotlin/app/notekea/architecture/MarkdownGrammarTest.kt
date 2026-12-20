@@ -140,16 +140,11 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 declaration = "headingOf",
                 why = "a web page heading's permalink mark"
             ),
-            KeptApart(file = "WholeLines", declaration = "BREAK", why = "an HTML line break, <br>"),
+            KeptApart(file = "WholeLines", declaration = "BREAK_TAG", why = "an HTML line break, <br>"),
             KeptApart(
                 file = "OverviewPrompt",
                 declaration = "DROPPED",
                 why = "HTML tags and Templater's <% %> dropped from the overview"
-            ),
-            KeptApart(
-                file = "ToolTraces",
-                declaration = "FROM",
-                why = "a tool's name in code, as the model's own trace phrase quotes it"
             ),
             KeptApart(
                 file = "JsonFence",

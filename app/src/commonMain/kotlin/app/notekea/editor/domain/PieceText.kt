@@ -14,7 +14,6 @@ object PieceText {
     private const val SCHEME_END = "://"
     private val BRACKETS = Regex(pattern = "[\\[\\]|]")
     private val LINK_TITLE = Regex(pattern = "\\s+(?:\"[^\"]*\"|'[^']*')$")
-    private val WIDTH = Regex(pattern = "\\|\\s*\\d{1,5}(?:x\\d{1,5})?\\s*$")
 
     /** What [written] holds; null when it is none of them. */
     fun read(written: String): PieceContent? {
@@ -106,7 +105,10 @@ object PieceText {
             ?.takeIf { it.groupValues[3].isNotEmpty() }
             ?: return written
 
-        val alt = match.groupValues[2].replace(regex = WIDTH, replacement = "")
+        val alt = match.groupValues[2].replace(
+            regex = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT,
+            replacement = ""
+        )
 
         return "${MarkdownPatterns.EMBED_MARK}[$alt$option](${match.groupValues[3]})"
     }
