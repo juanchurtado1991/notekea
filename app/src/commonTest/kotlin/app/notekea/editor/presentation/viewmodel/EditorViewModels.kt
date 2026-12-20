@@ -111,7 +111,8 @@ class EditorViewModels(
 
     private fun noteInfoTools(): NoteInfoTools = NoteInfoTools(
         getNoteStats = GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder()),
-        noteTimesReader = times
+        noteTimesReader = times,
+        dispatchers = dispatchers
     )
 
     private fun propertyTools(): PropertyTools = PropertyTools(

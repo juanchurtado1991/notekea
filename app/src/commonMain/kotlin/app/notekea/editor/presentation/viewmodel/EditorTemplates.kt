@@ -71,7 +71,7 @@ internal class EditorTemplates(
                 body = host.buffer.text.toString()
             )
 
-            saving.write(path = path, document = written, expectedOnDisk = saving.onDisk)
+            saving.write(path = path, document = written)
         }
 
         host.emit(effect = EditorEffect.FocusText)

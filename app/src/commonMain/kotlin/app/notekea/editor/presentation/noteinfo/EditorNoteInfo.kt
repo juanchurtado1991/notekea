@@ -1,31 +1,27 @@
 package app.notekea.editor.presentation.noteinfo
 
-import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.editor.presentation.properties.PropertyTools
+import app.notekea.editor.presentation.viewmodel.EditorDates
 import app.notekea.editor.presentation.viewmodel.EditorHost
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Instant
 
 /**
- * What the editor tells about the open note besides its text: its outline, what it holds and when
- * its file was created and modified for Note info, and today's date where the user is. The outline
+ * What the editor tells about the open note besides its text: its outline, and what it holds and when
+ * its file was created and modified for Note info. The outline
  * and the counts are found a moment after the last keystroke, so typing is never held up.
  */
 internal class EditorNoteInfo(
     private val host: EditorHost,
     private val vaultPath: String,
     private val noteInfoTools: NoteInfoTools,
-    private val propertyTools: PropertyTools,
-    private val dispatchers: AppDispatchers
+    private val dates: EditorDates
 ) {
     private val outlineFinder = OutlineFinder()
     private var outlineJob: Job? = null
@@ -57,7 +53,7 @@ internal class EditorNoteInfo(
             delay(duration = PAUSE)
             val tags = propertyTagsOf(content = host.state.value.properties)
 
-            val stats = withContext(context = dispatchers.default) {
+            val stats = withContext(context = noteInfoTools.dispatchers.default) {
                 noteInfoTools.getNoteStats(body = body, propertyTags = tags)
             }
 
@@ -79,21 +75,12 @@ internal class EditorNoteInfo(
 
                 it.copy(
                     info = it.info.copy(
-                        createdAt = momentOf(times.createdAt),
-                        modifiedAt = momentOf(times.modifiedAt)
+                        createdAt = times.createdAt?.let(dates::momentOf),
+                        modifiedAt = times.modifiedAt?.let(dates::momentOf)
                     )
                 )
             }
         }
-    }
-
-    /** Now, where the user is: the note was just saved. */
-    fun now(): LocalMoment? = momentOf(instant = propertyTools.clock.now())
-
-    fun today() = propertyTools.localCalendar.momentOf(instant = propertyTools.clock.now()).date
-
-    private fun momentOf(instant: Instant?): LocalMoment? = instant?.let {
-        propertyTools.localCalendar.momentOf(instant = it)
     }
 
     /** The tags listed in the note's properties, which Note info counts with the text's. */

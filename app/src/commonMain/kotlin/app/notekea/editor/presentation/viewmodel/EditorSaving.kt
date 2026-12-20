@@ -26,12 +26,15 @@ internal class EditorSaving(
     private val vaultPath: String,
     private val saveNote: SaveNoteUseCase,
     private val noteInfo: EditorNoteInfo,
+    private val dates: EditorDates,
     private val onBehind: () -> Unit
 ) {
     var opened: NoteDocument? = null
-    var onDisk: String? = null
+        private set
 
-    val propertyEditing = PropertyEditing()
+    var onDisk: String? = null
+        private set
+
     private val frontmatterReader = FrontmatterReader()
     private val lock = Mutex()
     private val logger = Logger.withTag(tag = LOG_TAG)
@@ -47,7 +50,15 @@ internal class EditorSaving(
     /** Whether the text holds edits the file does not. */
     fun hasEdits(): Boolean = host.buffer.text.toString() != opened?.body
 
-    suspend fun write(path: RelativePath, document: NoteDocument, expectedOnDisk: String?) {
+    /**
+     * Writes [document] to [path] unless the file no longer holds [expectedOnDisk], by default what it held when last
+     * read or written; null writes whatever it holds.
+     */
+    suspend fun write(
+        path: RelativePath,
+        document: NoteDocument,
+        expectedOnDisk: String? = onDisk
+    ) {
         when (val outcome = saveNote(vaultPath, path, document, expectedOnDisk)) {
             is Outcome.Success -> onWritten(document = document, written = outcome.value)
             is Outcome.Failure -> reduceFailure(error = outcome.error)
@@ -79,7 +90,7 @@ internal class EditorSaving(
 
         host.reduce {
             describeFile(state = it, document = saved).copy(
-                info = it.info.copy(modifiedAt = noteInfo.now()),
+                info = it.info.copy(modifiedAt = dates.now()),
                 saveStatus = if (isCurrent) SaveStatus.SAVED else SaveStatus.UNSAVED,
                 saveError = null,
                 hasConflict = false,
@@ -144,9 +155,9 @@ internal class EditorSaving(
     /** What [state] says about the file of [document]: its properties, where its text starts, today. */
     private fun describeFile(state: EditorState, document: NoteDocument): EditorState = state.copy(
         properties = frontmatterReader.read(header = document.header),
-        propertiesSource = propertyEditing.sourceOf(header = document.header),
+        propertiesSource = PropertyEditing.sourceOf(header = document.header),
         bodyStartLine = document.header.count { it == NEW_LINE_CHAR },
-        today = noteInfo.today()
+        today = dates.today()
     )
 
     private fun reduceFailure(error: NotesError) {

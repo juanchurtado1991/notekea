@@ -61,8 +61,8 @@ class EditorViewModel(
     }
     private val find = EditorFind(host = host)
     private val textEdits = EditorTextEdits(host = host)
-    private val noteInfo =
-        EditorNoteInfo(host, vaultPath, noteInfoTools, propertyTools, attachmentTools.dispatchers)
+    private val dates = EditorDates(propertyTools.localCalendar, propertyTools.clock)
+    private val noteInfo = EditorNoteInfo(host, vaultPath, noteInfoTools, dates)
     private val files =
         EditorFiles(host, vaultPath, attachmentTools, textEdits, ::dismissPicker)
     private val saving = EditorSaving(
@@ -70,6 +70,7 @@ class EditorViewModel(
         vaultPath = vaultPath,
         saveNote = saveNote,
         noteInfo = noteInfo,
+        dates = dates,
         onBehind = ::saveAgainSoon
     )
     private val unsaved = EditorUnsaved(
@@ -77,7 +78,7 @@ class EditorViewModel(
         vaultPath = vaultPath,
         keepUnsavedText = keepUnsavedText
     )
-    private val properties = EditorProperties(host, saving, noteInfo, propertyTools.preferences)
+    private val properties = EditorProperties(host, saving, dates, propertyTools.preferences)
     private val disk =
         EditorDisk(host, vaultPath, noteContentStore, observeNoteOnDisk, saving) { autosaveJob?.cancel() }
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
@@ -439,8 +440,7 @@ class EditorViewModel(
 
         saving.write(
             path = path,
-            document = document.copy(body = body),
-            expectedOnDisk = saving.onDisk
+            document = document.copy(body = body)
         )
     }
 
