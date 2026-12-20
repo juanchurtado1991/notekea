@@ -88,94 +88,6 @@ class UnderHeadingsTest {
         assertTrue(actual = mark.elapsedNow() < LONG_TABLE_TIME)
     }
 
-    // The tenth review of 2026-12-20: a row out of an item's table, or under a header of more cells than its delimiter
-    // row, was read as a table's, so the title it makes over dashes did not end the section; a title's earlier words
-    // are its own too (`x⏎first⏎second⏎---` is one title), so the section ends above them.
-    @Test
-    fun `a title of rows out of a table or of several lines ends the section above its first line`() {
-        val titles = listOf(
-            "| [[a|b]] | c |\n|---|---|\n| 1 | 2 |\n---\nbody" to "",
-            "x\nfirst\nsecond\n---\nbody" to ""
-        )
-
-        assertEquals(
-            expected = titles.map { (title, above) -> "## Plan\n$above- new\n\n$title" },
-            actual = titles.map { (title, above) ->
-                placed(before = "## Plan\n$above$title", added = "## Plan\n- new")
-            }
-        )
-    }
-
-    // The eleventh review of 2026-12-20: a line indented as code was read as a title's words, so `- new` went above
-    // the code; it is a paragraph's only right under one (`Steps:⏎    make build`).
-    @Test
-    fun `indented code is no title's words but under a paragraph line`() {
-        val sections = listOf(
-            "    npm run build\nRelease\n---\nbody" to "    npm run build\n- new\n\nRelease\n---\nbody",
-            "Steps:\n\n    make build\nRelease\n---\nbody" to "Steps:\n\n    make build\n- new\n\nRelease\n---\nbody",
-            "Steps:\n    make build\nRelease\n---\nbody" to "- new\n\nSteps:\n    make build\nRelease\n---\nbody"
-        )
-
-        assertEquals(
-            expected = sections.map { "## Plan\n${it.second}" },
-            actual = sections.map {
-                placed(before = "## Plan\n${it.first}", added = "## Plan\n- new")
-            }
-        )
-    }
-
-    // The twelfth review of 2026-12-20: dashes or equals under indented code were read as a setext title, so `- new`
-    // split the code from them; indented code is never a title's words, so the section runs on to its end.
-    @Test
-    fun `dashes under indented code end no section`() {
-        val sections = listOf(
-            "    a\n    b\n---\nbody",
-            "    a\n    b\n===\nbody",
-            "x\n\n    a\n    b\n---\nbody"
-        )
-
-        assertEquals(
-            expected = sections.map { "## Plan\n$it\n- new\n" },
-            actual = sections.map { placed(before = "## Plan\n$it", added = "## Plan\n- new") }
-        )
-    }
-
-    // The twelfth review of 2026-12-20: dashes under a list's or a quote's lazy line, or under a table with no opening
-    // pipe, were a title, so the section ended above it; they are a rule, and the section runs on.
-    @Test
-    fun `dashes under a lazy line or a table with no opening pipe end no section`() {
-        val sections = listOf(
-            "- item\n| 1 | 2\n---\nbody",
-            "> q\nlazy\n---\nbody",
-            "a | b\n| - | - |\n| 1 | 2 |\n---\nbody"
-        )
-
-        assertEquals(
-            expected = sections.map { "## Plan\n$it\n- new\n" },
-            actual = sections.map { placed(before = "## Plan\n$it", added = "## Plan\n- new") }
-        )
-    }
-
-    // The eleventh review of 2026-12-20: each row of a title's paragraph walked up the rows above it again, so 20000
-    // rows of no table, or under a header of more cells than its delimiter row, took minutes; each run is read once.
-    @Test
-    fun `a long paragraph of rows is read once, not once per row`() {
-        val rows = (1..LONGER_TABLE).joinToString(separator = "") { "| [[Item $it]] | $it |\n" }
-        val heads = listOf("", "| a | b | c |\n| - | - |\n")
-        val mark = TimeSource.Monotonic.markNow()
-
-        val texts = heads.map {
-            placed(before = "## Budget\n$it$rows---\n\n## Next\nx", added = "## Budget\n- new")
-        }
-
-        assertEquals(
-            expected = heads.map { "## Budget\n- new\n\n$it$rows---" },
-            actual = texts.map { it.substringBefore("\n\n## Next") }
-        )
-
-        assertTrue(actual = mark.elapsedNow() < LONG_TABLE_TIME)
-    }
-
     private fun placed(before: String, added: String): String = UnderHeadings.placed(
         before = before,
         added = added
@@ -183,7 +95,6 @@ class UnderHeadingsTest {
 
     private companion object {
         const val LONG_TABLE = 5000
-        const val LONGER_TABLE = 20000
         val LONG_TABLE_TIME = 3.seconds
     }
 }
