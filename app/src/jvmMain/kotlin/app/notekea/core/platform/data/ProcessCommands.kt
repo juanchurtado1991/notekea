@@ -9,7 +9,7 @@ import java.util.concurrent.TimeoutException
 /*
  * Runs desktop helper commands (gio, open, explorer, dbus-send, wl-paste…). [runCommand] discards their output: the
  * exit code, or null when the command does not exist or did not finish in time, is all callers need to choose a
- * fallback. [readCommand] returns what the command printed.
+ * fallback. [readCommand] returns what the command printed, and [readCommandText] the same as text.
  */
 
 private const val COMMAND_TIMEOUT_SECONDS = 10L
@@ -57,3 +57,7 @@ fun readCommand(command: List<String>): ByteArray? = try {
 } catch (_: IOException) {
     null
 }
+
+/** What [command] printed as text, read as [readCommand] reads it, given up after a while like it. */
+fun readCommandText(command: List<String>): String? =
+    readCommand(command = command)?.decodeToString()
