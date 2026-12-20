@@ -165,17 +165,26 @@ internal object GrammarSpellings {
         "val p = java.util.regex.Pattern.compile(\"^> \")",
         "val cells = line.split('|')",
         "val name = l.trim('[', ']')",
-        "val bold = line.trim('*')",
+        "val bold = l.trim('*')",
         "val words = l.trim('[', ']', '*', '\"')",
-        "line.trim('*', ' ')",
+        "l.trim('*', ' ')",
         // The tenth review: an `||` chain in parentheses, an extension property, a chain in a first char's `let`, a
-        // link's alias read off its target by a pipe. A star is trimmed off a line's words (`line`, `text`), not off
-        // any value: the ninth's `l.trim('*')` is spelled on a line now.
+        // link's alias read off its target by a pipe.
         "val m = (l.first() == '*') || (l.first() == '-')",
         "val String.isQuote: Boolean get() = startsWith(\"> \")",
         "val k = l.first().let { it == '*' || it == '-' }",
         "val ALIAS = \"|\"\nval name = target.substringBefore(delimiter = ALIAS)",
-        "val label = link.substringAfter(\"|\")"
+        "val label = link.substringAfter(\"|\")",
+        // The eleventh review: a row cut and a star trim on any text's name, a whole word or camelCase part of it
+        // (`row`, `cells`, `word`, `it`), and an extension property whose getter is on a line of its own.
+        "val c = row.split('|')",
+        "val c = lines.map { it.split('|') }",
+        "val c = l.split(\"|\")",
+        "val c = cells.split('|')",
+        "val b = it.trim('*')",
+        "val b = word.trim('*')",
+        "val String.isHash: Boolean\n    get() = startsWith(\"#\")",
+        "val String.isQuote: Boolean\n    get() {\n        return startsWith(\"> \")\n    }"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -245,6 +254,13 @@ internal object GrammarSpellings {
         "val h = glob.trim('*')",
         "val SEPARATOR = \"|\"\nval parts = line.split(SEPARATOR)",
         "val SEPARATOR = \"|\"\nval parts = id.split(SEPARATOR)",
-        "val SEPARATOR = \"|\"\nval parts = item.split(SEPARATOR)"
+        "val SEPARATOR = \"|\"\nval parts = item.split(SEPARATOR)",
+        // The eleventh review: a name that only holds a text's word inside another word, a glob's star.
+        "val p = pipeline.split('|')",
+        "val p = context.split('|')",
+        "val p = deadline.trim('*')",
+        "val p = subtitle.trim('*')",
+        "val p = pattern.trim('*')",
+        "val p = glob.trim('*')"
     )
 }
