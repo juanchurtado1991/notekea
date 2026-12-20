@@ -104,7 +104,7 @@ class MomentFormat {
             YEAR ->
                 date.year.toString().padStart(length = YEAR_DIGITS, padChar = ZERO)
 
-            SHORT_YEAR -> two(value = date.year.mod(other = CENTURY))
+            SHORT_YEAR -> date.year.mod(other = CENTURY).twoDigits()
 
             QUARTER -> ((date.month - 1) / MONTHS_IN_QUARTER + 1).toString()
 
@@ -112,7 +112,7 @@ class MomentFormat {
 
             MONTH_SHORT_NAME -> MONTH_NAMES[date.month - 1].take(n = SHORT_NAME_LENGTH)
 
-            MONTH_PADDED -> two(value = date.month)
+            MONTH_PADDED -> date.month.twoDigits()
 
             MONTH -> date.month.toString()
 
@@ -123,7 +123,7 @@ class MomentFormat {
 
             DAY_ORDINAL -> date.day.toString() + ordinalSuffix(day = date.day)
 
-            DAY_PADDED -> two(value = date.day)
+            DAY_PADDED -> date.day.twoDigits()
 
             DAY -> date.day.toString()
 
@@ -142,15 +142,15 @@ class MomentFormat {
             WEEKDAY_MIN_NAME -> weekday.take(n = MIN_NAME_LENGTH)
             WEEKDAY_NUMBER -> (moment.date.dayOfWeek % CalendarDate.DAYS_IN_WEEK).toString()
             ISO_WEEK_YEAR -> weekYear.toString()
-            ISO_WEEK_PADDED -> two(value = week)
+            ISO_WEEK_PADDED -> week.twoDigits()
             ISO_WEEK -> week.toString()
-            HOUR_PADDED -> two(value = moment.hour)
+            HOUR_PADDED -> moment.hour.twoDigits()
             HOUR -> moment.hour.toString()
-            TWELVE_HOUR_PADDED -> two(value = twelveHour)
+            TWELVE_HOUR_PADDED -> twelveHour.twoDigits()
             TWELVE_HOUR -> twelveHour.toString()
-            MINUTE_PADDED -> two(value = moment.minute)
+            MINUTE_PADDED -> moment.minute.twoDigits()
             MINUTE -> moment.minute.toString()
-            SECOND_PADDED -> two(value = moment.second)
+            SECOND_PADDED -> moment.second.twoDigits()
             SECOND -> moment.second.toString()
             MERIDIEM_UPPER -> if (moment.hour < HOURS_IN_HALF_DAY) AM else PM
             else -> (if (moment.hour < HOURS_IN_HALF_DAY) AM else PM).lowercase()
@@ -207,8 +207,6 @@ class MomentFormat {
         day % TEN == THREE -> RD
         else -> TH
     }
-
-    private fun two(value: Int): String = value.toString().padStart(length = 2, padChar = ZERO)
 
     /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
     private fun tokensOf(pattern: String): List<Token> {
