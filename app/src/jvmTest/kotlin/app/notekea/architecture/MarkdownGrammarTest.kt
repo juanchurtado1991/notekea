@@ -145,7 +145,30 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "Regex(\"\${MarkdownSyntax.TAG_MARK}flashcards\\\\b\")",
             "Regex(\"(?<![\\\\p{L}_\${MarkdownSyntax.TAG_MARK}])\" + Regex.escape(t))",
             "Regex(\"(?:(?:-[ \\\\t]*){3,}|(?:\\\\*[ \\\\t]*){3,})\")",
-            "\"#\$t\" in l"
+            "\"#\$t\" in l",
+            // The fifth review's spellings: every alternative, fence characters, whole lines, sets of markers.
+            "Regex(\"^\\\\s*\${MarkdownSyntax.LIST_MARKER_PATTERN}\\\\s\")",
+            "Regex(\"^\\\\s*(?:[-*+]|\\\\d{1,9}[.)])\\\\s\")",
+            "Regex(\"^(\\\\s*)([-*+]|\\\\d+[.)])(\\\\s+)\")",
+            "Regex(\"^\\\\s*(\\\\d+\\\\.|[-*+])\\\\s\")",
+            "l.first() in \"`~\"",
+            "val FENCE_CHARS = \"`~\"\nl.first() in FENCE_CHARS",
+            "l.firstOrNull() in listOf('`', '~')",
+            "l.trimStart('`', '~')",
+            "t.lines().drop(1).indexOfFirst { it.trimEnd() == \"---\" }",
+            "t.lines().count { it == MarkdownSyntax.DIVIDER }",
+            "t.lines().filter { it.first() == '#' }",
+            "t.lines().any { it.trim() == \"> \" }",
+            "t.lines().indexOf(\"---\")",
+            "val marks = listOf(\"- \", \"* \", \"+ \")\nmarks.any { l.startsWith(it) }",
+            "when (l.first()) { '-', '*', '+' -> 1 }",
+            "l.first() == '-' || l.first() == '*'",
+            "l.startsWith(\"-\") || l.startsWith(\"*\")",
+            "Regex(\"\\n# (.*)\")",
+            "Regex.fromLiteral(\"[[\").findAll(t)",
+            "java.util.regex.Pattern.compile(\"^#+ \")",
+            "Regex(\"^\\\\x23 \")",
+            "Regex(\"\\\\[(.)\\\\] \")"
         )
 
         // Decimals, HTML entities, comparisons, an HTML tag's end, title separators, words, comments.
@@ -161,7 +184,15 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "l.count { it == '>' }",
             "val said = \"See: # is a hash\"",
             "val n = l.count { it == '\\n' } // \"# heading\" in a comment",
-            "/* l.startsWith(\"# \") */ val x = 1"
+            "/* l.startsWith(\"# \") */ val x = 1",
+            // A lone character compared with a token, not a line; a sign; a word's hyphen.
+            "if (t == \">\") 1",
+            "val isGreater = t == \">=\"",
+            "when (t) { \">\" -> 1; \"<\" -> 2; else -> 0 }",
+            "if (t == \"#\") 1",
+            "val sign = if (l.startsWith(\"-\")) -1 else 1",
+            "Regex(\"^[+-]?\\\\d+\")",
+            "val word = l.all { it.isLetter() || it == '-' }"
         )
     }
 }
