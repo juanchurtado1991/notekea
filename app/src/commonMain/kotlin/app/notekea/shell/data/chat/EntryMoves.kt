@@ -7,9 +7,9 @@ import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.VaultListing
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
+import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.Trash
 
@@ -20,7 +20,7 @@ import app.notekea.tree.domain.Trash
 internal class EntryMoves(
     private val noteFileOperations: NoteFileOperations,
     private val noteScanner: NoteScanner,
-    private val renameEntry: RenameEntryUseCase,
+    private val renameAndUpdateLinks: RenameAndUpdateLinksUseCase,
     private val updateLinksAfterRename: UpdateLinksAfterRenameUseCase,
     private val moveEntry: MoveEntryUseCase,
     private val trash: Trash
@@ -32,16 +32,17 @@ internal class EntryMoves(
     ): Outcome<Unit, ActionProblem> {
         val from = step.folder ?: step.notes.singleOrNull() ?: return Outcome.Success(value = Unit)
         val newName = step.title.orEmpty()
-        val before = listingOf(vaultPath = vaultPath)
 
-        val renamed =
-            when (val result = renameEntry(vaultPath = vaultPath, path = from, newName = newName)) {
-                is Outcome.Success -> result.value
-                is Outcome.Failure -> return Outcome.Failure(ActionProblem.UnknownNote(from.value))
-            }
+        // Renamed with its links as the editor's title renames ([RenameAndUpdateLinksUseCase]); its own name again
+        // moves nothing, and leaves Undo nothing to move back.
+        val renamed = when (
+            val result = renameAndUpdateLinks(vaultPath = vaultPath, path = from, newName = newName)
+        ) {
+            is Outcome.Success -> result.value.path
+            is Outcome.Failure -> return Outcome.Failure(ActionProblem.UnknownNote(from.value))
+        }
 
-        updateLinks(vaultPath = vaultPath, before = before, from = from, to = renamed)
-
+        if (renamed == from) return Outcome.Success(value = Unit)
         journal.moved += from to renamed
 
         journal.undoSteps += { path -> movedBack(vaultPath = path, from = renamed, to = from) }

@@ -23,6 +23,7 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
+import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.MoveEntryUseCase
@@ -61,7 +62,11 @@ class VaultActionRunner(
     private val moves = EntryMoves(
         noteFileOperations = noteFileOperations,
         noteScanner = noteScanner,
-        renameEntry = renameEntry,
+        renameAndUpdateLinks = RenameAndUpdateLinksUseCase(
+            noteScanner = noteScanner,
+            renameEntry = renameEntry,
+            updateLinksAfterRename = updateLinksAfterRename
+        ),
         updateLinksAfterRename = updateLinksAfterRename,
         moveEntry = moveEntry,
         trash = trash
