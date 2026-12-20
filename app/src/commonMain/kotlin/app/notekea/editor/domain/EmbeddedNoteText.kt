@@ -61,7 +61,7 @@ class EmbeddedNoteText {
 
         val start = when {
             isOwnLine -> (end downTo 0).firstOrNull { lines[it].isBlank() }?.plus(1) ?: 0
-            LIST_ITEM.containsMatchIn(input = lines[marked]) -> marked
+            MarkdownSyntax.LIST_ITEM.containsMatchIn(input = lines[marked]) -> marked
             else -> (marked downTo 0).firstOrNull { lines[it].isBlank() }?.plus(1) ?: 0
         }
 
@@ -130,6 +130,5 @@ class EmbeddedNoteText {
 
     companion object {
         private val NOT_IN_ANCHOR = Regex(pattern = "[!\"#\$%&()*+,.:;<=>?@^`{|}~/\\[\\]\\\\\\s]+")
-        private val LIST_ITEM = Regex(pattern = "^\\s*([-*+]|\\d+[.)])\\s")
     }
 }

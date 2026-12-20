@@ -1,5 +1,7 @@
 package app.notekea.documents.presentation
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
+
 /**
  * A block of a document's text as the viewer shows it: a paragraph, a heading of [level] (1 to 6; 0 for none) or a
  * table row, and the [range] of the text it covers, so a cited passage is marked where it is.
@@ -11,7 +13,6 @@ data class DocumentBlock(
     val isTableRow: Boolean = false
 ) {
     companion object {
-        private val HEADING = Regex(pattern = "^(#{1,6}) (.*)$")
         private const val TABLE_RULE = "| ---"
 
         /** The blocks of [text]: one per paragraph or line of a list or table; a table's rule line left out. */
@@ -25,7 +26,7 @@ data class DocumentBlock(
                 val isSkipped = line.isBlank() || line.startsWith(prefix = TABLE_RULE)
                 if (isSkipped) return@forEach
 
-                val heading = HEADING.matchEntire(input = line)
+                val heading = MarkdownSyntax.HEADING.matchEntire(input = line)
 
                 blocks += when {
                     heading != null -> {

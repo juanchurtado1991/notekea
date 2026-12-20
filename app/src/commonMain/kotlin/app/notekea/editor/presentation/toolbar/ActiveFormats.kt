@@ -2,6 +2,7 @@ package app.notekea.editor.presentation.toolbar
 
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineStartAt
+import app.notekea.core.domain.markdown.ListLine
 import app.notekea.editor.presentation.markdown.HighlightKind
 import app.notekea.editor.presentation.markdown.MarkdownHighlighter
 
@@ -36,9 +37,11 @@ class ActiveFormats {
                 FORMATS[it.kind]
             }
 
+        val item = ListLine.of(line = line)
+
         val list = when {
-            CHECKLIST.containsMatchIn(input = line) -> ToolbarFormat.CHECKLIST
-            BULLET_LIST.containsMatchIn(input = line) -> ToolbarFormat.BULLET_LIST
+            item.isTask -> ToolbarFormat.CHECKLIST
+            item.isItem && item.number == null -> ToolbarFormat.BULLET_LIST
             else -> null
         }
 
@@ -46,9 +49,6 @@ class ActiveFormats {
     }
 
     private companion object {
-        val BULLET_LIST = Regex(pattern = """^\s*[-*+] """)
-        val CHECKLIST = Regex(pattern = """^\s*[-*+] \[[ xX]] """)
-
         val FORMATS = mapOf(
             HighlightKind.BOLD to ToolbarFormat.BOLD,
             HighlightKind.ITALIC to ToolbarFormat.ITALIC,

@@ -1,5 +1,7 @@
 package app.notekea.editor.presentation.markdown
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
+
 /**
  * The marks that open a line, its first [length] characters: a heading's `# ` ([headingLevel]), a quote's `> `
  * ([quoteLength]), the type of a callout after it ([callout], `[!tip]` with its brackets) and a list item's `- `,
@@ -57,8 +59,6 @@ internal data class LineOpening(
     }
 
     companion object {
-        private val HEADING = Regex(pattern = "^(#{1,6})\\s+")
-        private val LIST = Regex(pattern = "^\\s*(?:[-*+]|\\d+[.)])\\s+(?:\\[[ xX]]\\s+)?")
         private val QUOTE = Regex(pattern = "^\\s{0,3}>(?:\\s?>)*\\s?")
         private val CALLOUT = Regex(pattern = "^(\\[![^\\]\\s]+])[+-]?(?:[ \\t]+|$)")
 
@@ -76,11 +76,11 @@ internal data class LineOpening(
                 }
             }
 
-            val heading = HEADING.find(input = line)
+            val heading = MarkdownSyntax.HEADING.find(input = line)
 
             if (heading != null) {
                 return LineOpening(
-                    length = heading.value.length,
+                    length = heading.groups[2]?.range?.first ?: line.length,
                     headingLevel = heading.groupValues[1].length
                 )
             }
@@ -89,7 +89,7 @@ internal data class LineOpening(
                 quote.isNotEmpty() && !isInQuote
             }
 
-            val list = LIST.find(input = rest)?.value.orEmpty()
+            val list = MarkdownSyntax.LIST_ITEM.find(input = rest)?.value.orEmpty()
             val length = quote.length + (callout?.value ?: list).length
 
             return LineOpening(
