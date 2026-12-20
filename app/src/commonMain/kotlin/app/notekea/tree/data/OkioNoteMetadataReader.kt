@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.tasks.NoteTaskCollector
 import app.notekea.tree.domain.NoteMetadataReader
 import kotlinx.coroutines.withContext
 import okio.BufferedSource

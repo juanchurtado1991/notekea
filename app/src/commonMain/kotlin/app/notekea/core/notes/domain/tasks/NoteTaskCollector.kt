@@ -1,4 +1,4 @@
-package app.notekea.tree.data
+package app.notekea.core.notes.domain.tasks
 
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
@@ -7,16 +7,13 @@ import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.TextTagFinder
-import app.notekea.core.notes.domain.tasks.NoteTask
-import app.notekea.core.notes.domain.tasks.TaskFinder
-import app.notekea.core.notes.domain.tasks.TaskMarker
 
 /**
  * Collects the [tasks] of a note's body read line by line ([TaskFinder]), each with the heading above it and its date:
  * the Tasks plugin's `📅 2026-11-02`, or else a date written in its text, not in a link or code. A note's text is read
  * once for all of what the cache keeps, so this sees its lines as they pass.
  */
-internal class NoteTaskCollector {
+class NoteTaskCollector {
     private val finder = TaskFinder()
     private val fences = FenceTracker()
     private val outline = OutlineFinder()
