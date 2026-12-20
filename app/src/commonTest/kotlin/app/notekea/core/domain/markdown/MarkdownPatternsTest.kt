@@ -165,4 +165,35 @@ class MarkdownPatternsTest {
             actual = listOf("<a b.pdf>", "a.pdf").map { MarkdownPatterns.unbracketed(written = it) }
         )
     }
+
+    // The fourth review of 2026-12-20: the balanced text took `[Dune]`, so `[[Dune]](1965)` linked to `1965`.
+    @Test
+    fun `a wiki link before parentheses opens no Markdown link`() {
+        val text = "[[Dune]](1965) and [[Dune]](https://a.com) and [a [b] c](d.md)"
+
+        assertEquals(
+            expected = listOf("a [b] c"),
+            actual = MarkdownPatterns.MARKDOWN_LINK
+                .findAll(input = text)
+                .map {
+                    it.groupValues[MarkdownPatterns.TEXT_GROUP]
+                }
+                .toList()
+        )
+
+        assertEquals(
+            expected = null,
+            actual = MarkdownPatterns.WEB_LINK.find(input = text)
+        )
+
+        assertEquals(
+            expected = listOf("Dune", "Dune"),
+            actual = MarkdownPatterns.WIKI_LINK
+                .findAll(input = text)
+                .map {
+                    it.groupValues[MarkdownPatterns.TARGET_GROUP]
+                }
+                .toList()
+        )
+    }
 }
