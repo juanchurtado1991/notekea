@@ -22,7 +22,9 @@ data class DocumentBlock(
             text.split("\n").forEach { line ->
                 val range = offset until offset + line.length
                 offset += line.length + 1
-                val isSkipped = line.isBlank() || TableRow.isDelimiterRow(line = line)
+                // A rule with no closing pipe (`| --- | ---`) is one too, as GFM writes it.
+                val isRule = TableRow.isDelimiterRow(line = line, isClosingPipeNeeded = false)
+                val isSkipped = line.isBlank() || isRule
                 if (isSkipped) return@forEach
 
                 val heading = MarkdownSyntax.HEADING.matchEntire(input = line)

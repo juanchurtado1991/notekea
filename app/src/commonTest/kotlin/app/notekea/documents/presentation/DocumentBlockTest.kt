@@ -51,4 +51,15 @@ class DocumentBlockTest {
             actual = DocumentBlock.of(text = text).map { it.text }
         )
     }
+
+    // The third review of 2026-12-20: a rule with no closing pipe, left out before the grammar work, was shown.
+    @Test
+    fun `a table's rule with no closing pipe is left out too`() {
+        val text = "| Item | Cost |\n| --- | ---\n| Pass | 40 |"
+
+        assertEquals(
+            expected = listOf("Item   Cost", "Pass   40"),
+            actual = DocumentBlock.of(text = text).map { it.text }
+        )
+    }
 }
