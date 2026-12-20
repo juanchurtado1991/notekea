@@ -121,14 +121,13 @@ internal class TokenOperands(private val values: SourceValues) {
     }
 
     // Whether a declaration the token at [at] is in extends a text, up to its function: `fun String.x()`,
-    // `fun CharSequence?.x()`, `val String.isQuote get() = …`.
+    // `fun CharSequence?.x()`, `val String.isQuote get() = …`, its getter on a line of its own too.
     private fun isInTextExtension(at: Int): Boolean {
         for (declared in at - 1 downTo 0) {
             val keyword = textOf(at = declared)
             val isDeclaration = keyword == "fun" || keyword == "val"
 
-            val isAround =
-                isDeclaration && at < SourceValues.statementEnd(tokens = tokens, from = declared)
+            val isAround = isDeclaration && at < declarationEnd(declared = declared)
 
             if (!isAround) continue
 
@@ -140,6 +139,14 @@ internal class TokenOperands(private val values: SourceValues) {
         }
 
         return false
+    }
+
+    // Where the declaration at [declared] ends: past its getter on a line of its own too (`val String.x: Boolean⏎
+    // get() = …`).
+    private fun declarationEnd(declared: Int): Int {
+        val end = SourceValues.statementEnd(tokens = tokens, from = declared)
+        val isGetter = textOf(at = declared) == "val" && textOf(at = end) == "get"
+        return if (isGetter) SourceValues.statementEnd(tokens = tokens, from = end) else end
     }
 
     private fun openersOf(): IntArray {
