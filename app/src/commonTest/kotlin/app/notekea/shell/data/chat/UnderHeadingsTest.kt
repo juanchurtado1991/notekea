@@ -88,6 +88,25 @@ class UnderHeadingsTest {
         assertTrue(actual = mark.elapsedNow() < LONG_TABLE_TIME)
     }
 
+    // The tenth review of 2026-12-20: a row out of an item's table, or under a header of more cells than its delimiter
+    // row, was read as a table's, so the title it makes over dashes did not end the section; a title's earlier words
+    // are its own too (`x⏎first⏎second⏎---` is one title), so the section ends above them.
+    @Test
+    fun `a title of rows out of a table or of several lines ends the section above its first line`() {
+        val titles = listOf(
+            "| 1 | 2 |\n---\nbody" to "- | a | b |\n  | - | - |\n",
+            "| [[a|b]] | c |\n|---|---|\n| 1 | 2 |\n---\nbody" to "",
+            "x\nfirst\nsecond\n---\nbody" to ""
+        )
+
+        assertEquals(
+            expected = titles.map { (title, above) -> "## Plan\n$above- new\n\n$title" },
+            actual = titles.map { (title, above) ->
+                placed(before = "## Plan\n$above$title", added = "## Plan\n- new")
+            }
+        )
+    }
+
     private fun placed(before: String, added: String): String = UnderHeadings.placed(
         before = before,
         added = added
