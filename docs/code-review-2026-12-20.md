@@ -175,9 +175,17 @@ Done:
   not); `TaskMarker.textStart` and `NoteTask.textStart` replace the `+3` of the Tasks tab and the `+2` of the chat's
   `CurrentTasks` (same text: the chat trimmed the extra space). The editor's toggle already uses `TaskFinder.taskAt`.
 - **X9, table cells.** `TableRow.cellsOf` / `cellRanges`, the editor's rule, for `TableText` and `DocumentBlock`.
-- `MarkdownGrammarTest` (Konsist) fails when a regex of the grammar (heading marks, list markers, a task's box,
-  fences, an escaped `[[`, a frontmatter `---`) is written outside `core.domain.markdown` and
-  `core.notes.domain.frontmatter`.
+- `MarkdownGrammarTest` (Konsist) reads every production file outside `core.domain.markdown` and
+  `core.notes.domain.frontmatter`, its comment lines left out, and fails on each concept of the grammar in any spelling
+  of a regex (escaped in a quoted string or raw) or of a string call: a heading (`#+`, `#{…}`, `^#`,
+  `trimStart('#', ' ')`, `it == '#'`, `startsWith("#")`, `removePrefix("# ")`, a split at `"\n#"`), a list marker
+  (`[-*+]` in any order, `\d+\.` or `\d{1,9}[.)]` but never a decimal's `\d+\.\d`, `startsWith("- ")`), a task's box
+  (`[ xX]` in any order, `\[x\]`, `"[ ]"`, `"- [x] "`), a quote's marks (`^>`, `^\s{0,3}>`, `(?:\s?>)`,
+  `startsWith(">")`), a fence (a string of three or more backticks or tildes alone, three of them in a regex's group,
+  `` `{3,} ``, `~{3,}`), a wiki link (`\[\[` escaped or raw, `"[["` or `"]]"` looked for), a Markdown link (`]\(`)
+  and a frontmatter's delimiter (`"---"`, `\A---`, `^---`). A tag's `#` alone (`removePrefix("#")`) and a regex of
+  HTML (`<[^>]+>`) are none. Proved by one copy of each concept in a new spelling, in a feature's package: the test
+  named all eight files, and passed once they were gone.
 
 - The first pass changed, for the chat, only inputs no note is known to hold: `TaskFinder` no longer takes ten
   digits' numbers nor a form feed, vertical tab or lone carriage return around a task's marker; `OutlineFinder` and
@@ -194,12 +202,25 @@ Done:
   frontmatter end for readers of lines (`NoteDocument` the one for texts). The cards, the frame, the prompts, the
   chat's writing and checks, the charts, the chat's writes to notes, the memory, the suggestions and the clips read
   through them, and `CurrentTasks` is built by `NoteTaskCollector` (its text is only matched, by `TaskMatch.plain`,
-  which strips the same dates and marks). `MarkdownGrammarTest` has no list of exceptions left. Every change the
+  which strips the same dates and marks). `MarkdownGrammarTest` keeps one named exception (below). Every change the
   model may see is in its commit's body; `FrameSnapshotTest` (recorded frames) decides as before.
-- Kept apart, with why: `ChartShown` (chat) and `ChartScript` (charts) each read "•", a bullet the chat writes that is
-  no Markdown, because features may not depend on each other; `UnderHeadings` reads a setext heading's underline,
-  read nowhere else; a frame candidate's gist and the overview skip a line opened by `#`, a heading or a line of tags,
-  which `LineMarks` does not join; `FenceTracker` keeps its own quote and list reading, as it follows a list's indent
+- **The review of the branch, second round (2026-12-20).** The first test matched the old copies' exact spellings
+  only; written per concept, it found the copies it had missed, now folded: the link finder reads `WIKI_LINK` and
+  `MARKDOWN_LINK` (whose text now takes a backslash's escape, `[C\[1\]](<C[1].md>)`, as CommonMark and the app's own
+  links write it) and the mention finder excludes the same links; the memory reads its bullets by
+  `LineMarks.bulletText` and its sections by `headingLevel`; `OutlineFinder` drops a closing run of `#` by
+  `LineMarks.withoutClosingMarks`; the clips read an article's Markdown blocks by `LineMarks` and `MARKDOWN_LINK`
+  (they are Markdown: the clip's own conversion or a site's `.md`, never HTML) and an llms.txt's entries by the new
+  `MarkdownPatterns.WEB_LINK`; the chat reads headings by `LineMarks` (a gist and the overview skip a line by
+  `isHeadingOrTag`), callouts by `CalloutParser`, a change's frame lines by `FENCE_LINE`, `isDelimiterRow` and
+  `RULE_LINE`, and web links in answers by `WEB_LINK`; the editor and the rendered list read quote marks by
+  `MarkdownSyntax.QUOTE_MARKS`; the cards keep a line's own list marker. Named parameters for real differences:
+  `LineMarks.of(isBoxGapNeeded = false)` reads what a model writes (`- [ ]Buy milk`), `TableRow`'s
+  `isClosingPipeNeeded = false` a GFM row without its closing pipe (worked figures, a change's frame lines).
+- Kept apart, with why: `CanvasColors` writes a canvas color `#rrggbb`, which `MarkdownGrammarTest` names as its one
+  exception (the heading concept); `ChartShown` (chat) and `ChartScript` (charts) each read "•", a bullet the chat
+  writes that is no Markdown, because features may not depend on each other; `UnderHeadings` reads a setext heading's
+  underline, read nowhere else; `FenceTracker` keeps its own quote and list reading, as it follows a list's indent
   between lines.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
