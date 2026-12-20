@@ -74,6 +74,23 @@ class NoteBlocksTest {
         )
     }
 
+    // The ninth review of 2026-12-20: a row holding a wiki link's or an embed's pipe stopped the walk up the table, and
+    // a header on a list item's line was no row, so the dashes under the table were a title's. A table and a rule.
+    @Test
+    fun `dashes under a table with a link's pipe or an item's header are a divider`() {
+        val tables = listOf(
+            "| a | b |\n| - | - |\n| [[X|y]] | 2 |\n",
+            "| a | b |\n| - | - |\n| ![[cat.png|100]] | 2 |\n",
+            "| a | b |\n| - | - |\n| [[X|y]] | 2 |\n| 3 | 4 |\n",
+            "- | a | b |\n  | - | - |\n  | 1 | 2 |\n"
+        )
+
+        assertEquals(
+            expected = tables.map { listOf(it, "---\n", "after\n") },
+            actual = tables.map { blocksOf(text = "$it---\nafter\n") }
+        )
+    }
+
     // The eighth review of 2026-12-20: the seventh's reading of a list item's or a quote's paragraph made a divider of
     // `text` over dashes after a quoted heading or an item's code; and a table's last row over dashes was a title.
     // As intellij-markdown reads them: a table and a rule, `text` a title, a pipe's line with no table a title.

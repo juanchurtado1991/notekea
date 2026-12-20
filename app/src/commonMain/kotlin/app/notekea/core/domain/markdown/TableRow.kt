@@ -9,31 +9,46 @@ object TableRow {
     private const val PIPE = '|'
     private const val MIN_PIPES = 2
 
+    // All a delimiter row may hold: pipes, dashes, colons and blanks.
+    private const val DELIMITER_CHARS = "|-: \t"
+
     /**
-     * Where each cell of [line] is, between its pipes, spaces included; null when [line] is not a row. The editor's
-     * row closes with a pipe; with [isClosingPipeNeeded] false, as GFM allows, a row may leave it out
-     * (`| Rent | 870`), and its last cell runs to the line's end.
+     * Where each cell of [line] is, between its pipes, spaces included; null when it is no row. With
+     * [isClosingPipeNeeded] false a row may leave its closing pipe out, as GFM allows (`| Rent | 870`); with
+     * [isLinkPipeKept] true a wiki link's pipe stays in its cell (`| [[a|b]] | 2 |`), where the editor draws no row.
      */
-    fun cellRanges(line: String, isClosingPipeNeeded: Boolean = true): List<IntRange>? {
+    fun cellRanges(
+        line: String,
+        isClosingPipeNeeded: Boolean = true,
+        isLinkPipeKept: Boolean = false
+    ): List<IntRange>? {
         val row = line.trimEnd()
 
         val start = row.indexOfFirst {
             it != ' ' && it != '\t'
         }
 
-        val pipes = pipesOf(row = row)
+        val links = MarkdownPatterns.WIKI_LINK
+            .findAll(input = row)
+            .map { it.range }
+            .toList()
+
+        val allPipes = pipesOf(row = row)
+
+        val linkPipes = allPipes.filter { pipe ->
+            links.any {
+                pipe in it
+            }
+        }
+
+        val pipes = allPipes - linkPipes.toSet()
 
         val isClosed = pipes.size >= MIN_PIPES && pipes.last() == row.lastIndex
 
         val isRow = pipes.firstOrNull() == start && (isClosed || !isClosingPipeNeeded)
 
-        val hasLinkPipe = MarkdownPatterns.WIKI_LINK.findAll(input = row).any { link ->
-            pipes.any {
-                it in link.range
-            }
-        }
-
-        if (!isRow || hasLinkPipe) return null
+        val isLinkRefused = linkPipes.isNotEmpty() && !isLinkPipeKept
+        if (!isRow || isLinkRefused) return null
 
         val bounds = if (isClosed) pipes else pipes + row.length
 
@@ -51,9 +66,14 @@ object TableRow {
     } == true
 
     /** The cells of [line], trimmed; null when it is not a row ([cellRanges]). */
-    fun cellsOf(line: String, isClosingPipeNeeded: Boolean = true): List<String>? = cellRanges(
+    fun cellsOf(
+        line: String,
+        isClosingPipeNeeded: Boolean = true,
+        isLinkPipeKept: Boolean = false
+    ): List<String>? = cellRanges(
         line = line,
-        isClosingPipeNeeded = isClosingPipeNeeded
+        isClosingPipeNeeded = isClosingPipeNeeded,
+        isLinkPipeKept = isLinkPipeKept
     )?.map { line.substring(range = it).trim() }
 
     /** Where [row]'s pipes are, those a cell ends at: every `|` but an escaped one (`\|`). */
@@ -68,14 +88,34 @@ object TableRow {
     /**
      * Whether the first of [linesUp], a line and the paragraph's lines above it, nearest first, is a table's row: it
      * and the rows right above it, each opening with a pipe, hold a delimiter row under a header, as GFM starts one.
+     * The header may open a list item (`- | a | b |`), its rows indented under it. One pass, a char test per row.
      */
-    fun isInTable(linesUp: Sequence<String>): Boolean = linesUp
-        .takeWhile {
-            cellRanges(line = it, isClosingPipeNeeded = false) != null
+    fun isInTable(linesUp: Sequence<String>): Boolean {
+        val rows = mutableListOf<String>()
+
+        for (line in linesUp) {
+            if (opensRow(text = line.trimStart())) {
+                rows += line
+                continue
+            }
+
+            val item = LineMarks
+                .of(line = line)
+                .takeIf { it.isListItem }
+                ?.text
+
+            if (item != null && opensRow(text = item)) rows += item
+            break
         }
-        .toList()
-        .dropLast(n = 1)
-        .any { isDelimiterRow(line = it, isClosingPipeNeeded = false) }
+
+        return rows.dropLast(n = 1).any { row ->
+            val isLining = row.all {
+                it in DELIMITER_CHARS
+            }
+
+            isLining && isDelimiterRow(line = row, isClosingPipeNeeded = false)
+        }
+    }
 
     /** Whether [line] is a row cut before its end: it opens with a pipe and does not close with one. */
     fun isCut(line: String): Boolean {
