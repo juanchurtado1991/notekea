@@ -25,12 +25,6 @@ object CardFormat {
     private val SOURCE = CardLine.SOURCE
     private const val MIN_SENTENCE = 12
 
-    // A name of three letters or more, a colon and a space, and its value: "time: 30 min"; never "https://".
-    private val NAMED_FACT = Regex(pattern = "\\p{L}[\\p{L}\\d _-]{2,}:\\s+(\\S.*)")
-    private val LINKS = Regex(pattern = "!?\\[\\[[^\\]]*]]|\\[[^\\]]*]\\([^)]*\\)|\\w+://\\S+")
-    private val WORD = Regex(pattern = "[\\p{L}\\d]+")
-    private val FLAGS = setOf("true", "false", "yes", "no", "sí", "si")
-
     /** The cards of the note at [note] with [text]; none in a note without the deck's tag ([TAG]). */
     fun cardsOf(note: RelativePath, text: String): List<StudyCard> {
         if (!StudyDeck.isTagged(text = text)) return emptyList()
@@ -140,15 +134,17 @@ object CardFormat {
      * 2026-12-12: no card of it was made): a value that says something, not a link, an address or a yes or no.
      */
     fun isNamedFact(text: String): Boolean {
-        val value = NAMED_FACT
+        val value = CardPatterns
+            .NAMED_FACT
             .matchEntire(input = text.trim())
             ?.groupValues
             ?.get(index = 1)
             ?: return false
 
-        val said = LINKS.replace(input = value, replacement = "")
+        val unlinked = CardPatterns.LINK.replace(input = value, replacement = "")
+        val said = CardPatterns.ADDRESS.replace(input = unlinked, replacement = "")
         val isSaid = said.any { it.isLetterOrDigit() }
-        return isSaid && said.trim().trimEnd('.').lowercase() !in FLAGS
+        return isSaid && !CardPatterns.isFlag(value = said)
     }
 
     /** Whether [sentence] is written in [text], case, spaces and marks aside, the cards' own comments left out. */
@@ -205,7 +201,9 @@ object CardFormat {
 
     private fun plain(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
-    private fun wordsOf(text: String): String = WORD
+    // As written, but for its case: a fact quoted is the note's own words, as a sentence is ([plain]).
+    private fun wordsOf(text: String): String = CardPatterns
+        .WORD
         .findAll(input = text.lowercase())
         .joinToString(separator = " ") { it.value }
 
