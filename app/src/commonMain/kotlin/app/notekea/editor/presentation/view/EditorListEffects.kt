@@ -17,7 +17,6 @@ import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.outline.OutlineTracker
 import app.notekea.editor.presentation.view.EditorPageState.Companion.LEADING_ITEMS
-import app.notekea.editor.presentation.viewmodel.ScrollMemory
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

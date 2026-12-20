@@ -2,9 +2,8 @@ package app.notekea.shell.presentation.workspace
 
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.platform.WindowDialog
+import app.notekea.editor.presentation.EditorCallbacks
 import app.notekea.editor.presentation.model.EditorEffect
-import app.notekea.editor.presentation.viewmodel.EditorCallbacks
-import app.notekea.editor.presentation.viewmodel.saveInOtherEditors
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
