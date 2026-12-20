@@ -28,6 +28,9 @@ object ListGlyphs {
         }
     }
 
+    /** Whether [char] is a bulleted item's marker: `-`, `*` or `+`. */
+    fun isBullet(char: Char): Boolean = char in BULLETS
+
     /** Where a task's box starts in the marks [shown], as [of] gives them; null without one. */
     fun boxIn(shown: String): Int? = shown.indexOf(char = BOX_START).takeIf { it >= 0 }
 }

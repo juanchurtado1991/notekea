@@ -247,7 +247,7 @@ class FrontmatterReader {
     }
 
     private fun isValueLine(line: String): Boolean {
-        val isComment = line.trimStart().startsWith(prefix = YamlValues.COMMENT_MARK)
+        val isComment = YamlValues.isComment(line = line)
         return line.isNotBlank() && !isComment
     }
 

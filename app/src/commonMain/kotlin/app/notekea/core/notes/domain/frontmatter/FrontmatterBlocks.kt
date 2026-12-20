@@ -43,9 +43,6 @@ data class FrontmatterBlocks(
     companion object {
         const val DELIMITER = "---"
         const val KEY_SEPARATOR = ":"
-
-        /** An item of a property's list on its own line, as a pattern: `- flashcards`. */
-        const val LIST_ITEM_PATTERN = "-\\s*"
         private const val BYTE_ORDER_MARK = "\uFEFF"
         private val TOP_LEVEL_KEY = Regex(pattern = "^([^\\s#-][^:]*):(\\s|$)")
 
@@ -54,6 +51,10 @@ data class FrontmatterBlocks(
          * reads it. `NoteDocument` and the metadata reader share it, so task offsets and the body agree.
          */
         fun isDelimiter(line: String): Boolean = line.trimEnd() == DELIMITER
+
+        /** The header that holds the properties' lines [properties] between its delimiters; empty without them. */
+        fun headerOf(properties: String): String =
+            if (properties.isBlank()) "" else "$DELIMITER\n$properties\n$DELIMITER\n"
 
         /**
          * The index of the line that closes the frontmatter [lines] open with (after a byte order mark), by

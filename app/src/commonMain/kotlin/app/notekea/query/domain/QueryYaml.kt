@@ -287,9 +287,9 @@ class QueryYaml {
         )
     }
 
-    private fun isIgnored(line: String): Boolean = line.isBlank() || line.trimStart().startsWith(
-        prefix = YamlValues.COMMENT_MARK
-    )
+    private fun isIgnored(
+        line: String
+    ): Boolean = line.isBlank() || YamlValues.isComment(line = line)
 
     private fun unknownKey(line: Int) = QueryParse.Invalid(
         line = line,

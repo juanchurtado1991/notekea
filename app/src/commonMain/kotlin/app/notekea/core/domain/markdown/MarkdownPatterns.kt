@@ -55,12 +55,22 @@ object MarkdownPatterns {
     /** A Markdown embed alone (`![alt](path)`), with the groups of [MARKDOWN_LINK]. */
     val MARKDOWN_EMBED = Regex(pattern = "(!)$MARKDOWN_BODY")
 
-    /**
-     * Any link or embed, wiki or Markdown, as a pattern to build on ([LINK] alone): for the readers that take links
-     * out of a text or look for a line of links alone.
-     */
-    const val LINK_PATTERN = "!?(?:$WIKI_BODY|$MARKDOWN_BODY)"
+    private const val LINK_PATTERN = "!?(?:$WIKI_BODY|$MARKDOWN_BODY)"
+
+    /** Any link or embed, wiki or Markdown. */
     val LINK = Regex(pattern = LINK_PATTERN)
+
+    /**
+     * A link or embed ([LINK]), else what one of the patterns [others] finds, the first that starts at a place taken:
+     * a URL or a `#` inside a link is the link's.
+     */
+    fun linkOr(others: List<String>, options: Set<RegexOption> = emptySet()): Regex = Regex(
+        pattern = (listOf(LINK_PATTERN) + others).joinToString(separator = "|"),
+        options = options
+    )
+
+    /** A line of links and embeds alone, with what the pattern [joiner] finds between and after them. */
+    fun linksAlone(joiner: String): Regex = Regex(pattern = "^(?:$LINK_PATTERN(?:$joiner)*)+\\s*$")
 
     /**
      * [text] with each link as it reads: a wiki link's label, or its target without one (`[[Note|]]` too); a Markdown

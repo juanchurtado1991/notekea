@@ -107,7 +107,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
             glyphs += IndexedValue(index = it, value = ListGlyphs.INDENT)
         }
 
-        if (source[list] !in LIST_MARKS) return
+        if (!ListGlyphs.isBullet(char = source[list])) return
 
         val box = source
             .indexOf(char = TASK_BOX_START, startIndex = list)
@@ -153,7 +153,6 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
     }
 
     private companion object {
-        const val LIST_MARKS = "-*+"
         const val TASK_BOX_START = '['
     }
 }
