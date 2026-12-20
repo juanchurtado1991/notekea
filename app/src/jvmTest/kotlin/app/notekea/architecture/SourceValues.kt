@@ -8,8 +8,8 @@ internal data class SourceValue(
 
 /**
  * The values of a Kotlin file's literals and names, as far as they are written in it ([GrammarCopies]): literals,
- * their templates, `+`, `plus`, `Regex.escape`, `repeat`, collections, the file's own constants and aliases, and
- * [core]'s constants by their qualified name (`MarkdownSyntax.FENCE`), or by their simple name where imported.
+ * their templates, `+`, `plus`, `Regex.escape`, `repeat`, collections, the file's own constants, and [core]'s (every
+ * file's) by their qualified name, an import's simple name or alias (`as S`), a companion's or a package's.
  */
 internal class SourceValues(
     val kotlin: KotlinSource,
@@ -18,6 +18,11 @@ internal class SourceValues(
     private val pairs = pairsOf(tokens = kotlin.tokens)
     private val declared = declarationsOf(tokens = kotlin.tokens)
     private val imported = importsOf(code = kotlin.code)
+    private val packageName = PACKAGE
+        .find(input = kotlin.code)
+        ?.groupValues
+        ?.get(1)
+        .orEmpty()
     private val reading = mutableSetOf<String>()
     private val known = mutableMapOf<String, SourceValue?>()
 
@@ -41,55 +46,48 @@ internal class SourceValues(
         return SourceValue(texts = listOf(text))
     }
 
-    /** The value of core's constant the name at [at] reads (`MarkdownSyntax.FENCE`, or `FENCE` imported); else null. */
-    fun coreValueAt(at: Int): SourceValue? {
-        val tokens = kotlin.tokens
-        val name = tokens[at]
-        if (!name.isName || isInImport(at = at)) return null
-        val isMember = tokens.getOrNull(index = at - 1)?.text in MEMBER
-
-        val owner = tokens.getOrNull(index = at - 2)?.takeIf {
-            isMember && it.isName
-        }
-
-        return when {
-            owner != null -> {
-                core["${owner.text}.${name.text}"]
-            }
-
-            isMember || name.text in declared -> {
-                null
-            }
-
-            else -> {
-                imported[name.text]?.let {
-                    core[it]
-                }
-            }
-        }
-    }
-
-    // Whether the token at [at] is on an import's or the package's line.
-    private fun isInImport(at: Int): Boolean {
-        val tokens = kotlin.tokens
-        val first = (at downTo 0).firstOrNull { tokens[it].isLineStart } ?: 0
-        return tokens[first].text in HEADERS
-    }
-
     /**
      * The values of the constants declared in this file, by the object or class that holds them
-     * (`MarkdownSyntax.FENCE`): what [core] is made of, read from core's own files.
+     * (`MarkdownSyntax.FENCE`) or, at the file's top, by its package: what [core] is made of, read from every file.
      */
     fun constants(): Map<String, SourceValue> = declared
         .keys
         .mapNotNull { name ->
-            val owner = ownerOf(at = declared.getValue(name).first) ?: return@mapNotNull null
+            val key = keyOf(name = name) ?: return@mapNotNull null
 
             constantOf(name = name)?.let {
-                "$owner.$name" to it
+                key to it
             }
         }
         .toMap()
+
+    // A constant's key in [core]: its object's or class's (`MarkdownSyntax.FENCE`), else its package's when it is
+    // declared at the file's top (`app.notekea.c.TOP`); null in a function.
+    private fun keyOf(name: String): String? {
+        val at = declared.getValue(name).first
+        val owner = ownerOf(at = at)
+
+        return when {
+            owner != null -> "$owner.$name"
+            isTopLevel(at = at) -> "$packageName.$name"
+            else -> null
+        }
+    }
+
+    // Whether the token at [at] is in no bracket: at the file's top.
+    private fun isTopLevel(at: Int): Boolean {
+        val tokens = kotlin.tokens
+        var index = at - 1
+
+        while (index >= 0) {
+            val text = tokens[index].literal?.let { "" } ?: tokens[index].text
+            if (text in OPENERS) return false
+            if (text in CLOSERS) index = pairOf(index = index)
+            index--
+        }
+
+        return true
+    }
 
     // The object or class whose body the token at [at] is in, a companion's class for its companion; null in a
     // function or at the file's top.
@@ -298,16 +296,26 @@ internal class SourceValues(
         return SourceValue(texts = listOf(text))
     }
 
-    // A name as the file sees it: qualified by its object, the file's own, or imported from core.
+    // A name as the file sees it: the file's own, else [core]'s by its path, an import's head written out.
     private fun nameOf(path: List<String>): SourceValue? {
-        val qualified = path.takeLast(n = 2).joinToString(separator = ".")
-        val simple = path.last()
+        val simple = path.singleOrNull()
+        if (simple != null && simple in declared) return constantOf(name = simple)
+        val head = imported[path.first()]
 
-        return when {
-            path.size >= 2 && qualified in core -> core[qualified]
-            path.size == 1 && simple in declared -> constantOf(name = simple)
-            path.size == 1 && simple in imported -> core[imported.getValue(simple)]
-            else -> null
+        val full = (head ?: path.take(n = 1)).plus(elements = path.drop(n = 1)).filter {
+            it != COMPANION
+        }
+
+        val samePackage = "$packageName.$simple".takeIf {
+            simple != null && head == null
+        }
+
+        return listOfNotNull(
+            full.takeLast(n = 2).joinToString(separator = "."),
+            full.joinToString(separator = "."),
+            samePackage
+        ).firstNotNullOfOrNull {
+            core[it]
         }
     }
 
@@ -357,13 +365,17 @@ internal class SourceValues(
         )
 
         private val MEMBER = setOf(".", "?.")
-        private val HEADERS = setOf("import", "package")
         private val OWNERS = setOf("object", "class", "interface")
         private val BOUNDARIES = setOf("{", "}", ";")
         private val OPENERS = setOf("(", "[", "{")
         private val CLOSERS = setOf(")", "]", "}")
+        private const val COMPANION = "Companion"
         private val IMPORT = Regex(
-            pattern = "^import\\s+[\\w.]*\\.(\\w+)\\.(\\w+)\\s*$",
+            pattern = "^import\\s+([\\w.]+)(?:\\s+as\\s+(\\w+))?\\s*$",
+            option = RegexOption.MULTILINE
+        )
+        private val PACKAGE = Regex(
+            pattern = "^package\\s+([\\w.]+)",
             option = RegexOption.MULTILINE
         )
 
@@ -381,11 +393,14 @@ internal class SourceValues(
         private fun pathOf(tokens: List<SourceToken>, from: Int, to: Int): List<String> =
             (from until to step 2).map { tokens[it].text }
 
-        // `import app.notekea.core.domain.markdown.MarkdownSyntax.FENCE`: FENCE is `MarkdownSyntax.FENCE`.
-        private fun importsOf(code: String): Map<String, String> = IMPORT
+        // Each import's path by the name the file reads it by: `import a.b.MarkdownSyntax.FENCE` and
+        // `import a.b.MarkdownSyntax as S` make `FENCE` and `S` paths' heads.
+        private fun importsOf(code: String): Map<String, List<String>> = IMPORT
             .findAll(input = code)
             .associate {
-                it.groupValues[2] to it.groupValues[1] + "." + it.groupValues[2]
+                val (path, alias) = it.destructured
+                val names = path.split('.')
+                alias.ifEmpty { names.last() } to names
             }
 
         private fun pairsOf(tokens: List<SourceToken>): IntArray {
@@ -444,7 +459,9 @@ internal class SourceValues(
         }
 
         private const val TYPE_TOKENS = 6
-        private val TYPE = setOf(":", "<", ">", "?", ",", ".")
+
+        // A type's tokens, and a getter's (`val MARK get() = "#"`).
+        private val TYPE = setOf(":", "<", ">", "?", ",", ".", "(", ")")
 
         /** Where the statement that starts at [from] ends: a token on a line of its own past its brackets. */
         fun statementEnd(tokens: List<SourceToken>, from: Int): Int {

@@ -83,17 +83,58 @@ internal object RegexText {
         )
 
         read = END.replace(input = read, replacement = "")
-        read = GROUP_REPEAT.replace(input = read) { repeated(it.groupValues[1], it.groupValues[2]) }
-        read = REPEAT.replace(input = read) { repeated(it.groupValues[1], it.groupValues[2]) }
-        // A group that may be there (`(?:\*\*|\[)*`) is either way; a character that may, none.
-        read = OPTIONAL_GROUP.replace(input = read) { "(${it.groupValues[1]}|)" }
-        read = OPTIONAL.replace(input = read, replacement = "")
+        return withGroupsRead(pattern = withRepeatsWritten(pattern = read))
+    }
 
-        read = ONE_OR_MORE.replace(input = read) {
-            it.groupValues[1]
+    // Counted and optional repeats written out ([runOf]): `\[{2}` is `[[`, `^#?` is `#`.
+    private fun withRepeatsWritten(pattern: String): String {
+        var read = pattern
+
+        // A repeated group keeps its alternatives apart: `(\*|_){2}` is `**`, `*_`, `_*` or `__`.
+        read = GROUP_REPEAT.replace(input = read) {
+            val inner = it.groupValues[1]
+            repeated(if ('|' in inner) "($inner)" else inner, it.groupValues[2])
         }
 
-        read = GROUP_QUANTIFIER.replace(input = read, replacement = ")")
+        read = REPEAT.replace(input = read) {
+            val (atom, least, most) = it.destructured
+            val upper = most.removePrefix(prefix = ",").toIntOrNull()
+            val isMany = most == "," || (upper ?: least.toInt()) >= 2
+
+            runOf(
+                atom = atom,
+                least = least.toInt(),
+                isMany = isMany
+            )
+        }
+
+        // A group that may be there (`(?:\*\*|\[)*`) is either way; a character that may, none, but a mark's.
+        read = OPTIONAL_GROUP.replace(input = read) { "(${it.groupValues[1]}|)" }
+
+        read = OPTIONAL.replace(input = read) {
+            val (atom, quantifier) = it.destructured
+
+            runOf(
+                atom = atom,
+                least = 0,
+                isMany = quantifier == "*"
+            )
+        }
+
+        read = ONE_OR_MORE.replace(input = read) {
+            runOf(
+                atom = it.groupValues[1],
+                least = 1,
+                isMany = true
+            )
+        }
+
+        return GROUP_QUANTIFIER.replace(input = read, replacement = ")")
+    }
+
+    // Groups and alternatives marked ([GROUP_START], [OR]), the rest's classes and escapes read as one character.
+    private fun withGroupsRead(pattern: String): String {
+        var read = pattern
 
         read = ALTERNATIVE.replace(
             input = read,
@@ -314,35 +355,118 @@ internal object RegexText {
 
     private fun repeated(atom: String, count: String): String = atom.repeat(n = count.toInt())
 
+    // A repeated [atom], [least] times or more ([isMany]): a mark's character is there at least once, twice where its
+    // pair is a token (`\**` is `**`, `\[?\[?` is `[[`, `^#?` is `#`); any other, a word's `_`, `-` and `=` too
+    // (`-?\d`), as few times as it may.
+    private fun runOf(atom: String, least: Int, isMany: Boolean): String {
+        val char = atom.last()
+
+        val isMark =
+            atom.length <= 2 &&
+                char in MARK_CHARS &&
+                char !in WORD_CHARS
+
+        val isPaired =
+            isMark &&
+                isMany &&
+                char in PAIRED_CHARS
+
+        val count = when {
+            isPaired -> maxOf(least, 2)
+            isMark -> maxOf(least, 1)
+            else -> least
+        }
+
+        return atom.repeat(n = count)
+    }
+
     // A class as one character: a class of list markers is `-`, of a box's states `x`, of digits `\d`, of one
-    // character that character; any other is [OTHER].
+    // character that character; one holding marks each mark or [OTHER] ([membersOf]); any other is [OTHER].
     private fun classOf(written: String): String {
         if (written.startsWith(prefix = "[^")) return OTHER.toString()
 
-        val chars = charsOf(
-            inside = written.substring(
-                startIndex = 1,
-                endIndex = written.length - 1
-            )
+        val inside = written.substring(
+            startIndex = 1,
+            endIndex = written.length - 1
         )
 
+        val chars = charsOf(inside = inside)
         val solid = chars.filterNot { it.isWhitespace() }
+        val marks = marksOf(inside = inside)
 
         return when {
-            chars.isEmpty() -> OTHER.toString()
-            chars.all { it == ' ' || it == '\t' } -> " "
-            chars.count { it in LIST_MARKERS } >= 2 && chars.none { it.isLetterOrDigit() } -> "$LIST_CLASS"
-            chars.size >= 2 && chars.all { it in " xX" } -> "x"
-            chars == setOf('.', ')') -> ORDERED_END.toString()
-            chars.any { it.isDigit() } && chars.all { it.isLetterOrDigit() } -> "0"
-            chars.size == 1 -> "\\" + chars.single()
-            solid.size == 1 -> "\\" + solid.single()
-            chars.all { it in "`~" } -> "\\`"
-            else -> OTHER.toString()
+            chars.isEmpty() -> {
+                OTHER.toString()
+            }
+
+            chars.all { it == ' ' || it == '\t' } -> {
+                " "
+            }
+
+            chars.count { it in LIST_MARKERS } >= 2 && chars.none { it.isLetterOrDigit() } -> {
+                "$LIST_CLASS"
+            }
+
+            chars.size >= 2 && chars.all { it in " xX" } -> {
+                "x"
+            }
+
+            chars == setOf('.', ')') -> {
+                ORDERED_END.toString()
+            }
+
+            chars.any { it.isDigit() } && chars.all { it.isLetterOrDigit() } -> {
+                "0"
+            }
+
+            chars.size == 1 -> {
+                "\\" + chars.single()
+            }
+
+            solid.size == 1 -> {
+                "\\" + solid.single()
+            }
+
+            chars.all { it in "`~" } -> {
+                "\\`"
+            }
+
+            marks.isNotEmpty() -> {
+                membersOf(
+                    marks = marks,
+                    isOtherHeld = chars.size > marks.size
+                )
+            }
+
+            else -> {
+                OTHER.toString()
+            }
         }
     }
 
-    private fun charsOf(inside: String): Set<Char> {
+    // Each of [marks] an alternative, member by member (`[#@]` is `#` or another), [OTHER] one for the rest.
+    private fun membersOf(marks: Set<Char>, isOtherHeld: Boolean): String {
+        val members = marks.map { "\\$it" } + listOfNotNull(OTHER.toString().takeIf { isOtherHeld })
+        return members.joinToString(separator = "|", prefix = "(", postfix = ")")
+    }
+
+    // The Markdown marks a class holds as written, a range's only when it holds no letter or digit (`[!-$]`, not
+    // `[ -~]`); `_`, `-` and `=` only in a class of no words (`[-=]`, not `[a-z_-]`), where they are a word's.
+    private fun marksOf(inside: String): Set<Char> {
+        val chars = charsOf(inside = inside, isWordRangeKept = false)
+        val isLetter = charsOf(inside = inside).any { it.isLetterOrDigit() }
+
+        val isWords =
+            isLetter ||
+                OTHER in inside ||
+                WORD_CLASS.containsMatchIn(input = inside)
+
+        return chars.filter {
+            it in MARK_CHARS && (it !in WORD_CHARS || !isWords)
+        }.toSet()
+    }
+
+    private fun charsOf(inside: String, isWordRangeKept: Boolean = true): Set<Char> {
         val chars = mutableSetOf<Char>()
         var at = 0
 
@@ -354,7 +478,9 @@ internal object RegexText {
             val isRange = at + 2 < inside.length && inside[at + 1] == '-'
 
             if (isRange) {
-                (char..inside[at + 2]).forEach { chars += it }
+                val range = char..inside[at + 2]
+                val isKept = isWordRangeKept || range.none { it.isLetterOrDigit() }
+                if (isKept) range.forEach { chars += it }
                 at += 3
             } else {
                 chars += char
@@ -366,6 +492,14 @@ internal object RegexText {
     }
 
     private const val LIST_MARKERS = "-*+"
+
+    // A Markdown mark's characters, and those of them whose pair is a token too (`**`, `__`, `~~`).
+    private const val MARK_CHARS = "#>`[]!|~*_-="
+    private const val PAIRED_CHARS = "*_~"
+
+    // A mark's characters that are a word's too: `snake_case`, `x-y`, `a=b`.
+    private const val WORD_CHARS = "_-="
+    private val WORD_CLASS = Regex(pattern = "\\\\[wdWDpP]")
     private const val ORDERED_MARK = "1\\."
     private val CODE_ESCAPE = Regex(
         pattern = "\\\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|x\\{([0-9a-fA-F]+)}" +
@@ -398,8 +532,8 @@ internal object RegexText {
     private val PUNCTUATION_ESCAPE = Regex(pattern = "\\\\([^\\w\\s])")
     private val END = Regex(pattern = "(?<!\\\\)\\$")
     private val GROUP_REPEAT = Regex(pattern = "\\(([^()]*)\\)\\{(\\d+)(?:,\\d*)?}")
-    private val REPEAT = Regex(pattern = "(\\\\.|[^\\\\{}()|])\\{(\\d+)(?:,\\d*)?}")
-    private val OPTIONAL = Regex(pattern = "(?:\\\\.|[^\\\\()|\u0004])[*?]")
+    private val REPEAT = Regex(pattern = "(\\\\.|[^\\\\{}()|])\\{(\\d+)(,\\d*)?}")
+    private val OPTIONAL = Regex(pattern = "(\\\\.|[^\\\\()|\u0004])([*?])")
     private val OPTIONAL_GROUP = Regex(pattern = "\\(([^()]*)\\)[*?]")
     private val ONE_OR_MORE = Regex(pattern = "(\\\\.|[^\\\\()|])\\+")
     private val GROUP_QUANTIFIER = Regex(pattern = "\\)[*+?]")

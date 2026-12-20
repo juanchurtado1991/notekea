@@ -26,8 +26,12 @@ internal object MarkdownTokens {
         val first = listOfNotNull(lines.first().takeIf { isAnchored })
         val rest = lines.drop(n = 1).map { it.trimStart(' ', '\t') }
 
+        // A setext underline read from a line's start: `startsWith("===")`, `l == "====="`.
+        val underline = first.filter { SETEXT_LINE.matches(input = it) }.map { "===" }
+
         return first.flatMap { headTokens(head = it, isPipeAlone = isPipeAlone) } +
             rest.flatMap { headTokens(head = it, isPipeAlone = false) } +
+            underline +
             anywhere(text = text)
     }
 
@@ -60,7 +64,8 @@ internal object MarkdownTokens {
                 RegexText.TAG_BOUNDARY in read
             },
             "===".takeIf {
-                SETEXT_RUN.containsMatchIn(input = RegexText.decoded(pattern = pattern))
+                val decoded = RegexText.decoded(pattern = pattern)
+                SETEXT_RUN.containsMatchIn(input = if (isAnchored) "^$decoded" else decoded)
             }
         )
 
@@ -149,6 +154,7 @@ internal object MarkdownTokens {
     private fun anywhere(text: String): List<String> = HELD.filter {
         it in text
     } + listOfNotNull(
+        "==".takeIf { HIGHLIGHT.containsMatchIn(input = text) },
         "#".takeIf { HASH.containsMatchIn(input = text) },
         ">".takeIf { QUOTE.containsMatchIn(input = text) },
         "`".takeIf {
@@ -162,7 +168,12 @@ internal object MarkdownTokens {
     private const val MAX_WAYS = 64
 
     // Held as written: a link's and an embed's brackets, a callout's, and the inline formats' pairs.
-    private val HELD = listOf("[[", "]]", "](", "![", "[!", "~~", "**", "__", "==")
+    private val HELD = listOf("[[", "]]", "](", "![", "[!", "~~", "**", "__")
+
+    // A highlight's `==` touching its words (`==x`, `x==`), never an operator's (` == `, `endsWith("==")`) nor a
+    // padding's (`={0,2}`); a word a regex reads (`\w`) is [RegexText.OTHER].
+    private val HIGHLIGHT = Regex(pattern = "==[\\p{L}\\p{N}\u0005]|[\\p{L}\\p{N}\u0005]==")
+    private val SETEXT_LINE = Regex(pattern = " {0,3}={3,}[ \\t]*")
 
     // A `#` that is no shebang's (`#!`).
     private val HASH = Regex(pattern = "#(?!!)")
@@ -182,6 +193,9 @@ internal object MarkdownTokens {
     // An embed's width after its `|`: `![[map.png|300]]`.
     private val EMBED_WIDTH = Regex(pattern = "\\|[ \\t]*\\d")
 
-    // A run of `=` a regex repeats, as a setext underline, read decoded ([RegexText.decoded]): `=+`, `={3,}`, `==*`.
-    private val SETEXT_RUN = Regex(pattern = "(?<![?<])==?[+{]|==\\*")
+    // A run of `=` a regex repeats where a line opens, as a setext underline, read decoded ([RegexText.decoded]):
+    // `^=+`, `^\s*={3,}`, `\n==*`; a run elsewhere is a padding's or an operator's (`[A-Za-z0-9+/]+={0,2}`).
+    private val SETEXT_RUN = Regex(
+        pattern = "(?:(?<!\\\\)\\^|\\\\[nAR]|\n)(?:[ \\t]|\\\\[sh]|[*+?]|\\{\\d*,?\\d*})*(?:==?[+*{]|===)"
+    )
 }
