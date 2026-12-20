@@ -20,9 +20,7 @@ internal class TreeTemplates(
 
     /** Reads where the vault keeps its templates, whose notes the tree draws as templates. */
     suspend fun loadSettings() {
-        val settings =
-            newNotes.vaultSettings.templates(vaultPath = vaultPath) ?: TemplateSettings.DEFAULT
-
+        val settings = newNotes.vaultSettings.templatesOrDefault(vaultPath = vaultPath)
         host.reduce { it.copy(templatesFolder = settings.folder) }
     }
 

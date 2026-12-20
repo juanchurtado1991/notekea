@@ -47,6 +47,12 @@ class ObsidianVaultSettingsReader(
         )
     }
 
+    override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
+        dailyNotes(vaultPath = vaultPath) ?: DailyNoteSettings.DEFAULT
+
+    override suspend fun templatesOrDefault(vaultPath: String): TemplateSettings =
+        templates(vaultPath = vaultPath) ?: TemplateSettings.DEFAULT
+
     override suspend fun templates(vaultPath: String): TemplateSettings? = readJson(
         vaultPath = vaultPath,
         fileName = TEMPLATES_FILE

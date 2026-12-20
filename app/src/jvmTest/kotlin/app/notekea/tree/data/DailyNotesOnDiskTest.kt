@@ -10,6 +10,7 @@ import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.tree.domain.FollowedLink
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -78,6 +79,29 @@ class DailyNotesOnDiskTest {
                     null
                 ),
                 actual = listOf(missing, full, blank, settings.dailyNotes(vaultPath = vaultPath))
+            )
+        }
+
+    @Test
+    fun `a vault without its settings, or with them unreadable, gets Notekea's defaults`() =
+        runTest(context = testDispatcher) {
+            val missing = settings.dailyNotesOrDefault(vaultPath = vaultPath) to
+                settings.templatesOrDefault(vaultPath = vaultPath)
+
+            vault.resolve(".obsidian").createDirectories()
+            vault.resolve(".obsidian/daily-notes.json").writeText(text = "{not json")
+            vault.resolve(".obsidian/templates.json").writeText(text = """{"folder":"Molds"}""")
+
+            assertEquals(
+                expected = listOf(
+                    DailyNoteSettings.DEFAULT to TemplateSettings.DEFAULT,
+                    DailyNoteSettings.DEFAULT to TemplateSettings.DEFAULT.copy(folder = "Molds")
+                ),
+                actual = listOf(
+                    missing,
+                    settings.dailyNotesOrDefault(vaultPath = vaultPath) to
+                        settings.templatesOrDefault(vaultPath = vaultPath)
+                )
             )
         }
 

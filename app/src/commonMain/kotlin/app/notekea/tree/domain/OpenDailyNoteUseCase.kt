@@ -33,8 +33,7 @@ class OpenDailyNoteUseCase(
         vaultPath: String,
         date: CalendarDate? = null
     ): Outcome<FollowedLink, NotesError> {
-        val settings =
-            vaultSettingsReader.dailyNotes(vaultPath = vaultPath) ?: DailyNoteSettings.DEFAULT
+        val settings = vaultSettingsReader.dailyNotesOrDefault(vaultPath = vaultPath)
 
         val now = localCalendar.momentOf(instant = clock.now())
         val day = date ?: now.date

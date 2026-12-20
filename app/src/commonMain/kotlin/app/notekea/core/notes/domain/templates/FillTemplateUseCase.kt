@@ -32,8 +32,7 @@ class FillTemplateUseCase(
         val text = noteContentStore.read(vaultPath = vaultPath, path = template)
             ?: return Outcome.Failure(error = NotesError.EntryMissing(path = template.value))
 
-        val settings =
-            vaultSettingsReader.templates(vaultPath = vaultPath) ?: TemplateSettings.DEFAULT
+        val settings = vaultSettingsReader.templatesOrDefault(vaultPath = vaultPath)
 
         val filled = filler.fill(
             template = text,
