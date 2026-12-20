@@ -193,7 +193,15 @@ internal object GrammarSpellings {
         "val b = title.lowercase().trim('*')",
         "val c = header.split('|')",
         "val c = headers.map { it.split('|') }",
-        "val c = groupValues[1].split('|')"
+        "val c = groupValues[1].split('|')",
+        // The thirteenth review: a chain is a text's when any name in it is one, not only its root.
+        "val c = marks.text.split('|')",
+        "val c = match.groupValues[1].split('|')",
+        "val c = block.line.split('|')",
+        "val b = page.title.trim('*')",
+        "val c = node.cells.split('|')",
+        "val c = textOf(line).split('|')",
+        "val c = LineMarks.of(line).text.split('|')"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
