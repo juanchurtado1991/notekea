@@ -35,4 +35,17 @@ class TableRowTest {
             )
         )
     }
+
+    @Test
+    fun `a row with no closing pipe is one only when it is not needed, as GFM writes it`() {
+        assertEquals(
+            expected = listOf(null, listOf("Rent", "870", "12"), false, true),
+            actual = listOf(
+                TableRow.cellsOf(line = "| Rent | 870 | 12"),
+                TableRow.cellsOf(line = "| Rent | 870 | 12", isClosingPipeNeeded = false),
+                TableRow.isDelimiterRow(line = "| --- | ---"),
+                TableRow.isDelimiterRow(line = "| --- | ---", isClosingPipeNeeded = false)
+            )
+        )
+    }
 }
