@@ -1,5 +1,7 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteDocument
 
 /**
@@ -126,11 +128,9 @@ object WebSourceNote {
     fun pagesOf(text: String): List<String> = headOf(text = text)
         .lines()
         .filter { it.startsWith(prefix = LINK) }
-        .map {
-            it
-                .substringAfter(delimiter = LINK)
-                .substringBefore(delimiter = "]]")
-                .substringAfter(delimiter = '|')
+        .map { line ->
+            MarkdownPatterns
+                .withLinksShown(text = line.removePrefix(prefix = MarkdownSyntax.BULLET))
                 .substringAfterLast(delimiter = '/')
                 .trim()
         }
