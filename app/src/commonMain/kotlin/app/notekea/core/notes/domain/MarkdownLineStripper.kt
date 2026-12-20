@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
@@ -64,10 +65,10 @@ class MarkdownLineStripper {
     }
 
     private fun removeLeadingMarker(line: String, removed: BooleanArray) {
-        LEADING_MARKER
-            .find(input = line)
-            ?.range
-            ?.let { remove(removed = removed, range = it) }
+        remove(
+            removed = removed,
+            range = 0 until LineMarks.of(line = line).textStart
+        )
     }
 
     /** `[[target|alias]]` keeps the alias, `[[target]]` the target, `[text](address)` the text; embeds the same. */
@@ -144,12 +145,9 @@ class MarkdownLineStripper {
     }
 
     companion object {
-        private const val ALIAS_GROUP = 3
-        private const val TARGET_GROUP = 2
-        private const val TEXT_GROUP = 2
-        private val LEADING_MARKER = Regex(
-            pattern = "^\\s*(?:(?:>\\s*)+(?:\\[![^\\]]+][-+]?\\s*)?)?(?:#{1,6}\\s+|(?:[-*+]|\\d+[.)])\\s+(?:\\[[ xX]]\\s+)?)?"
-        )
+        private const val ALIAS_GROUP = MarkdownPatterns.LABEL_GROUP
+        private const val TARGET_GROUP = MarkdownPatterns.TARGET_GROUP
+        private const val TEXT_GROUP = MarkdownPatterns.TEXT_GROUP
 
         // To its end, or the line's: a passage can be cut inside one.
         private val COMMENT = Regex(pattern = "\\s*<!--.*?(?:-->|$)")

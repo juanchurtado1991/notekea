@@ -90,6 +90,10 @@ object MarkdownSyntax {
         pattern = "^$QUOTE_PREFIX_PATTERN$LIST_MARKER_PATTERN[ \\t]+\\[([ xX])](?=[ \\t]|$)"
     )
 
+    /** A thematic break (a rule): three or more `-`, `*` or `_` alone, spaces between them allowed. */
+    val RULE_LINE =
+        Regex(pattern = "^[ \\t]{0,3}(?:(?:-[ \\t]*){3,}|(?:\\*[ \\t]*){3,}|(?:_[ \\t]*){3,})$")
+
     /** The opening or closing line of a fenced code block: up to three spaces, then three or more ` or ~. */
     val FENCE_LINE = Regex(pattern = "^\\s{0,3}(`{3,}(?![^`]*`)|~{3,})")
 

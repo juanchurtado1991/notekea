@@ -49,4 +49,25 @@ class MarkdownPatternsTest {
                 .toList()
         )
     }
+
+    @Test
+    fun `links read as they show, the notes they name, and the prose around them`() {
+        val text =
+            "See [[Dune|the book]], [[Arepas#Steps]], [[#Top]], ![[pic.png]] and [the site](<a b.pdf> \"Deal\")."
+
+        assertEquals(
+            expected = listOf(
+                "See the book, Arepas#Steps, #Top, pic.png and the site.",
+                listOf("Dune", "Arepas", "pic.png"),
+                listOf("a b.pdf"),
+                "a               b                [c       #d"
+            ),
+            actual = listOf(
+                MarkdownPatterns.withLinksShown(text = text),
+                MarkdownPatterns.notesLinkedIn(text = text).toList(),
+                MarkdownPatterns.destinationsIn(text = text).toList(),
+                MarkdownPatterns.proseOf(line = "a `#x` [[#y|z]] b https://e.f/#g [c](u#v) #d")
+            )
+        )
+    }
 }
