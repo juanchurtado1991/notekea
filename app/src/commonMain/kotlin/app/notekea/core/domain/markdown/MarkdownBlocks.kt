@@ -87,36 +87,26 @@ object MarkdownBlocks {
     }
 
     /**
-     * Whether [line], a paragraph's, may be a setext heading's text: not blank, in no heading, item or quote; a table's
-     * pipe is words, as no delimiter row follows. With [isTagLineText] false a tag line is none (`#tag` over `---`).
+     * Whether [line], a paragraph's, may be a setext heading's text: not blank, opening with no mark but a row's pipe
+     * outside a table ([isTableRow], [TableRow.isInTable]). With [isTagLineText] false a tag line is none (`#tag`).
      */
-    fun isSetextText(line: String, isTagLineText: Boolean = true): Boolean {
+    fun isSetextText(
+        line: String,
+        isTableRow: Boolean = false,
+        isTagLineText: Boolean = true
+    ): Boolean {
         val marks = LineMarks.of(line = line)
         val isTagLine = !isTagLineText && marks.isHeadingOrTag
 
+        // With no delimiter row above, GFM has no table: `| a | b |` over `---` is a title's words.
+        val isRowWords =
+            marks.isTableRow &&
+                marks.quoteDepth == 0 &&
+                !isTableRow
+
         return line.isNotBlank() &&
-            !marks.isHeading &&
-            !opensItemOrQuote(line = line) &&
+            (!marks.isMarked || isRowWords) &&
             !isTagLine
-    }
-
-    /**
-     * Whether [line] is in a list item or a quote, whose paragraph no setext underline ends (`- One\n  two\n---` is a
-     * rule): it opens one, or goes on with one's paragraph ([isParagraphGoingOn]), blank or indented after a blank.
-     */
-    fun isInItemOrQuote(
-        line: String,
-        isParagraphGoingOn: Boolean,
-        wasInItemOrQuote: Boolean
-    ): Boolean = when {
-        opensItemOrQuote(line = line) -> true
-        line.isBlank() || isParagraphGoingOn -> wasInItemOrQuote
-        else -> wasInItemOrQuote && line.first().isWhitespace()
-    }
-
-    private fun opensItemOrQuote(line: String): Boolean {
-        val marks = LineMarks.of(line = line)
-        return marks.quoteDepth > 0 || marks.isListItem
     }
 
     /** Whether [line] ends in CommonMark's hard line break: two spaces or more, or a backslash. */

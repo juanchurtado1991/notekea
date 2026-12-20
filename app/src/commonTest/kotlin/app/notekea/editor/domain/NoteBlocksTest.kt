@@ -74,13 +74,27 @@ class NoteBlocksTest {
         )
     }
 
-    // The seventh review of 2026-12-20: dashes under an item's or a quote's second line were read as a title, and
-    // dashes under a row's pipes, with no delimiter row, as a divider.
+    // The eighth review of 2026-12-20: the seventh's reading of a list item's or a quote's paragraph made a divider of
+    // `text` over dashes after a quoted heading or an item's code; and a table's last row over dashes was a title.
+    // As intellij-markdown reads them: a table and a rule, `text` a title, a pipe's line with no table a title.
     @Test
-    fun `dashes under an item or a quote that goes on are a divider, under a pipe's line a title`() {
+    fun `dashes under a table are a divider, under a paragraph's line after a quote or an item a title`() {
+        val table = "| a | b |\n| - | - |\n| 1 | 2 |\n"
+        val code = "- a\n  ```\n  x\n  ```\ntext\n---\n"
+
         assertEquals(
-            expected = listOf("- One\n  two\n", "---\n", "> q\nlazy\n", "---\n", "| a | b |\n---\n"),
-            actual = blocksOf(text = "- One\n  two\n---\n> q\nlazy\n---\n| a | b |\n---\n")
+            expected = listOf(
+                listOf(table, "---\n", "after\n"),
+                listOf("| a | b |\n---\nafter\n"),
+                listOf("> # H\ntext\n---\n"),
+                listOf(code)
+            ),
+            actual = listOf(
+                blocksOf(text = "$table---\nafter\n"),
+                blocksOf(text = "| a | b |\n---\nafter\n"),
+                blocksOf(text = "> # H\ntext\n---\n"),
+                blocksOf(text = code)
+            )
         )
     }
 
