@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.skill
 
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.NoteEntry
@@ -80,8 +81,11 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-        val description = lines.firstOrNull()?.trimStart('#', ' ')
-            ?: return null
+        val description = lines.firstOrNull()?.let { first ->
+            LineMarks.of(line = first).run {
+                if (isHeading) headingTitle else first
+            }
+        } ?: return null
 
         return Skill(
             name = name.lowercase(),

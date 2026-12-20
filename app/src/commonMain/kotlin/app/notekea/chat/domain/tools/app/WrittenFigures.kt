@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
 import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.domain.markdown.LineMarks
 
 /**
  * Every line that writes a word, with the figure it is written with, and what those figures add up to: the fourteen
@@ -96,14 +97,16 @@ internal object WrittenFigures {
         val headings = text
             .lines()
             .runningFold(initial = null as String?) { heading, line ->
-                if (line.startsWith(prefix = HEADING)) line.trimStart('#', ' ') else heading
+                LineMarks.of(line = line).run {
+                    if (isHeading) headingTitle else heading
+                }
             }
             .drop(n = 1)
 
         return text.lines().mapIndexedNotNull { index, line ->
             val folded = line.lowercase()
 
-            val isWritten = !line.startsWith(prefix = HEADING) && words.all {
+            val isWritten = !LineMarks.of(line = line).isHeading && words.all {
                 it in folded
             }
 
@@ -148,7 +151,6 @@ internal object WrittenFigures {
         val figure: Double?
     )
 
-    private const val HEADING = "#"
     private const val MIN_WORD = 3
     private const val MIN_TASK_WORD = 4
     private const val MOST_LINES = 40
