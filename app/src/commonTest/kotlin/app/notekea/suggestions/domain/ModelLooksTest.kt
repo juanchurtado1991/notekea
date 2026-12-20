@@ -1,4 +1,4 @@
-package app.notekea.suggestions.presentation
+package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -6,10 +6,6 @@ import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmModelInfo
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.suggestions.domain.SuggestionKind
-import app.notekea.suggestions.domain.FactCheck
-import app.notekea.suggestions.domain.FactLines
-import app.notekea.suggestions.domain.FolderChoice
-import app.notekea.suggestions.domain.Suggestion
 import app.notekea.suggestions.domain.SuggestionFixtures.lookOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

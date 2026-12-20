@@ -1,4 +1,4 @@
-package app.notekea.suggestions.presentation
+package app.notekea.suggestions.domain
 
 /** Where the look with the model is: not asked, asking, or why it could not answer. */
 enum class ModelLook {
