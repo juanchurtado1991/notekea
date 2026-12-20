@@ -113,35 +113,42 @@ class SyncEngine(
         token: String?
     ): Outcome<Unit, SyncError> = cycle.withLock {
         val settings = written.copy(remoteUrl = address.url)
+        val before = mutableStatus.value
         mutableStatus.value = SyncStatus.Syncing
 
-        // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
-        if (isInterrupted()) return@withLock Outcome.Failure(error = SyncError.Interrupted)
+        // Whatever ends connecting (a token that could not be saved, or something else thrown), the ring stops
+        // turning and the status is what it was, as a cycle's is.
+        try {
+            // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
+            if (isInterrupted()) return@withLock Outcome.Failure(error = SyncError.Interrupted)
 
-        val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
+            val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
 
-        typed?.let { tokens.save(remoteUrl = settings.remoteUrl, token = it) }
+            typed?.let { tokens.save(remoteUrl = settings.remoteUrl, token = it) }
 
-        val saved = tokens.read(remoteUrl = settings.remoteUrl)
+            val saved = tokens.read(remoteUrl = settings.remoteUrl)
 
-        val connected = repository.connect(vaultPath, settings.remoteUrl, saved)
-        readLeftOut()
+            val connected = repository.connect(vaultPath, settings.remoteUrl, saved)
+            readLeftOut()
 
-        when (connected) {
-            is Outcome.Success -> {
-                settingsStore.write(vaultPath = vaultPath, settings = settings)
-                mutableStatus.value = settled()
-                Outcome.Success(value = Unit)
+            when (connected) {
+                is Outcome.Success -> {
+                    settingsStore.write(vaultPath = vaultPath, settings = settings)
+                    mutableStatus.value = settled()
+                    Outcome.Success(value = Unit)
+                }
+
+                is Outcome.Failure -> {
+                    // A token just typed that the remote refused is not kept: left there it would be sent again when
+                    // the field was later left empty, for a repository that needs none.
+                    val isRefused = typed != null && connected.error == SyncError.AuthFailed
+                    if (isRefused) tokens.delete(remoteUrl = settings.remoteUrl)
+                    mutableStatus.value = statusOf(error = connected.error)
+                    Outcome.Failure(error = connected.error)
+                }
             }
-
-            is Outcome.Failure -> {
-                // A token just typed that the remote refused is not kept: left there it would be sent again when
-                // the field was later left empty, for a repository that needs none.
-                val isRefused = typed != null && connected.error == SyncError.AuthFailed
-                if (isRefused) tokens.delete(remoteUrl = settings.remoteUrl)
-                mutableStatus.value = statusOf(error = connected.error)
-                Outcome.Failure(error = connected.error)
-            }
+        } finally {
+            if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
         }
     }.also {
         if (it is Outcome.Success) start()
