@@ -39,7 +39,7 @@ import app.notekea.resources.properties_status_new
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The status as a pill in its color (design 2B, 2026-12-14); a click lists the person's [statuses] to pick one and
+ * The status as a pill in its color; a click lists the person's [statuses] to pick one and
  * "Add status…", which asks a new one's name in place: it joins the statuses and becomes this one.
  */
 @Composable

@@ -402,7 +402,7 @@ class EditorViewModel(
             )
         }
 
-        // The code review of 2026-11-22: a note that failed to open kept the text of the note before it.
+        // A note that fails to open must not keep the text of the note before it.
         saving.replaceBuffer(body = "", isNewNote = true)
 
         if (path == null) return
