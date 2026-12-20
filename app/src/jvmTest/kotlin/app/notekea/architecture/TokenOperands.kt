@@ -91,6 +91,12 @@ internal class TokenOperands(private val values: SourceValues) {
         return at
     }
 
+    /** The names written in [range], a named argument's own name left out: `delimiter = ALIAS` is `ALIAS`. */
+    fun namesIn(range: Pair<Int, Int>): List<String> {
+        val from = if (textOf(at = range.first + 1) == "=") range.first + 2 else range.first
+        return (from until range.second).filter { tokens[it].isName }.map { tokens[it].text }
+    }
+
     /**
      * Whether a call with no receiver at [at] reads a text: it is in an extension of a text (`fun String.isQuote() =
      * startsWith("> ")`) or in a scope function's block on one (`with(l) { … }`, `l.run { … }`).
@@ -114,13 +120,26 @@ internal class TokenOperands(private val values: SourceValues) {
         return isWith || isRun
     }
 
-    // Whether the function the token at [at] is in extends a text: `fun String.x()`, `fun CharSequence?.x()`.
+    // Whether a declaration the token at [at] is in extends a text, up to its function: `fun String.x()`,
+    // `fun CharSequence?.x()`, `val String.isQuote get() = …`.
     private fun isInTextExtension(at: Int): Boolean {
-        val function = (at - 1 downTo 0).firstOrNull {
-            textOf(at = it) == "fun" && at < SourceValues.statementEnd(tokens = tokens, from = it)
-        } ?: return false
+        for (declared in at - 1 downTo 0) {
+            val keyword = textOf(at = declared)
+            val isDeclaration = keyword == "fun" || keyword == "val"
 
-        return textOf(at = function + 1) in TEXT_TYPES && textOf(at = function + 2) in MEMBER
+            val isAround =
+                isDeclaration && at < SourceValues.statementEnd(tokens = tokens, from = declared)
+
+            if (!isAround) continue
+
+            val isTextReceiver = textOf(at = declared + 1) in TEXT_TYPES &&
+                textOf(at = declared + 2) in MEMBER
+
+            if (isTextReceiver) return true
+            if (keyword == "fun") return false
+        }
+
+        return false
     }
 
     private fun openersOf(): IntArray {
