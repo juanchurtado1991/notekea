@@ -1,5 +1,6 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionRunner
@@ -137,27 +138,20 @@ class VaultActionRunner(
         Outcome.Success(value = journal.plan(id = id))
     }
 
+    // The theme and the mode the words name, each by its own name ("dark forest" is both); naming neither is false.
     override suspend fun setTheme(theme: String): Boolean {
-        val wanted = theme.trim().lowercase().replace(oldChar = ' ', newChar = '_')
+        val mode = ThemeMode.named(words = theme)
+        val colors = ColorTheme.named(words = theme)
+        if (mode == null && colors == null) return false
 
         val appearance = appearanceStore.observe().first()
 
-        // "Dark", "oscuro", "light mode": the app's mode, not a color theme.
-        MODES
-            .entries
-            .firstOrNull { (_, words) ->
-                words.any {
-                    it in wanted
-                }
-            }
-            ?.let { (mode, _) ->
-                appearanceStore.save(appearance = appearance.copy(mode = mode))
-                return true
-            }
-
-        val found = ColorTheme.named(words = wanted) ?: return false
-
-        appearanceStore.save(appearance = appearance.copy(theme = found))
+        appearanceStore.save(
+            appearance = appearance.copy(
+                mode = mode ?: appearance.mode,
+                theme = colors ?: appearance.theme
+            )
+        )
 
         return true
     }
@@ -284,8 +278,9 @@ class VaultActionRunner(
         }
 
         ActionKind.SET_THEME -> {
-            setTheme(theme = step.theme.orEmpty())
-            Outcome.Success(value = Unit)
+            val isKnown = setTheme(theme = step.theme.orEmpty())
+            val unknown = ActionProblem.Missing(kind = step.kind, field = ActionField.THEME)
+            if (isKnown) Outcome.Success(value = Unit) else Outcome.Failure(error = unknown)
         }
 
         else -> {
@@ -405,11 +400,5 @@ class VaultActionRunner(
         val DATE = Regex(pattern = "(\\d{4})-(\\d{2})-(\\d{2})")
         val LINE_BREAKS = Regex(pattern = "\\s*\\r?\\n\\s*")
         val TASK_MARKER = Regex(pattern = "^\\s*(?:(?:[-*+]|\\d+[.)])\\s+)?(?:\\[[ xX]?]\\s*)?")
-
-        val MODES = mapOf(
-            ThemeMode.DARK to listOf("dark", "oscuro", "oscura", "noche", "night", "negro"),
-            ThemeMode.LIGHT to listOf("light", "claro", "clara", "día", "dia", "blanco"),
-            ThemeMode.SYSTEM to listOf("system", "sistema", "automatic", "automático", "automatico")
-        )
     }
 }
