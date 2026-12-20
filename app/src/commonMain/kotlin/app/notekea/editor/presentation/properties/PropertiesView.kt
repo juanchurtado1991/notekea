@@ -41,7 +41,7 @@ private const val PREVIEW_WIDTH_DP = 640
 private const val SOURCE_LINE = "status: draft"
 
 /**
- * The note's properties under its title, as one line of chips (design A, 2026-12-18): each opens to be renamed, edited
+ * The note's properties under its title, as one line of chips: each opens to be renamed, edited
  * or removed, then "Add property", whose menu also has Show source. The source swaps the chips for the YAML as written;
  * frontmatter the form cannot read is shown that way, so nothing is lost.
  */

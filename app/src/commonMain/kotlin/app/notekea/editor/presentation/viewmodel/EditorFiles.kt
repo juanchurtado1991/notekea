@@ -118,7 +118,7 @@ internal class EditorFiles(
 
             if (!host.state.value.isOpen(path = note)) return@launch
 
-            // A YouTube video's address pasted alone becomes its card, then gets its title (#141).
+            // A YouTube video's address pasted alone becomes its card, then gets its title.
             val address = text?.trim()?.takeIf {
                 YouTubeLinks.idOf(url = it) != null
             }

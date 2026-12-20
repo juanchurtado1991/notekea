@@ -61,7 +61,7 @@ private const val TAG_MARK = "#"
 private const val SOURCE_KEY_SEPARATOR = ":"
 
 /**
- * One property as a chip on the line under the title (design A, 2026-12-18): its type's icon, name and value. A click
+ * One property as a chip on the line under the title: its type's icon, name and value. A click
  * opens its row in a popover, where it is renamed, edited or removed; a status keeps its pill, which picks another,
  * and a checkbox is ticked on the chip itself.
  */

@@ -46,7 +46,7 @@ class EditorAttachments(
     private val images = mutableMapOf<RelativePath, CachedImage>()
 
     // The pictures of the YouTube videos shown, by id: read from the app's data folder, never the network. Like the
-    // images, only the note shown keeps them (bug hunt, 2026-11-11: they were kept for the whole session).
+    // images, only the note shown keeps them.
     private val youTubePictures = mutableMapOf<String, CachedImage>()
 
     // Counts the readings of a note's embeds, so a picture no reading has used since the last one is let go.

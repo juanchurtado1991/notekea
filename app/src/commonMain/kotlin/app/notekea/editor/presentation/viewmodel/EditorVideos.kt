@@ -82,8 +82,8 @@ internal class EditorVideos(
     }
 
     /**
-     * [source], or a copy of it under GitHub's 100 MB when it is a bigger video (#141), compressed with its progress
-     * above the note; null when that fails or is cancelled, and the video is then not attached.
+     * [source], or a copy of it under GitHub's 100 MB when it is a bigger video, compressed with its progress above
+     * the note; null when that fails or is cancelled, and the video is then not attached.
      */
     suspend fun smallEnough(source: AttachmentSource): AttachmentSource? {
         if (source !is AttachmentSource.File) return source

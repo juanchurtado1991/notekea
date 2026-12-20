@@ -1,7 +1,7 @@
 package app.notekea.editor.domain
 
 /**
- * A YouTube video's title and picture (#141): asked of YouTube once, when its link is pasted ([fetch]); its picture is
+ * A YouTube video's title and picture: asked of YouTube once, when its link is pasted ([fetch]); its picture is
  * then kept in the app's data folder and read from there ([thumbnail]), so showing a note never goes on the network.
  */
 interface YouTubeDetails {
