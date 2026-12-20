@@ -7,7 +7,8 @@ import kotlin.test.assertEquals
 class TableRowTest {
     @Test
     fun `a row is cut at its pipes, not at an escaped one nor one in a link`() {
-        val lines = listOf("| a | b |", "| a \\| b | c |  ", "| [[Note|label]] | 2 |", "| a | b", "a | b |", "|")
+        val lines =
+            listOf("| a | b |", "| a \\| b | c |  ", "| [[Note|label]] | 2 |", "| a | b", "a | b |", "|")
 
         assertEquals(
             expected = listOf(

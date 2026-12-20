@@ -17,15 +17,22 @@ object TableRow {
             row[it] == PIPE && row.getOrNull(index = it - 1) != ESCAPE
         }
 
-        val isRow = pipes.size >= MIN_PIPES && pipes.first() == 0 && pipes.last() == row.lastIndex
+        val isRow =
+            pipes.size >= MIN_PIPES &&
+                pipes.first() == 0 &&
+                pipes.last() == row.lastIndex
 
         val hasLinkPipe = MarkdownPatterns.WIKI_LINK.findAll(input = row).any { link ->
-            pipes.any { it in link.range }
+            pipes.any {
+                it in link.range
+            }
         }
 
         if (!isRow || hasLinkPipe) return null
 
-        return pipes.zipWithNext { open, close -> open + 1 until close }
+        return pipes.zipWithNext { open, close ->
+            open + 1 until close
+        }
     }
 
     /** The cells of [line], trimmed; null when it is not a row. */

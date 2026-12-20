@@ -21,8 +21,7 @@ import kotlin.test.assertEquals
  */
 class FrameSnapshotTest {
     private val vaults = File("../smoke-data/vaults")
-    private val reader =
-        OkioNoteMetadataReader(FileSystem.SYSTEM, JvmAppDispatchers())
+    private val reader = OkioNoteMetadataReader(FileSystem.SYSTEM, JvmAppDispatchers())
 
     @Test
     fun `every recorded frame decides as it did`() = runBlocking {
