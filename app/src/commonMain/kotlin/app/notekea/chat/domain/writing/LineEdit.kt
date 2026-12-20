@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.LineMatch
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
  * A line of a note as `change_line` rewrites it (4.2): the marks a line's text is written after (its indent, quote
@@ -8,21 +10,17 @@ import app.notekea.chat.domain.actions.LineMatch
  * words it changes and not the "- " before them.
  */
 object LineEdit {
-    private val MARKS =
-        Regex(pattern = "^\\s*(?:>\\s*)*(?:#{1,6}\\s+|(?:[-*+]|\\d+[.)])\\s+(?:\\[.]\\s+)?)?")
-    private val INDENT = Regex(pattern = "^\\s*")
-    private val BOX = Regex(pattern = "^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?\\[([ xX])]")
-
-    /** The marks [line] is written after, its indent first; empty when it has none. */
-    fun marksOf(line: String): String = MARKS.find(input = line)?.value.orEmpty()
+    /** The marks [line] is written after ([LineMarks]), its indent first; empty when it has none. */
+    fun marksOf(line: String): String = line.substring(
+        startIndex = 0,
+        endIndex = LineMarks.of(line = line).textStart
+    )
 
     /** The task box [line] is written after, ticked or not, lowercase: "x", " ", or empty when it has none. */
-    fun boxOf(line: String): String = BOX
-        .find(input = line)
-        ?.groupValues
-        ?.get(1)
-        ?.lowercase()
-        .orEmpty()
+    fun boxOf(line: String): String {
+        val marks = LineMarks.of(line = line)
+        return if (marks.isCheckbox) marks.taskState.toString().lowercase() else ""
+    }
 
     /** [line]'s text without the marks it is written after. */
     fun textOf(line: String): String = line.removePrefix(prefix = marksOf(line = line)).trim()
@@ -31,7 +29,7 @@ object LineEdit {
     fun written(old: String, new: String): String {
         val trimmed = new.trim()
         val isBare = marksOf(line = trimmed).isBlank()
-        val indent = INDENT.find(input = old)?.value.orEmpty()
+        val indent = LineMarks.of(line = old).indent
         return if (isBare) marksOf(line = old) + trimmed else indent + trimmed
     }
 
@@ -130,21 +128,10 @@ object LineEdit {
     }
 
     // The index of the first line after the frontmatter: 0 when the note has none, or it is never closed.
-    private fun bodyStartOf(lines: List<String>): Int {
-        val isOpened = lines.firstOrNull()?.trimEnd() == FENCE
-        if (!isOpened) return 0
-
-        val closing = lines
-            .drop(n = 1)
-            .indexOfFirst {
-                it.trimEnd() == FENCE
-            }
-
-        return if (closing < 0) 0 else closing + 2
-    }
+    private fun bodyStartOf(lines: List<String>): Int =
+        FrontmatterBlocks.closingLineOf(lines = lines)?.plus(other = 1) ?: 0
 
     // A sentence's end before a piece of a line, and after it, the stop the piece's own or the rest's.
     private val ENDED = Regex(pattern = "[.;!?]\\s+$")
     private val BEGUN = Regex(pattern = "^(.?[.;!?]|[.;!?])(\\s|$)")
-    private const val FENCE = "---"
 }
