@@ -196,4 +196,31 @@ class MarkdownPatternsTest {
                 .toList()
         )
     }
+
+    // The fifth review of 2026-12-20: refusing any `[[` lost a link whose text opens with a bracket pair.
+    @Test
+    fun `a text that opens with a bracket pair is a link, a closed wiki link is none`() {
+        val text =
+            "[[PDF] Annual report](https://x.com/a.pdf), see [[1] Smith](https://doi.org/1), [[Dune]](1965)"
+
+        assertEquals(
+            expected = listOf("[PDF] Annual report", "[1] Smith"),
+            actual = MarkdownPatterns.MARKDOWN_LINK
+                .findAll(input = text)
+                .map {
+                    it.groupValues[MarkdownPatterns.TEXT_GROUP]
+                }
+                .toList()
+        )
+
+        assertEquals(
+            expected = listOf("https://x.com/a.pdf", "https://doi.org/1"),
+            actual = MarkdownPatterns.WEB_LINK
+                .findAll(input = text)
+                .map {
+                    it.groupValues[2]
+                }
+                .toList()
+        )
+    }
 }

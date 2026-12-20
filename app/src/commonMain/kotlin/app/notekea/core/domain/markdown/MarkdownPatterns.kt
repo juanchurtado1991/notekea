@@ -9,11 +9,11 @@ object MarkdownPatterns {
 
     // A Markdown link's text, as CommonMark reads it: a backslash escapes the character after it (`[C\[1\]]`, as the
     // app writes a name a wiki link cannot hold), and a bracket inside comes with its pair (`[a [b] c]`), so a lone
-    // `[` never opens a text that runs on into the next link. A `[[` opens no text: `[[Dune]](1965)` is a wiki link
-    // and words after it, as Obsidian reads it.
+    // `[` never opens a text that runs on into the next link. A closed wiki link opens no text: `[[Dune]](1965)` is a
+    // wiki link and words after it, as Obsidian reads it, while `[[PDF] Annual report](…)` is a link.
     private const val TEXT_CHAR = "\\\\.|[^\\[\\]\\\\\\n]"
     private const val LINK_TEXT = "(?:$TEXT_CHAR|\\[(?:$TEXT_CHAR)*])*"
-    private const val TEXT_BODY = "\\[(?!\\[)($LINK_TEXT)]"
+    private const val TEXT_BODY = "\\[(?!\\[[^\\]\\n]*]])($LINK_TEXT)]"
 
     // A Markdown link's target, with a title after it if any: in `<…>` any character but `>` and a line break
     // (`<Plan (v2.md>`), else no `<` first and one level of parentheses (`wiki/Dune_(novel)`), as CommonMark reads it.
