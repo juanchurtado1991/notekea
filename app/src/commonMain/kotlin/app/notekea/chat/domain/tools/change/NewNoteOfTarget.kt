@@ -113,10 +113,9 @@ internal object NewNoteOfTarget {
         return kind == ActionKind.APPEND_TEXT && context.noteNamed(name = named) == note
     }
 
-    private fun wordsOf(text: String): String = WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .joinToString(separator = " ") { it.value }
+    private fun wordsOf(
+        text: String
+    ): String = TextFolder.words(text = text).joinToString(separator = " ")
 
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     private const val WARNED = "new note of the target"
 }

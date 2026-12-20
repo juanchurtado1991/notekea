@@ -56,14 +56,10 @@ internal class VaultAskReader(private val llmEngine: LlmEngine) {
 
     // Between spaces, so a name is found only as whole words.
     private fun wordsOf(text: String): String = TextFolder
-        .fold(text = text)
-        .lowercase()
-        .split(NOT_WORD)
-        .filter { it.isNotEmpty() }
+        .words(text = text)
         .joinToString(separator = " ", prefix = " ", postfix = " ")
 
     private companion object {
         const val MAX_TOKENS = 48
-        val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
     }
 }
