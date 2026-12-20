@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createUnderFreeName
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 import kotlinx.coroutines.Job
@@ -177,14 +178,17 @@ class MemorySettingsViewModel(
         if (written is Outcome.Failure) reduce { it.copy(hasFailed = true) }
     }
 
+    // The note goes to the vault's trash under the day it was forgotten, numbered when that day already has one.
     private suspend fun forgetAll() {
         val vault = vaultPath ?: return
 
-        val moved = noteFileOperations.move(
+        val moved = createUnderFreeName(
+            noteFileOperations = noteFileOperations,
             vaultPath = vault,
-            from = MemoryNote.PATH,
-            to = RelativePath(value = "$TRASH/Memory ${originOf().substringBefore(delimiter = ',')}.md")
-        )
+            folder = TRASH,
+            baseName = "Memory ${originOf().substringBefore(delimiter = ',')}",
+            extension = RelativePath.MARKDOWN_EXTENSION
+        ) { free -> noteFileOperations.move(vaultPath = vault, from = MemoryNote.PATH, to = free) }
 
         reduce {
             it.copy(
@@ -210,7 +214,7 @@ class MemorySettingsViewModel(
 
     private companion object {
         const val FAILED_MESSAGE = "The chat's memory could not be read or written"
-        const val TRASH = ".trash"
+        val TRASH = RelativePath(value = ".trash")
         val PAUSE = 600.milliseconds
     }
 }
