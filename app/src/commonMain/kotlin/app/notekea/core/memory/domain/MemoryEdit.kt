@@ -141,10 +141,9 @@ object MemoryEdit {
         .map { it.said.lowercase() }
         .toSet()
 
-    private fun textOf(written: String): String? = BULLET
-        .matchEntire(input = written.trim())
-        ?.groupValues
-        ?.get(1)
+    private fun textOf(written: String): String? = LineMarks
+        .of(line = written.trim())
+        .bulletText
         ?.replace(regex = ORIGIN, replacement = "")
         ?.trim()
 
@@ -156,7 +155,6 @@ object MemoryEdit {
 
     private fun List<String>.joined(): String = joinToString(separator = "\n") + "\n"
 
-    private val BULLET = Regex(pattern = "^[-*]\\s+(.+)$")
     private val ORIGIN = Regex(pattern = "<!--(.*?)-->")
     private val DOMAIN = Regex(
         pattern = "[a-z0-9*][a-z0-9.-]*\\.[a-z]{2,}",
