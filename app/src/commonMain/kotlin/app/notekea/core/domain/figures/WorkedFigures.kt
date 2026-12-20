@@ -46,23 +46,23 @@ internal object WorkedFigures {
     }
 
     // Its tables and lists, each row its figures in the order of its columns: a cell's first one, or a line's own.
+    // A row is read by one rule, TableRow's with its closing pipe left optional (`| Rent | 870 | 12`), as a text
+    // written by a person or a model may leave it out: its cells keep their columns.
     private fun blocksOf(text: String): List<List<List<Double?>>> {
         val blocks = mutableListOf<MutableList<List<Double?>>>(mutableListOf())
 
         text.lines().forEach { line ->
-            val marks = LineMarks.of(line = line)
+            val cells = TableRow.cellsOf(line = line, isClosingPipeNeeded = false)
+            val isRule = TableRow.isDelimiterRow(line = line, isClosingPipeNeeded = false)
+            val isItem = LineMarks.of(line = line).isListItem
 
             when {
-                !marks.isTableRow && !marks.isListItem -> blocks += mutableListOf<List<Double?>>()
-                !TableRow.isDelimiterRow(line = line) -> blocks.last() += rowOf(line = line)
+                cells == null && !isItem -> blocks += mutableListOf<List<Double?>>()
+                cells == null -> blocks.last() += FigureValues.allIn(text = line)
+                !isRule -> blocks.last() += cells.map { FigureValues.firstIn(text = it) }
             }
         }
 
         return blocks.filter { it.size > 1 }
     }
-
-    private fun rowOf(line: String): List<Double?> = TableRow
-        .cellsOf(line = line)
-        ?.map { FigureValues.firstIn(text = it) }
-        ?: FigureValues.allIn(text = line)
 }
