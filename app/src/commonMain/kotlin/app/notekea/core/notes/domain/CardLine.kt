@@ -25,13 +25,16 @@ data class CardLine(
                 replacement = ""
             ).trim()
 
-            // The marks of the item or quote the card is in are no part of its question: `1. [ ] Q::A` asks "Q".
+            // The marks of the item or quote the card is in are no part of its question: `1. [ ] Q::A` asks "Q", and
+            // `1\. Step::A`, as [rewritten] writes a question that opens with a mark, asks "1. Step".
             val start = LineMarks.of(line = content).itemTextStart
 
-            val question = content
+            val written = content
                 .substring(startIndex = start)
                 .substringBefore(delimiter = SEPARATOR)
                 .trim()
+
+            val question = LineMarks.unescaped(words = written)
 
             val answer = content.substringAfter(delimiter = SEPARATOR).trim()
             val isHalf = question.isEmpty() || answer.isEmpty()
@@ -55,8 +58,15 @@ data class CardLine(
                     " " + it.value
                 }
 
-            return marks + oneLine(text = question) + SEPARATOR + oneLine(text = answer) + kept
+            return marks + written(question = question, answer = answer) + kept
         }
+
+        /**
+         * A card's words as a line holds them, read back the same by [of]: one line, its first `::` ending the
+         * question, and a mark that opens the question escaped ([LineMarks.escaped]).
+         */
+        fun written(question: String, answer: String): String =
+            LineMarks.escaped(words = oneLine(text = question)) + SEPARATOR + oneLine(text = answer)
 
         /** A card is one line, and its first `::` ends its question. */
         private fun oneLine(text: String): String = text

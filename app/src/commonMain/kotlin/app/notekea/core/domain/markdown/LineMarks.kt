@@ -108,6 +108,10 @@ class LineMarks private constructor(
 
         // A box written close to its words; one with "(" right after it opens a link's target ("[X](https://x.com)").
         private const val BOX_GAP = "(?!\\()[ \\t]*"
+        private const val ESCAPE = "\\"
+
+        // A line's first mark escaped, as [escaped] writes it: `1\.`, `2\)`, `\>`, `\-`, `\*`, `\+`.
+        private val ESCAPED_MARK = Regex(pattern = "^[ \\t]*(?:\\d{1,9}\\\\[.)]|\\\\[>*+-])")
 
         private val MARKS = marksOf(boxGap = GAP)
         private val MARKS_LOOSE_BOX = marksOf(boxGap = BOX_GAP)
@@ -128,6 +132,31 @@ class LineMarks private constructor(
             match = (if (isBoxGapNeeded) MARKS else MARKS_LOOSE_BOX).find(input = line)
                 ?: error("every line has marks, if only none")
         )
+
+        /**
+         * [words] put where a line's marks are read, their first mark escaped as CommonMark escapes it (`1\. Step`,
+         * `\> quoted`), so they read back whole through [unescaped]; words that open no item nor quote stay as written.
+         */
+        fun escaped(words: String): String {
+            val marks = of(line = words)
+            if (marks.itemTextStart == 0) return words
+            val lead = marks.indent.length
+
+            val at = lead + words
+                .drop(n = lead)
+                .takeWhile { it.isDigit() }
+                .length
+
+            return words.substring(
+                startIndex = 0,
+                endIndex = at
+            ) + ESCAPE + words.substring(startIndex = at)
+        }
+
+        /** [words] as [escaped] wrote them, their first mark as written. */
+        fun unescaped(words: String): String = ESCAPED_MARK.replace(input = words) {
+            it.value.replace(oldValue = ESCAPE, newValue = "")
+        }
 
         /** A heading's [text] without the run of `#` that may close it (`Rent ##`), as [headingTitle] reads it. */
         fun withoutClosingMarks(text: String): String = CLOSING_MARKS.replace(
