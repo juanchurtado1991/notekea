@@ -58,13 +58,7 @@ internal fun FollowAssistants(
         clip = clip,
         workspace = viewModels.workspace,
         buttonOrder = state.platformConventions.dialogButtonOrder,
-        onRewritten = { path, original ->
-            viewModels.editors.forEach {
-                it.onIntent(
-                    intent = EditorIntent.OnNoteRewritten(path = path, original = original)
-                )
-            }
-        }
+        onRewritten = viewModels::noteRewritten
     )
 }
 
