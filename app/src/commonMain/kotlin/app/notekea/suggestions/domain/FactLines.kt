@@ -63,7 +63,9 @@ class FactLines(private val linkFinder: LinkFinder) {
         .joinToString(separator = "\n") { it.trim() }
 
     private fun wordsOf(line: String): Set<String> = WORD
-        .findAll(input = line.replace(regex = MarkdownPatterns.WIKI_LINK, replacement = " ").lowercase())
+        .findAll(
+            input = line.replace(regex = MarkdownPatterns.WIKI_LINK, replacement = " ").lowercase()
+        )
         .map { it.value }
         .filter { it.length >= LEAST_LETTERS }
         .toSet()

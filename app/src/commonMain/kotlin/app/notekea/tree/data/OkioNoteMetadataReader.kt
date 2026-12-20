@@ -61,7 +61,11 @@ class OkioNoteMetadataReader(
                     )
 
                     val header = yaml?.let { headerOf(yaml = it) }
-                    val metadata = header?.let { frontmatterReader.metadataOf(header = it) } ?: NoteMetadata.NONE
+
+                    val metadata = header?.let {
+                        frontmatterReader.metadataOf(header = it)
+                    } ?: NoteMetadata.NONE
+
                     val properties = header?.let { propertiesOf(header = it) }.orEmpty()
 
                     metadata.copy(textTags = textTags, properties = properties, tasks = tasks.tasks)

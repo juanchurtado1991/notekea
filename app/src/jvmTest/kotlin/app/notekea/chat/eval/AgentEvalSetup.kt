@@ -35,8 +35,7 @@ internal object AgentEvalSetup {
     suspend fun withMetadata(indexed: EvalVault, dispatchers: AppDispatchers): List<NoteEntry> {
         val copy = Files.createTempDirectory("notekea-agent").toFile()
 
-        val reader =
-            OkioNoteMetadataReader(FileSystem.SYSTEM, dispatchers)
+        val reader = OkioNoteMetadataReader(FileSystem.SYSTEM, dispatchers)
 
         return indexed.notes.map { note ->
             val target = File(copy, note.file.path.value)
