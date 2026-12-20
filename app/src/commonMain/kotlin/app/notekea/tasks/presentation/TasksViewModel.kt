@@ -77,14 +77,9 @@ class TasksViewModel(
     }
 
     private fun openEffectOf(row: TaskRow): TasksEffect {
-        val textStart = minOf(
-            a = row.task.stateIndex + BOX_END,
-            b = row.task.endIndex
-        )
-
         return TasksEffect.OpenNote(
             path = row.path,
-            range = textStart until row.task.endIndex
+            range = row.task.textStart until row.task.endIndex
         )
     }
 
@@ -170,7 +165,6 @@ class TasksViewModel(
     }
 
     private companion object {
-        const val BOX_END = 3
         const val UNEXPECTED_ERROR = "Unexpected tasks failure"
     }
 }
