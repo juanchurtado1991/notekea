@@ -10,7 +10,6 @@ import app.notekea.core.notes.domain.TextFolder
 internal object DatePhrases {
     private const val WEEK = 7L
     private val ISO = Regex(pattern = "(\\d{4})-(\\d{1,2})-(\\d{1,2})")
-    private val WORDS = Regex(pattern = "\\p{L}+")
 
     // At most five digits: further than 99,999 days, weeks, months or years is no day on a calendar.
     private val AHEAD = Regex(pattern = "(?:in|en|dentro de) (\\d{1,5}) ([a-z]+)")
@@ -112,10 +111,7 @@ internal object DatePhrases {
 
     // The months [text] names by their word, in English or Spanish ("the december session"), January as 1.
     fun monthsOf(text: String): Set<Int> {
-        val words = WORDS
-            .findAll(input = TextFolder.fold(text = text))
-            .map { it.value }
-            .toSet()
+        val words = TextFolder.words(text = text, withDigits = false).toSet()
 
         return MONTHS
             .indices

@@ -19,10 +19,5 @@ internal object DictatedNote {
         return if (isUnsourced && isSaid) text else null
     }
 
-    private fun wordsOf(text: String): List<String> = WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .map { it.value }
-        .toList()
-
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text = text)
 }

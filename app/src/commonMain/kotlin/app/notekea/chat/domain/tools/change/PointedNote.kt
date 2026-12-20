@@ -87,17 +87,12 @@ internal object PointedNote {
         val note = step.notes.singleOrNull()
         if (note == null || PastedText.KEPT !in context.task) return null
 
-        val said = TextFolder.fold(text = PastedText.wordsOf(request = context.task))
+        val words = TextFolder.words(text = PastedText.wordsOf(request = context.task)).toSet()
 
-        val words = WORD
-            .findAll(input = said)
-            .map { it.value }
-            .toSet()
-
-        val isNamed = WORD
-            .findAll(input = TextFolder.fold(text = note.nameWithoutExtension))
+        val isNamed = TextFolder
+            .words(text = note.nameWithoutExtension, minLength = NAME_LETTERS)
             .any {
-                it.value.length >= NAME_LETTERS && it.value in words
+                it in words
             }
 
         // Where the request says it goes, read in any language; unread, it may say one, and is told once.
@@ -138,10 +133,7 @@ internal object PointedNote {
         return isWhole || named.any { it.length >= NAME_LETTERS && it in said }
     }
 
-    private fun wordsOf(text: String): List<String> = WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .map { it.value }
-        .toList()
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text = text)
 
     // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its
     // path could be the other one.
@@ -153,8 +145,6 @@ internal object PointedNote {
         val isShared = context.sharing(name = name).isNotEmpty()
         return context.pathOf(name = name)?.takeIf { !isShared } ?: name
     }
-
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
 
     // "to", "del" and "de" of a note's name name nothing.
     private const val NAME_LETTERS = 4

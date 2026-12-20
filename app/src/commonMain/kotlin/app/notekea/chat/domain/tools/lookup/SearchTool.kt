@@ -146,11 +146,10 @@ class SearchTool(
 
     // The words of a text, folded, split at every mark: split at spaces, commas, stops and "?" only, a word would
     // keep its quotes, its brackets or its "¿".
-    private fun wordsOf(text: String): Set<String> = TextFolder
-        .fold(text = text)
-        .split(regex = NOT_WORD)
-        .filter { it.length >= MIN_WORD }
-        .toSet()
+    private fun wordsOf(text: String): Set<String> = TextFolder.words(
+        text = text,
+        minLength = MIN_WORD
+    ).toSet()
 
     // The index reads a note's text, not its frontmatter: notes whose property values hold a word of the query.
     private fun propertiesMatching(query: String, context: ToolContext): List<String> {
@@ -181,6 +180,5 @@ class SearchTool(
         private const val PROPERTY_NOTES = 8
         private const val PASSAGE_CHARS = 400
         private const val WRITING_NOTES = 40
-        private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
     }
 }

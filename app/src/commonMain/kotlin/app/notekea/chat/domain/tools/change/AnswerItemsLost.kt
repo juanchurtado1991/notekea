@@ -46,12 +46,8 @@ internal object AnswerItemsLost {
             "when it means only some, call ${ChangeTools.append.name} again with the same text."
     }
 
-    private fun wordsOf(text: String): Set<String> = WORD
-        .findAll(input = TextFolder.fold(text = text).lowercase())
-        .map { it.value }
-        .toSet()
+    private fun wordsOf(text: String): Set<String> = TextFolder.words(text = text).toSet()
 
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     private val BOLD = Regex(pattern = "\\*\\*([^*\\n]+)\\*\\*")
     private const val LEAST = 2
 }

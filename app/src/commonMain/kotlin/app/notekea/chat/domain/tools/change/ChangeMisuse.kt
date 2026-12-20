@@ -94,10 +94,7 @@ internal object ChangeMisuse {
         return words.isNotEmpty() && said.containsAll(elements = words)
     }
 
-    private fun wordsOf(text: String): List<String> = WRITTEN_WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .map { it.value }
-        .toList()
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text = text)
 
     /**
      * clip of an address the task does not write: a page is clipped only from one the person wrote (`GUIDELINES.md`
@@ -111,6 +108,4 @@ internal object ChangeMisuse {
         return "clip saves an address the task writes, and the task writes none: to keep what a page read said, " +
             "call write_note with the page's address in notes, a title of its own and text, what the note holds."
     }
-
-    private val WRITTEN_WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
 }

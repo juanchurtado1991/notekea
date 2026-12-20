@@ -10,9 +10,9 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A line of the chat's memory proposed (`remember`, kept at once by the chat) or taken out (`forget`, on the
@@ -83,8 +83,8 @@ class MemoryTool private constructor(
 
     // One fact however it is written: the same words, case and accents aside.
     private fun sameFact(one: String, other: String): Boolean {
-        val words = MemoryLines.wordsOf(text = other).toSet()
-        return words.isNotEmpty() && MemoryLines.wordsOf(text = one).toSet() == words
+        val words = TextFolder.words(text = other).toSet()
+        return words.isNotEmpty() && TextFolder.words(text = one).toSet() == words
     }
 
     // When and how the line was learnt, kept as its hidden comment: "2026-11-16, chat: you said".

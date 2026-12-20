@@ -15,7 +15,8 @@ object MemoryLines {
     const val MOVE = "memory"
 
     fun relevantTo(lines: List<MemoryLine>, task: String, isWeb: Boolean): List<MemoryLine> {
-        val said = wordsOf(text = task)
+        val said = TextFolder
+            .words(text = task)
             .flatMap { formsOf(word = it) }
             .toSet()
 
@@ -53,8 +54,8 @@ object MemoryLines {
 
     /** Whether a line of [text]'s words says each word of [said], in order or not: "Laura" in "call Laura". */
     fun says(text: String, said: String): Boolean {
-        val words = wordsOf(text = text).toSet()
-        val wanted = wordsOf(text = said)
+        val words = TextFolder.words(text = text).toSet()
+        val wanted = TextFolder.words(text = said)
         return wanted.isNotEmpty() && wanted.all { it in words }
     }
 
@@ -76,27 +77,20 @@ object MemoryLines {
      * telling words of a longer one. The linked note's words are not the name: "Castro" brought in "Laura"'s line.
      */
     private fun nameKeysOf(said: String): List<String> {
-        val words = wordsOf(text = said)
+        val words = TextFolder.words(text = said)
         return if (words.size == 1) words else keyWordsOf(text = said)
     }
 
-    private fun keyWordsOf(text: String): List<String> = wordsOf(text = text).filter {
+    private fun keyWordsOf(text: String): List<String> = TextFolder.words(text = text).filter {
         it.length >= MIN_WORD && it !in COMMON
     }
 
     private fun formsOf(word: String): List<String> =
         PluralForms.of(word = word, shortest = MIN_WORD)
 
-    fun wordsOf(text: String): List<String> = TextFolder
-        .fold(text = text)
-        .split(NOT_WORD)
-        .filter { it.isNotEmpty() }
-
     private const val MIN_WORD = 3
 
     private val ALWAYS = setOf(MemorySection.ANSWERS, MemorySection.ABOUT, MemorySection.SOURCES)
-
-    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
     // Words a line's text may hold that say nothing of what it names.
     private val COMMON = setOf(
