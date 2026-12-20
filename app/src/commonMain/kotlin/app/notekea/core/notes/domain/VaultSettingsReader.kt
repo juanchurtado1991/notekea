@@ -20,4 +20,10 @@ interface VaultSettingsReader {
      * root, `YYYY-MM-DD`, `HH:mm`), and null when the vault has no such file or it cannot be read.
      */
     suspend fun templates(vaultPath: String): TemplateSettings?
+
+    /** [dailyNotes], or Notekea's defaults when the vault has no such file or it cannot be read. */
+    suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings
+
+    /** [templates], or Notekea's defaults when the vault has no such file or it cannot be read. */
+    suspend fun templatesOrDefault(vaultPath: String): TemplateSettings
 }

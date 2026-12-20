@@ -38,14 +38,12 @@ class SuggestionsForChat(
         notes: Collection<NoteEntry>,
         texts: Map<RelativePath, NoteText>
     ): List<String> {
-        val daily = vaultSettingsReader.dailyNotes(vaultPath = vaultPath)
-
         val look = VaultLook(
             notes = notes,
             texts = texts,
             attachments = emptyList(),
             today = CalendarDate.today(localCalendar = localCalendar, clock = clock),
-            daily = daily ?: DailyNoteSettings.DEFAULT,
+            daily = vaultSettingsReader.dailyNotesOrDefault(vaultPath = vaultPath),
             templatesFolder = vaultSettingsReader.templates(vaultPath = vaultPath)?.folder
         )
 

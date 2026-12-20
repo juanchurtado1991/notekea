@@ -14,4 +14,10 @@ class FakeVaultSettingsReader(
     override suspend fun dailyNotes(vaultPath: String): DailyNoteSettings? = dailyNotes
 
     override suspend fun templates(vaultPath: String): TemplateSettings? = templates
+
+    override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
+        dailyNotes ?: DailyNoteSettings.DEFAULT
+
+    override suspend fun templatesOrDefault(vaultPath: String): TemplateSettings =
+        templates ?: TemplateSettings.DEFAULT
 }
