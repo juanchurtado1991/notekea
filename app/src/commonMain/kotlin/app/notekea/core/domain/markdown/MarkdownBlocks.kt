@@ -36,6 +36,24 @@ object MarkdownBlocks {
         return fence + language + LINE_BREAK + code + LINE_BREAK + fence
     }
 
+    /** A fence of backticks for [code], longer than any fence of backticks in it, which would close it early. */
+    fun backtickFenceFor(code: String): String {
+        val longest = code
+            .split(LINE_BREAK)
+            .mapNotNull {
+                MarkdownSyntax.FENCE_LINE
+                    .find(input = it)
+                    ?.groupValues
+                    ?.get(index = 1)
+            }
+            .filter {
+                it.first() == BACKTICK
+            }
+            .maxOfOrNull { it.length } ?: 0
+
+        return BACKTICK.toString().repeat(n = maxOf(MarkdownSyntax.FENCE.length, longest + 1))
+    }
+
     /** Whether [text] may hold a query block: the cheap check before reading its fences. */
     fun mayHoldQuery(text: CharSequence): Boolean = MarkdownSyntax.QUERY_FENCE in text
 

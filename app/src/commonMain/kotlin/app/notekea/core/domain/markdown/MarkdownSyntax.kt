@@ -151,6 +151,13 @@ object MarkdownSyntax {
     fun isTagWritten(word: String): Boolean =
         word.length > TAG_MARK.length && word.startsWith(prefix = TAG_MARK)
 
+    /** Whether [text] is the tag [name] alone, its mark written once, in any case (`#Flashcards`). */
+    fun isOnlyTag(text: String, name: String): Boolean {
+        val word = text.trim()
+        val isNamed = tagNameOf(written = word).equals(other = name, ignoreCase = true)
+        return isTagWritten(word = word) && isNamed
+    }
+
     /** Whether the tag [name] is [wanted] or nested under it (`flashcards/spanish`), whatever their case. */
     fun isTagUnder(name: String, wanted: String): Boolean =
         name.equals(other = wanted, ignoreCase = true) ||

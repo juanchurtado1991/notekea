@@ -77,9 +77,13 @@ object MemoryCheck {
 
         val known = folders.map { it.trim('/').lowercase() }
 
-        val folder = FOLDER
+        val folder = MarkdownPatterns.INLINE_CODE
             .findAll(input = text)
-            .map { it.groupValues[1].trim().trim('/') }
+            .map {
+                it.groupValues[2]
+            }
+            .filter { it.endsWith(suffix = "/") }
+            .map { it.trim().trim('/') }
             .firstOrNull {
                 it.lowercase() !in known
             }
@@ -88,8 +92,6 @@ object MemoryCheck {
     }
 
     private const val MIN_WORD = 3
-
-    private val FOLDER = Regex(pattern = "`([^`]+/)`")
 
     // A line's own glue, in the memory's headings' language and the person's: never a fact they must have said.
     private val GLUE = setOf(

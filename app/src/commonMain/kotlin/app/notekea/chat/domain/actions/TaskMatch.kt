@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.actions
 
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -20,7 +21,7 @@ sealed interface TaskMatch {
     companion object {
         private val DATE = Regex(pattern = "[📅⏳🛫✅➕]\\s*\\d{4}-\\d{2}-\\d{2}")
         private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+\\s*$")
-        private val MARKS = Regex(pattern = "\\*\\*|__|~~|==|[*`]")
+        private val MARKS = InlineMarks.dropped(isSingleDropped = true)
         private val SPACES = Regex(pattern = "\\s+")
 
         fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {

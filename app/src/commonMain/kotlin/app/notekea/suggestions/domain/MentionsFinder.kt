@@ -1,6 +1,7 @@
 package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.lineNumberAt
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
@@ -173,9 +174,7 @@ class MentionsFinder(
 
         val line = before.substringAfterLast(delimiter = '\n').trimStart()
 
-        val isOnlyMarks = line.all {
-            it in LINE_MARKS
-        }
+        val isOnlyMarks = LineMarks.of(line = line).text.isBlank()
 
         return before.isEmpty() ||
             before.last() in SENTENCE_ENDS ||
@@ -186,7 +185,6 @@ class MentionsFinder(
         const val LEAST_LETTERS = 4
         const val MOST_WORDS = 5
         const val SENTENCE_ENDS = ".!?:\n"
-        const val LINE_MARKS = "-*+#>0123456789.) []"
         val WHITESPACE = Regex(pattern = "\\s+")
         val WORD = Regex(pattern = "[\\p{L}\\p{N}'’-]+")
     }

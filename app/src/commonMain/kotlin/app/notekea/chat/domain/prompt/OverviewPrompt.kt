@@ -2,6 +2,7 @@ package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -38,7 +39,7 @@ object OverviewPrompt {
         pattern = "(?s)%%.*?%%|<%.*?%>|<[^>\\n]+>|${MarkdownPatterns.WIKI_EMBED.pattern}|" +
             MarkdownPatterns.MARKDOWN_EMBED.pattern
     )
-    private val EMPHASIS = Regex(pattern = "\\*{2,}|_{2,}|~~|==")
+    private val EMPHASIS = InlineMarks.dropped()
 
     /**
      * The messages for [question], which asks [kinds] of the vault of [notes]: its map, with the [texts] begun, and

@@ -8,9 +8,18 @@ object WebAddress {
             "(?:[^\\s<>()|?!.,:;*_~'\"\\]\\[`]|\\([^\\s<>()|]*\\))",
         option = RegexOption.IGNORE_CASE
     )
+
+    /** A web address written between `<` and `>`, an autolink: group 1 holds the address. */
+    val BRACKETED = bracketedOf(scheme = "https?://")
+
+    /** An autolink of any scheme (`<mailto:a@b.c>`), as a reader that leaves every one alone takes it. */
+    val BRACKETED_ANY = bracketedOf(scheme = "")
+
     private const val DEFAULT_SCHEME = "https://"
     private const val MAIL_SCHEME = "mailto:"
     private val HOST = "(?:localhost|[^\\s/?#:.@]+(?:\\.[^\\s/?#:.@]+)+|\\[[0-9a-fA-F:]+])"
+
+    private fun bracketedOf(scheme: String): Regex = Regex(pattern = "<($scheme[^\\s<>]+)>")
 
     private val VALID = listOf(
         Regex(

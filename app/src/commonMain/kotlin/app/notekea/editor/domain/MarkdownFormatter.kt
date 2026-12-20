@@ -5,6 +5,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.isTableRow
@@ -164,7 +165,7 @@ class MarkdownFormatter {
 
         val selected = text.substring(startIndex = from, endIndex = to)
 
-        if (isMarkedInside(selected = selected, mark = mark)) {
+        if (InlineMarks.isWrapped(selected = selected, mark = mark)) {
             val inner = selected.substring(
                 startIndex = mark.length,
                 endIndex = selected.length - mark.length
@@ -204,21 +205,6 @@ class MarkdownFormatter {
         while (to < text.length && isWord(text[to])) to++
 
         return from until to
-    }
-
-    /** Whether the selection itself starts and ends with [mark] (`**corn**` selected whole), italic not taking bold. */
-    private fun isMarkedInside(selected: String, mark: String): Boolean {
-        val isMarked =
-            selected.length > 2 * mark.length &&
-                selected.startsWith(prefix = mark) &&
-                selected.endsWith(suffix = mark)
-
-        val isBoldOnly =
-            mark == MarkdownSyntax.ITALIC &&
-                selected.startsWith(prefix = MarkdownSyntax.BOLD) &&
-                !selected.startsWith(prefix = MarkdownSyntax.BOLD_ITALIC)
-
-        return isMarked && !isBoldOnly
     }
 
     private fun isMarkedAround(
