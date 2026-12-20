@@ -2,11 +2,11 @@ package app.notekea.core.notes.data
 
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.OutlineFinder
-import app.notekea.core.notes.domain.TextTagFinder
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.tasks.TaskMarker
@@ -20,7 +20,6 @@ class NoteTaskCollector {
     private val finder = TaskFinder()
     private val fences = FenceTracker()
     private val outline = OutlineFinder()
-    private val tagFinder = TextTagFinder()
     private val stripper = MarkdownLineStripper()
     private val momentFormat = MomentFormat()
     private var offset = 0
@@ -76,8 +75,8 @@ class NoteTaskCollector {
      * The text of [line] where a written date may be its due date: without links, addresses and the Tasks plugin's
      * other dates (created, start, scheduled, done, cancelled), which were read as due dates.
      */
-    private fun plainTextOf(line: String): String = tagFinder
-        .textOf(line = line)
+    private fun plainTextOf(line: String): String = MarkdownPatterns
+        .proseOf(line = line)
         .replace(regex = ADDRESS, replacement = StringPatterns.EMPTY)
         .replace(regex = OTHER_PLUGIN_DATE, replacement = StringPatterns.EMPTY)
 
