@@ -30,7 +30,7 @@ import app.notekea.editor.presentation.toolbar.ToolbarFormat
 /**
  * What the pieces of the editor's page share: the note's text ([buffer]) cut into the list's [items], the list, and
  * the text field over the cursor's blocks, with its layout and its place, which clicks, keys and drags need to move
- * the cursor from one block to another. In a block that is one table the field is over one [cell] only.
+ * the cursor from one block to another. What the field is over is its [mode].
  */
 @Stable
 internal class EditorPageState(
@@ -91,11 +91,44 @@ internal class EditorPageState(
         cardOf(block = block)
     }
 
+    /** What the text field is over: the cursor's blocks, a table's cell, the text under a block or a card. */
+    val mode: FieldMode by derivedStateOf {
+        val shown = items.shown
+        val under = underStart()
+        val card = blockCard
+        val cell = cellAtCursor()
+        val table = blockTable
+
+        when {
+            under != null -> {
+                FieldMode.Under(
+                    start = under,
+                    range = TextRange(start = under, end = shown.max)
+                )
+            }
+
+            table != null && cell != null -> {
+                FieldMode.InCell(table = table, cell = cell)
+            }
+
+            card != null -> {
+                FieldMode.OnCard(card = card)
+            }
+
+            else -> {
+                FieldMode.Blocks(range = shown)
+            }
+        }
+    }
+
+    /** Whether the cursor's block is drawn: selected as a card, or with the field over one of its cells or under it. */
+    val isBlockDrawn: Boolean get() = mode !is FieldMode.Blocks
+
     /**
      * Where the field starts while the cursor is under its block's text, past the blank line that ends it: the block
      * is then drawn as it reads, and what is typed goes under it. Null in a window of several blocks and in Source.
      */
-    val underStart: Int? by derivedStateOf {
+    private fun underStart(): Int? {
         val window = items.window
         val shown = items.shown
         val text = buffer.text
@@ -113,49 +146,18 @@ internal class EditorPageState(
                 (textEnd until under).all { text[it] == NEW_LINE_CHAR } &&
                 buffer.selection.min >= under
 
-        under.takeIf { isUnder }
+        return under.takeIf { isUnder }
     }
 
-    /** The card the selection is in, selected whole: it is drawn, and the field only hears its keys. */
-    val card: NoteCard? by derivedStateOf {
-        blockCard?.takeIf { underStart == null }
-    }
-
-    /** Whether the cursor's block is drawn: selected as a card, or with the field over one of its cells or under it. */
-    val isBlockDrawn: Boolean get() =
-        cell != null ||
-            underStart != null ||
-            card != null
-
-    /** The table's cell the text field is over: the cursor's, while the selection stays inside one cell. */
-    val cell: TableCell? by derivedStateOf {
+    /** The cell of the cursor's table the selection stays inside, if any. */
+    private fun cellAtCursor(): TableCell? {
         val selection = buffer.selection
 
-        blockTable
-            ?.takeIf { underStart == null }
+        return blockTable
             ?.cellAt(offset = selection.start)
             ?.takeIf {
                 selection.collapsed || (selection.min >= it.start && selection.max <= it.end)
             }
-    }
-
-    /** The table whose [cell] the field is over; null where the cursor is not in a cell. */
-    val table: TableText? by derivedStateOf {
-        blockTable?.takeIf { cell != null }
-    }
-
-    /** The part of the note the text field shows: the cursor's blocks, or its [cell], or what is under its block. */
-    val fieldRange: TextRange by derivedStateOf {
-        val cell = cell
-        val after = underStart
-        val card = card
-
-        when {
-            cell != null -> TextRange(start = cell.start, end = cell.end)
-            after != null -> TextRange(start = after, end = items.shown.max)
-            card != null -> TextRange(start = card.start, end = card.end)
-            else -> items.shown
-        }
     }
 
     /** Whether the text field has the keyboard. */
@@ -172,13 +174,15 @@ internal class EditorPageState(
 
     /** What the text field shows of the note: its window, without the Markdown marks except in Source. */
     val shown: ShownText by derivedStateOf {
+        val mode = mode
+
         val marks = when {
-            isSource() || card != null -> ShownMarks.WRITTEN
-            cell != null -> ShownMarks.HIDDEN_IN_CELL
+            isSource() || mode is FieldMode.OnCard -> ShownMarks.WRITTEN
+            mode is FieldMode.InCell -> ShownMarks.HIDDEN_IN_CELL
             else -> ShownMarks.HIDDEN
         }
 
-        shownTexts.of(note = buffer.text, window = fieldRange, marks = marks)
+        shownTexts.of(note = buffer.text, window = mode.range, marks = marks)
     }
 
     /** The text field's layout, set while the field is on the page. */
@@ -254,11 +258,11 @@ internal class EditorPageState(
     }
 
     /**
-     * Where the cursor goes when it is alone in a [cell]'s row but outside its text (in the pipes or the spaces
+     * Where the cursor goes when it is alone in its cell's row but outside its text (in the pipes or the spaces
      * around it, where an arrow, an undo or a click on the table's edge left it); null when it is in place.
      */
     fun strayCursor(): Int? {
-        val cell = cell ?: return null
+        val cell = (mode as? FieldMode.InCell)?.cell ?: return null
         val selection = buffer.selection
 
         return selection
@@ -269,9 +273,9 @@ internal class EditorPageState(
             }
     }
 
-    /** The selection of the whole [card], when it is only part of it; null when it is in place. */
+    /** The selection of the whole card the field is over, when it is only part of it; null when it is in place. */
     fun strayCardSelection(): TextRange? {
-        val card = card ?: return null
+        val card = (mode as? FieldMode.OnCard)?.card ?: return null
         val selection = buffer.selection
         val isWhole = selection.min == card.start && selection.max == card.end
         return TextRange(start = card.start, end = card.end).takeUnless { isWhole }

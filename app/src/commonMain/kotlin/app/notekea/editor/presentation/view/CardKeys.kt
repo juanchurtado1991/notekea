@@ -26,7 +26,7 @@ internal class CardKeys(
 ) {
     /** False while no card is selected, and for the keys that are not the card's. */
     fun onKey(event: KeyEvent): Boolean {
-        val card = page.card ?: return false
+        val card = (page.mode as? FieldMode.OnCard)?.card ?: return false
 
         val isIgnored =
             event.type != KeyEventType.KeyDown ||

@@ -159,7 +159,7 @@ internal class EditorKeys(
     private fun target(event: KeyEvent, isMod: Boolean): Int? {
         val selection = page.buffer.selection
         val length = page.buffer.text.length
-        val shown = page.fieldRange
+        val shown = page.mode.range
         val place = page.shown.toShown(offset = selection.end)
         val isAtStart = place == 0
         val isAtEnd = place == page.shown.text.length
@@ -216,7 +216,7 @@ internal class EditorKeys(
     /** Backspace at the start of the shown blocks and Delete at their end remove the line break across the edge. */
     private fun deleteAcross(event: KeyEvent): Boolean {
         val selection = page.buffer.selection
-        val shown = page.fieldRange
+        val shown = page.mode.range
         val place = page.shown.toShown(offset = selection.end)
 
         val isPlain =
