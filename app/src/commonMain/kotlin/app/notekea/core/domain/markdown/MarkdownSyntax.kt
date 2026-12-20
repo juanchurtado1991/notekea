@@ -35,6 +35,7 @@ object MarkdownSyntax {
     const val QUERY_FENCE = FENCE + "query"
     const val DIVIDER = "---"
     const val TAG_MARK = "#"
+    private const val TAG_MARK_CHAR = '#'
     const val WIKI_LINK_OPEN = "[["
     const val WIKI_LINK_CLOSE = "]]"
 
@@ -55,6 +56,15 @@ object MarkdownSyntax {
     const val CALLOUT_OPEN = "[!"
     const val CALLOUT_CLOSE = "]"
     const val CALLOUT_FOLDED = "-"
+
+    /** A callout's type, between [CALLOUT_OPEN] and [CALLOUT_CLOSE]: no space nor bracket (`tip`, `my-type`). */
+    const val CALLOUT_TYPE_PATTERN = "[^\\]\\s]+"
+
+    /** A callout's type in its brackets: `[!tip]`. */
+    const val CALLOUT_TAG_PATTERN = "\\[!$CALLOUT_TYPE_PATTERN]"
+
+    /** A callout's header after its quote's marks, the one rule for every reader: `[!type]`, then `+` or `-`. */
+    const val CALLOUT_HEADER_PATTERN = "$CALLOUT_TAG_PATTERN[+-]?"
 
     /** What starts a table row and separates its cells. */
     const val TABLE_COLUMN = "|"
@@ -115,4 +125,24 @@ object MarkdownSyntax {
      * where it is the anchor of an address or a link's target rather than a tag.
      */
     val TAG = Regex(pattern = "(?<![\\w#/&)\"\\\\=])#($TAG_NAME_PATTERN)")
+
+    /**
+     * A tag's name as it is written, with its mark or without: `#trip` and `trip` are both `trip`. With
+     * [isEveryMarkCut], every mark at either end goes, as a model may write a tag it names (`##trip`, `trip#`).
+     */
+    fun tagNameOf(written: String, isEveryMarkCut: Boolean = false): String = if (isEveryMarkCut) {
+        written.trim { it == TAG_MARK_CHAR }
+    } else {
+        written.removePrefix(prefix = TAG_MARK)
+    }
+
+    /** Whether [word] is written as a tag: its mark, then a name (`#trip`; `#` alone is none). */
+    fun isTagWritten(word: String): Boolean =
+        word.length > TAG_MARK.length && word.startsWith(prefix = TAG_MARK)
+
+    /** Whether [text] opens a wiki link, closed or not (`see [[Garden plan`): what a model writes as a link. */
+    fun opensWikiLink(text: String): Boolean = WIKI_LINK_OPEN in text
+
+    /** Whether [line] may hold a tag, the cheap check before [TAG]: it holds a tag's mark somewhere. */
+    fun mayHoldTag(line: String): Boolean = TAG_MARK in line
 }
