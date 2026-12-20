@@ -135,12 +135,13 @@ grammar in core: `MarkdownSyntax` (`HEADING`, `LIST_ITEM`, `TASK_LINE`, `QUOTE_P
 `GhostFrontmatterParser`; `LineMarks` reads what opens a line for every reader outside the editor (the cards, the
 chat's frame, prompts, writing and checks, the charts, memory, suggestions, clips), and `CurrentTasks` is built by
 `NoteTaskCollector`. `MarkdownGrammarTest` reads every production file outside core's grammar homes and fails where
-a text is matched against a Markdown token: each matched value is resolved first (literals, templates, `+`, aliases,
-core's constants by their values) and each regex read as the text it matches (escapes undone, repeats written out),
-so any use of core's tokens or of their equivalents outside core is found, whatever the spelling; a token built at
-runtime from other data is not. Two named declarations are kept apart (`CanvasColors.of`, `WebHost.of`); the design
-and the fourth and fifth reviews' fixes (cards keep their item marks and escape a question's own, `[[Dune]](1965)` is
-no Markdown link but `[[PDF] Report](…)` is, `MarkdownBlocks` and the copies it caught) are in
+text is read by a Markdown token: any regex holding one (escapes decoded, repeats written out), or a token (a
+literal's or core's constant's value, aliases and a lambda's `it` resolved) given to kotlin.text's read API
+(`GrammarCopies.READ`), compared or set as a line's characters; writing Markdown is free, and a token built at
+runtime from other data is not seen. Reads of what is no Markdown (HTML, XML, URLs, D-Bus and gsettings replies, the
+model's channel tags) are 17 named declarations kept apart. The design and the fourth to sixth reviews' fixes (cards
+keep their item marks and escape a question's own, exactly inverse, boxes too; `[[Dune]](1965)` is no Markdown link
+but `[[PDF] Report](…)` is; one CommonMark setext rule; `InlineMarks` and the copies the test caught) are in
 `docs/code-review-2026-12-20.md`. The review of the branch
 (second round) folded the copies it found: the link and mention finders, the memory's bullets and headings, the
 outline's closing marks, the clips' Markdown blocks and llms.txt links, the chat's headings, callouts, fences and web
