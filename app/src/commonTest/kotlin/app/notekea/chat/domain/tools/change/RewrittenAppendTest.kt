@@ -94,6 +94,29 @@ class RewrittenAppendTest {
         )
     }
 
+    // The review of 2026-12-20: a box with no space after it and a link left open stopped counting as items.
+    @Test
+    fun `a task written with no space after its box and a link left open are items of their own`() {
+        val pairs = listOf(
+            "- [ ]Water the tomatoes every single morning before work" to
+                "- [ ]Water the peppers every single morning before work",
+            "Water the tomatoes every single morning before work, see [[Garden plan" to
+                "Water the peppers every single morning before work, see [[Garden plan"
+        )
+
+        val replaced = pairs.map { (one, other) ->
+            ChangeChecks.corrected(
+                step = appended(text = other),
+                changes = listOf(appended(text = one))
+            )
+        }
+
+        assertEquals(
+            expected = listOf(null, null),
+            actual = replaced
+        )
+    }
+
     // Review of #240: links, times, dates and a one-word label are each their own line.
     @Test
     fun `lines whose start is a link, a time, a date or a short label stay apart`() {
