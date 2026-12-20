@@ -1,5 +1,6 @@
 package app.notekea.suggestions.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
@@ -30,7 +31,7 @@ class FactLines(private val linkFinder: LinkFinder) {
                     val words = wordsOf(line = line)
 
                     val hasNumber = DIGIT.containsMatchIn(
-                        input = line.replace(regex = LINK, replacement = "")
+                        input = line.replace(regex = MarkdownPatterns.WIKI_LINK, replacement = "")
                     )
 
                     if (!hasNumber) return@mapNotNull null
@@ -62,7 +63,7 @@ class FactLines(private val linkFinder: LinkFinder) {
         .joinToString(separator = "\n") { it.trim() }
 
     private fun wordsOf(line: String): Set<String> = WORD
-        .findAll(input = line.replace(regex = LINK, replacement = " ").lowercase())
+        .findAll(input = line.replace(regex = MarkdownPatterns.WIKI_LINK, replacement = " ").lowercase())
         .map { it.value }
         .filter { it.length >= LEAST_LETTERS }
         .toSet()
@@ -79,6 +80,5 @@ class FactLines(private val linkFinder: LinkFinder) {
         const val MOST_LINES = 8
         val DIGIT = Regex(pattern = "\\d")
         val WORD = Regex(pattern = "\\p{L}+")
-        val LINK = Regex(pattern = "\\[\\[[^\\]]*]]")
     }
 }

@@ -13,13 +13,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.writing.NoteDraft
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_LINES = 4
 private val MARKS = Regex(pattern = "^\\s*(#+|>\\s*\\[![^]]*]|>)\\s*")
-private val WIKI_LINK = Regex(pattern = "\\[\\[([^\\]]+)]]")
 private val EMPHASIS = Regex(pattern = "\\*\\*|__")
 
 // The start of the text a step of the action card ([ChatActionCard]) will write: the note's name over its first lines.
@@ -77,7 +77,7 @@ internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
 /** [line] of Markdown as it reads: without heading, quote and callout marks, links as their names, bold as words. */
 private fun readable(line: String): String = line
     .replace(MARKS, "")
-    .replace(WIKI_LINK) { it.groupValues[1].substringAfter(delimiter = '|') }
+    .replace(MarkdownPatterns.WIKI_LINK) { it.groups[3]?.value ?: it.groupValues[2] }
     .replace(EMPHASIS, "")
 
 @Preview
