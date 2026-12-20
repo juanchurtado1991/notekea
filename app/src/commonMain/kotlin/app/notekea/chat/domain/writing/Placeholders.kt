@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -13,8 +14,6 @@ internal object Placeholders {
     private val SLOT = Regex(pattern = "^[(\\[]\\s*([^!^()\\[\\]\\s][^()\\[\\]]*)[)\\]][.:;,]?$")
 
     private val INSIDE = Regex(pattern = "(?<![\\[\\]!\\w])\\[\\p{L}[^\\[\\]\\n]+](?![(\\[\\]:])")
-
-    private val CODE = Regex(pattern = "`[^`\\n]+`")
 
     fun isIn(text: String, sources: List<String>): Boolean {
         val written = TextFolder.fold(text = sources.joinToString(separator = "\n"))
@@ -44,7 +43,9 @@ internal object Placeholders {
         val prose = text
             .lines()
             .filterNot { fences.read(text = it) }
-            .joinToString(separator = "\n") { it.replace(regex = CODE, replacement = "") }
+            .joinToString(separator = "\n") {
+                it.replace(regex = MarkdownPatterns.INLINE_CODE, replacement = "")
+            }
 
         return INSIDE
             .findAll(input = prose)

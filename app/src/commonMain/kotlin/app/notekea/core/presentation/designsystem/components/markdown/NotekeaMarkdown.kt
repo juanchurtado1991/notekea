@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.ReadingMarkdown
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
@@ -41,7 +42,6 @@ import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getTextInNode
 
-private const val BACKTICK = '`'
 private const val DARK_LUMINANCE = 0.5f
 private const val PREVIEW_MARKDOWN =
     "# Arepas\n\nMade with **corn flour**, see [the recipe](https://example.com).\n\n" +
@@ -202,9 +202,7 @@ private fun writtenAnnotator(): MarkdownAnnotator {
 
 /** The text of a code span without the backticks at its ends. */
 private fun codeOf(content: String, node: ASTNode): String {
-    val written = node.getTextInNode(allFileText = content).toString()
-    val mark = written.takeWhile { it == BACKTICK }
-    return written.removeSurrounding(delimiter = mark)
+    return MarkdownPatterns.codeOf(span = node.getTextInNode(allFileText = content).toString())
 }
 
 /**
