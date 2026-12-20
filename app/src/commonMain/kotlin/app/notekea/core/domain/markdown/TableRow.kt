@@ -9,8 +9,12 @@ object TableRow {
     private const val PIPE = '|'
     private const val MIN_PIPES = 2
 
-    /** Where each cell of [line] is, between its pipes, spaces included; null when [line] is not a row. */
-    fun cellRanges(line: String): List<IntRange>? {
+    /**
+     * Where each cell of [line] is, between its pipes, spaces included; null when [line] is not a row. The editor's
+     * row closes with a pipe; with [isClosingPipeNeeded] false, as GFM allows, a row may leave it out
+     * (`| Rent | 870`), and its last cell runs to the line's end.
+     */
+    fun cellRanges(line: String, isClosingPipeNeeded: Boolean = true): List<IntRange>? {
         val row = line.trimEnd()
 
         val start = row.indexOfFirst {
@@ -21,10 +25,9 @@ object TableRow {
             row[it] == PIPE && row.getOrNull(index = it - 1) != ESCAPE
         }
 
-        val isRow =
-            pipes.size >= MIN_PIPES &&
-                pipes.first() == start &&
-                pipes.last() == row.lastIndex
+        val isClosed = pipes.size >= MIN_PIPES && pipes.last() == row.lastIndex
+
+        val isRow = pipes.firstOrNull() == start && (isClosed || !isClosingPipeNeeded)
 
         val hasLinkPipe = MarkdownPatterns.WIKI_LINK.findAll(input = row).any { link ->
             pipes.any {
@@ -34,18 +37,24 @@ object TableRow {
 
         if (!isRow || hasLinkPipe) return null
 
-        return pipes.zipWithNext { open, close ->
+        val bounds = if (isClosed) pipes else pipes + row.length
+
+        return bounds.zipWithNext { open, close ->
             open + 1 until close
         }
     }
 
     /** Whether [line] is the row under a table's header that lines its columns up: `| --- | :-: |`. */
-    fun isDelimiterRow(line: String): Boolean = cellsOf(line = line)?.all {
+    fun isDelimiterRow(line: String, isClosingPipeNeeded: Boolean = true): Boolean = cellsOf(
+        line = line,
+        isClosingPipeNeeded = isClosingPipeNeeded
+    )?.all {
         TableAlignment.of(delimiterCell = it) != null
     } == true
 
-    /** The cells of [line], trimmed; null when it is not a row. */
-    fun cellsOf(line: String): List<String>? = cellRanges(line = line)?.map {
-        line.substring(range = it).trim()
-    }
+    /** The cells of [line], trimmed; null when it is not a row ([cellRanges]). */
+    fun cellsOf(line: String, isClosingPipeNeeded: Boolean = true): List<String>? = cellRanges(
+        line = line,
+        isClosingPipeNeeded = isClosingPipeNeeded
+    )?.map { line.substring(range = it).trim() }
 }

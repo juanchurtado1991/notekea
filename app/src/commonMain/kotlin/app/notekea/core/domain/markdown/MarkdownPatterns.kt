@@ -6,7 +6,11 @@ package app.notekea.core.domain.markdown
  */
 object MarkdownPatterns {
     private const val WIKI_BODY = "\\[\\[([^\\]|\\n]+)(?:\\|([^\\]\\n]*))?]]"
-    private const val MARKDOWN_BODY = "\\[([^\\]\\n]*)]\\(((?:[^()\\n]|\\([^()\\n]*\\))*)\\)"
+
+    // A Markdown link's text: a backslash escapes the character after it (`[C\[1\]]`, as the app writes a name a wiki
+    // link cannot hold), as CommonMark reads it.
+    private const val LINK_TEXT = "(?:\\\\.|[^\\]\\\\\\n])*"
+    private const val MARKDOWN_BODY = "\\[($LINK_TEXT)]\\(((?:[^()\\n]|\\([^()\\n]*\\))*)\\)"
 
     /** What makes a link an embed: the `!` before it. */
     const val EMBED_MARK = "!"
@@ -29,6 +33,12 @@ object MarkdownPatterns {
      * target, which may hold one level of parentheses (`wiki/Dune_(novel)`), as CommonMark reads it.
      */
     val MARKDOWN_LINK = Regex(pattern = "(!?)$MARKDOWN_BODY")
+
+    /**
+     * A Markdown link to a web page, `[text](https://…)`, read as [MARKDOWN_LINK]: group 1 holds the text, 2 the
+     * address, which has no space and one level of parentheses at most (`wiki/Ocimum_(planta)`).
+     */
+    val WEB_LINK = Regex(pattern = "\\[($LINK_TEXT)]\\((https?://(?:[^()\\s]|\\([^()\\s]*\\))+)\\)")
 
     /** A Markdown embed alone (`![alt](path)`), with the groups of [MARKDOWN_LINK]. */
     val MARKDOWN_EMBED = Regex(pattern = "(!)$MARKDOWN_BODY")
@@ -121,6 +131,10 @@ object MarkdownPatterns {
     /** The groups of [MARKDOWN_LINK] and [MARKDOWN_EMBED] past the `!`: the text, the target. */
     const val TEXT_GROUP = 2
     const val MARKDOWN_TARGET_GROUP = 3
+
+    /** The groups of [WEB_LINK]: the text, the address. */
+    const val WEB_TEXT_GROUP = 1
+    const val WEB_ADDRESS_GROUP = 2
 
     /** Inline code: a run of backticks, its text and the same run again. Group 1 holds the run, 2 the text. */
     val INLINE_CODE = Regex(pattern = "(`+)(.+?)\\1")
