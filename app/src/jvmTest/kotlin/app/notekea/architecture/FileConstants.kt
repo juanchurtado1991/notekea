@@ -1,0 +1,16 @@
+package app.notekea.architecture
+
+/** The constants the files declare, by object and name ([SourceValues]): what a value read anywhere is made of. */
+internal object FileConstants {
+    private const val PASSES = 3
+
+    /** The constants of the files of [sources] by object and name, a constant made of others' too. */
+    fun of(sources: List<String>): Map<String, SourceValue> =
+        (1..PASSES).fold(initial = emptyMap()) { core, _ ->
+            sources
+                .map { SourceValues(kotlin = KotlinSource(source = it), core = core).constants() }
+                .fold(initial = emptyMap()) { all, next ->
+                    all + next
+                }
+        }
+}
