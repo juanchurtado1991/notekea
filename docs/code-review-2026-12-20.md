@@ -184,7 +184,10 @@ Done:
   not seen; nor a pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
   spelled as a predicate over a line's characters other than `all { it == c }` (`all { it == '-' || it == ' ' }`,
   `all { it in "-=" }`) or as a Unicode class (`\p{Pd}`, `\p{Zs}`, `\p{Blank}`); `\s*` around a token counts as
-  no blank, so `^(\w+)\s*==\s*(\w+)$` reads `x==y`. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
+  no blank, so `^(\w+)\s*==\s*(\w+)$` reads `x==y`. A call with no receiver is read only in an extension of
+  `String`, `CharSequence` or `StringBuilder` and in a `with`, `run` or `apply` block (not in a class's own
+  members, nor in a `let` whose `it` is not the subject); an `||` chain is read only as tests written side by side
+  on one subject spelled the same (`l.first() == '*' || l.first() == '-'`), not split across values. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
   `MarkdownTokens`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
     own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
@@ -223,6 +226,8 @@ Done:
     Single `'-'`, `'*'`, `'+'` are operators, never tokens; a bare `|` is any pipe.
   - Its own test holds the reviews' spellings of a read, each to be found, and writes, decimals, title separators
     (`(?: - | — )`), operators (`when (op) { '+', '-' -> … }`) and loops, each to be left alone.
+  - Shapes of a read: a line cut at a table's pipes (`split('|')`), trimmed of a link's brackets (`trim('[', ']')`)
+    or of emphasis stars (`trim('*')`), and two list markers or more with a `*` tested in one `||` chain.
 
 
 - The first pass changed, for the chat, only inputs no note is known to hold: `TaskFinder` no longer takes ten
@@ -266,7 +271,6 @@ Done:
   `MarkdownPatterns.COMMENT`, an autolink is kept as its address); `JsonFence.opened`, the model's channel tags;
   `PortalColorSchemeParser.VALUE`, a D-Bus reply `<uint32 n>`; `YouTubeLinks.WATCH`, `.PATH` and `.SHORT_PATH`, a
   YouTube address's query and fragment; `SectionLinks.BROKEN`, the characters a web address cannot hold;
-  `WebClipNote.UNSAFE` and `NoteFileName.FORBIDDEN`, the characters a file's name cannot hold;
   `JGitExclude.SPECIAL`, a gitignore pattern's special characters; `HtmlMarkdown.LANGUAGE`, an HTML code element's
   language class (`language-c#`);
   `CommandSystemMotion.isReduced`, a gsettings reply `<false>`. `FenceTracker` is core's own.
@@ -392,6 +396,37 @@ Done:
     (`^=+`, `startsWith("===")`); `endsWith("==")`, `" == "`, `\s==\s`, `={0,2}` and `={3,}` are none, so the
     seventh review's must-find `l.contains("==")` is a must-not now. The class rule found eight reads of no
     Markdown, kept apart below.
+- **Ninth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - `TableRow.isInTable` walked up while a line was a row by `cellRanges`, which is null for a row holding a wiki
+    link's or an embed's pipe (`| [[X|y]] | 2 |`, `| ![[cat.png|100]] | 2 |`): the walk stopped there and the
+    `---` under the table was a title, so `## Budget`'s section ended inside the table and the chat's `- new` went
+    there. It walks while a line opens with a pipe, and stops at the first that does not; a header on a list item's
+    line counts, read past the item's marks by `LineMarks` (`- | a | b |⏎  | - | - |⏎  | 1 | 2 |⏎---` is a list
+    holding the table and a rule, as intellij-markdown reads it). One pass, a char test per row, `isDelimiterRow`
+    only on a row of delimiter chars.
+  - `UnderHeadings` asked `isInTable` for every line, so a 5000-row table took about 7 s to place under; it asks
+    only over a setext underline, as `BlockReader` does (tens of ms now; a test bounds it).
+  - `WebClipNote.UNSAFE` and `NoteFileName.FORBIDDEN` are core's `ValidateFileNameUseCase.NOTE_NAME_BREAKERS`:
+    the characters Windows forbids (`FORBIDDEN_CHARACTERS`) and those a wiki link's name cannot hold
+    (`MarkdownPatterns.LINK_NAME_BREAKERS`: `LINK_BREAKER_CHARS` and the brackets). Byte-identical: `C# [draft]`
+    still loses `#[]`, now by the link's rule. Both left "Kept apart".
+  - `Placeholders` reads a row's cells by `TableRow.cellsOf` (`isLinkPipeKept = true`, a new named parameter; the
+    editor's rule, a link's pipe making no row, stays the default): `| (Pros \| cons) |` is one cell, a
+    placeholder; a wiki link's pipe stays in its cell.
+  - `PageCited.namedOf` and `AnswerItemsLost` read a line's or a bold name's words by `MarkdownLineStripper` (a
+    link's shown text, no emphasis marks), not by trimming `[`, `]`, `*`, `"`: `[[Libro|La quinta estación]]`,
+    `_x_`, `~~x~~` and `==x==` name a page's title; `**_Dune_**` is told as "Dune".
+  - What the model sees differently: a placeholder cell holding an escaped pipe is found (the text is not offered
+    as from the notes); a line naming a page's title in italics, struck, highlighted or as a link's label is cited
+    with that page; the chat's note of items left out names them without inner emphasis marks; `UnderHeadings`
+    places what the chat adds past a table holding links or under a list item's table.
+  - Kept, pipe-less GFM tables: `a | b⏎- | -⏎1 | 2` is a table in GFM, words here; the editor draws only tables
+    whose rows open with a pipe, and every reader follows it.
+  - The detector: a call with no receiver in a text's extension or scope (`fun String.isQuote() =
+    startsWith("> ")`, `with(l) { … }`, `l.run { … }`); an `||` chain of a line's first chars or `startsWith`
+    holding `*` and another marker; `kotlin.text.Regex(…)` and `java.util.regex.Pattern.compile(…)`; a line cut at
+    its pipes (`split('|')`); `trim` of `[` and `]` or of `*`. An earlier review's must-not `l.trim('*', ' ')` is a
+    must-find now. The new shapes found `AnswerItemsLost`'s `trim(' ', ':', '*')`, now through core.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
