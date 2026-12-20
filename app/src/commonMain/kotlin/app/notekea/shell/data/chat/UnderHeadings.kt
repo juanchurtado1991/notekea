@@ -3,6 +3,7 @@ package app.notekea.shell.data.chat
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
@@ -12,8 +13,6 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 internal object UnderHeadings {
     // CommonMark's: a heading indented four spaces or a tab is code.
     private const val MOST_INDENT = 3
-    private val SETEXT_ONE = Regex(pattern = "^ {0,3}=+[ \\t]*$")
-    private val SETEXT_TWO = Regex(pattern = "^ {0,3}-+[ \\t]*$")
     private val LINE_END = Regex(pattern = "\\r?\\n")
 
     /**
@@ -144,22 +143,12 @@ internal object UnderHeadings {
         val line = lines[index]
         val under = lines.getOrNull(index = index + 1) ?: return null
 
-        val marks = LineMarks.of(line = line)
-
         // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
         val isText =
-            line.isNotBlank() &&
-                !marks.isMarked &&
-                !marks.isHeadingOrTag &&
-                !isCode[index + 1]
+            MarkdownBlocks.isSetextText(line = line, isTagLineText = false) && !isCode[index + 1]
 
         if (!isText) return null
-
-        return when {
-            SETEXT_ONE.matches(input = under) -> 1
-            SETEXT_TWO.matches(input = under) -> 2
-            else -> null
-        }
+        return MarkdownBlocks.setextLevelOf(line = under).takeIf { it > 0 }
     }
 
     // Whether each line is in code.
