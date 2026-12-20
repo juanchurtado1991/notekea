@@ -2,7 +2,6 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
@@ -21,8 +20,7 @@ class OkioNoteMetadataReaderTest {
     private val fakeFileSystem = FakeFileSystem()
     private val reader = OkioNoteMetadataReader(
         fileSystem = fakeFileSystem,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-        parser = GhostFrontmatterParser()
+        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
     )
 
     @Test

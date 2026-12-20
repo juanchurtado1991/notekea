@@ -1,7 +1,6 @@
 package app.notekea.tree.data
 
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextTagFinder
@@ -25,8 +24,7 @@ import okio.use
  */
 class OkioNoteMetadataReader(
     private val fileSystem: FileSystem,
-    private val dispatchers: AppDispatchers,
-    private val parser: GhostFrontmatterParser
+    private val dispatchers: AppDispatchers
 ) : NoteMetadataReader {
     private val frontmatterReader = FrontmatterReader()
     private val textTagFinder = TextTagFinder()
@@ -61,9 +59,9 @@ class OkioNoteMetadataReader(
                         lines = text.filterNotNull().onEach { tasks.read(line = it) }
                     )
 
-                    val metadata = yaml?.let { parser.parse(yaml = it) } ?: NoteMetadata.NONE
-
-                    val properties = yaml?.let { propertiesOf(yaml = it) }.orEmpty()
+                    val header = yaml?.let { headerOf(yaml = it) }
+                    val metadata = header?.let { frontmatterReader.metadataOf(header = it) } ?: NoteMetadata.NONE
+                    val properties = header?.let { propertiesOf(header = it) }.orEmpty()
 
                     metadata.copy(textTags = textTags, properties = properties, tasks = tasks.tasks)
                 }
@@ -72,11 +70,14 @@ class OkioNoteMetadataReader(
         }
     }
 
-    /** The typed properties of [yaml], or none when it cannot be read as properties. */
-    private fun propertiesOf(yaml: String): List<NoteProperty> {
+    /** The frontmatter block [yaml] is the inside of, between its two `---`. */
+    private fun headerOf(yaml: String): String {
         val delimiter = FrontmatterBlocks.DELIMITER
-        val header = delimiter + LINE_SEPARATOR + yaml + LINE_SEPARATOR + delimiter
+        return delimiter + LINE_SEPARATOR + yaml + LINE_SEPARATOR + delimiter
+    }
 
+    /** The typed properties of [header], or none when it cannot be read as properties. */
+    private fun propertiesOf(header: String): List<NoteProperty> {
         return (
             frontmatterReader.read(
                 header = header

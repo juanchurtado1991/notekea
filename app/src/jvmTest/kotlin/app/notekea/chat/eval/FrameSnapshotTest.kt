@@ -4,7 +4,6 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.frame.FrameInputs
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteFixtures
 import app.notekea.core.notes.domain.NoteMetadata
@@ -23,7 +22,7 @@ import kotlin.test.assertEquals
 class FrameSnapshotTest {
     private val vaults = File("../smoke-data/vaults")
     private val reader =
-        OkioNoteMetadataReader(FileSystem.SYSTEM, JvmAppDispatchers(), GhostFrontmatterParser())
+        OkioNoteMetadataReader(FileSystem.SYSTEM, JvmAppDispatchers())
 
     @Test
     fun `every recorded frame decides as it did`() = runBlocking {
