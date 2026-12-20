@@ -22,7 +22,11 @@ object MarkdownPatterns {
     private const val MARKDOWN_BODY = "$TEXT_BODY\\(($LINK_TARGET)\\)"
 
     /** What a wiki link's target cannot hold, read as its heading, block or label: `#`, `^` and `|`. */
-    val LINK_BREAKERS = Regex(pattern = "[#^|]")
+    const val LINK_BREAKER_CHARS = "#^|"
+    val LINK_BREAKERS = Regex(pattern = "[$LINK_BREAKER_CHARS]")
+
+    /** What a wiki link's name cannot hold at all: [LINK_BREAKER_CHARS] and the brackets that close or open it. */
+    const val LINK_NAME_BREAKERS = "$LINK_BREAKER_CHARS[]"
 
     /** What makes a link an embed: the `!` before it. */
     const val EMBED_MARK = "!"

@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
@@ -145,9 +146,17 @@ internal object PageCited {
     }
 
     // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
-    // estación"); none when the person's [task] writes them.
+    // estación"), read as words: a link's shown text, no emphasis marks; none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
-        val line = LineEdit.textOf(line = text.trim()).trim('[', ']', '*', '"')
+        val line = STRIPPER
+            .strip(
+                line = text.trim(),
+                ranges = emptyList()
+            )
+            .text
+            .trim()
+            .trim('"')
+
         val said = TextFolder.fold(text = line).lowercase()
         val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1
         val isOwn = said in TextFolder.fold(text = task).lowercase()
@@ -252,6 +261,8 @@ internal object PageCited {
         }
         .map { it.take(n = STEM) }
         .toList()
+
+    private val STRIPPER = MarkdownLineStripper()
 
     private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
 

@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -55,9 +56,15 @@ internal object Placeholders {
             }
     }
 
-    // Each line without its marks, and each cell of a table row, trimmed.
+    // Each line without its marks, and each cell of a table row, trimmed: an escaped pipe and a link's stay in it.
     private fun partsOf(text: String): List<String> = text
         .lines()
-        .flatMap { LineEdit.textOf(line = it).split('|') }
+        .flatMap { line ->
+            TableRow.cellsOf(
+                line = line,
+                isClosingPipeNeeded = false,
+                isLinkPipeKept = true
+            ) ?: listOf(LineEdit.textOf(line = line))
+        }
         .map { it.trim() }
 }
