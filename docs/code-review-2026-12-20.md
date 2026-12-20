@@ -188,11 +188,12 @@ Done:
   `String`, `CharSequence` or `StringBuilder` and in a `with`, `run` or `apply` block (not in a class's own
   members, nor in a `let` whose `it` is not the subject); an `||` chain is read only as tests written side by side
   on one subject spelled the same (`l.first() == '*' || l.first() == '-'`, each in parentheses or not, `it` in a first
-  char's `let` too), not split across values. A read shape is judged by the names around it: a pipe split only on a
-  line's text (a receiver named `line`, `text`, `title`, `groupValues`) and not by a constant named a separator or
-  delimiter; a star trim only on such a text or with another mark; a pipe read as a link's alias only on a value or
-  by a constant named `link`, `target`, `alias` or `label`. A link's pipe read on a value named otherwise
-  (`inner`, `s`) is not seen: a name is all the test has to tell a link's text from any other. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
+  char's `let` too), not split across values. A read shape is judged by the names around it, read as whole words or camelCase parts
+  (`rowText` is a row's, `pipeline`, `context`, `deadline` and `subtitle` hold no line's word): a pipe split and a
+  star trim on any text (a bare name such as `l` or `it`, or one naming a line, text, title, row, cell, word, group,
+  value or content), not by a constant named a separator or delimiter, nor on a glob's or pattern's name, nor on a web
+  address; a star trimmed with another mark on any value; a pipe read as a link's alias only on a value or by a
+  constant named `link`, `target`, `alias` or `label`. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
   `MarkdownTokens`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
     own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
@@ -464,6 +465,32 @@ Done:
   - The detector: an `||` chain in parentheses, an extension property (`val String.isQuote get() = …`), a chain in a
     first char's `let`; the shapes (`ReadShapes`) judged by names: a web address's brackets, a glob's star and a pipe
     a file names as its separator are none; a pipe read on a link's text is one (`target.substringBefore(ALIAS)`).
+
+- **Eleventh review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - `UnderHeadings` read a line indented four columns or more as a title's words, so `- new` went above the code
+    (`## Plan⏎    npm run build⏎Release⏎---`, and after a blank line under `Steps:`); such a line is a paragraph's only
+    right under one of its lines (`Steps:⏎    make build` is one paragraph), otherwise indented code that ends the
+    walk, as CommonMark reads it (the new `MarkdownBlocks.isCodeIndented`, a tab to the next stop of four).
+  - `TableRow.isInTable` let a header on an indented line under a list item (`- item⏎  | a | b |⏎  | - | - |⏎| 1 | 2 |`,
+    a blank line after the item or not) hold rows of any indent: the item that holds the header, the first line above
+    it less indented, gives the floor (its words' indent), as markdown-it reads it. `| 1 | 2 |⏎---` is a title there.
+  - `UnderHeadings` asked `isInTable` again for each row of a title's paragraph, so 20000 rows of no table, or under
+    a header of more cells than its delimiter row, walked the rows above each one. `TableRow.tableRowsUp` answers for
+    a whole run of rows in one pass, and the walk asks it once per run.
+  - `PageCited.namedOf` trimmed every sign at a title's ends, so `- Learning C#` was "Learning C" and cited a page
+    about learning curves; it trims blanks, quotes, brackets, dashes and a sentence's marks only (`.`, `,`, `:`, `;`,
+    `!`, `?`, `…`, `¡`, `¿`), so `C#`, `C++` and `100%` stay whole.
+  - Through core: `EmbedFinder`, `JetBrainsMarkdownLinkFinder` and `EmbedTarget` strip a table link's escaped pipe
+    (`[[A\|b]]`'s backslash) by the new `MarkdownPatterns.withoutTableEscape`, the helper behind `wikiPartsOf`.
+    Byte-identical.
+  - What the model sees differently: what the chat adds under a heading goes after indented code and after a row out
+    of an item's indented table, not above them; a title ending in a sign (`Learning C#`) is not cited with a page
+    about other words. Long tables place as fast as before.
+  - The detector: a row cut and a star trim count on any text's name, not only a line's (`row.split('|')`,
+    `cells.split('|')`, `word.trim('*')`, `it.trim('*')`), names read as whole words or camelCase parts (`pipeline`,
+    `context`, `deadline`, `subtitle` are none), a glob's or pattern's name kept apart as a web address's is; the
+    ninth review's `l.trim('*')` and `l.trim('*', ' ')` are must-find as first written; an extension property whose
+    getter is on a line of its own counts.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
