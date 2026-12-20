@@ -63,8 +63,11 @@ class EditorViewModel(
     private val textEdits = EditorTextEdits(host = host)
     private val dates = EditorDates(propertyTools.localCalendar, propertyTools.clock)
     private val noteInfo = EditorNoteInfo(host, vaultPath, noteInfoTools, dates)
+    private val videos = EditorVideos(host, attachmentTools, textEdits) {
+        files.update(body = buffer.text.toString())
+    }
     private val files =
-        EditorFiles(host, vaultPath, attachmentTools, textEdits, ::dismissPicker)
+        EditorFiles(host, vaultPath, attachmentTools, textEdits, videos, ::dismissPicker)
     private val saving = EditorSaving(
         host = host,
         vaultPath = vaultPath,
@@ -84,7 +87,7 @@ class EditorViewModel(
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host = host, textEdits = textEdits)
-    private val pieces = EditorPieces(host, textEdits, files::addVideo, files::describeVideo)
+    private val pieces = EditorPieces(host, textEdits, videos)
     private val cards = EditorCards(host = host, textEdits = textEdits, handCards = handCards)
 
     private var autosaveJob: Job? = null

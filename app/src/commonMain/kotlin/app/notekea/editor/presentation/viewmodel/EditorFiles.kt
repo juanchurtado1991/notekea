@@ -4,37 +4,28 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.isTableRow
 import app.notekea.editor.domain.AttachmentSource
-import app.notekea.editor.domain.CompressStep
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FilesShownHere
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
-import app.notekea.editor.domain.PieceText
-import app.notekea.editor.domain.VideoLimits
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.attachments.EditorAttachments
 import app.notekea.editor.presentation.markdown.CellInput
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorState
-import app.notekea.editor.presentation.model.VideoCompression
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The files of the open note: what it embeds, resolved a moment after the last change; a pasted image and dropped or
- * picked files attached and embedded where the selection was; a file opened with its app; a missing one located.
+ * picked files attached and embedded where the selection was (a big video compressed first, [EditorVideos]); a file
+ * opened with its app; a missing one located.
  * Reading the clipboard, the picker and copying take time: when another note opened meanwhile, the edit is dropped.
  */
 internal class EditorFiles(
@@ -42,6 +33,7 @@ internal class EditorFiles(
     private val vaultPath: String,
     private val tools: AttachmentTools,
     private val textEdits: EditorTextEdits,
+    private val videos: EditorVideos,
     private val onPickCancelled: () -> Unit
 ) {
     private val attachments = EditorAttachments(
@@ -60,8 +52,6 @@ internal class EditorFiles(
         validateFileName = tools.validateFileName
     )
     private var attachmentsJob: Job? = null
-    private var compression: Job? = null
-    private val compressing = Mutex()
 
     fun onIntent(intent: EditorIntent.Attachment) {
         when (intent) {
@@ -71,8 +61,8 @@ internal class EditorFiles(
             is EditorIntent.OnAttachmentOpen -> open(path = intent.path)
             is EditorIntent.OnAttachmentLocate -> locate(embed = intent.embed)
             EditorIntent.OnActionErrorDismiss -> host.reduce { it.copy(actionError = null) }
-            EditorIntent.OnVideoCompressionCancel -> compression?.cancel()
-            EditorIntent.OnCompressErrorDismiss -> host.reduce { it.copy(compressError = null) }
+            EditorIntent.OnVideoCompressionCancel -> videos.cancelCompression()
+            EditorIntent.OnCompressErrorDismiss -> videos.dismissCompressError()
         }
     }
 
@@ -144,7 +134,7 @@ internal class EditorFiles(
             }
 
             if (address != null) {
-                addVideo(video = PieceContent.Title(title = "", address = address))
+                videos.add(video = PieceContent.Title(title = "", address = address))
                 return@launch
             }
 
@@ -174,49 +164,6 @@ internal class EditorFiles(
             replace(start = start, end = target.max, text = kept)
 
             selection = TextRange(index = start + kept.length)
-        }
-    }
-
-    /** Puts [video], of YouTube, in the note as pasting its address does: without a title, it gets its own. */
-    fun addVideo(video: PieceContent.Title) {
-        textEdits.format(
-            action = FormatAction.Embed(markdown = PieceText.write(content = video))
-        )
-
-        describeVideo(video = video)
-    }
-
-    /**
-     * Asks YouTube once for the title and picture of a [video] just written in the note, and puts the title in its
-     * embed when it has none, as long as the same note is open and the embed is still there as written.
-     */
-    fun describeVideo(video: PieceContent.Title) {
-        val note = host.state.value.notePath ?: return
-        val id = YouTubeLinks.idOf(url = video.address) ?: return
-
-        host.launch {
-            val title = tools.youTubeDetails.fetch(id = id)
-            val isDropped = title == null || !host.state.value.isOpen(path = note)
-            if (isDropped) return@launch
-            if (video.title.isBlank()) titleVideo(video = video, title = title)
-            // The picture is there now, and the text may have stayed the same.
-            update(body = host.buffer.text.toString())
-        }
-    }
-
-    private fun titleVideo(video: PieceContent.Title, title: String) {
-        val embed = PieceText.write(content = video)
-
-        host.buffer.edit {
-            val at = toString().indexOf(string = embed)
-
-            if (at >= 0) {
-                replace(
-                    start = at,
-                    end = at + embed.length,
-                    text = PieceText.write(content = video.copy(title = title))
-                )
-            }
         }
     }
 
@@ -261,7 +208,7 @@ internal class EditorFiles(
         val embeds = mutableListOf<String>()
 
         for (source in sources) {
-            val small = smallEnough(source = source) ?: continue
+            val small = videos.smallEnough(source = source) ?: continue
 
             when (
                 val attached = attachments.attach(
@@ -274,10 +221,7 @@ internal class EditorFiles(
                 is Outcome.Failure -> host.reduce { it.copy(actionError = attached.error) }
             }
 
-            // A compressed copy is let go once it is attached; the video it came from stays where it was.
-            val copy = (small as? AttachmentSource.File)?.takeIf { small != source }
-
-            copy?.let { tools.videoCompressor.discard(path = it.absolutePath) }
+            videos.discardCopy(small = small, source = source)
         }
 
         if (!host.state.value.isOpen(path = note)) {
@@ -285,90 +229,6 @@ internal class EditorFiles(
         } else if (embeds.isNotEmpty()) {
             textEdits.format(action = FormatAction.Embed(markdown = embeds.joinToString(NEW_LINE)))
         }
-    }
-
-    /**
-     * [source], or a copy of it under GitHub's 100 MB when it is a bigger video (#141), compressed with its progress
-     * above the note; null when that fails or is cancelled, and the video is then not attached.
-     */
-    private suspend fun smallEnough(source: AttachmentSource): AttachmentSource? {
-        if (source !is AttachmentSource.File) return source
-
-        val name = source
-            .absolutePath
-            .substringAfterLast(delimiter = '/')
-            .substringAfterLast(delimiter = '\\')
-
-        val isVideo = AttachmentKind.of(name = name) == AttachmentKind.VIDEO
-
-        val isOver = isVideo && tools.videoCompressor.isOverLimit(
-            source = source.absolutePath,
-            maxBytes = VideoLimits.MAX_BYTES
-        )
-
-        if (!isOver) return source
-
-        // One video at a time: two at once ran two FFmpegs, and Cancel stopped only the newest.
-        return compressing.withLock { compressed(source = source, name = name) }
-    }
-
-    private suspend fun compressed(source: AttachmentSource.File, name: String): AttachmentSource? {
-        var small: AttachmentSource? = null
-
-        host.reduce {
-            it.copy(videoCompression = VideoCompression(name = name), compressError = null)
-        }
-
-        coroutineScope {
-            compression = launch {
-                tools
-                    .videoCompressor
-                    .compress(source = source.absolutePath, maxBytes = VideoLimits.MAX_BYTES)
-                    .collect { step -> small = onCompressStep(step = step) ?: small }
-            }
-        }
-
-        compression = null
-        host.reduce { it.copy(videoCompression = null) }
-
-        return small
-    }
-
-    // Shows how far a video's compression is; the compressed copy once it is done.
-    private fun onCompressStep(step: CompressStep): AttachmentSource? {
-        when (step) {
-            is CompressStep.Downloading -> {
-                host.reduce {
-                    it.copy(
-                        videoCompression = it.videoCompression?.copy(
-                            isDownloading = true,
-                            fraction = step.fraction
-                        )
-                    )
-                }
-            }
-
-            is CompressStep.Compressing -> {
-                host.reduce {
-                    it.copy(
-                        videoCompression = it.videoCompression?.copy(
-                            isDownloading = false,
-                            fraction = step.fraction
-                        )
-                    )
-                }
-            }
-
-            is CompressStep.Failed -> {
-                host.reduce { it.copy(compressError = step.error) }
-            }
-
-            is CompressStep.Done -> {
-                return AttachmentSource.File(absolutePath = step.path)
-            }
-        }
-
-        return null
     }
 
     // A document Notekea reads and a video open in a tab of their own; any other file with its app.

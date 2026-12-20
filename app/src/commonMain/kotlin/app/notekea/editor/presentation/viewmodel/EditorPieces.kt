@@ -31,8 +31,7 @@ import app.notekea.editor.presentation.toolbar.FormatActions
 internal class EditorPieces(
     private val host: EditorHost,
     private val textEdits: EditorTextEdits,
-    private val onVideoAdd: (PieceContent.Title) -> Unit,
-    private val onVideoChange: (PieceContent.Title) -> Unit
+    private val videos: EditorVideos
 ) {
     fun on(intent: EditorIntent.Piece) {
         if (intent == EditorIntent.OnPieceClose) return close(isCancelled = true)
@@ -92,7 +91,7 @@ internal class EditorPieces(
                     block = PieceText.write(content = video)
                 )
 
-                onVideoChange(video)
+                videos.describe(video = video)
             }
 
             null -> {}
@@ -163,7 +162,7 @@ internal class EditorPieces(
         if (range == null) {
             host.reduce { it.copy(pieceDraft = null) }
             val video = videoOf(content = content)
-            if (video != null) return onVideoAdd(video)
+            if (video != null) return videos.add(video = video)
             val markdown = PieceText.write(content = content)
             val isLink = content is PieceContent.Link
 
@@ -194,7 +193,7 @@ internal class EditorPieces(
         )
 
         close(isCancelled = false)
-        if (content is PieceContent.Title) onVideoChange(content)
+        if (content is PieceContent.Title) videos.describe(video = content)
     }
 
     /** The video a new link to YouTube is, as a pasted one; in a table's row it stays a link. */
@@ -277,9 +276,11 @@ internal class EditorPieces(
     private fun removeLink() {
         val draft = host.state.value.pieceDraft ?: return
         val link = draft.content as? PieceContent.Link ?: return
+
         draft.range?.let {
             textEdits.replaceIfStill(range = it, written = draft.written, replacement = link.text)
         }
+
         close(isCancelled = false)
     }
 
