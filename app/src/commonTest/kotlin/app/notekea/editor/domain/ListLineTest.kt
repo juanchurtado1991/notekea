@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.markdown.ListLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -3,6 +3,7 @@ package app.notekea.search.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NoteEntry
@@ -193,7 +194,9 @@ class SearchPassagesUseCase(
                 end = line.last + 1
             )
 
-            val isHeading = !isCode && HEADING.matches(input = body.substring(range = line))
+            val isHeading =
+                !isCode && MarkdownSyntax.HEADING.matches(input = body.substring(range = line))
+
             if (isHeading) headings += range
         }
 
@@ -278,7 +281,6 @@ class SearchPassagesUseCase(
         const val HEADING_MARK = '#'
         const val TAG_MARK = "#"
         const val WORD_SEPARATOR = " "
-        val HEADING = Regex(pattern = "^#{1,6}\\s.*$")
         val LINE = Regex(pattern = ".+")
         val WHITESPACE = Regex(pattern = "\\s+")
     }

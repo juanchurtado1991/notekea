@@ -29,12 +29,25 @@ class ReadingMarkdown {
                     }
 
                     else -> {
-                        UPPERCASE_TASK.replace(input = line) {
-                            it.groupValues[1] + CHECKED_TASK
-                        }
+                        withSmallX(line = line)
                     }
                 }
             }
+    }
+
+    // A task checked with a capital X, with a small one: the only form the renderer checks.
+    private fun withSmallX(line: String): String {
+        val state = MarkdownSyntax.TASK_LINE
+            .find(input = line)
+            ?.groups
+            ?.get(index = 1)
+
+        if (state?.value != UPPERCASE_DONE) return line
+
+        return line.replaceRange(
+            range = state.range,
+            replacement = MarkdownSyntax.TASK_DONE_STATE.toString()
+        )
     }
 
     /**
@@ -53,14 +66,12 @@ class ReadingMarkdown {
     }
 
     companion object {
-        private const val CHECKED_TASK = "[x]"
+        private const val UPPERCASE_DONE = "X"
 
         /** Up to a number of quote marks at the start of a line: `^(?:[ \t]*>[ ]?){1,` + depth + `}`. */
         private const val QUOTE_MARKS_UP_TO = "^(?:[ \\t]*>[ ]?){1,"
         private const val QUOTE_MARKS_END = "}"
         private val QUOTED_CALLOUT_HEADER =
             Regex(pattern = "(\\s*(?:>\\s?)+)\\[![^\\]\\s]+][+-]?.*")
-        private val UPPERCASE_TASK =
-            Regex(pattern = "^(\\s*(?:>\\s*)*(?:[-*+]|\\d+[.)])\\s+)\\[X](?=\\s|$)")
     }
 }
