@@ -398,21 +398,7 @@ internal class GrammarCopies(
         val isIt = to - from == 1 && tokens[from].text == "it"
         if (!isIt) return values.valueOf(from = from, to = to)
 
-        val open = generateSequence(seed = openers[from]) {
-            if (it < 0) null else openers[it]
-        }
-            .firstOrNull {
-                it < 0 || textOf(at = it) == "{"
-            }
-
-        if (open == null ||
-            open < 1 ||
-            textOf(at = open - 2) !in MEMBER
-        ) {
-            return null
-        }
-
-        return operands.before(at = open - 2)?.let {
+        return operands.lambdaReceiverOf(at = from)?.let {
             values.valueOf(from = it.first, to = it.second)
         }
     }
@@ -451,16 +437,8 @@ internal class GrammarCopies(
     }
 
     // A lambda's `it` called on a line's first character: `l.first().let { it == '*' }`.
-    private fun isFirstCharIt(at: Int): Boolean {
-        val open = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
-            openers[it].takeIf { open -> open >= 0 }
-        }.firstOrNull {
-            textOf(at = it) == "{"
-        } ?: return false
-
-        val isCalledOn = open >= 2 && textOf(at = open - 2) in MEMBER
-        return isCalledOn && operands.before(at = open - 2)?.let { isFirstChar(range = it) } == true
-    }
+    private fun isFirstCharIt(at: Int): Boolean =
+        operands.lambdaReceiverOf(at = at)?.let { isFirstChar(range = it) } == true
 
     private fun textOf(at: Int): String = operands.textOf(at = at)
 
