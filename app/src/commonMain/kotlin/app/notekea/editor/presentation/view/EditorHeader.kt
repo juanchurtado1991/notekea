@@ -46,9 +46,12 @@ import app.notekea.editor.presentation.model.EditorHeaderData
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
+import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.noteinfo.NoteInfo
 import app.notekea.editor.presentation.noteinfo.NoteInfoRows
 import app.notekea.editor.presentation.properties.PropertiesView
+import app.notekea.editor.presentation.toolbar.EditorToolbar
+import app.notekea.editor.presentation.toolbar.ToolbarFormat
 import app.notekea.resources.Res
 import app.notekea.resources.editor_bookmark_add
 import app.notekea.resources.editor_bookmark_remove
@@ -276,6 +279,40 @@ private fun DayArrows(
     )
 }
 
+/** The formatting toolbar, beside the note's folder ([active]: the formats at the cursor); none without a note. */
+@Composable
+internal fun NoteToolbar(
+    isSource: Boolean,
+    active: Set<ToolbarFormat>,
+    propertyChoices: PropertyChoices,
+    platformConventions: PlatformConventions,
+    onIntent: (EditorIntent) -> Unit,
+    path: RelativePath?,
+    modifier: Modifier = Modifier
+) {
+    if (path == null) return
+
+    EditorToolbar(
+        isSource = isSource,
+        active = active,
+        propertyChoices = propertyChoices,
+        platformConventions = platformConventions,
+        onIntent = onIntent,
+        modifier = modifier,
+        leading = {
+            path
+                .parent
+                ?.takeUnless { it.isRoot }
+                ?.let { folder ->
+                    FolderPath(
+                        folder = folder,
+                        onClick = { onIntent(EditorIntent.OnFolderReveal) }
+                    )
+                }
+        }
+    )
+}
+
 @Preview
 @Composable
 private fun EditorHeaderPreview() {
@@ -296,5 +333,22 @@ private fun EditorHeaderPreview() {
 private fun FolderPathPreview() {
     NotekeaPreviewThemes {
         FolderPath(folder = RelativePath(value = "Recipes/Venezuelan"), onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun NoteToolbarPreview() {
+    val state = EditorPreviewData.state()
+
+    NotekeaPreviewThemes {
+        NoteToolbar(
+            isSource = false,
+            active = setOf(ToolbarFormat.BOLD),
+            propertyChoices = state.propertyChoices,
+            platformConventions = EditorPreviewData.platformConventions,
+            onIntent = {},
+            path = state.notePath
+        )
     }
 }

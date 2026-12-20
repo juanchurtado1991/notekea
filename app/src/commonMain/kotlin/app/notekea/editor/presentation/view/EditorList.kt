@@ -54,7 +54,6 @@ import app.notekea.editor.presentation.model.EditorHeaderData
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
-import app.notekea.editor.presentation.toolbar.EditorToolbar
 import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -145,16 +144,7 @@ internal fun EditorList(
     FollowWindow(page = page)
     FollowFootReveal(page = page, isEditable = state.isEditable, foot = foot)
 
-    val footerItem: @Composable (@Composable () -> Unit) -> Unit = remember(defaultBringIntoView) {
-        { content ->
-            // Its rows have a margin of their own for the hover's color, so their text starts where the note's does.
-            PageItem(
-                bringIntoView = defaultBringIntoView,
-                inset = NotekeaDimensions.SpacingXxl - NotekeaDimensions.SpacingM,
-                content = content
-            )
-        }
-    }
+    val footerItem = rememberFooterItem(bringIntoView = defaultBringIntoView)
 
     val marks = rememberFindMarks(find = state.find)
     val title = state.notePath?.nameWithoutExtension
@@ -173,10 +163,15 @@ internal fun EditorList(
             stickyHeader(key = TOOLBAR_KEY, contentType = TOOLBAR_KEY) {
                 PageItem(bringIntoView = defaultBringIntoView) {
                     NoteToolbar(
-                        state = state,
-                        page = page,
+                        isSource = state.isSourceMode,
+                        active = page.activeFormats,
+                        propertyChoices = state.propertyChoices,
                         platformConventions = platformConventions,
-                        onIntent = onIntent
+                        onIntent = onIntent,
+                        path = state.notePath,
+                        modifier = Modifier.onSizeChanged {
+                            page.toolbarHeight = it.height.toFloat()
+                        }
                     )
                 }
             }
@@ -228,35 +223,19 @@ internal fun EditorList(
     }
 }
 
-/** The formatting toolbar, beside the note's folder; none without a note. */
+/** How a footer row is placed in the page: like the note's items, its text where the note's starts. */
 @Composable
-private fun NoteToolbar(
-    state: EditorState,
-    page: EditorPageState,
-    platformConventions: PlatformConventions,
-    onIntent: (EditorIntent) -> Unit
-) {
-    val path = state.notePath ?: return
-
-    EditorToolbar(
-        isSource = state.isSourceMode,
-        active = page.activeFormats,
-        propertyChoices = state.propertyChoices,
-        platformConventions = platformConventions,
-        onIntent = onIntent,
-        modifier = Modifier.onSizeChanged { page.toolbarHeight = it.height.toFloat() },
-        leading = {
-            path
-                .parent
-                ?.takeUnless { it.isRoot }
-                ?.let { folder ->
-                    FolderPath(
-                        folder = folder,
-                        onClick = { onIntent(EditorIntent.OnFolderReveal) }
-                    )
-                }
-        }
-    )
+private fun rememberFooterItem(
+    bringIntoView: BringIntoViewSpec
+): @Composable (@Composable () -> Unit) -> Unit = remember(bringIntoView) {
+    { content ->
+        // Its rows have a margin of their own for the hover's color, so their text starts where the note's does.
+        PageItem(
+            bringIntoView = bringIntoView,
+            inset = NotekeaDimensions.SpacingXxl - NotekeaDimensions.SpacingM,
+            content = content
+        )
+    }
 }
 
 /**
