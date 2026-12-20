@@ -11,15 +11,17 @@ internal object ReadShapes {
     // Marks a star trimmed with them is emphasis's by, whatever the text is: `trim('*', '_')`.
     private const val OTHER_MARKS = "_~=`#[]"
 
-    // A name this short says nothing of what it holds (`l`, `it`): read as any text.
-    private const val BARE_NAME = 2
     private val LINK_NAMES = listOf("link", "target", "alias", "label")
     private val SEPARATOR_NAMES = listOf("separator", "delimiter")
     private val GLOB_NAMES = listOf("glob", "pattern", "wildcard")
 
-    // What a note's text is read in: its lines and their words, a row and its cells, a match's groups.
-    private val TEXT_NAMES =
-        listOf("line", "text", "title", "row", "cell", "word", "group", "value", "content")
+    // What a note's text is read in, a name's last word: its lines and their words, a row, its cells and a header. A
+    // match's groups, a value or a content only as the whole name: `envValue` and `contentType` are none.
+    private val TEXT_NAMES = listOf("line", "text", "title", "row", "cell", "word", "header")
+    private val TEXT_WHOLE_NAMES = listOf("value", "content", "group", "groupvalue")
+
+    // A name that says nothing of what it holds: one letter, or a lambda's `it` on nothing named.
+    private val BARE = Regex(pattern = "[A-Za-z]|it")
     private val PARTS = Regex(pattern = "(?<=[a-z0-9])(?=[A-Z])|_")
 
     /**
@@ -32,17 +34,22 @@ internal object ReadShapes {
         receiver: List<String>,
         argument: List<String>
     ): String? {
-        val named = receiver.lastOrNull()
-        val isAddress = named?.let { TextReads.isAddressName(name = it) } == true
-        val isGlob = isNamed(names = receiver, words = GLOB_NAMES)
+        // A chain is judged by its root, the name it starts from: `line` of `line.trim().split('|')`.
+        val root = receiver.firstOrNull()
+
+        val isAddress = listOfNotNull(root, receiver.lastOrNull()).any {
+            TextReads.isAddressName(name = it)
+        }
+
+        val isGlob = root != null && isNamed(names = listOf(root), words = GLOB_NAMES)
         if (isAddress || isGlob) return null
 
         val isPipe = chars == listOf(PIPE)
 
         val isText =
-            named == null ||
-                named.length <= BARE_NAME ||
-                isNamed(names = listOf(named), words = TEXT_NAMES)
+            root == null ||
+                root.matches(regex = BARE) ||
+                isTextName(name = root)
 
         val isTrim = call in TextReads.ALL_TRIMS
 
@@ -78,6 +85,15 @@ internal object ReadShapes {
             isStarTrim -> STAR
             else -> null
         }
+    }
+
+    // A name is what its last word says (`rowText` is a text, `headerValue` a value): one of [TEXT_NAMES], or one of
+    // [TEXT_WHOLE_NAMES] as the whole name.
+    private fun isTextName(name: String): Boolean {
+        val last = name.split(PARTS).last()
+
+        return isNamed(names = listOf(last), words = TEXT_NAMES) ||
+            name.lowercase().removeSuffix(suffix = "s") in TEXT_WHOLE_NAMES
     }
 
     // Whether one of [names] has one of [words] as a whole word of it, its camelCase parts read alone, a plural too:

@@ -184,7 +184,16 @@ internal object GrammarSpellings {
         "val b = it.trim('*')",
         "val b = word.trim('*')",
         "val String.isHash: Boolean\n    get() = startsWith(\"#\")",
-        "val String.isQuote: Boolean\n    get() {\n        return startsWith(\"> \")\n    }"
+        "val String.isQuote: Boolean\n    get() {\n        return startsWith(\"> \")\n    }",
+        // The twelfth review: a chain judged by its root name, a lambda's `it` by what it is called on, a header.
+        "val c = line.trimStart().split('|')",
+        "val c = line.substring(2).split('|')",
+        "val c = lines.first().split('|')",
+        "val b = line.trim().trim('*')",
+        "val b = title.lowercase().trim('*')",
+        "val c = header.split('|')",
+        "val c = headers.map { it.split('|') }",
+        "val c = groupValues[1].split('|')"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -261,6 +270,17 @@ internal object GrammarSpellings {
         "val p = deadline.trim('*')",
         "val p = subtitle.trim('*')",
         "val p = pattern.trim('*')",
-        "val p = glob.trim('*')"
+        "val p = glob.trim('*')",
+        // The twelfth review: two letters are a name, a value's or a content's kind only as the whole name (a name is
+        // what its last word says), a glob's star through a lambda's `it`.
+        "val p = id.split('|')",
+        "val p = os.split('|')",
+        "val p = envValue.split('|')",
+        "val p = headerValue.split('|')",
+        "val p = contentType.split('|')",
+        "val p = groupName.split('|')",
+        "val p = valueRange.split('|')",
+        "val p = patterns.map { it.trim('*') }",
+        "val p = globs.map { it.trim('*') }"
     )
 }

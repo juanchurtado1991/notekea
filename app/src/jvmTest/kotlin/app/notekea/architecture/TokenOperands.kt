@@ -94,7 +94,26 @@ internal class TokenOperands(private val values: SourceValues) {
     /** The names written in [range], a named argument's own name left out: `delimiter = ALIAS` is `ALIAS`. */
     fun namesIn(range: Pair<Int, Int>): List<String> {
         val from = if (textOf(at = range.first + 1) == "=") range.first + 2 else range.first
-        return (from until range.second).filter { tokens[it].isName }.map { tokens[it].text }
+        val names = (from until range.second).filter { tokens[it].isName }
+        val isIt = names.firstOrNull()?.let { tokens[it].text } == "it"
+        val lambda = if (isIt) lambdaReceiverOf(at = names.first()) else null
+
+        return lambda?.let {
+            namesIn(range = it) + names.drop(n = 1).map { tokens[it].text }
+        }
+            ?: names.map { tokens[it].text }
+    }
+
+    /** What the lambda the token at [at] is in is called on: `lines` of `lines.map { it.split('|') }`. */
+    fun lambdaReceiverOf(at: Int): Pair<Int, Int>? {
+        val open = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
+            openers[it].takeIf { open -> open >= 0 }
+        }.firstOrNull {
+            textOf(at = it) == "{"
+        } ?: return null
+
+        val isCalledOn = open >= 2 && textOf(at = open - 2) in MEMBER
+        return if (isCalledOn) before(at = open - 2) else null
     }
 
     /**
