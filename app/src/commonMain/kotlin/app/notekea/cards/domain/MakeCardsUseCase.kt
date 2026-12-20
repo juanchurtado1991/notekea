@@ -67,14 +67,14 @@ class MakeCardsUseCase(
         // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
         val title = note.bare()
 
-        val studied = StudiedText.of(
+        val numbered = StudiedText.of(
             text = studied ?: text,
             subject = note.nameWithoutExtension
         )
 
         val parts = NoteParts.of(
-            text = studied.text,
-            sections = noteSections.of(body = studied.text),
+            text = numbered.text,
+            sections = noteSections.of(body = numbered.text),
             max = WorthPrompt.MAX_NOTE_CHARS
         )
 
@@ -102,14 +102,14 @@ class MakeCardsUseCase(
         val read = chosen.filterNotNull()
 
         val withFacts = read.mapIndexed { index, part ->
-            if (index == 0) part.copy(lines = studied.properties + part.lines) else part
+            if (index == 0) part.copy(lines = numbered.properties + part.lines) else part
         }
 
         val judged = withFacts.flatMap { part ->
             part
                 .lines
                 .distinct()
-                .mapNotNull { studied.lineOf(number = it) }
+                .mapNotNull { numbered.lineOf(number = it) }
                 .flatMap { line ->
                     val written = writtenOf(title = title, line = line, language = part.language)
                     written.map { judgedOf(written = it, line = line, judging = judging) }

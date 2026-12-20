@@ -4,10 +4,15 @@ import app.notekea.core.notes.domain.TextFolder
 
 /** How a card's words are compared with a text's: folded, and a word in another of its forms is the same word. */
 internal object CardWords {
-    fun of(text: String): List<String> = WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .map { it.value }
-        .toList()
+    /** The words of [text], folded; a number with decimals ("3,5") one word when [isDecimalWhole]. */
+    fun of(text: String, isDecimalWhole: Boolean = false): List<String> {
+        val word = if (isDecimalWhole) DECIMAL else WORD
+
+        return word
+            .findAll(input = TextFolder.fold(text = text))
+            .map { it.value }
+            .toList()
+    }
 
     /**
      * The words of [text] that name something: of four letters or more, or with a digit ("Delicias 40"); "de" or "the"
@@ -38,5 +43,6 @@ internal object CardWords {
     private const val NAMING = 4
     private const val STEM = 5
     private const val ENDING = 2
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+    private val WORD = CardPatterns.WORD
+    private val DECIMAL = Regex(pattern = "${WORD.pattern}(?:[.,][\\p{N}]+)*")
 }

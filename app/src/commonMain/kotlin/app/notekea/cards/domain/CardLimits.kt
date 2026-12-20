@@ -1,7 +1,5 @@
 package app.notekea.cards.domain
 
-import app.notekea.core.notes.domain.TextFolder
-
 /**
  * The limits a card's answer keeps from its sentence: "300 USD" from "hasta 300 USD cada año" is wrong. A limit is a
  * word of quantity near a figure the answer copies: "drove up to the viewpoint" limits nothing.
@@ -45,12 +43,11 @@ internal object CardLimits {
         kotlin.math.abs(it - start) <= NEAR
     }
 
-    private fun wordsOf(text: String): List<String> = WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .map { it.value }
-        .toList()
+    private fun wordsOf(text: String): List<String> = CardWords.of(
+        text = text,
+        isDecimalWhole = true
+    )
 
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+(?:[.,][\\p{N}]+)*")
     private const val NEAR = 3
 
     // An exception to the rule of no word lists, chosen by the developer (2026-11-30): the words of limit are a closed
