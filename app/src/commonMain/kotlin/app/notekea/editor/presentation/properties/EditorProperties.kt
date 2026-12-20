@@ -70,10 +70,11 @@ internal class EditorProperties(
         sourceJob?.cancel()
         sourceJob = null
         val intent = pendingSource ?: return
-        if (isBlocked()) return
+        if (host.state.value.isSaveBlocked) return
         edit(intent = intent)
+        val isWritten = !host.state.value.isSaveBlocked && host.state.value.saveError == null
         // A write that failed or met an outside change leaves the YAML pending, to be written or kept later.
-        if (!isBlocked() && host.state.value.saveError == null) pendingSource = null
+        if (isWritten) pendingSource = null
     }
 
     /** Forgets the YAML not written yet: the user chose the file's own text. */
@@ -140,12 +141,7 @@ internal class EditorProperties(
         val path = state.notePath ?: return
         val document = saving.opened ?: return
 
-        val isBusy =
-            state.isLoading ||
-                state.hasConflict ||
-                state.isDeleted
-
-        if (isBusy) return
+        if (!state.isEditable || state.isSaveBlocked) return
 
         if (sourcePathOf(intent = intent).let { it != null && it != path }) return
 
@@ -171,10 +167,6 @@ internal class EditorProperties(
             ),
             expectedOnDisk = saving.onDisk
         )
-    }
-
-    private fun isBlocked(): Boolean = host.state.value.let {
-        it.hasConflict || it.isDeleted
     }
 
     /** The note a source view edit was typed in; null for the form's edits, which always concern the open note. */

@@ -64,13 +64,7 @@ internal class EditorFocus(
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
         textEdits.releasePickerSelection(isCancelled = false)
 
-        val isOpen = host.state.value.let {
-            it.notePath == path &&
-                !it.isLoading &&
-                it.loadError == null
-        }
-
-        if (isOpen) {
+        if (host.state.value.isOpen(path = path)) {
             select(range = range)
             if (!isShownOnly) focusText()
         } else {
@@ -95,13 +89,7 @@ internal class EditorFocus(
         textEdits.releasePickerSelection(isCancelled = path == null)
         val target = path ?: host.state.value.notePath ?: return
 
-        val isOpen = host.state.value.let {
-            it.notePath == target &&
-                !it.isLoading &&
-                it.loadError == null
-        }
-
-        if (isOpen) focusText() else pending = target
+        if (host.state.value.isOpen(path = target)) focusText() else pending = target
     }
 
     /**

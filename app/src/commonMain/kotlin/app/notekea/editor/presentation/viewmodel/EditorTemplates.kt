@@ -21,8 +21,6 @@ internal class EditorTemplates(
     private val templateInsertion = TemplateInsertion()
 
     fun request() {
-        val current = host.state.value
-        if (current.notePath == null || current.isLoading) return
         textEdits.requestPicker(effect = EditorEffect.RequestTemplate)
     }
 
@@ -36,12 +34,7 @@ internal class EditorTemplates(
         val path = state.notePath ?: return
         val document = saving.opened ?: return
 
-        val isBlocked =
-            !state.isEditable ||
-                state.hasConflict ||
-                state.isDeleted
-
-        if (isBlocked) return
+        if (!state.isEditable || state.isSaveBlocked) return
 
         val filled = when (
             val outcome = fillTemplate(

@@ -66,4 +66,10 @@ data class EditorState(
         notePath != null &&
             !isLoading &&
             loadError == null
+
+    /** Whether nothing may be written until the user answers: the file changed outside, or is gone. */
+    val isSaveBlocked: Boolean get() = hasConflict || isDeleted
+
+    /** Whether [path] is the note open, loaded and editable. */
+    fun isOpen(path: RelativePath): Boolean = notePath == path && isEditable
 }

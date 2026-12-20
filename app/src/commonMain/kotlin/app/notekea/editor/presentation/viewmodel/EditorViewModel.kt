@@ -417,8 +417,7 @@ class EditorViewModel(
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return
         val body = buffer.text.toString()
-        val blocked = state.value.hasConflict || state.value.isDeleted
-        if (body == document.body || blocked) return
+        if (body == document.body || state.value.isSaveBlocked) return
 
         saving.write(
             path = path,
