@@ -270,6 +270,22 @@ class SyncEngineTest {
         assertEquals(expected = listOf(FILM), actual = engine.leftOut.value)
     }
 
+    // The review of 2026-12-20: a keychain that refused the token left the status bar turning, "Syncing", for good.
+    @Test
+    fun `a token the keychain refuses leaves the status as it was`() = runTest {
+        val engine = engine()
+        tokens.isLocked = true
+
+        val thrown = runCatching {
+            engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        }
+
+        assertEquals(
+            expected = listOf<Any?>(true, SyncStatus.NotConfigured, emptyList<String>()),
+            actual = listOf(thrown.isFailure, engine.status.value, repository.calls.toList())
+        )
+    }
+
     private companion object {
         const val VAULT = "/vaults/Notes"
         const val URL = "https://example.com/notes.git"
