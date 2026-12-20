@@ -1,8 +1,7 @@
 package app.notekea.core.presentation.platform
 
-import app.notekea.core.appearance.domain.GetUiZoomUseCase
-import app.notekea.core.appearance.domain.SaveUiZoomUseCase
 import app.notekea.core.appearance.domain.UiZoomLevels
+import app.notekea.core.appearance.domain.UiZoomStore
 import app.notekea.core.presentation.BaseViewModel
 
 /**
@@ -10,8 +9,7 @@ import app.notekea.core.presentation.BaseViewModel
  * is the scale; one that cannot be read or kept only logs, and the window stays at the size it shows.
  */
 class UiZoomViewModel(
-    private val getUiZoom: GetUiZoomUseCase,
-    private val saveUiZoom: SaveUiZoomUseCase
+    private val uiZoomStore: UiZoomStore
 ) : BaseViewModel<Float, UiZoomIntent, Nothing>(initialState = UiZoomLevels.DEFAULT) {
 
     // A zoom chosen before the kept one came back stays: the load put the old one over it (the
@@ -20,7 +18,7 @@ class UiZoomViewModel(
 
     init {
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
-            val kept = getUiZoom()
+            val kept = uiZoomStore.scale()
             if (!isChanged) reduce { kept }
         }
     }
@@ -40,7 +38,7 @@ class UiZoomViewModel(
     private fun change(scale: Float) {
         isChanged = true
         reduce { scale }
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) { saveUiZoom(scale = scale) }
+        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) { uiZoomStore.setScale(scale = scale) }
     }
 
     private companion object {

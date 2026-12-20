@@ -1,7 +1,5 @@
 package app.notekea.core.appearance.data
 
-import app.notekea.core.appearance.domain.GetUiZoomUseCase
-import app.notekea.core.appearance.domain.SaveUiZoomUseCase
 import app.notekea.core.domain.FakeAppDispatchers
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -21,14 +19,14 @@ class SettingsUiZoomStoreTest {
     @Test
     fun `the app starts at its own size, and a zoom is kept for the next run within its limits`() =
         runTest(context = testDispatcher) {
-            val firstRun = GetUiZoomUseCase(uiZoomStore = store())()
-            SaveUiZoomUseCase(uiZoomStore = store())(scale = 1.3f)
-            val nextRun = GetUiZoomUseCase(uiZoomStore = store())()
-            SaveUiZoomUseCase(uiZoomStore = store())(scale = 5f)
+            val firstRun = store().scale()
+            store().setScale(scale = 1.3f)
+            val nextRun = store().scale()
+            store().setScale(scale = 5f)
 
             assertEquals(
                 expected = listOf(1f, 1.3f, 1.6f),
-                actual = listOf(firstRun, nextRun, GetUiZoomUseCase(uiZoomStore = store())())
+                actual = listOf(firstRun, nextRun, store().scale())
             )
         }
 }

@@ -7,13 +7,13 @@ import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.notes.domain.templates.TemplateListing
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.notes.domain.templates.Templates
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
-import app.notekea.templates.domain.GetTemplateSettingsUseCase
 
 /**
  * The template picker: the notes of the vault's templates folder, found by name as in the quick switcher. The settings
@@ -22,7 +22,7 @@ import app.notekea.templates.domain.GetTemplateSettingsUseCase
  */
 class TemplatePickerViewModel(
     private val vaultPath: String,
-    private val getTemplateSettings: GetTemplateSettingsUseCase,
+    private val vaultSettings: VaultSettingsReader,
     private val createTemplatesFolder: CreateTemplatesFolderUseCase,
     private val fuzzyMatcher: FuzzyMatcher
 ) : BaseViewModel<TemplatePickerState, TemplatePickerIntent, TemplatePickerEffect>(
@@ -89,7 +89,7 @@ class TemplatePickerViewModel(
         }
 
         launchGuarded(onError = ::showCreateFailure) {
-            settings = getTemplateSettings(vaultPath = vaultPath)
+            settings = vaultSettings.templatesOrDefault(vaultPath = vaultPath)
 
             reduce {
                 if (it.isOpen) rowsFor(state = it.copy(folder = settings.folder)) else it

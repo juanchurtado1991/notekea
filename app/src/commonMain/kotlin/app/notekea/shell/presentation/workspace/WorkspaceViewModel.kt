@@ -61,7 +61,8 @@ class WorkspaceViewModel(
         }
 
         launchGuarded(onError = ::showUnexpectedError) {
-            saved = tools.getWorkspace(vaultPath = vaultPath)
+            // The tabs and panes the vault was left with, or a single empty pane the first time.
+            saved = tools.workspaceStore.read(vaultPath = vaultPath) ?: Workspace.EMPTY
             restoreIfReady()
         }
     }
