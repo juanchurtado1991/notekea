@@ -33,8 +33,8 @@ private const val PREVIEW_HEIGHT_DP = 480
 private const val PREVIEW_WIDTH_DP = 300
 
 /**
- * The panel on the right of the editor, the chat's since 2026-12-18 (a note's outline is at its edge, its connections
- * at its foot and its info under its title): a header with the button that minimizes it ([onHide]), then the [chat].
+ * The panel on the right of the editor, the chat's (a note's outline is at its edge, its connections at its foot and
+ * its info under its title): a header with the button that minimizes it ([onHide]), then the [chat].
  */
 @Composable
 fun SidePanel(

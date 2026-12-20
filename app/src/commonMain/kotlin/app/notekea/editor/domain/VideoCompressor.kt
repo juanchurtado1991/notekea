@@ -3,7 +3,7 @@ package app.notekea.editor.domain
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Makes a video small enough for GitHub (100 MB a file, `GUIDELINES.md` §13 and #141): H.264 at the best quality that
+ * Makes a video small enough for GitHub (100 MB a file, `GUIDELINES.md` §13): H.264 at the best quality that
  * fits, with FFmpeg, downloaded the first time and checked against its checksum. Collecting is what runs it; cancelling
  * the collection stops it.
  */
