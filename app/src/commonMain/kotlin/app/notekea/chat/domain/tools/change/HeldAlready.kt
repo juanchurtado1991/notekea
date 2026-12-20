@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.writing.NoteProperties
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
@@ -40,7 +41,7 @@ internal object HeldAlready {
         }
 
         ActionKind.ADD_TAG -> {
-            val tag = foldedOf(text = step.tag.orEmpty().trim().removePrefix(prefix = "#"))
+            val tag = foldedOf(text = MarkdownSyntax.tagNameOf(written = step.tag.orEmpty().trim()))
 
             note.metadata.tags.any {
                 foldedOf(text = it) == tag

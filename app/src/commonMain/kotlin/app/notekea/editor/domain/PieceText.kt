@@ -20,7 +20,7 @@ object PieceText {
     fun read(written: String): PieceContent? {
         if (written.firstOrNull() in listOf(BACKTICK, '~')) return codeOf(written = written)
 
-        val alone = written.removeSurrounding(prefix = "<", suffix = ">")
+        val alone = MarkdownPatterns.unbracketed(written = written)
 
         if (WebAddress.BARE.matches(input = alone)) {
             return PieceContent.Link(text = alone, address = alone, isNote = false)

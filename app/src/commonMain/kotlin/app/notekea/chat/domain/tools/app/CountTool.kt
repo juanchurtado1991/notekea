@@ -9,6 +9,7 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeMisuse
 import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
@@ -102,7 +103,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private fun notesIn(where: String, context: ToolContext): List<NoteEntry>? {
         val all = context.looked.filter { it.file.path.isMarkdown }
         if (where.isEmpty()) return all
-        if (where.startsWith(prefix = TAG_MARK)) return all.filter { it.hasTag(tag = where) }
+        if (MarkdownSyntax.isTagWritten(word = where)) return all.filter { it.hasTag(tag = where) }
 
         val folder = where.trim('/').lowercase()
 
@@ -161,7 +162,6 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         const val NAME = "count"
         const val WHAT = "what"
         const val WHERE = "where"
-        private const val TAG_MARK = "#"
         private const val PLURAL = "s"
         private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
     }

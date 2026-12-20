@@ -1,5 +1,7 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.markdown.LineMarks
+
 /**
  * A study card's line, `Question::Answer`, as Obsidian's Spaced Repetition plugin reads it, without its schedule
  * (`<!--SR:!YYYY-MM-DD,interval,ease-->`) or the sentence it comes from (`<!--source: …-->`).
@@ -12,7 +14,6 @@ data class CardLine(
         const val SEPARATOR = "::"
         val SCHEDULE = Regex(pattern = "<!--SR:!(\\d{4})-(\\d{2})-(\\d{2}),(\\d+),(\\d+)-->")
         val SOURCE = Regex(pattern = "<!--source:(.*?)-->")
-        private const val LIST_MARK = "- "
         private val BREAK = Regex(pattern = "\\s*\\n\\s*")
 
         /** The card [line] holds; null when it holds none, or only half of one. */
@@ -24,11 +25,8 @@ data class CardLine(
                 replacement = ""
             ).trim()
 
-            val question = content
-                .substringBefore(delimiter = SEPARATOR)
-                .trim()
-                .removePrefix(prefix = LIST_MARK)
-                .trim()
+            val before = content.substringBefore(delimiter = SEPARATOR).trim()
+            val question = (LineMarks.of(line = before).bulletText ?: before).trim()
 
             val answer = content.substringAfter(delimiter = SEPARATOR).trim()
             val isHalf = question.isEmpty() || answer.isEmpty()
@@ -38,9 +36,11 @@ data class CardLine(
 
         /** The card's [line] with another [question] and [answer]; its place in a list and what is after them stay. */
         fun rewritten(line: String, question: String, answer: String): String {
-            val indent = line.takeWhile { it.isWhitespace() }
-            val isItem = line.startsWith(prefix = LIST_MARK, startIndex = indent.length)
-            val mark = if (isItem) LIST_MARK else ""
+            val marks = LineMarks.of(line = line)
+            val indent = marks.indent
+            val isItem = marks.isListItem && marks.quoteDepth == 0
+            val written = line.substring(startIndex = indent.length, endIndex = marks.boxStart)
+            val mark = if (isItem) written else ""
 
             val kept = (SOURCE.findAll(input = line) + SCHEDULE.findAll(input = line))
                 .sortedBy { it.range.first }

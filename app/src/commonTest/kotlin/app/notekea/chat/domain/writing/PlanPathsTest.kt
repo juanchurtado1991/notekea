@@ -230,6 +230,20 @@ class PlanPathsTest {
         )
     }
 
+    // The third review of 2026-12-20: a name written as a link with a label ("[[Arepas|mine]]") or with its
+    // extension inside the brackets ("[[Arepas.md]]") was looked for as written, and no note was found.
+    @Test
+    fun `a name the model writes as a wiki link is the note it links to`() {
+        val names = VaultNames(notes = listOf(entry(path = "Recipes/Arepas.md")), openNote = null)
+
+        assertEquals(
+            expected = List(size = 3) { "Recipes/Arepas.md" },
+            actual = listOf("[[Arepas]]", "[[Arepas|mine]]", "[[Arepas.md]]").map {
+                runCatching { names.noteOf(name = it).value }.getOrNull()
+            }
+        )
+    }
+
     // Dev, 2026-11-24: the Gemma E4B could only write "Payouts v2" as "Payout s v2", and no call found the note.
     @Test
     fun `a name split or joined by the model is the one note of the same letters, and two such notes are none`() {

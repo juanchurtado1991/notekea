@@ -85,11 +85,10 @@ class EmbedFinder {
         val width = WIDTH_AFTER_ALT.find(input = alt)
         val written = match.groupValues[3].trim()
 
-        val isInAngles =
-            written.startsWith(prefix = ANGLE_OPEN) && written.endsWith(suffix = ANGLE_CLOSE)
+        val isInAngles = MarkdownPatterns.isBracketed(written = written)
 
         val target = if (isInAngles) {
-            written.removePrefix(prefix = ANGLE_OPEN).removeSuffix(suffix = ANGLE_CLOSE)
+            MarkdownPatterns.unbracketed(written = written)
         } else {
             percentDecoded(target = written)
         }
@@ -116,8 +115,6 @@ class EmbedFinder {
     private fun isYouTube(target: String): Boolean = YouTubeLinks.idOf(url = target) != null
 
     companion object {
-        private const val ANGLE_CLOSE = ">"
-        private const val ANGLE_OPEN = "<"
         private const val TABLE_ESCAPE = "\\"
         private val WIDTH = Regex(pattern = "\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*")
         private val WIDTH_AFTER_ALT = Regex(pattern = "\\|\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*$")

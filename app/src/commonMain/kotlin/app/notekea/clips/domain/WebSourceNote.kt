@@ -1,5 +1,6 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteDocument
@@ -29,7 +30,6 @@ object WebSourceNote {
         option = RegexOption.MULTILINE
     )
 
-    private const val LINK = "- [["
     private const val CRLF = "\r\n"
     private const val LF = "\n"
 
@@ -103,7 +103,12 @@ object WebSourceNote {
         val head = headOf(text = text)
         val rest = text.removePrefix(prefix = head)
         val ending = if (CRLF in text) CRLF else LF
-        val added = links.map { "$LINK$it]]" }
+
+        val added = links.map {
+            val link = MarkdownSyntax.WIKI_LINK_OPEN + it + MarkdownSyntax.WIKI_LINK_CLOSE
+            MarkdownSyntax.BULLET + link
+        }
+
         val lines = head.split(ending).toMutableList()
 
         val pages = lines.indexOfFirst {
@@ -118,7 +123,7 @@ object WebSourceNote {
             return head + list + ending + rest
         }
 
-        val last = lines.indexOfLast { it.startsWith(prefix = LINK) }
+        val last = lines.indexOfLast(::isPageLine)
         lines.addAll(if (last > pages) last + 1 else pages + 1, added)
 
         return lines.joinToString(separator = ending) + rest
@@ -127,13 +132,20 @@ object WebSourceNote {
     /** The names of the pages the index [text] lists, as its links call them ("- [[Docs/Rows|Rows]]" is "Rows"). */
     fun pagesOf(text: String): List<String> = headOf(text = text)
         .lines()
-        .filter { it.startsWith(prefix = LINK) }
-        .map { line ->
+        .filter(::isPageLine)
+        .mapNotNull { LineMarks.of(line = it).bulletText }
+        .map { item ->
             MarkdownPatterns
-                .withLinksShown(text = line.removePrefix(prefix = MarkdownSyntax.BULLET))
+                .withLinksShown(text = item)
                 .substringAfterLast(delimiter = '/')
                 .trim()
         }
+
+    // A line of the list of pages: an item that opens with a wiki link ("- [[Docs/Rows|Rows]]").
+    private fun isPageLine(line: String): Boolean = LineMarks
+        .of(line = line)
+        .bulletText
+        ?.let { MarkdownPatterns.WIKI_LINK.matchesAt(input = it, index = 0) } == true
 
     // What is above the "Original text" heading; the whole note when it has none.
     private fun headOf(text: String): String {

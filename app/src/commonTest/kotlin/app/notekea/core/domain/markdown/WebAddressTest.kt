@@ -47,4 +47,21 @@ class WebAddressTest {
                 .toList()
         )
     }
+
+    @Test
+    fun `an address loses its fragment, and a fragment alone leads nowhere else`() {
+        assertEquals(
+            expected = listOf("https://a.com/p", "https://a.com/p"),
+            actual = listOf("https://a.com/p#History", "https://a.com/p").map {
+                WebAddress.withoutFragment(address = it)
+            }
+        )
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf("#top", "https://a.com/#top").map {
+                WebAddress.isFragmentOnly(href = it)
+            }
+        )
+    }
 }

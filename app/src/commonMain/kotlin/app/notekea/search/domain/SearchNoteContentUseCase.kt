@@ -6,6 +6,7 @@ import app.notekea.core.domain.forEachLineOutsideCode
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
@@ -57,9 +58,7 @@ class SearchNoteContentUseCase(
             .trim()
             .split(WHITESPACE)
             .filter { it.isNotEmpty() }
-            .partition {
-                it.length > 1 && it.startsWith(prefix = TAG_MARK)
-            }
+            .partition { MarkdownSyntax.isTagWritten(word = it) }
 
         val hasNoTerms = tags.isEmpty() && words.isEmpty()
 
@@ -67,7 +66,7 @@ class SearchNoteContentUseCase(
 
         return Terms(
             words = words.map { TextFolder.fold(text = it) },
-            tags = tags.map { TextFolder.fold(text = it.removePrefix(prefix = TAG_MARK)) }
+            tags = tags.map { TextFolder.fold(text = MarkdownSyntax.tagNameOf(written = it)) }
         )
     }
 
@@ -242,7 +241,6 @@ class SearchNoteContentUseCase(
         private const val ELLIPSIS = "…"
         private const val MAX_SNIPPET_LENGTH = 160
         private const val NESTED_TAG_SEPARATOR = "/"
-        private const val TAG_MARK = "#"
         private val WHITESPACE = Regex(pattern = "\\s+")
     }
 }

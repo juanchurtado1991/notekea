@@ -144,10 +144,13 @@ internal object UnderHeadings {
         val line = lines[index]
         val under = lines.getOrNull(index = index + 1) ?: return null
 
+        val marks = LineMarks.of(line = line)
+
+        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
         val isText =
             line.isNotBlank() &&
-                !LineMarks.of(line = line).isMarked &&
-                !line.trimStart().startsWith(prefix = MarkdownSyntax.HEADING_MARK) &&
+                !marks.isMarked &&
+                !marks.isHeadingOrTag &&
                 !isCode[index + 1]
 
         if (!isText) return null

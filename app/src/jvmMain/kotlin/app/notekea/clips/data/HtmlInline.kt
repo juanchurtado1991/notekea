@@ -1,5 +1,6 @@
 package app.notekea.clips.data
 
+import app.notekea.core.domain.markdown.WebAddress
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
@@ -68,7 +69,9 @@ internal object HtmlInline {
     // A link to another page keeps its address, whole; one into this page, or of no address, only its words.
     private fun linkOf(link: Element, text: String): String {
         val address = link.absUrl("href")
-        val isPage = address.startsWith(prefix = "http") && '#' !in link.attr("href").take(n = 1)
+
+        val isInPage = WebAddress.isFragmentOnly(href = link.attr("href"))
+        val isPage = address.startsWith(prefix = "http") && !isInPage
 
         val isPlain =
             !isPage ||

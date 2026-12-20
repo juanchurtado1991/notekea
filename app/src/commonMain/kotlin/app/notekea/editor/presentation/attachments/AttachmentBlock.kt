@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
@@ -173,10 +174,7 @@ private fun EmbeddedNote(
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier
 ) {
-    val section = target.substringAfter(
-        delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR,
-        missingDelimiterValue = StringPatterns.EMPTY
-    )
+    val section = MarkdownPatterns.anchorOfTarget(target = target)
 
     NotekeaEmbeddedNote(
         title = listOf(path.nameWithoutExtension, section).filter { it.isNotBlank() }

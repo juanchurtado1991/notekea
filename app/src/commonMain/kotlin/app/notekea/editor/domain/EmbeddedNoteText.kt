@@ -1,6 +1,7 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.OutlineFinder
@@ -17,10 +18,7 @@ class EmbeddedNoteText {
     fun of(text: String, target: String): String? {
         val body = NoteDocument.fromText(text = text).body
 
-        val anchor = target.substringAfter(
-            delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR,
-            missingDelimiterValue = StringPatterns.EMPTY
-        )
+        val anchor = MarkdownPatterns.anchorOfTarget(target = target)
 
         if (anchor.isEmpty()) return body.trim()
 
@@ -35,7 +33,7 @@ class EmbeddedNoteText {
 
         return section(
             body = body,
-            path = anchor.split(MarkdownSyntax.HEADING_ANCHOR_CHAR)
+            path = MarkdownPatterns.headingsOfAnchor(anchor = anchor)
         )
     }
 

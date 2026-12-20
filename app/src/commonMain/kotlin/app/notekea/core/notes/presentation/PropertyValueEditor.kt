@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
@@ -151,7 +152,7 @@ private fun ItemsEditor(
         }
 
         fun addItem(text: String) {
-            val item = (if (isTags) text.removePrefix(prefix = TAG_MARK) else text).trim()
+            val item = (if (isTags) MarkdownSyntax.tagNameOf(written = text) else text).trim()
 
             if (item.isNotEmpty() && item !in items) {
                 change(PropertyValue.Items(items = items + item))

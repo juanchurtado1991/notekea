@@ -2,6 +2,7 @@ package app.notekea.chat.domain.actions
 
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
@@ -106,9 +107,11 @@ class CheckPlanUseCase {
          * A tag as a tag list holds it: "# road trip" is `road-trip`, as a space in it breaks a scalar tag list.
          * Compared with the notes' own tags ignoring case.
          */
-        fun tagOf(written: String): String = written
-            .trim()
-            .trimStart('#')
+        fun tagOf(written: String): String = MarkdownSyntax
+            .tagNameOf(
+                written = written.trim(),
+                isEveryMarkCut = true
+            )
             .trim()
             .replace(regex = SPACES, replacement = "-")
     }
