@@ -2,17 +2,18 @@ package app.notekea.editor.domain
 
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
- * How Notekea writes an embed of a file in a note, as Obsidian does by default: `![[name.png]]` when no other file of
- * the vault ([files]) has that name, otherwise `![[folder/name.png]]`; a `width` is kept as `|300`.
+ * How Notekea writes an embed of a file in a note, as Obsidian does by default: `![[name.png]]` when exactly one
+ * file of the vault ([files], the vault's files other than notes) has that name, otherwise `![[folder/name.png]]`,
+ * the rule of [LinkResolver.wikiTarget]; a `width` is kept as `|300`.
  */
 class EmbedText(files: Collection<RelativePath>) {
-    private val names = files.groupingBy { it.name.lowercase() }.eachCount()
+    private val resolver = LinkResolver(notePaths = emptyList(), attachmentPaths = files)
 
     fun of(path: RelativePath, width: Int? = null): String {
-        val isUnique = (names[path.name.lowercase()] ?: 0) <= 1
-        val target = if (isUnique) path.name else path.value
+        val target = resolver.wikiTarget(path = path)
 
         val size = width?.let {
             MarkdownSyntax.LINK_LABEL_SEPARATOR + it
