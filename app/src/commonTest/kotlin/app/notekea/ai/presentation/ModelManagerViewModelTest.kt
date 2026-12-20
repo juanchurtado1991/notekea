@@ -224,4 +224,25 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
 
         assertEquals(expected = listOf("standard.gguf"), actual = storage.deleted)
     }
+
+    // The code review of 2026-12-20: a Use that failed turned the whole screen into "could not be read".
+    @Test
+    fun `a model that cannot be put in use leaves the models shown and says the change failed`() =
+        runTest(
+            context = testDispatcher
+        ) {
+            storage.installed += ModelCatalogs.small.file.fileName
+            activeModelStore.isRefusing = true
+
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            viewModel.onIntent(intent = ModelManagerIntent.OnUse(size = ModelSize.COMPACT))
+            advanceUntilIdle()
+            val state = viewModel.state.value
+
+            assertEquals(
+                expected = listOf(false, true, 3),
+                actual = listOf(state.hasLoadFailed, state.hasChangeFailed, state.models.size)
+            )
+        }
 }

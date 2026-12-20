@@ -875,6 +875,7 @@
     <string name="table_row_above">Insert row above</string>
     <string name="table_row_below">Insert row below</string>
     <string name="models_cancel">Cancel</string>
+    <string name="models_change_failed">The model could not be changed. Try again.</string>
     <string name="models_checking">Checking this computer…</string>
     <string name="models_delete">Delete</string>
     <string name="models_delete_message">This frees %1$s on the disk. You can download it again later.</string>

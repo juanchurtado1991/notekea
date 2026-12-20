@@ -29,6 +29,7 @@ import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
 import app.notekea.resources.models_cancel
+import app.notekea.resources.models_change_failed
 import app.notekea.resources.models_checking
 import app.notekea.resources.models_delete
 import app.notekea.resources.models_delete_message
@@ -78,6 +79,8 @@ fun ModelManagerContent(
             }
 
             else -> {
+                val changeFailed = stringResource(resource = Res.string.models_change_failed)
+                if (state.hasChangeFailed) ErrorBanner(message = changeFailed)
                 Models(state = state, onIntent = onIntent, spotlight = spotlight)
             }
         }
@@ -254,7 +257,8 @@ private fun ModelManagerContentPreview() {
             ModelManagerState(isLoading = false, hasLoadFailed = true),
             ModelManagerSamples.notInstalled,
             ModelManagerSamples.downloading,
-            ModelManagerSamples.inUse
+            ModelManagerSamples.inUse,
+            ModelManagerSamples.inUse.copy(hasChangeFailed = true)
         ).forEach {
             ModelManagerContent(
                 state = it,
