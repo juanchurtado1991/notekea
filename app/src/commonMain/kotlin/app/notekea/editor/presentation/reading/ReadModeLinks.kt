@@ -4,11 +4,12 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.AttachmentKind
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.StudyDeck
+import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.percentDecoded
 
@@ -81,17 +82,25 @@ class ReadModeLinks {
     private fun linkLine(line: String): String {
         val withTags = tagLine(line = line)
 
-        val code = INLINE_CODE
+        val code = MarkdownPatterns.INLINE_CODE
             .findAll(input = withTags)
             .map { it.range }
             .toList()
 
-        return WIKI_LINK.replace(input = withTags) { match ->
+        return MarkdownPatterns.WIKI_LINK.replace(input = withTags) { match ->
             val inCode = code.any {
                 it.first <= match.range.first && match.range.last <= it.last
             }
 
-            val inner = match.groupValues[1].replace(
+            val written = match.groupValues[2] +
+                match
+                    .groups[3]
+                    ?.let {
+                        MarkdownSyntax.LINK_LABEL_SEPARATOR + it.value
+                    }
+                    .orEmpty()
+
+            val inner = written.replace(
                 oldValue = ESCAPED_SEPARATOR,
                 newValue = MarkdownSyntax.LINK_LABEL_SEPARATOR
             )
@@ -99,9 +108,8 @@ class ReadModeLinks {
             when {
                 inCode -> match.value
 
-                match.value.startsWith(
-                    prefix = EMBED_MARK
-                ) && isFile(inner = inner) -> fileEmbed(inner = inner)
+                match.groupValues[1] == MarkdownPatterns.EMBED_MARK &&
+                    EmbedTarget.isFile(target = inner) -> fileEmbed(inner = inner)
 
                 // Unescaped, or a table's `[[A\|b]]` would lead to a note named `A\`.
                 else -> markdownLink(inner = inner) ?: match.value
@@ -112,9 +120,9 @@ class ReadModeLinks {
     /** Rewrites each `#tag` of one line as a link, leaving alone those inside code, links and web addresses. */
     private fun tagLine(line: String): String {
         val protected = listOf(
-            INLINE_CODE,
-            WIKI_LINK,
-            MARKDOWN_LINK,
+            MarkdownPatterns.INLINE_CODE,
+            MarkdownPatterns.WIKI_LINK,
+            MarkdownPatterns.MARKDOWN_LINK,
             AUTOLINK,
             WEB_ADDRESS
         ).flatMap { pattern ->
@@ -202,7 +210,7 @@ class ReadModeLinks {
             return link(text = label, address = address)
         }
 
-        return EMBED_MARK + link(
+        return MarkdownPatterns.EMBED_MARK + link(
             text = label,
             address = address + (
                 width?.let {
@@ -223,17 +231,6 @@ class ReadModeLinks {
         )
 
         return target to width.toIntOrNull()
-    }
-
-    /** Whether an embed's [inner] text names a file, not a note: its name has an extension other than `.md`. */
-    private fun isFile(inner: String): Boolean {
-        val name = inner
-            .substringBefore(delimiter = MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR)
-            .substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
-            .substringAfterLast(delimiter = RelativePath.SEPARATOR)
-
-        return FILE_EXTENSION.containsMatchIn(input = name) &&
-            !name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION, ignoreCase = true)
     }
 
     /** A Markdown link `[text](address)`. */
@@ -272,21 +269,16 @@ class ReadModeLinks {
         /** The address scheme of a link to search a tag, as rewritten by [prepare]. */
         const val TAG_SCHEME = "notekea-tag:"
         private const val BYTE_MASK = 0xFF
-        private const val EMBED_MARK = "!"
         private const val ESCAPED_SEPARATOR = "\\|"
         private const val WIDTH_HEIGHT_SEPARATOR = "x"
         private const val WIDTH_QUERY = "?width="
-        private val FILE_EXTENSION = Regex(pattern = "\\.[A-Za-z0-9]{1,8}$")
         private val WIDTH = Regex(pattern = "\\d{1,5}(?:x\\d{1,5})?")
         private const val ESCAPED_LINK_TEXT_CLOSE = "\\]"
         private const val HEX_DIGITS = 2
         private const val PERCENT = "%"
         private const val HEX_RADIX = 16
         private const val UNRESERVED = "-._~/"
-        private val INLINE_CODE = Regex(pattern = "(`+).+?\\1")
         private val OTHER_SCHEME = Regex(pattern = "^[a-zA-Z][a-zA-Z0-9+.-]+:")
-        private val WIKI_LINK = Regex(pattern = "!?\\[\\[([^\\]\\n]+)]]")
-        private val MARKDOWN_LINK = Regex(pattern = "!?\\[[^\\]\\n]*]\\([^)\\n]*\\)")
         private val AUTOLINK = Regex(pattern = "<[^>\\s]+>")
         private val WEB_ADDRESS = Regex(pattern = "[a-zA-Z][a-zA-Z0-9+.-]*://\\S+")
     }

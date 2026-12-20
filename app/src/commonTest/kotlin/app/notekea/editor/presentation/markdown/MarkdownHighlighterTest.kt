@@ -188,6 +188,27 @@ class MarkdownHighlighterTest {
         )
     }
 
+    @Test
+    fun `a link's target may hold parentheses, and an empty label shows the target`() {
+        assertEquals(
+            expected = listOf(
+                "[" to HighlightKind.SYNTAX,
+                "Dune" to HighlightKind.LINK,
+                "](wiki/Dune_(novel))" to HighlightKind.SYNTAX
+            ),
+            actual = shown(text = "[Dune](wiki/Dune_(novel))")
+        )
+
+        assertEquals(
+            expected = listOf(
+                "[[" to HighlightKind.SYNTAX,
+                "Note" to HighlightKind.WIKI_LINK,
+                "|]]" to HighlightKind.SYNTAX
+            ),
+            actual = shown(text = "[[Note|]]")
+        )
+    }
+
     private fun shown(text: String): List<Pair<String, HighlightKind>> = highlighter.highlight(
         text = text
     ).map {

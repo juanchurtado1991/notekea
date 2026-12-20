@@ -1,5 +1,7 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
+
 /**
  * One line of Markdown as a reader sees it, without the block marker at its start, a callout's kind (`[!note]`), wiki
  * link brackets, the address of Markdown links and images, code backticks, emphasis marks and comments; `#tags` stay.
@@ -12,7 +14,7 @@ class MarkdownLineStripper {
 
         removeLeadingMarker(line = line, removed = removed)
 
-        INLINE_CODE.findAll(input = line).forEach { match ->
+        MarkdownPatterns.INLINE_CODE.findAll(input = line).forEach { match ->
             val ticks = match.groupValues[1].length
 
             match.range.forEach { code[it] = true }
@@ -70,7 +72,7 @@ class MarkdownLineStripper {
 
     /** `[[target|alias]]` keeps the alias, `[[target]]` the target, `[text](address)` the text; embeds the same. */
     private fun removeLinkSyntax(line: String, removed: BooleanArray, code: BooleanArray) {
-        WIKI_LINK
+        MarkdownPatterns.WIKI_LINK
             .findAll(input = line)
             .filter {
                 !code[it.range.first]
@@ -90,7 +92,7 @@ class MarkdownLineStripper {
                 )
             }
 
-        MARKDOWN_LINK
+        MarkdownPatterns.MARKDOWN_LINK
             .findAll(input = line)
             .filter {
                 !code[it.range.first]
@@ -142,21 +144,15 @@ class MarkdownLineStripper {
     }
 
     companion object {
-        private const val ALIAS_GROUP = 2
-        private const val TARGET_GROUP = 1
-        private const val TEXT_GROUP = 1
+        private const val ALIAS_GROUP = 3
+        private const val TARGET_GROUP = 2
+        private const val TEXT_GROUP = 2
         private val LEADING_MARKER = Regex(
             pattern = "^\\s*(?:(?:>\\s*)+(?:\\[![^\\]]+][-+]?\\s*)?)?(?:#{1,6}\\s+|(?:[-*+]|\\d+[.)])\\s+(?:\\[[ xX]]\\s+)?)?"
         )
 
         // To its end, or the line's: a passage can be cut inside one.
         private val COMMENT = Regex(pattern = "\\s*<!--.*?(?:-->|$)")
-        private val INLINE_CODE = Regex(pattern = "(`+)(.+?)\\1")
-        private val WIKI_LINK = Regex(pattern = "!?\\[\\[([^\\]|\\n]+)(?:\\|([^\\]\\n]*))?]]")
-
-        // One level of parentheses in the target (`wiki/Dune_(novel)`), which ended the link early.
-        private val MARKDOWN_LINK =
-            Regex(pattern = "!?\\[([^\\]\\n]*)]\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)")
         private val PAIRED_EMPHASIS = Regex(pattern = "(\\*\\*|__|~~|==)(?=\\S)(.+?)(?<=\\S)\\1")
         private val SINGLE_EMPHASIS =
             Regex(pattern = "(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")

@@ -87,4 +87,12 @@ class EmbedFinderTest {
             actual = EmbedFinder().embeds(text = text).map { it.target }
         )
     }
+
+    @Test
+    fun `an embed's path may hold one level of parentheses`() {
+        assertEquals(
+            expected = listOf("img/plate (1).png"),
+            actual = finder.embeds(text = "![A plate](img/plate%20(1).png)").map { it.target }
+        )
+    }
 }

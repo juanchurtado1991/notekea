@@ -125,4 +125,12 @@ class ReadModeLinksTest {
             actual = ReadModeLinks().prepare(body = body)
         )
     }
+
+    @Test
+    fun `a file embedded with spaces around its name is drawn as the file`() {
+        assertEquals(
+            expected = "See ![photo.png](notekea-file:photo.png).",
+            actual = links.prepare(body = "See ![[ photo.png ]].")
+        )
+    }
 }
