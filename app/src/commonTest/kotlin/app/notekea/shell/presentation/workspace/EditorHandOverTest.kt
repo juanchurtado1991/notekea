@@ -1,7 +1,8 @@
-package app.notekea.editor.presentation.viewmodel
+package app.notekea.shell.presentation.workspace
 
 import androidx.lifecycle.viewModelScope
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.viewmodel.EditorViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch

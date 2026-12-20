@@ -1,7 +1,8 @@
-package app.notekea.editor.presentation.viewmodel
+package app.notekea.shell.presentation.workspace
 
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import kotlinx.coroutines.CompletableDeferred
 
 /**
