@@ -1,0 +1,147 @@
+package app.notekea.architecture
+
+/**
+ * The operands and brackets of a Kotlin file's tokens, as [GrammarCopies] reads them: what stands before or after an
+ * operator, the bracket a token is in, a `when` branch's end, and the scopes whose calls read a text with no receiver.
+ */
+internal class TokenOperands(private val values: SourceValues) {
+    private val tokens = values.kotlin.tokens
+
+    /** The innermost bracket each token is in, by its index; -1 at the file's top. */
+    val openers = openersOf()
+
+    fun textOf(at: Int): String = tokens.getOrNull(index = at)?.let {
+        it.literal?.let { "" } ?: it.text
+    } ?: ""
+
+    // `for (x in xs)` is a loop, not a test.
+    fun isLoop(at: Int): Boolean = openers[at] > 0 && textOf(at = openers[at] - 1) == "for"
+
+    // The operand that ends right before the token at [at]: `line.first()`, `MarkdownSyntax.QUOTE`, `"#"`.
+    fun before(at: Int): Pair<Int, Int>? {
+        var start = at
+
+        while (start > 0) {
+            val previous = tokens[start - 1]
+            val text = textOf(at = start - 1)
+            val isPart = previous.literal != null || (previous.isName && text !in KEYWORDS)
+
+            val isLineBreak =
+                tokens[start].isLineStart &&
+                    text !in MEMBER &&
+                    textOf(at = start) !in MEMBER
+
+            if (isLineBreak && start < at) break
+
+            start = when {
+                text == ")" || text == "]" -> {
+                    values.pairOf(index = start - 1).takeIf { it >= 0 } ?: return null
+                }
+
+                isPart ||
+                    text in MEMBER ||
+                    text == "!!" -> {
+                    start - 1
+                }
+
+                else -> {
+                    break
+                }
+            }
+        }
+
+        return (start to at).takeIf { start < at }
+    }
+
+    // The operand that starts right after the token at [at].
+    fun after(at: Int): Pair<Int, Int>? {
+        var end = at + 1
+
+        while (end < tokens.size) {
+            val token = tokens[end]
+            val text = textOf(at = end)
+            val isFirst = end == at + 1
+            val isChained = !isFirst && tokens[end - 1].text in MEMBER
+
+            end = when {
+                isFirst && (token.literal != null || (token.isName && text !in KEYWORDS)) -> end + 1
+                isChained && token.isName -> end + 1
+                !isFirst && (text in MEMBER || text == "!!") -> end + 1
+                text == "(" && (isFirst || tokens[end - 1].isName) -> values.pairOf(index = end) + 1
+                text == "[" && !isFirst -> values.pairOf(index = end) + 1
+                else -> break
+            }
+        }
+
+        return (at + 1 to end).takeIf {
+            end > at + 1
+        }
+    }
+
+    fun branchEnd(from: Int, end: Int): Int {
+        if (textOf(at = from) == "{") return values.pairOf(index = from) + 1
+        var at = from
+
+        while (at < end) {
+            val isNextBranch = (at > from && tokens[at].isLineStart) || textOf(at = at) == ";"
+            if (isNextBranch) return if (textOf(at = at) == ";") at + 1 else at
+            at = if (textOf(at = at) in OPENERS) values.pairOf(index = at) + 1 else at + 1
+        }
+
+        return at
+    }
+
+    /**
+     * Whether a call with no receiver at [at] reads a text: it is in an extension of a text (`fun String.isQuote() =
+     * startsWith("> ")`) or in a scope function's block on one (`with(l) { … }`, `l.run { … }`).
+     */
+    fun isTextScope(at: Int): Boolean {
+        val isScoped = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
+            openers[it].takeIf { open -> open >= 0 }
+        }.any {
+            textOf(at = it) == "{" && isScopeBlock(open = it)
+        }
+
+        return isScoped || isInTextExtension(at = at)
+    }
+
+    // `with(x) {` or `x.run {`, `x.apply {`: a block whose calls with no receiver are on `x`.
+    private fun isScopeBlock(open: Int): Boolean {
+        val isWith =
+            textOf(at = open - 1) == ")" && textOf(at = values.pairOf(index = open - 1) - 1) == "with"
+
+        val isRun = textOf(at = open - 1) in SCOPES && textOf(at = open - 2) in MEMBER
+        return isWith || isRun
+    }
+
+    // Whether the function the token at [at] is in extends a text: `fun String.x()`, `fun CharSequence?.x()`.
+    private fun isInTextExtension(at: Int): Boolean {
+        val function = (at - 1 downTo 0).firstOrNull {
+            textOf(at = it) == "fun" && at < SourceValues.statementEnd(tokens = tokens, from = it)
+        } ?: return false
+
+        return textOf(at = function + 1) in TEXT_TYPES && textOf(at = function + 2) in MEMBER
+    }
+
+    private fun openersOf(): IntArray {
+        val open = ArrayDeque<Int>()
+
+        return IntArray(size = tokens.size) { at ->
+            val text = textOf(at = at)
+            if (text in CLOSERS) open.removeLastOrNull()
+            val opener = open.lastOrNull() ?: -1
+            if (text in OPENERS) open.addLast(at)
+            opener
+        }
+    }
+
+    companion object {
+        val MEMBER = setOf(".", "?.")
+        val OPENERS = setOf("(", "[", "{")
+        val CLOSERS = setOf(")", "]", "}")
+        val KEYWORDS =
+            setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
+        private val SCOPES = setOf("run", "apply")
+        private val TEXT_TYPES = setOf("String", "CharSequence", "StringBuilder")
+    }
+}
