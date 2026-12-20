@@ -2,6 +2,8 @@ package app.notekea.shell.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.data.VaultKeyHash
+import app.notekea.core.notes.data.getLines
+import app.notekea.core.notes.data.putLinesOrRemove
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.Workspace
@@ -21,11 +23,8 @@ class SettingsWorkspaceStore(
     override suspend fun read(vaultPath: String): Workspace? = withContext(
         context = dispatchers.io
     ) {
-        val lines = settings.getStringOrNull(
-            key = keyOf(vaultPath = vaultPath)
-        )?.split(LINE_SEPARATOR)
-
-        val activePane = lines?.firstOrNull()?.toIntOrNull() ?: return@withContext null
+        val lines = settings.getLines(key = keyOf(vaultPath = vaultPath))
+        val activePane = lines.firstOrNull()?.toIntOrNull() ?: return@withContext null
         val panes = mutableListOf<EditorPane>()
 
         lines.drop(n = 1).forEach { line ->
@@ -36,8 +35,6 @@ class SettingsWorkspaceStore(
 
                     panes += EditorPane(active = active)
                 }
-
-                line.isEmpty() -> {}
 
                 else -> {
                     val pane = panes.removeLastOrNull() ?: return@withContext null
@@ -53,16 +50,16 @@ class SettingsWorkspaceStore(
         vaultPath: String,
         workspace: Workspace
     ) = withContext(context = dispatchers.io) {
-        val text = buildList {
+        val lines = buildList {
             add(workspace.activePane.toString())
 
             workspace.panes.forEach { pane ->
                 add(PANE_MARK + pane.active)
                 pane.tabs.forEach { add(it.value) }
             }
-        }.joinToString(separator = LINE_SEPARATOR)
+        }
 
-        settings.putString(key = keyOf(vaultPath = vaultPath), value = text)
+        settings.putLinesOrRemove(key = keyOf(vaultPath = vaultPath), lines = lines)
     }
 
     /** The panes read, or null when they do not make a workspace (no pane, too many, an active tab out of range). */
@@ -82,12 +79,13 @@ class SettingsWorkspaceStore(
         }
     }
 
-    private fun keyOf(vaultPath: String): String =
-        KEY_PREFIX + VaultKeyHash.of(vaultPath = vaultPath)
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
+        prefix = KEY_PREFIX,
+        vaultPath = vaultPath
+    )
 
     companion object {
         private const val KEY_PREFIX = "workspace."
-        private const val LINE_SEPARATOR = "\n"
         private const val PANE_MARK = "/"
     }
 }

@@ -17,4 +17,8 @@ object VaultKeyHash {
         }
         .toULong()
         .toString(radix = HEX_RADIX)
+
+    /** The settings key of [vaultPath]'s own value: `bookmarks.<hash>` for [prefix] `bookmarks.`, then [suffix]. */
+    fun keyOf(prefix: String, vaultPath: String, suffix: String = ""): String =
+        prefix + of(vaultPath = vaultPath) + suffix
 }

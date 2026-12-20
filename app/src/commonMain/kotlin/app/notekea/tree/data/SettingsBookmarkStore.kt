@@ -2,6 +2,8 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.data.VaultKeyHash
+import app.notekea.core.notes.data.getLines
+import app.notekea.core.notes.data.putLinesOrRemove
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.Bookmarks
@@ -19,11 +21,8 @@ class SettingsBookmarkStore(
     override suspend fun read(vaultPath: String): Bookmarks = withContext(
         context = dispatchers.io
     ) {
-        val text = settings.getStringOrNull(key = keyOf(vaultPath = vaultPath)).orEmpty()
-
-        val paths = text
-            .split(LINE_SEPARATOR)
-            .filter { it.isNotBlank() }
+        val paths = settings
+            .getLines(key = keyOf(vaultPath = vaultPath))
             .map { RelativePath(value = it) }
 
         Bookmarks(paths = paths.distinct())
@@ -33,21 +32,18 @@ class SettingsBookmarkStore(
         vaultPath: String,
         bookmarks: Bookmarks
     ) = withContext(context = dispatchers.io) {
-        val key = keyOf(vaultPath = vaultPath)
-
-        if (bookmarks.paths.isEmpty()) {
-            settings.remove(key = key)
-        } else {
-            val text = bookmarks.paths.joinToString(separator = LINE_SEPARATOR) { it.value }
-            settings.putString(key = key, value = text)
-        }
+        settings.putLinesOrRemove(
+            key = keyOf(vaultPath = vaultPath),
+            lines = bookmarks.paths.map { it.value }
+        )
     }
 
-    private fun keyOf(vaultPath: String): String =
-        KEY_PREFIX + VaultKeyHash.of(vaultPath = vaultPath)
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
+        prefix = KEY_PREFIX,
+        vaultPath = vaultPath
+    )
 
     companion object {
         private const val KEY_PREFIX = "bookmarks."
-        private const val LINE_SEPARATOR = "\n"
     }
 }

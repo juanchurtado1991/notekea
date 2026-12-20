@@ -60,8 +60,10 @@ class SettingsSyncSettingsStore(
         )
     }
 
-    private fun keyOf(vaultPath: String): String =
-        KEY_PREFIX + VaultKeyHash.of(vaultPath = vaultPath)
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
+        prefix = KEY_PREFIX,
+        vaultPath = vaultPath
+    )
 
     private companion object {
         const val KEY_PREFIX = "sync."

@@ -3,6 +3,8 @@ package app.notekea.suggestions.data
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.data.VaultKeyHash
+import app.notekea.core.notes.data.getLines
+import app.notekea.core.notes.data.putLinesOrRemove
 import app.notekea.suggestions.domain.SuggestionMarks
 import app.notekea.suggestions.domain.SuggestionMarksStore
 import com.russhwolf.settings.Settings
@@ -19,10 +21,7 @@ class SettingsSuggestionMarksStore(
     override suspend fun read(
         vaultPath: String
     ): SuggestionMarks = withContext(context = dispatchers.io) {
-        val lines = settings
-            .getStringOrNull(key = keyOf(vaultPath = vaultPath))
-            .orEmpty()
-            .split(LINE)
+        val lines = settings.getLines(key = keyOf(vaultPath = vaultPath))
 
         SuggestionMarks(
             dismissed = idsOf(lines = lines, mark = DISMISSED),
@@ -44,10 +43,7 @@ class SettingsSuggestionMarksStore(
                 SNOOZED + SEPARATOR + until.iso + SEPARATOR + id
             }
 
-        settings.putString(
-            key = keyOf(vaultPath = vaultPath),
-            value = lines.joinToString(separator = LINE)
-        )
+        settings.putLinesOrRemove(key = keyOf(vaultPath = vaultPath), lines = lines)
     }
 
     private fun idsOf(lines: List<String>, mark: String): Set<String> = lines
@@ -64,13 +60,13 @@ class SettingsSuggestionMarksStore(
         return rest.substringAfter(delimiter = SEPARATOR) to until
     }
 
-    private fun keyOf(
-        vaultPath: String
-    ): String = KEY_PREFIX + VaultKeyHash.of(vaultPath = vaultPath)
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
+        prefix = KEY_PREFIX,
+        vaultPath = vaultPath
+    )
 
     private companion object {
         const val KEY_PREFIX = "suggestions.vault."
-        const val LINE = "\n"
         const val SEPARATOR = "|"
         const val DISMISSED = "dismissed"
         const val SNOOZED = "snoozed"
