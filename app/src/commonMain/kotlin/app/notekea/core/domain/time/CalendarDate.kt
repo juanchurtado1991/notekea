@@ -49,7 +49,7 @@ data class CalendarDate(
 
     /** The day as ISO 8601 writes it, `2026-11-22`: how notes, file names and the model read a date. */
     val iso: String
-        get() = "$year-${twoDigits(value = month)}-${twoDigits(value = day)}"
+        get() = "$year-${month.twoDigits()}-${day.twoDigits()}"
 
     // Built directly for the days every month has, the cheap case comparisons and sorting go through.
     private val localDate: LocalDate
@@ -117,11 +117,6 @@ data class CalendarDate(
             year = date.year,
             month = date.month.number,
             day = date.day
-        )
-
-        private fun twoDigits(value: Int): String = value.toString().padStart(
-            length = 2,
-            padChar = StringPatterns.ZERO_CHAR
         )
 
         /** How many ISO weeks [year] has: 53 when it starts on a Thursday, or on a Wednesday in a leap year. */

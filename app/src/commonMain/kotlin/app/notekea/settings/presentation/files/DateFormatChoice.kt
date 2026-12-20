@@ -1,6 +1,7 @@
 package app.notekea.settings.presentation.files
 
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.twoDigits
 
 /**
  * A date format a daily note can be named in, shown by what today looks like in it ([example], "13-11-2026") so nobody
@@ -14,7 +15,6 @@ data class DateFormatChoice(
         /** The formats offered, the first being Obsidian's own. */
         val FORMATS =
             listOf("YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY", "YYYY.MM.DD", "DD.MM.YYYY", "YYYYMMDD")
-        private const val TWO = 2
         private const val MONTHS = 12
         private const val SAMPLE_DAY = 25
         private const val FOUR = 4
@@ -48,11 +48,11 @@ data class DateFormatChoice(
             )
             .replace(
                 oldValue = "MM",
-                newValue = date.month.toString().padStart(length = TWO, padChar = '0')
+                newValue = date.month.twoDigits()
             )
             .replace(
                 oldValue = "DD",
-                newValue = date.day.toString().padStart(length = TWO, padChar = '0')
+                newValue = date.day.twoDigits()
             )
     }
 }
