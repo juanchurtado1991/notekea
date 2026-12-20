@@ -18,7 +18,7 @@ object StudyDecks {
     }
 
     /** A deck for every folder with cards, by name and the root last, each with how many of [due] are its. */
-    fun of(due: List<StudyCard>, cards: List<StudyCard>): List<StudyDeck> {
+    fun of(due: List<StudyCard>, cards: List<StudyCard>): List<FolderDeck> {
         val counts = due.groupingBy { folderOf(note = it.note) }.eachCount()
 
         return cards
@@ -26,7 +26,7 @@ object StudyDecks {
             .distinct()
             .sortedWith(compareBy({ it.isRoot }, { it.value.lowercase() }))
             .map {
-                StudyDeck(
+                FolderDeck(
                     folder = it,
                     due = counts[it] ?: 0
                 )

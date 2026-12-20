@@ -187,13 +187,9 @@ class SuggestionsViewModel(
     private fun followMidnight() {
         midnight?.cancel()
         val now = clock.now()
-        val moment = localCalendar.momentOf(instant = now)
-
-        val secondOfDay =
-            moment.hour * SECONDS_IN_HOUR + moment.minute * SECONDS_IN_MINUTE + moment.second
 
         midnight = launchLogged(message = LOOK_FAILED) {
-            delay(timeMillis = (SECONDS_IN_DAY - secondOfDay) * MILLIS_IN_SECOND)
+            delay(duration = localCalendar.momentOf(instant = now).untilNextMidnight)
             if (clock.now() <= now) return@launchLogged
             preferencesChanged(changed = preferences)
             if (notes.isNotEmpty()) vaultChanged(intent = again())
@@ -365,10 +361,6 @@ class SuggestionsViewModel(
     companion object {
         const val LOOK_DELAY_MILLIS = 800L
         const val HIDDEN_LOOK_DELAY_MILLIS = 30_000L
-        private const val SECONDS_IN_MINUTE = 60
-        private const val SECONDS_IN_HOUR = 3_600
-        private const val SECONDS_IN_DAY = 86_400L
-        private const val MILLIS_IN_SECOND = 1_000L
         private const val SNOOZE_DAYS = 7L
         private const val LOOK_FAILED = "Suggestions could not be looked for"
         private const val MOVE_FAILED = "Tasks could not be moved to today"

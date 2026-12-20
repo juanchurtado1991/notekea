@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.cards.domain.StudyDeck
+import app.notekea.cards.domain.FolderDeck
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -43,7 +43,7 @@ private const val COUNT_ALPHA = 0.2f
  */
 @Composable
 internal fun StudyDeckChips(
-    decks: List<StudyDeck>,
+    decks: List<FolderDeck>,
     allDue: Int,
     onChoose: (RelativePath?) -> Unit,
     chosen: RelativePath?,
@@ -146,8 +146,8 @@ private fun StudyDeckChipsPreview() {
     NotekeaPreviewThemes {
         StudyDeckChips(
             decks = listOf(
-                StudyDeck(folder = RelativePath(value = "kmp"), due = 12),
-                StudyDeck(folder = RelativePath(value = "contracts"), due = 8)
+                FolderDeck(folder = RelativePath(value = "kmp"), due = 12),
+                FolderDeck(folder = RelativePath(value = "contracts"), due = 8)
             ),
             allDue = 20,
             onChoose = {},

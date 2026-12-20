@@ -125,7 +125,7 @@ internal fun SuggestionCard(
 }
 
 @Composable
-private fun wordsOf(suggestion: Suggestion): CardWords {
+private fun wordsOf(suggestion: Suggestion): SuggestionWords {
     val where = stringResource(
         resource = Res.string.suggestions_where,
         suggestion.path.nameWithoutExtension,
@@ -133,7 +133,7 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
     )
 
     return when (suggestion) {
-        is Suggestion.TasksLeft -> CardWords(
+        is Suggestion.TasksLeft -> SuggestionWords(
             icon = NotekeaIcons.Tasks,
             title = stringResource(
                 resource = Res.string.suggestions_tasks_title,
@@ -143,7 +143,7 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             action = stringResource(resource = Res.string.suggestions_tasks_action)
         )
 
-        is Suggestion.DateComing -> CardWords(
+        is Suggestion.DateComing -> SuggestionWords(
             icon = NotekeaIcons.Calendar,
             title = stringResource(
                 resource = Res.string.suggestions_date_title,
@@ -153,21 +153,21 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             action = stringResource(resource = Res.string.suggestions_date_action)
         )
 
-        is Suggestion.BrokenLink -> CardWords(
+        is Suggestion.BrokenLink -> SuggestionWords(
             icon = NotekeaIcons.NoteLink,
             title = stringResource(resource = Res.string.suggestions_link_title, suggestion.target),
             detail = where,
             action = stringResource(resource = Res.string.suggestions_link_action)
         )
 
-        is Suggestion.Mentions -> CardWords(
+        is Suggestion.Mentions -> SuggestionWords(
             icon = NotekeaIcons.NoteLink,
             title = stringResource(resource = Res.string.suggestions_mentions_title),
             detail = namesOf(targets = suggestion.targets) + "\n" + where,
             action = stringResource(resource = Res.string.suggestions_mentions_action)
         )
 
-        is Suggestion.Contradiction -> CardWords(
+        is Suggestion.Contradiction -> SuggestionWords(
             icon = NotekeaIcons.CalloutWarning,
             title = stringResource(
                 resource = Res.string.suggestions_fact_title,
@@ -186,7 +186,7 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
 }
 
 @Composable
-private fun wordsOfNoCards(suggestion: Suggestion.NoCards) = CardWords(
+private fun wordsOfNoCards(suggestion: Suggestion.NoCards) = SuggestionWords(
     icon = NotekeaIcons.Study,
     title = stringResource(resource = Res.string.suggestions_cards_title),
     detail = stringResource(
@@ -198,7 +198,7 @@ private fun wordsOfNoCards(suggestion: Suggestion.NoCards) = CardWords(
 )
 
 @Composable
-private fun wordsOfFolder(suggestion: Suggestion.Folder) = CardWords(
+private fun wordsOfFolder(suggestion: Suggestion.Folder) = SuggestionWords(
     icon = NotekeaIcons.Folder,
     title = stringResource(
         resource = Res.string.suggestions_folder_title,
@@ -213,7 +213,7 @@ private fun wordsOfFolder(suggestion: Suggestion.Folder) = CardWords(
 )
 
 @Composable
-private fun wordsOfDuplicate(suggestion: Suggestion.Duplicate) = CardWords(
+private fun wordsOfDuplicate(suggestion: Suggestion.Duplicate) = SuggestionWords(
     icon = NotekeaIcons.Duplicate,
     title = stringResource(resource = Res.string.suggestions_copy_title),
     detail = stringResource(
