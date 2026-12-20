@@ -140,6 +140,22 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
     }
 
     @Test
+    fun `a click on a space or an x that is no task's box, or on a task in code, changes nothing`() =
+        runEditorTest {
+            val text = "- [ ] Buy flour\n```\n- [ ] Not a task\n```\nfix\n"
+            putOnDisk(path = TASKS, text = text)
+
+            open(path = TASKS)
+
+            listOf(" flour", "[ ] Not", "x\n").forEach {
+                val index = text.indexOf(string = it) + if (it.startsWith(prefix = "[")) 1 else 0
+                viewModel.onIntent(intent = EditorIntent.OnTaskToggle(stateIndex = index))
+            }
+
+            assertEquals(expected = text, actual = viewModel.buffer.text.toString())
+        }
+
+    @Test
     fun `a toolbar action formats the selection as one edit, saved like typing, and gives the text the keyboard`() =
         runEditorTest {
             val effects = collectEffects()

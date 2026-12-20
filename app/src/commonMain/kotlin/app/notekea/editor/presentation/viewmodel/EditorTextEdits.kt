@@ -4,9 +4,9 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.tasks.TaskFinder
+import app.notekea.core.notes.domain.tasks.TaskMarker
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.ListAction
 import app.notekea.editor.domain.ListEditing
@@ -37,29 +37,31 @@ internal class EditorTextEdits(private val host: EditorHost) {
      * saved as any edit and can be undone. Nothing happens when that character is no longer a task's state.
      */
     fun toggleTask(stateIndex: Int) {
-        val state = host.buffer.text.getOrNull(index = stateIndex) ?: return
+        val text = host.buffer.text.toString()
+        if (stateIndex !in text.indices) return
 
-        if (state !in TASK_STATES) return
-        val toggled = if (state == MarkdownSyntax.TASK_OPEN_STATE) DONE_STATE else OPEN_STATE
-
-        host.buffer.edit {
-            replace(
-                start = stateIndex,
-                end = stateIndex + 1,
-                text = toggled
-            )
-        }
+        taskFinder
+            .taskAt(text = text, offset = stateIndex)
+            ?.takeIf { it.stateIndex == stateIndex }
+            ?.let { toggle(task = it) }
     }
 
     fun toggleTaskAtCursor() {
         if (host.state.value.notePath == null) return
 
-        val text = host.buffer.text.toString()
+        taskFinder
+            .taskAt(text = host.buffer.text.toString(), offset = host.buffer.selection.start)
+            ?.let { toggle(task = it) }
+    }
 
-        taskFinder.taskAt(
-            text = text,
-            offset = host.buffer.selection.start
-        )?.let { toggleTask(stateIndex = it.stateIndex) }
+    private fun toggle(task: TaskMarker) {
+        host.buffer.edit {
+            replace(
+                start = task.stateIndex,
+                end = task.stateIndex + 1,
+                text = task.toggledState.toString()
+            )
+        }
     }
 
     /**
@@ -205,10 +207,6 @@ internal class EditorTextEdits(private val host: EditorHost) {
     }
 
     companion object {
-        private val DONE_STATE = MarkdownSyntax.TASK_DONE_STATE.toString()
         private const val MAX_TAG_QUERY = 40
-        private val OPEN_STATE = MarkdownSyntax.TASK_OPEN_STATE.toString()
-        private val TASK_STATES =
-            MarkdownSyntax.TASK_OPEN_STATE.toString() + MarkdownSyntax.TASK_DONE_STATES
     }
 }
