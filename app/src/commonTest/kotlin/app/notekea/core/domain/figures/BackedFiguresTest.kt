@@ -62,6 +62,17 @@ class BackedFiguresTest {
         )
     }
 
+    // The review of 2026-12-20: a row without its closing pipe was read as a line, its figures shifted a column.
+    @Test
+    fun `a table's rows without their closing pipe keep their columns`() {
+        val table = "| Item | Price | Spare\n| Lamp | 45.50 | 120\n| Desk |  | 310"
+
+        assertEquals(
+            expected = emptyList(),
+            actual = missingIn(text = "$table\n\nSpare in all: 430")
+        )
+    }
+
     private fun missingIn(text: String): List<String> = BackedFigures.missingIn(
         text = text,
         sources = sources
