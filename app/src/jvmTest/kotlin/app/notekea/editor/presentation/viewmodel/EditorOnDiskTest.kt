@@ -35,7 +35,6 @@ import app.notekea.editor.domain.GetNoteStatsUseCase
 import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.domain.OpenNoteUseCase
 import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
@@ -272,7 +271,7 @@ class EditorOnDiskTest {
 
         return EditorViewModel(
             vaultPath = vault.toString(),
-            openNote = OpenNoteUseCase(noteContentStore = store),
+            noteContentStore = store,
             saveNote = SaveNoteUseCase(noteContentStore = store),
             observeNoteOnDisk = ObserveNoteOnDiskUseCase(
                 noteScanner = scanner,
