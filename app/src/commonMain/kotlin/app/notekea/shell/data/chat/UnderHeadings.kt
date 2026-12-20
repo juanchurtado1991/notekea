@@ -139,12 +139,13 @@ internal object UnderHeadings {
         }
     }
 
-    // The level of the setext heading whose text is the line at [index], under it its = or - line.
+    // The level of the setext heading whose text is the line at [index], under it its = or - line. The table walk
+    // runs only over an underline, so a long table is read once, not once per row.
     private fun setextOf(lines: List<String>, isCode: List<Boolean>, index: Int): Int? {
-        val line = lines[index]
         val under = lines.getOrNull(index = index + 1) ?: return null
+        val level = MarkdownBlocks.setextLevelOf(line = under)
+        if (level == 0 || isCode[index + 1]) return null
 
-        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
         val linesUp = lines
             .subList(
                 fromIndex = 0,
@@ -153,14 +154,14 @@ internal object UnderHeadings {
             .asReversed()
             .asSequence()
 
+        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
         val isText = MarkdownBlocks.isSetextText(
-            line = line,
+            line = lines[index],
             isTableRow = TableRow.isInTable(linesUp = linesUp),
             isTagLineText = false
-        ) && !isCode[index + 1]
+        )
 
-        if (!isText) return null
-        return MarkdownBlocks.setextLevelOf(line = under).takeIf { it > 0 }
+        return level.takeIf { isText }
     }
 
     // Whether each line is in code.
