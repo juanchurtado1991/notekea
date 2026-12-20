@@ -162,29 +162,33 @@ class LineMarks private constructor(
                 endIndex = at + ESCAPE.length
             )
 
-            return if (isEscapeNeeded(words = written, marks = marks)) written else words
+            val isWritten = isEscapeNeeded(words = written, marks = marks) &&
+                escapeAt(words = written) == at
+
+            return if (isWritten) written else words
         }
 
         /**
-         * Whether [escaped] escapes [words]: a mark or a box opens them, or would once the run of backslashes it put
-         * there is read away. One pass over the run, however long, so `\\\…- x` never recurses once per backslash.
+         * Whether [escaped] escapes [words]: a mark or a box opens them, or would once the backslashes it put there,
+         * each where it writes one, are read away. One pass however long the run: `\\\…- x` never recurses.
          */
         private fun isEscapeNeeded(words: String, marks: String): Boolean {
             var read = words
-            var isOpening = opensMark(words = read, marks = marks)
 
-            while (!isOpening && isEscapedAt(words = read)) {
+            while (!opensMark(words = read, marks = marks)) {
                 val at = escapeAt(words = read)
+                if (!read.startsWith(prefix = ESCAPE, startIndex = at)) return false
 
                 read = read.removeRange(
                     startIndex = at,
                     endIndex = at + ESCAPE.length
                 )
 
-                isOpening = opensMark(words = read, marks = marks)
+                // `\1. Step` is no escape [escaped] writes: it puts the backslash past the digits, `1\. Step`.
+                if (escapeAt(words = read) != at) return false
             }
 
-            return isOpening
+            return true
         }
 
         /** Whether a mark opens [words], or a box does after [marks]. */
@@ -193,9 +197,6 @@ class LineMarks private constructor(
             val isBoxOpening = of(line = marks + words).itemTextStart > marks.length
             return isMarkOpening || isBoxOpening
         }
-
-        private fun isEscapedAt(words: String): Boolean =
-            words.startsWith(prefix = ESCAPE, startIndex = escapeAt(words = words))
 
         /** Where [escaped] puts its backslash in [words]: past the indent and an ordered marker's digits. */
         private fun escapeAt(words: String): Int = ESCAPE_AT

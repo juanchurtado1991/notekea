@@ -4,6 +4,7 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.CardLine
 
 /** Reads a note's [text] line by line to tell which ones open a block of [NoteBlocks]. */
@@ -71,12 +72,6 @@ internal class BlockReader(
                 !wasOpen &&
                 !(isCard && before.isAfterCard)
 
-        val isContained = if (wasOpen) {
-            before.isInItemOrQuote
-        } else {
-            isInItemOrQuote(before = before, start = start, end = end)
-        }
-
         return LineRead(
             opensBlock = opens,
             hasContent = before.hasContent || textStart != null,
@@ -89,8 +84,7 @@ internal class BlockReader(
                         before.isFenceAlone
                     ),
             isAfterHeading = isHeading && !wasOpen,
-            isFenceAlone = if (wasOpen) before.isFenceAlone else isFence,
-            isInItemOrQuote = isContained
+            isFenceAlone = if (wasOpen) before.isFenceAlone else isFence
         )
     }
 
@@ -107,42 +101,46 @@ internal class BlockReader(
         if (!isCandidate) return false
         val line = text.substring(startIndex = start, endIndex = end)
 
-        val isUnderText = isParagraphGoingOn(before = before)
+        val isUnderText =
+            before.hasContent &&
+                !before.isAfterBlank &&
+                !before.isAfterAlone &&
+                !before.isAfterHeading
 
         val isTitleMark =
             isUnderText &&
-                !before.isInItemOrQuote &&
                 MarkdownBlocks.setextLevelOf(line = line) > 0 &&
-                MarkdownBlocks.isSetextText(line = lineBefore(start = start))
+                isSetextText(start = start)
 
         if (isTitleMark) return false
         return NoteCard.isDivider(line = line.trimEnd())
     }
 
-    // Whether the line goes on with the paragraph of the line [before] it.
-    private fun isParagraphGoingOn(before: LineRead): Boolean =
-        before.hasContent &&
-            !before.isAfterBlank &&
-            !before.isAfterAlone &&
-            !before.isAfterHeading
+    // Whether the line that ends right before [start] is a setext title's words: no table's row ([TableRow.isInTable]).
+    private fun isSetextText(start: Int): Boolean {
+        val linesUp = linesAbove(start = start)
 
-    private fun isInItemOrQuote(before: LineRead, start: Int, end: Int): Boolean =
-        MarkdownBlocks.isInItemOrQuote(
-            line = text.substring(startIndex = start, endIndex = end),
-            isParagraphGoingOn = isParagraphGoingOn(before = before),
-            wasInItemOrQuote = before.isInItemOrQuote
+        return MarkdownBlocks.isSetextText(
+            line = linesUp.firstOrNull().orEmpty(),
+            isTableRow = TableRow.isInTable(linesUp = linesUp)
         )
+    }
 
-    // The line that ends right before [start].
-    private fun lineBefore(start: Int): String {
-        val end = (start - 1).coerceAtLeast(minimumValue = 0)
-
-        val lineStart = text.lastIndexOf(
-            char = '\n',
-            startIndex = end - 1
-        ) + 1
-
-        return text.substring(startIndex = lineStart, endIndex = end)
+    // The lines that end before [start], the nearest first.
+    private fun linesAbove(start: Int): Sequence<String> = generateSequence(seed = start) {
+        if (it <= 0) {
+            null
+        } else {
+            text.lastIndexOf(
+                char = '\n',
+                startIndex = it - 2
+            ) + 1
+        }
+    }.zipWithNext { end, lineStart ->
+        text.substring(
+            startIndex = lineStart,
+            endIndex = end - 1
+        )
     }
 
     // Read on every key: only a line with the card's mark is copied to be read.

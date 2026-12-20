@@ -5,6 +5,7 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 
 /**
  * Text added under a heading the note has goes at the end of that section, its heading not written twice: "## Agenda"
@@ -128,48 +129,38 @@ internal object UnderHeadings {
     // Each line's heading level, 0 when it is none: an ATX heading or a setext heading's text, never in code.
     private fun levelsOf(lines: List<String>): List<Int> {
         val isCode = codeOf(lines = lines)
-        val isInItem = itemsOf(lines = lines)
 
         return lines.indices.map { index ->
             if (isCode[index]) {
                 0
             } else {
-                levelOf(line = lines[index]) ?: setextOf(lines, isCode, isInItem, index) ?: 0
+                levelOf(line = lines[index]) ?: setextOf(lines, isCode, index) ?: 0
             }
         }
     }
 
     // The level of the setext heading whose text is the line at [index], under it its = or - line.
-    private fun setextOf(
-        lines: List<String>,
-        isCode: List<Boolean>,
-        isInItem: List<Boolean>,
-        index: Int
-    ): Int? {
+    private fun setextOf(lines: List<String>, isCode: List<Boolean>, index: Int): Int? {
         val line = lines[index]
         val under = lines.getOrNull(index = index + 1) ?: return null
 
         // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
-        val isText =
-            MarkdownBlocks.isSetextText(line = line, isTagLineText = false) &&
-                !isInItem[index] &&
-                !isCode[index + 1]
+        val linesUp = lines
+            .subList(
+                fromIndex = 0,
+                toIndex = index + 1
+            )
+            .asReversed()
+            .asSequence()
+
+        val isText = MarkdownBlocks.isSetextText(
+            line = line,
+            isTableRow = TableRow.isInTable(linesUp = linesUp),
+            isTagLineText = false
+        ) && !isCode[index + 1]
 
         if (!isText) return null
         return MarkdownBlocks.setextLevelOf(line = under).takeIf { it > 0 }
-    }
-
-    // Whether each line is in a list item or a quote, whose paragraph no setext underline ends.
-    private fun itemsOf(lines: List<String>): List<Boolean> {
-        var wasInItem = false
-
-        return lines.mapIndexed { index, line ->
-            MarkdownBlocks.isInItemOrQuote(
-                line = line,
-                isParagraphGoingOn = lines.getOrNull(index = index - 1)?.isNotBlank() == true,
-                wasInItemOrQuote = wasInItem
-            ).also { wasInItem = it }
-        }
     }
 
     // Whether each line is in code.
