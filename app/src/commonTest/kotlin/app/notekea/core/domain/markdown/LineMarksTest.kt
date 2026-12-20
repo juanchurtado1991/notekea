@@ -52,4 +52,70 @@ class LineMarksTest {
             )
         )
     }
+
+    @Test
+    fun `only a heading or a tag that opens the line is a mark, not a tag after a marker, a box or a pipe`() {
+        assertEquals(
+            expected = listOf(true, true, true, false, false, false, false, false, false),
+            actual = listOf(
+                "# Plan",
+                "#trip notes",
+                "  #trip",
+                "#1 priority",
+                "##x",
+                "- [ ] #task Buy milk",
+                "- #urgent call the plumber",
+                "| #rent | 870 |",
+                "> # Quoted"
+            ).map { LineMarks.of(line = it).isHeadingOrTag }
+        )
+    }
+
+    @Test
+    fun `a bullet's words keep a task's box, and a numbered, quoted or empty item has none`() {
+        assertEquals(
+            expected = listOf("Ana is my sister", "[ ] Buy milk", "Tea", null, null, null, null),
+            actual = listOf("+ Ana is my sister", "- [ ] Buy milk", "  * Tea", "1. One", "> - Quoted", "- ", "Plain")
+                .map { LineMarks.of(line = it).bulletText }
+        )
+    }
+
+    // A model writes a box close to its words; a link's text right after a marker stays a link (third review).
+    @Test
+    fun `a loose box needs no gap, but a box with a parenthesis right after it is a link's text`() {
+        assertEquals(
+            expected = listOf(
+                ' ' to "Buy milk",
+                'x' to "Buy eggs",
+                null to "[X](https://x.com) launch",
+                null to "[ ]Buy milk"
+            ),
+            actual = listOf(
+                LineMarks.of(line = "- [ ]Buy milk", isBoxGapNeeded = false),
+                LineMarks.of(line = "- [x] Buy eggs", isBoxGapNeeded = false),
+                LineMarks.of(line = "- [X](https://x.com) launch", isBoxGapNeeded = false),
+                LineMarks.of(line = "- [ ]Buy milk")
+            ).map {
+                it.taskState to it.text
+            }
+        )
+    }
+
+    // The third review of 2026-12-20: LineMarks, CalloutParser and the editor read a callout's header by one rule.
+    @Test
+    fun `a callout's header has a type with no space, as the callout parser reads it`() {
+        val lines = listOf("> [!tip]- Soak", "> [!my-type]", "> [!]", "> [!two words]")
+
+        assertEquals(
+            expected = listOf(true, true, false, false),
+            actual = lines.map { LineMarks.of(line = it).isCallout }
+        )
+
+        assertEquals(
+            expected = lines.map { LineMarks.of(line = it).isCallout },
+            actual = lines.map {
+                CalloutParser().header(line = it.drop(n = 2)) != null
+            }
+        )
+    }
 }
