@@ -59,6 +59,19 @@ class ActiveFormatsTest {
     }
 
     /** The formats with the cursor at the start of [words]. */
+    @Test
+    fun `a list item inside a quote marks its line too`() {
+        assertEquals(
+            expected = listOf(setOf(ToolbarFormat.CHECKLIST), setOf(ToolbarFormat.BULLET_LIST)),
+            actual = listOf("> - [ ] buy", "> - milk").map {
+                at(
+                    text = it,
+                    words = it.takeLast(n = 3)
+                )
+            }
+        )
+    }
+
     private fun at(text: String, words: String): Set<ToolbarFormat> = formats.at(
         text = text,
         cursor = text.indexOf(string = words)

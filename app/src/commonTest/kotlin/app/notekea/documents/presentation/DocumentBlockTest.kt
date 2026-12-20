@@ -22,4 +22,14 @@ class DocumentBlockTest {
             } to text.substring(blocks[1].range)
         )
     }
+
+    @Test
+    fun `a heading written with a tab or several spaces is one, its text without them`() {
+        assertEquals(
+            expected = listOf("Page 2" to 1, "Notes" to 2),
+            actual = DocumentBlock.of(text = "#\tPage 2\n##   Notes").map {
+                it.text to it.level
+            }
+        )
+    }
 }

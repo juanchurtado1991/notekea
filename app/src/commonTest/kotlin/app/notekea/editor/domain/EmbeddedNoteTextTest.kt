@@ -151,4 +151,15 @@ class EmbeddedNoteTextTest {
             }
         )
     }
+
+    @Test
+    fun `a block id on a list item inside a quote names that item alone`() {
+        assertEquals(
+            expected = "> - second",
+            actual = embeddedNoteText.of(
+                text = "> - first\n> - second ^two\n",
+                target = "Note#^two"
+            )
+        )
+    }
 }
