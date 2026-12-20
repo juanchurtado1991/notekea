@@ -208,14 +208,17 @@ internal object UnderHeadings {
             .asReversed()
             .asSequence()
 
-        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
+        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so. Nor is indented code
+        // or a list's lazy line.
         val isText = MarkdownBlocks.isSetextText(
             line = lines[index],
             isTableRow = TableRow.isInTable(linesUp = linesUp),
             isTagLineText = false
         )
 
-        return level.takeIf { isText }
+        return level.takeIf {
+            isText && MarkdownBlocks.isOwnParagraph(linesUp = linesUp)
+        }
     }
 
     // Whether each line is in code.

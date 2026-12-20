@@ -116,14 +116,17 @@ internal class BlockReader(
         return NoteCard.isDivider(line = line.trimEnd())
     }
 
-    // Whether the line that ends right before [start] is a setext title's words: no table's row ([TableRow.isInTable]).
+    // Whether the line that ends right before [start] is a setext title's words: no table's row ([TableRow.isInTable]),
+    // its own paragraph ([MarkdownBlocks.isOwnParagraph]).
     private fun isSetextText(start: Int): Boolean {
         val linesUp = linesAbove(start = start)
 
-        return MarkdownBlocks.isSetextText(
+        val isText = MarkdownBlocks.isSetextText(
             line = linesUp.firstOrNull().orEmpty(),
             isTableRow = TableRow.isInTable(linesUp = linesUp)
         )
+
+        return isText && MarkdownBlocks.isOwnParagraph(linesUp = linesUp)
     }
 
     // The lines that end before [start], the nearest first.
