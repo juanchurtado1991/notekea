@@ -1,6 +1,9 @@
 package app.notekea.chat.domain.tools.web
 
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.sources.Countries
+import app.notekea.chat.domain.sources.FoundSource
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
@@ -9,9 +12,6 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.Outcome
-import app.notekea.core.web.domain.Countries
-import app.notekea.core.web.domain.FoundSource
-import app.notekea.core.web.domain.SourceTrust
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 

@@ -9,6 +9,7 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnSetup
@@ -24,7 +25,6 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.AppPreferencesStore
-import app.notekea.core.web.domain.SourceTrust
 import kotlinx.coroutines.flow.first
 
 /**

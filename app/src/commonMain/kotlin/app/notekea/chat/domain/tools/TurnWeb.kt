@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.tools
 
+import app.notekea.chat.domain.sources.FoundSource
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.web.domain.FoundSource
-import app.notekea.core.web.domain.SourceTrust
 import kotlin.random.Random
 
 /**

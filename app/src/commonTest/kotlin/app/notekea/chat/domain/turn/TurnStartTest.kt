@@ -4,13 +4,13 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.skill.Skill
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.web.domain.SourceTrust
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -10,7 +10,6 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.core.memory.domain.MemoryCheck
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.RelativePath

@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.chat.domain.sources.FoundSource
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
@@ -24,8 +26,6 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuIt
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.web.domain.FoundSource
-import app.notekea.core.web.domain.SourceTrust
 import app.notekea.core.web.domain.WebResult
 import app.notekea.resources.Res
 import app.notekea.resources.chat_sources_found
