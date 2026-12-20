@@ -16,6 +16,7 @@ import app.notekea.editor.domain.NoteCard
 import app.notekea.editor.domain.TableAction
 import app.notekea.editor.domain.TableEditing
 import app.notekea.editor.presentation.model.EditorEffect
+import app.notekea.editor.presentation.model.PickerPurpose
 
 /**
  * The edits the editor makes to the text itself, each one edit undone in one step and saved like typing: a task
@@ -50,7 +51,10 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (host.state.value.notePath == null) return
 
         taskFinder
-            .taskAt(text = host.buffer.text.toString(), offset = host.buffer.selection.start)
+            .taskAt(
+                text = host.buffer.text.toString(),
+                offset = host.buffer.selection.start
+            )
             ?.let { toggle(task = it) }
     }
 
@@ -130,7 +134,10 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
         if (!isInside) return null
 
-        return text.substring(startIndex = range.first, endIndex = range.last + 1)
+        return text.substring(
+            startIndex = range.first,
+            endIndex = range.last + 1
+        )
     }
 
     /**
@@ -142,7 +149,11 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (!isWritten) return false
 
         host.buffer.edit {
-            replace(start = range.first, end = range.last + 1, text = replacement)
+            replace(
+                start = range.first,
+                end = range.last + 1,
+                text = replacement
+            )
         }
 
         return true
@@ -154,10 +165,14 @@ internal class EditorTextEdits(private val host: EditorHost) {
         return host.buffer.text.substring(startIndex = selection.min, endIndex = selection.max)
     }
 
-    /** A picker is opened ([effect]) and will take the keyboard: the selection is kept for what it chooses. */
-    fun requestPicker(effect: EditorEffect) {
+    /**
+     * A picker is opened ([effect]) and will take the keyboard: the selection is kept for what it chooses, and a note
+     * the quick switcher picks goes where [purpose] says.
+     */
+    fun requestPicker(effect: EditorEffect, purpose: PickerPurpose? = null) {
         if (!host.state.value.isEditable) return
         keepSelectionForPicker()
+        host.reduce { it.copy(pickerPurpose = purpose) }
         host.emit(effect = effect)
     }
 
@@ -175,7 +190,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         }
             ?: host.buffer.selection
 
-        pickerSelection = null
+        forgetPicker()
 
         return outsideCard(selection = selection)
     }
@@ -220,7 +235,12 @@ internal class EditorTextEdits(private val host: EditorHost) {
             host.buffer.edit { selection = kept }
         }
 
+        forgetPicker()
+    }
+
+    private fun forgetPicker() {
         pickerSelection = null
+        host.reduce { it.copy(pickerPurpose = null) }
     }
 
     /** The selected text as the tag picker's first search, when it is a short phrase on one line. */

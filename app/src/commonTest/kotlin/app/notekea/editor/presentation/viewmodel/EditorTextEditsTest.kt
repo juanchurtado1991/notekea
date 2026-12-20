@@ -152,7 +152,10 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
                 viewModel.onIntent(intent = EditorIntent.OnTaskToggle(stateIndex = index))
             }
 
-            assertEquals(expected = text, actual = viewModel.buffer.text.toString())
+            assertEquals(
+                expected = text,
+                actual = viewModel.buffer.text.toString()
+            )
         }
 
     @Test
@@ -222,7 +225,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             select()
             viewModel.onIntent(intent = EditorIntent.OnNoteLinkRequest)
             pickerTakesFocus()
-            viewModel.onIntent(intent = EditorIntent.OnFocusRequest())
+            viewModel.onIntent(intent = EditorIntent.OnPickerDismissed)
             val restored = viewModel.buffer.selection
             viewModel.onIntent(intent = EditorIntent.OnNoteLinkRequest)
             pickerTakesFocus()
@@ -233,7 +236,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
                 source = viewModel.state.value.notePath
             )
 
-            viewModel.onIntent(intent = EditorIntent.OnFormat(action = link))
+            viewModel.onIntent(intent = EditorIntent.OnNotePicked(link = link))
 
             assertEquals(
                 expected = TextRange(

@@ -48,6 +48,8 @@ data class EditorState(
     val pieceDraft: PieceDraft? = null,
     val cardDraft: CardDraft? = null,
     val chartPick: ChartPick? = null,
+    // What the note the quick switcher picks is for, while it is open for the editor.
+    val pickerPurpose: PickerPurpose? = null,
     // A note tagged as a deck shows its study cards as cards.
     val isDeck: Boolean = false
 ) {
