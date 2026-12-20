@@ -234,7 +234,7 @@ object OverviewPrompt {
         val isRule =
             TableRow.isDelimiterRow(line = line) || MarkdownSyntax.RULE_LINE.matches(input = line)
 
-        val isMark = line.startsWith(prefix = "#") || isRule
+        val isMark = LineMarks.of(line = line).isHeadingOrTag || isRule
         return line.isNotBlank() && !isMark
     }
 

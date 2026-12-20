@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * One short line added to a note that ends in a list is written as its next item, the page it is from linked in it,
@@ -130,7 +131,7 @@ internal object ListedLine {
             marker
         }
 
-        val box = if (marks.isTask && isLinked) "[ ] " else ""
+        val box = if (marks.isTask && isLinked) MarkdownSyntax.TASK_BOX else ""
         val start = marks.blockStart
 
         val gap = item.substring(

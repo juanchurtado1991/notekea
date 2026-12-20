@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
+
 /**
  * A note written from pages links to them by their own address: one the model retypes (`…-a-lisbo.html`) leads
  * nowhere. An address a few letters off a page's is set back to it.
@@ -58,7 +60,7 @@ internal object PageLinks {
     /** A web address, without the brackets, quotes or marks around it (`code`, **bold**, a table's |) or the stop. */
     val ADDRESS = Regex(pattern = "https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
 
-    private val WRAPPED = Regex(pattern = "\\[(\\[[^\\[\\]]+]\\((?:[^()\\s]|\\([^()\\s]*\\))+\\))]")
+    private val WRAPPED = Regex(pattern = "\\[(${MarkdownPatterns.WEB_LINK.pattern})]")
 
     // An address is retyped when at most a tenth of it differs from the page's.
     private const val RETYPED_PART = 10
