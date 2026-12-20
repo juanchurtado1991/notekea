@@ -85,6 +85,31 @@ class VaultActionRunnerReviewTest {
             )
         }
 
+    // The code review of 2026-12-20 (X8): a rename to the name it had was kept as a move, which Undo then could
+    // not make, and said undone it was not.
+    @Test
+    fun `a note renamed to its own name moves nothing and leaves Undo nothing to move back`() =
+        runTest {
+            fixture.operations.existing += NOTE
+
+            val renamed = fixture.run(
+                notes,
+                ActionStep(kind = ActionKind.RENAME, notes = listOf(NOTE), title = "Plan")
+            )
+
+            val done = (renamed as Outcome.Success).value
+            val undone = fixture.runner.undo(vaultPath = ChatRunnerFixture.VAULT, done = done)
+
+            assertEquals(
+                expected = listOf<Any?>(
+                    emptyList<Pair<RelativePath, RelativePath>>(),
+                    emptyList<Pair<RelativePath, RelativePath>>(),
+                    Outcome.Success(Unit)
+                ),
+                actual = listOf(done.moved, fixture.operations.moves, undone)
+            )
+        }
+
     private companion object {
         val NOTE = RelativePath(value = "Projects/Plan.md")
         val PROJECTS = RelativePath(value = "Projects")
