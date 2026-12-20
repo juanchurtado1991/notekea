@@ -59,10 +59,6 @@ internal data class LineOpening(
     }
 
     companion object {
-        private val CALLOUT = Regex(
-            pattern = "^(${MarkdownSyntax.CALLOUT_TAG_PATTERN})[+-]?(?:[ \\t]+|$)"
-        )
-
         /**
          * How [line] opens; null when it opens with no mark. Only a quote's marks count in code, and a callout's type
          * only on its quote's first line ([isInQuote] false).
@@ -86,7 +82,7 @@ internal data class LineOpening(
                 )
             }
 
-            val callout = CALLOUT.find(input = rest)?.takeIf {
+            val callout = MarkdownSyntax.CALLOUT_OPENING.find(input = rest)?.takeIf {
                 quote.isNotEmpty() && !isInQuote
             }
 

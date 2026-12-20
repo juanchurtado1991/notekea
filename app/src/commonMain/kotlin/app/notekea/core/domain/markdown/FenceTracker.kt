@@ -39,9 +39,7 @@ class FenceTracker {
             )
         }
 
-        val hasFence = (contentStart until end).any {
-            text[it] in FENCE_CHARS
-        }
+        val hasFence = (contentStart until end).any { MarkdownBlocks.isFenceChar(char = text[it]) }
 
         if (!hasFence) return open != null
 
@@ -110,7 +108,6 @@ class FenceTracker {
             line.trim().length == mark.length
 
     private companion object {
-        const val FENCE_CHARS = "`~"
         const val MAX_CLOSING_INDENT = 3
         val LIST_MARKER = Regex(pattern = "^${MarkdownSyntax.LIST_MARKER_PATTERN}[ \\t]+")
     }

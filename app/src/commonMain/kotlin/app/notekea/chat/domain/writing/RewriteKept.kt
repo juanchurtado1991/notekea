@@ -10,9 +10,9 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
  * how many of its tasks are open and done.
  */
 internal object RewriteKept {
-    private val MARK = Regex(
-        pattern = "${MarkdownPatterns.LINK_PATTERN}|\\^[\\w-]+$|${MarkdownSyntax.TAG.pattern}|https?://[^\\s)\\]>]+",
-        option = RegexOption.MULTILINE
+    private val MARK = MarkdownPatterns.linkOr(
+        others = listOf("\\^[\\w-]+$", MarkdownSyntax.TAG.pattern, "https?://[^\\s)\\]>]+"),
+        options = setOf(RegexOption.MULTILINE)
     )
 
     private val BLOCK_ID = Regex(pattern = "\\^[\\w-]+")

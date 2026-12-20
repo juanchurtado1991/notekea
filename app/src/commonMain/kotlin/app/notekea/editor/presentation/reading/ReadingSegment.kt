@@ -4,7 +4,7 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.FenceTracker
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.editor.presentation.attachments.AttachmentView
 
@@ -98,7 +98,7 @@ sealed interface ReadingSegment {
 
         /** The ```` ```query ```` blocks of [text], whole: a block that is not closed is no query yet. */
         private fun queriesOf(text: String): List<Cut> {
-            if (MarkdownSyntax.QUERY_FENCE !in text) return emptyList()
+            if (!MarkdownBlocks.mayHoldQuery(text = text)) return emptyList()
             val tracker = FenceTracker()
             val cuts = mutableListOf<Cut>()
             var opened: Int? = null
@@ -116,7 +116,7 @@ sealed interface ReadingSegment {
                 val isQueryOpening =
                     !wasOpen &&
                         tracker.isOpen &&
-                        line == MarkdownSyntax.QUERY_FENCE
+                        MarkdownBlocks.isQueryOpening(line = line)
 
                 if (isQueryOpening) {
                     opened = lineStart
