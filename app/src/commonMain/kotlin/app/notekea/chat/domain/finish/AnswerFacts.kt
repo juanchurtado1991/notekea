@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.writing.PastedText
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
  * The dates, figures and names an answer lost: written in the loop's conclusion and in what was found, missing from
@@ -142,7 +144,10 @@ internal object AnswerFacts {
     }
 
     // The answer past its links: Kickoff's "[[Notekea launch]] tracks it" tells nothing of Notekea launch (20y).
-    private fun told(answer: String): String = answer.replace(regex = LINK, replacement = "")
+    private fun told(answer: String): String = answer.replace(
+        regex = MarkdownPatterns.WIKI_LINK,
+        replacement = ""
+    )
 
     // The tasks of one thing found, each with the note read, when it was a note read.
     private fun tasksOf(text: String): List<Pair<String, String?>> {
@@ -151,12 +156,15 @@ internal object AnswerFacts {
             ?.groupValues
             ?.get(1)
 
-        return TASK
-            .findAll(input = text)
-            .map { match ->
-                match.groupValues[1].trim() to note
+        return text
+            .lines()
+            .map(LineMarks::of)
+            .filter {
+                it.isCheckbox && it.text.isNotBlank()
             }
-            .toList()
+            .map {
+                it.text.trim() to note
+            }
     }
 
     // A task's own words of four letters or more, past whose it is ("Ana: draft the announcement").
@@ -217,8 +225,6 @@ internal object AnswerFacts {
     private const val MIN_DIGITS = 2
     private const val SHARE_OF = 3
 
-    private val TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[ xX]] (.+)$")
-    private val LINK = Regex(pattern = "\\[\\[[^\\]]*]]")
     private val READ = Regex(pattern = "^read \"([^\"]+)\"")
     private val HIT = Regex(pattern = "(?m)^- ([^:\\n]+): ")
     private val WORD = Regex(pattern = "\\p{L}{4,}")

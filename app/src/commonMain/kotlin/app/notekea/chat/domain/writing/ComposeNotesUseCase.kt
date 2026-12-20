@@ -10,6 +10,9 @@ import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -378,19 +381,26 @@ class ComposeNotesUseCase(
      */
     private fun cleaned(text: String, known: Set<String>): String {
         val lines = text.lines()
-        val body = lines.drop(n = 1).filterNot { TITLE_LINE.matches(input = it) }
+        val body = lines.drop(n = 1).filterNot(::isTitle)
         val joined = (listOf(lines.first()) + body).joinToString(separator = "\n")
 
-        return WIKI_LINK.replace(input = joined) { link ->
-            val target = link
-                .groupValues[1]
-                .substringBefore(delimiter = '|')
-                .substringBefore(delimiter = '#')
+        return MarkdownPatterns.WIKI_LINK.replace(input = joined) { link ->
+            val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
+            val note = target.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
+            val isKnown = note.substringAfterLast(delimiter = '/').lowercase() in known
 
-            val isKnown = target.substringAfterLast(delimiter = '/').lowercase() in known
-
-            if (isKnown) link.value else link.groupValues[1].substringAfter(delimiter = '|')
+            if (isKnown) {
+                link.value
+            } else {
+                link.groupValues[MarkdownPatterns.LABEL_GROUP].ifEmpty { target }
+            }
         }
+    }
+
+    // A title of the model's own: a heading of the first level, at a line's start.
+    private fun isTitle(line: String): Boolean {
+        val marks = LineMarks.of(line = line)
+        return marks.headingLevel == 1 && marks.blockStart == 0
     }
 
     private suspend fun written(messages: List<ChatMessage>, maxTokens: Int): String {
@@ -429,7 +439,5 @@ class ComposeNotesUseCase(
         const val MARKDOWN = ".md"
         const val TEMPERATURE = 0.3f
         const val FREE_TOKENS = 600
-        val TITLE_LINE = Regex(pattern = "^#\\s.*")
-        val WIKI_LINK = Regex(pattern = "\\[\\[([^\\]]+)]]")
     }
 }

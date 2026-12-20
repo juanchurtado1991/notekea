@@ -1,6 +1,9 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * What a note written again must keep of its own as written: its links and pictures, block ids, tags, addresses, and
@@ -8,17 +11,11 @@ import app.notekea.core.domain.markdown.FenceTracker
  */
 internal object RewriteKept {
     private val MARK = Regex(
-        pattern = "!?\\[\\[[^\\]]+]]|!?\\[[^\\]]*]\\([^)]+\\)|\\^[\\w-]+$|(?<![\\w#&/])#[\\p{L}][\\p{L}\\d_/-]*|" +
-            "https?://[^\\s)\\]>]+",
+        pattern = "${MarkdownPatterns.LINK_PATTERN}|\\^[\\w-]+$|${MarkdownSyntax.TAG.pattern}|https?://[^\\s)\\]>]+",
         option = RegexOption.MULTILINE
     )
 
     private val BLOCK_ID = Regex(pattern = "\\^[\\w-]+")
-    private val BOX = Regex(pattern = "\\[[ xX]]")
-
-    private val OPEN_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[ ]")
-    private val DONE_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[xX]]")
-    private val FENCE = Regex(pattern = "^```[a-zA-Z]*\\n([\\s\\S]*?)\\n```$")
 
     fun isKept(written: String, body: String): Boolean {
         val isMarked = MARK.findAll(input = body).all {
@@ -26,14 +23,14 @@ internal object RewriteKept {
         }
 
         val isOpen = countOf(
-            task = OPEN_TASK,
-            text = body
-        ) == countOf(task = OPEN_TASK, text = written)
+            text = body,
+            isCounted = ::isOpenTask
+        ) == countOf(text = written, isCounted = ::isOpenTask)
 
         val isDone = countOf(
-            task = DONE_TASK,
-            text = body
-        ) == countOf(task = DONE_TASK, text = written)
+            text = body,
+            isCounted = LineMarks::isDone
+        ) == countOf(text = written, isCounted = LineMarks::isDone)
 
         return isMarked &&
             isOpen &&
@@ -98,21 +95,47 @@ internal object RewriteKept {
             if (isCode || !isChanged) {
                 line
             } else {
-                line.replaceFirst(regex = BOX, replacement = "[$own]")
+                val state = LineMarks.of(line = line).boxStart + 1
+
+                line.replaceRange(
+                    startIndex = state,
+                    endIndex = state + 1,
+                    replacement = own
+                )
             }
         }
     }
 
-    private fun countOf(task: Regex, text: String): Int = task.findAll(input = text).count()
+    private fun countOf(text: String, isCounted: (LineMarks) -> Boolean): Int = text
+        .lines()
+        .count { isCounted(LineMarks.of(line = it)) }
+
+    private fun isOpenTask(
+        marks: LineMarks
+    ): Boolean = marks.taskState == MarkdownSyntax.TASK_OPEN_STATE
 
     /** [text] out of the one fence a small model may wrap it in, and trimmed. */
     fun unwrapped(text: String): String {
         val trimmed = text.trim()
+        val lines = trimmed.lines()
+        val fences = FenceTracker()
 
-        return FENCE
-            .matchEntire(input = trimmed)
-            ?.groupValues
-            ?.get(1)
-            ?.trim() ?: trimmed
+        // Open from its first line to its last, which closes it.
+        val isOpen = lines.map {
+            fences.read(text = it)
+            fences.isOpen
+        }
+
+        val isWrapped =
+            lines.size > 1 &&
+                isOpen.dropLast(n = 1).all { it } &&
+                !isOpen.last()
+
+        if (!isWrapped) return trimmed
+
+        return lines
+            .subList(fromIndex = 1, toIndex = lines.lastIndex)
+            .joinToString(separator = "\n")
+            .trim()
     }
 }

@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.actions
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
@@ -19,8 +20,6 @@ sealed interface TaskMatch {
     companion object {
         private val DATE = Regex(pattern = "[📅⏳🛫✅➕]\\s*\\d{4}-\\d{2}-\\d{2}")
         private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+\\s*$")
-        private val WIKI = Regex(pattern = "\\[\\[(?:[^\\]|]*\\|)?([^\\]]*)]]")
-        private val LINK = Regex(pattern = "\\[([^\\]]*)]\\([^)]*\\)")
         private val MARKS = Regex(pattern = "\\*\\*|__|~~|==|[*`]")
         private val SPACES = Regex(pattern = "\\s+")
 
@@ -139,8 +138,7 @@ sealed interface TaskMatch {
         fun plain(text: String): String = text
             .replace(regex = DATE, replacement = "")
             .replace(regex = BLOCK_ID, replacement = "")
-            .replace(regex = WIKI, replacement = "\$1")
-            .replace(regex = LINK, replacement = "\$1")
+            .let(MarkdownPatterns::withLinksShown)
             .replace(regex = MARKS, replacement = "")
             .replace(regex = SPACES, replacement = " ")
             .trim()

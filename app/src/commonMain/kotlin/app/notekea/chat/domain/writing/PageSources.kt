@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.core.domain.markdown.LineMarks
 
 /**
  * A note written from web pages lists, by the code, the pages it was written from that its text does not link: the
@@ -39,18 +40,21 @@ internal object PageSources {
     // Whether the text ends with a list of its sources, whatever its heading says in whatever language: under its last
     // heading, a list each of whose items links a page or names a site ("- Rome2rio.com").
     private fun isSourcesLast(text: String): Boolean {
-        val heading = HEADING_LINE.findAll(input = text).lastOrNull() ?: return false
+        val all = text.lines()
+        val heading = all.indexOfLast { LineMarks.of(line = it).isSectionHeading }
+        if (heading < 0) return false
 
-        val lines = text
-            .substring(startIndex = heading.range.last + 1)
-            .lines()
+        val lines = all
+            .drop(n = heading + 1)
             .filter { it.isNotBlank() }
 
         return lines.isNotEmpty() && lines.all { line ->
-            val item = LIST_ITEM
-                .matchEntire(input = line.trim())
-                ?.groupValues
-                ?.get(1)
+            val item = LineMarks
+                .of(line = line)
+                .takeIf { it.isListItem }
+                ?.text
+                ?.trim()
+                ?.ifEmpty { null }
 
             val isSite = item != null && SITE.containsMatchIn(input = item)
             item != null && (PageLinks.ADDRESS.containsMatchIn(input = item) || isSite)
@@ -81,11 +85,6 @@ internal object PageSources {
         "French" to "Sources",
         "Portuguese" to "Fontes"
     )
-
-    private val HEADING_LINE = Regex(pattern = "(?m)^#{1,6}\\s+(.+)$")
-
-    // A list's item, its mark taken off: "- ", "* " or "1. ".
-    private val LIST_ITEM = Regex(pattern = "(?:[-*+]|\\d+[.)])\\s+(.+)")
 
     // A site's name as an address writes it: "rome2rio.com", "www.cp.pt".
     private val SITE = Regex(

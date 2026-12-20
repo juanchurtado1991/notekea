@@ -2,6 +2,7 @@ package app.notekea.chat.domain.skill
 
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
  * The skills Notekea ships with: for a small model the shape of a task said plainly is worth more than a longer
@@ -90,6 +91,6 @@ object BuiltInSkills {
             ChangeTools.changeLine.name,
             ChangeTools.rewriteNote.name
         ),
-        appends = Regex(pattern = "!\\[\\[[^\\]]+]]")
+        appends = MarkdownPatterns.WIKI_EMBED
     )
 }
