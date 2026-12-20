@@ -264,6 +264,24 @@ class NoteBlocksTest {
         }
     }
 
+    // The tenth review of 2026-12-20: a table in a list item ended at a row not indented to the item's words, and a
+    // header of more cells than its delimiter row (a link's pipe cuts one, in GFM) made no table; the dashes are a
+    // title there, as intellij-markdown and markdown-it read them.
+    @Test
+    fun `dashes under a row out of an item's table or under no table of GFM's are a title`() {
+        val titles = listOf(
+            "- | a | b |\n  | - | - |\n| 1 | 2 |\n---\nafter\n",
+            "| [[a|b]] | c |\n|---|---|\n| 1 | 2 |\n---\nafter\n"
+        )
+
+        val table = "| [[a|b]] | c |\n|---|---|---|\n| 1 | 2 |\n"
+
+        assertEquals(
+            expected = titles.map { listOf(it) } + listOf(listOf(table, "---\n", "after\n")),
+            actual = (titles + "$table---\nafter\n").map { blocksOf(text = it) }
+        )
+    }
+
     companion object {
         private const val TEXT = "One\n\nTwo\n\nThree"
     }
