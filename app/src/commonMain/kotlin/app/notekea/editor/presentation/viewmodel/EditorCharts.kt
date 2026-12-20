@@ -3,7 +3,7 @@ package app.notekea.editor.presentation.viewmodel
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.ChartFile
-import app.notekea.core.notes.domain.NotesError
+import app.notekea.core.notes.domain.ChartName
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.AttachmentSource
 import app.notekea.editor.domain.FormatAction
@@ -62,19 +62,11 @@ internal class EditorCharts(
         val trimmed = name.trim()
         val fileName = trimmed + ChartFile.EXTENSION
 
-        val refused = when {
-            !validateFileName(name = trimmed) -> {
-                NotesError.InvalidName
-            }
-
-            pick.charts.any { it.name.equals(fileName, ignoreCase = true) } -> {
-                NotesError.NameTaken(name = trimmed)
-            }
-
-            else -> {
-                null
-            }
-        }
+        val refused = ChartName.refusal(
+            name = trimmed,
+            charts = pick.charts,
+            validateFileName = validateFileName
+        )
 
         if (refused != null) {
             host.reduce { it.copy(chartPick = pick.copy(error = refused)) }
