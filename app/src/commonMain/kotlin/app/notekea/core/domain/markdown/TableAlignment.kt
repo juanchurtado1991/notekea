@@ -11,6 +11,18 @@ enum class TableAlignment(val mark: String) {
         private const val SIDE = ':'
         private val DELIMITER = Regex(pattern = ":?-+:?")
 
+        /**
+         * How each column of a table lines up, as its [delimiterRow] says (`| --- | :-: |`, outer pipes or not); a
+         * cell that is no delimiter is [NONE].
+         */
+        fun ofRow(delimiterRow: String): List<TableAlignment> = delimiterRow
+            .trim()
+            .removeSurrounding(delimiter = MarkdownSyntax.TABLE_COLUMN)
+            .split(MarkdownSyntax.TABLE_COLUMN)
+            .map {
+                of(delimiterCell = it) ?: NONE
+            }
+
         /** What a delimiter row's cell says ([delimiterCell]: `---`, `:--`, `:-:`, `--:`); null if it is not one. */
         fun of(delimiterCell: String): TableAlignment? {
             val cell = delimiterCell.trim()

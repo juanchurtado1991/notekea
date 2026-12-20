@@ -48,4 +48,33 @@ class TableRowTest {
             )
         )
     }
+
+    @Test
+    fun `a row opens with a pipe, is cut without its last one, and reads as its cells joined`() {
+        assertEquals(
+            expected = listOf(true, false, true, false, "Rent | 870", "Rent, 870", listOf(0, 9)),
+            actual = listOf(
+                TableRow.opensRow(text = "| a |"),
+                TableRow.opensRow(text = " | a |"),
+                TableRow.isCut(line = "| a | b"),
+                TableRow.isCut(line = " | a | "),
+                TableRow.withoutEdges(line = "| Rent | 870 |"),
+                TableRow.cellsJoined(line = "| Rent | 870 |", separator = ", "),
+                TableRow.pipesOf(row = "| a \\| b |")
+            )
+        )
+    }
+
+    @Test
+    fun `a delimiter row says each column's alignment, outer pipes or not`() {
+        assertEquals(
+            expected = listOf(
+                listOf(TableAlignment.NONE, TableAlignment.CENTER),
+                listOf(TableAlignment.LEFT, TableAlignment.RIGHT)
+            ),
+            actual = listOf("| --- | :-: |", ":-- | --:").map {
+                TableAlignment.ofRow(delimiterRow = it)
+            }
+        )
+    }
 }

@@ -118,4 +118,51 @@ class LineMarksTest {
             }
         )
     }
+
+    // The seventh review of 2026-12-20: "a line of marks only" read past LineMarks' one mark, so `**Rent**` and
+    // `- **Rent**` opened no line; a mention there has its capital from the line's start.
+    @Test
+    fun `only marks open a line before its words, nested and inline ones too, digits alone are a word`() {
+        val lines = listOf(
+            "**", "- **", "1. *", "- - ", "...", ")", "#######", "- [x]", "|", "> [!note]", "- 1. *",
+            "12345", "1.5 kg", "Rent"
+        )
+
+        assertEquals(
+            expected = List(size = 11) { true } + listOf(false, false, false),
+            actual = lines.map { LineMarks.isOnlyMarks(text = it) }
+        )
+    }
+
+    // The seventh review of 2026-12-20: escaped and unescaped called each other once per backslash, and a long run
+    // of them overflowed the stack.
+    @Test
+    fun `ten thousand backslashes before a mark are read and written back in one pass`() {
+        val words = "\\".repeat(n = 10_000) + "- x"
+        val escaped = LineMarks.escaped(words = words)
+
+        assertEquals(
+            expected = listOf(words.length + 1, words),
+            actual = listOf(escaped.length, LineMarks.unescaped(words = escaped))
+        )
+    }
+
+    // The seventh review of 2026-12-20: a clip's headings were found as written, `## Pages` and nothing else.
+    @Test
+    fun `a heading is found as a heading reads, spaces and closing marks too, never quoted or indented`() {
+        val lines = listOf(
+            "## Pages", "##  Pages", "## Pages ##", "##\tPages", "## Pages\r", "### Pages", "  ## Pages",
+            "> ## Pages", "## Pagesx"
+        )
+
+        assertEquals(
+            expected = List(size = 5) { true } + List(size = 4) { false },
+            actual = lines.map { LineMarks.isHeadingLine(line = it, written = "## Pages") }
+        )
+
+        assertEquals(
+            expected = 2..10,
+            actual = LineMarks.headingLineIn(text = "a\n## Pages\r\nb", written = "## Pages")
+        )
+    }
 }

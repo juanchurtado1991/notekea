@@ -8,6 +8,7 @@ object MarkdownBlocks {
     private const val RULE_CHARS = "-*_"
     private const val SETEXT_ONE_CHAR = '='
     private val SETEXT_UNDERLINE = Regex(pattern = "^ {0,3}(=+|-+)[ \\t]*$")
+    private val HARD_BREAK = Regex(pattern = "(?: {2,}|\\\\)$")
     private const val LINE_BREAK = "\n"
 
     /** How an embed opens, a wiki one or a Markdown one: `![`. */
@@ -86,17 +87,40 @@ object MarkdownBlocks {
     }
 
     /**
-     * Whether [line], a paragraph's, may be a setext heading's text: not blank, opening with no mark. With
-     * [isTagLineText] false a line of tags is none (`#recipe` over `---`), as notes write their tags over a rule.
+     * Whether [line], a paragraph's, may be a setext heading's text: not blank, in no heading, item or quote; a table's
+     * pipe is words, as no delimiter row follows. With [isTagLineText] false a tag line is none (`#tag` over `---`).
      */
     fun isSetextText(line: String, isTagLineText: Boolean = true): Boolean {
         val marks = LineMarks.of(line = line)
         val isTagLine = !isTagLineText && marks.isHeadingOrTag
 
         return line.isNotBlank() &&
-            !marks.isMarked &&
+            !marks.isHeading &&
+            !opensItemOrQuote(line = line) &&
             !isTagLine
     }
+
+    /**
+     * Whether [line] is in a list item or a quote, whose paragraph no setext underline ends (`- One\n  two\n---` is a
+     * rule): it opens one, or goes on with one's paragraph ([isParagraphGoingOn]), blank or indented after a blank.
+     */
+    fun isInItemOrQuote(
+        line: String,
+        isParagraphGoingOn: Boolean,
+        wasInItemOrQuote: Boolean
+    ): Boolean = when {
+        opensItemOrQuote(line = line) -> true
+        line.isBlank() || isParagraphGoingOn -> wasInItemOrQuote
+        else -> wasInItemOrQuote && line.first().isWhitespace()
+    }
+
+    private fun opensItemOrQuote(line: String): Boolean {
+        val marks = LineMarks.of(line = line)
+        return marks.quoteDepth > 0 || marks.isListItem
+    }
+
+    /** Whether [line] ends in CommonMark's hard line break: two spaces or more, or a backslash. */
+    fun endsInHardBreak(line: String): Boolean = HARD_BREAK.containsMatchIn(input = line)
 
     /** Whether [text] opens an embed at [startIndex], wiki or Markdown: `![[file]]`, `![alt](path)`. */
     fun opensEmbed(text: CharSequence, startIndex: Int = 0): Boolean =

@@ -64,4 +64,21 @@ class WebAddressTest {
             }
         )
     }
+
+    // The seventh review of 2026-12-20: any `<…>` with no blank was an autolink, so `<#tag<x>` hid its tag.
+    @Test
+    fun `an autolink is CommonMark's, a scheme of two characters or more or an e-mail address`() {
+        val written =
+            listOf("<https://x.com>", "<mailto:a@b.c>", "<a@b.co>", "<ab:y>", "<x:y>", "<b>", "<#tag<x>")
+
+        assertEquals(
+            expected = listOf("https://x.com", "mailto:a@b.c", "a@b.co", "ab:y", null, null, null),
+            actual = written.map {
+                WebAddress.BRACKETED_ANY
+                    .find(input = it)
+                    ?.groupValues
+                    ?.get(index = 1)
+            }
+        )
+    }
 }

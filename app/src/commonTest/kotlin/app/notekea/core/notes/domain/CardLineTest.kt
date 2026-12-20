@@ -157,4 +157,33 @@ class CardLineTest {
             actual = CardLine.rewritten(line = "Q::A", question = "[1] Smith", answer = "B")
         )
     }
+
+    // The seventh review of 2026-12-20: reading a card after a long run of backslashes overflowed the stack.
+    @Test
+    fun `a card after ten thousand backslashes reads without overflowing`() {
+        val line = "\\".repeat(n = 10_000) + "- x::A"
+
+        assertEquals(
+            expected = "\\".repeat(n = 9_999) + "- x",
+            actual = CardLine.of(line = line)?.question
+        )
+    }
+
+    // The seventh review of 2026-12-20: a question that opens with a mark after the line's own is saved as CommonMark
+    // writes it, escaped, not byte for byte as stored; read again it is the same card.
+    @Test
+    fun `a question that opens with a mark after a marker is saved escaped and reads back the same`() {
+        val card = CardLine.of(line = "- - x::A") ?: error("a card")
+
+        val saved = CardLine.rewritten(
+            line = "- - x::A",
+            question = card.question,
+            answer = card.answer
+        )
+
+        assertEquals(
+            expected = listOf("- x", "- \\- x::A", card),
+            actual = listOf(card.question, saved, CardLine.of(line = saved))
+        )
+    }
 }

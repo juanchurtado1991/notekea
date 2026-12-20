@@ -55,6 +55,20 @@ object MarkdownPatterns {
     /** A Markdown embed alone (`![alt](path)`), with the groups of [MARKDOWN_LINK]. */
     val MARKDOWN_EMBED = Regex(pattern = "(!)$MARKDOWN_BODY")
 
+    private const val EMBED_SIZE_PATTERN = "\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*"
+
+    /** An embed's size as Obsidian reads it past the `|` (`![[map.png|300]]`, `300x200`): group 1 holds the width. */
+    val EMBED_SIZE = Regex(pattern = EMBED_SIZE_PATTERN)
+
+    /** An embed's size at the end of a Markdown embed's text (`![Map|300](map.png)`), its `|` with it. */
+    val EMBED_SIZE_AFTER_TEXT = Regex(pattern = "\\|$EMBED_SIZE_PATTERN$")
+
+    /** An Obsidian comment, `%%` to `%%`, across lines too: words a note keeps that no reading of it shows. */
+    val COMMENT = Regex(pattern = "(?s)%%.*?%%")
+
+    /** A pattern for code of one backtick, in a line, whose text opens with [opening]: `` `find_notes(…)` ``. */
+    fun codeOpeningWith(opening: String): String = "`(?:$opening)[^`\\n]*`"
+
     private const val LINK_PATTERN = "!?(?:$WIKI_BODY|$MARKDOWN_BODY)"
 
     /** Any link or embed, wiki or Markdown. */
@@ -221,11 +235,22 @@ object MarkdownPatterns {
     const val WEB_TEXT_GROUP = 1
     const val WEB_ADDRESS_GROUP = 2
 
-    /** Inline code: a run of backticks, its text and the same run again. Group 1 holds the run, 2 the text. */
-    val INLINE_CODE = Regex(pattern = "(`+)(.+?)\\1")
+    /** Inline code in a line: a run of backticks, its text, the same run again. Group 1 holds the run, 2 the text. */
+    val INLINE_CODE = codeSpanOf(isLineBreakCrossed = false)
 
-    /** A code span's text, without the run of backticks at either end; [span] as it is when it is no code span. */
-    fun codeOf(span: String): String = INLINE_CODE
+    // A code span as the Markdown parser reads one: its text may cross one line break, never a blank line.
+    private val CODE_SPAN = codeSpanOf(isLineBreakCrossed = true)
+
+    private fun codeSpanOf(isLineBreakCrossed: Boolean): Regex {
+        val text = if (isLineBreakCrossed) "(?:[^\\n]|\\n(?![ \\t]*(?:\\n|$)))+?" else ".+?"
+        return Regex(pattern = "(`+)($text)\\1")
+    }
+
+    /**
+     * A code span's text as the parser hands the span over, across a line break too (`` `git⏎status` ``), without the
+     * run of backticks at either end; [span] as it is when it is no code span.
+     */
+    fun codeOf(span: String): String = CODE_SPAN
         .matchEntire(input = span)
         ?.groupValues
         ?.get(index = 2) ?: span

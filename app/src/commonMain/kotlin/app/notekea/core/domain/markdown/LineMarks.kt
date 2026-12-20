@@ -138,22 +138,9 @@ class LineMarks private constructor(
          * `\> quoted`, `- \[1] Smith`), so they read back whole through [unescaped]; other words stay as written.
          */
         fun escaped(words: String, marks: String = ""): String {
-            val isMarkOpening = of(line = words).itemTextStart > 0
-            val isBoxOpening = of(line = marks + words).itemTextStart > marks.length
-            val isEscapedAlready = unescaped(words = words, marks = marks) != words
+            if (!isEscapeNeeded(words = words, marks = marks)) return words
 
-            val isEscaped =
-                isMarkOpening ||
-                    isBoxOpening ||
-                    isEscapedAlready
-
-            if (!isEscaped) return words
-
-            val at = ESCAPE_AT
-                .find(input = words)
-                ?.range
-                ?.last
-                ?.plus(other = 1) ?: 0
+            val at = escapeAt(words = words)
 
             return words.substring(
                 startIndex = 0,
@@ -166,11 +153,7 @@ class LineMarks private constructor(
          * [escaped] would not have written (`\*Note\*:`, `1\.5 kg`, `\-5 C`) stays.
          */
         fun unescaped(words: String, marks: String = ""): String {
-            val at = ESCAPE_AT
-                .find(input = words)
-                ?.range
-                ?.last
-                ?.plus(other = 1) ?: 0
+            val at = escapeAt(words = words)
 
             if (!words.startsWith(prefix = ESCAPE, startIndex = at)) return words
 
@@ -179,7 +162,89 @@ class LineMarks private constructor(
                 endIndex = at + ESCAPE.length
             )
 
-            return if (escaped(words = written, marks = marks) == words) written else words
+            return if (isEscapeNeeded(words = written, marks = marks)) written else words
+        }
+
+        /**
+         * Whether [escaped] escapes [words]: a mark or a box opens them, or would once the run of backslashes it put
+         * there is read away. One pass over the run, however long, so `\\\…- x` never recurses once per backslash.
+         */
+        private fun isEscapeNeeded(words: String, marks: String): Boolean {
+            var read = words
+            var isOpening = opensMark(words = read, marks = marks)
+
+            while (!isOpening && isEscapedAt(words = read)) {
+                val at = escapeAt(words = read)
+
+                read = read.removeRange(
+                    startIndex = at,
+                    endIndex = at + ESCAPE.length
+                )
+
+                isOpening = opensMark(words = read, marks = marks)
+            }
+
+            return isOpening
+        }
+
+        /** Whether a mark opens [words], or a box does after [marks]. */
+        private fun opensMark(words: String, marks: String): Boolean {
+            val isMarkOpening = of(line = words).itemTextStart > 0
+            val isBoxOpening = of(line = marks + words).itemTextStart > marks.length
+            return isMarkOpening || isBoxOpening
+        }
+
+        private fun isEscapedAt(words: String): Boolean =
+            words.startsWith(prefix = ESCAPE, startIndex = escapeAt(words = words))
+
+        /** Where [escaped] puts its backslash in [words]: past the indent and an ordered marker's digits. */
+        private fun escapeAt(words: String): Int = ESCAPE_AT
+            .find(input = words)
+            ?.range
+            ?.last
+            ?.plus(other = 1) ?: 0
+
+        /**
+         * Whether [line] is the heading [written] (`## Pages`) as a heading reads: its level and title, opening the
+         * line outside quotes, a tab or more spaces after the `#`s and closing `#`s too (`##  Pages`, `## Pages ##`).
+         */
+        fun isHeadingLine(line: String, written: String): Boolean {
+            val heading = of(line = written)
+            val marks = of(line = line)
+
+            return marks.indent.isEmpty() &&
+                marks.quoteDepth == 0 &&
+                marks.headingLevel == heading.headingLevel &&
+                marks.headingTitle == heading.headingTitle
+        }
+
+        /** Where the first line of [text] that [isHeadingLine] is, its line break left out; null for none. */
+        fun headingLineIn(text: String, written: String): IntRange? {
+            var start = 0
+
+            text.split('\n').forEach { line ->
+                val end = start + line.length
+                if (isHeadingLine(line = line, written = written)) return start until end
+                start += line.length + 1
+            }
+
+            return null
+        }
+
+        /**
+         * Whether [text] is only marks, what opens a line before its first word: a line's marks, nested ones too
+         * (`- - `, `- 1. `), then no letter or digit (`**`, `[x]`, `...`). Digits alone (`12345`) are a word.
+         */
+        fun isOnlyMarks(text: String): Boolean {
+            var marks = of(line = text)
+            var words = text
+
+            while (marks.isMarked) {
+                words = marks.text
+                marks = of(line = words)
+            }
+
+            return words.none { it.isLetterOrDigit() }
         }
 
         /** A heading's [text] without the run of `#` that may close it (`Rent ##`), as [headingTitle] reads it. */
