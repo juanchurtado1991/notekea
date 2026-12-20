@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_WIDTH_DP = 520
 
 /**
- * "Update web sources" (the developer's request of 2026-11-13): how far the update is, page by page with a bar, then
+ * "Update web sources": how far the update is, page by page with a bar, then
  * what it did, how many notes it updated, added and left as they were; Cancel stops it, what is written stays.
  */
 @Composable

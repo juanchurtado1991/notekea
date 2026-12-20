@@ -1,7 +1,7 @@
 package app.notekea.clips.domain
 
 /**
- * A clipped note read back (the developer's request of 2026-11-13, updating the web sources): the page it came from,
+ * A clipped note read back, to update the web sources: the page it came from,
  * how deep its section went, the article kept under "Original text", and the note with a newer article in its place.
  */
 object WebSourceNote {

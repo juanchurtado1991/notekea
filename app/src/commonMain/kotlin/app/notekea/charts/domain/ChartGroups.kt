@@ -2,7 +2,7 @@ package app.notekea.charts.domain
 
 /**
  * Ideas under headings with no arrow between them, laid out by the code as a grid of groups, two to a row, each of the
- * canvas's colours with a box per idea: a SWOT's four quadrants, the pros and cons of a choice (dogfood 2026-12-07).
+ * canvas's colours with a box per idea: a SWOT's four quadrants, the pros and cons of a choice.
  */
 internal object ChartGroups {
     private const val COLUMNS = 2

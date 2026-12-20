@@ -13,8 +13,8 @@ internal class UpdatedSection(
     private val vaultPath: String,
     private val today: String
 ) {
-    // The code review of 2026-11-22: each rewritten note's text before, without which an editor that has the note
-    // open with unsaved edits put the old page back on its next save.
+    // Each rewritten note's text before, without which an editor that has the note open with unsaved edits puts the
+    // old page back on its next save.
     private val originals = mutableMapOf<RelativePath, String>()
 
     suspend fun run(onPage: suspend (url: String) -> Unit): UpdateStep.Done {
@@ -152,7 +152,7 @@ internal class UpdatedSection(
         val taken = section.names.toMutableSet()
 
         // A page the index lists whose note is gone was deleted by the person: it is not clipped back at every
-        // update (the code review of 2026-11-13).
+        // update.
         val deleted = WebSourceNote
             .pagesOf(text = index.text)
             .map { it.lowercase() }

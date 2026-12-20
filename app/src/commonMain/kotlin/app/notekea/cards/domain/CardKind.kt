@@ -1,7 +1,7 @@
 package app.notekea.cards.domain
 
 /**
- * What a card asks, by the developer's rule of what is worth studying (2026-12-02): knowledge, what was set or agreed,
+ * What a card asks, by the developer's rule of what is worth studying: knowledge, what was set or agreed,
  * a matter of health and what stays true of someone or something are; the rest is not. The model sorts each card
  * (it reads [told] and writes [id]); the code decides by [isStudied].
  */

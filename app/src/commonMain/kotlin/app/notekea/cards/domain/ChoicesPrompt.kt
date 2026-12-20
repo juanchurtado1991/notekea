@@ -4,8 +4,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to make a card a multiple choice question (the developer's design of 2026-11-13): three
- * wrong answers that look like the right one, so choosing still needs remembering. The reply is JSON ([SCHEMA]).
+ * What the model is given to make a card a multiple choice question: three wrong answers that look like the right
+ * one, so choosing still needs remembering. The reply is JSON ([SCHEMA]).
  */
 object ChoicesPrompt {
     const val WRONG_ANSWERS = 3

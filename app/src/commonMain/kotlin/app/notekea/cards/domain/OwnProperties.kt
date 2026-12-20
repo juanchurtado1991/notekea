@@ -4,8 +4,7 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
 
 /**
  * The lines of a note's properties that Obsidian keeps for itself (tags, aliases, cssclasses), each with the list
- * under it: how the note is kept, not what it says. The developer's rule of 2026-12-02: "What are the tags of the
- * meeting?" is not studied.
+ * under it: how the note is kept, not what it says. "What are the tags of the meeting?" is not studied.
  */
 internal object OwnProperties {
     /** The index of the line that closes the properties of [lines]; 0 in a note with no properties. */

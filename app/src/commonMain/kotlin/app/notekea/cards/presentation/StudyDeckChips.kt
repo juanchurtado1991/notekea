@@ -39,7 +39,7 @@ private const val COUNT_ALPHA = 0.2f
 
 /**
  * The decks to study, one chip per top-level folder with cards and one for all of them ([allDue] due), each with
- * how many are due today; [chosen] is the deck studied, all of them when null (design B of 2026-12-14).
+ * how many are due today; [chosen] is the deck studied, all of them when null.
  */
 @Composable
 internal fun StudyDeckChips(

@@ -158,7 +158,7 @@ class KtorPageFetcher(
         private const val MAX_REDIRECTS = 5
         private const val TOO_MANY_REDIRECTS = 310
 
-        // A news page of 2026 weighs 4 MB with its scripts (CNN, the developer's try of 2026-11-11).
+        // A news page weighs 4 MB with its scripts (CNN's).
         private const val MAX_BYTES = 10 * 1024 * 1024
         private const val TIMEOUT_MILLIS = 20_000L
         private const val CONNECT_MILLIS = 10_000L

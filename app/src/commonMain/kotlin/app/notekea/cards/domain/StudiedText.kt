@@ -84,7 +84,7 @@ internal class StudiedText private constructor(
 
         // A property that says a fact ("season: spring", "servings: 6"): in words or a short number, not a list's item
         // under its name, a time, a long number or an id, a link or an address alone, a yes or no, nor a class the
-        // note is shown with (the review of the properties studied, 2026-12-13).
+        // note is shown with.
         private fun isFact(line: String): Boolean {
             val match = CardPatterns.PROPERTY.matchEntire(input = line.trim()) ?: return false
             val (name, value) = match.destructured
@@ -120,7 +120,7 @@ internal class StudiedText private constructor(
         )
 
         // The headings [line] is under: with itself when it is a heading, after those [above] it of a higher level
-        // (the code review of 2026-12-03: "# A", "### B", "### C" put C under B, as a level was skipped).
+        // ("# A", "### B", "### C" puts C under A, not under B).
         private fun headingsAt(line: String, above: List<Heading>): List<Heading> {
             val marks = HEADING
                 .find(input = line)
@@ -140,9 +140,7 @@ internal class StudiedText private constructor(
         }
 
         // A line nobody studies: a card already, a task, a line that starts with a date, links and nothing else (an
-        // index's way to other notes), a template's blank to fill in. The developer's review of 2026-12-03: "What is
-        // the renovation budget?", "Renovation budget", of a link in Home; "¿Cuál es la renta mensual?", "[IMPORTE]
-        // euros".
+        // index's way to other notes), a template's blank to fill in ("[IMPORTE] euros").
         private fun isLeftOut(line: String): Boolean {
             val isCard = CardFormat.isCardLine(line = line)
             val isTask = TASKS.markerIn(line = line, lineStart = 0) != null

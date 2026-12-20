@@ -114,7 +114,7 @@ private fun Models(
 ) {
     val featured = state.models.firstOrNull { it.size == state.featured }
 
-    // The models Notekea did not measure are offered apart, for computers that hold them (the developer, 2026-12-10).
+    // The models Notekea did not measure are offered apart, for computers that hold them.
     val (others, powerful) = state
         .models
         .filterNot { it == featured }

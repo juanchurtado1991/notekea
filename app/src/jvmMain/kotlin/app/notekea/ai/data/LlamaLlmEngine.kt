@@ -186,7 +186,7 @@ class LlamaLlmEngine(
     /**
      * Lets the model go for good, waiting up to [within] for the replies still running to end, and takes no new one.
      * False when a reply was still using it: the caller must not let the process run the native library's own exit,
-     * which aborts with a model on Metal (the crash at quit, code review of 2026-11-13).
+     * which aborts with a model on Metal.
      */
     fun freed(within: Duration): Boolean {
         isClosing = true
@@ -241,7 +241,7 @@ class LlamaLlmEngine(
             throw LlmException(error = LlmError.EngineFailed)
         } finally {
             // Not cancellable: a reply stopped while another waits for the lock would never give its use back, and
-            // the model would then never leave memory nor change (code review, 2026-11-13).
+            // the model would then never leave memory nor change.
             withContext(context = NonCancellable) {
                 mutex.withLock {
                     users--

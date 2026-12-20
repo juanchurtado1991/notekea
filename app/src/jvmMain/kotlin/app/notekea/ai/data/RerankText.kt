@@ -2,8 +2,7 @@ package app.notekea.ai.data
 
 /**
  * A text as the reranker reads it beside its query: whole when the pair fits the reranker's context, else its start,
- * cut until it does. llama.cpp refuses a longer pair, and its text scored nothing: a web page's paragraph of 7,400
- * tokens went unread 65 times in one run of the web exams (2026-12-01).
+ * cut until it does. llama.cpp refuses a longer pair, and its text scores nothing.
  */
 internal object RerankText {
     /** [text] cut to fit beside [query] in [context] tokens, as [tokensOf] counts them. */

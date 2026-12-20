@@ -21,8 +21,7 @@ object CardsPrompt {
             "\"required\":[\"cards\"]}"
 
     // A card is studied alone, without the note's title or folder: its question names its subject and asks one fact,
-    // and its answer says only what its line says. The developer's review of 2026-12-02: of forty cards, twelve
-    // asked two things at once.
+    // and its answer says only what its line says.
     private const val INSTRUCTIONS =
         "You write a study flashcard from one line of a note. The card is studied alone, later, without the " +
             "note. Write in \"subject\" who or what the line is about, in a few words, from the note's name or " +

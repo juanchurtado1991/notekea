@@ -19,7 +19,7 @@ object CardFormat {
     private val SCHEDULE = CardLine.SCHEDULE
 
     // The sentence a card comes from, before its schedule: on its own line it would cost the card its schedule in
-    // the plugin, which skips the line after a comment (its parser, read 2026-11-26).
+    // the plugin, which skips the line after a comment.
     private const val SOURCE_OPEN = "<!--source: "
     private const val SOURCE_CLOSE = "-->"
     private val SOURCE = CardLine.SOURCE
@@ -67,7 +67,7 @@ object CardFormat {
 
     /**
      * New cards to add at a note's end, under a heading and the tag the plugin looks for, a blank line between them
-     * (lines one under another read as one paragraph, 2026-12-07), each with its sentence in a comment.
+     * (lines one under another read as one paragraph), each with its sentence in a comment.
      */
     fun blockOf(cards: List<ProposedCard>): String {
         val lines = cards.joinToString(separator = "\n\n") { lineOf(card = it) }
@@ -130,8 +130,8 @@ object CardFormat {
     fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
 
     /**
-     * Whether [text] is a fact by its name, a card's sentence however short ("servings: 6"; suite3 16, batch 17b,
-     * 2026-12-12: no card of it was made): a value that says something, not a link, an address or a yes or no.
+     * Whether [text] is a fact by its name, a card's sentence however short ("servings: 6"): a value that says
+     * something, not a link, an address or a yes or no.
      */
     fun isNamedFact(text: String): Boolean {
         val value = CardPatterns

@@ -92,7 +92,7 @@ class WebClipWriter(
     private suspend fun isCreated(vaultPath: String, path: RelativePath): Boolean =
         noteFileOperations.createFile(vaultPath = vaultPath, path = path) is Outcome.Success
 
-    // The code review of 2026-11-22: a note the disk refused was taken as written, and the dialog closed on nothing.
+    // A note the disk refused is not written: its empty file goes, and the dialog says so.
     private suspend fun isFilled(vaultPath: String, path: RelativePath, text: String): Boolean {
         val saved = noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
         if (saved is Outcome.Success) return true

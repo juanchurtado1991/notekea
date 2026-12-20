@@ -49,7 +49,7 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
     }
 
     // A page with no results is either DuckDuckGo's "no results" or its challenge for bots, which a rate-limited search
-    // gets (HTTP 202, its "anomaly" form): that one is a block, not nothing found (the bug hunt of 2026-11-17, E6).
+    // gets (HTTP 202, its "anomaly" form): that one is a block, not nothing found.
     private fun outcomeOf(html: String): Outcome<List<WebResult>, WebSearchProblem> {
         val page = Jsoup.parse(html)
         val results = resultsOf(page = page)
@@ -71,7 +71,7 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
     }
 
     // Each result's title, its address out of DuckDuckGo's redirect, and its snippet. Ads are left out: their link is
-    // DuckDuckGo's own click address, which the eval saw ticked as a source and read as nothing (2026-11-16).
+    // DuckDuckGo's own click address, which reads as nothing.
     private fun resultsOf(page: Document): List<WebResult> = page
         .select(".result:not(.result--ad)")
         .mapNotNull { result ->
