@@ -1,6 +1,9 @@
 package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.lineRangeOf
+import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.templates.DailyNotes
 
@@ -43,13 +46,13 @@ internal class DatesComingFinder {
 
     // Each date of the text's prose lines, with its line.
     private fun datedLines(body: String): List<Pair<WrittenLine, CalendarDate>> {
-        var isCode = false
+        val fences = FenceTracker()
         val found = mutableListOf<Pair<WrittenLine, CalendarDate>>()
 
         body.lines().forEachIndexed { index, text ->
             val trimmed = text.trim()
-            if (trimmed.startsWith(prefix = FENCE)) isCode = !isCode
-            val isLeftOut = isCode || TASK.containsMatchIn(input = text)
+            val isCode = fences.read(text = text)
+            val isLeftOut = isCode || LineMarks.of(line = text).isTask
             if (isLeftOut) return@forEachIndexed
 
             val line = WrittenLine(
@@ -57,9 +60,7 @@ internal class DatesComingFinder {
                 words = trimmed.take(n = MOST_WORDS)
             )
 
-            datesIn(text = text.replace(regex = NOT_PROSE, replacement = "")).forEach {
-                found += line to it
-            }
+            datesIn(text = MarkdownPatterns.proseOf(line = text)).forEach { found += line to it }
         }
 
         return found
@@ -101,12 +102,7 @@ internal class DatesComingFinder {
         const val MONTH_DAYS = 30L
         const val MONTHS = 12
         const val MOST_WORDS = 140
-        const val FENCE = "```"
         val ISO = Regex(pattern = "(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
         val SLASHED = Regex(pattern = "(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(\\d{4})(?![\\d/])")
-        val TASK = Regex(pattern = "^\\s*[-*+] \\[.]")
-
-        // Inline code, a wiki link, a Markdown link's target and a web address: no day the person wrote of.
-        val NOT_PROSE = Regex(pattern = "`[^`]*`|\\[\\[[^\\]]*]]|]\\([^)]*\\)|\\S+://\\S+")
     }
 }

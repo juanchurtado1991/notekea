@@ -1,5 +1,7 @@
 package app.notekea.core.memory.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
+
 /**
  * One fact of the chat's memory (`docs/agent-memory.md`): a line of `Notekea/Memory.md` under its [section], its
  * [text] as the model is given it, and the hidden comment that says when and how it was learnt ([origin]).
@@ -18,11 +20,8 @@ data class MemoryLine(
         get() {
             if (section != MemorySection.PEOPLE) return emptyList()
 
-            val note = LINK
-                .find(input = text)
-                ?.groupValues
-                ?.get(1)
-                ?.trim() ?: return emptyList()
+            val note =
+                MarkdownPatterns.notesLinkedIn(text = text).firstOrNull() ?: return emptyList()
 
             return QUOTED
                 .findAll(input = text.substringBefore(delimiter = "[["))
@@ -43,6 +42,5 @@ data class MemoryLine(
 
     private companion object {
         val QUOTED = Regex(pattern = "[\"“«]([^\"”»]+)[\"”»]")
-        val LINK = Regex(pattern = "\\[\\[([^\\]|#]+)")
     }
 }

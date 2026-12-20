@@ -1,5 +1,7 @@
 package app.notekea.core.memory.domain
 
+import app.notekea.core.domain.markdown.LineMarks
+
 /**
  * A line put into the memory's note or taken out of it (`docs/agent-memory.md`, "How a line is written"). A line
  * that says what a name already said means replaces it, so two lines never disagree.
@@ -26,7 +28,7 @@ object MemoryEdit {
         if (heading < 0) return (lines + "" + "## ${section.heading}" + written).joined()
 
         val end = (heading + 1 until lines.size).firstOrNull {
-            lines[it].trim().startsWith(prefix = "#")
+            LineMarks.of(line = lines[it].trim()).isHeading
         }
             ?: lines.size
 

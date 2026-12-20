@@ -1,5 +1,7 @@
 package app.notekea.ai.data
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
+
 /**
  * Takes the Markdown fence off a reply held to a schema, as it streams: Gemma 4 writes the JSON in ` ```json ` after
  * its thought (`<|channel>thought<channel|>`, empty with thinking off); Qwen3.5 writes it bare, which passes as it is.
@@ -67,7 +69,7 @@ internal class JsonFence {
 
     private companion object {
         const val MARK = '`'
-        const val FENCE = "```"
+        const val FENCE = MarkdownSyntax.FENCE
         const val THOUGHT = "<|channel>"
         const val THOUGHT_END = "<channel|>"
     }
