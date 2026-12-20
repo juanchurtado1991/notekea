@@ -17,6 +17,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.ListGlyphs
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import com.mikepenz.markdown.compose.LocalMarkdownComponents
 import com.mikepenz.markdown.compose.MarkdownElement
@@ -27,7 +28,6 @@ import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
 private const val DONE_STATE = 'x'
 private const val PREVIEW_LIST = "- One\n  - Two\n- [x] Three\n"
-private val QUOTE_MARKS = Regex(pattern = "^\\s{0,3}>(?:\\s?>)*\\s?")
 
 /** What an item holds besides its blocks. */
 private val ITEM_MARKS = setOf(
@@ -132,7 +132,10 @@ private fun marksOf(content: String, item: ASTNode): String {
     val before = content.substring(startIndex = 0, endIndex = item.startOffset)
     val start = before.lastIndexOf(char = NEW_LINE_CHAR) + 1
     val line = content.substring(startIndex = start).substringBefore(delimiter = NEW_LINE_CHAR)
-    return ListGlyphs.of(line = line.replaceFirst(regex = QUOTE_MARKS, replacement = ""))
+
+    return ListGlyphs.of(
+        line = line.replaceFirst(regex = MarkdownSyntax.QUOTE_MARKS, replacement = "")
+    )
 }
 
 /** [marks] with a task's brackets unseen, under its checkbox. */
