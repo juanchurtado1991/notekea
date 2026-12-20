@@ -28,7 +28,7 @@ class DuplicateNoteUseCase(
         return createUnderFreeName(
             noteFileOperations = noteFileOperations,
             vaultPath = vaultPath,
-            folder = note.parent ?: RelativePath.ROOT,
+            folder = note.folder,
             baseName = "${note.nameWithoutExtension} $suffix",
             extension = RelativePath.MARKDOWN_EXTENSION
         ) { path ->

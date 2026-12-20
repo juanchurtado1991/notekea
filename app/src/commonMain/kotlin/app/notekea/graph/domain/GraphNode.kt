@@ -12,8 +12,5 @@ data class GraphNode(
 
     /** The top-level folder that colors it; empty at the vault's root. */
     val folder: String
-        get() = path.value.substringBefore(
-            delimiter = RelativePath.SEPARATOR,
-            missingDelimiterValue = ""
-        )
+        get() = path.topFolder.value
 }

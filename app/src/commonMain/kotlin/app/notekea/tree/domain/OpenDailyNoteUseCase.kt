@@ -50,7 +50,7 @@ class OpenDailyNoteUseCase(
         createMissingFolders(
             noteFileOperations = noteFileOperations,
             vaultPath = vaultPath,
-            folder = path.parent ?: RelativePath.ROOT
+            folder = path.folder
         )?.let {
             return it
         }

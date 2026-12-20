@@ -109,7 +109,7 @@ class OkioNoteFileOperations(
     ): Outcome<Unit, NotesError> {
         val target = resolve(vaultPath = vaultPath, path = path)
 
-        val parent = path.parent ?: RelativePath.ROOT
+        val parent = path.folder
 
         return when {
             !isInVault(vaultPath = vaultPath, file = target) -> {

@@ -12,10 +12,10 @@ object TreeDrop {
         val folder = when (over) {
             null -> RelativePath.ROOT
             is TreeRow.Folder -> over.path
-            else -> over.path.parent ?: RelativePath.ROOT
+            else -> over.path.folder
         }
 
-        val isSame = folder == (dragged.parent ?: RelativePath.ROOT)
+        val isSame = folder == dragged.folder
         val isInside = folder == dragged || (!folder.isRoot && folder.isWithin(folder = dragged))
 
         return folder.takeIf {

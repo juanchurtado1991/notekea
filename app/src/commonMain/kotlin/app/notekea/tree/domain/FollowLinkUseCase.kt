@@ -65,7 +65,7 @@ class FollowLinkUseCase(
         ) ?: return Outcome.Failure(error = NotesError.InvalidName)
 
         val segments = path.value.split(RelativePath.SEPARATOR)
-        val folder = path.parent ?: RelativePath.ROOT
+        val folder = path.folder
 
         return when {
             segments.any {
@@ -106,10 +106,7 @@ class FollowLinkUseCase(
             return Outcome.Success(value = Unit)
         }
 
-        val above = createFolders(
-            vaultPath = vaultPath,
-            folder = folder.parent ?: RelativePath.ROOT
-        )
+        val above = createFolders(vaultPath = vaultPath, folder = folder.folder)
 
         return if (above is Outcome.Failure) {
             above

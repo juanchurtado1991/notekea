@@ -17,13 +17,7 @@ object NewNotePlace {
      * notes by topic never go to a folder the card did not ask about.
      */
     fun isChosenFor(step: ActionStep): Boolean {
-        val folders = step
-            .content
-            .map {
-                it.path.parent ?: RelativePath.ROOT
-            }
-            .distinct()
-
+        val folders = step.content.map { it.path.folder }.distinct()
         return step.kind in PLACED && folders.size <= 1
     }
 

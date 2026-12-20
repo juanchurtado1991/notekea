@@ -35,8 +35,7 @@ class OkioNoteScanner(
         vaultPath: String,
         path: RelativePath
     ): NoteFile? = withContext(context = dispatchers.io) {
-        val isVisibleNote =
-            path.isMarkdown && path.value.split(RelativePath.SEPARATOR).none { isHidden(name = it) }
+        val isVisibleNote = path.isMarkdown && !path.isHidden
 
         val metadata = if (isVisibleNote) {
             metadataOrNull(
@@ -53,8 +52,7 @@ class OkioNoteScanner(
         vaultPath: String,
         path: RelativePath
     ): NoteFile? = withContext(context = dispatchers.io) {
-        val isVisible = !path.isMarkdown &&
-            path.value.split(RelativePath.SEPARATOR).none { isHidden(name = it) }
+        val isVisible = !path.isMarkdown && !path.isHidden
 
         val metadata = if (isVisible) {
             metadataOrNull(
@@ -74,8 +72,9 @@ class OkioNoteScanner(
         files: MutableList<NoteFile>,
         attachments: MutableList<NoteFile>
     ) {
-        entries.filterNot { isHidden(name = it.name) }.forEach { entry ->
+        entries.forEach { entry ->
             val path = folder.child(name = entry.name)
+            if (path.isHidden) return@forEach
             val metadata = metadataOrNull(path = entry) ?: return@forEach
 
             if (metadata.isDirectory) {
@@ -94,8 +93,6 @@ class OkioNoteScanner(
             }
         }
     }
-
-    private fun isHidden(name: String): Boolean = name.startsWith(prefix = HIDDEN_PREFIX)
 
     private fun listingOf(rootEntries: List<Path>): VaultListing {
         val folders = mutableSetOf<RelativePath>()
@@ -155,8 +152,4 @@ class OkioNoteScanner(
             Instant.fromEpochMilliseconds(epochMilliseconds = it)
         }
     )
-
-    companion object {
-        private const val HIDDEN_PREFIX = "."
-    }
 }
