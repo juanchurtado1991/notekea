@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.actions
 
 import app.notekea.chat.domain.writing.NoteDraft
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
@@ -52,12 +54,29 @@ object NewNotePlace {
 
         return NoteDraft(
             path = folder.child(name = folder.name + RelativePath.MARKDOWN_EXTENSION),
-            text = draft.text.replaceFirst(
-                oldValue = "# ${old.name}\n",
-                newValue = "# ${folder.name}\n"
-            )
+            text = retitled(text = draft.text, old = old.name, new = folder.name)
         )
     }
+
+    // [text] with its first title heading that says [old] saying [new]; as it is with none.
+    private fun retitled(text: String, old: String, new: String): String {
+        val lines = text.split(LINE_BREAK)
+
+        val at = lines.indexOfFirst { line ->
+            LineMarks.of(line = line).run {
+                headingLevel == 1 &&
+                    blockStart == 0 &&
+                    headingTitle == old
+            }
+        }
+
+        if (at < 0) return text
+        val title = MarkdownSyntax.HEADING_MARK + " " + new
+        val retitled = lines.take(n = at) + title + lines.drop(n = at + 1)
+        return retitled.joinToString(separator = LINE_BREAK)
+    }
+
+    private const val LINE_BREAK = "\n"
 
     /**
      * The vault's root, then every folder that holds one of [notes] or is among [known] (the vault's folders, those

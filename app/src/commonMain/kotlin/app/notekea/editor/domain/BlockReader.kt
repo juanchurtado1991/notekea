@@ -1,6 +1,7 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.CardLine
 
@@ -128,13 +129,12 @@ internal class BlockReader(
 
     /** A line of one to six `#` and a space, as the outline reads headings: it opens a block with no blank line. */
     private fun isHeading(text: CharSequence, start: Int, end: Int): Boolean {
-        val marks = (start until end).takeWhile {
-            text[it] == HEADING_MARK
-        }.size
+        val marks = LineMarks.of(line = text.substring(startIndex = start, endIndex = end))
+        val isTitled = marks.textStart > marks.headingLevel
 
-        return marks in 1..MAX_HEADING_LEVEL &&
-            start + marks < end &&
-            text[start + marks].isWhitespace()
+        return marks.isSectionHeading &&
+            marks.indent.isEmpty() &&
+            isTitled
     }
 
     private companion object {
@@ -142,8 +142,6 @@ internal class BlockReader(
         const val DASH = '-'
         const val DIVIDER_CHARS = "-*_"
         const val FENCE_CHARS = "`~"
-        const val HEADING_MARK = '#'
-        const val MAX_HEADING_LEVEL = 6
         const val SCHEDULE_START = "<!--SR:"
     }
 }

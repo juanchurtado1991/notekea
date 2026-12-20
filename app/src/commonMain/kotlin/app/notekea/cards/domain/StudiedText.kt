@@ -3,6 +3,7 @@ package app.notekea.cards.domain
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
@@ -88,7 +89,7 @@ internal class StudiedText private constructor(
         // under its name, a time, a long number or an id, a link or an address alone, a yes or no, nor a class the
         // note is shown with.
         private fun isFact(line: String): Boolean {
-            val match = CardPatterns.PROPERTY.matchEntire(input = line.trim()) ?: return false
+            val match = PropertyKeys.LINE.matchEntire(input = line.trim()) ?: return false
             val (name, value) = match.destructured
             val isShown = name.lowercase().startsWith(prefix = "cssclass")
             // Obsidian writes a property's links quoted, and a list of them in brackets.

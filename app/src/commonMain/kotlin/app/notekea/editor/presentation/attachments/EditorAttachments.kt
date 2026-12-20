@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.attachments
 import androidx.compose.ui.graphics.ImageBitmap
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.AttachmentStore
@@ -187,7 +188,7 @@ class EditorAttachments(
         notes: LinkResolver,
         chain: List<RelativePath>
     ): AttachmentView? {
-        val name = embed.target.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
+        val name = MarkdownPatterns.noteOfTarget(target = embed.target)
         if (name.isBlank()) return null
 
         val view = AttachmentView(embed = embed, kind = AttachmentKind.NOTE, path = null)

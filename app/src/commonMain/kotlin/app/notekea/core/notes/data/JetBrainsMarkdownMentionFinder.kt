@@ -1,6 +1,7 @@
 package app.notekea.core.notes.data
 
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.mentions.MentionFinder
 
 /**
@@ -48,7 +49,8 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
 
     private fun wordsOf(name: String): Regex = Regex(
         pattern =
-        "(?<![\\p{L}\\p{N}_#])" + Regex.escape(literal = name.trim()) + "(?![\\p{L}\\p{N}_])",
+        "(?<![\\p{L}\\p{N}_${MarkdownSyntax.TAG_MARK}])" + Regex.escape(literal = name.trim()) +
+            "(?![\\p{L}\\p{N}_])",
         option = RegexOption.IGNORE_CASE
     )
 

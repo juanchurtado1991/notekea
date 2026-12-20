@@ -13,7 +13,7 @@ internal object CitedOnce {
     fun of(text: String, cited: List<String>): String {
         val name = cited
             .singleOrNull()
-            ?.removeSurrounding(prefix = "[[", suffix = "]]")
+            ?.let { MarkdownPatterns.targetOf(written = it) }
             ?.takeIf {
                 it != cited.single()
             }

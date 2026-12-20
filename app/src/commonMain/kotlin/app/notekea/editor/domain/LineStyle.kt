@@ -1,6 +1,7 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.ListLine
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
@@ -78,9 +79,9 @@ sealed interface LineStyle {
     }
 
     data object Quote : LineStyle {
-        override fun matches(line: String): Boolean = line.startsWith(
-            char = MarkdownSyntax.QUOTE_MARK
-        )
+        override fun matches(line: String): Boolean = LineMarks.of(line = line).run {
+            quoteDepth > 0 && indent.isEmpty()
+        }
 
         override fun add(line: String, number: Int): String = MarkdownSyntax.QUOTE + line
 

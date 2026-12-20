@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.memory.domain.MemoryLines
 
 /**
@@ -14,7 +15,7 @@ internal object UnwrittenWords {
     /** What [tool] is told of [step]'s word the task does not write; null when there is none, or it was told. */
     fun of(tool: String, step: PlannedStep, context: ToolContext): String? {
         val tag = step[ActionField.TAG]
-            ?.trim('#')
+            ?.let { MarkdownSyntax.tagNameOf(written = it, isEveryMarkCut = true) }
             ?.takeIf {
                 it.lowercase() !in context.task.lowercase()
             }

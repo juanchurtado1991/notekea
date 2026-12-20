@@ -1,6 +1,7 @@
 package app.notekea.query.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
@@ -66,7 +67,7 @@ class TranslateQueryUseCase(
 
                 QueryCondition.HAS_TAG -> filter.copy(
                     property = "",
-                    value = filter.value.removePrefix(prefix = "#")
+                    value = MarkdownSyntax.tagNameOf(written = filter.value)
                 )
 
                 // A property no note has is empty in every note: "no priority" with no priority written yet.

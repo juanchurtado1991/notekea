@@ -14,6 +14,7 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -74,14 +75,17 @@ internal object AsWritten {
             context = context
         )
 
-        val tag = step[ActionField.TAG]?.trim('#')
+        val tag = step[ActionField.TAG]?.let {
+            MarkdownSyntax.tagNameOf(written = it, isEveryMarkCut = true)
+        }
 
         // Asked only of a tag the task does not write.
         val named = tag
             ?.takeIf {
                 called.kind == ActionKind.ADD_TAG && it.lowercase() !in task.lowercase()
             }
-            ?.let { context.wordsFor(question = WordsQuestions.TAG)?.trimStart('#') }
+            ?.let { context.wordsFor(question = WordsQuestions.TAG) }
+            ?.let { MarkdownSyntax.tagNameOf(written = it, isEveryMarkCut = true) }
 
         val isOther = !named.isNullOrEmpty()
 

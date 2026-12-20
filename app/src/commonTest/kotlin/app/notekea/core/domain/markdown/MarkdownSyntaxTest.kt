@@ -77,4 +77,22 @@ class MarkdownSyntaxTest {
             }
         )
     }
+
+    @Test
+    fun `a tag's name is read with its mark or without, and a model's marks all go when asked`() {
+        assertEquals(
+            expected = listOf("trip", "trip", "#trip", "trip"),
+            actual = listOf(
+                MarkdownSyntax.tagNameOf(written = "#trip"),
+                MarkdownSyntax.tagNameOf(written = "trip"),
+                MarkdownSyntax.tagNameOf(written = "##trip"),
+                MarkdownSyntax.tagNameOf(written = "##trip#", isEveryMarkCut = true)
+            )
+        )
+
+        assertEquals(
+            expected = listOf(true, false, false),
+            actual = listOf("#trip", "#", "trip").map { MarkdownSyntax.isTagWritten(word = it) }
+        )
+    }
 }

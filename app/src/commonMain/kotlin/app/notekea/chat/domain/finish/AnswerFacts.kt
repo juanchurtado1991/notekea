@@ -47,6 +47,20 @@ internal object AnswerFacts {
         return (facts + names + tasks).distinct()
     }
 
+    // The names a search's reply lists, an item each ("- Budget 2026: …"): the words before the item's first ": ".
+    private fun hitsOf(entry: String): List<String> = entry.lines().mapNotNull { line ->
+        LineMarks
+            .of(line = line)
+            .bulletText
+            ?.takeIf {
+                HIT_END in it
+            }
+            ?.substringBefore(delimiter = HIT_END)
+            ?.takeIf {
+                NAME_END !in it
+            }
+    }
+
     /**
      * The notes read or searched up, of [found], that [conclusion] tells of and [answer] does not name, the date of a
      * name aside.
@@ -57,14 +71,16 @@ internal object AnswerFacts {
         // A note may be told of from the search that found it, never read.
         return found
             .flatMap { entry ->
-                val names = if (entry.startsWith(prefix = "search ")) HIT else READ
-
-                names
-                    .findAll(input = entry)
-                    .map {
-                        it.groupValues[1]
-                    }
-                    .toList()
+                if (entry.startsWith(prefix = "search ")) {
+                    hitsOf(entry = entry)
+                } else {
+                    READ
+                        .findAll(input = entry)
+                        .map {
+                            it.groupValues[1]
+                        }
+                        .toList()
+                }
             }
             .map { it.replace(regex = NAME_DATE, replacement = "") }
             .filter { it.length >= MIN_NAME }
@@ -225,8 +241,9 @@ internal object AnswerFacts {
     private const val MIN_DIGITS = 2
     private const val SHARE_OF = 3
 
+    private const val HIT_END = ": "
+    private const val NAME_END = ':'
     private val READ = Regex(pattern = "^read \"([^\"]+)\"")
-    private val HIT = Regex(pattern = "(?m)^- ([^:\\n]+): ")
     private val WORD = Regex(pattern = "\\p{L}{4,}")
     private val ASKED = Regex(pattern = "\\p{L}+")
 }

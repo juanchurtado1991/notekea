@@ -94,6 +94,23 @@ class CardFormatTest {
         )
     }
 
+    // 1dcd38161: a card rewritten in its note lost a "* " or "1. " marker and a quote's "> " before its list.
+    @Test
+    fun `a card rewritten in its note keeps its indent, quote and list marker`() {
+        val text = "#flashcards\n* q1::a1\n1. q2::a2\n> - q3::a3"
+        val cards = CardFormat.cardsOf(note = note, text = text)
+        val with = ProposedCard(question = "Q", answer = "A", sentence = "S")
+
+        assertEquals(
+            expected = listOf("* ", "1. ", "> - ").map {
+                "$it" + "Q::A <!--source: S-->"
+            },
+            actual = cards.map { card ->
+                CardFormat.replaced(text = text, card = card, with = with).lines()[card.line]
+            }
+        )
+    }
+
     // The developer's Ghost note, 2026-12-07: cards one under another were read as one paragraph.
     @Test
     fun `new cards are written apart, a blank line between them`() {

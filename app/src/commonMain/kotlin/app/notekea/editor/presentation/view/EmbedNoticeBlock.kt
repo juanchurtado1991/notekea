@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.links.LinkKind
@@ -43,12 +44,9 @@ internal fun EmbedNoticeBlock(
     modifier: Modifier = Modifier
 ) {
     val target = view.embed.target
-    val name = target.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR).trim()
+    val name = MarkdownPatterns.noteOfTarget(target = target).trim()
 
-    val anchor = target.substringAfter(
-        delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR,
-        StringPatterns.EMPTY
-    ).trim()
+    val anchor = MarkdownPatterns.anchorOfTarget(target = target).trim()
 
     val shownName = view.path?.nameWithoutExtension ?: name
 

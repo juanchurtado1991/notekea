@@ -1,6 +1,7 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteFileOperations
@@ -105,7 +106,7 @@ class AttachFileUseCase(
 
     companion object {
         private const val EXTENSION_MARK = "."
-        private val LINK_BREAKERS = Regex(pattern = "[#^|]")
+        private val LINK_BREAKERS = MarkdownPatterns.LINK_BREAKERS
         private const val PASTED_IMAGE_PREFIX = "Pasted image "
         private const val PNG_EXTENSION = ".png"
         private val SPACES = Regex(pattern = " {2,}")
