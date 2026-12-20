@@ -27,12 +27,17 @@ internal object ToolTraces {
         }
         .joinToString(separator = "|")
 
-    private val CALL = Regex(pattern = "^\\s*`?(?:$CALLS)`?\\s*[(:]")
+    private val CALL = Regex(pattern = "^\\s*${MarkdownPatterns.plainOrCode(text = CALLS)}\\s*[(:]")
 
-    private val READ = Regex(pattern = "`?\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)`?")
+    private val READ = Regex(
+        pattern = MarkdownPatterns.plainOrCode(text = "\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)")
+    )
 
-    private val LISTED =
-        Regex(pattern = "[ \\t]*\\((?:(?:note|nota): ?)?`?(?:find_notes|show_tasks)\\b[^)`\\n]*`?\\)")
+    private val LISTED = Regex(
+        pattern = "[ \\t]*\\((?:(?:note|nota): ?)?" +
+            MarkdownPatterns.plainOrCode(text = "(?:find_notes|show_tasks)\\b[^)`\\n]*") +
+            "\\)"
+    )
 
     // A source named by the tool it came from: "… (no date) from `show_tasks`".
     private val FROM = Regex(
