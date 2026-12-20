@@ -95,4 +95,66 @@ class CardLineTest {
             actual = CardLine.rewritten(line = "Q::A", question = "1. Step one", answer = "B")
         )
     }
+
+    // The sixth review of 2026-12-20: a backslash that escaped no mark was dropped when read and lost when saved.
+    @Test
+    fun `a stored backslash that escapes no mark reads and saves back as written`() {
+        val stored = listOf(
+            "\\*Note\\*: x::y",
+            "1\\.5 kg::y",
+            "\\-5 C::y",
+            "\\- not a list::y",
+            "\\> x::y",
+            "- \\\\- twice::y"
+        )
+
+        val read = stored.map { CardLine.of(line = it)?.question }
+
+        val saved = stored.map { line ->
+            val card = CardLine.of(line = line) ?: error("a card")
+            CardLine.rewritten(line = line, question = card.question, answer = card.answer)
+        }
+
+        assertEquals(
+            expected = listOf("\\*Note\\*: x", "1\\.5 kg", "\\-5 C", "- not a list", "> x", "\\- twice"),
+            actual = read
+        )
+
+        assertEquals(expected = stored, actual = saved)
+    }
+
+    // The sixth review of 2026-12-20: a question that opens with a box, after a list's marker, was read as a task.
+    @Test
+    fun `a question that opens with a box after a marker reads back whole`() {
+        val questions = listOf("[1] Smith claims what?", "[x] marks the spot", "[ ] empty")
+
+        val read = questions.flatMap { question ->
+            listOf("- Q::A", "1. Q::A", "> - Q::A", "Q::A").map { line ->
+                CardLine.of(
+                    line = CardLine.rewritten(line = line, question = question, answer = "B")
+                )?.question
+            }
+        }
+
+        assertEquals(
+            expected = questions.flatMap { question ->
+                List(size = 4) { question }
+            },
+            actual = read
+        )
+
+        assertEquals(
+            expected = "- \\[1] Smith claims what?::B",
+            actual = CardLine.rewritten(
+                line = "- Q::A",
+                question = "[1] Smith claims what?",
+                answer = "B"
+            )
+        )
+
+        assertEquals(
+            expected = "[1] Smith::B",
+            actual = CardLine.rewritten(line = "Q::A", question = "[1] Smith", answer = "B")
+        )
+    }
 }
