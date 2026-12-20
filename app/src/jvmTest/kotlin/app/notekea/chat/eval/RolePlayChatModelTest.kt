@@ -68,7 +68,10 @@ class RolePlayChatModelTest {
     )
 
     private val pages = RecordedPageFetcher(
-        real = KtorPageFetcher(dispatchers = dispatchers),
+        real = KtorPageFetcher(
+            client = KtorPageFetcher.client(),
+            dispatchers = dispatchers
+        ),
         folder = File(
             System
                 .getProperty("notekea.web.pages")

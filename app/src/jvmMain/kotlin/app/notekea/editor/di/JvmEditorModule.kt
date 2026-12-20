@@ -21,7 +21,9 @@ import app.notekea.editor.domain.NoteTimesReader
 import app.notekea.editor.domain.VideoCompressor
 import app.notekea.editor.domain.YouTubeDetails
 import okio.FileSystem
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import org.koin.dsl.onClose
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,6 +45,15 @@ val jvmEditorModule = module {
     single<AttachmentPicker> { FileKitAttachmentPicker() }
     single<LocalTimeFormatter> { JvmLocalTimeFormatter() }
 
+    // Each web client closed with Koin, as the models' is.
+    single(qualifier = named<FfmpegInstaller>()) {
+        FfmpegInstaller.client()
+    } onClose { it?.close() }
+
+    single(qualifier = named<KtorYouTubeDetails>()) { KtorYouTubeDetails.client() } onClose {
+        it?.close()
+    }
+
     single {
         val appData = get<PlatformConventions>().appDataDirectory
 
@@ -53,6 +64,7 @@ val jvmEditorModule = module {
         }
 
         FfmpegInstaller(
+            client = get(qualifier = named<FfmpegInstaller>()),
             folder = Path.of(appData, FFMPEG_FOLDER),
             tool = FfmpegTool.of(
                 system = system,
@@ -73,6 +85,7 @@ val jvmEditorModule = module {
 
     single<YouTubeDetails> {
         KtorYouTubeDetails(
+            client = get(qualifier = named<KtorYouTubeDetails>()),
             folder = Path.of(get<PlatformConventions>().appDataDirectory, YOUTUBE_FOLDER),
             dispatchers = get()
         )
