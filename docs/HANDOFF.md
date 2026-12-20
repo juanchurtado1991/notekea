@@ -136,13 +136,15 @@ grammar in core: `MarkdownSyntax` (`HEADING`, `LIST_ITEM`, `TASK_LINE`, `QUOTE_P
 chat's frame, prompts, writing and checks, the charts, memory, suggestions, clips), and `CurrentTasks` is built by
 `NoteTaskCollector`. `MarkdownGrammarTest` reads every production file outside core's grammar homes and fails where
 text is read by a Markdown token: any regex holding one (escapes decoded, repeats written out), or a token (a
-literal's or core's constant's value, aliases and a lambda's `it` resolved) given to kotlin.text's read API
-(`GrammarCopies.READ`), compared or set as a line's characters; writing Markdown is free, and a token built at
-runtime from other data is not seen. Reads of what is no Markdown (HTML, XML, URLs, D-Bus and gsettings replies, the
-model's channel tags) are 17 named declarations kept apart. The design and the fourth to sixth reviews' fixes (cards
-keep their item marks and escape a question's own, exactly inverse, boxes too; `[[Dune]](1965)` is no Markdown link
-but `[[PDF] Report](…)` is; one CommonMark setext rule; `InlineMarks` and the copies the test caught) are in
-`docs/code-review-2026-12-20.md`. The review of the branch
+literal's or any file's constant's value, aliases and a lambda's `it` resolved) given to kotlin.text's read API
+(`TextReads.READ`), compared or set as a line's characters; a list's marker, a row's pipe and a line of `-` or `=`
+only where a line opens. Writing Markdown is free, and a token built at runtime from other data is not seen. Reads
+of what is no Markdown (HTML, XML, URLs, D-Bus and gsettings replies, the model's channel tags) are 16 named
+declarations kept apart. The design and the fourth to seventh reviews' fixes (cards keep their item marks and escape
+a question's own, the same card read back, in one pass however many backslashes; `[[Dune]](1965)` is no Markdown
+link but `[[PDF] Report](…)` is; one CommonMark setext rule, a row's line a title's text, an item's or a quote's
+paragraph going on; a code span across a line break; CommonMark's autolink; `LineMarks.isOnlyMarks`; `InlineMarks`,
+`TableRow` and the copies the test caught) are in `docs/code-review-2026-12-20.md`. The review of the branch
 (second round) folded the copies it found: the link and mention finders, the memory's bullets and headings, the
 outline's closing marks, the clips' Markdown blocks and llms.txt links, the chat's headings, callouts, fences and web
 links, the editor's quote marks. Its other findings, each with a test that fails without the fix: the document
