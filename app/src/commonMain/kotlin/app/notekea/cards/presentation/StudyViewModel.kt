@@ -118,8 +118,8 @@ class StudyViewModel(
         loading = launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             val today = today()
 
-            // After an answer being written, never beside it: read a moment before, the deck still had the card
-            // as due and it came back to be answered again (the code review of 2026-11-13).
+            // After an answer being written, never beside it: read a moment before, the deck still has the card
+            // as due and it comes back to be answered again.
             val cards = writing.withLock { readDeck(vaultPath = vaultPath, notes = notes) }
 
             val allDue = cards.filter {
@@ -256,7 +256,7 @@ class StudyViewModel(
                 answerCard(vaultPath = vaultPath, card = card, answer = answer, today = today())
             }
 
-            // The code review of 2026-11-22: without the text before, unsaved edits took the schedule out again.
+            // With the text before: without it, unsaved edits take the schedule out again.
             if (answered != null) {
                 emit(
                     effect = StudyEffect.NoteRewritten(

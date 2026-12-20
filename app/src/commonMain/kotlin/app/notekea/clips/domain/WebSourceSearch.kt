@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.web.domain.WebHost
 
 /**
- * When the notes do not hold an answer (the developer's request of 2026-11-13): the pages of the sites the vault
+ * When the notes do not hold an answer: the pages of the sites the vault
  * has web sources of that were not clipped yet and are closest to the question, and those the person picks clipped
  * into their sections. It looks only in sites already clipped from, never the web at large.
  */

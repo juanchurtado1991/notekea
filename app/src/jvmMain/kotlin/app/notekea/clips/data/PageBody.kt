@@ -6,7 +6,7 @@ import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
 
 /**
- * A page's body as text, read from its stream (the bug hunt of 2026-11-17, E5 and E11): never more than a cap kept in
+ * A page's body as text, read from its stream: never more than a cap kept in
  * memory, and in the charset the response declares, else the one the page's own `<meta>` names, else UTF-8.
  */
 internal object PageBody {

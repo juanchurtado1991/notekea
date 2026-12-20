@@ -2,8 +2,7 @@ package app.notekea.cards.domain
 
 /**
  * A table's rows as the cards' maker reads them, each cell after its column's name: "Dish: Tacos | Cost: $31.20 |
- * Price: $85". A row alone does not say which of two amounts, two dates or two lists of names is which (the
- * developer's review of 2026-12-02: three cards of forty asked for a cell nobody could tell from the one beside it).
+ * Price: $85". A row alone does not say which of two amounts, two dates or two lists of names is which.
  */
 internal class TableLines private constructor(
     /** The lines that are a table's header and its rule: no card comes from them. */

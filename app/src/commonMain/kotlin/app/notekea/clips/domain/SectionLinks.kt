@@ -21,8 +21,8 @@ data class SectionLinks(
 ) {
     /**
      * The pages are only what the page links beside it in the site's first folder ("/wiki/"), the whole site: its other
-     * subjects, as an encyclopedia's articles, not a section a pasted page is asked about (decided 2026-12-02: a short
-     * Wikipedia article asked about the 15 it links). A site's index that lists them makes them a section.
+     * subjects, as an encyclopedia's articles, not a section a pasted page is asked about. A site's index that lists
+     * them makes them a section.
      */
     val isOtherSubjects: Boolean
         get() {
@@ -87,16 +87,16 @@ data class SectionLinks(
             option = RegexOption.IGNORE_CASE
         )
 
-        // What a site's software serves beside its pages (WordPress's feeds and API, 2026-11-13): never a page to clip.
+        // What a site's software serves beside its pages (WordPress's feeds and API): never a page to clip.
         private val MACHINE = Regex(
             pattern = "/(feed|wp-json|wp-includes|wp-content|wp-admin|xmlrpc\\.php|cdn-cgi)(/|$)|\\.php$",
             option = RegexOption.IGNORE_CASE
         )
 
-        // "/2026/11/11/eeuu/": a news site's day, whose pages are other stories, not a section (CNN, 2026-11-11).
+        // "/2026/11/11/eeuu/": a news site's day, whose pages are other stories, not a section (CNN).
         private val DATED = Regex(pattern = "/\\d{4}/\\d{1,2}/")
 
-        // A news site's or a blog's folder, whose pages are other stories (WCK's /es/news/, 2026-11-11).
+        // A news site's or a blog's folder, whose pages are other stories (WCK's /es/news/).
         private val NEWS = Regex(
             pattern = "/(news|noticias|noticia|blog|blogs|posts?|articles?|articulos?|stories|press|prensa)/",
             option = RegexOption.IGNORE_CASE
@@ -135,7 +135,7 @@ data class SectionLinks(
 
         /**
          * The pages [page] links under [prefix] that are not among [known] yet: what one more level of a section adds
-         * (the developer's request of 2026-11-13, a documentation's pages link the pages under them).
+         * (a documentation's pages link the pages under them).
          */
         fun newUnder(prefix: String, page: FetchedPage, known: Collection<String>): List<String> {
             val (origin, _) = partsOf(url = prefix) ?: return emptyList()
@@ -162,7 +162,7 @@ data class SectionLinks(
             return HREF
                 .findAll(input = page.html)
                 .mapNotNull { match ->
-                    // An empty href="" has none: docs.python.org's, which stopped the search (2026-11-13).
+                    // An empty href="" has none: docs.python.org's would stop the search.
                     match
                         .groupValues
                         .drop(n = 1)

@@ -24,7 +24,7 @@ data class ChatModel(
 
     /**
      * The share of this model's layers [hardware]'s GPU holds once the reranker and the buffers no share makes smaller
-     * are on it: half of them or more, else none. Half on the GPU was 1.6 times slower than all (the 12B, 2026-12-10).
+     * are on it: half of them or more, else none. Half on the GPU is 1.6 times slower than all (the 12B).
      */
     fun gpuShareOn(hardware: Hardware): Float {
         val free = (hardware.videoMemoryGb ?: 0) - FIXED_VIDEO_GB

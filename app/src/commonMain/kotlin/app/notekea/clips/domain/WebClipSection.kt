@@ -41,7 +41,7 @@ object WebClipSection {
 
     /**
      * [done] without what every page repeats (the site's menu, read as text on some sites) and without the site's
-     * name after each title ("Axiom - traceloop"): both found on the Traceloop docs (2026-11-11).
+     * name after each title ("Axiom - traceloop"), as the Traceloop docs have.
      */
     fun cleaned(done: SectionStep.Done): SectionStep.Done {
         val clips = listOf(done.main) + done.pages

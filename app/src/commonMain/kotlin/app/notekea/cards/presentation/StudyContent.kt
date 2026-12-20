@@ -122,7 +122,7 @@ private fun emptyText(state: StudyState): String {
             stringResource(resource = Res.string.study_empty)
         }
 
-        // A date as people read it, not the date's code form (bug hunt, 2026-11-11).
+        // A date as people read it, not the date's code form.
         next != null -> {
             stringResource(
                 Res.string.study_next,

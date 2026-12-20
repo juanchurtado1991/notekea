@@ -3,7 +3,7 @@ package app.notekea.cards.domain
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Cards studied by folder (the developer's choice of 2026-12-14): a card is in the deck of its note's top-level
+ * Cards studied by folder: a card is in the deck of its note's top-level
  * folder, so a folder's subfolders study with it, and the notes at the vault's root make a deck of their own.
  */
 object StudyDecks {
