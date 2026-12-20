@@ -77,10 +77,6 @@ internal class EditorSaving(
         // Text typed during the write is kept on the split it was typed against, so the next save does not write
         // the moved lines twice; that save is current and splits the file again.
         val saved = if (isSplitMoved && !isCurrent) document else reread
-        // Note info counts the properties' tags: a save that changed them counts again; the text's own
-        // changes are counted as they are typed.
-        val isHeaderChanged = opened?.header != saved.header
-
         opened = saved
         onDisk = written
 
@@ -96,13 +92,6 @@ internal class EditorSaving(
                 hasConflict = false,
                 isDeleted = false
             )
-        }
-
-        // A deck tagged or untagged in the properties shows its cards as cards, or as text, at once.
-        if (isHeaderChanged) {
-            val body = host.buffer.text.toString()
-            noteInfo.updateStats(body = body)
-            noteInfo.updateOutline(body = body)
         }
 
         // Text that changed during the write is saved again: an edit undone back to the text from before the write
