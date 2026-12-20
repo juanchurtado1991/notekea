@@ -60,7 +60,7 @@ internal object AppendedAgain {
             "propose."
     }
 
-    // The text's lines as written, past their indent; a line with no letter or digit ("---", "- [ ]") says nothing.
+    // The text's lines as written, past their indent; a line with no letter or digit (a rule, "- [ ]") says nothing.
     private fun linesOf(step: PlannedStep): Set<String> = step[ActionField.TEXT]
         .orEmpty()
         .lines()

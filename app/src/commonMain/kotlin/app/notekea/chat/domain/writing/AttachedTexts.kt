@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.core.documents.domain.DocumentFormat
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.WebSourcesFolder
@@ -46,7 +47,9 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         val attached = read.filter { it.second.isNotBlank() }
 
         // A note of embeds alone says nothing itself: with none of them read, it holds no text to work from.
-        val own = body.takeIf { EMBED.replace(input = it, replacement = "").isNotBlank() }.orEmpty()
+        val own = body.takeIf {
+            MarkdownPatterns.LINK.replace(input = it, replacement = "").isNotBlank()
+        }.orEmpty()
 
         val text = own.trim() + attached.joinToString(separator = "") { (name, text) ->
             "\n\n## Attached document: $name\n\n${text.trim()}"
@@ -66,12 +69,10 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
 
     // The files a note embeds or links, as written: `![[a.pdf]]`, `[[Folder/a.pdf|the contract]]`, `[x](a%20b.pdf)`.
     private fun targetsIn(body: String): List<String> {
-        val wiki = WIKI.findAll(input = body).map {
-            it.groupValues[1]
-        }
+        val wiki = MarkdownPatterns.notesLinkedIn(text = body)
 
-        val inline = INLINE.findAll(input = body).map {
-            it.groupValues[1].replace(oldValue = "%20", newValue = " ")
+        val inline = MarkdownPatterns.destinationsIn(text = body).map {
+            it.replace(oldValue = "%20", newValue = " ")
         }
 
         return (wiki + inline)
@@ -108,9 +109,6 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
     }
 
     private companion object {
-        val WIKI = Regex(pattern = "\\[\\[([^\\]|#]+)")
-        val INLINE = Regex(pattern = "]\\(<?([^)>\\s]+)>?\\)")
-        val EMBED = Regex(pattern = "!?\\[\\[[^\\]]*]]|!?\\[[^\\]]*]\\([^)]*\\)")
         const val MARKDOWN = "md"
         const val MAX_EXTENSION = 5
     }

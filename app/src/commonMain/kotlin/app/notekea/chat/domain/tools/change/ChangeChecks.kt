@@ -10,6 +10,8 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -327,7 +329,7 @@ internal object ChangeChecks {
     // worded twice. Rows, tasks and links are items of their own.
     private fun isRepeated(one: PlannedStep, other: PlannedStep): Boolean {
         val isProse = listOf(one, other).none { step ->
-            ITEMS.containsMatchIn(input = step[ActionField.TEXT].orEmpty())
+            hasItems(text = step[ActionField.TEXT].orEmpty())
         }
 
         if (!isProse) return false
@@ -423,8 +425,15 @@ internal object ChangeChecks {
     private const val REPEATED_SHARE = 4
 
     // A table's row, a task, a link or an address anywhere in the text: an item of its own.
-    private val ITEMS = Regex(
-        pattern = "(?m)^\\s*(?:>\\s*)*(?:\\||(?:[-*+]|\\d+[.)])\\s+\\[.])|\\]\\(|\\[\\[|://"
-    )
+    private fun hasItems(text: String): Boolean =
+        text.lines().any {
+            LineMarks.of(line = it).run {
+                isTableRow || isTask
+            }
+        } ||
+            MarkdownPatterns.LINK.containsMatchIn(input = text) ||
+            ADDRESS in text
+
+    private const val ADDRESS = "://"
     private val REPEATED_WORD = Regex(pattern = "\\p{L}+")
 }

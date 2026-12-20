@@ -9,6 +9,7 @@ import app.notekea.chat.domain.finish.HeldReader
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.figures.BackedFigures
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -144,7 +145,7 @@ internal class NotesWriter(
         sources: List<Pair<String, String>>
     ): Boolean {
         val body = text.lines().filterNot {
-            it.isBlank() || it.trimStart().startsWith(prefix = "#")
+            it.isBlank() || LineMarks.of(line = it).isHeading
         }
 
         val opening = text
