@@ -1,13 +1,13 @@
 package app.notekea.editor.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.CarriedEdit
 import app.notekea.editor.domain.NoteDiskChange
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.domain.OpenNoteUseCase
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.SaveStatus
 import kotlinx.coroutines.Job
@@ -20,7 +20,7 @@ import kotlinx.coroutines.Job
 internal class EditorDisk(
     private val host: EditorHost,
     private val vaultPath: String,
-    private val openNote: OpenNoteUseCase,
+    private val noteContentStore: NoteContentStore,
     private val observeNoteOnDisk: ObserveNoteOnDiskUseCase,
     private val saving: EditorSaving,
     private val onDeleted: () -> Unit
@@ -30,6 +30,11 @@ internal class EditorDisk(
     // The file's text when the pending conflict was first seen: a rewrite by the app tells its own conflict from
     // an outside change that came first by it.
     private var conflictText: String? = null
+
+    /** The note at [path] as its file holds it now, split into the header kept untouched and the body edited. */
+    suspend fun read(path: RelativePath): Outcome<NoteDocument, NotesError> = noteContentStore
+        .readText(vaultPath = vaultPath, path = path)
+        .map { NoteDocument.fromText(text = it) }
 
     fun watch(path: RelativePath) {
         watchJob?.cancel()
@@ -56,7 +61,7 @@ internal class EditorDisk(
         val path = host.state.value.notePath ?: return
         val document = saving.opened ?: return
 
-        val current = openNote(vaultPath = vaultPath, path = path)
+        val current = read(path = path)
 
         if (isUnreadable(outcome = current)) return
         val expected = current.valueOrNull()?.toText()
@@ -76,7 +81,7 @@ internal class EditorDisk(
     suspend fun loadTheirs() {
         val path = host.state.value.notePath ?: return
 
-        val outcome = openNote(vaultPath = vaultPath, path = path)
+        val outcome = read(path = path)
 
         if (isUnreadable(outcome = outcome)) return
 
@@ -104,7 +109,7 @@ internal class EditorDisk(
     suspend fun followRewrite(path: RelativePath, original: String? = null) {
         if (host.state.value.notePath != path) return
 
-        val document = openNote(vaultPath = vaultPath, path = path).valueOrNull() ?: return
+        val document = read(path = path).valueOrNull() ?: return
 
         val isOtherConflict = host.state.value.hasConflict && conflictText != document.toText()
         // An outside change is still waiting for an answer: taking the rewrite would drop it unseen, and the
@@ -166,7 +171,7 @@ internal class EditorDisk(
         val path = host.state.value.notePath ?: return
         val document = saving.opened ?: return
 
-        val current = openNote(vaultPath = vaultPath, path = path)
+        val current = read(path = path)
 
         if (isUnreadable(outcome = current)) return
         val isBack = current is Outcome.Success
@@ -231,7 +236,7 @@ internal class EditorDisk(
     private suspend fun holdsLastSave(): Boolean {
         val path = host.state.value.notePath ?: return false
         if (host.state.value.isDeleted) return false
-        val current = openNote(vaultPath = vaultPath, path = path).valueOrNull()?.toText()
+        val current = read(path = path).valueOrNull()?.toText()
         return current != null && current == saving.onDisk
     }
 }

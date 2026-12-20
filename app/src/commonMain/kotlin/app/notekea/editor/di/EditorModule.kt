@@ -6,7 +6,6 @@ import app.notekea.editor.domain.EditorPreferencesStore
 import app.notekea.editor.domain.GetNoteStatsUseCase
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.domain.OpenNoteUseCase
 import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
@@ -32,14 +31,13 @@ val editorModule = module {
     factoryOf(::AttachFileUseCase)
     factoryOf(::AttachmentTools)
     factoryOf(::ObserveNoteOnDiskUseCase)
-    factoryOf(::OpenNoteUseCase)
     factoryOf(::SaveNoteUseCase)
     factoryOf(::RenameAndUpdateLinksUseCase)
 
     viewModel { parameters ->
         EditorViewModel(
             vaultPath = parameters.get(),
-            openNote = get(),
+            noteContentStore = get(),
             saveNote = get(),
             observeNoteOnDisk = get(),
             renameAndUpdateLinks = get(),
