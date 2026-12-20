@@ -3,23 +3,19 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
 
 /** Reads the code, query, link or video title written in a note as its [PieceContent], and writes it back. */
 object PieceText {
     private const val BACKTICK = '`'
-    private const val EMBED_MARK = "!"
+    private const val EMBED_MARK = MarkdownPatterns.EMBED_MARK
     private const val QUERY_LANGUAGE = "query"
     private const val SCHEME_END = "://"
     private val BRACKETS = Regex(pattern = "[\\[\\]|]")
-    private val FENCE_RUN = Regex(pattern = "(?m)^\\s*(`{3,})")
-    private val MARKDOWN_LINK = Regex(pattern = "\\[([^\\]\\n]*)]\\(([^)\\n]*)\\)")
-    private val MARKDOWN_EMBED = Regex(pattern = "!\\[([^\\]\\n]*)]\\(([^)\\n]+)\\)")
     private val LINK_TITLE = Regex(pattern = "\\s+(?:\"[^\"]*\"|'[^']*')$")
     private val WIDTH = Regex(pattern = "\\|\\s*\\d{1,5}(?:x\\d{1,5})?\\s*$")
-    private val WIKI_EMBED = Regex(pattern = "!\\[\\[([^\\]|\\n]+)(?:\\|[^\\]\\n]*)?]]")
-    private val WIKI_LINK = Regex(pattern = "\\[\\[([^\\]|\\n]+)(?:\\|([^\\]\\n]*))?]]")
 
     /** What [written] holds; null when it is none of them. */
     fun read(written: String): PieceContent? {
@@ -31,28 +27,37 @@ object PieceText {
             return PieceContent.Link(text = alone, address = alone, isNote = false)
         }
 
-        MARKDOWN_EMBED.matchEntire(input = written)?.let { match ->
+        val markdown = MarkdownPatterns.MARKDOWN_LINK.matchEntire(input = written)
+        val isEmbed = markdown?.groupValues?.get(index = 1) == MarkdownPatterns.EMBED_MARK
+
+        if (markdown != null &&
+            isEmbed &&
+            markdown.groupValues[3].isNotEmpty()
+        ) {
             return PieceContent.Title(
-                title = match.groupValues[1],
-                address = match.groupValues[2]
+                title = markdown.groupValues[2],
+                address = markdown.groupValues[3]
             )
         }
 
-        WIKI_LINK.matchEntire(input = written)?.let { match ->
-            // In a table the `|` before the label is escaped, so the target ends with the `\`.
-            val target = match.groupValues[1].removeSuffix(suffix = "\\").trim()
+        MarkdownPatterns.WIKI_LINK
+            .matchEntire(input = written)
+            ?.takeIf { it.groupValues[1].isEmpty() }
+            ?.let { match ->
+                // In a table the `|` before the label is escaped, so the target ends with the `\`.
+                val target = match.groupValues[2].removeSuffix(suffix = "\\").trim()
 
-            return PieceContent.Link(
-                text = match.groupValues[2].ifEmpty { target },
-                address = target,
-                isNote = true
-            )
-        }
+                return PieceContent.Link(
+                    text = match.groupValues[3].ifEmpty { target },
+                    address = target,
+                    isNote = true
+                )
+            }
 
-        return MARKDOWN_LINK.matchEntire(input = written)?.let { match ->
+        return markdown?.takeIf { !isEmbed }?.let { match ->
             PieceContent.Link(
-                text = match.groupValues[1],
-                address = match.groupValues[2],
+                text = match.groupValues[2],
+                address = match.groupValues[3],
                 isNote = false
             )
         }
@@ -92,15 +97,18 @@ object PieceText {
             MarkdownSyntax.LINK_LABEL_SEPARATOR + it
         }.orEmpty()
 
-        WIKI_EMBED.matchEntire(input = written)?.let { match ->
-            return EMBED_MARK + MarkdownSyntax.WIKI_LINK_OPEN + match.groupValues[1] + option +
+        MarkdownPatterns.WIKI_EMBED.matchEntire(input = written)?.let { match ->
+            return EMBED_MARK + MarkdownSyntax.WIKI_LINK_OPEN + match.groupValues[2] + option +
                 MarkdownSyntax.WIKI_LINK_CLOSE
         }
 
-        val match = MARKDOWN_EMBED.matchEntire(input = written) ?: return written
-        val alt = match.groupValues[1].replace(regex = WIDTH, replacement = "")
+        val match = MarkdownPatterns.MARKDOWN_EMBED.matchEntire(input = written)
+            ?.takeIf { it.groupValues[3].isNotEmpty() }
+            ?: return written
 
-        return "$EMBED_MARK[$alt$option](${match.groupValues[2]})"
+        val alt = match.groupValues[2].replace(regex = WIDTH, replacement = "")
+
+        return "$EMBED_MARK[$alt$option](${match.groupValues[3]})"
     }
 
     private fun codeOf(written: String): PieceContent {
@@ -121,9 +129,21 @@ object PieceText {
         }
     }
 
-    /** A fence longer than any the text has, which would close it early. */
+    /** A fence longer than any fence line of the text, which would close it early. */
     private fun fenced(language: String, text: String): String {
-        val longest = FENCE_RUN.findAll(input = text).maxOfOrNull { it.groupValues[1].length } ?: 0
+        val longest = text
+            .split(NEW_LINE_CHAR)
+            .mapNotNull {
+                MarkdownSyntax.FENCE_LINE
+                    .find(input = it)
+                    ?.groupValues
+                    ?.get(index = 1)
+            }
+            .filter {
+                it.first() == BACKTICK
+            }
+            .maxOfOrNull { it.length } ?: 0
+
         val fence = BACKTICK.toString().repeat(n = maxOf(MarkdownSyntax.FENCE.length, longest + 1))
         return fence + language + NEW_LINE + text.trimEnd() + NEW_LINE + fence
     }

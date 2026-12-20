@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableAlignment
 
@@ -30,7 +31,6 @@ class TableText private constructor(
         private const val NEW_LINE = '\n'
         private const val PADDING = ' '
         private const val PIPE = '|'
-        private val WIKI_LINK = Regex(pattern = "\\[\\[[^]]*]]")
 
         /**
          * The table that [text] is, a block as the editor shows it, [offset] into the note; null unless every line is
@@ -98,7 +98,7 @@ class TableText private constructor(
                     pipes.first() == 0 &&
                     pipes.last() == row.lastIndex
 
-            val hasLinkPipe = WIKI_LINK.findAll(input = row).any { link ->
+            val hasLinkPipe = MarkdownPatterns.WIKI_LINK.findAll(input = row).any { link ->
                 pipes.any {
                     it in link.range
                 }

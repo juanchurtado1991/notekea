@@ -3,9 +3,9 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.forEachLineOutsideCode
 import app.notekea.core.domain.markdown.FenceTracker
-import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.YouTubeLinks
+import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.percentDecoded
 
 /**
@@ -25,23 +25,25 @@ class EmbedFinder {
         }
 
         return embeds.filter {
-            val isShown = isFile(target = it.target) || isYouTube(target = it.target)
+            val isShown = EmbedTarget.isFile(target = it.target) || isYouTube(target = it.target)
             if (it.isNote) includeNotes else isShown
         }
     }
 
     private fun embedsOf(line: String, offset: Int): List<Embed> {
-        val code = INLINE_CODE
+        val code = MarkdownPatterns.INLINE_CODE
             .findAll(input = line)
             .map { it.range }
             .toList()
 
-        val found = WIKI_EMBED.findAll(input = line).map {
-            wikiEmbed(match = it, line = line, offset = offset)
-        } +
-            MARKDOWN_EMBED.findAll(input = line).map {
-                markdownEmbed(match = it, line = line, offset = offset)
-            }
+        val wiki = MarkdownPatterns.WIKI_EMBED.findAll(input = line)
+
+        val markdown = MarkdownPatterns.MARKDOWN_EMBED.findAll(input = line).filter {
+            it.groupValues[3].isNotBlank()
+        }
+
+        val found = wiki.map { wikiEmbed(match = it, line = line, offset = offset) } +
+            markdown.map { markdownEmbed(match = it, line = line, offset = offset) }
 
         return found
             .filter { embed ->
@@ -54,11 +56,9 @@ class EmbedFinder {
     }
 
     private fun wikiEmbed(match: MatchResult, line: String, offset: Int): Embed {
-        val option = match.groupValues[2].takeIf {
-            match.groups[2] != null
-        }
+        val option = match.groups[3]?.value
 
-        val target = match.groupValues[1].removeSuffix(suffix = TABLE_ESCAPE).trim()
+        val target = match.groupValues[2].removeSuffix(suffix = TABLE_ESCAPE).trim()
 
         return Embed(
             range = match.range.first + offset..match.range.last + offset,
@@ -76,14 +76,14 @@ class EmbedFinder {
                     ?.get(index = 1)
                     ?.toInt()
             },
-            isNote = !isFile(target = target)
+            isNote = !EmbedTarget.isFile(target = target)
         )
     }
 
     private fun markdownEmbed(match: MatchResult, line: String, offset: Int): Embed {
-        val alt = match.groupValues[1]
+        val alt = match.groupValues[2]
         val width = WIDTH_AFTER_ALT.find(input = alt)
-        val written = match.groupValues[2].trim()
+        val written = match.groupValues[3].trim()
 
         val isInAngles =
             written.startsWith(prefix = ANGLE_OPEN) && written.endsWith(suffix = ANGLE_CLOSE)
@@ -115,24 +115,11 @@ class EmbedFinder {
     // A YouTube video, shown as its card (`![Title](https://youtu.be/…)`, as Obsidian embeds it).
     private fun isYouTube(target: String): Boolean = YouTubeLinks.idOf(url = target) != null
 
-    /** A file, not a note: its name has an extension other than `.md`. */
-    private fun isFile(target: String): Boolean {
-        val name = target.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
-            .substringAfterLast(delimiter = RelativePath.SEPARATOR)
-
-        return EXTENSION.containsMatchIn(input = name) &&
-            !name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION, ignoreCase = true)
-    }
-
     companion object {
         private const val ANGLE_CLOSE = ">"
         private const val ANGLE_OPEN = "<"
         private const val TABLE_ESCAPE = "\\"
-        private val EXTENSION = Regex(pattern = "\\.[A-Za-z0-9]{1,8}$")
-        private val INLINE_CODE = Regex(pattern = "(`+).+?\\1")
-        private val MARKDOWN_EMBED = Regex(pattern = "!\\[([^\\]\\n]*)]\\(([^)\\n]+)\\)")
         private val WIDTH = Regex(pattern = "\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*")
         private val WIDTH_AFTER_ALT = Regex(pattern = "\\|\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*$")
-        private val WIKI_EMBED = Regex(pattern = "!\\[\\[([^\\]|\\n]+)(?:\\|([^\\]\\n]*))?]]")
     }
 }

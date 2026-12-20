@@ -1,10 +1,11 @@
 package app.notekea.editor.presentation.markdown
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.AttachmentKind
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.StudyDeck
+import app.notekea.core.notes.domain.links.EmbedTarget
 
 /**
  * The formats and links of one [line], which starts [offset] characters into the note, in order of precedence: what
@@ -31,17 +32,20 @@ internal class InlineMarkdown(
     }
 
     private fun find(from: Int) {
-        matches(regex = INLINE_CODE, from = from).forEach {
+        matches(regex = MarkdownPatterns.INLINE_CODE, from = from).forEach {
             wrapped(match = it, kind = HighlightKind.CODE_INLINE)
             covered += it.range
         }
 
-        matches(regex = WIKI_LINK, from = from).forEach {
+        matches(regex = MarkdownPatterns.WIKI_LINK, from = from).forEach {
             wikiLink(match = it)
             covered += it.range
         }
 
-        matches(regex = MARKDOWN_LINK, from = from).forEach { markdownLink(match = it) }
+        matches(regex = MarkdownPatterns.MARKDOWN_LINK, from = from).forEach {
+            markdownLink(match = it)
+        }
+
         addresses(from = from)
         val boldItalic = matches(regex = BOLD_ITALIC, from = from, isFormat = true)
         boldItalic.forEach { wrapped(it, HighlightKind.BOLD, HighlightKind.ITALIC) }
@@ -84,16 +88,15 @@ internal class InlineMarkdown(
 
     /** A wiki link shows its label, else its target; an embedded file its caption, never the width it asks for. */
     private fun wikiLink(match: MatchResult) {
-        val label = match.groups[2]!!.range
-        val opening = match.groups[1]!!.value
-        val isEmbed = opening.startsWith(char = EMBED_MARK)
-        val targetStart = match.range.first + opening.indexOf(char = '[') + 2
-        val hasTarget = label.first > targetStart + 1
+        val written = match.groups[3]?.takeIf { it.value.isNotEmpty() }
+        val label = written?.range ?: match.groups[2]!!.range
+        val isEmbed = match.groupValues[1] == MarkdownPatterns.EMBED_MARK
+        val targetStart = match.groups[2]!!.range.first
 
         val isWidth =
             isEmbed &&
-                hasTarget &&
-                WIDTH.matches(input = match.groupValues[2])
+                written != null &&
+                WIDTH.matches(input = written.value)
 
         // In a table the `|` before the width is escaped, and its `\` is no part of the name either.
         val separator = line.substring(
@@ -104,19 +107,13 @@ internal class InlineMarkdown(
 
         val content = if (isWidth) targetStart until separator.length else label
         val target = line.substring(startIndex = targetStart).substringBefore(delimiter = ']')
-        val isFile = isEmbed && isOtherFile(target = target.substringBefore(delimiter = '|'))
+        val isFile = isEmbed && isOtherFile(target = target)
         add(match, content, HighlightKind.WIKI_LINK, isEmbed, isFile)
     }
 
     /** Whether [target] names a file that is not a picture nor a note: it is read in the text as a link. */
-    private fun isOtherFile(target: String): Boolean {
-        val name = target.removeSuffix(suffix = ESCAPE).trim()
-        val isNote = name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION, ignoreCase = true)
-
-        return FILE_EXTENSION.containsMatchIn(input = name) &&
-            !isNote &&
-            AttachmentKind.of(name = name) != AttachmentKind.IMAGE
-    }
+    private fun isOtherFile(target: String): Boolean = EmbedTarget.isFile(target = target) &&
+        AttachmentKind.of(name = EmbedTarget.nameOf(target = target)) != AttachmentKind.IMAGE
 
     /** `[text](target)`: the text is the link; an image without one shows its address. */
     private fun markdownLink(match: MatchResult) {
@@ -124,7 +121,7 @@ internal class InlineMarkdown(
         val written = match.groupValues[2]
         val hasNothing = written.isBlank() && match.groupValues[3].isBlank()
         if (hasNothing) return
-        val isEmbed = match.groupValues[1].startsWith(char = EMBED_MARK)
+        val isEmbed = match.groupValues[1] == MarkdownPatterns.EMBED_MARK
         val width = WIDTH_AFTER_TEXT.find(input = written)?.takeIf { isEmbed }
         val shown = written.length - (width?.value?.length ?: 0)
 
@@ -200,25 +197,20 @@ internal class InlineMarkdown(
     private companion object {
         const val ADDRESS_MARK = "://"
         val BRACKETED_ADDRESS = Regex(pattern = "<(https?://[^\\s<>]+)>")
-        val FILE_EXTENSION = Regex(pattern = "\\.[A-Za-z0-9]{1,8}$")
         val BOLD = Regex(pattern = "(?<!\\\\)(\\*\\*|__)(?=\\S)(.+?)(?<=[^\\s\\\\])(\\1)")
         val BOLD_ITALIC =
             Regex(pattern = "(?<!\\\\)(\\*\\*\\*)(?=[^\\s*])(.+?)(?<=[^\\s*\\\\])(\\*\\*\\*)")
-        const val EMBED_MARK = '!'
         const val ESCAPE = "\\"
         val HIGHLIGHT = Regex(pattern = "(?<!\\\\)(==)(?=\\S)(.+?)(?<=[^\\s\\\\])(==)")
-        val INLINE_CODE = Regex(pattern = "(`+)(.+?)(\\1)")
 
         val ITALIC = Regex(
             pattern = "((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))"
         )
 
-        val MARKDOWN_LINK = Regex(pattern = "(!?\\[)([^\\]\\n]*)]\\(([^)\\n]*)\\)")
         val STRIKETHROUGH = Regex(pattern = "(?<!\\\\)(~~)(?=\\S)(.+?)(?<=[^\\s\\\\])(~~)")
         const val TRIGGERS = "`[*_#~="
         val WIDTH = Regex(pattern = "\\s*\\d{1,5}(?:x\\d{1,5})?\\s*")
         val WIDTH_AFTER_TEXT = Regex(pattern = "\\|\\s*\\d{1,5}(?:x\\d{1,5})?\\s*$")
-        val WIKI_LINK = Regex(pattern = "(!?\\[\\[(?:[^\\]|\\n]*\\|)?)([^\\]\\n]+)(]])")
 
         val FORMATS = listOf(
             HighlightKind.BOLD to BOLD,
