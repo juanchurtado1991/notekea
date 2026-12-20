@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -424,14 +425,17 @@ internal object ChangeChecks {
     private const val REPEATED_PARTS = 5
     private const val REPEATED_SHARE = 4
 
-    // A table's row, a task, a link or an address anywhere in the text: an item of its own.
+    // A table's row, a task, a link or an address anywhere in the text: an item of its own. The model's writing is
+    // read as VaultActionRunner reads a task it writes: a box with no space after it ("- [ ]Buy") is a task's, and a
+    // link left open ("[[Note") a link's.
     private fun hasItems(text: String): Boolean =
         text.lines().any {
-            LineMarks.of(line = it).run {
+            LineMarks.of(line = it, isBoxGapNeeded = false).run {
                 isTableRow || isTask
             }
         } ||
             MarkdownPatterns.LINK.containsMatchIn(input = text) ||
+            MarkdownSyntax.WIKI_LINK_OPEN in text ||
             ADDRESS in text
 
     private const val ADDRESS = "://"
