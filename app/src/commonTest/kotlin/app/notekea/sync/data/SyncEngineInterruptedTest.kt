@@ -52,6 +52,20 @@ class SyncEngineInterruptedTest {
             )
         }
 
+    // The code review of 2026-12-20: the reason was an English sentence written in the data layer, shown untranslated.
+    @Test
+    fun `connecting a vault left in the middle of a merge fails as interrupted, for Settings to say in its words`() =
+        runTest {
+            repository.unfinished = UnfinishedSync(changedHere = listOf(PLAN))
+
+            val connected = engine().connect(settings = SyncSettings(remoteUrl = URL), token = null)
+
+            assertEquals(
+                expected = Outcome.Failure(error = SyncError.Interrupted),
+                actual = connected
+            )
+        }
+
     @Test
     fun `settling a conflict in a vault left in the middle of a merge waits for the repair`() =
         runTest {

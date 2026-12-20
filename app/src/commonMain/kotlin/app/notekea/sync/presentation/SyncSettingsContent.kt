@@ -51,6 +51,7 @@ import app.notekea.resources.sync_disconnect
 import app.notekea.resources.sync_error_address
 import app.notekea.resources.sync_error_auth
 import app.notekea.resources.sync_error_failed
+import app.notekea.resources.sync_error_interrupted
 import app.notekea.resources.sync_error_offline
 import app.notekea.resources.sync_interval
 import app.notekea.resources.sync_intro
@@ -274,6 +275,7 @@ private fun messageOf(error: SyncError): String = when (error) {
     SyncError.AuthFailed -> stringResource(resource = Res.string.sync_error_auth)
     SyncError.Offline -> stringResource(resource = Res.string.sync_error_offline)
     SyncError.BadAddress -> stringResource(resource = Res.string.sync_error_address)
+    SyncError.Interrupted -> stringResource(resource = Res.string.sync_error_interrupted)
     is SyncError.Failed -> stringResource(resource = Res.string.sync_error_failed, error.message)
 }
 
