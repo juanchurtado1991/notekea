@@ -77,7 +77,9 @@ internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
 /** [line] of Markdown as it reads: without heading, quote and callout marks, links as their names, bold as words. */
 private fun readable(line: String): String = line
     .replace(MARKS, "")
-    .replace(MarkdownPatterns.WIKI_LINK) { it.groups[3]?.value ?: it.groupValues[2] }
+    .replace(MarkdownPatterns.WIKI_LINK) {
+        it.groups[3]?.value ?: it.groupValues[2]
+    }
     .replace(EMPHASIS, "")
 
 @Preview

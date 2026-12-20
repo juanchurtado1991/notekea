@@ -44,7 +44,9 @@ class FrontmatterReader {
             tags = tags,
             aliases = valuesOf(blocks = blocks, keys = ALIAS_KEYS, separators = ALIAS_SEPARATORS),
             title = blockOf(blocks = blocks, keys = TITLE_KEYS)
-                ?.let { yamlOf(block = it) as? YamlNode.Text }
+                ?.let {
+                    yamlOf(block = it) as? YamlNode.Text
+                }
                 ?.text
                 ?.trim()
                 ?.ifBlank { null }
@@ -64,11 +66,18 @@ class FrontmatterReader {
             null -> emptyList()
         }
 
-        return values.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        return values
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
     }
 
-    private fun blockOf(blocks: List<FrontmatterBlocks.Block>, keys: Set<String>): FrontmatterBlocks.Block? =
-        blocks.firstOrNull { it.key?.lowercase() in keys }
+    private fun blockOf(
+        blocks: List<FrontmatterBlocks.Block>,
+        keys: Set<String>
+    ): FrontmatterBlocks.Block? = blocks.firstOrNull {
+        it.key?.lowercase() in keys
+    }
 
     /** A property's [block] as YAML reads it: a list, a text, or null for anything else. */
     private fun yamlOf(block: FrontmatterBlocks.Block): YamlNode? {
@@ -104,11 +113,17 @@ class FrontmatterReader {
 
         if (isItems) {
             // An empty item, or one that is only a comment, is no item.
-            val items = lines.mapNotNull { scalarOf(text = it.removePrefix(prefix = YamlValues.ITEM_MARK).trim()) }
+            val items = lines.mapNotNull {
+                scalarOf(text = it.removePrefix(prefix = YamlValues.ITEM_MARK).trim())
+            }
+
             return YamlNode.Items(items = items)
         }
 
-        val isText = lines.none { it.startsWith(prefix = YamlValues.ITEM_MARK) || KEY_PART in it }
+        val isText = lines.none {
+            it.startsWith(prefix = YamlValues.ITEM_MARK) || KEY_PART in it
+        }
+
         val text = (listOf(inline) + lines).joinToString(separator = SPACE)
 
         return if (isText) scalarOf(text = text)?.let { YamlNode.Text(text = it) } else null

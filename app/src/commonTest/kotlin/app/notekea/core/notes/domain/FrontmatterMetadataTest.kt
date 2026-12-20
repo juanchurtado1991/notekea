@@ -97,10 +97,7 @@ class FrontmatterMetadataTest {
             title: "   "
             """.trimIndent()
 
-        assertEquals(
-            expected = NoteMetadata.NONE,
-            actual = parse(yaml = yaml)
-        )
+        assertEquals(expected = NoteMetadata.NONE, actual = parse(yaml = yaml))
 
         assertEquals(
             expected = "Kept",
@@ -121,7 +118,11 @@ class FrontmatterMetadataTest {
         val yaml = "tags: #recipe\naliases:\n- Arepa\n-\n- \"Arepas, reina\"\ntitle: ~"
 
         assertEquals(
-            expected = NoteMetadata(tags = emptyList(), aliases = listOf("Arepa", "Arepas, reina"), title = null),
+            expected = NoteMetadata(
+                tags = emptyList(),
+                aliases = listOf("Arepa", "Arepas, reina"),
+                title = null
+            ),
             actual = parse(yaml = yaml)
         )
     }
