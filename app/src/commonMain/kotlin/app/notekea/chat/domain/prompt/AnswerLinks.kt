@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.frame.FrameWords
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.web.domain.WebHost
 
 /**
@@ -56,7 +57,8 @@ internal object AnswerLinks {
     private const val WORDS = 2
     private const val WHERE = 3
 
-    private val LINK = Regex(pattern = "([ \\t]*)\\[([^\\]]*)]\\((https?://[^)\\s]*)\\)")
+    // A web link and the spaces before it: BEFORE, then the link's WORDS and WHERE it leads.
+    private val LINK = Regex(pattern = "([ \\t]*)${MarkdownPatterns.WEB_LINK.pattern}")
 
     private val BARE = Regex(pattern = "\\[(https?://[^\\]\\s]+)](?!\\()")
 

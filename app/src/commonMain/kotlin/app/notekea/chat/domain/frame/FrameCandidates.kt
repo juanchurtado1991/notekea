@@ -63,7 +63,7 @@ internal object FrameCandidates {
     fun optionOf(candidate: Candidate): String {
         val path = candidate.path.bare()
 
-        val title = candidate.title.removePrefix(prefix = "# ").trim()
+        val title = LineMarks.of(line = candidate.title).headingTitle
 
         val named = FrameWords.of(text = candidate.path.nameWithoutExtension)
 
@@ -84,7 +84,7 @@ internal object FrameCandidates {
             .map { it.trim() }
             .filter {
                 it.isNotEmpty() &&
-                    !it.startsWith(prefix = "#") &&
+                    !LineMarks.of(line = it).isHeadingOrTag &&
                     touches(line = it, words = words)
             }
             .map { it.take(n = ENTRY) }
@@ -164,7 +164,7 @@ internal object FrameCandidates {
         .map { it.trim() }
         .firstOrNull {
             it.isNotEmpty() &&
-                !it.startsWith(prefix = MarkdownSyntax.HEADING_MARK) &&
+                !LineMarks.of(line = it).isHeadingOrTag &&
                 !MarkdownSyntax.RULE_LINE.matches(input = it)
         }
         .orEmpty()

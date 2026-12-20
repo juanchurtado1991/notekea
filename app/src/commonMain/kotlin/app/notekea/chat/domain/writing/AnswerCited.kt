@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
  * Text appended from the web cites its pages, by the code, never left to the model. A line the last answer backs gets
@@ -65,7 +66,7 @@ internal object AnswerCited {
             LINK
                 .findAll(input = line)
                 .map { link ->
-                    link.groupValues[1] to said
+                    link.groupValues[MarkdownPatterns.WEB_ADDRESS_GROUP] to said
                 }
                 .toList()
         }
@@ -83,5 +84,5 @@ internal object AnswerCited {
             }
     }
 
-    private val LINK = Regex(pattern = "\\[[^\\]]*]\\((https?://[^)\\s]+)\\)")
+    private val LINK = MarkdownPatterns.WEB_LINK
 }

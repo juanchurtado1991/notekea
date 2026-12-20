@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.reading
 
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.OutlineFinder
 
 /**
@@ -38,7 +39,8 @@ internal object TextOutline {
 
     /** The part [section] names: its heading as written, else the first heading that holds those words. */
     fun find(parts: List<OutlinePart>, section: String): OutlinePart? {
-        val wanted = section.trim().trimStart('#', ' ').lowercase()
+        val asked = LineMarks.of(line = section.trim())
+        val wanted = (if (asked.isHeading) asked.headingTitle else section.trim()).lowercase()
 
         val named = parts.filter { it.level > 0 }
 

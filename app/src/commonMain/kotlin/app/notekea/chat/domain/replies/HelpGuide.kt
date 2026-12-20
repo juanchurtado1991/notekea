@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.replies
 
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -32,14 +33,30 @@ class HelpGuide(val topics: List<HelpTopic>) {
         private val COMMENT = Regex(pattern = "<!--.*?-->", option = RegexOption.DOT_MATCHES_ALL)
 
         /** The guide in [markdown]: everything before the first `# ` heading is left out. */
-        fun of(markdown: String): HelpGuide = HelpGuide(
-            topics = COMMENT
+        fun of(markdown: String): HelpGuide {
+            val blocks = mutableListOf<MutableList<String>>()
+
+            COMMENT
                 .replace(input = markdown, replacement = "")
-                .split("\n# ")
-                .map { it.removePrefix(prefix = "# ").trim() }
-                .filter { it.isNotEmpty() }
-                .map { topicOf(block = it) }
-        )
+                .lines()
+                .forEach { line ->
+                    val marks = LineMarks.of(line = line)
+                    val isTopic = marks.headingLevel == 1 && marks.blockStart == 0
+
+                    if (isTopic) {
+                        blocks += mutableListOf(marks.headingTitle)
+                    } else {
+                        blocks.lastOrNull()?.add(line)
+                    }
+                }
+
+            return HelpGuide(
+                topics = blocks
+                    .map { it.joinToString(separator = "\n").trim() }
+                    .filter { it.isNotEmpty() }
+                    .map { topicOf(block = it) }
+            )
+        }
 
         /** [text] with every `{name}` written as [shortcuts] has it; a name it lacks stays as it was. */
         fun filled(
