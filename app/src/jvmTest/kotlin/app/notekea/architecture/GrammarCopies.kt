@@ -22,8 +22,10 @@ internal class GrammarCopies(
     private val values = SourceValues(kotlin = KotlinSource(source = source), core = core)
     private val kotlin = values.kotlin
     private val tokens = kotlin.tokens
-    private val openers = openersOf()
+    private val operands = TokenOperands(values = values)
+    private val openers = operands.openers
     private val found = mutableListOf<GrammarCopy>()
+    private val tests = StartTests(operands = operands)
 
     /** Each copy, in the file's order. */
     fun copies(): List<GrammarCopy> {
@@ -33,10 +35,14 @@ internal class GrammarCopies(
             when {
                 text == "when" -> branches(at = at)
                 text == "==" || text == "!=" -> compared(at = at)
-                (text == "in" || text == "!in") && !isLoop(at = at) -> held(at = at)
+                (text == "in" || text == "!in") && !operands.isLoop(at = at) -> held(at = at)
                 text == "all" && textOf(at = at + 1) == "{" -> rule(at = at)
                 tokens[at].isName && textOf(at = at + 1) == "(" -> call(at = at)
             }
+        }
+
+        tests.markerSets().forEach { (at, chars) ->
+            add(at = at, texts = chars, held = listOf("list"))
         }
 
         return found.distinct().sortedBy { it.line }
@@ -57,16 +63,17 @@ internal class GrammarCopies(
         )
 
         val first = arguments.take(n = 1)
-        val receiver = if (isMember) before(at = at - 1) else null
+        val receiver = if (isMember) operands.before(at = at - 1) else null
         val isRegexAnchored = isAnchoredAt(name = at, close = close)
-        val isAnchored = name in TextReads.ANCHORING
 
-        // A web address's `#` is its fragment's: `url.substringBefore('#')`.
-        val isAddress = receiver?.let { isAddressNamed(range = it) } == true
+        // A call with no receiver in a text's extension or scope reads it: `fun String.x() = startsWith("> ")`.
+        val isTextRead = isMember || (name in TextReads.ALL && operands.isTextScope(at = at))
 
         val isConverter = name in TextReads.CONVERTERS && isMember
-        val isRegex = (name == "Regex" && !isMember) || (name == "compile" && owner == "Pattern")
-        val judged = if (name in TextReads.READ_FIRST) first else arguments
+        val isKotlinText = owner == "text" && textOf(at = at - 4) == "kotlin"
+
+        val isRegex =
+            (name == "Regex" && (!isMember || isKotlinText)) || (name == "compile" && owner == "Pattern")
 
         when {
             isRegex -> {
@@ -81,18 +88,47 @@ internal class GrammarCopies(
                 read(ranges = first)
             }
 
-            name == "matches" && isMember -> {
+            name == "matches" && isTextRead -> {
                 read(ranges = first, isPattern = true, isAnchored = true)
             }
 
-            name in TextReads.ALL && isMember -> {
-                read(ranges = judged, isAnchored = isAnchored, isAddress = isAddress)
+            name in TextReads.ALL && isTextRead -> {
+                textRead(name = name, arguments = arguments, receiver = receiver)
             }
         }
 
-        val isCollectionRead = name in TextReads.IN_COLLECTION && isMember
+        if (receiver != null) {
+            calledOn(at = at, close = close, arguments = arguments, receiver = receiver)
+        }
 
-        if (isCollectionRead && receiver != null) {
+        if (isTextRead) cut(at = at, arguments = arguments)
+    }
+
+    // A read of a text by [arguments]: its tokens; a web address's `#` is its fragment's (`url.substringBefore('#')`).
+    private fun textRead(name: String, arguments: List<Pair<Int, Int>>, receiver: Pair<Int, Int>?) {
+        val isAddress = receiver?.let { isAddressNamed(range = it) } == true
+
+        val judged = if (name in TextReads.READ_FIRST) arguments.take(n = 1) else arguments
+
+        read(
+            ranges = judged,
+            isAnchored = name in TextReads.ANCHORING,
+            isAddress = isAddress
+        )
+    }
+
+    // A call on [receiver]: a collection that holds what is looked for (`listOf("---").contains(line)`), and a
+    // `startsWith` an `||` chain may join to others ([chains]).
+    private fun calledOn(
+        at: Int,
+        close: Int,
+        arguments: List<Pair<Int, Int>>,
+        receiver: Pair<Int, Int>
+    ) {
+        val name = tokens[at].text
+        val first = arguments.firstOrNull()
+
+        if (name in TextReads.IN_COLLECTION) {
             read(
                 ranges = listOf(receiver),
                 isCollectionOnly = true,
@@ -100,14 +136,55 @@ internal class GrammarCopies(
                 isWhole = true
             )
 
-            markerSet(
-                at = at,
-                subject = first.firstOrNull(),
-                ranges = listOf(receiver)
-            )
+            markerSet(at = at, subject = first, ranges = listOf(receiver))
         }
 
-        if (name in TextReads.TRIMS && isMember) trimmedMarkers(at = at, ranges = arguments)
+        if (name == "startsWith" && first != null) {
+            tested(
+                start = receiver.first,
+                end = close + 1,
+                subject = receiver,
+                value = first
+            )
+        }
+    }
+
+    // A line cut at a table's pipes (`l.split('|')`), or trimmed of a link's brackets (`trim('[', ']')`) or of
+    // emphasis stars (`trim('*')`), or of a list's markers at its start ([trimmedMarkers]).
+    private fun cut(at: Int, arguments: List<Pair<Int, Int>>) {
+        val name = tokens[at].text
+        val chars = arguments.flatMap { valueOf(range = it)?.texts.orEmpty() }
+        val isRowCut = name in TextReads.SPLITS && chars == listOf(PIPE)
+        val isTrim = name in TextReads.ALL_TRIMS
+
+        val isLinkTrim =
+            isTrim &&
+                "[" in chars &&
+                "]" in chars
+
+        when {
+            isRowCut -> add(at = at, texts = chars, held = listOf(PIPE))
+            isLinkTrim -> add(at = at, texts = chars, held = listOf("[["))
+            isTrim && STAR in chars -> add(at = at, texts = chars, held = listOf(STAR))
+        }
+
+        if (name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
+    }
+
+    // A test of a line's start in an `||` chain: `l.first() == '*'`, `l.startsWith('-')`, from [start] to [end].
+    private fun tested(start: Int, end: Int, subject: Pair<Int, Int>, value: Pair<Int, Int>) {
+        val texts = valueOf(range = value)?.texts ?: return
+
+        val words = (subject.first until subject.second).joinToString(separator = "") {
+            textOf(at = it)
+        }
+
+        tests.add(
+            start = start,
+            end = end,
+            subject = words,
+            chars = texts.map { it.take(n = 1) }
+        )
     }
 
     // A set of chars trimmed off a line's start that holds a list's marker with a blank or another marker:
@@ -195,8 +272,8 @@ internal class GrammarCopies(
 
     // `a == b`: either side read by the other, whole; a line's first character compared with a table's pipe.
     private fun compared(at: Int) {
-        val left = before(at = at)
-        val right = after(at = at)
+        val left = operands.before(at = at)
+        val right = operands.after(at = at)
 
         read(
             ranges = listOfNotNull(left, right),
@@ -206,17 +283,21 @@ internal class GrammarCopies(
 
         if (left != null && right != null) {
             listOf(left to right, right to left).forEach { (subject, other) ->
+                val isFirst = isFirstChar(range = subject)
                 val isPipe = valueOf(range = other)?.texts == listOf(PIPE)
-                val isRow = isPipe && isFirstChar(range = subject)
-                if (isRow) add(at = at, texts = listOf(PIPE), held = listOf(PIPE))
+                if (isPipe && isFirst) add(at = at, texts = listOf(PIPE), held = listOf(PIPE))
+
+                if (isFirst) {
+                    tested(start = left.first, end = right.second, subject = subject, value = other)
+                }
             }
         }
     }
 
     // `a in b`: what is looked for, and the collection (whole, so anchored) or text it is looked for in.
     private fun held(at: Int) {
-        val left = before(at = at)
-        val right = after(at = at)
+        val left = operands.before(at = at)
+        val right = operands.after(at = at)
         val isCollection = right?.let { valueOf(range = it)?.isCollection } == true
 
         read(
@@ -260,7 +341,7 @@ internal class GrammarCopies(
 
             if (!isElse) markerSet(at = start, subject = subject, ranges = conditions)
 
-            start = branchEnd(
+            start = operands.branchEnd(
                 from = arrow + 1,
                 end = end
             )
@@ -316,19 +397,6 @@ internal class GrammarCopies(
         if (isRule) add(at = at, texts = listOf("all { == '$char' }"), held = listOf("---"))
     }
 
-    private fun branchEnd(from: Int, end: Int): Int {
-        if (textOf(at = from) == "{") return values.pairOf(index = from) + 1
-        var at = from
-
-        while (at < end) {
-            val isNextBranch = (at > from && tokens[at].isLineStart) || textOf(at = at) == ";"
-            if (isNextBranch) return if (textOf(at = at) == ";") at + 1 else at
-            at = if (textOf(at = at) in OPENERS) values.pairOf(index = at) + 1 else at + 1
-        }
-
-        return at
-    }
-
     // The value of the tokens [range]: a lambda's `it` is the value of what the lambda is called on.
     private fun valueOf(range: Pair<Int, Int>): SourceValue? {
         val (from, to) = range
@@ -350,7 +418,9 @@ internal class GrammarCopies(
             return null
         }
 
-        return before(at = open - 2)?.let { values.valueOf(from = it.first, to = it.second) }
+        return operands.before(at = open - 2)?.let {
+            values.valueOf(from = it.first, to = it.second)
+        }
     }
 
     // Whether [range] is a line's first character: `l.first()`, `l[0]`, `l.getOrNull(0)`, `l.take(1)`,
@@ -369,10 +439,12 @@ internal class GrammarCopies(
 
         if (to - from != 1 || !tokens[from].isName) return false
 
+        // A value set before [from], not the one it is in (`val line = line.trim()`).
         val declared = (0 until from).lastOrNull {
             textOf(at = it) == "val" &&
                 textOf(at = it + 1) == tokens[from].text &&
-                textOf(at = it + 2) == "="
+                textOf(at = it + 2) == "=" &&
+                SourceValues.statementEnd(tokens = tokens, from = it + 3) <= from
         } ?: return false
 
         return isFirstChar(
@@ -383,86 +455,7 @@ internal class GrammarCopies(
         )
     }
 
-    // `for (x in xs)` is a loop, not a test.
-    private fun isLoop(at: Int): Boolean = openers[at] > 0 && textOf(at = openers[at] - 1) == "for"
-
-    // The operand that ends right before the token at [at]: `line.first()`, `MarkdownSyntax.QUOTE`, `"#"`.
-    private fun before(at: Int): Pair<Int, Int>? {
-        var start = at
-
-        while (start > 0) {
-            val previous = tokens[start - 1]
-            val text = textOf(at = start - 1)
-            val isPart = previous.literal != null || (previous.isName && text !in KEYWORDS)
-
-            val isLineBreak =
-                tokens[start].isLineStart &&
-                    text !in MEMBER &&
-                    textOf(at = start) !in MEMBER
-
-            if (isLineBreak && start < at) break
-
-            start = when {
-                text == ")" || text == "]" -> {
-                    values.pairOf(index = start - 1).takeIf { it >= 0 } ?: return null
-                }
-
-                isPart ||
-                    text in MEMBER ||
-                    text == "!!" -> {
-                    start - 1
-                }
-
-                else -> {
-                    break
-                }
-            }
-        }
-
-        return (start to at).takeIf { start < at }
-    }
-
-    // The operand that starts right after the token at [at].
-    private fun after(at: Int): Pair<Int, Int>? {
-        var end = at + 1
-
-        while (end < tokens.size) {
-            val token = tokens[end]
-            val text = textOf(at = end)
-            val isFirst = end == at + 1
-            val isChained = !isFirst && tokens[end - 1].text in MEMBER
-
-            end = when {
-                isFirst && (token.literal != null || (token.isName && text !in KEYWORDS)) -> end + 1
-                isChained && token.isName -> end + 1
-                !isFirst && (text in MEMBER || text == "!!") -> end + 1
-                text == "(" && (isFirst || tokens[end - 1].isName) -> values.pairOf(index = end) + 1
-                text == "[" && !isFirst -> values.pairOf(index = end) + 1
-                else -> break
-            }
-        }
-
-        return (at + 1 to end).takeIf {
-            end > at + 1
-        }
-    }
-
-    private fun textOf(at: Int): String = tokens.getOrNull(index = at)?.let {
-        it.literal?.let { "" } ?: it.text
-    } ?: ""
-
-    // The innermost bracket each token is in, by its index; -1 at the file's top.
-    private fun openersOf(): IntArray {
-        val open = ArrayDeque<Int>()
-
-        return IntArray(size = tokens.size) { at ->
-            val text = textOf(at = at)
-            if (text in CLOSERS) open.removeLastOrNull()
-            val opener = open.lastOrNull() ?: -1
-            if (text in OPENERS) open.addLast(at)
-            opener
-        }
-    }
+    private fun textOf(at: Int): String = operands.textOf(at = at)
 
     private fun add(at: Int, texts: List<String>, held: List<String>) {
         if (held.isEmpty()) return
@@ -510,13 +503,11 @@ internal class GrammarCopies(
 
     companion object {
         private const val PIPE = "|"
-        private val MEMBER = setOf(".", "?.")
-        private val OPENERS = setOf("(", "[", "{")
-        private val CLOSERS = setOf(")", "]", "}")
+        private const val STAR = "*"
+        private val MEMBER = TokenOperands.MEMBER
+        private val CLOSERS = TokenOperands.CLOSERS
         private val DECLARATIONS = setOf("fun", "val", "var")
         private val KINDS = setOf("is", "!is")
-        private val KEYWORDS =
-            setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
         private const val RULE_CHARS = "-*_="
         private const val TEST_TOKENS = 3
     }
