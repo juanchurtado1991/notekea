@@ -1,6 +1,5 @@
 package app.notekea.editor.presentation.view
 
-import androidx.compose.foundation.text.input.delete
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -13,14 +12,18 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.editor.domain.CardKind
-import app.notekea.editor.domain.CardLines
 import app.notekea.editor.domain.NoteCard
+import app.notekea.editor.presentation.model.EditorIntent
 
 /**
  * The keys of a selected card, which is never edited as text: an arrow leaves it (with Shift it selects on), Enter
- * adds a line under it, and Backspace or Delete takes it out of the note with its line.
+ * adds a line under it, and Backspace or Delete takes it out of the note with its line, as its menu does
+ * ([EditorIntent.OnCardRemove]).
  */
-internal class CardKeys(private val page: EditorPageState) {
+internal class CardKeys(
+    private val page: EditorPageState,
+    private val onIntent: (EditorIntent) -> Unit
+) {
     /** False while no card is selected, and for the keys that are not the card's. */
     fun onKey(event: KeyEvent): Boolean {
         val card = page.card ?: return false
@@ -55,7 +58,8 @@ internal class CardKeys(private val page: EditorPageState) {
 
             Key.Backspace, Key.Delete -> {
                 // Study cards go one by one, from their menu: a key would take all of them.
-                if (card.kind != CardKind.DECK) remove(card = card)
+                val isAlone = card.kind != CardKind.DECK
+                if (isAlone) onIntent(EditorIntent.OnCardRemove(range = card.range))
             }
 
             Key.Tab -> {}
@@ -82,18 +86,5 @@ internal class CardKeys(private val page: EditorPageState) {
     private fun addLine(card: NoteCard) = page.buffer.edit {
         replace(start = card.end, end = card.end, text = NEW_LINE)
         selection = TextRange(index = card.end + 1)
-    }
-
-    private fun remove(card: NoteCard) {
-        val line = CardLines.lineOf(text = page.buffer.text, range = card.range)
-
-        page.buffer.edit {
-            delete(
-                start = line.first,
-                end = line.last + 1
-            )
-
-            selection = TextRange(index = line.first)
-        }
     }
 }

@@ -14,6 +14,7 @@ import app.notekea.editor.presentation.model.EditorIntent
  */
 internal class EditorCards(
     private val host: EditorHost,
+    private val textEdits: EditorTextEdits,
     private val handCards: HandCards
 ) {
     fun on(intent: EditorIntent.Card) {
@@ -38,13 +39,7 @@ internal class EditorCards(
 
     private fun open() {
         if (!host.state.value.isEditable) return
-        val selection = host.buffer.selection
-
-        val selected = host
-            .buffer
-            .text
-            .substring(startIndex = selection.min, endIndex = selection.max)
-
+        val selected = textEdits.selectedText()
         // The note's own cards, selected, are no answer.
         val isDeck = NoteCard.of(text = selected, start = 0, isDeck = true) != null
         val answer = if (isDeck) "" else selected.trim()
@@ -53,44 +48,25 @@ internal class EditorCards(
 
     private fun edit(range: IntRange) {
         if (!host.state.value.isEditable) return
-        val written = lineAt(range = range) ?: return
+        val written = textEdits.textAt(range = range) ?: return
         val card = CardLine.of(line = written) ?: return
         val draft = CardDraft(card.answer, card.question, range = range, written = written)
         host.reduce { it.copy(cardDraft = draft) }
     }
 
-    private fun lineAt(range: IntRange): String? {
-        val text = host.buffer.text
-
-        val isInside =
-            range.first >= 0 &&
-                range.last < text.length &&
-                !range.isEmpty()
-
-        if (!isInside) return null
-
-        return text.substring(
-            startIndex = range.first,
-            endIndex = range.last + 1
-        )
-    }
-
     /** Writes the card of [draft] again, unless its line is no longer the one the dialog opened with. */
     private fun rewrite(draft: CardDraft, question: String, answer: String) {
         val range = draft.range ?: return
-        if (lineAt(range = range) != draft.written) return
 
-        host.buffer.edit {
-            replace(
-                start = range.first,
-                end = range.last + 1,
-                text = CardLine.rewritten(
-                    line = draft.written,
-                    question = question,
-                    answer = answer
-                )
+        textEdits.replaceIfStill(
+            range = range,
+            written = draft.written,
+            replacement = CardLine.rewritten(
+                line = draft.written,
+                question = question,
+                answer = answer
             )
-        }
+        )
     }
 
     private fun add(question: String, answer: String) {

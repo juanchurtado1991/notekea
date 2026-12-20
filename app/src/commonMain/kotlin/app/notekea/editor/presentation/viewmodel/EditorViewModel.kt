@@ -83,7 +83,7 @@ class EditorViewModel(
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host = host, textEdits = textEdits)
     private val pieces = EditorPieces(host, textEdits, files::addVideo, files::describeVideo)
-    private val cards = EditorCards(host = host, handCards = handCards)
+    private val cards = EditorCards(host = host, textEdits = textEdits, handCards = handCards)
 
     private var autosaveJob: Job? = null
 

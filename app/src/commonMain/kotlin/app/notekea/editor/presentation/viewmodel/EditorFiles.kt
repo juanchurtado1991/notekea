@@ -389,13 +389,9 @@ internal class EditorFiles(
     private fun locate(embed: Embed) {
         val note = host.state.value.notePath ?: return
 
-        val text = host.buffer.text.toString()
-
         // An embed inside an embedded note is at a place of that note's text, not of this one: past its end it
-        // stopped the editor, and within it another text would be replaced (the code review of 2026-11-13).
-        val isHere = embed.range.first >= 0 && embed.range.last < text.length
-        if (!isHere) return
-        val written = text.substring(range = embed.range)
+        // stopped the editor, and within it another text would be replaced.
+        val written = textEdits.textAt(range = embed.range) ?: return
         if (!written.startsWith(prefix = "![")) return
 
         host.launch {
@@ -415,28 +411,14 @@ internal class EditorFiles(
 
                 is Outcome.Success -> {
                     if (host.state.value.isOpen(path = note)) {
-                        replaceEmbed(embed = embed, written = written, replacement = attached.value)
+                        textEdits.replaceIfStill(
+                            range = embed.range,
+                            written = written,
+                            replacement = attached.value
+                        )
                     }
                 }
             }
-        }
-    }
-
-    /** Writes [replacement] where [embed] was, unless the text there changed meanwhile. */
-    private fun replaceEmbed(embed: Embed, written: String, replacement: String) {
-        val text = host.buffer.text.toString()
-
-        val isEmbedChanged =
-            embed.range.last >= text.length || text.substring(range = embed.range) != written
-
-        if (isEmbedChanged) return
-
-        host.buffer.edit {
-            replace(
-                start = embed.range.first,
-                end = embed.range.last + 1,
-                text = replacement
-            )
         }
     }
 

@@ -79,11 +79,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
             action = action
         )
 
-        host.buffer.edit {
-            replace(start = edit.start, end = edit.end, text = edit.replacement)
-            this.selection = TextRange(start = edit.selectionStart, end = edit.selectionEnd)
-        }
-
+        apply(edit = edit)
         host.emit(effect = EditorEffect.FocusText)
     }
 
@@ -99,7 +95,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
             action = action
         ) ?: return
 
-        write(edit = edit)
+        apply(edit = edit)
     }
 
     /** A table changed from the cursor's cell: a row or a column added or deleted, a column aligned. */
@@ -112,14 +108,50 @@ internal class EditorTextEdits(private val host: EditorHost) {
             action = action
         ) ?: return
 
-        write(edit = edit)
+        apply(edit = edit)
     }
 
-    private fun write(edit: TextEdit) {
+    /** Makes [edit] in the text as one edit, undone in one step, and selects what it says. */
+    fun apply(edit: TextEdit) {
         host.buffer.edit {
             replace(start = edit.start, end = edit.end, text = edit.replacement)
             selection = TextRange(start = edit.selectionStart, end = edit.selectionEnd)
         }
+    }
+
+    /** The text at [range], or null when the range is empty or no longer inside the text. */
+    fun textAt(range: IntRange): String? {
+        val text = host.buffer.text
+
+        val isInside =
+            range.first >= 0 &&
+                range.last < text.length &&
+                !range.isEmpty()
+
+        if (!isInside) return null
+
+        return text.substring(startIndex = range.first, endIndex = range.last + 1)
+    }
+
+    /**
+     * Writes [replacement] at [range] unless the text there is no longer what was [written] (the note changed since it
+     * was read); nothing when they are the same. Whether it was written.
+     */
+    fun replaceIfStill(range: IntRange, written: String, replacement: String): Boolean {
+        val isWritten = textAt(range = range) == written && written != replacement
+        if (!isWritten) return false
+
+        host.buffer.edit {
+            replace(start = range.first, end = range.last + 1, text = replacement)
+        }
+
+        return true
+    }
+
+    /** The selected text, as it is written. */
+    fun selectedText(): String {
+        val selection = host.buffer.selection
+        return host.buffer.text.substring(startIndex = selection.min, endIndex = selection.max)
     }
 
     /** A picker is opened ([effect]) and will take the keyboard: the selection is kept for what it chooses. */
@@ -193,13 +225,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
     /** The selected text as the tag picker's first search, when it is a short phrase on one line. */
     fun selectedForTag(): String {
-        val selection = host.buffer.selection
-
-        val selected = host
-            .buffer
-            .text
-            .substring(startIndex = selection.min, endIndex = selection.max)
-            .trim()
+        val selected = selectedText().trim()
 
         return selected.takeIf {
             NEW_LINE_CHAR !in it && it.length <= MAX_TAG_QUERY
