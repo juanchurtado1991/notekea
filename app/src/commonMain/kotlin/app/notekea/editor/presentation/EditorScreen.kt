@@ -9,7 +9,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +20,7 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.BeforeWindowClose
 import app.notekea.core.presentation.platform.WindowShortcut
+import app.notekea.core.presentation.requestFocusWhenLaidOut
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
@@ -31,14 +31,14 @@ import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import kotlinx.coroutines.channels.Channel
 
+private const val FOCUS_FRAMES = 5
 private const val PREVIEW_HEIGHT_DP = 420
 private const val PREVIEW_WIDTH_DP = 720
 
 /**
- * Editor entry point for [notePath] in one pane: opens it (saving the previous note first) and saves before the window
- * closes and when the editor leaves the screen. Shortcuts work in the pane the keyboard is in ([isActive]), and only
- * its note shows the [footer] and takes the [outlineFocus]. The [viewModel] belongs to the vault's pane, so it outlives
- * one note. [onHeadingReveal] runs before an outline heading is scrolled to, for the window to uncover the note.
+ * Editor entry point for [notePath] in one pane: opens it (saving the previous one first) and saves before the window
+ * closes or the editor leaves. Only the pane with the keyboard ([isActive]) takes shortcuts, the [footer] and the
+ * [outlineFocus]; [onHeadingReveal] runs before an outline heading is scrolled to, for the window to uncover the note.
  */
 @Composable
 fun EditorScreen(
@@ -61,7 +61,9 @@ fun EditorScreen(
 
     val textFocusRequester = remember { FocusRequester() }
 
-    val onIntent: (EditorIntent) -> Unit = remember(viewModel) { viewModel::onIntent }
+    val onIntent: (EditorIntent) -> Unit = remember(viewModel) {
+        viewModel::onIntent
+    }
 
     LaunchedEffect(notePath) {
         callbacks.onBeforeOpen(notePath)
@@ -157,23 +159,10 @@ private fun EditorEffects(
     }
 }
 
-/**
- * Gives the keyboard to the note's text once the text field that replaced the loading skeleton is there, which takes
- * more than one frame.
- */
+/** Gives the keyboard to the note's text once the text field that replaced the loading skeleton is laid out. */
 private suspend fun focusText(requester: FocusRequester) {
-    repeat(times = FOCUS_FRAMES) {
-        withFrameNanos { }
-
-        try {
-            if (requester.requestFocus()) return
-        } catch (_: IllegalStateException) {
-            // The text is not shown yet, or the note failed to open or was closed meanwhile.
-        }
-    }
+    requester.requestFocusWhenLaidOut(frames = FOCUS_FRAMES)
 }
-
-private const val FOCUS_FRAMES = 5
 
 /** Save, Find in note, Source and toggling a task work whatever has focus while the editor's pane is active. */
 @Composable
