@@ -181,35 +181,45 @@ Done:
   after decoding; reads of what is no Markdown are listed under "Kept apart". Writing Markdown is free: literals,
   templates, `+`, `buildString`, prompts, previews and core's named constants used to write are never flagged.
   **What it does not:** a token computed when the app runs from unrelated data (read from a file, built in a loop) is
-  not seen. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`, `MarkdownTokens`):
+  not seen; nor a pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
+  spelled as a predicate over a line's characters other than `all { it == c }` (`all { it == '-' || it == ' ' }`,
+  `all { it in "-=" }`) or as a Unicode class (`\p{Pd}`, `\p{Zs}`, `\p{Blank}`); `\s*` around a token counts as
+  no blank, so `^(\w+)\s*==\s*(\w+)$` reads `x==y`. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
+  `MarkdownTokens`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
-    own constants and aliases, any production file's constants by the value read from its file (imported or
-    qualified: `WebClipNote.ORIGINAL` is `## Original text`), and a lambda's `it` as what the lambda is called on
+    own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
+    by an import's alias, a companion's, a getter's, or a top-level one by its package: `WebClipNote.ORIGINAL` is
+    `## Original text`), and a lambda's `it` as what the lambda is called on
     (`"[[".let { t.contains(it) }`, `marks.any { l.startsWith(it) }`).
   - A regex (`Regex(…)`, `Pattern.compile`, `toRegex()`, `matches(String)`) is always a reader, whatever it is used
     for, and is read as the text it matches: escapes undone (`\#`, `\x23`, `\x{23}`, `\043`, `\N{NUMBER SIGN}`,
     `\Q#\E`, `\p{Nd}` a digit), counted repeats written out (`\[{2}` is `[[`, `-{3,}` is `---`), each alternative
     of each group taken (an optional group or blank both ways: `(?:\*\*|\[)*`, `- ?\[`), a backreference as what
     its group holds (`^([-*_])(?:\s*\1){2,}`), `\A` and `\R` a line's start, a class or alternation of list markers
-    one marker. A setext run is read decoded (`^[=]+$`, `^(=)+$`, `^\x3d+$` are `=+`).
+    one marker, any other class member by member (`[#@]` is `#` or another; `_`, `-`, `=` only in a class of no
+    words), a mark's character that may be there or repeat as the mark (`^>?`, `\[?\[?` is `[[`, `^\**` is `**`).
+    A setext run is read decoded where a line opens (`^[=]+$`, `^(=)+$`, `^\x3d+$`, `^=+`).
   - A token is read by when it is an argument of kotlin.text's read API (`GrammarCopies.READ` and `READ_FIRST`,
     from `Strings.kt`, `StringsJVM.kt` and `Regex.kt`: `startsWith`, `endsWith`, `remove*`, `substring*`'s
     delimiter, `indexOf*`, `contains`, `split*`, `trim*`, `replace*`'s sought text, `matchEntire`, `matchAt`,
     `find*`, `containsMatchIn`, `regionMatches` (every argument), `equals`, `contentEquals`, `compareTo`, …), the
     receiver collection of `contains`/`indexOf` (`listOf("---").contains(l)`), a side of `==`, `!=`, `in`, a `when`
     branch, or `all { it == c }` for a rule's or a setext underline's character. Two list markers or more looked for
-    as a line's first character are a marker set, each character of a text one (`l.first() in "-*+"`,
-    `"-*+".contains(l.first())`, `when (l.first()) { in "-*+" -> … }`), and so are chars trimmed off a line's start
-    with a blank or another marker (`l.trimStart('-', ' ')`). A web address's `#` (`url.substringBefore('#')`, the
-    receiver named `url`, `uri`, `href` or `address`) is no tag's.
+    as a line's first character (`first()`, `[0]`, `getOrNull(0)`, `take(1)`, `substring(0, 1)`) are a marker set,
+    each character of a text one (`l.first() in "-*+"`, `"-*+".contains(l[0])`, `when (l.first()) { in "-*+" -> …
+    }`), and so are chars trimmed off a line's start (`l.trimStart('-', ' ')`); a set needs `*` or a blank, as `+`
+    and `-` alone are a number's sign (`t.trimStart('+', '-').toIntOrNull()`). A web address's `#`
+    (`url.substringBefore('#')`, the receiver named `url`, `uri`, `href` or `address`) is no tag's.
   - The tokens: `#` anywhere but a shebang's `#!`; a backtick anywhere; `>` but in `>=`, `=>`, `>>`, `->`, `-->`,
-    a regex's `(?<name>` and between blanks (` > `); `~~`, `**`, `__`, `==`; `[[`, `]]`, `](`, `![`, `[!`; a box
+    a regex's `(?<name>` and between blanks (` > `); `~~`, `**`, `__`; `==` touching a word (`==x`, `x==`); `[[`,
+    `]]`, `](`, `![`, `[!`; a box
     (`[ ]`, `[x]`, `[X]`, any one character between brackets before a blank or after a marker); `---`, `***`,
-    `___`; an embed's width (`|300`); a regex's run of `=`; and, only where a line opens (past `^`, `(?m)`, `\n`,
+    `___`; an embed's width (`|300`); and, only where a line opens (past `^`, `(?m)`, `\n`,
     `\A`, `\R`, or at the start when the read itself is anchored: `startsWith`, `removePrefix`, `matches`,
     `matchEntire`, `==`, a `when` branch), a list marker (`-`, `*`, `+`, `\d+[.)]`) with its blank, a table's pipe
-    (`'|'` alone only as a line's first character or a regex's), and a whole line of `-` or `=` (`^ {0,3}-+[ \t]*$`,
-    `l.trim() matches Regex("-+")`). So `Regex("- (\\w+)")`, `Regex("\\d+\\. ")` and `t.split("* ")` read no list.
+    (`'|'` alone only as a line's first character or a regex's), a whole line of `-` or `=` (`^ {0,3}-+[ \t]*$`,
+    `l.trim() matches Regex("-+")`, `startsWith("===")`) and a regex's run of `=` (`^=+`). So `Regex("- (\\w+)")`,
+    `Regex("\\d+\\. ")` and `t.split("* ")` read no list.
     Single `'-'`, `'*'`, `'+'` are operators, never tokens; a bare `|` is any pipe.
   - Its own test holds the reviews' spellings of a read, each to be found, and writes, decimals, title separators
     (`(?: - | — )`), operators (`when (op) { '+', '-' -> … }`) and loops, each to be left alone.
@@ -254,7 +264,11 @@ Done:
   mark; `WholeLines.BREAK_TAG`, an HTML `<br>` (Markdown's hard break is `MarkdownBlocks.endsInHardBreak`);
   `OverviewPrompt.DROPPED`, HTML tags and Templater's `<% %>` dropped from the overview (Obsidian's `%%` comment is
   `MarkdownPatterns.COMMENT`, an autolink is kept as its address); `JsonFence.opened`, the model's channel tags;
-  `PortalColorSchemeParser.VALUE`, a D-Bus reply `<uint32 n>`;
+  `PortalColorSchemeParser.VALUE`, a D-Bus reply `<uint32 n>`; `YouTubeLinks.WATCH`, `.PATH` and `.SHORT_PATH`, a
+  YouTube address's query and fragment; `SectionLinks.BROKEN`, the characters a web address cannot hold;
+  `WebClipNote.UNSAFE` and `NoteFileName.FORBIDDEN`, the characters a file's name cannot hold;
+  `JGitExclude.SPECIAL`, a gitignore pattern's special characters; `HtmlMarkdown.LANGUAGE`, an HTML code element's
+  language class (`language-c#`);
   `CommandSystemMotion.isReduced`, a gsettings reply `<false>`. `FenceTracker` is core's own.
 - **Fourth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
   - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
@@ -316,12 +330,9 @@ Done:
     and `#######` open a line again, as before 2026-12-20's sixth pass; `- [x]`, `|` and `> [!note]` now do too
     (they are marks; the old character list missed `x`, `|`, `!`); `12345` is a word, as the sixth pass made it.
   - Setext: `MarkdownBlocks.isSetextText` takes a row's pipe line (`| a | b |` over `---` is a title, as GFM and
-    intellij-markdown read it with no delimiter row; `SetextHeadingTest` asserted the wrong rule before). A
-    paragraph in a list item or a quote goes on past its first line, lazily or indented
-    (`MarkdownBlocks.isInItemOrQuote`, kept by `BlockReader` in `LineRead` and by `UnderHeadings` per line), so
-    `- One⏎  two⏎---` and `> q⏎lazy⏎---` are a rule. Kept: a quote's paragraph after a blank line and an indented
-    line is read as still in the quote (the editor's line reader joins an indented line after a blank to the block
-    above, list or not), so dashes there are a rule where CommonMark would make a title.
+    intellij-markdown read it with no delimiter row; `SetextHeadingTest` asserted the wrong rule before). The
+    seventh review's reading of a list item's or a quote's paragraph going on (`isInItemOrQuote`) was taken back in
+    the eighth: it broke tables and lists (below).
   - `WebAddress.BRACKETED_ANY` is CommonMark's autolink, a scheme of 2 to 32 characters and `:`, or an e-mail
     address: `<#tag<x>` no longer hides its tag from `ReadModeLinks`.
   - Moved into core, each reader through it: a clip's headings (`LineMarks.isHeadingLine`, `headingLineIn`:
@@ -342,6 +353,45 @@ Done:
     line; backreferences, optional blanks and groups, `\A`, `\R`; the new tokens `**`, `__`, `==`, a row's pipe and
     an embed's width; no list where no line opens, no quote in ` > `, `=>`, `>>`, no tag in `#!` or an address's
     `#`. Each spelling is a case of `MarkdownGrammarTest` (`COPIES`, `NOT_COPIES`).
+- **Eighth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - Setext, the safe way: the seventh's carry of a list item's or a quote's paragraph (`isInItemOrQuote` in
+    `LineRead` and `UnderHeadings`) is gone. It ran on past a rule, code or a blank line, so `Notes` over `=====`
+    after `- a⏎***`, `* * *`, a fence or a quote was no heading for `UnderHeadings`, and `text` over `---` after
+    `> # H` or an item's fenced code was a divider in the editor; intellij-markdown reads a heading and a title
+    there. Back to the earlier rule: dashes under a line that opens with no mark make a title.
+  - A pipe's line is a title's words only outside a table: `TableRow.isInTable` (the rows right above it hold a
+    delimiter row under a header, as GFM starts one), asked by `BlockReader` and `UnderHeadings` through
+    `MarkdownBlocks.isSetextText(isTableRow)`. `| a | b |⏎| - | - |⏎| 1 | 2 |⏎---` is the table and a rule (it
+    was a title, so `## Budget`'s section ended before its last row); `| a | b |⏎---` with no delimiter row is a
+    title.
+  - Kept, CommonMark's continuation: `- One⏎  two⏎---` and `> q⏎lazy⏎---` are a list or a quote and a rule in
+    CommonMark, a title here. The editor's and the chat's readers read line by line and cannot know a lazy
+    continuation; the seventh review's attempt to carry it broke tables and lists.
+  - `LineMarks.unescaped` reads away only a backslash `escaped` would have written, where it writes it (past the
+    indent and an ordered marker's digits), every one of a run checked in one loop: `\1. Step`, `1\2. x` and
+    `\ - x` stay as stored (they lost their backslash since the seventh review); 10 000 backslashes still read in
+    one pass.
+  - Moved into core: `ToolTraces`' `CALL`, `READ` and `LISTED` write a tool's trace plain or in code by
+    `MarkdownPatterns.plainOrCode` (as `FROM` uses `codeOpeningWith`); `ParallelSections` reads a line's label past
+    bold or italic by `InlineMarks.labelOf`; `JetBrainsMarkdownMentionFinder` leaves out autolinks by
+    `WebAddress.BRACKETED_ANY` (its own `<?…://…>?` took only `://` addresses, so a name in `<mailto:Ana@x.com>` or
+    `<Ana@x.com>` was a mention) and keeps a written address of any scheme as its own, no Markdown.
+  - What the model sees differently: a card's question stored as `\1. Step::A` reads with its backslash again
+    (`CardLine`, so `StudiedText`), as before the seventh review; no open vault note writes one. The trace
+    patterns and the label are byte-identical; the mention suggestions and the editor's blocks are the person's;
+    `UnderHeadings` places what the chat adds under a heading as before the seventh review, and past a table's
+    rule.
+  - The detector: a mark's character that may be there or repeats is read as that mark (`^>?`, `^#*`, `` `? ``,
+    `\[?\[?` is `[[`, `^\**` is `**`); a class is judged member by member (`[#@]`, `[>#]`, `` [`>] ``, `[-=]+$`,
+    `[=-]{2,}`, `[*_]{2}`), `_`, `-` and `=` only in a class of no words (`[a-z_-]` is a name's); a repeated group
+    keeps its alternatives. A line's first character is also `[0]`, `getOrNull(0)`, `elementAt(0)`, `take(1)`,
+    `substring(0, 1)`, a value set to one, and `l[0] == '|'`; `+` and `-` alone are a number's sign, so a marker
+    set needs `*` or a blank. Constants are read from every file by any name a file gives them: an import's alias
+    (`as S`, `as H`), a companion's (`Foo.Companion.MARK`), a getter's (`val T get() = "#"`), a top-level one by
+    its package. `==` is a token only touching a word (`==x`, `x==`) or as a whole line of `=` where a line opens
+    (`^=+`, `startsWith("===")`); `endsWith("==")`, `" == "`, `\s==\s`, `={0,2}` and `={3,}` are none, so the
+    seventh review's must-find `l.contains("==")` is a must-not now. The class rule found eight reads of no
+    Markdown, kept apart below.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
