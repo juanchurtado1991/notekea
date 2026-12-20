@@ -2,6 +2,8 @@ package app.notekea.shell.data.chat
 
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
@@ -10,8 +12,7 @@ import app.notekea.core.notes.domain.tasks.TaskFinder
  */
 internal object TaskInserted {
     // What is before a line's text: its indent and the quote marks of a quote or callout.
-    private val LEAD = Regex(pattern = "^[ \\t]*(?:>[ \\t]*)*")
-    private val ITEM_START = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s|^#{1,6}\\s")
+    private val LEAD = MarkdownSyntax.QUOTE_PREFIX
 
     fun of(before: String, added: String): String {
         val tasks = TaskFinder().tasks(text = before)
@@ -58,7 +59,7 @@ internal object TaskInserted {
             val isUnder =
                 isSameQuote &&
                     rest.isNotBlank() &&
-                    (isDeeper || !ITEM_START.containsMatchIn(input = rest))
+                    (isDeeper || !LineMarks.of(line = rest).run { isListItem || isHeading })
 
             if (!isUnder) return end
             end = next
