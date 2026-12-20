@@ -14,4 +14,7 @@ data class NoteTask(
     val isDone: Boolean,
     val heading: String? = null,
     val date: CalendarDate? = null
-)
+) {
+    /** Where its text starts in the body, after its box; its line's end for a task with no text. */
+    val textStart: Int get() = minOf(TaskMarker.textStartOf(stateIndex = stateIndex), endIndex)
+}

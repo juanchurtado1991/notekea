@@ -26,7 +26,7 @@ internal object CurrentTasks {
                 endIndex = end,
                 text = body
                     .substring(
-                        startIndex = (marker.stateIndex + 2).coerceAtMost(maximumValue = end),
+                        startIndex = marker.textStart.coerceAtMost(maximumValue = end),
                         endIndex = end
                     )
                     .trim(),
