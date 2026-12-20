@@ -93,13 +93,8 @@ class DirectoryWatcherFileWatcher(
             path = event.path() ?: return null
         ) ?: return VaultChange.Overflow
 
-        val isHidden = path
-            .value
-            .split(RelativePath.SEPARATOR)
-            .any { it.startsWith(prefix = HIDDEN_PREFIX) }
-
         return when {
-            isHidden -> {
+            path.isHidden -> {
                 null
             }
 
@@ -137,7 +132,6 @@ class DirectoryWatcherFileWatcher(
     }
 
     companion object {
-        private const val HIDDEN_PREFIX = "."
         private const val THREAD_NAME = "notekea-file-watcher"
         private const val STOPPED_MESSAGE = "The vault's folder is no longer watched for changes"
         private val logger = Logger.withTag(tag = "FileWatcher")

@@ -27,7 +27,7 @@ internal fun FileSystem.inVault(vaultPath: String, path: RelativePath): Path {
 
 /** [path] as [inVault] finds it, but its own name kept as given: a case-only rename names it anew. */
 internal fun FileSystem.renamedInVault(vaultPath: String, path: RelativePath): Path {
-    val parent = path.parent ?: RelativePath.ROOT
+    val parent = path.folder
     return inVault(vaultPath = vaultPath, path = parent) / path.name
 }
 

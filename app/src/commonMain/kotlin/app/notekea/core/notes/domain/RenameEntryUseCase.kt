@@ -28,7 +28,7 @@ class RenameEntryUseCase(
         val fileName =
             if (path.isMarkdown) baseName.trimEnd() + RelativePath.MARKDOWN_EXTENSION else baseName
 
-        val target = (path.parent ?: RelativePath.ROOT).child(name = fileName)
+        val target = path.folder.child(name = fileName)
 
         return when {
             !validateFileName(name = baseName.trimEnd()) || !validateFileName(name = fileName) -> {

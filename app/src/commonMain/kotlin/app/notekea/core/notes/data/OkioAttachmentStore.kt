@@ -43,12 +43,7 @@ class OkioAttachmentStore(
                                 .joinToString(separator = RelativePath.SEPARATOR)
                         )
                     }
-                    .filter { path ->
-                        path
-                            .value
-                            .split(RelativePath.SEPARATOR)
-                            .none { it.startsWith(prefix = HIDDEN_PREFIX) }
-                    }
+                    .filterNot { it.isHidden }
                     .filter {
                         fileSystem.metadataOrNull(path = root / it.value)?.isRegularFile == true
                     }
@@ -93,13 +88,15 @@ class OkioAttachmentStore(
                     .filter {
                         fileSystem.metadataOrNull(path = it)?.isDirectory == true
                     }
-                    .map { it.relativeTo(other = root).segments }
-                    .filter { segments ->
-                        segments.none { it.startsWith(prefix = HIDDEN_PREFIX) }
-                    }
                     .map {
-                        RelativePath(value = it.joinToString(separator = RelativePath.SEPARATOR))
+                        RelativePath(
+                            value = it
+                                .relativeTo(other = root)
+                                .segments
+                                .joinToString(separator = RelativePath.SEPARATOR)
+                        )
                     }
+                    .filterNot { it.isHidden }
                     .toList()
             } catch (_: IOException) {
                 emptyList()
@@ -176,8 +173,4 @@ class OkioAttachmentStore(
         vaultPath: String,
         path: RelativePath
     ): Path = fileSystem.inVault(vaultPath = vaultPath, path = path)
-
-    companion object {
-        private const val HIDDEN_PREFIX = "."
-    }
 }

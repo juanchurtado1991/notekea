@@ -23,7 +23,7 @@ import app.notekea.tree.presentation.model.VaultTreeState
 /** The folder new entries go to: the selected folder, the folder of the selected note, or the top of the vault. */
 internal fun targetFolder(state: VaultTreeState): RelativePath {
     val selected = state.selectedPath ?: return RelativePath.ROOT
-    return if (selected in state.tree.folders) selected else selected.parent ?: RelativePath.ROOT
+    return if (selected in state.tree.folders) selected else selected.folder
 }
 
 internal fun preferencesOf(state: VaultTreeState): TreePreferences = TreePreferences(

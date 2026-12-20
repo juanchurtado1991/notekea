@@ -71,10 +71,7 @@ fun markdownLink(
     source: RelativePath,
     fragment: String = ""
 ): String {
-    val path = relativeTo(
-        folder = source.parent ?: RelativePath.ROOT,
-        target = target
-    )
+    val path = relativeTo(folder = source.folder, target = target)
 
     val text = label
         .map {
@@ -111,7 +108,7 @@ fun wikiPath(target: String, source: RelativePath): RelativePath? {
     val isRelative = first == CURRENT || first == PARENT
 
     return resolvedFrom(
-        folder = if (isRelative) source.parent ?: RelativePath.ROOT else RelativePath.ROOT,
+        folder = if (isRelative) source.folder else RelativePath.ROOT,
         target = written
     )
 }

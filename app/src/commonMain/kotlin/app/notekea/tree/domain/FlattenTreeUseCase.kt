@@ -19,15 +19,9 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
         sort: TreeSort
     ): List<TreeRow> {
         val index = TreeIndex(
-            foldersByParent = tree.folders.groupBy {
-                it.parent ?: RelativePath.ROOT
-            },
-            notesByParent = tree.notes.values.groupBy {
-                it.file.path.parent ?: RelativePath.ROOT
-            },
-            attachmentsByParent = tree.attachments.values.groupBy {
-                it.path.parent ?: RelativePath.ROOT
-            },
+            foldersByParent = tree.folders.groupBy { it.folder },
+            notesByParent = tree.notes.values.groupBy { it.file.path.folder },
+            attachmentsByParent = tree.attachments.values.groupBy { it.path.folder },
             fileCounts = fileCountsOf(tree = tree)
         )
 

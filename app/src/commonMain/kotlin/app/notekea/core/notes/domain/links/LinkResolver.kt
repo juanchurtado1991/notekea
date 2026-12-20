@@ -99,10 +99,7 @@ class LinkResolver(
         val fromSource = if (isFromRoot) {
             null
         } else {
-            fileAt(
-                folder = source.parent ?: RelativePath.ROOT,
-                target = target
-            )
+            fileAt(folder = source.folder, target = target)
         }
 
         if (fromSource != null) {

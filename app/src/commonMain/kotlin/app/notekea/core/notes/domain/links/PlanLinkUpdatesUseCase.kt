@@ -188,7 +188,7 @@ class PlanLinkUpdatesUseCase(
         target: RelativePath,
         source: RelativePath
     ): String {
-        val folder = source.parent ?: RelativePath.ROOT
+        val folder = source.folder
         val isFromRoot = link.target.startsWith(prefix = RelativePath.SEPARATOR)
 
         val path = when {
@@ -228,10 +228,7 @@ class PlanLinkUpdatesUseCase(
             }
 
             isRelative -> {
-                relativeWikiTarget(
-                    folder = source.parent ?: RelativePath.ROOT,
-                    target = target
-                )
+                relativeWikiTarget(folder = source.folder, target = target)
             }
 
             else -> {

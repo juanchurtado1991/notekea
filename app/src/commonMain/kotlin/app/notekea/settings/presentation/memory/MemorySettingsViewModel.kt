@@ -117,8 +117,8 @@ class MemorySettingsViewModel(
                 fields = fields,
                 lines = learnt,
                 folders = folders
+                    .filterNot { folder -> folder.isHidden }
                     .map { folder -> folder.value }
-                    .filterNot { folder -> folder.startsWith(prefix = ".") }
                     .sorted()
             )
         }

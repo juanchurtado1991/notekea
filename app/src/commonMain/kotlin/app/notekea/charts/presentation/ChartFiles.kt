@@ -158,7 +158,7 @@ internal class ChartFiles(
         host.launchLogged(message = RENAME_FAILED) {
             val trimmed = name.trim()
             val fileName = trimmed + ChartFile.EXTENSION
-            val target = (path.parent ?: RelativePath.ROOT).child(name = fileName)
+            val target = path.folder.child(name = fileName)
             val isSame = target == path
 
             // Only its letters' case changed: the disk of macOS and Windows finds the chart itself under the name.
@@ -185,7 +185,7 @@ internal class ChartFiles(
             val created = createUnderFreeName(
                 noteFileOperations = files,
                 vaultPath = vaultPath,
-                folder = intent.path.parent ?: RelativePath.ROOT,
+                folder = intent.path.folder,
                 baseName = name,
                 extension = ChartFile.EXTENSION
             ) { files.createFile(vaultPath = vaultPath, path = it) }

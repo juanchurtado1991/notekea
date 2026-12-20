@@ -7,22 +7,12 @@ import app.notekea.core.notes.domain.RelativePath
  * folder, so a folder's subfolders study with it, and the notes at the vault's root make a deck of their own.
  */
 object StudyDecks {
-    /** The deck [note]'s cards are in: its top-level folder, or the root. */
-    fun folderOf(note: RelativePath): RelativePath {
-        val top = note.value.substringBefore(
-            delimiter = RelativePath.SEPARATOR,
-            missingDelimiterValue = ""
-        )
-
-        return if (top.isEmpty()) RelativePath.ROOT else RelativePath(value = top)
-    }
-
     /** A deck for every folder with cards, by name and the root last, each with how many of [due] are its. */
     fun of(due: List<StudyCard>, cards: List<StudyCard>): List<FolderDeck> {
-        val counts = due.groupingBy { folderOf(note = it.note) }.eachCount()
+        val counts = due.groupingBy { it.note.topFolder }.eachCount()
 
         return cards
-            .map { folderOf(note = it.note) }
+            .map { it.note.topFolder }
             .distinct()
             .sortedWith(compareBy({ it.isRoot }, { it.value.lowercase() }))
             .map {
@@ -37,8 +27,6 @@ object StudyDecks {
     fun inDeck(cards: List<StudyCard>, deck: RelativePath?): List<StudyCard> = if (deck == null) {
         cards
     } else {
-        cards.filter {
-            folderOf(note = it.note) == deck
-        }
+        cards.filter { it.note.topFolder == deck }
     }
 }
