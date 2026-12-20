@@ -137,7 +137,7 @@ class SuggestionsViewModel(
         texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes),
         attachments = attachments,
         today = today(),
-        daily = vaultSettingsReader.dailyNotes(vaultPath = vaultPath) ?: DailyNoteSettings.DEFAULT,
+        daily = vaultSettingsReader.dailyNotesOrDefault(vaultPath = vaultPath),
         templatesFolder = vaultSettingsReader.templates(vaultPath = vaultPath)?.folder
     )
 

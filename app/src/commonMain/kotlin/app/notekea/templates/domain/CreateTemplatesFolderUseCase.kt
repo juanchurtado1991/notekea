@@ -24,8 +24,7 @@ class CreateTemplatesFolderUseCase(
         exampleName: String,
         exampleText: String
     ): Outcome<RelativePath, NotesError> {
-        val settings =
-            vaultSettingsReader.templates(vaultPath = vaultPath) ?: TemplateSettings.DEFAULT
+        val settings = vaultSettingsReader.templatesOrDefault(vaultPath = vaultPath)
 
         val folder = RelativePath(value = settings.folder)
 
