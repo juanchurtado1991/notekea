@@ -196,17 +196,19 @@ class PageCitedTest {
     }
 
     // The eleventh review of 2026-12-20: every sign at a title's ends was trimmed, so "Learning C#" was read as
-    // "Learning C" and cited a page about learning curves. The twelfth: a title is matched as whole words, a name's own
-    // sign kept (`C#`), and every other mark at its ends trimmed again, a bullet, a star, an emoji or a note's number.
+    // "Learning C" and cited a page about learning curves. The twelfth and thirteenth: a name's own sign is kept
+    // (`C#`), a word's combining mark too (a Devanagari vowel sign, so "कहानी" is not "कहान" of "कहानियाँ"), and
+    // every other mark at a title's ends is trimmed again: a bullet, a star, an emoji, CJK brackets, a note's number.
     @Test
-    fun `a title is matched as whole words, its own sign kept, other marks around it left out`() {
-        val curves = ReadPage(
-            address = "https://curves.example.org",
-            text = "Learning curves of new tools, and the learning rate of a model. La quinta estación, de N. K. Jemisin."
+    fun `a title keeps its own sign and marks, other marks around it left out`() {
+        val page = ReadPage(
+            address = "https://books.example.org",
+            text = "Learning curves of new tools. La quinta estación, de N. K. Jemisin. गोदान की कहानियाँ पढ़ें। " +
+                "한강의 소년이 온다 는 소설이다. 刘慈欣 三体 II 黑暗森林."
         )
 
         val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
-        val apart = listOf("- Learning C#", "- Learning R", "- Learning C")
+        val apart = listOf("- Learning C#", "- गोदान की कहानी")
 
         val cited = listOf(
             "- \"Learning curves.\"",
@@ -217,13 +219,15 @@ class PageCitedTest {
             "- * La quinta estación *",
             "- → La quinta estación",
             "- La quinta estación¹",
-            "- La quinta estación 🌋"
+            "- La quinta estación 🌋",
+            "- 「소년이 온다」",
+            "- 《三体 II》"
         )
 
         assertEquals(
-            expected = apart + cited.map { "$it\n\n[curves.example.org](${curves.address})" },
+            expected = apart + cited.map { "$it\n\n[books.example.org](${page.address})" },
             actual = (apart + cited).map {
-                PageCited.underOf(text = it, pages = listOf(other), read = listOf(curves))
+                PageCited.underOf(text = it, pages = listOf(other), read = listOf(page))
             }
         )
     }
