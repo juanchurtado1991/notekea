@@ -3,6 +3,7 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.YouTubeLinks
 
@@ -11,7 +12,6 @@ enum class LineCompletion {
     CODE, TABLE, VIDEO;
 
     companion object {
-        private const val FENCE_CHARS = "`~"
         private const val PIPE = '|'
         private val CELL_END = Regex(pattern = "(?<!\\\\)\\|")
 
@@ -23,7 +23,7 @@ enum class LineCompletion {
             val line = text.substring(startIndex = start, endIndex = cursor)
 
             val completion = when {
-                line.first() in FENCE_CHARS -> {
+                MarkdownBlocks.isFenceChar(char = line.first()) -> {
                     CODE.takeIf { MarkdownSyntax.FENCE_LINE.containsMatchIn(input = line) }
                 }
 
