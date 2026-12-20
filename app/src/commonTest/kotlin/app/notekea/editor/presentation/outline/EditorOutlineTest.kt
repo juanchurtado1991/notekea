@@ -1,4 +1,4 @@
-package app.notekea.editor.presentation.sidepanel
+package app.notekea.editor.presentation.outline
 
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
@@ -22,7 +22,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The open note's outline, over real use cases and fakes, and the side panel's floating state. */
+/** The open note's outline, over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorOutlineTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(dispatcher = testDispatcher)
@@ -189,29 +189,6 @@ class EditorOutlineTest : ViewModelTestBase() {
         assertEquals(
             expected = TextRange(index = 0) to TextRange(start = 2, end = 8),
             actual = plain to viewModel.buffer.selection
-        )
-    }
-
-    @Test
-    fun `while the panel floats over a narrow window, its button opens and closes it there only`() {
-        val sent = mutableListOf<EditorIntent>()
-
-        val host = SidePanelHost(send = { sent += it })
-
-        host.onIntent(intent = EditorIntent.OnSidePanelToggle)
-        host.isOverlay = true
-        host.onIntent(intent = EditorIntent.OnSidePanelToggle)
-        val opened = host.isOverlayOpen
-        host.onIntent(intent = EditorIntent.OnSidePanelToggle)
-        host.onIntent(intent = EditorIntent.OnSaveShortcut)
-
-        assertEquals(
-            expected = Triple(
-                true,
-                false,
-                listOf<EditorIntent>(EditorIntent.OnSidePanelToggle, EditorIntent.OnSaveShortcut)
-            ),
-            actual = Triple(opened, host.isOverlayOpen, sent.toList())
         )
     }
 

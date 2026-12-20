@@ -1,4 +1,4 @@
-package app.notekea.editor.presentation.sidepanel
+package app.notekea.shell.presentation.workspace.sidepanel
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -7,8 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.outline.OutlineFocus
+import app.notekea.shell.presentation.workspace.WorkspaceIntent
 
 /**
  * How the screen holds the side panel: the active pane's [outline] and the [chatFocus] that `Mod+Shift+O` and `Mod+L`
@@ -17,7 +17,7 @@ import app.notekea.editor.presentation.outline.OutlineFocus
  */
 @Stable
 class SidePanelHost(
-    private val send: (EditorIntent) -> Unit,
+    private val send: (WorkspaceIntent.SidePanel) -> Unit,
     val chat: @Composable (inputFocus: FocusRequester) -> Unit = {}
 ) {
     val outline = OutlineFocus()
@@ -26,11 +26,11 @@ class SidePanelHost(
     var isOverlayOpen by mutableStateOf(value = false)
 
     /**
-     * Sends a side panel request ([isRequest]) through [send], except showing or hiding the panel while it floats,
-     * which only opens or closes it here: the panel the user keeps beside the notes is the tabs'.
+     * Sends a side panel request through [send], except showing or hiding the panel while it floats, which only
+     * opens or closes it here: the panel the user keeps beside the notes is the tabs'.
      */
-    fun onIntent(intent: EditorIntent) {
-        val isOverlayToggle = intent == EditorIntent.OnSidePanelToggle && isOverlay
+    fun onIntent(intent: WorkspaceIntent.SidePanel) {
+        val isOverlayToggle = intent == WorkspaceIntent.OnSidePanelToggle && isOverlay
         if (isOverlayToggle) isOverlayOpen = !isOverlayOpen else send(intent)
     }
 
@@ -60,11 +60,5 @@ class SidePanelHost(
 
     companion object {
         private const val FOCUS_FRAMES = 4
-
-        /** Whether [intent] is about the side panel, which the tabs handle rather than the note's editor. */
-        fun isRequest(intent: EditorIntent): Boolean =
-            intent == EditorIntent.OnSidePanelToggle ||
-                intent == EditorIntent.OnOutlineFocusRequest ||
-                intent is EditorIntent.OnSidePanelResize
     }
 }

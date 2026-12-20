@@ -1,4 +1,4 @@
-package app.notekea.editor.presentation.sidepanel
+package app.notekea.shell.presentation.workspace.sidepanel
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,8 +15,8 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaSplitPane
 import app.notekea.core.presentation.designsystem.components.layout.PaneSide
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
+import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import kotlin.math.roundToInt
 
 private const val EDITOR_MIN_WIDTH_DP = 480
@@ -53,7 +53,7 @@ fun WithSidePanel(
             panelWidth = minOf(preferences.widthDp.dp, maxPanelWidth),
             onPanelWidthChange = {
                 sidePanel.onIntent(
-                    intent = EditorIntent.OnSidePanelResize(widthDp = it.value.roundToInt())
+                    intent = WorkspaceIntent.OnSidePanelResize(widthDp = it.value.roundToInt())
                 )
             },
             isPanelVisible = if (isOverlay) sidePanel.isOverlayOpen else preferences.isVisible,
@@ -62,7 +62,7 @@ fun WithSidePanel(
             panel = {
                 SidePanel(
                     platformConventions = platformConventions,
-                    onHide = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) },
+                    onHide = { sidePanel.onIntent(intent = WorkspaceIntent.OnSidePanelToggle) },
                     chat = { sidePanel.chat(sidePanel.chatFocus) }
                 )
             },

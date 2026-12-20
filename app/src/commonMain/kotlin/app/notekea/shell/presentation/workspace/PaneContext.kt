@@ -1,8 +1,8 @@
 package app.notekea.shell.presentation.workspace
 
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
+import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.tree.presentation.model.VaultTreeState
 
 /**

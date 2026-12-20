@@ -24,7 +24,7 @@ import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
+import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.view.EditorContent
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
@@ -38,7 +38,8 @@ private const val PREVIEW_WIDTH_DP = 720
 /**
  * Editor entry point for [notePath] in one pane: opens it (saving the previous note first) and saves before the window
  * closes and when the editor leaves the screen. Shortcuts work in the pane the keyboard is in ([isActive]), and only
- * its note shows the [footer]. The [viewModel] belongs to the vault's pane, so it outlives one note ([sidePanel] too).
+ * its note shows the [footer] and takes the [outlineFocus]. The [viewModel] belongs to the vault's pane, so it outlives
+ * one note. [onHeadingReveal] runs before an outline heading is scrolled to, for the window to uncover the note.
  */
 @Composable
 fun EditorScreen(
@@ -47,7 +48,8 @@ fun EditorScreen(
     platformConventions: PlatformConventions,
     callbacks: EditorCallbacks,
     pane: EditorPaneTools,
-    sidePanel: SidePanelHost,
+    outlineFocus: OutlineFocus,
+    onHeadingReveal: () -> Unit,
     modifier: Modifier = Modifier,
     isActive: Boolean = true,
     dayNeighbors: DayNeighbors? = null,
@@ -60,9 +62,7 @@ fun EditorScreen(
 
     val textFocusRequester = remember { FocusRequester() }
 
-    val onIntent = remember(viewModel, sidePanel) {
-        routerOf(viewModel = viewModel, sidePanel = sidePanel)
-    }
+    val onIntent: (EditorIntent) -> Unit = remember(viewModel) { viewModel::onIntent }
 
     LaunchedEffect(notePath) {
         callbacks.onBeforeOpen(notePath)
@@ -70,7 +70,7 @@ fun EditorScreen(
     }
 
     fun revealHeading(heading: OutlineHeading) {
-        sidePanel.isOverlayOpen = false
+        onHeadingReveal()
         pane.tracker.reveal(heading = heading)
     }
 
@@ -100,25 +100,13 @@ fun EditorScreen(
         modifier = modifier,
         textFocusRequester = textFocusRequester,
         outlineTracker = pane.tracker,
-        outlineFocus = sidePanel.outline.takeIf { isActive },
+        outlineFocus = outlineFocus.takeIf { isActive },
         footer = footer.takeIf { isActive },
         foot = pane.foot,
         dayNeighbors = dayNeighbors,
         isBookmarked = isBookmarked,
         scrollMemory = pane.scrollMemory
     )
-}
-
-/** The editor's intents to [viewModel], except the side panel's requests, which go to [sidePanel]. */
-private fun routerOf(
-    viewModel: EditorViewModel,
-    sidePanel: SidePanelHost
-): (EditorIntent) -> Unit = { intent ->
-    if (SidePanelHost.isRequest(intent = intent)) {
-        sidePanel.onIntent(intent = intent)
-    } else {
-        viewModel.onIntent(intent)
-    }
 }
 
 /** Saves the note before the window closes, waiting for that save ([flushed]) rather than one asked for earlier. */
