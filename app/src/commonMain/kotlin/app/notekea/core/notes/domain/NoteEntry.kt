@@ -21,13 +21,6 @@ data class NoteEntry(
     /** Whether it has [tag] or a tag nested under it, whatever their case, with or without the `#`. */
     fun hasTag(tag: String): Boolean {
         val wanted = MarkdownSyntax.tagNameOf(written = tag.trim())
-
-        return allTags.any {
-            it.equals(other = wanted, ignoreCase = true) || it.startsWith(wanted + NESTED, true)
-        }
-    }
-
-    private companion object {
-        const val NESTED = "/"
+        return allTags.any { MarkdownSyntax.isTagUnder(name = it, wanted = wanted) }
     }
 }

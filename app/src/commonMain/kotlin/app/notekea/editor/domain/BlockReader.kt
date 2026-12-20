@@ -2,6 +2,7 @@ package app.notekea.editor.domain
 
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.CardLine
 
@@ -44,7 +45,7 @@ internal class BlockReader(
         val isFence =
             !wasOpen &&
                 fences.isOpen &&
-                text[start] in FENCE_CHARS
+                MarkdownBlocks.isFenceChar(char = text[start])
 
         val isDivider = !wasOpen && isDivider(before = before, start = start, end = end)
 
@@ -87,7 +88,7 @@ internal class BlockReader(
     }
 
     private fun opensFence(start: Int, end: Int): Boolean {
-        val isCandidate = start < end && text[start] in FENCE_CHARS
+        val isCandidate = start < end && MarkdownBlocks.isFenceChar(char = text[start])
         if (!isCandidate) return false
         val line = text.substring(startIndex = start, endIndex = end)
         return MarkdownSyntax.FENCE_LINE.containsMatchIn(input = line)
@@ -96,7 +97,7 @@ internal class BlockReader(
     /** Whether the line is a divider: dashes right under a text make a title of it instead. */
     private fun isDivider(before: LineRead, start: Int, end: Int): Boolean {
         val mark = text.getOrNull(index = start)?.takeIf {
-            start < end && it in DIVIDER_CHARS
+            start < end && MarkdownBlocks.isRuleChar(char = it)
         }
             ?: return false
 
@@ -106,7 +107,7 @@ internal class BlockReader(
                 !before.isAfterAlone &&
                 !before.isAfterHeading
 
-        val isTitleMark = mark == DASH && isUnderText
+        val isTitleMark = MarkdownBlocks.isSetextChar(char = mark) && isUnderText
         if (isTitleMark) return false
         val line = text.substring(startIndex = start, endIndex = end)
         return NoteCard.isDivider(line = line.trimEnd())
@@ -139,9 +140,6 @@ internal class BlockReader(
 
     private companion object {
         const val CARD_MARK = ':'
-        const val DASH = '-'
-        const val DIVIDER_CHARS = "-*_"
-        const val FENCE_CHARS = "`~"
         const val SCHEDULE_START = "<!--SR:"
     }
 }
