@@ -1,5 +1,6 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.YouTubeLinks
@@ -12,7 +13,7 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 object WebClipNote {
     val FOLDER = WebSourcesFolder.PATH
     private const val MAX_NAME = 80
-    private val UNSAFE = Regex(pattern = "[\\\\/:*?\"<>|#^\\[\\]]")
+    private val UNSAFE = ValidateFileNameUseCase.NOTE_NAME_BREAKERS
     const val ORIGINAL = WebSourcesFolder.ORIGINAL_HEADING
     const val CLIPPED = "clipped: "
     const val LEVELS = "levels: "

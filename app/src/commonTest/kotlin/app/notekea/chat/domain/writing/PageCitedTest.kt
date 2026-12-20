@@ -163,4 +163,32 @@ class PageCitedTest {
             }
         )
     }
+
+    // The ninth review of 2026-12-20: a line was read for a page's name by trimming brackets, stars and quotes, so
+    // italic, struck or highlighted words, and a link's label, were looked for with their marks.
+    @Test
+    fun `a line names a page's title as its words read, without links or emphasis marks`() {
+        val book = ReadPage(
+            address = "https://libros.example.org/jemisin",
+            text = "La quinta estación es la primera novela de la trilogía de la Tierra Fragmentada."
+        )
+
+        val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
+
+        val lines = listOf(
+            "- _La quinta estación_",
+            "- ~~La quinta estación~~",
+            "- ==La quinta estación==",
+            "- **La quinta estación**",
+            "- [[Libro|La quinta estación]]",
+            "- [[La quinta estación|Quinta]]"
+        )
+
+        assertEquals(
+            expected = lines.dropLast(n = 1).map { "$it\n\n[libros.example.org](${book.address})" } + lines.last(),
+            actual = lines.map {
+                PageCited.underOf(text = it, pages = listOf(other), read = listOf(book))
+            }
+        )
+    }
 }
