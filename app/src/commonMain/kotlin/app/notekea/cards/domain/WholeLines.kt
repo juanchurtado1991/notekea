@@ -1,6 +1,8 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * A note's lines with each paragraph an editor cut at its width whole again: a card's writer reads one line, and
@@ -22,8 +24,14 @@ internal object WholeLines {
         lines.forEachIndexed { index, line ->
             val isCode = fences.read(text = line)
             val isWritten = index >= textStart && !isCode
-            val isProse = isWritten && !APART.containsMatchIn(input = line)
-            val startsOne = !isOpen || MARKED.containsMatchIn(input = line)
+            val marks = LineMarks.of(line = line)
+            val isProse = isWritten && !isApart(line = line, marks = marks)
+
+            val startsOne =
+                !isOpen ||
+                    marks.quoteDepth > 0 ||
+                    marks.isListItem
+
             if (isProse && !startsOne) groups.last() += line else groups += mutableListOf(line)
             isOpen = isProse
         }
@@ -67,6 +75,13 @@ internal object WholeLines {
             next.firstOrNull()?.isLowerCase() == true
     }
 
+    // A line no paragraph goes through: a blank one, a heading, a table's row, a rule.
+    private fun isApart(line: String, marks: LineMarks): Boolean =
+        line.isBlank() ||
+            marks.isHeading ||
+            marks.isTableRow ||
+            MarkdownSyntax.RULE_LINE.matches(input = line)
+
     private fun endsSentence(line: String): Boolean {
         val last = line.trimEnd().lastOrNull() ?: return false
         return last in SENTENCE_ENDS
@@ -81,10 +96,4 @@ internal object WholeLines {
 
     // No editor wraps text narrower than this: lines that short were ended by their writer.
     private const val NARROWEST = 60
-
-    // A line no paragraph goes through: a blank one, a heading, a table's row, a rule.
-    private val APART = Regex(pattern = "^\\s*(?:$|#{1,6}\\s|\\||(?:-{3,}|\\*{3,}|_{3,})\\s*$)")
-
-    // A line that starts a paragraph of its own: a quote, an item of a list.
-    private val MARKED = Regex(pattern = "^\\s*(?:>|(?:[-*+]|\\d+[.)])\\s)")
 }
