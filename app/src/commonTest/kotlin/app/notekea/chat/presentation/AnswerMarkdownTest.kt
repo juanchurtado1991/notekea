@@ -41,6 +41,16 @@ class AnswerMarkdownTest {
     }
 
     @Test
+    fun `a fence of the other character does not close a block of code, and an embed's name loses its mark`() {
+        val text = "```\n~~~\n[[Not a link]]\n```\nSee ![[Arepas]]."
+
+        assertEquals(
+            expected = "```\n~~~\n[[Not a link]]\n```\nSee **Arepas**.",
+            actual = AnswerMarkdown.of(text = text, numbers = emptySet(), isWriting = false)
+        )
+    }
+
+    @Test
     fun `an answer remembers each step it left, once, and none after it is done`() {
         val asked = ChatPreviewData.writing.copy(step = ChatStep.PLANNING)
 

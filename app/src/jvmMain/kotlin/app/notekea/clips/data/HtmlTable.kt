@@ -1,5 +1,6 @@
 package app.notekea.clips.data
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import org.jsoup.nodes.Element
 
 /** A page's table as a Markdown one: its first row the header, every row as wide as the widest. */
@@ -35,7 +36,7 @@ internal object HtmlTable {
             padded.joinToString(separator = " | ", prefix = "| ", postfix = " |")
         }
 
-        val rule = List(size = width) { "---" }.joinToString(
+        val rule = List(size = width) { MarkdownSyntax.TABLE_DIVIDER_CELL }.joinToString(
             separator = " | ",
             prefix = "| ",
             postfix = " |"
