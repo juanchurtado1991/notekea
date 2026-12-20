@@ -174,11 +174,9 @@ class MentionsFinder(
 
         val line = before.substringAfterLast(delimiter = '\n').trimStart()
 
-        val isOnlyMarks = LineMarks.of(line = line).text.isBlank()
-
         return before.isEmpty() ||
             before.last() in SENTENCE_ENDS ||
-            isOnlyMarks
+            LineMarks.isOnlyMarks(text = line)
     }
 
     private companion object {

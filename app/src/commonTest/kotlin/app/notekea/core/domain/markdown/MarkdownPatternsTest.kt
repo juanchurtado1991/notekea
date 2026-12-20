@@ -223,4 +223,31 @@ class MarkdownPatternsTest {
                 .toList()
         )
     }
+
+    // The seventh review of 2026-12-20: the parser's code span crosses a line break, and the reading view showed
+    // its backticks.
+    @Test
+    fun `a code span's text crosses one line break, never a blank line, and takes a run of backticks`() {
+        val spans = listOf("`git\nstatus`", "`a\n\nb`", "``a``", "`a`")
+
+        assertEquals(
+            expected = listOf("git\nstatus", "`a\n\nb`", "a", "a"),
+            actual = spans.map { MarkdownPatterns.codeOf(span = it) }
+        )
+    }
+
+    @Test
+    fun `an embed's size is its width alone or after the text's pipe, and an Obsidian comment spans lines`() {
+        assertEquals(
+            expected = listOf("300", "Map", "a  b"),
+            actual = listOf(
+                MarkdownPatterns.EMBED_SIZE
+                    .matchEntire(input = " 300x200 ")
+                    ?.groupValues
+                    ?.get(index = 1),
+                "Map|300".replace(regex = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT, replacement = ""),
+                "a %%one\ntwo%% b".replace(regex = MarkdownPatterns.COMMENT, replacement = "")
+            )
+        )
+    }
 }

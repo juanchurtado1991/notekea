@@ -12,8 +12,15 @@ object WebAddress {
     /** A web address written between `<` and `>`, an autolink: group 1 holds the address. */
     val BRACKETED = bracketedOf(scheme = "https?://")
 
-    /** An autolink of any scheme (`<mailto:a@b.c>`), as a reader that leaves every one alone takes it. */
-    val BRACKETED_ANY = bracketedOf(scheme = "")
+    /**
+     * An autolink as CommonMark reads one, for a reader that leaves every one alone: a scheme of 2 to 32 characters
+     * and `:` (`<mailto:a@b.c>`, `<obsidian://open>`), or an e-mail address (`<a@b.c>`); `<b>` and `<#x<y>` are none.
+     */
+    val BRACKETED_ANY = Regex(pattern = "<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^\\s<>]*|$EMAIL)>")
+
+    // CommonMark's e-mail autolink, the address between `<` and `>`.
+    private const val EMAIL_LABEL = "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    private const val EMAIL = "[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@$EMAIL_LABEL(?:\\.$EMAIL_LABEL)*"
 
     private const val DEFAULT_SCHEME = "https://"
     private const val MAIL_SCHEME = "mailto:"

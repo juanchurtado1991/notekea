@@ -2,12 +2,16 @@ package app.notekea.core.domain.markdown
 
 /** Inline formats read the same by every reader: bold, italic, both, strikethrough and highlight, and their marks. */
 object InlineMarks {
-    private const val BOLD_MARKS = "\\*\\*|__"
+    private const val BOLD_STARS = "\\*\\*"
+    private const val BOLD_MARKS = "$BOLD_STARS|__"
     private const val STRIKETHROUGH_MARKS = "~~"
     private const val HIGHLIGHT_MARKS = "=="
     private const val FORMAT_CHARS = "`[*_#~="
 
     val BOLD = paired(marks = BOLD_MARKS)
+
+    /** Bold's marks alone, `**` or `__`, to read its words as words. */
+    val BOLD_MARK = Regex(pattern = BOLD_MARKS)
     val STRIKETHROUGH = paired(marks = STRIKETHROUGH_MARKS)
     val HIGHLIGHT = paired(marks = HIGHLIGHT_MARKS)
 
@@ -20,9 +24,22 @@ object InlineMarks {
     val BOLD_ITALIC =
         Regex(pattern = "(?<!\\\\)(\\*\\*\\*)(?=[^\\s*])(.+?)(?<=[^\\s*\\\\])(\\*\\*\\*)")
 
-    val ITALIC = Regex(
-        pattern = "((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))"
-    )
+    val ITALIC = italic(isPlainRead = false)
+
+    /**
+     * Italic as plain text reads it, to drop its marks: `*` or `_`, neither mark just inside it, no `*` around it.
+     */
+    val ITALIC_PLAIN = italic(isPlainRead = true)
+
+    /**
+     * Whether [line] is words, bold or not (`**Dune**`), a link (`[[Dune]]`) or what opens with one of [openers]
+     * (`"Dune"`): none of a heading, a row, a picture, a tag or a callout opens it.
+     */
+    fun isWords(line: String, openers: String): Boolean {
+        val opener = openers.map { Regex.escape(literal = it.toString()) }
+        val opening = (listOf(BOLD_STARS, "\\[") + opener).joinToString(separator = "|")
+        return Regex(pattern = "^(?:$opening)*[\\p{L}\\p{N}].*").matches(input = line)
+    }
 
     /** Whether [line] holds a character every inline format, code or tag needs: one without any is not searched. */
     fun mayHoldFormat(line: CharSequence): Boolean = line.any {
@@ -61,5 +78,14 @@ object InlineMarks {
         Regex(pattern = "(?<!\\\\)($marks)(?=\\S)(.+?)(?<=[^\\s\\\\])(\\1)")
     } else {
         Regex(pattern = "($marks)(?=\\S)(.+?)(?<=\\S)\\1")
+    }
+
+    // Italic's two readings: the editor's and the reading's, and plain text's ([ITALIC_PLAIN]).
+    private fun italic(isPlainRead: Boolean): Regex = if (isPlainRead) {
+        Regex(pattern = "(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")
+    } else {
+        Regex(
+            pattern = "((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))"
+        )
     }
 }

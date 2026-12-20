@@ -71,6 +71,12 @@ internal class BlockReader(
                 !wasOpen &&
                 !(isCard && before.isAfterCard)
 
+        val isContained = if (wasOpen) {
+            before.isInItemOrQuote
+        } else {
+            isInItemOrQuote(before = before, start = start, end = end)
+        }
+
         return LineRead(
             opensBlock = opens,
             hasContent = before.hasContent || textStart != null,
@@ -83,7 +89,8 @@ internal class BlockReader(
                         before.isFenceAlone
                     ),
             isAfterHeading = isHeading && !wasOpen,
-            isFenceAlone = if (wasOpen) before.isFenceAlone else isFence
+            isFenceAlone = if (wasOpen) before.isFenceAlone else isFence,
+            isInItemOrQuote = isContained
         )
     }
 
@@ -100,20 +107,31 @@ internal class BlockReader(
         if (!isCandidate) return false
         val line = text.substring(startIndex = start, endIndex = end)
 
-        val isUnderText =
-            before.hasContent &&
-                !before.isAfterBlank &&
-                !before.isAfterAlone &&
-                !before.isAfterHeading
+        val isUnderText = isParagraphGoingOn(before = before)
 
         val isTitleMark =
             isUnderText &&
+                !before.isInItemOrQuote &&
                 MarkdownBlocks.setextLevelOf(line = line) > 0 &&
                 MarkdownBlocks.isSetextText(line = lineBefore(start = start))
 
         if (isTitleMark) return false
         return NoteCard.isDivider(line = line.trimEnd())
     }
+
+    // Whether the line goes on with the paragraph of the line [before] it.
+    private fun isParagraphGoingOn(before: LineRead): Boolean =
+        before.hasContent &&
+            !before.isAfterBlank &&
+            !before.isAfterAlone &&
+            !before.isAfterHeading
+
+    private fun isInItemOrQuote(before: LineRead, start: Int, end: Int): Boolean =
+        MarkdownBlocks.isInItemOrQuote(
+            line = text.substring(startIndex = start, endIndex = end),
+            isParagraphGoingOn = isParagraphGoingOn(before = before),
+            wasInItemOrQuote = before.isInItemOrQuote
+        )
 
     // The line that ends right before [start].
     private fun lineBefore(start: Int): String {
