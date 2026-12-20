@@ -14,6 +14,9 @@ internal object RegexText {
     const val GROUP_START = '\u0007'
     const val GROUP_END = '\u000E'
 
+    /** A class or an alternation of two list markers or more: `[-*+]`, `(-|\*)`. */
+    const val LIST_CLASS = '\u000F'
+
     /** A `(?<!…#…)`: what follows starts no tag's word, as a tag's own rule says. */
     const val TAG_BOUNDARY = '\u0006'
     private const val ORDERED_END = '\u0002'
@@ -31,6 +34,8 @@ internal object RegexText {
 
         read = FLAGS.replace(input = read, replacement = "")
 
+        read = DIGIT_PROPERTY.replace(input = read, replacement = "\\\\d")
+
         read = PROPERTY.replace(
             input = read,
             replacement = OTHER.toString()
@@ -47,7 +52,11 @@ internal object RegexText {
             }
         }
 
-        read = MARKERS.replace(input = read, replacement = "-")
+        read = MARKERS.replace(
+            input = read,
+            replacement = LIST_CLASS.toString()
+        )
+
         read = BOXES.replace(input = read, replacement = "x")
         read = CLASS.replace(input = read) { classOf(written = it.value) }
 
@@ -178,14 +187,24 @@ internal object RegexText {
         return at
     }
 
-    // The character `\x23` or `\u0023` names.
-    private fun codeOf(escape: MatchResult): Char = escape
-        .groupValues[1]
-        .ifEmpty {
-            escape.groupValues[2]
+    // The character an escape names: `\x23`, `\u0023`, `\x{23}`, `\043` or `\N{NUMBER SIGN}`.
+    private fun codeOf(escape: MatchResult): Char {
+        val (byte, unicode, braced, octal, name) = escape.destructured
+
+        return when {
+            octal.isNotEmpty() -> {
+                octal.toInt(radix = 8).toChar()
+            }
+
+            name.isNotEmpty() -> {
+                runCatching { Character.codePointOf(name).toChar() }.getOrDefault(OTHER)
+            }
+
+            else -> {
+                (byte + unicode + braced).toInt(radix = 16).toChar()
+            }
         }
-        .toInt(radix = 16)
-        .toChar()
+    }
 
     private fun isOptional(quantifier: String): Boolean =
         quantifier == "*" ||
@@ -211,7 +230,7 @@ internal object RegexText {
         return when {
             chars.isEmpty() -> OTHER.toString()
             chars.all { it == ' ' || it == '\t' } -> " "
-            chars.count { it in LIST_MARKERS } >= 2 && chars.none { it.isLetterOrDigit() } -> "-"
+            chars.count { it in LIST_MARKERS } >= 2 && chars.none { it.isLetterOrDigit() } -> "$LIST_CLASS"
             chars.size >= 2 && chars.all { it in " xX" } -> "x"
             chars == setOf('.', ')') -> ORDERED_END.toString()
             chars.any { it.isDigit() } && chars.all { it.isLetterOrDigit() } -> "0"
@@ -247,8 +266,12 @@ internal object RegexText {
 
     private const val LIST_MARKERS = "-*+"
     private const val ORDERED_MARK = "1\\."
-    private val CODE_ESCAPE = Regex(pattern = "\\\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4}))")
+    private val CODE_ESCAPE = Regex(
+        pattern = "\\\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4})|x\\{([0-9a-fA-F]+)}" +
+            "|0([0-3]?[0-7]{1,2})|N\\{([^}]+)})"
+    )
     private val ANY_CHAR = Regex(pattern = "(?<!\\\\)\\.")
+    private val DIGIT_PROPERTY = Regex(pattern = "\\\\p\\{(?:Nd|N|Digit|IsDigit|javaDigit)}")
     private val PROPERTY = Regex(pattern = "\\\\[pP]\\{\\w+}")
     private const val LOOK_BEHIND = "(?<!"
     private const val TAG_MARK = '#'

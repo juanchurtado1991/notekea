@@ -176,35 +176,32 @@ Done:
   `CurrentTasks` (same text: the chat trimmed the extra space). The editor's toggle already uses `TaskFinder.taskAt`.
 - **X9, table cells.** `TableRow.cellsOf` / `cellRanges`, the editor's rule, for `TableText` and `DocumentBlock`.
 - `MarkdownGrammarTest` (Konsist) reads every production file outside core's grammar homes
-  (`core.domain.markdown`, `core.notes.domain.frontmatter`, `core.notes.domain.links`) and fails where a text is
-  matched against a Markdown token. **What it guarantees:** any use, outside core, of core's grammar tokens or of
-  their regex or literal equivalents in text matching is found, however it is spelled. **What it does not:** a token
-  computed when the app runs from unrelated data (read from a file, built in a loop) is not seen. How it reads
-  (`GrammarCopies`, `SourceValues`, `RegexText`, `MarkdownTokens`):
-  - Every matched expression is resolved to its value first: literals, string templates (`"${X} "`), `+`,
-    `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's own constants and aliases (`const val MARK =
-    MarkdownSyntax.X`), and every core constant by the value read from core's own files, imported or qualified
-    (`WIKI_EMBED_OPEN`, `QUERY_FENCE`). Using core's constant by hand is a copy as much as writing its value.
-  - A regex is read as the text it matches: escapes undone (`\#`, `` \` ``, `\[`), counted repeats written out
-    (`\[{2}` is `[[`, `-{3,}` is `---`, `#{1,6}` is `#`), an alternation or class of list markers (`(-|\*|\+)`,
-    `[*+-]`) is a marker, of a box's states (`( |x)`) a box, `\d+\.`, `[0-9]+[.)]` an ordered marker but never a
-    decimal's `\d+\.\d`; a negative look holds no matched text, except a `(?<!…#…)` before a word, a tag's rule.
-  - Where it looks: `Regex(…)`, `toRegex()`, `matches(…)` (a whole line), the string calls that match
-    (`startsWith`, `removePrefix`, `dropWhile`, `split`, `indexOfAny`, `contains`, …), `==` and `in` (inside a
-    `takeWhile`/`dropWhile` a character opens the line; `all { it == '-' }` is a rule), a collection read by a lambda
-    that matches (`listOf("- ", "* ").any { l.startsWith(it) }`), and `when (line.first()) { '#' -> … }`.
-  - What counts: a heading's `#`, a quote's `>`, a list marker with its blank and a rule's `---` where the match is
-    anchored at a line's start, in every alternative of a regex's groups (`^\s*(?:[-*+]|\d+[.)])\s`); `[[`, `]]`,
-    `](`, `![`, `[!`, a fence, a task's box (`\[(.)\] ` too) and a tag (`#` before a word) anywhere; in a regex a
-    rule's dashes anywhere too. Characters matched together count as one set: two list markers (a `when` branch,
-    a `||` of tests, a collection) are a list's, a backtick and a tilde a fence's. A comparison with a line or its
-    first character opens it (`lines().count { it == "---" }`, `lines().indexOf("---")`, `it.first() == '#'`); with
-    a character of a text it is anywhere. A decimal, an HTML entity (`&#\d+;`), comparisons (`>=|<=|>|<`), an
-    HTML tag's `>`, a title's `" - "`, a lone character compared with a token (`t == ">"`) and a token in the
-    middle of an unanchored text are none. `Regex.fromLiteral`, `Pattern.compile`, `\xNN`, `\uNNNN` and a real
-    line break in a regex are read too.
-  - Its own test holds the reviews' spellings, each to be found, and the false positives, each to be left alone.
-    Kept exceptions name a file and a declaration, never a literal's first characters.
+  (`core.domain.markdown`, `core.notes.domain.frontmatter`, `core.notes.domain.links`) and fails where text is read
+  by a Markdown token. **What it guarantees:** outside core, no regex holds a grammar token and no token is read by,
+  after decoding; reads of what is no Markdown are listed under "Kept apart". Writing Markdown is free: literals,
+  templates, `+`, `buildString`, prompts, previews and core's named constants used to write are never flagged.
+  **What it does not:** a token computed when the app runs from unrelated data (read from a file, built in a loop) is
+  not seen. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`, `MarkdownTokens`):
+  - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
+    own constants and aliases, core's constants by the value read from core's files (imported or qualified), and a
+    lambda's `it` as what the lambda is called on (`"[[".let { t.contains(it) }`, `marks.any { l.startsWith(it) }`).
+  - A regex (`Regex(…)`, `Pattern.compile`, `toRegex()`, `matches(String)`) is always a reader, whatever it is used
+    for, and is read as the text it matches: escapes undone (`\#`, `\x23`, `\x{23}`, `\043`, `\N{NUMBER SIGN}`,
+    `\Q#\E`, `\p{Nd}` a digit), counted repeats written out (`\[{2}` is `[[`, `-{3,}` is `---`), each alternative
+    of each group taken, a class or alternation of list markers one marker.
+  - A token is read by when it is an argument of kotlin.text's read API (`GrammarCopies.READ` and `READ_FIRST`,
+    from `Strings.kt`, `StringsJVM.kt` and `Regex.kt`: `startsWith`, `endsWith`, `remove*`, `substring*`'s
+    delimiter, `indexOf*`, `contains`, `split*`, `trim*`, `replace*`'s sought text, `matchEntire`, `matchAt`,
+    `find*`, `containsMatchIn`, `regionMatches` (every argument), `equals`, `contentEquals`, `compareTo`, …), the
+    receiver collection of `contains`/`indexOf` (`listOf("---").contains(l)`), a side of `==`, `!=`, `in`, a `when`
+    branch, or `all { it == c }` for a rule's or a setext underline's character. Two list markers or more looked for
+    as a line's first character (`when (l.first()) { '-', '*', '+' -> … }`) are a marker set.
+  - The tokens: `#` and a backtick anywhere; `>` but in `>=`, `->`, `-->` and a regex's `(?<name>`; `~~`; `[[`,
+    `]]`, `](`, `![`, `[!`; a box (`[ ]`, `[x]`, `[X]`, or any one character between brackets before a blank);
+    `---`, `***`, `___`; a list marker (`-`, `*`, `+`, `\d+[.)]`) with its blank where a text or a line opens; a
+    regex's run of `=`. Single `'-'`, `'*'`, `'+'` are operators, never tokens.
+  - Its own test holds the reviews' spellings of a read, each to be found, and writes, decimals, title separators
+    (`(?: - | — )`), operators (`when (op) { '+', '-' -> … }`) and loops, each to be left alone.
 
 
 - The first pass changed, for the chat, only inputs no note is known to hold: `TaskFinder` no longer takes ten
@@ -237,10 +234,16 @@ Done:
   `MarkdownSyntax.QUOTE_MARKS`; the cards keep a line's own list marker. Named parameters for real differences:
   `LineMarks.of(isBoxGapNeeded = false)` reads what a model writes (`- [ ]Buy milk`), `TableRow`'s
   `isClosingPipeNeeded = false` a GFM row without its closing pipe (worked figures, a change's frame lines).
-- Kept apart, with why: two declarations that match a `#` that is no Markdown: `CanvasColors.of` reads a canvas color
-  `#rrggbb`, `WebHost.of` ends a web address's host at its fragment. Not copies, so not named: `ChartShown` (chat)
-  and `ChartScript` (charts) read "•", a bullet the chat writes; `UnderHeadings` reads a setext heading's underline,
-  read nowhere else; `FenceTracker` is core's own.
+- Kept apart, with why (`MarkdownGrammarTest.KEPT_APART`, a file and a declaration each; the test fails when one
+  is no longer needed): `CanvasColors.of`, a canvas color `#rrggbb`; `WebHost.of`, a web address's fragment ends its
+  host; `FetchTool.allowedOf`, a web address's query and fragment marks; `ValidateFileNameUseCase.invoke`, the
+  characters a file's name cannot hold; `FindSectionUseCase.NOT_TEXT`, `.TAG` and `.SITEMAP_INDEX`, HTML elements
+  with no article text, an HTML tag and an XML sitemap's entry; `PageVideos.IFRAME` and `.LITE`, HTML video
+  elements; `SectionRanker.TITLE`, an HTML page's title; `HtmlMarkdown.headingOf`, a web page heading's permalink
+  mark; `WholeLines.BREAK`, an HTML `<br>`; `OverviewPrompt.DROPPED`, HTML tags and Templater's `<% %>` dropped from
+  the overview; `ToolTraces.FROM`, a tool's name in code as the model's own trace phrase quotes it;
+  `JsonFence.opened`, the model's channel tags; `PortalColorSchemeParser.VALUE`, a D-Bus reply `<uint32 n>`;
+  `CommandSystemMotion.isReduced`, a gsettings reply `<false>`. `FenceTracker` is core's own.
 - **Fourth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
   - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
     marker (`1.`, `2)`, `*`, `+`, `>`, a box): `1. Q::A` asks "Q", and editing it no longer writes `1. 1. Q::A`.
@@ -271,6 +274,22 @@ Done:
     `FrontmatterBlocks.headerOf`.
   - `WebSourcesFolder` reads its heading as a heading reads: a tab or several spaces after `##` and closing `#`s
     count too.
+
+- **Sixth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - `LineMarks.unescaped` is the exact inverse of `escaped`: a stored backslash that escapes no mark stays
+    (`\*Note\*: x`, `1\.5 kg`, `\-5 C`), and a question that opens with a box after a list's marker is written
+    `\[1] …` (`CardLine.written`/`rewritten` and `CardFormat.replaced` pass the line's marks).
+  - One setext rule in core, CommonMark's: `MarkdownBlocks.setextLevelOf` and `isSetextText` (`isTagLineText =
+    false` keeps `UnderHeadings`' tags over a rule), for `UnderHeadings` and `BlockReader`; the editor now draws a
+    divider for dashes under a list item or a quote and for `- - -`.
+  - The detector judges reads by their tokens, not by call spelling (above). The Markdown readers it found outside
+    core read through core now: `InlineMarks` (bold, italic, both, strikethrough, highlight, `mayHoldFormat`,
+    `isWrapped`, and `dropped` for `OverviewPrompt` and `TaskMatch`, whose fuzzy match now drops a run of `_`
+    whole) for `InlineMarkdown`, `MarkdownFormatter` and `MarkdownLineStripper`; `WebAddress.BRACKETED` and
+    `BRACKETED_ANY` for `InlineMarkdown` and `ReadModeLinks`; `MarkdownPatterns.codeOf`, `opensCode` and
+    `INLINE_CODE` for `NotekeaMarkdown`, `HtmlInline`, `Placeholders` and `MemoryCheck`;
+    `MarkdownBlocks.backtickFenceFor` for `PieceText`; `MarkdownSyntax.isOnlyTag` for `FindRelatedNotesUseCase`;
+    `LineMarks` for `MentionsFinder`.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.

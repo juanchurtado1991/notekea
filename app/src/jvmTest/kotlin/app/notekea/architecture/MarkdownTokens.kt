@@ -1,76 +1,48 @@
 package app.notekea.architecture
 
 /**
- * The Markdown tokens a text or a regex looks for ([GrammarCopies]): a heading's or a tag's `#`, a quote's `>`, a
- * list's marker and a rule's `---` where a line opens; `[[`, `]]`, `](`, `![`, `[!`, a fence, a task's box and a tag
- * anywhere, and in a regex a rule's dashes too.
+ * The Markdown grammar's tokens a literal's value holds ([GrammarCopies]), read as a text and as a regex: `#`, `>`, a
+ * backtick, `~~`, a link's or embed's brackets, a task's box, a rule, a list's marker opening a line, a setext run.
  */
 internal object MarkdownTokens {
-    /** The tokens [text] holds, where a line opens in it ([isAnchored]: at its start too) or anywhere. */
-    fun inText(text: String, isAnchored: Boolean): List<String> {
-        val lines = text.split('\n')
-        val heads = if (isAnchored) lines else lines.drop(n = 1)
+    /** The tokens of [text], read as written and read as the text it matches as a regex ([RegexText]). */
+    fun of(text: String): List<String> = (inText(text = text) + inRegex(pattern = text)).distinct()
 
-        return (
-            heads.flatMap { headTokens(head = it.trimStart(' ', '\t')) } + anywhere(text = text)
-            ).distinct()
+    /** The tokens of [text] as written: a list's marker where the text or a line in it opens. */
+    fun inText(text: String): List<String> {
+        val lines = text.split('\n')
+        val heads = listOf(lines.first()) + lines.drop(n = 1).map { it.trimStart(' ', '\t') }
+        return heads.flatMap { headTokens(head = it) } + anywhere(text = text)
     }
 
-    /** The tokens [pattern] looks for, read as the text it matches; with [isWhole], it matches a whole line. */
-    fun inRegex(pattern: String, isWhole: Boolean): List<String> {
-        val grouped = RegexText.normalized(pattern = pattern)
+    /** The tokens of the text [pattern] matches, its every way, each alternative taken: `(-|1.) ` is `- ` and `1. `. */
+    fun inRegex(pattern: String): List<String> {
+        val read = runCatching {
+            RegexText.normalized(pattern = pattern)
+        }.getOrNull() ?: return emptyList()
 
-        val read = grouped.filterNot {
-            it == RegexText.GROUP_START || it == RegexText.GROUP_END
+        val ways = alternativesOf(read = "${RegexText.GROUP_START}$read${RegexText.GROUP_END}")
+
+        val tokens = ways.flatMap { way ->
+            val pieces = way.split(RegexText.LINE_START)
+
+            val heads = listOf(pieces.first()) + pieces.drop(n = 1).map { it.trimStart(' ', '\t') }
+
+            heads.flatMap {
+                headTokens(head = it)
+            } + anywhere(text = way.replace(RegexText.LINE_START, '\n'))
         }
 
-        val pieces = grouped.split(RegexText.LINE_START)
-        val heads = if (isWhole) pieces else pieces.drop(n = 1)
-
-        val starts = heads.flatMap { piece ->
-            alternativesOf(read = untilAlternative(piece = piece)).flatMap {
-                headTokens(head = it.trimStart(' '))
-            }
-        }
-
-        val rules = listOfNotNull(
-            "---".takeIf {
-                RULE in read
-            },
-            "tag".takeIf {
+        val rest = listOfNotNull(
+            "#".takeIf {
                 RegexText.TAG_BOUNDARY in read
-            }
+            },
+            "===".takeIf { SETEXT_RUN.containsMatchIn(input = pattern) }
         )
 
-        return (starts + anywhere(text = read) + rules).distinct()
+        return tokens + rest
     }
 
-    // The piece of a regex a line's start opens, up to the alternative after it: `#` of `^#|x`.
-    private fun untilAlternative(piece: String): String {
-        var depth = 0
-
-        piece.forEachIndexed { at, char ->
-            when (char) {
-                RegexText.GROUP_START -> {
-                    depth++
-                }
-
-                RegexText.GROUP_END -> {
-                    depth--
-                }
-
-                RegexText.OR -> {
-                    if (depth <= 0) {
-                        return piece.substring(startIndex = 0, endIndex = at)
-                    }
-                }
-            }
-        }
-
-        return piece
-    }
-
-    // Each way [read] may be matched, every alternative of each group taken: `(-|1.) ` is `- ` and `1. `.
     private fun alternativesOf(read: String): List<String> {
         val open = read.indexOf(char = RegexText.GROUP_START)
 
@@ -84,17 +56,16 @@ internal object MarkdownTokens {
         }
 
         val close = closeOf(read = read, open = open)
+        val before = read.substring(startIndex = 0, endIndex = open)
         val rest = read.substring(startIndex = minOf(close + 1, read.length))
 
-        return splitOuter(
-            inner = read.substring(
-                startIndex = open + 1,
-                endIndex = close
-            )
+        val inner = read.substring(
+            startIndex = open + 1,
+            endIndex = close
         )
-            .flatMap {
-                alternativesOf(read = read.substring(startIndex = 0, endIndex = open) + it + rest)
-            }
+
+        return splitOuter(inner = inner)
+            .flatMap { alternativesOf(read = before + it + rest) }
             .take(n = MAX_WAYS)
     }
 
@@ -128,59 +99,44 @@ internal object MarkdownTokens {
         return parts + inner.substring(startIndex = start)
     }
 
-    /**
-     * The tokens of characters looked for together (`setOf('-', '*')`): two list markers or more are a list's, a
-     * backtick and a tilde a fence's.
-     */
-    fun inChars(texts: List<String>, isAnchored: Boolean): List<String> {
-        val markers = texts.filter {
-            it.length == 1 && it in LIST_MARKERS
-        }.distinct()
-
-        val isList = isAnchored && markers.size >= 2
-
-        val isFenceSet = texts.all {
-            it.length == 1 && it in FENCE_CHARS
-        }
-
-        val isFence = isFenceSet && FENCE_CHARS.all { it.toString() in texts }
-
-        return (
-            texts.flatMap {
-                inText(text = it, isAnchored = isAnchored)
-            } + listOfNotNull("list".takeIf { isList }, "fence".takeIf { isFence })
-            )
-            .distinct()
-    }
-
     private fun headTokens(head: String): List<String> = listOfNotNull(
-        "#".takeIf { head.startsWith(prefix = "#") },
-        ">".takeIf {
-            head.startsWith(prefix = ">") && !head.startsWith(prefix = ">=")
-        },
-        "list".takeIf { LIST_MARKER.containsMatchIn(input = head) },
-        "---".takeIf { head.startsWith(prefix = "---") }
+        "list".takeIf { LIST_MARKER.containsMatchIn(input = head) }
     )
 
     private fun anywhere(text: String): List<String> = HELD.filter {
         it in text
     } + listOfNotNull(
-        "fence".takeIf { FENCE.containsMatchIn(input = text) },
+        "#".takeIf {
+            '#' in text
+        },
+        ">".takeIf { QUOTE.containsMatchIn(input = text) },
+        "`".takeIf {
+            '`' in text
+        },
+        "~~".takeIf {
+            "~~" in text
+        },
         "box".takeIf { BOX.containsMatchIn(input = text) },
-        "tag".takeIf { TAG.containsMatchIn(input = text) }
+        "---".takeIf { RULE.containsMatchIn(input = text) },
+        "list".takeIf { LIST_CLASS.containsMatchIn(input = text) }
     )
 
-    private const val LIST_MARKERS = "-*+"
-    private const val FENCE_CHARS = "`~"
     private const val MAX_WAYS = 64
     private val HELD = listOf("[[", "]]", "](", "![", "[!")
-    private val LIST_MARKER = Regex(pattern = "^(?:[-*+]|\\d{1,9}[.)])[ \\t]")
-    private val FENCE = Regex(pattern = "`{3}|~{3}")
-    private const val RULE = "---"
 
-    // A `#` that opens a word: a letter, a regex's class or escape, or a value only known when the app runs.
-    private val TAG = Regex(pattern = "(?<![\\p{L}\\p{N}_&])#[\\p{L}\u0005\u0000]")
+    // A `>` that is no `>=`, no arrow's (`->`, `-->`) and no end of a regex's group name (`(?<year>`).
+    private val QUOTE = Regex(pattern = "(?<!\\(\\?<\\w{1,32}|-)>(?!=)")
 
-    // A box of a task's states, or of any one character before a blank (`\[(.)\] `).
-    private val BOX = Regex(pattern = "\\[[ xX]]|\\[\u0005] ")
+    // `-`, `*`, `+` or an ordered marker opening a line, a blank after it.
+    private val LIST_MARKER = Regex(pattern = "^(?:[-*+\u000F]|\\d{1,9}[.)])[ \\t]")
+
+    // A class or an alternation of list markers, a blank after it, anywhere.
+    private val LIST_CLASS = Regex(pattern = "\u000F[ \\t]")
+    private val RULE = Regex(pattern = "-{3}|\\*{3}|_{3}|\u000F{3}")
+
+    // A task's box, or any one character between brackets before a blank (`[1] `, `\[(.)\] `).
+    private val BOX = Regex(pattern = "\\[[ xX]]|\\[[^\\]\\n]][ \\t]")
+
+    // A run of `=` a regex repeats, as a setext underline: `=+`, `={3,}`, `==*`.
+    private val SETEXT_RUN = Regex(pattern = "(?<![?<])==?[+{]|==\\*")
 }
