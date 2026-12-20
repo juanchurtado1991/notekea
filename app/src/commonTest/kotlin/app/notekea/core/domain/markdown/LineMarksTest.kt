@@ -147,6 +147,23 @@ class LineMarksTest {
         )
     }
 
+    // The eighth review of 2026-12-20: the loop over a run of backslashes dropped a backslash wherever it stood, so
+    // `\1. Step` read as `1. Step`; only one where [LineMarks.escaped] writes it, past the digits, is read away.
+    @Test
+    fun `a backslash escaped would not have written stays, so words read back as stored`() {
+        val words = listOf("\\1. Step", "1\\2. x", "\\ - x", "1\\. Step", "\\- x")
+
+        assertEquals(
+            expected = listOf("\\1. Step", "1\\2. x", "\\ - x", "1. Step", "- x"),
+            actual = words.map { LineMarks.unescaped(words = it) }
+        )
+
+        assertEquals(
+            expected = words,
+            actual = words.map { LineMarks.unescaped(words = LineMarks.escaped(words = it)) }
+        )
+    }
+
     // The seventh review of 2026-12-20: a clip's headings were found as written, `## Pages` and nothing else.
     @Test
     fun `a heading is found as a heading reads, spaces and closing marks too, never quoted or indented`() {

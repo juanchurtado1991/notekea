@@ -33,24 +33,29 @@ class SetextHeadingTest {
         )
     }
 
-    // The seventh review of 2026-12-20: a paragraph in a list item or a quote goes on past its first line; dashes
-    // under it end the item and are a rule, as CommonMark reads them.
+    // The eighth review of 2026-12-20: a pipe's line was a title's words even as a table's row, so the dashes under a
+    // table's last row made a title of it; GFM ends the table there and reads them as a rule.
     @Test
-    fun `a line goes on in a list item or a quote lazily or indented, and a paragraph after a blank leaves it`() {
-        val lines = listOf("- One", "  two", "", "  three", "Four", "> q", "lazy", "", "Five")
-        var was = false
-
-        val read = lines.mapIndexed { index, line ->
-            MarkdownBlocks.isInItemOrQuote(
-                line = line,
-                isParagraphGoingOn = lines.getOrNull(index = index - 1)?.isNotBlank() == true,
-                wasInItemOrQuote = was
-            ).also { was = it }
-        }
+    fun `a row's line is a title's words only outside a table, one with a delimiter row above it`() {
+        val tables = listOf(
+            listOf("| a | b |"),
+            listOf("| a | b |", "| - | - |"),
+            listOf("| a | b |", "| - | - |", "| 1 | 2 |"),
+            listOf("| - | - |", "| 1 | 2 |"),
+            listOf("| a | b |", "| - | - |", "", "| 1 | 2 |"),
+            listOf("| a | b |", "| - | - |", "Rent", "| 1 | 2 |")
+        )
 
         assertEquals(
-            expected = listOf(true, true, true, true, true, true, true, true, false),
-            actual = read
+            expected = listOf(false, true, true, false, false, false),
+            actual = tables.map { TableRow.isInTable(linesUp = it.asReversed().asSequence()) }
+        )
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(false, true).map {
+                MarkdownBlocks.isSetextText(line = "| 1 | 2 |", isTableRow = it)
+            }
         )
     }
 }

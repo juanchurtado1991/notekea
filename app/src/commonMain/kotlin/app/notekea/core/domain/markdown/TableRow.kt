@@ -65,6 +65,18 @@ object TableRow {
     fun opensRow(text: CharSequence, start: Int = 0): Boolean =
         text.getOrNull(index = start) == PIPE
 
+    /**
+     * Whether the first of [linesUp], a line and the paragraph's lines above it, nearest first, is a table's row: it
+     * and the rows right above it, each opening with a pipe, hold a delimiter row under a header, as GFM starts one.
+     */
+    fun isInTable(linesUp: Sequence<String>): Boolean = linesUp
+        .takeWhile {
+            cellRanges(line = it, isClosingPipeNeeded = false) != null
+        }
+        .toList()
+        .dropLast(n = 1)
+        .any { isDelimiterRow(line = it, isClosingPipeNeeded = false) }
+
     /** Whether [line] is a row cut before its end: it opens with a pipe and does not close with one. */
     fun isCut(line: String): Boolean {
         val row = line.trim()
