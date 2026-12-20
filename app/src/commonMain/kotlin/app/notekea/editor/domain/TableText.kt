@@ -1,6 +1,6 @@
 package app.notekea.editor.domain
 
-import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.domain.markdown.TableRow
@@ -41,7 +41,7 @@ class TableText private constructor(
             // Cut at new lines only: cut at `\r` too, a row after `\r\n` would start one early.
             val lines = content.split(NEW_LINE)
 
-            val isNoTable = lines.size < 2 || MarkdownPatterns.WIKI_EMBED_OPEN in content
+            val isNoTable = lines.size < 2 || MarkdownBlocks.mayHoldWikiEmbed(text = content)
             if (isNoTable) return null
 
             var lineStart = 0

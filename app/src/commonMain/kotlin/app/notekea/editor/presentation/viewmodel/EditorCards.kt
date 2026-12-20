@@ -1,6 +1,7 @@
 package app.notekea.editor.presentation.viewmodel
 
 import app.notekea.core.notes.domain.CardLine
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.NoteCard
 import app.notekea.editor.presentation.model.CardDraft
@@ -84,7 +85,9 @@ internal class EditorCards(
         }
 
         // The note's properties too: a deck tagged there gets no second heading.
-        val text = state.propertiesSource + "\n" + host.buffer.text
+        val text =
+            FrontmatterBlocks.headerOf(properties = state.propertiesSource) + host.buffer.text
+
         val added = handCards.added(text = text, question = question, answer = answer)
         host.buffer.edit { replace(start = length, end = length, text = added) }
         host.reduce { it.copy(cardDraft = null) }

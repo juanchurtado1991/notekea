@@ -1,6 +1,6 @@
 package app.notekea.clips.data
 
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
@@ -126,9 +126,7 @@ internal object HtmlMarkdown {
             ?.get(index = 1)
             .orEmpty()
 
-        val fence = if (FENCE in code) MarkdownSyntax.TILDE_FENCE else FENCE
-
-        return "$fence$language\n$code\n$fence"
+        return MarkdownBlocks.fenced(code = code, language = language)
     }
 
     // A line an element each, by its class or, where a reader took the classes away, by being all the code holds.
@@ -187,7 +185,6 @@ internal object HtmlMarkdown {
     /** Whether [node] is something a page draws around or inside its text that a note does not keep. */
     fun isLeftOut(node: Node): Boolean = node is Element && isLeftOut(element = node)
 
-    private const val FENCE = MarkdownSyntax.FENCE
     private val LINE = Regex(pattern = "\\bline\\b")
     private const val BLOCKS_INSIDE =
         "p, div, ul, ol, pre, table, blockquote, h1, h2, h3, h4, h5, h6, section"

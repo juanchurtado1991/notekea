@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.isTableRow
@@ -242,7 +243,7 @@ internal class EditorFiles(
         // An embed inside an embedded note is at a place of that note's text, not of this one: past its end it
         // stopped the editor, and within it another text would be replaced.
         val written = textEdits.textAt(range = embed.range) ?: return
-        if (!written.startsWith(prefix = "![")) return
+        if (!MarkdownBlocks.opensEmbed(text = written)) return
 
         host.launch {
             val picked = tools.attachmentPicker.pickFile() ?: return@launch

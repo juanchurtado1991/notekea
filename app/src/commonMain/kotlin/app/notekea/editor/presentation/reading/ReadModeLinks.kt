@@ -68,13 +68,10 @@ class ReadModeLinks {
         val alone = MarkdownPatterns.unbracketed(written = written)
         if (WebAddress.BARE.matches(input = alone)) return ReadLink.External(uri = alone)
 
-        val address = linkLine(line = written)
-            .substringAfterLast(
-                delimiter = MarkdownSyntax.LINK_TEXT_CLOSE + MarkdownSyntax.LINK_TARGET_OPEN,
-                missingDelimiterValue = StringPatterns.EMPTY
-            )
-            .removeSuffix(suffix = MarkdownSyntax.LINK_TARGET_CLOSE)
+        val link =
+            MarkdownPatterns.MARKDOWN_LINK.findAll(input = linkLine(line = written)).lastOrNull()
 
+        val address = link?.groupValues?.get(index = TARGET_GROUP).orEmpty()
         return address.takeIf { it.isNotBlank() }?.let { classify(uri = it) }
     }
 
@@ -257,6 +254,8 @@ class ReadModeLinks {
         }
 
     companion object {
+        private const val TARGET_GROUP = 3
+
         /** The address scheme of a link to a note, as rewritten by [prepare]. */
         const val SCHEME = "notekea:"
 

@@ -27,11 +27,15 @@ internal object YamlValues {
         pattern = "\\d{4}-\\d{2}-\\d{2}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
     )
 
+    /** Whether [line] is a comment alone: `# …` past its indent. */
+    fun isComment(line: String): Boolean = line.trimStart().startsWith(prefix = COMMENT_MARK)
+
     /**
      * [text], a value as written after its key, without the comment that follows it ("draft # for now" is "draft"):
      * a "#" after a space and outside quotes starts one, as YAML reads it. Left in the value, it would make it no
      * number, date or checkbox. A value that begins with "#" is kept whole.
      */
+
     fun withoutComment(text: String): String {
         var quote: Char? = null
         var index = 0

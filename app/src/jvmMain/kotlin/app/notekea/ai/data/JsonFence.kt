@@ -1,6 +1,6 @@
 package app.notekea.ai.data
 
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.MarkdownBlocks
 
 /**
  * Takes the Markdown fence off a reply held to a schema, as it streams: Gemma 4 writes the JSON in ` ```json ` after
@@ -17,7 +17,7 @@ internal class JsonFence {
         if (!isSettled) return ""
 
         // A fence's end is backticks and blanks: the reply's tail of them waits until it is known not to be one.
-        val kept = held.takeLastWhile { it.isFenceEnd() }.length
+        val kept = held.takeLastWhile(MarkdownBlocks::isFenceEnd).length
         val sent = held.substring(0, held.length - kept)
         held.delete(0, held.length - kept)
         return sent
@@ -30,7 +30,7 @@ internal class JsonFence {
         held.clear()
 
         return if (isOpen) {
-            left.trimEnd().removeSuffix(suffix = FENCE).trimEnd()
+            MarkdownBlocks.withoutClosingFence(text = left)
         } else {
             left.trim()
         }
@@ -51,10 +51,10 @@ internal class JsonFence {
             written
         }
 
-        val isFenced = start.startsWith(prefix = FENCE)
+        val isFenced = MarkdownBlocks.opensFence(text = start)
         val line = start.indexOf(char = '\n')
         val isFirstLineCut = isFenced && line < 0
-        val isUnsettled = FENCE.startsWith(prefix = start) || isFirstLineCut
+        val isUnsettled = MarkdownBlocks.mayBecomeFence(text = start) || isFirstLineCut
 
         if (isUnsettled) return false
 
@@ -65,11 +65,7 @@ internal class JsonFence {
         return true
     }
 
-    private fun Char.isFenceEnd(): Boolean = this == MARK || isWhitespace()
-
     private companion object {
-        const val MARK = '`'
-        const val FENCE = MarkdownSyntax.FENCE
         const val THOUGHT = "<|channel>"
         const val THOUGHT_END = "<channel|>"
     }

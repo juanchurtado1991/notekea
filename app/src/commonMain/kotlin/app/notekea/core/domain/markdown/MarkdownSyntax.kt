@@ -36,6 +36,14 @@ object MarkdownSyntax {
     const val DIVIDER = "---"
     const val TAG_MARK = "#"
     private const val TAG_MARK_CHAR = '#'
+
+    /** What nests a tag under another: `flashcards/spanish`. */
+    const val TAG_NEST = "/"
+
+    // Where a word starts that is no tag's name, and where a word ends: no letter, digit, `_` or tag mark before it,
+    // no letter, digit or `_` after it.
+    private const val UNTAGGED_WORD_START = "(?<![\\p{L}\\p{N}_$TAG_MARK])"
+    private const val WORD_END = "(?![\\p{L}\\p{N}_])"
     const val WIKI_LINK_OPEN = "[["
     const val WIKI_LINK_CLOSE = "]]"
 
@@ -86,6 +94,9 @@ object MarkdownSyntax {
      * each `>` with at most one space between them and one after, as CommonMark reads a block quote.
      */
     val QUOTE_MARKS = Regex(pattern = "^\\s{0,3}>(?:\\s?>)*\\s?")
+
+    /** A callout's header where a quote's text starts, and the blanks after it: group 1 holds its tag (`[!tip]`). */
+    val CALLOUT_OPENING = Regex(pattern = "^($CALLOUT_TAG_PATTERN)[+-]?(?:[ \\t]+|$)")
 
     /** A list item's marker: `-`, `*` or `+`, or one to nine digits and `.` or `)`, as CommonMark reads it. */
     const val LIST_MARKER_PATTERN = "(?:[-*+]|\\d{1,9}[.)])"
@@ -139,6 +150,17 @@ object MarkdownSyntax {
     /** Whether [word] is written as a tag: its mark, then a name (`#trip`; `#` alone is none). */
     fun isTagWritten(word: String): Boolean =
         word.length > TAG_MARK.length && word.startsWith(prefix = TAG_MARK)
+
+    /** Whether the tag [name] is [wanted] or nested under it (`flashcards/spanish`), whatever their case. */
+    fun isTagUnder(name: String, wanted: String): Boolean =
+        name.equals(other = wanted, ignoreCase = true) ||
+            name.startsWith(prefix = wanted + TAG_NEST, ignoreCase = true)
+
+    /** [words] written alone, in any case and in no tag: "dune" in "Dune's", never in "#dune" nor in "dunes". */
+    fun wordsAlone(words: String): Regex = Regex(
+        pattern = UNTAGGED_WORD_START + Regex.escape(literal = words) + WORD_END,
+        option = RegexOption.IGNORE_CASE
+    )
 
     /** Whether [text] opens a wiki link, closed or not (`see [[Garden plan`): what a model writes as a link. */
     fun opensWikiLink(text: String): Boolean = WIKI_LINK_OPEN in text

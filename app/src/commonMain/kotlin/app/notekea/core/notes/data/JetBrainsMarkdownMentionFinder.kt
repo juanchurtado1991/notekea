@@ -14,7 +14,8 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
 
     override fun find(markdown: String, names: List<String>): List<IntRange> {
         val found = names.filter { it.isNotBlank() }.flatMap { name ->
-            wordsOf(name = name)
+            MarkdownSyntax
+                .wordsAlone(words = name.trim())
                 .findAll(input = markdown)
                 .map { it.range }
                 .toList()
@@ -46,13 +47,6 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
                 }
             }
     }
-
-    private fun wordsOf(name: String): Regex = Regex(
-        pattern =
-        "(?<![\\p{L}\\p{N}_${MarkdownSyntax.TAG_MARK}])" + Regex.escape(literal = name.trim()) +
-            "(?![\\p{L}\\p{N}_])",
-        option = RegexOption.IGNORE_CASE
-    )
 
     private companion object {
         val EXCLUDED = listOf(

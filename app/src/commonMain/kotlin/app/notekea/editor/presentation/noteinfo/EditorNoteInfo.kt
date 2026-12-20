@@ -2,6 +2,7 @@ package app.notekea.editor.presentation.noteinfo
 
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.StudyDeck
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
@@ -31,7 +32,9 @@ internal class EditorNoteInfo(
         val note = host.state.value.notePath ?: return
         val outline = outlineFinder.headings(text = body)
         val properties = host.state.value.propertiesSource
-        val isDeck = StudyDeck.isTagged(text = properties) || StudyDeck.isTagged(text = body)
+
+        val isDeck =
+            StudyDeck.isTagged(text = FrontmatterBlocks.headerOf(properties = properties) + body)
 
         host.reduce {
             if (it.notePath == note) it.copy(outline = outline, isDeck = isDeck) else it

@@ -178,8 +178,7 @@ internal class StudiedText private constructor(
 
         // A line of links and what joins them, past its marks (LineMarks): "- [[Outline]]",
         // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |"; an image or embed alone too.
-        private val LINKS_ALONE =
-            Regex(pattern = "^(?:${MarkdownPatterns.LINK_PATTERN}(?:[\\s·,;|/–—-]|→)*)+\\s*$")
+        private val LINKS_ALONE = MarkdownPatterns.linksAlone(joiner = "[\\s·,;|/–—-]|→")
 
         // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
         // "[NOMBRE DEL INQUILINO]", "{{date}}"; a link and a task's box are no blank.
