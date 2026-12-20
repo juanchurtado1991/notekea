@@ -1,0 +1,91 @@
+# Code review of main, 2026-12-20: duplication, architecture, simplicity
+
+A read-only review of `main` at 66fe53b83 (after PR #272), outside the chat, which `code-review-2026-12-19.md`
+covered. Four reviewers took one area each: core, ai, di and jvmMain; the editor; the shell, tree, settings, vault,
+search, sync and documents; the feature areas (cards, charts, clips, connections, graph, query, suggestions, tasks
+and templates). Each finding was checked against the code. Paths are relative to
+`app/src/commonMain/kotlin/app/notekea/` unless they say jvmMain. Size: S (an hour), M (a day), L (several days).
+
+## Overall
+
+The layers are clean in every area. No feature imports another, no domain imports data, UI or the platform, every
+file is within 350 lines of code, and no dead code was found. The debt is of one kind: **small rules that core
+already has, or should have, written again in each feature**, and the copies now disagree. Most of the value is in
+the cross-cutting items below. Fixing them first makes most per-area duplication disappear on its own.
+
+## Bugs found on the way (fix first)
+
+| ID | Where | What |
+|---|---|---|
+| B1 | `shell/data/chat/EntryMoves.kt:76` | The chat's move copies `MoveEntryUseCase` but has lost its guard: a folder can be moved into itself or its own subfolder. |
+| B2 | `chat/domain/writing/ReadPage.kt:17` | `host` copies `WebHost.of` and brings back the bug fixed in review 2026-11-22: it cuts only at `/` and keeps capitals. |
+| B3 | `sync/presentation/SyncSettingsViewModel.kt:103` | `isBusy = true` is never reset when `connect` throws, so Connect stays disabled. |
+| B4 | `settings/presentation/memory/MemorySettingsViewModel.kt:180` | A second "Forget everything" on the same day fails, because the hand-built `.trash/Memory <date>.md` already exists. |
+| B5 | `shell/data/chat/VaultActionRunner.kt:143,283` | Theme words matched by substring ("dark forest" sets the mode, not the Forest theme), and an unknown theme is reported as done. |
+| B6 | `shell/data/chat/NoteWriter.kt:148,251,280` | A write skipped because the note changed meanwhile still returns Success. |
+| B7 | jvmMain `core/platform/data/CommandOutput.kt:11` | Reads a command's output with no timeout; a stuck `gsettings` blocks an IO thread forever. |
+| B8 | `cards/domain/ReadDeckUseCase.kt:21` | Its own deck check skips nested tags, so Study and Suggestions disagree on `#flashcards/spanish`. |
+| B9 | `clips/domain/AutomaticWebUpdate.kt:45` | Counts days in UTC, not the person's local day. |
+| B10 | `ai/presentation/ModelManagerViewModel.kt:70,149` | A failed Use or Delete turns the whole screen into "load failed". |
+| B11 | jvmMain `chat/data/FileChatHistoryStore.kt:57` | Writes through a fixed `.partial` name with no retry; on Windows a save fails while the file is read. |
+| B12 | `sync/data/SyncEngine.kt:275` | User-visible English in the data layer reaches the UI untranslated. |
+
+## Cross-cutting (one fix removes many copies)
+
+| ID | What | Copies | Fix | Size |
+|---|---|---|---|---|
+| X1 | **Markdown line grammar:** headings, list items, tasks, quotes and fences are local regexes in about 35 places (16 for headings alone), and they disagree on indentation, tabs and number length. The editor, search, cards and chat read the same line differently. | core, editor, search, shell, chat, cards, suggestions, clips | `HEADING`, `LIST_ITEM`, `TASK_LINE` and `QUOTE_PREFIX` in `MarkdownSyntax`; the editor's `ListLine` moved to core as the one list parser; `FenceTracker`/`forEachLineOutsideCode` everywhere a fence is flipped by hand. | L |
+| X2 | **Links and embeds:** four parsers in the editor (`InlineMarkdown`, `ReadModeLinks`, `EmbedFinder`, `PieceText`); the "a target is a file" rule written three times; embed marks redefined six times. | editor, core | One `MarkdownPatterns` and one `EmbedTarget.isFile` in core. | M |
+| X3 | **Frontmatter:** two parsers read the same YAML (`GhostFrontmatterParser` and `FrontmatterReader`), each with its own key lists; "where the frontmatter ends" is written in four more places. | tree, cards, chat, clips | Derive tags, aliases and title from `FrontmatterReader`; delete `GhostFrontmatterParser`; `NoteDocument.bodyStartLine`. | M |
+| X4 | **Asking the model for JSON, null on failure:** copied 7 times outside the chat; `ModelQuestion` does it but is internal to chat. | cards, query, clips | Move `ModelQuestion` to `core.llm.domain`. | M |
+| X5 | **"Write the note only if it did not change"** (`NoteRewrite` + `applyLinkUpdates`): 12 copies. | tasks, query, suggestions, graph, shell | One `NoteWrites.ifUnchanged(...)` in `core.notes.domain`. | M |
+| X6 | **Splitting text into words:** 14 private `wordsOf` on `TextFolder`, each with its own regex and minimum length. | chat, core | `TextFolder.words(text, minLength)`. | M |
+| X7 | **Tasks parsed twice:** the chat's `CurrentTasks` builds its own `NoteTask`, keeping dates and block ids the Tasks tab strips. The task box offset is `+3` in one place and `+2` in another. | shell, tree, editor, tasks | `NoteTaskCollector` into `core.notes.domain.tasks`; a `textStart` on `TaskMarker`; the editor's task toggle uses `TaskFinder.taskAt`. | M |
+| X8 | **The chat's actions copy the tree's and editor's use cases** (rename + update links, move). | shell | Inject `RenameAndUpdateLinksUseCase` and `MoveEntryUseCase`; keep only the journal and undo. Fixes B1. | M |
+| X9 | **Small path and line helpers:** parent folder (~13 times), top folder (2), hidden path (6), line start and end (`suggestions` has a second `TextLines`), two-digit padding (5), table cells (3 rules). | everywhere | `RelativePath.folder`, `.topFolder`, `.isHidden`; core `lineNumberAt`; `twoDigits()`; `TableRow.cellsOf` from the editor's version. | S each |
+| X10 | **Per-vault settings stores repeat the same frame** (key prefix + hash, `withContext(io)`, lines split and joined). | graph, query, suggestions, tree, shell | `VaultSettingText` and `Settings.getLines/putLinesOrRemove` in core data. | S |
+| X11 | **Settings defaults applied by every caller** (`dailyNotes(...) ?: DEFAULT` 4 times, `templates(...) ?: DEFAULT` 4 times). | tree, shell, suggestions, templates | Non-null `...OrDefault` on the reader; delete the two pass-through use cases. | S |
+| X12 | **Word lists outside the chat:** `Countries`/`CountryNames`, `SourceTrust.NOT` and `MemoryCheck` in core (used only by the chat); `MODES` and `PERIODS` in `shell/data/chat`. | core, shell | Match enum values for modes and periods; move the rest to chat and replace them as `NamedInTalk` and `PageSources` were. | M |
+
+## Architecture
+
+| ID | Where | What | Fix | Size |
+|---|---|---|---|---|
+| A1 | `editor/presentation/sidepanel/` | The side panel belongs to the shell. Its intents exist twice (`EditorIntent.SidePanel` mirrors `WorkspaceIntent.SidePanel`), one is never sent, and an unexpected one becomes "toggle". | Move it to `shell/presentation/workspace`; delete the mirror and its translators. | M |
+| A2 | `editor/presentation/viewmodel/EditorPieces.kt` | A picked note comes back as a generic `OnFormat`, and hidden flags decide who it was for. | `OnNotePicked`, `OnPickerDismissed` and one `pickerPurpose` in state. | M |
+| A3 | `EditorSaving`, `EditorProperties`, `EditorNoteInfo` | ViewModel parts reach into each other (`saving.propertyEditing`, the clock through note info, dispatchers through attachment tools); `opened` and `onDisk` are public vars read in 16 places. | Each part owns what it uses; `private set`. | M |
+| A4 | `ai/` | Rules about which model files to keep are in four places, including the ViewModel and the installer. | `DeleteModelUseCase` and one domain `ModelFiles`. | M |
+| A5 | `suggestions/presentation/ModelLooks.kt` | Calls the model and caches answers from presentation; four classes built by hand in DI. | Move it to domain; `factoryOf`. | S |
+| A6 | `query/domain/SetPropertyUseCase.kt` | A general property and tag write, with two entry points, in a feature; called from shell's data layer. | `core.notes.domain.frontmatter`; split `AddTagUseCase`. | M |
+| A7 | DI | `FindRelatedNotesUseCase` bound only in connections; `VaultActionRunner` wired with 13 positional `get()`s; three HTTP clients built inside classes and never closed; the installer bound in jvm though it is common. | Bind in core; `singleOf`; named Koin clients with `onClose`; move the binding. | S each |
+| A8 | Optional dependencies | `QueryViewModel`, `ClipViewModel` and `CreateNoteUseCase` take nullable dependencies only so tests can leave them out. | Required, with fakes in tests. | S |
+| A9 | Pass-through use cases | `OpenNoteUseCase`, `GetWorkspaceUseCase`, `GetUiZoomUseCase`, `SaveUiZoomUseCase`, `GetTemplateSettingsUseCase`, `GetDailyNoteSettingsUseCase`. | Call the port; AGENTS: a use case only when it decides something. | S |
+| A10 | Packages | `query/presentation` is flat (20 files); `TreeFilePreviews`, `ScrollMemory`, `EditorCallbacks`, `EditorHandOver` and `WindowLoading` are in the wrong home; query rules decided in a composable file. | Move files only. | S |
+| A11 | `tree/presentation/viewmodel/VaultTreeViewModel.kt:184,290` | `else` branches: a new intent compiles and is silently dropped. | Sealed sub-intents and exhaustive `when`. | M |
+| A12 | `vault/presentation/welcome/WelcomeViewModel.kt` | The reference screen passes four lambdas instead of the host pattern of ARCHITECTURE §4. | `WelcomeHost : ViewModelHost`. | S |
+| A13 | `shell/presentation/tabs/` | Each tab repeats open-and-reveal, "note rewritten" to every editor and "is this tab shown"; `WorkspaceViewModels` exposes the raw editors beside `PaneEditors`. | Three methods on `WorkspaceViewModels`. | S–M |
+
+## Simplicity
+
+| ID | Where | What | Fix | Size |
+|---|---|---|---|---|
+| S1 | `editor/.../EditorFiles.kt` | About six jobs (embeds, paste, drop, YouTube, video compression, files). | An `EditorVideos` part. | M |
+| S2 | `editor/.../EditorPageState` | About 15 interlocking `derivedStateOf`s decide one thing: what the field is over. | One sealed `FieldMode`. | M–L |
+| S3 | `editor/.../EditorContent.kt:112`, `EditorList.kt:176` | A new lambda every recomposition and the whole state passed to the toolbar and header: both recompose after every keystroke. | `remember` the lambda; pass slices. | S |
+| S4 | Editor keystroke work | Three debounces with their own jobs; the whole note copied on every keystroke. | One debounced flow feeding the three. | M |
+| S5 | Editor text helpers | `textAt`, replace-if-unchanged, selected text and applying a `TextEdit` copied across parts; the "focus after some frames" loop three times; removing a card two ways. | Helpers on `EditorTextEdits`; `requestFocusWhenLaidOut`; one `OnCardRemove`. | S |
+| S6 | `charts/presentation/ChartsViewModel.kt` | Four jobs; and chart names refused by two different rules (here and in the editor). | `ChartFiles` and `ChartEditing` parts; one `ChartName.refusal`. | M |
+| S7 | `clips/` | URLs normalised in two places with the same rules in a different order; free names rebuilt in the ViewModel and numbered differently from core. | One `PageAddress.keyOf`; `createUnderFreeName` in a domain use case. | S–M |
+| S8 | `cards/` | Words, links, "name: value" and yes/no each parsed two or three ways; `StudiedText.of` near 60 lines with parallel lists; a shadowed parameter. | One `CardPatterns`; small records; rename. | M |
+| S9 | jvmMain `LlamaLlmEngine`, `LlamaTextEmbedder` | The same model lifecycle twice; a three-state `tokensOf`; an orphan KDoc; the file near the cap. | `IdleNativeModel<T>`; `withModels` and `withRoom`; `LlamaParameters`. | M |
+| S10 | Names | Two `CardWords`, two `StudyDeck`; midnight maths copied in Tasks and Suggestions; history comments with dates in the editor (14). | Rename; `LocalCalendar.untilNextMidnight`; history to docs. | S |
+
+## Order proposed
+
+1. The bugs B1–B12, each with a test that fails without it.
+2. X1, X2 and X3: one Markdown grammar and one frontmatter reader. The largest source of features disagreeing.
+3. X4–X11: shared helpers into core, feature by feature.
+4. X12, then architecture A1–A13 and simplicity S1–S10, area by area.
+
+Each step is checked by `check koverVerify` and, where it touches what the chat reads (X1–X3, X6, X7, X12), by a
+replay of the chat suites with `NOTEKEA_REPLAY_ONLY=1`, which must ask the model nothing new.
