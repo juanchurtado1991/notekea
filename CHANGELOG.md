@@ -106,6 +106,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and embeds; a file embedded with spaces around its name is drawn; a block id on a quoted list item embeds that item;
   the document viewer cuts table cells as the editor does; and in the chat's answers a `~~~` no longer ends a block of
   ``` code, nor does an embed show its `!`.
+- The chat, the study cards, the charts and the suggestions read notes by that grammar too: a list in a `~~~` code
+  block is no list, a callout's header is no part of a card's sentence, a table with an escaped pipe (`\|`) is
+  summed, a note wrapped in `~~~` by the model is unwrapped, a property block after a byte order mark is one, and a
+  link reads as it shows in the vault's overview.
 - The chat finds a task, a line or a note only by whole words of its name: "tea" no longer picks "Steak", and a
   name several notes or folders share is asked by its whole path instead of taking the first.
 - A new note of pasted text keeps it as written: its headings, code comments and links are no longer dropped.
