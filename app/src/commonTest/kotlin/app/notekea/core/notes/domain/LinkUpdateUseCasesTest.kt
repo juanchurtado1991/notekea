@@ -201,6 +201,35 @@ class LinkUpdateUseCasesTest {
         )
     }
 
+    @Test
+    fun `one note's rewrite comes back written, and null when the note changed or was refused`() =
+        runTest {
+            val rewrites = listOf("A.md", "B.md", "C.md").map { name ->
+                store.texts[path(name)] = "- [ ] Buy flour"
+
+                NoteRewrite(
+                    path = path(name),
+                    original = "- [ ] Buy flour",
+                    updated = "- [x] Buy flour"
+                )
+            }
+
+            store.texts[path("B.md")] = "- [ ] Buy flour and cheese"
+            store.refused += path("C.md")
+
+            assertEquals(
+                expected = listOf(rewrites[0], null, null),
+                actual = rewrites.map {
+                    applyLinkUpdates.ifUnchanged(vaultPath = VAULT, rewrite = it)
+                }
+            )
+
+            assertEquals(
+                expected = listOf("- [x] Buy flour", "- [ ] Buy flour and cheese", "- [ ] Buy flour"),
+                actual = listOf("A.md", "B.md", "C.md").map { store.texts.getValue(path(it)) }
+            )
+        }
+
     private suspend fun renameArepas(
         source: String,
         sourcePath: String = SOURCE,
