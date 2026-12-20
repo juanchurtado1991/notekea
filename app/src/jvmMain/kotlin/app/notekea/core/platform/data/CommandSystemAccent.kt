@@ -8,12 +8,12 @@ import kotlinx.coroutines.withContext
 /**
  * [SystemAccent] through each system's own tool, as the JDK does not read it: `defaults` on macOS, whose accent is one
  * of eight named colors (blue when none was chosen), and the registry on Windows, which keeps it as 0xAABBGGRR. Linux
- * has no common accent, so it is null there. [run] gives what a command printed, null when it cannot start.
+ * has no common accent, so it is null there. [run] gives what a command printed, null when it fails or hangs.
  */
 class CommandSystemAccent(
     private val operatingSystem: OperatingSystem,
     private val dispatchers: AppDispatchers,
-    private val run: (List<String>) -> String? = CommandOutput::of
+    private val run: (List<String>) -> String? = ::readCommandText
 ) : SystemAccent {
     override suspend fun read(): Long? = withContext(context = dispatchers.io) {
         when (operatingSystem) {
