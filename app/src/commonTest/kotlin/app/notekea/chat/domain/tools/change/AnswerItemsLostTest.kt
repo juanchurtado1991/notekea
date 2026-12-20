@@ -70,4 +70,15 @@ class AnswerItemsLostTest {
             }
         )
     }
+
+    // The seventh review of 2026-12-20: the names are read as bold reads (InlineMarks.BOLD), `__Emma__` too.
+    @Test
+    fun `a name in bold of underscores is named too`() {
+        val books = "1. __Dune__\n2. __Emma__\n3. __Ulysses__"
+
+        assertEquals(
+            expected = true,
+            actual = heldOf(text = "- Dune\n- Emma", context = contextOf(answer = books))
+        )
+    }
 }

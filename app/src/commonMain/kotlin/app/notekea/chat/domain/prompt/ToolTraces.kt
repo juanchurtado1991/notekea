@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
  * The tools' own words out of an answer, where a source is named by the result it was read in: "according to the note
@@ -34,6 +35,8 @@ internal object ToolTraces {
         Regex(pattern = "[ \\t]*\\((?:(?:note|nota): ?)?`?(?:find_notes|show_tasks)\\b[^)`\\n]*`?\\)")
 
     // A source named by the tool it came from: "… (no date) from `show_tasks`".
-    private val FROM =
-        Regex(pattern = "[ \\t]*\\b(?:from|in|de|en) `(?:find_notes|show_tasks)\\b[^`\\n]*`")
+    private val FROM = Regex(
+        pattern = "[ \\t]*\\b(?:from|in|de|en) " +
+            MarkdownPatterns.codeOpeningWith(opening = "(?:find_notes|show_tasks)\\b")
+    )
 }

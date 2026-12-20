@@ -21,7 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -125,12 +124,7 @@ private fun alignmentsOf(content: String, table: ASTNode): List<TableAlignment> 
     .children
     .firstOrNull { it.type == GFMTokenTypes.TABLE_SEPARATOR }
     ?.getTextInNode(allFileText = content)
-    ?.trim()
-    ?.removeSurrounding(delimiter = MarkdownSyntax.TABLE_COLUMN)
-    ?.split(MarkdownSyntax.TABLE_COLUMN)
-    ?.map {
-        TableAlignment.of(delimiterCell = it) ?: TableAlignment.NONE
-    }
+    ?.let { TableAlignment.ofRow(delimiterRow = it.toString()) }
     .orEmpty()
 
 @Preview

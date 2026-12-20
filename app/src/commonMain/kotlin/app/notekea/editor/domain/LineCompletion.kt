@@ -5,6 +5,7 @@ import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.YouTubeLinks
 
 /** What Enter makes of a line that only starts an element: the code or the query of a fence, a table or a video. */
@@ -12,9 +13,6 @@ enum class LineCompletion {
     CODE, TABLE, VIDEO;
 
     companion object {
-        private const val PIPE = '|'
-        private val CELL_END = Regex(pattern = "(?<!\\\\)\\|")
-
         /** What the line of [text] that ends at the [cursor] becomes; null when Enter only breaks it. */
         fun of(text: CharSequence, cursor: Int): LineCompletion? {
             val start = text.lineStartAt(index = cursor)
@@ -27,7 +25,7 @@ enum class LineCompletion {
                     CODE.takeIf { MarkdownSyntax.FENCE_LINE.containsMatchIn(input = line) }
                 }
 
-                line.first() == PIPE -> {
+                TableRow.opensRow(text = line) -> {
                     val isHeader = !isRowAt(text, index = start - 1) && !isRowAt(text, cursor + 1)
 
                     TABLE.takeIf {
@@ -48,7 +46,7 @@ enum class LineCompletion {
         /** The table whose first row is [header], with an empty one; null when [header] is no row with a text. */
         fun tableOf(header: String): String? {
             val row = header.trimEnd()
-            val columns = CELL_END.findAll(input = row).count() - 1
+            val columns = TableRow.pipesOf(row = row).size - 1
             val isRow = columns > 0 && row.any { it.isLetterOrDigit() }
             if (!isRow) return null
 
@@ -64,8 +62,8 @@ enum class LineCompletion {
         }
 
         /** Whether the line that [index] is in is a table's row. */
-        private fun isRowAt(text: CharSequence, index: Int): Boolean =
-            index in text.indices && text[text.lineStartAt(index = index)] == PIPE
+        private fun isRowAt(text: CharSequence, index: Int): Boolean = index in text.indices &&
+            TableRow.opensRow(text = text, start = text.lineStartAt(index = index))
 
         private fun isInCode(text: CharSequence, end: Int): Boolean {
             val fences = FenceTracker()

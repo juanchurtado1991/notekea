@@ -116,7 +116,7 @@ class EmbedFinder {
 
     companion object {
         private const val TABLE_ESCAPE = "\\"
-        private val WIDTH = Regex(pattern = "\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*")
-        private val WIDTH_AFTER_ALT = Regex(pattern = "\\|\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*$")
+        private val WIDTH = MarkdownPatterns.EMBED_SIZE
+        private val WIDTH_AFTER_ALT = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT
     }
 }

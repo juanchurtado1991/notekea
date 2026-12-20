@@ -10,6 +10,7 @@ import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -332,8 +333,8 @@ internal class NotesWriter(
     // A table's last row cut where the model ran out of room is left out: half a row breaks the table.
     private fun whole(text: String): String {
         val last = text.substringAfterLast(delimiter = '\n').trim()
-        val isCutRow = last.startsWith(prefix = "|") && !last.endsWith(suffix = "|")
-        return if (isCutRow) text.substringBeforeLast(delimiter = '\n').trimEnd() else text
+        if (!TableRow.isCut(line = last)) return text
+        return text.substringBeforeLast(delimiter = '\n').trimEnd()
     }
 
     /**
