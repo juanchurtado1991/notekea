@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.answer
 
-import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.OverviewKind
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 

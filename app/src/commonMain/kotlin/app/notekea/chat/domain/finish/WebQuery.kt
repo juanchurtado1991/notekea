@@ -1,11 +1,12 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.model.ModelQuestion
+import app.notekea.chat.domain.model.fieldsOf
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.TextFolder
 
 /**

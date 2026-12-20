@@ -1,10 +1,11 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.model.ModelQuestion
+import app.notekea.chat.domain.model.fieldsOf
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.memory.domain.MemoryLine
 
 /**

@@ -3,6 +3,7 @@ package app.notekea.chat.domain.model
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * The words the model copies, checked to be the text's own. Apart from the reading every request gets
