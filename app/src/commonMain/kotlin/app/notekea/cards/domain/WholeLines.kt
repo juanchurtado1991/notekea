@@ -4,8 +4,8 @@ import app.notekea.core.domain.markdown.FenceTracker
 
 /**
  * A note's lines with each paragraph an editor cut at its width whole again: a card's writer reads one line, and
- * "Her housing reporting has run in The Dublin" is half a sentence (the 12B's cards of 2026-12-02: one in eight came
- * from such a piece). A line was cut where the next one's first word would not have fitted in it.
+ * "Her housing reporting has run in The Dublin" is half a sentence. A line was cut where the next one's first word
+ * would not have fitted in it.
  */
 internal object WholeLines {
     /** [lines] with every line cut at its paragraph's width joined to the one it goes on in. */
@@ -53,7 +53,7 @@ internal object WholeLines {
     }
 
     // A line with no mark that ends a sentence, over one starting in lowercase, stops mid-sentence whatever its
-    // width: a PDF's column cut "cronogramas de todos los" from "proyectos" (dogfood 2026-12-08). Not a line its
+    // width: a PDF's column cuts "cronogramas de todos los" from "proyectos". Not a line its
     // writer broke on purpose, nor a field or a card ("autor:: Frank Herbert", "q::a").
     private fun goesOn(line: String, next: String): Boolean {
         val isBroken = BREAK.containsMatchIn(input = line)

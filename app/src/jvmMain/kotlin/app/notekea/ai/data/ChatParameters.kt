@@ -15,7 +15,7 @@ internal object ChatParameters {
     const val RERANKER_CONTEXT = 4_096
 
     /**
-     * The slots share one context (2026-11-14, `docs/agent-loop.md`, step 0): a lone call may use it whole, and
+     * The slots share one context (`docs/agent-loop.md`, step 0): a lone call may use it whole, and
      * [TokenRoom] keeps the calls side by side within it. The CPU reads the weights without mmap.
      */
     fun chatOf(setup: ModelSetup): ModelParameters = LlamaParameters

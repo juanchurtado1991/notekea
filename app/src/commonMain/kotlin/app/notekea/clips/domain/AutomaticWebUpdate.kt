@@ -13,7 +13,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
 /**
- * When the web sources of a vault are updated on their own (the developer's request of 2026-11-13): looked at when
+ * When the web sources of a vault are updated on their own: looked at when
  * the vault opens and every [pause] after, a turn comes when Settings says how often and that long has passed since
  * the last update that read its pages ([done] writes its day down; one that read none is tried again next time).
  */

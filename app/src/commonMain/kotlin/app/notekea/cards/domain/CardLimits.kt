@@ -50,7 +50,7 @@ internal object CardLimits {
 
     private const val NEAR = 3
 
-    // An exception to the rule of no word lists, chosen by the developer (2026-11-30): the words of limit are a closed
+    // An exception to the rule of no word lists, chosen by the developer: the words of limit are a closed
     // part of each language, not words of any task. Folded, as the words they meet; "por" limits nothing in "pago por
     // transferencia".
     private val LIMITS = listOf(

@@ -82,8 +82,8 @@ object ChartScript {
             .filter { it.isNotEmpty() }
             .forEach { line ->
                 // An arrow with nothing before it leaves the last step written alone, or the one the last arrow left:
-                // "Recipes", "-> Arepas", "-> Pancakes" is a centre and its branches, and was drawn as a chain of
-                // steps named "-> …" (suite3 14, 2026-12-15).
+                // "Recipes", "-> Arepas", "-> Pancakes" is a centre and its branches, not a chain of steps named
+                // "-> …".
                 val isOpen = ARROW.matchesAt(input = line, index = 0)
                 val whole = if (isOpen) "$source $line" else line
                 val chain = chainOf(line = whole)

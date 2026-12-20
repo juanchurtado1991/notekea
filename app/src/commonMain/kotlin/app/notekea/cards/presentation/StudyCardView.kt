@@ -64,7 +64,7 @@ private val PREVIEW_CARD = StudyCard(
 )
 
 /**
- * A card in the middle of the Study tab (the developer's design A of 2026-11-13): its deck and place in the sitting
+ * A card in the middle of the Study tab: its deck and place in the sitting
  * over a progress bar, its question, then its options, or its answer on request when it has none.
  */
 @Composable
@@ -174,7 +174,7 @@ private fun Header(deck: String, position: Int, sitting: Int, isOutdated: Boolea
     }
 }
 
-// The note's sentence the card was made from, under its answer (the developer's design A of 2026-11-26), a word
+// The note's sentence the card was made from, under its answer, a word
 // when the note no longer writes it, and what a hard card offers ([below]).
 @Composable
 private fun Source(sentence: String, isOutdated: Boolean, below: @Composable () -> Unit) {

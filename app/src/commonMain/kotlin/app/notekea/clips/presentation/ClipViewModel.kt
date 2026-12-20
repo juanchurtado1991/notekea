@@ -272,8 +272,8 @@ class ClipViewModel(
         reduce { it.copy(step = null, progress = null) }
     }
 
-    // The code review of 2026-11-22: an update that threw left its dialog on "Looking at the notes…" for good. It
-    // never leaves the status bar saying it is still reading either.
+    // An update that throws ends as failed: never its dialog on "Looking at the notes…" for good, nor the status bar
+    // saying it is still reading.
     private fun updateFailed(throwable: Throwable) {
         logger.w(throwable = throwable) { UPDATE_FAILED_MESSAGE }
         reduce { it.copy(update = null, hasUpdateFailed = true) }

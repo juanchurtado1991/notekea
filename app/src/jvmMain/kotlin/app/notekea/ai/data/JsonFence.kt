@@ -35,8 +35,7 @@ internal class JsonFence {
     }
 
     // Whether the reply's start is settled: no fence, or a whole first line of one (dropped with its language), once
-    // a thought before it is whole and dropped. The cards read none of 172 replies that began with an empty thought
-    // (their set, 2026-11-26).
+    // a thought before it is whole and dropped, as a reply may begin with an empty thought.
     private fun opened(): Boolean {
         val written = held.trimStart()
         val isThought = written.startsWith(prefix = THOUGHT) || THOUGHT.startsWith(prefix = written)

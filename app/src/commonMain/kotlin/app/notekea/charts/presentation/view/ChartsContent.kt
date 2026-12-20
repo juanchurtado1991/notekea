@@ -41,7 +41,7 @@ private const val FIND_WIDTH_DP = 200
 private const val CHART_CARD = "chart"
 
 /**
- * The Charts tab (design A, 2026-12-14): its title and how many charts there are, Find ([onFind]) and New chart
+ * The Charts tab: its title and how many charts there are, Find ([onFind]) and New chart
  * ([onCreate]), then every chart found as a card ([ChartCard]) acted on by [actions]; an invitation to the first.
  */
 @Composable

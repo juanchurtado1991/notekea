@@ -4,7 +4,7 @@ import org.jsoup.nodes.Document
 
 /**
  * What a page drawn by JavaScript says of itself (a playground, an app): its descriptions for search engines and
- * links, each once, where Readability finds no article (the developer's github.io playground, 2026-12-07). A page that
+ * links, each once, where Readability finds no article (a github.io playground). A page that
  * shows text of its own (a login, a missing page) is not one: none for it.
  */
 internal object PageDescription {

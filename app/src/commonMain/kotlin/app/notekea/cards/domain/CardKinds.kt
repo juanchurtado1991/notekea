@@ -7,7 +7,7 @@ import app.notekea.core.llm.domain.ReplyText
 
 /**
  * What kind of thing a card asks, asked of the model a card a call: sorting one written card is all it does there.
- * Choosing a note's lines in one call let through cards nobody studies (94 of the 12B's 300, 2026-12-02).
+ * Choosing a note's lines in one call lets through cards nobody studies.
  */
 class CardKinds(
     private val llmEngine: LlmEngine,

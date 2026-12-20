@@ -98,7 +98,7 @@ class MakeCardsUseCase(
         )
 
         // A property of the note's own (servings, season, status) is a fact of it, studied by the code's choice: the
-        // model left "season: spring" and "status: planning" out (suite3 15, a fresh batch's 13, 2026-12-13).
+        // model leaves "season: spring" and "status: planning" out.
         val read = chosen.filterNotNull()
 
         val withFacts = read.mapIndexed { index, part ->
@@ -166,7 +166,7 @@ class MakeCardsUseCase(
 
     // [written] as the card it proposes, and the first check it fails, in the order they cost: the model sorts last,
     // and only a card the code would keep. Its subject is judged with the note's name before the question, which is
-    // not written: Study shows the note, and in the note it was noise (the developer, 2026-12-07).
+    // not written: Study shows the note, and in the note it is noise.
     private suspend fun judgedOf(
         written: WrittenCard,
         line: StudiedLine,

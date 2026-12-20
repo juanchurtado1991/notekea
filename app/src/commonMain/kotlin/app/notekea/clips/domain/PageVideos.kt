@@ -3,7 +3,7 @@ package app.notekea.clips.domain
 import app.notekea.core.notes.domain.YouTubeLinks
 
 /**
- * The YouTube videos a page plays (the developer's request of 2026-11-11), as its HTML embeds them: YouTube's player in
+ * The YouTube videos a page plays, as its HTML embeds them: YouTube's player in
  * an `<iframe>`, with the title it gives it, or a `<lite-youtube>` element; at most [MAX_VIDEOS], each once.
  */
 object PageVideos {

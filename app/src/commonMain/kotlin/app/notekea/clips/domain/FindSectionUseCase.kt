@@ -6,7 +6,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
 /**
- * The pages a page has under its own path, before clipping (the developer's choice of 2026-11-11): from the site's
+ * The pages a page has under its own path, before clipping: from the site's
  * llms.txt first, which lists its pages as Markdown for machines, then its sitemap.xml, then the page's own links.
  */
 class FindSectionUseCase(
@@ -39,7 +39,7 @@ class FindSectionUseCase(
         ).copy(canGoDeeper = true)
 
         // A page with nothing under it that links hundreds beside it is an article of an encyclopedia or a shop's
-        // product: those are other subjects, not its section (Wikipedia offered 395 pages, 2026-11-13). A docs
+        // product: those are other subjects, not its section (Wikipedia's 395 pages). A docs
         // site's flat folder (TypeScript's handbook) lists its pages the same way, deeper in the site and fewer.
         val mostBeside = SectionLinks.mostBeside(prefix = ownLinks.prefix)
         val isLoose = !ownLinks.isUnderPage && ownLinks.urls.size > mostBeside
@@ -51,7 +51,7 @@ class FindSectionUseCase(
         )
 
         // An index of the site counts when it lists pages under this page. WordPress's llms.txt lists the site's
-        // general pages, none of its documentation: the page's own links are its section then (2026-11-13).
+        // general pages, none of its documentation: the page's own links are its section then.
         val found = when {
             listed?.isUnderPage == true -> listed
             fromLinks.isUnderPage && fromLinks.urls.isNotEmpty() -> fromLinks

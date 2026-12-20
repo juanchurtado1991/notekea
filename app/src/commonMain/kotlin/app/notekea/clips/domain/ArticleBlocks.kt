@@ -1,7 +1,7 @@
 package app.notekea.clips.domain
 
 /**
- * An article's Markdown blocks without what a site writes around every page (the live probe of 2026-11-13: fifteen
+ * An article's Markdown blocks without what a site writes around every page (fifteen
  * sites): the trail of links above it ("Docs", "Get started"), and its buttons' words ("Back to top", "Edit").
  */
 object ArticleBlocks {

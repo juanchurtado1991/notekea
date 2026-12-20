@@ -5,7 +5,7 @@ import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 
 /**
- * A page's article as Markdown blocks (the developer's request of 2026-11-13, clips that read well): headings under
+ * A page's article as Markdown blocks, so a clip reads well: headings under
  * the note's own, lists with their items and levels, code kept whole in a fence, tables, quotes, and bold, italic,
  * code and links inside a text. What a page draws around its article (menus, forms, hidden parts) is left out.
  */

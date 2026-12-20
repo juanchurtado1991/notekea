@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * Updates the web sources under a folder or a note (the developer's request of 2026-11-13): each clipped page is read
+ * Updates the web sources under a folder or a note: each clipped page is read
  * again and, when its article changed, the note's original text is replaced, what was written above it kept; a
  * section's pages that are new become notes in its folder and join its index. A page that cannot be read is left.
  */

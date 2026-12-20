@@ -4,7 +4,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A card as it is judged, saying which note it is of: the note's folders and title before a question that does not
- * write the title, "Pisos/Delicias 40: ¿Cuándo empezó el contrato?". Judged so, never written so (2026-12-07).
+ * write the title, "Pisos/Delicias 40: ¿Cuándo empezó el contrato?". Judged so, never written so.
  */
 internal object NamedCard {
     fun of(card: ProposedCard, note: RelativePath): ProposedCard {

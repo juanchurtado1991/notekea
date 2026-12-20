@@ -8,8 +8,8 @@ import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
 
 /**
- * What a section's pages offer, in a sentence, for the question that asks whether to clip them (the developer's idea
- * of 2026-11-11): "30 guides to send OpenLLMetry traces to observability platforms, such as Datadog and Grafana".
+ * What a section's pages offer, in a sentence, for the question that asks whether to clip them: "30 guides to send
+ * OpenLLMetry traces to observability platforms, such as Datadog and Grafana".
  * Null without a model or when it fails: the question is asked without it.
  */
 class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
