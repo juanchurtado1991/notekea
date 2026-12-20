@@ -270,7 +270,6 @@ class NoteBlocksTest {
     @Test
     fun `dashes under a row out of an item's table or under no table of GFM's are a title`() {
         val titles = listOf(
-            "- | a | b |\n  | - | - |\n| 1 | 2 |\n---\nafter\n",
             "| [[a|b]] | c |\n|---|---|\n| 1 | 2 |\n---\nafter\n"
         )
 
@@ -282,16 +281,46 @@ class NoteBlocksTest {
         )
     }
 
-    // The eleventh review of 2026-12-20: a header on an indented line under a list item held rows of any indent, so
-    // dashes under a row out of its table were read as a rule; that row is a title's, as GFM reads it.
+    // The twelfth review of 2026-12-20: dashes under indented code were read as a setext title, so the code was split
+    // into blocks; indented code is never a title's words, and the dashes are a rule (CommonMark).
     @Test
-    fun `dashes under a row out of an indented item's table are a title`() {
-        val table = "  | a | b |\n  | - | - |\n| 1 | 2 |\n---\nafter\n"
-        val texts = listOf("- item\n$table", "- item\n\n$table")
+    fun `dashes under indented code are a rule, under a paragraph's indented line a title`() {
+        val texts = listOf(
+            "## Plan\n    a\n    b\n---\nbody\n",
+            "## Plan\n    a\n    b\n===\nbody\n",
+            "x\n\n    a\n    b\n---\nbody\n",
+            "x\n    a\n---\nbody\n"
+        )
 
         assertEquals(
-            expected = texts.map { listOf(it) },
+            expected = listOf(
+                listOf("## Plan\n    a\n    b\n", "---\n", "body\n"),
+                listOf(texts[1]),
+                listOf("x\n\n    a\n    b\n", "---\n", "body\n"),
+                listOf(texts[3])
+            ),
             actual = texts.map { blocksOf(text = it) }
+        )
+    }
+
+    // The twelfth review of 2026-12-20: a paragraph right under a list item or a quote goes on in it (CommonMark's lazy
+    // line), so dashes under it are a rule; a table's rows above it are none, and a header needs no opening pipe.
+    @Test
+    fun `dashes under a list's or a quote's lazy line or a table with no opening pipe are a rule`() {
+        val rules = listOf(
+            "- item\n| 1 | 2\n",
+            "- One\n  two\n",
+            "> q\nlazy\n",
+            "a | b\n| - | - |\n| 1 | 2 |\n"
+        )
+
+        val title = "- | a | b |\n  | - | - |\nmore\n===\nafter\n"
+
+        assertEquals(
+            expected = rules.map { listOf(it, "---\n", "after\n") } + listOf(listOf(title)),
+            actual = rules.map {
+                blocksOf(text = "$it---\nafter\n")
+            } + listOf(blocksOf(text = title))
         )
     }
 
