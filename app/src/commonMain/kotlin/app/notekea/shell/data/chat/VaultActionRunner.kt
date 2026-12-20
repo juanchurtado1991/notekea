@@ -24,6 +24,7 @@ import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.BookmarkStore
+import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import app.notekea.tree.domain.Trash
 import kotlinx.coroutines.CancellationException
@@ -44,6 +45,7 @@ class VaultActionRunner(
     noteScanner: NoteScanner,
     renameEntry: RenameEntryUseCase,
     updateLinksAfterRename: UpdateLinksAfterRenameUseCase,
+    moveEntry: MoveEntryUseCase,
     private val applyLinkUpdates: ApplyLinkUpdatesUseCase,
     private val applyTemplate: ApplyTemplateUseCase,
     private val openDailyNote: OpenDailyNoteUseCase,
@@ -60,6 +62,7 @@ class VaultActionRunner(
         noteScanner = noteScanner,
         renameEntry = renameEntry,
         updateLinksAfterRename = updateLinksAfterRename,
+        moveEntry = moveEntry,
         trash = trash
     )
 
