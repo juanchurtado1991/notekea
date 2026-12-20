@@ -348,17 +348,26 @@ class VaultActionRunner(
             .let(::taskTextOf)
             .trim()
 
-        return "- [ ] $text$due"
+        return MarkdownSyntax.BULLET + MarkdownSyntax.TASK_BOX + text + due
     }
 
-    // A task's words past the list marker and box the model may write, the box also alone: "[ ] Buy milk", "[] Buy".
+    // A task's words past the marks the model may write before them: a list's marker and a box, the box also alone
+    // or with no space after it ("[ ] Buy milk", "[]Buy", "- [ ]Buy milk"), and a heading's, a quote's or a table's
+    // marks, which no task's text opens with ("# Buy milk" is "Buy milk").
     private fun taskTextOf(written: String): String {
         val unmarked = LineMarks
-            .of(line = written.trim())
+            .of(
+                line = written.trim(),
+                isBoxGapNeeded = false
+            )
             .text
             .removePrefix(prefix = EMPTY_BOX)
 
-        val boxed = LineMarks.of(line = MarkdownSyntax.BULLET + unmarked.trim())
+        val boxed = LineMarks.of(
+            line = MarkdownSyntax.BULLET + unmarked.trim(),
+            isBoxGapNeeded = false
+        )
+
         return if (boxed.isCheckbox) boxed.text else unmarked
     }
 
