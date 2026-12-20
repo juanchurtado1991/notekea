@@ -218,6 +218,28 @@ class CardFormatTest {
         assertEquals(expected = questions, actual = read)
     }
 
+    // The sixth review of 2026-12-20: a card rewritten after a list's marker read a question's "[1] " as a task's box.
+    @Test
+    fun `a card rewritten after a marker keeps a question that opens with a box`() {
+        val text = "#flashcards\n- q1::a1\n1. q2::a2\n> - q3::a3"
+        val cards = CardFormat.cardsOf(note = note, text = text)
+        val with = ProposedCard(question = "[1] Smith claims what?", answer = "A", sentence = "S")
+
+        val read = cards.map { card ->
+            val replaced = CardFormat.replaced(text = text, card = card, with = with)
+
+            CardFormat
+                .cardsOf(note = note, text = replaced)
+                .single { it.line == card.line }
+                .question
+        }
+
+        assertEquals(
+            expected = List(size = 3) { with.question },
+            actual = read
+        )
+    }
+
     private fun hand(text: String, question: String, answer: String): String =
         CardFormat.handAdded(text = text, question = question, answer = answer)
 

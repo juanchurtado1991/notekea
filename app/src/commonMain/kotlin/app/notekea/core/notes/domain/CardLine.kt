@@ -28,13 +28,14 @@ data class CardLine(
             // The marks of the item or quote the card is in are no part of its question: `1. [ ] Q::A` asks "Q", and
             // `1\. Step::A`, as [rewritten] writes a question that opens with a mark, asks "1. Step".
             val start = LineMarks.of(line = content).itemTextStart
+            val marks = content.substring(startIndex = 0, endIndex = start)
 
             val written = content
                 .substring(startIndex = start)
                 .substringBefore(delimiter = SEPARATOR)
                 .trim()
 
-            val question = LineMarks.unescaped(words = written)
+            val question = LineMarks.unescaped(words = written, marks = marks)
 
             val answer = content.substringAfter(delimiter = SEPARATOR).trim()
             val isHalf = question.isEmpty() || answer.isEmpty()
@@ -58,15 +59,18 @@ data class CardLine(
                     " " + it.value
                 }
 
-            return marks + written(question = question, answer = answer) + kept
+            return marks + written(question = question, answer = answer, marks = marks) + kept
         }
 
         /**
-         * A card's words as a line holds them, read back the same by [of]: one line, its first `::` ending the
-         * question, and a mark that opens the question escaped ([LineMarks.escaped]).
+         * A card's words as a line holds them after [marks], read back the same by [of]: one line, its first `::`
+         * ending the question, and a mark that opens the question there escaped ([LineMarks.escaped]).
          */
-        fun written(question: String, answer: String): String =
-            LineMarks.escaped(words = oneLine(text = question)) + SEPARATOR + oneLine(text = answer)
+        fun written(question: String, answer: String, marks: String = ""): String =
+            LineMarks.escaped(
+                words = oneLine(text = question),
+                marks = marks
+            ) + SEPARATOR + oneLine(text = answer)
 
         /** A card is one line, and its first `::` ends its question. */
         private fun oneLine(text: String): String = text
