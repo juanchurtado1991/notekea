@@ -2,6 +2,7 @@ package app.notekea.core.notes.data
 
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.mentions.MentionFinder
 
 /**
@@ -54,8 +55,9 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
             MarkdownPatterns.WIKI_LINK,
             // [text](address) and ![image](address), whatever the address.
             MarkdownPatterns.MARKDOWN_LINK,
-            // Web addresses written as they are.
-            Regex(pattern = """<?\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s>)]+>?""")
+            // Autolinks, <https://x.com> and <a@b.c>, and web addresses written alone, of any scheme.
+            WebAddress.BRACKETED_ANY,
+            Regex(pattern = """\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s>)]+""")
         )
     }
 }

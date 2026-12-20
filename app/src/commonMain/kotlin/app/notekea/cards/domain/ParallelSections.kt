@@ -1,5 +1,6 @@
 package app.notekea.cards.domain
 
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
@@ -10,10 +11,8 @@ internal object ParallelSections {
     // The headings, outermost first, of every section among the lines read (headings and text) sharing a label.
     fun of(read: List<Pair<List<String>, String>>): Set<List<String>> {
         val labelled = read.mapNotNull { (headings, line) ->
-            val label = LABEL
-                .find(input = LineMarks.of(line = line).text)
-                ?.groupValues
-                ?.get(index = 1)
+            val label = InlineMarks
+                .labelOf(text = LineMarks.of(line = line).text)
                 ?.trim()
                 ?.lowercase()
 
@@ -35,7 +34,4 @@ internal object ParallelSections {
             }
         }
     }
-
-    // A line's label, past its marks (LineMarks): "Rent: 870 €", "- **Rooms:** 3"; a few words at most.
-    private val LABEL = Regex(pattern = "^[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
 }
