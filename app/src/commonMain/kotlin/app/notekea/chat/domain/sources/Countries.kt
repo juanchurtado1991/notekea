@@ -1,4 +1,4 @@
-package app.notekea.core.web.domain
+package app.notekea.chat.domain.sources
 
 import app.notekea.core.notes.domain.TextFolder
 

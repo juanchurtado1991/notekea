@@ -9,13 +9,13 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.web.domain.FoundSource
 
 /**
  * A question of the chat and its answer, keyed by [id]: [step] says where it stands, [sources] are the passages its

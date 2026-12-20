@@ -10,6 +10,8 @@ import app.notekea.chat.domain.loop.StepRecall
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.skill.Skill
+import app.notekea.chat.domain.sources.Countries
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.ShowTools
@@ -25,8 +27,6 @@ import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.TemplateSettings
-import app.notekea.core.web.domain.Countries
-import app.notekea.core.web.domain.SourceTrust
 
 /**
  * How a turn of the loop starts from the person's memory and the task's frame (`docs/agent-memory.md`,

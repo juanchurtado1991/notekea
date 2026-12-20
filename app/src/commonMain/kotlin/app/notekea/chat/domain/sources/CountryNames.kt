@@ -1,4 +1,4 @@
-package app.notekea.core.web.domain
+package app.notekea.chat.domain.sources
 
 /**
  * Every country's names as people write them, folded (lowercase, no accents), by its ISO code: in English and in

@@ -5,11 +5,11 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.finish.Remembering
+import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.web.domain.FoundSource
 
 /** Where agent mode stands while it works, as the chat shows it. */
 sealed interface AgentStep {
