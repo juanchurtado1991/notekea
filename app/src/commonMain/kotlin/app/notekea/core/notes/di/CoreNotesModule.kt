@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
+import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.notes.domain.links.LinkFinder
@@ -34,6 +35,7 @@ val coreNotesModule = module {
     factoryOf(::OutlineFinder)
     factoryOf(::NoteSections)
     factoryOf(::ChunkNoteUseCase)
+    factoryOf(::FindRelatedNotesUseCase)
     factoryOf(::FillTemplateUseCase)
     factoryOf(::ApplyLinkUpdatesUseCase)
     factoryOf(::FuzzyMatcher)

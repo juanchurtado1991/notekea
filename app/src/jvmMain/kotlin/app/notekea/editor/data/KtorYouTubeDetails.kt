@@ -25,17 +25,11 @@ import java.nio.file.Path
  * addresses only, with limits on time and size; the picture is kept in [folder] by the video's id.
  */
 class KtorYouTubeDetails(
+    private val client: HttpClient,
     private val folder: Path,
     private val dispatchers: AppDispatchers
 ) : YouTubeDetails {
     private val logger = Logger.withTag(tag = LOG_TAG)
-
-    private val client by lazy {
-        HttpClient(engineFactory = OkHttp) {
-            expectSuccess = false
-            install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }
-        }
-    }
 
     override suspend fun fetch(id: String): String? = withContext(context = dispatchers.io) {
         try {
@@ -88,13 +82,19 @@ class KtorYouTubeDetails(
 
     private fun isYouTubePicture(url: String): Boolean = PICTURE_HOST.containsMatchIn(input = url)
 
-    private companion object {
-        const val LOG_TAG = "KtorYouTubeDetails"
-        const val OEMBED = "https://www.youtube.com/oembed"
-        const val TIMEOUT_MILLIS = 15_000L
-        const val MAX_PICTURE_BYTES = 2_000_000
-        const val PICTURE_EXTENSION = ".jpg"
-        val ID = Regex(pattern = "[A-Za-z0-9_-]{11}")
-        val PICTURE_HOST = Regex(pattern = "^https://i\\d?\\.ytimg\\.com/")
+    companion object {
+        /** The client these details are asked with, given up after [TIMEOUT_MILLIS]. */
+        fun client(): HttpClient = HttpClient(engineFactory = OkHttp) {
+            expectSuccess = false
+            install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }
+        }
+
+        private const val LOG_TAG = "KtorYouTubeDetails"
+        private const val OEMBED = "https://www.youtube.com/oembed"
+        private const val TIMEOUT_MILLIS = 15_000L
+        private const val MAX_PICTURE_BYTES = 2_000_000
+        private const val PICTURE_EXTENSION = ".jpg"
+        private val ID = Regex(pattern = "[A-Za-z0-9_-]{11}")
+        private val PICTURE_HOST = Regex(pattern = "^https://i\\d?\\.ytimg\\.com/")
     }
 }

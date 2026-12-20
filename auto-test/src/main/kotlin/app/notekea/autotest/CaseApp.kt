@@ -203,7 +203,7 @@ class CaseApp(
         single<FilePosters> { filePosters(withVideos = false) }
         single<FileRevealer> { fileRevealer }
         single<TextClipboard> { clipboard }
-        single<PageFetcher> { StandInDocsSite(real = KtorPageFetcher(dispatchers = get())) }
+        single<PageFetcher> { StandInDocsSite(real = get<KtorPageFetcher>()) }
 
         single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get()) }
 

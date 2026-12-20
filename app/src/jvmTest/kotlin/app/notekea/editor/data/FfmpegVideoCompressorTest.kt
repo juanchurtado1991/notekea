@@ -79,6 +79,7 @@ class FfmpegVideoCompressorTest {
 
         return FfmpegVideoCompressor(
             installer = FfmpegInstaller(
+                client = FfmpegInstaller.client(),
                 folder = tools,
                 tool = FfmpegTool(folder = "stand-in", sha256 = "", size = 0, program = PROGRAM)
             ),

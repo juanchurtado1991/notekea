@@ -36,8 +36,10 @@ import app.notekea.tree.domain.OpenDailyNoteUseCase
 import app.notekea.vault.domain.VaultImporter
 import kotlinx.coroutines.flow.map
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /**
@@ -114,12 +116,7 @@ val shellModule = module {
 
     single<VaultImporter> { SyncVaultImporter(vaultSyncs = get()) }
 
-    single<ActionRunner> {
-        VaultActionRunner(
-            get(), get(), get(), get(), get(), get(), get(),
-            get(), get(), get(), get(), get(), get(), get()
-        )
-    }
+    singleOf(::VaultActionRunner) bind ActionRunner::class
 
     viewModel { parameters ->
         WorkspaceViewModel(

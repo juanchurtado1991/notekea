@@ -14,7 +14,10 @@ import kotlin.test.assertEquals
  * and other schemes, are refused before any request; an article is taken out of its page, a home page is not one.
  */
 class ClipAdaptersTest {
-    private val fetcher = KtorPageFetcher(dispatchers = JvmAppDispatchers())
+    private val fetcher = KtorPageFetcher(
+        client = KtorPageFetcher.client(),
+        dispatchers = JvmAppDispatchers()
+    )
     private val extractor = ReadabilityArticleExtractor()
 
     @Test
