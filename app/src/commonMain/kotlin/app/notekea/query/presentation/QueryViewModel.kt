@@ -46,9 +46,9 @@ class QueryViewModel(
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
-    private val propertyPreferences: PropertyPreferencesStore? = null,
-    private val createNote: CreateNoteUseCase? = null,
-    modelReadiness: ModelReadinessSource? = null,
+    private val propertyPreferences: PropertyPreferencesStore,
+    private val createNote: CreateNoteUseCase,
+    modelReadiness: ModelReadinessSource,
     private val buildBoard: BuildBoardUseCase = BuildBoardUseCase()
 ) : BaseViewModel<QueryState, QueryIntent, QueryEffect>(initialState = QueryState()) {
     private var notes: Collection<NoteEntry> = emptyList()
@@ -67,20 +67,16 @@ class QueryViewModel(
             refresh()
         }
 
-        propertyPreferences?.let { store ->
-            launchLogged(message = UNEXPECTED_ERROR) {
-                store.observe().collect { chosen ->
-                    reduce { it.copy(statuses = chosen.statuses) }
-                    refresh()
-                }
+        launchLogged(message = UNEXPECTED_ERROR) {
+            propertyPreferences.observe().collect { chosen ->
+                reduce { it.copy(statuses = chosen.statuses) }
+                refresh()
             }
         }
 
-        modelReadiness?.let { source ->
-            launchLogged(message = UNEXPECTED_ERROR) {
-                source.observe().collect { model ->
-                    reduce { it.copy(model = model) }
-                }
+        launchLogged(message = UNEXPECTED_ERROR) {
+            modelReadiness.observe().collect { model ->
+                reduce { it.copy(model = model) }
             }
         }
     }
@@ -348,11 +344,15 @@ class QueryViewModel(
 
     // A new note at the vault's top, with the column's value unless it is the column of notes without one, opened.
     private fun addCard(value: String, name: String) {
-        val create = createNote ?: return
         val groupBy = state.value.groupBy
 
         launchGuarded(onError = ::showFailure) {
-            val created = create(vaultPath = vaultPath, folder = RelativePath.ROOT, baseName = name)
+            val created = createNote(
+                vaultPath = vaultPath,
+                folder = RelativePath.ROOT,
+                baseName = name
+            )
+
             val path = (created as? Outcome.Success)?.value
 
             if (path == null) {

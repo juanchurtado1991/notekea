@@ -40,21 +40,19 @@ class ClipViewModel(
     private val noteFileOperations: NoteFileOperations,
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
-    private val automatic: AutomaticWebUpdate? = null
+    private val automatic: AutomaticWebUpdate
 ) : BaseViewModel<ClipState, ClipIntent, ClipEffect>(initialState = ClipState()) {
     private var clipping: Job? = null
 
     init {
         // While the vault is open, the web sources are updated when their turn comes (Settings → General).
-        automatic?.let { due ->
-            launchGuarded(onError = ::logError) { showLastUpdate() }
+        launchGuarded(onError = ::logError) { showLastUpdate() }
 
-            launchGuarded(onError = ::logError) {
-                due.turns(vaultPath = vaultPath).collect {
-                    onIntent(
-                        intent = ClipIntent.OnUpdate(path = WebSourcesFolder.PATH, isShown = false)
-                    )
-                }
+        launchGuarded(onError = ::logError) {
+            automatic.turns(vaultPath = vaultPath).collect {
+                onIntent(
+                    intent = ClipIntent.OnUpdate(path = WebSourcesFolder.PATH, isShown = false)
+                )
             }
         }
     }
@@ -210,13 +208,13 @@ class ClipViewModel(
         }
 
         val read = done.updated.size + done.added.size + done.unchanged
-        if (read > 0 || done.failed == 0) automatic?.done(vaultPath = vaultPath)
+        if (read > 0 || done.failed == 0) automatic.done(vaultPath = vaultPath)
         reduce { it.copy(hasUpdateFailed = read == 0 && done.failed > 0) }
         showLastUpdate()
     }
 
     private suspend fun showLastUpdate() {
-        val days = automatic?.daysSinceLast(vaultPath = vaultPath)
+        val days = automatic.daysSinceLast(vaultPath = vaultPath)
         reduce { it.copy(daysSinceUpdate = days) }
     }
 

@@ -4,7 +4,9 @@ import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.notes.domain.CreateNoteUseCase
+import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
@@ -58,7 +60,8 @@ class KanbanViewModelTest : ViewModelTestBase() {
             clock = Clock.System,
             dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
             propertyPreferences = properties,
-            createNote = CreateNoteUseCase(noteFileOperations = files)
+            createNote = CreateNotes.withoutProperties(operations = files),
+            modelReadiness = FakeModelReadinessSource()
         )
     }
 

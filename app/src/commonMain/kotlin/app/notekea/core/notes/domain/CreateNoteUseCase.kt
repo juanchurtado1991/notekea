@@ -8,8 +8,8 @@ import app.notekea.core.domain.Outcome
  */
 class CreateNoteUseCase(
     private val noteFileOperations: NoteFileOperations,
-    private val noteContentStore: NoteContentStore? = null,
-    private val defaults: NewNoteDefaults? = null
+    private val noteContentStore: NoteContentStore,
+    private val defaults: NewNoteDefaults
 ) {
     suspend operator fun invoke(
         vaultPath: String,
@@ -25,10 +25,10 @@ class CreateNoteUseCase(
         val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
 
         // Written after the file exists: a note without them is still a note, so a failure here is not the creation's.
-        val header = if (created is Outcome.Success) defaults?.header().orEmpty() else ""
+        val header = if (created is Outcome.Success) defaults.header() else ""
 
         if (header.isNotEmpty()) {
-            noteContentStore?.write(vaultPath = vaultPath, path = path, content = header)
+            noteContentStore.write(vaultPath = vaultPath, path = path, content = header)
         }
 
         created

@@ -5,6 +5,7 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.CreateNoteUseCase
+import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeFileOpener
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
@@ -78,7 +79,7 @@ abstract class VaultTreeViewModelTestBase {
 
     /** Daily notes over the fakes, at [NOW] for a user two hours east of UTC, where it is already the next day. */
     protected fun newNoteTools(): NewNoteTools = NewNoteTools(
-        createNote = CreateNoteUseCase(noteFileOperations = operations),
+        createNote = CreateNotes.withoutProperties(operations = operations),
         applyTemplate = ApplyTemplateUseCase(
             fillTemplate = FillTemplateUseCase(
                 vaultSettingsReader = vaultSettings,
@@ -155,7 +156,7 @@ abstract class VaultTreeViewModelTestBase {
                 applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
             ),
             followLink = FollowLinkUseCase(
-                createNote = CreateNoteUseCase(noteFileOperations = operations),
+                createNote = CreateNotes.withoutProperties(operations = operations),
                 noteFileOperations = operations,
                 validateFileName = ValidateFileNameUseCase()
             ),

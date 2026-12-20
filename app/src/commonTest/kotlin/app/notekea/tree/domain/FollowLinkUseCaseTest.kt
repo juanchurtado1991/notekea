@@ -3,6 +3,7 @@ package app.notekea.tree.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.CreateNoteUseCase
+import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NotesError
@@ -15,7 +16,7 @@ import kotlin.test.assertEquals
 class FollowLinkUseCaseTest {
     private val operations = FakeNoteFileOperations()
     private val followLink = FollowLinkUseCase(
-        createNote = CreateNoteUseCase(noteFileOperations = operations),
+        createNote = CreateNotes.withoutProperties(operations = operations),
         noteFileOperations = operations,
         validateFileName = ValidateFileNameUseCase()
     )

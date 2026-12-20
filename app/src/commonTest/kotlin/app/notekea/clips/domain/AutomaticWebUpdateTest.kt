@@ -3,8 +3,8 @@ package app.notekea.clips.domain
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
+import app.notekea.core.preferences.domain.FakeWebUpdateLog
 import app.notekea.core.preferences.domain.WebUpdateEvery
-import app.notekea.core.preferences.domain.WebUpdateLog
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -28,15 +28,7 @@ class AutomaticWebUpdateTest {
 
     private val calendar = FakeLocalCalendar()
 
-    private val log = object : WebUpdateLog {
-        val days = mutableMapOf<String, Long>()
-
-        override suspend fun lastDay(vaultPath: String): Long? = days[vaultPath]
-
-        override suspend fun mark(vaultPath: String, day: Long) {
-            days[vaultPath] = day
-        }
-    }
+    private val log = FakeWebUpdateLog()
 
     // Settings → General says when the web sources were last updated (2026-11-14).
     @Test

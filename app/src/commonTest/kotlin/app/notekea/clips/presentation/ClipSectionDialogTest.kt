@@ -1,6 +1,7 @@
 package app.notekea.clips.presentation
 
 import app.notekea.clips.domain.Article
+import app.notekea.clips.domain.AutomaticWebUpdate
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
 import app.notekea.clips.domain.DescribeSectionUseCase
@@ -18,6 +19,8 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
+import app.notekea.core.preferences.domain.FakeAppPreferencesStore
+import app.notekea.core.preferences.domain.FakeWebUpdateLog
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -25,6 +28,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
@@ -91,7 +95,15 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         noteContentStore = store,
         noteFileOperations = files,
         localCalendar = FakeLocalCalendar(),
-        clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z"))
+        clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z")),
+        // Never due, and its next look never comes in a test's time.
+        automatic = AutomaticWebUpdate(
+            preferences = FakeAppPreferencesStore(),
+            log = FakeWebUpdateLog(),
+            clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z")),
+            localCalendar = FakeLocalCalendar(),
+            pause = Duration.INFINITE
+        )
     )
 
     private fun kotlinx.coroutines.test.TestScope.asked(): ClipViewModel {
