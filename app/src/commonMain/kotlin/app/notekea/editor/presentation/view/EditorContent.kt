@@ -83,6 +83,10 @@ fun EditorContent(
 
     val pressed = remember { PressedModifiers() }
 
+    val pageIntent = remember(pressed, onIntent) {
+        withModClicks(pressed = pressed, onIntent = onIntent)
+    }
+
     val fileDrop = LocalFileDrop.current(
         FileDropHandlers(onDrop = { paths -> onIntent(EditorIntent.OnFilesDrop(paths = paths)) })
     )
@@ -109,7 +113,7 @@ fun EditorContent(
                 page = page,
                 header = EditorHeaderData(dayNeighbors = dayNeighbors, isBookmarked = isBookmarked),
                 platformConventions = platformConventions,
-                onIntent = withModClicks(pressed = pressed, onIntent = onIntent),
+                onIntent = pageIntent,
                 tracker = tracker,
                 outlineFocus = outlineFocus,
                 footer = footer,
