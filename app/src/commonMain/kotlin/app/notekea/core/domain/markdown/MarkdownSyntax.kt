@@ -29,6 +29,9 @@ object MarkdownSyntax {
     const val QUOTE = "> "
     const val QUOTE_MARK = '>'
     const val FENCE = "```"
+
+    /** A fence for code that holds [FENCE]: a run of tildes, which a run of backticks never closes. */
+    const val TILDE_FENCE = "~~~~"
     const val QUERY_FENCE = FENCE + "query"
     const val DIVIDER = "---"
     const val TAG_MARK = "#"
@@ -67,6 +70,12 @@ object MarkdownSyntax {
      */
     const val QUOTE_PREFIX_PATTERN = "[ \\t]*(?:>[ \\t]*)*"
     val QUOTE_PREFIX = Regex(pattern = "^$QUOTE_PREFIX_PATTERN")
+
+    /**
+     * A quote's marks as the views draw them, the editor's highlighting and the rendered list: up to three spaces, then
+     * each `>` with at most one space between them and one after, as CommonMark reads a block quote.
+     */
+    val QUOTE_MARKS = Regex(pattern = "^\\s{0,3}>(?:\\s?>)*\\s?")
 
     /** A list item's marker: `-`, `*` or `+`, or one to nine digits and `.` or `)`, as CommonMark reads it. */
     const val LIST_MARKER_PATTERN = "(?:[-*+]|\\d{1,9}[.)])"

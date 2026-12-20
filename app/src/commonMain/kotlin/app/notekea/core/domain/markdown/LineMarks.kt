@@ -57,12 +57,34 @@ class LineMarks private constructor(
         it in MarkdownSyntax.TASK_DONE_STATES
     } == true
 
+    /**
+     * A bulleted item's words (`- `, `* `, `+ `) with a task's box kept, outside quotes: a line of a list the app
+     * writes, as the memory's; null for any other line or an empty item.
+     */
+    val bulletText: String?
+        get() = line.substring(startIndex = boxStart).takeIf {
+            isListItem &&
+                !isNumbered &&
+                quoteDepth == 0 &&
+                it.isNotBlank()
+        }
+
     /** Whether anything opens the line: a quote, a heading, an item or a table's pipe. */
     val isMarked: Boolean get() = textStart > indent.length
 
     /** A heading's title, without the `#` that may close it (`## Rent ##`); empty for a line that is no heading. */
     val headingTitle: String
-        get() = if (isHeading) CLOSING_MARKS.replace(input = text, replacement = "").trim() else ""
+        get() = if (isHeading) withoutClosingMarks(text = text).trim() else ""
+
+    /**
+     * Whether the line opens with a `#` that is a mark: a heading's, or a tag's (`#trip`). A reader of a note's words
+     * skips both; a `#` that is neither (`#1`, `##x`) is a word.
+     */
+    val isHeadingOrTag: Boolean
+        get() {
+            val tag = MarkdownSyntax.TAG.find(input = line, startIndex = textStart)
+            return isHeading || tag?.range?.first == textStart
+        }
 
     private fun groupOf(index: Int): String = match.groups[index]?.value.orEmpty()
 
@@ -76,17 +98,32 @@ class LineMarks private constructor(
         private const val STATE = 7
         private const val PIPE = 8
         private const val GAP = "(?:[ \\t]+|$)"
+        private const val BOX_GAP = "[ \\t]*"
 
-        private val MARKS = Regex(
-            pattern = "^([ \\t]*)((?:>[ \\t]*)+(\\[![^\\]\\n]*][+-]?[ \\t]*)?)?" +
-                "(?:(#{1,6})$GAP|(${MarkdownSyntax.LIST_MARKER_PATTERN})$GAP(\\[([^\\]\\n])]$GAP)?|(\\|)[ \\t]*)?"
-        )
+        private val MARKS = marksOf(boxGap = GAP)
+        private val MARKS_LOOSE_BOX = marksOf(boxGap = BOX_GAP)
         private val CLOSING_MARKS = Regex(pattern = "(?:^|[ \\t]+)#+[ \\t]*$")
 
-        /** The marks that open [line]. */
-        fun of(line: String): LineMarks = LineMarks(
+        private fun marksOf(boxGap: String): Regex = Regex(
+            pattern = "^([ \\t]*)((?:>[ \\t]*)+(\\[![^\\]\\n]*][+-]?[ \\t]*)?)?" +
+                "(?:(#{1,6})$GAP|(${MarkdownSyntax.LIST_MARKER_PATTERN})$GAP" +
+                "(\\[([^\\]\\n])]$boxGap)?|(\\|)[ \\t]*)?"
+        )
+
+        /**
+         * The marks that open [line]. A task's box needs a space or the line's end after it, as Obsidian reads one;
+         * with [isBoxGapNeeded] false, for what a model writes rather than a note, `- [ ]Buy milk` is a task too.
+         */
+        fun of(line: String, isBoxGapNeeded: Boolean = true): LineMarks = LineMarks(
             line = line,
-            match = MARKS.find(input = line) ?: error("every line has marks, if only none")
+            match = (if (isBoxGapNeeded) MARKS else MARKS_LOOSE_BOX).find(input = line)
+                ?: error("every line has marks, if only none")
+        )
+
+        /** A heading's [text] without the run of `#` that may close it (`Rent ##`), as [headingTitle] reads it. */
+        fun withoutClosingMarks(text: String): String = CLOSING_MARKS.replace(
+            input = text,
+            replacement = ""
         )
     }
 }
