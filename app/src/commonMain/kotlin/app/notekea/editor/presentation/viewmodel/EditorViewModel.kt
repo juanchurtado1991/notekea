@@ -20,6 +20,7 @@ import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
+import app.notekea.editor.presentation.model.PickerPurpose
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.noteinfo.EditorNoteInfo
@@ -63,7 +64,7 @@ class EditorViewModel(
     private val noteInfo =
         EditorNoteInfo(host, vaultPath, noteInfoTools, propertyTools, attachmentTools.dispatchers)
     private val files =
-        EditorFiles(host, vaultPath, attachmentTools, textEdits) { focus.request(path = null) }
+        EditorFiles(host, vaultPath, attachmentTools, textEdits, ::dismissPicker)
     private val saving = EditorSaving(
         host = host,
         vaultPath = vaultPath,
@@ -130,8 +131,15 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFormat -> {
-                val isTaken = pieces.takeNote(action = intent.action)
-                if (!isTaken) textEdits.format(action = intent.action)
+                textEdits.format(action = intent.action)
+            }
+
+            is EditorIntent.OnNotePicked -> {
+                pieces.takeNote(note = intent.link)
+            }
+
+            EditorIntent.OnPickerDismissed -> {
+                dismissPicker()
             }
 
             is EditorIntent.OnListKey -> {
@@ -144,7 +152,8 @@ class EditorViewModel(
 
             EditorIntent.OnNoteLinkRequest -> {
                 textEdits.requestPicker(
-                    effect = EditorEffect.RequestNoteLink
+                    effect = EditorEffect.RequestNoteLink,
+                    purpose = PickerPurpose.NOTE_LINK
                 )
             }
 
@@ -273,8 +282,7 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFocusRequest -> {
-                val isBackInDialog = pieces.resumeDialog()
-                if (!isBackInDialog) focus.request(path = intent.path)
+                focus.request(path = intent.path)
             }
 
             EditorIntent.OnBookmarkToggle -> {
@@ -301,6 +309,16 @@ class EditorViewModel(
                 emit(effect = EditorEffect.DayStep(step = intent.step))
             }
         }
+    }
+
+    /**
+     * A picker closed with nothing chosen: the piece dialog it came from is back, or the text gets the keyboard and the
+     * selection it had before the picker took it.
+     */
+    private fun dismissPicker() {
+        if (pieces.resumeDialog()) return
+        textEdits.releasePickerSelection(isCancelled = true)
+        focus.request(path = null)
     }
 
     /** Asks the panes around the editor to open the note a link leads to, from the open note. */

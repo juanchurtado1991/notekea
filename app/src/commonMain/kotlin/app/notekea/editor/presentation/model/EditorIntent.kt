@@ -56,7 +56,7 @@ sealed interface EditorIntent {
 
     /**
      * Asks for the keyboard in the text of [path] (the note open now when null), as soon as it is open: after the
-     * quick switcher closes, typing goes on in the note that was open or the one just chosen.
+     * quick switcher opens a note, typing goes on in the one just chosen.
      */
     data class OnFocusRequest(val path: RelativePath? = null) : Navigation
 
@@ -71,6 +71,15 @@ sealed interface EditorIntent {
 
     /** The toolbar's Link to a note (`Mod+K`): the window lets the person pick the note to link. */
     data object OnNoteLinkRequest : Edit
+
+    /** The quick switcher picked the note the editor asked for: [link] goes where its [PickerPurpose] says. */
+    data class OnNotePicked(val link: FormatAction.NoteLink) : Edit
+
+    /**
+     * A picker the editor opened (a note, a tag or a template) closed with nothing chosen: the dialog it came from is
+     * back, or the text gets the keyboard and the selection it had.
+     */
+    data object OnPickerDismissed : Edit
 
     /** Enter at the end of a line that starts an element ([LineCompletion]): it becomes the whole element. */
     data object OnLineComplete : Piece

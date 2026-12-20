@@ -19,6 +19,7 @@ import app.notekea.editor.domain.PieceText
 import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.PickerPurpose
 import app.notekea.editor.presentation.model.PieceDraft
 import app.notekea.editor.presentation.toolbar.FormatActions
 
@@ -33,9 +34,6 @@ internal class EditorPieces(
     private val onVideoAdd: (PieceContent.Title) -> Unit,
     private val onVideoChange: (PieceContent.Title) -> Unit
 ) {
-    /** Whether the note being looked for is to be shown inside this one, not linked. */
-    private var isEmbedding = false
-
     fun on(intent: EditorIntent.Piece) {
         if (intent == EditorIntent.OnPieceClose) return close(isCancelled = true)
         if (!host.state.value.isEditable) return close(isCancelled = true)
@@ -125,9 +123,10 @@ internal class EditorPieces(
 
     /** The quick switcher looks for a note, which [takeNote] then shows inside this one. */
     private fun embedNote() {
-        if (!host.state.value.isEditable) return
-        isEmbedding = true
-        textEdits.requestPicker(effect = EditorEffect.RequestNoteLink)
+        textEdits.requestPicker(
+            effect = EditorEffect.RequestNoteLink,
+            purpose = PickerPurpose.NOTE_EMBED
+        )
     }
 
     private fun open(draft: PieceDraft) {
@@ -215,45 +214,51 @@ internal class EditorPieces(
 
     private fun pickNote(link: PieceContent.Link) {
         val draft = host.state.value.pieceDraft ?: return
-        host.reduce { it.copy(pieceDraft = draft.copy(content = link, isPickingNote = true)) }
+
+        host.reduce {
+            it.copy(
+                pieceDraft = draft.copy(content = link),
+                pickerPurpose = PickerPurpose.PIECE_LINK
+            )
+        }
+
         host.emit(effect = EditorEffect.RequestNoteLink)
     }
 
-    /** Whether [action] is the note looked for to show here, or from the dialog, which is then back with it. */
-    fun takeNote(action: FormatAction): Boolean {
-        val isEmbed = isEmbedding
-        isEmbedding = false
-        if (isEmbed) return embed(note = action)
-        val draft = host.state.value.pieceDraft?.takeIf { it.isPickingNote } ?: return false
-        val link = draft.content as? PieceContent.Link ?: return false
-        val note = action as? FormatAction.NoteLink ?: return false
-
-        val changed = draft.copy(
-            content = linkTo(note = note, from = link),
-            isPickingNote = false
-        )
-
-        host.reduce { it.copy(pieceDraft = changed) }
-        return true
+    /**
+     * The quick switcher picked [note] for what the editor asked ([PickerPurpose]): shown inside this note, the link of
+     * the dialog, which is then back with it, or a link where the selection was.
+     */
+    fun takeNote(note: FormatAction.NoteLink) {
+        when (host.state.value.pickerPurpose) {
+            PickerPurpose.NOTE_EMBED -> embed(note = note)
+            PickerPurpose.PIECE_LINK -> linkDraft(note = note)
+            PickerPurpose.NOTE_LINK, null -> textEdits.format(action = note)
+        }
     }
 
     /** A name that cannot be between `[[` and `]]` is left to be a link. */
-    private fun embed(note: FormatAction): Boolean {
-        val target = (note as? FormatAction.NoteLink)?.target?.takeIf {
-            isWikiLinkable(target = it)
-        }
-            ?: return false
+    private fun embed(note: FormatAction.NoteLink) {
+        val markdown = EMBED_OPEN + note.target + MarkdownSyntax.WIKI_LINK_CLOSE
+        val isEmbeddable = isWikiLinkable(target = note.target)
+        val action = if (isEmbeddable) FormatAction.Embed(markdown = markdown) else note
+        textEdits.format(action = action)
+    }
 
-        val markdown = EMBED_OPEN + target + MarkdownSyntax.WIKI_LINK_CLOSE
-        textEdits.format(action = FormatAction.Embed(markdown = markdown))
-        return true
+    /** The dialog's link leads to [note] now, and the dialog is back. */
+    private fun linkDraft(note: FormatAction.NoteLink) {
+        val changed = host.state.value.pieceDraft?.let { draft ->
+            val link = draft.content as? PieceContent.Link
+            link?.let { draft.copy(content = linkTo(note = note, from = it)) } ?: draft
+        }
+
+        host.reduce { it.copy(pieceDraft = changed, pickerPurpose = null) }
     }
 
     /** Whether the search of a link's note ended with none chosen: the dialog is back as it was. */
     fun resumeDialog(): Boolean {
-        isEmbedding = false
-        val draft = host.state.value.pieceDraft?.takeIf { it.isPickingNote } ?: return false
-        host.reduce { it.copy(pieceDraft = draft.copy(isPickingNote = false)) }
+        if (host.state.value.pickerPurpose != PickerPurpose.PIECE_LINK) return false
+        host.reduce { it.copy(pickerPurpose = null) }
         return true
     }
 

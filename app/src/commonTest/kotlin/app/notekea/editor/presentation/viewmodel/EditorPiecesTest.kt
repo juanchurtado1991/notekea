@@ -10,6 +10,7 @@ import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.domain.PieceText
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.PickerPurpose
 import app.notekea.editor.presentation.toolbar.FormatActions
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -89,11 +90,12 @@ class EditorPiecesTest : ViewModelTestBase() {
             send(intent = EditorIntent.OnPieceEdit(range = rangeOf(piece = LINK)))
             val typed = PieceContent.Link(text = "the dish", address = "Wrong", isNote = true)
             send(intent = EditorIntent.OnLinkNotePick(link = typed))
-            val isPicking = viewModel.state.value.pieceDraft?.isPickingNote
-            send(intent = EditorIntent.OnFormat(action = noteLink(name = name)))
+            val isPicking = viewModel.state.value.pickerPurpose == PickerPurpose.PIECE_LINK
+            send(intent = EditorIntent.OnNotePicked(link = noteLink(name = name)))
             val draft = checkNotNull(value = viewModel.state.value.pieceDraft)
+            val isStillPicking = viewModel.state.value.pickerPurpose == PickerPurpose.PIECE_LINK
             send(intent = EditorIntent.OnPieceClose)
-            Triple(isPicking, draft.isPickingNote, PieceText.write(content = draft.content))
+            Triple(isPicking, isStillPicking, PieceText.write(content = draft.content))
         }
 
         assertEquals(
@@ -110,12 +112,13 @@ class EditorPiecesTest : ViewModelTestBase() {
         send(intent = EditorIntent.OnPieceEdit(range = rangeOf(piece = LINK)))
         val typed = PieceContent.Link(text = "the dish", address = "Arepas", isNote = true)
         send(intent = EditorIntent.OnLinkNotePick(link = typed))
-        send(intent = EditorIntent.OnFocusRequest())
+        send(intent = EditorIntent.OnPickerDismissed)
         val draft = viewModel.state.value.pieceDraft
+        val isPicking = viewModel.state.value.pickerPurpose == PickerPurpose.PIECE_LINK
 
         assertEquals(
             expected = typed to false,
-            actual = draft?.content to draft?.isPickingNote
+            actual = draft?.content to isPicking
         )
     }
 
@@ -225,11 +228,11 @@ class EditorPiecesTest : ViewModelTestBase() {
         runPieceTest {
             placeCursor(text = "End")
             send(intent = EditorIntent.OnNoteEmbedRequest)
-            send(intent = EditorIntent.OnFormat(action = noteLink(name = "Masa")))
+            send(intent = EditorIntent.OnNotePicked(link = noteLink(name = "Masa")))
             val embedded = text
             send(intent = EditorIntent.OnNoteEmbedRequest)
-            send(intent = EditorIntent.OnFocusRequest())
-            send(intent = EditorIntent.OnFormat(action = noteLink(name = "Salsa")))
+            send(intent = EditorIntent.OnPickerDismissed)
+            send(intent = EditorIntent.OnNotePicked(link = noteLink(name = "Salsa")))
 
             assertEquals(
                 expected = listOf(true, true, false),
