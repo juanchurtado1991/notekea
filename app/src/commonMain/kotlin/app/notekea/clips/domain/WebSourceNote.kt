@@ -25,8 +25,6 @@ object WebSourceNote {
         option = RegexOption.MULTILINE
     )
 
-    private val COPY = Regex(pattern = "\\.(md|txt|html?)$", option = RegexOption.IGNORE_CASE)
-
     private const val FRONTMATTER = "---"
     private const val LINK = "- [["
     private const val CRLF = "\r\n"
@@ -135,18 +133,6 @@ object WebSourceNote {
                 .substringAfterLast(delimiter = '/')
                 .trim()
         }
-
-    /** An address however it is written: its last slash, "www.", "/index", a ".md" or ".html" copy, upper case. */
-    fun keyOf(url: String): String = url
-        .substringBefore(delimiter = '#')
-        .substringBefore(delimiter = '?')
-        .substringAfter(delimiter = "://")
-        .removePrefix(prefix = "www.")
-        .replace(oldValue = "/_llms/", newValue = "/")
-        .trimEnd('/')
-        .replace(regex = COPY, replacement = "")
-        .removeSuffix(suffix = "/index")
-        .lowercase()
 
     // What is above the "Original text" heading; the whole note when it has none.
     private fun headOf(text: String): String {

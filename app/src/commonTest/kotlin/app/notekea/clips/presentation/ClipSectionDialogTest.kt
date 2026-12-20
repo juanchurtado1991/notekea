@@ -9,6 +9,7 @@ import app.notekea.clips.domain.FetchedPage
 import app.notekea.clips.domain.FindSectionUseCase
 import app.notekea.clips.domain.SupportCheck
 import app.notekea.clips.domain.UpdateWebSourcesUseCase
+import app.notekea.clips.domain.WebClipWriter
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
@@ -92,8 +93,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             noteContentStore = store,
             noteFileOperations = files
         ),
-        noteContentStore = store,
-        noteFileOperations = files,
+        webClipWriter = WebClipWriter(noteFileOperations = files, noteContentStore = store),
         localCalendar = FakeLocalCalendar(),
         clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z")),
         // Never due, and its next look never comes in a test's time.
@@ -157,6 +157,27 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                     alone,
                     store.texts.keys.map { it.value }
                 )
+            )
+        }
+
+    // The code review of 2026-12-20 (S7): a clip numbered its name from 2 ("Introduction 2"), every other new note
+    // from 1, and a section checked its title's name before the site's name was cut from it.
+    @Test
+    fun `a page clipped again, and its section, take the next name free as a new note does`() =
+        runTest(testDispatcher) {
+            asked().onIntent(intent = ClipIntent.OnClipPage)
+            advanceUntilIdle()
+            asked().onIntent(intent = ClipIntent.OnClipSection)
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = listOf(
+                    "web sources/Introduction.md",
+                    "web sources/Introduction 1.md",
+                    "web sources/introduction 1/Axiom.md",
+                    "web sources/introduction 1/Datadog.md"
+                ),
+                actual = store.texts.keys.map { it.value }
             )
         }
 
