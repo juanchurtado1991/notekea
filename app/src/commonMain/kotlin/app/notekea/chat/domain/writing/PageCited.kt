@@ -145,36 +145,45 @@ internal object PageCited {
             .singleOrNull { page -> figuresOf(text = page.text).containsAll(elements = figures) }
     }
 
-    // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
-    // estación"), read as words: a link's shown text, no emphasis marks, no quotes, brackets or sentence marks around
-    // them (a lone `[La quinta estación]` is no link, CommonMark's text); none when the person's [task] writes them.
+    // The one page that writes the few words of [text] as they are, whole words, a book's title found for a list ("La
+    // quinta estación"), read as words: a link's shown text, no emphasis marks, nothing but letters and digits at its
+    // ends ([titleOf]); none when the person's [task] writes them. `Learning C` is not in "Learning curves".
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
-        val line = STRIPPER
-            .strip(
+        val line = titleOf(
+            text = STRIPPER.strip(
                 line = text.trim(),
                 ranges = emptyList()
-            )
-            .text
-            .trim { isAroundTitle(char = it) }
+            ).text
+        )
 
         val said = TextFolder.fold(text = line).lowercase()
         val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1
         val isOwn = said in TextFolder.fold(text = task).lowercase()
         if (!isName || isOwn) return null
 
+        val words = Regex(pattern = "$WORD_START${Regex.escape(literal = said)}$NAME_END")
+
         return pages
             .distinctBy { it.address }
             .singleOrNull {
-                said in TextFolder.fold(text = it.text).lowercase()
+                words.containsMatchIn(input = TextFolder.fold(text = it.text).lowercase())
             }
     }
 
-    // What may wrap a title's words but end none of them: blanks, quotes, brackets, dashes and a sentence's marks.
-    // A sign a name ends with stays: `Learning C#`, `C++`, `100%`.
-    private fun isAroundTitle(char: Char): Boolean =
-        char.isWhitespace() ||
-            char in SENTENCE_MARKS ||
-            char.category in WRAPPING
+    // [text] from its first letter or digit to its last, quotes, brackets, bullets, stars and marks around it left
+    // out, but a sign a name ends with: `#` or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`).
+    private fun titleOf(text: String): String {
+        val first = text.indexOfFirst { it.isLetterOrDigit() }
+        if (first < 0) return ""
+        val last = text.indexOfLast { it.isLetterOrDigit() }
+        val signs = if (text[last].isLetter()) LETTER_SIGNS else DIGIT_SIGNS
+
+        val end = (last + 1..text.length).first {
+            it == text.length || text[it] !in signs
+        }
+
+        return text.substring(startIndex = first, endIndex = end)
+    }
 
     private fun figuresOf(text: String): Set<String> = FIGURE
         .findAll(input = text)
@@ -270,15 +279,12 @@ internal object PageCited {
         .toList()
 
     private val STRIPPER = MarkdownLineStripper()
-    private const val SENTENCE_MARKS = ".,:;!?\"'…¡¿"
+    private const val LETTER_SIGNS = "#+"
+    private const val DIGIT_SIGNS = "%"
 
-    private val WRAPPING = setOf(
-        CharCategory.START_PUNCTUATION,
-        CharCategory.END_PUNCTUATION,
-        CharCategory.INITIAL_QUOTE_PUNCTUATION,
-        CharCategory.FINAL_QUOTE_PUNCTUATION,
-        CharCategory.DASH_PUNCTUATION
-    )
+    // A title's words whole in a page's text: no letter or digit right before them, nor one or a sign right after.
+    private const val WORD_START = "(?<![\\p{L}\\p{N}])"
+    private const val NAME_END = "(?![\\p{L}\\p{N}#+%])"
 
     private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
 
