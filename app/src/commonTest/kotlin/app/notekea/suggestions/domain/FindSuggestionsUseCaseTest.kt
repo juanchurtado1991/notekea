@@ -143,6 +143,23 @@ class FindSuggestionsUseCaseTest {
         )
     }
 
+    // The seventh review of 2026-12-20: a line's opening marks were LineMarks' one mark, so a name after `**` or
+    // `- **` was taken for one written with its capital mid-sentence; digits alone are a word (`12345 Rent`).
+    @Test
+    fun `a name after a line's marks only has its capital from the line, after digits from itself`() {
+        val texts = mapOf(
+            "Money/Rent.md" to "What we pay",
+            "Home/Budget.md" to "**Rent** is due\n- **Rent**: 870\n1. *Rent* soon\n- - Rent\n#######  Rent\n" +
+                "- [x] Rent\n| Rent | 870 |\n> [!note] Rent",
+            "Home/Codes.md" to "12345 Rent"
+        )
+
+        val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.MENTIONS))
+            .map { (it as Suggestion.Mentions).path.value }
+
+        assertEquals(expected = listOf("Home/Codes.md"), actual = found)
+    }
+
     @Test
     fun `a note with no cards in a folder studied with cards is told, a short one or one elsewhere is not`() {
         val long = "Facts to study. ".repeat(n = 30)

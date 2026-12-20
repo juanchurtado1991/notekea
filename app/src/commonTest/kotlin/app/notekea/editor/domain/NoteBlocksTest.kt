@@ -74,6 +74,16 @@ class NoteBlocksTest {
         )
     }
 
+    // The seventh review of 2026-12-20: dashes under an item's or a quote's second line were read as a title, and
+    // dashes under a row's pipes, with no delimiter row, as a divider.
+    @Test
+    fun `dashes under an item or a quote that goes on are a divider, under a pipe's line a title`() {
+        assertEquals(
+            expected = listOf("- One\n  two\n", "---\n", "> q\nlazy\n", "---\n", "| a | b |\n---\n"),
+            actual = blocksOf(text = "- One\n  two\n---\n> q\nlazy\n---\n| a | b |\n---\n")
+        )
+    }
+
     @Test
     fun `an empty note and a note of blank lines are one block`() {
         assertEquals(
