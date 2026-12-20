@@ -194,4 +194,24 @@ class PageCitedTest {
             }
         )
     }
+
+    // The eleventh review of 2026-12-20: every sign at a title's ends was trimmed, so "Learning C#" was read as
+    // "Learning C" and cited a page about learning curves; a name's own sign stays.
+    @Test
+    fun `a title keeps the sign it ends with`() {
+        val curves = ReadPage(
+            address = "https://curves.example.org",
+            text = "Learning curves of new tools, and how teams climb them."
+        )
+
+        val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
+        val lines = listOf("- Learning C#", "- \"Learning curves.\"")
+
+        assertEquals(
+            expected = listOf(lines[0], lines[1] + "\n\n[curves.example.org](${curves.address})"),
+            actual = lines.map {
+                PageCited.underOf(text = it, pages = listOf(other), read = listOf(curves))
+            }
+        )
+    }
 }

@@ -72,9 +72,12 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
             it.groups[MarkdownPatterns.TARGET_GROUP]
         }
         .mapNotNull { written ->
-            val name = MarkdownPatterns
-                .noteOfTarget(target = written.value, isBareBlockCut = true)
-                .removeSuffix(suffix = ESCAPE)
+            val name = MarkdownPatterns.withoutTableEscape(
+                target = MarkdownPatterns.noteOfTarget(
+                    target = written.value,
+                    isBareBlockCut = true
+                )
+            )
 
             linkOf(start = written.range.first, target = name, kind = LinkKind.WIKI)
         }
@@ -122,7 +125,6 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         private const val PATH_SEPARATOR = "/"
         private const val ANGLE_OPEN = "<"
         private const val TITLE_QUOTES = "\"'"
-        private const val ESCAPE = "\\"
 
         // https://, mailto:, obsidian:// and the like: a link that leaves the vault.
         private val SCHEME = Regex(pattern = """^[A-Za-z][A-Za-z0-9+.-]*:""")
