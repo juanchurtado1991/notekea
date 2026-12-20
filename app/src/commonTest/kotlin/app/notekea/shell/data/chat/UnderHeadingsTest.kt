@@ -2,6 +2,9 @@ package app.notekea.shell.data.chat
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** Text added under a heading the note has goes at the end of that section. */
 class UnderHeadingsTest {
@@ -52,8 +55,46 @@ class UnderHeadingsTest {
         )
     }
 
+    // The ninth review of 2026-12-20: a row with a wiki link's or an embed's pipe stopped the walk up the table, and a
+    // header on a list item's line was no row, so the rule under the table was a title and `- new` went inside it.
+    @Test
+    fun `a table with a link's pipe or an item's header ends at its rule, the section past it`() {
+        val tables = listOf(
+            "## Budget\n| a | b |\n| - | - |\n| [[X|y]] | 2 |\n",
+            "## Budget\n| a | b |\n| - | - |\n| ![[cat.png|100]] | 2 |\n| 3 | 4 |\n",
+            "## Plan\n- | a | b |\n  | - | - |\n  | 1 | 2 |\n"
+        )
+
+        assertEquals(
+            expected = tables.map { "$it---\n- new\n\n## Other\nx" },
+            actual = tables.map {
+                placed(
+                    before = "$it---\n\n## Other\nx",
+                    added = it.lineSequence().first() + "\n- new"
+                )
+            }
+        )
+    }
+
+    // The ninth review of 2026-12-20: every line walked up the table above it, so a long table took seconds. The walk
+    // runs only over an underline now: 5000 rows place at once (about 7 s before, well under 1 s now).
+    @Test
+    fun `a long table is read once, not once per row`() {
+        val rows = (1..LONG_TABLE).joinToString(separator = "") { "| [[Item $it]] | $it |\n" }
+        val before = "## Budget\n| a | b |\n| - | - |\n$rows---\n\n## Next\nx"
+        val mark = TimeSource.Monotonic.markNow()
+        val text = placed(before = before, added = "## Budget\n- new")
+        assertTrue(actual = "$rows---\n- new\n" in text)
+        assertTrue(actual = mark.elapsedNow() < LONG_TABLE_TIME)
+    }
+
     private fun placed(before: String, added: String): String = UnderHeadings.placed(
         before = before,
         added = added
     ) { text, written -> "$text\n$written" }
+
+    private companion object {
+        const val LONG_TABLE = 5000
+        val LONG_TABLE_TIME = 3.seconds
+    }
 }
