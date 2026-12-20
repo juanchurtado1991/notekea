@@ -32,4 +32,12 @@ class DocumentBlockTest {
             }
         )
     }
+
+    @Test
+    fun `a table row's cells are cut as the editor cuts them, also with no spaces around a pipe`() {
+        assertEquals(
+            expected = listOf("Pass   40", "a \\| b   c"),
+            actual = DocumentBlock.of(text = "| Pass|40 |\n| a \\| b | c |").map { it.text }
+        )
+    }
 }

@@ -1,0 +1,24 @@
+package app.notekea.core.domain.markdown
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** One rule for a table's cells: unescaped pipes outside wiki links, between a first and a last pipe. */
+class TableRowTest {
+    @Test
+    fun `a row is cut at its pipes, not at an escaped one nor one in a link`() {
+        val lines = listOf("| a | b |", "| a \\| b | c |  ", "| [[Note|label]] | 2 |", "| a | b", "a | b |", "|")
+
+        assertEquals(
+            expected = listOf(
+                listOf("a", "b"),
+                listOf("a \\| b", "c"),
+                null,
+                null,
+                null,
+                null
+            ),
+            actual = lines.map { TableRow.cellsOf(line = it) }
+        )
+    }
+}
