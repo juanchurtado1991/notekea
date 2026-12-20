@@ -20,7 +20,7 @@ class MoveEntryUseCase(private val noteFileOperations: NoteFileOperations) {
         val isInside = folder == path || (!folder.isRoot && folder.isWithin(folder = path))
 
         return when {
-            folder == (path.parent ?: RelativePath.ROOT) -> {
+            folder == path.folder -> {
                 Outcome.Success(value = path)
             }
 

@@ -62,6 +62,22 @@ value class RelativePath(val value: String) {
             }
         }
 
+    /** The folder holding this entry: [ROOT] for a top-level entry, and for [ROOT] itself. */
+    val folder: RelativePath
+        get() = parent ?: ROOT
+
+    /** The top-level folder this entry is in, or [ROOT] for a top-level entry: `Work` for `Work/Projects/Plan.md`. */
+    val topFolder: RelativePath
+        get() = if (SEPARATOR in value) {
+            RelativePath(value = value.substringBefore(delimiter = SEPARATOR))
+        } else {
+            ROOT
+        }
+
+    /** True when the entry or a folder it is in is hidden, named with a dot first: `.obsidian`, `.trash/Old.md`. */
+    val isHidden: Boolean
+        get() = value.split(SEPARATOR).any { it.startsWith(prefix = HIDDEN_PREFIX) }
+
     /** The path without its `.md`, as wikilinks and the chat name a note: `Projects/Plan`. */
     fun bare(): String = value.removeSuffix(suffix = MARKDOWN_EXTENSION)
 
@@ -101,6 +117,7 @@ value class RelativePath(val value: String) {
     companion object {
         const val MARKDOWN_EXTENSION = ".md"
         const val SEPARATOR = "/"
+        private const val HIDDEN_PREFIX = "."
         private const val SEPARATOR_CHAR = '/'
         val ROOT = RelativePath(value = "")
     }

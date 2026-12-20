@@ -377,7 +377,7 @@ internal class VaultNames(
         val isRefused =
             wanted.isEmpty() ||
                 !RelativePath(value = wanted).isInside ||
-                wanted.split('/').any { it.startsWith(prefix = ".") }
+                RelativePath(value = wanted).isHidden
 
         if (isRefused) throw ProblemFound(problem = ActionProblem.UnknownFolder(name = name))
 
@@ -452,7 +452,7 @@ internal class VaultNames(
 
         rebased(
             from = from,
-            to = (from.parent ?: RelativePath.ROOT).child(name = name)
+            to = from.folder.child(name = name)
         )
     }
 

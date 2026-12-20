@@ -87,4 +87,30 @@ class RelativePathTest {
             actual = paths.map { RelativePath(value = it).isChart }
         )
     }
+
+    @Test
+    fun `an entry's folder and top-level folder are the root at the top, and the root's are the root`() {
+        val paths = listOf("Work/Projects/Plan.md", "Work/Plan.md", "Plan.md", "")
+
+        assertEquals(
+            expected = listOf("Work/Projects", "Work", "", ""),
+            actual = paths.map { RelativePath(value = it).folder.value }
+        )
+
+        assertEquals(
+            expected = listOf("Work", "Work", "", ""),
+            actual = paths.map { RelativePath(value = it).topFolder.value }
+        )
+    }
+
+    @Test
+    fun `a path is hidden when any of its names starts with a dot`() {
+        val paths =
+            listOf(".obsidian", ".trash/Old.md", "Work/.git/HEAD", "Work/v1.2/Plan.md", "Plan.md", "")
+
+        assertEquals(
+            expected = listOf(true, true, true, false, false, false),
+            actual = paths.map { RelativePath(value = it).isHidden }
+        )
+    }
 }
