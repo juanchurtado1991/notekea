@@ -58,7 +58,7 @@ class EmbedFinder {
     private fun wikiEmbed(match: MatchResult, line: String, offset: Int): Embed {
         val option = match.groups[3]?.value
 
-        val target = match.groupValues[2].removeSuffix(suffix = TABLE_ESCAPE).trim()
+        val target = MarkdownPatterns.withoutTableEscape(target = match.groupValues[2]).trim()
 
         return Embed(
             range = match.range.first + offset..match.range.last + offset,
@@ -115,7 +115,6 @@ class EmbedFinder {
     private fun isYouTube(target: String): Boolean = YouTubeLinks.idOf(url = target) != null
 
     companion object {
-        private const val TABLE_ESCAPE = "\\"
         private val WIDTH = MarkdownPatterns.EMBED_SIZE
         private val WIDTH_AFTER_ALT = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT
     }
