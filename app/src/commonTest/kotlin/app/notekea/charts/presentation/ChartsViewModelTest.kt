@@ -82,6 +82,23 @@ class ChartsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    // The code review of 2026-12-20 (S6): the Charts tab refused only the same file in its folder, while a note's
+    // More › Chart refused a chart of that name anywhere, in any case; an embed of either name would point at two.
+    @Test
+    fun `a new chart may not take the name of a chart in another folder, in any case`() =
+        runTest(testDispatcher) {
+            viewModel.onIntent(intent = ChartsIntent.OnFilesChange(attachments = listOf(FLOW)))
+            advanceUntilIdle()
+            viewModel.onIntent(intent = ChartsIntent.OnCreate)
+            viewModel.onIntent(intent = ChartsIntent.OnCreateNamed(name = "orders"))
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = NotesError.NameTaken(name = "orders"),
+                actual = viewModel.state.value.nameError
+            )
+        }
+
     @Test
     fun `the list reads its charts only while it shows, and one that is no canvas has none`() =
         runTest(testDispatcher) {
