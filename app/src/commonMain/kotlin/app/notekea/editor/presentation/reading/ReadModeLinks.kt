@@ -89,27 +89,25 @@ class ReadModeLinks {
                 it.first <= match.range.first && match.range.last <= it.last
             }
 
-            val written = match.groupValues[2] +
-                match
-                    .groups[3]
-                    ?.let {
-                        MarkdownSyntax.LINK_LABEL_SEPARATOR + it.value
-                    }
-                    .orEmpty()
-
-            val inner = written.replace(
-                oldValue = ESCAPED_SEPARATOR,
-                newValue = MarkdownSyntax.LINK_LABEL_SEPARATOR
-            )
+            val (target, label) = MarkdownPatterns.wikiPartsOf(link = match)
 
             when {
-                inCode -> match.value
+                inCode -> {
+                    match.value
+                }
 
                 match.groupValues[1] == MarkdownPatterns.EMBED_MARK &&
-                    EmbedTarget.isFile(target = inner) -> fileEmbed(inner = inner)
+                    EmbedTarget.isFile(target = target) -> {
+                    fileEmbed(
+                        target = target.trim(),
+                        afterPipe = label
+                    )
+                }
 
-                // Unescaped, or a table's `[[A\|b]]` would lead to a note named `A\`.
-                else -> markdownLink(inner = inner) ?: match.value
+                // Unescaped ([MarkdownPatterns.wikiPartsOf]), or a table's `[[A\|b]]` would lead to a note `A\`.
+                else -> {
+                    markdownLink(written = target, label = label) ?: match.value
+                }
             }
         }
     }
@@ -154,20 +152,14 @@ class ReadModeLinks {
     }
 
     /** `Arepas#Dough|the arepas` → `[the arepas](notekea:Arepas)`; null for a link to a heading of this note. */
-    private fun markdownLink(inner: String): String? {
-        val written = inner.substringBefore(delimiter = MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR)
-
-        val label = inner.substringAfter(
-            delimiter = MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR,
-            missingDelimiterValue = written
-        )
-            .trim()
+    private fun markdownLink(written: String, label: String?): String? {
+        val shown = (label ?: written).trim()
 
         val target = MarkdownPatterns.noteOfTarget(target = written, isBareBlockCut = true).trim()
 
         if (target.isEmpty()) return null
 
-        val escaped = label.replace(
+        val escaped = shown.replace(
             oldValue = MarkdownSyntax.LINK_TEXT_CLOSE,
             newValue = ESCAPED_LINK_TEXT_CLOSE
         )
@@ -183,15 +175,8 @@ class ReadModeLinks {
      * `![photo.png](notekea-file:photo.png?width=80)`), drawn at that width; any other file a link that
      * opens it (`menu.pdf|The menu` → `[The menu](notekea-file:menu.pdf)`).
      */
-    private fun fileEmbed(inner: String): String {
-        val target = inner.substringBefore(
-            delimiter = MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR
-        ).trim()
-
-        val option = inner.substringAfter(
-            delimiter = MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR,
-            missingDelimiterValue = target
-        ).trim()
+    private fun fileEmbed(target: String, afterPipe: String?): String {
+        val option = afterPipe?.trim() ?: target
 
         val width = option.takeIf {
             WIDTH.matches(input = it)
@@ -265,7 +250,6 @@ class ReadModeLinks {
         /** The address scheme of a link to search a tag, as rewritten by [prepare]. */
         const val TAG_SCHEME = "notekea-tag:"
         private const val BYTE_MASK = 0xFF
-        private const val ESCAPED_SEPARATOR = "\\|"
         private const val WIDTH_HEIGHT_SEPARATOR = "x"
         private const val WIDTH_QUERY = "?width="
         private val WIDTH = Regex(pattern = "\\d{1,5}(?:x\\d{1,5})?")

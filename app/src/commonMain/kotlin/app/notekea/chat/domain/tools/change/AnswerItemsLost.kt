@@ -20,21 +20,17 @@ internal object AnswerItemsLost {
 
         val lines = step[ActionField.TEXT].orEmpty().lines().map { wordsOf(text = it) }
 
-        // Each name as its words read: no emphasis inside the bold (`**_Dune_**` is "Dune").
-        val named = InlineMarks.BOLD
-            .findAll(input = answer)
+        // Each name as its words read: bold italic's too, no emphasis inside the bold (`**_Dune_**` is "Dune").
+        val named = InlineMarks
+            .boldWordsIn(text = answer)
             .map {
                 STRIPPER
-                    .strip(
-                        line = it.groupValues[2],
-                        ranges = emptyList()
-                    )
+                    .strip(line = it, ranges = emptyList())
                     .text
                     .trim(' ', ':')
             }
             .filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
-            .toList()
 
         // A line with every word of it says it: "Regular pruning and harvesting" is not lost from "Regular pruning and
         // frequent harvesting".

@@ -146,7 +146,8 @@ internal object PageCited {
     }
 
     // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
-    // estación"), read as words: a link's shown text, no emphasis marks; none when the person's [task] writes them.
+    // estación"), read as words: a link's shown text, no emphasis marks, no quotes or brackets around them (a lone
+    // `[La quinta estación]` is no link, CommonMark's text); none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val line = STRIPPER
             .strip(
@@ -154,8 +155,9 @@ internal object PageCited {
                 ranges = emptyList()
             )
             .text
-            .trim()
-            .trim('"')
+            .trim {
+                !it.isLetterOrDigit()
+            }
 
         val said = TextFolder.fold(text = line).lowercase()
         val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1

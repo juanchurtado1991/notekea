@@ -165,7 +165,8 @@ class PageCitedTest {
     }
 
     // The ninth review of 2026-12-20: a line was read for a page's name by trimming brackets, stars and quotes, so
-    // italic, struck or highlighted words, and a link's label, were looked for with their marks.
+    // italic, struck or highlighted words, and a link's label, were looked for with their marks. The tenth: a title
+    // in brackets alone, no link but CommonMark's text, was read with its brackets since the ninth.
     @Test
     fun `a line names a page's title as its words read, without links or emphasis marks`() {
         val book = ReadPage(
@@ -181,6 +182,8 @@ class PageCitedTest {
             "- ==La quinta estación==",
             "- **La quinta estación**",
             "- [[Libro|La quinta estación]]",
+            "- [La quinta estación]",
+            "- \"La quinta estación\"",
             "- [[La quinta estación|Quinta]]"
         )
 

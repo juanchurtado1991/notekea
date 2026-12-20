@@ -131,6 +131,24 @@ object MarkdownPatterns {
         ?.get(TARGET_GROUP)
         ?: written
 
+    /**
+     * A [WIKI_LINK] match's target and label, or null for none, as a table writes them too: `[[A\|b]]` is `A` and
+     * `b`, its escaped pipe read as the label's separator; a label's own `\|` is a pipe.
+     */
+    fun wikiPartsOf(link: MatchResult): Pair<String, String?> {
+        val target = link.groupValues[TARGET_GROUP]
+        val label = link.groups[LABEL_GROUP]?.value ?: return target to null
+
+        val escape = MarkdownSyntax.LINK_LABEL_SEPARATOR_ESCAPED.removeSuffix(
+            suffix = MarkdownSyntax.LINK_LABEL_SEPARATOR
+        )
+
+        return target.removeSuffix(suffix = escape) to label.replace(
+            oldValue = MarkdownSyntax.LINK_LABEL_SEPARATOR_ESCAPED,
+            newValue = MarkdownSyntax.LINK_LABEL_SEPARATOR
+        )
+    }
+
     /** The addresses the Markdown links and embeds of [text] lead to ([destinationOf]). */
     fun destinationsIn(text: String): Sequence<String> = MARKDOWN_LINK
         .findAll(input = text)

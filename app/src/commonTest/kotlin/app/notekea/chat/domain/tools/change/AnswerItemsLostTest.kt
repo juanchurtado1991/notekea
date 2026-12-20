@@ -98,4 +98,21 @@ class AnswerItemsLostTest {
             actual = held?.startsWith(prefix = "The last answer also named Dune. ")
         )
     }
+
+    // The tenth review of 2026-12-20: bold italic was read as bold, so `***Dune***` was told as "*Dune".
+    @Test
+    fun `a name in bold italic is told as its words`() {
+        val held = AnswerItemsLost.heldOf(
+            step = PlannedStep(
+                kind = ActionKind.APPEND_TEXT,
+                fields = mapOf(ActionField.TEXT to "- Emma\n- Ulysses")
+            ),
+            context = contextOf(answer = "1. ***Dune***\n2. **Emma**\n3. **Ulysses**")
+        )
+
+        assertEquals(
+            expected = true,
+            actual = held?.startsWith(prefix = "The last answer also named Dune. ")
+        )
+    }
 }
