@@ -175,16 +175,6 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 why = "the characters a web address cannot hold"
             ),
             KeptApart(
-                file = "WebClipNote",
-                declaration = "UNSAFE",
-                why = "the characters a clip's file name cannot hold"
-            ),
-            KeptApart(
-                file = "NoteFileName",
-                declaration = "FORBIDDEN",
-                why = "the characters a note's file name cannot hold"
-            ),
-            KeptApart(
                 file = "JGitExclude",
                 declaration = "SPECIAL",
                 why = "a gitignore pattern's special characters"

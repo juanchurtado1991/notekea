@@ -149,7 +149,25 @@ internal object GrammarSpellings {
         "l[0] == '|'",
         "l.getOrNull(0) == '|'",
         "l[0] == '#'",
-        "Regex(\"(\\\\w+)==\")"
+        "Regex(\"(\\\\w+)==\")",
+        // The ninth review: a read with no receiver in a text's extension or scope, an `||` chain of a line's first
+        // chars, a qualified Regex, a row cut at its pipes, a link's brackets or emphasis stars trimmed. An earlier
+        // review's must-not `l.trim('*', ' ')` is here now: stars trimmed off are emphasis's.
+        "fun String.isQuote() = startsWith(\"> \")",
+        "fun String.isLink() = contains(\"[[\")",
+        "fun CharSequence.opensItem() = startsWith(\"- \")",
+        "fun String.isHeading(): Boolean {\n    return startsWith(\"# \")\n}",
+        "val q = with(l) { startsWith(\"> \") }",
+        "val h = l.run { startsWith(\"# \") }",
+        "val m = l.first() == '*' || l.first() == '-' || l.first() == '+'",
+        "val n = l.trimStart().startsWith('*') || l.trimStart().startsWith('-')",
+        "val r = kotlin.text.Regex(\"^> \")",
+        "val p = java.util.regex.Pattern.compile(\"^> \")",
+        "val cells = line.split('|')",
+        "val name = l.trim('[', ']')",
+        "val bold = l.trim('*')",
+        "val words = l.trim('[', ']', '*', '\"')",
+        "l.trim('*', ' ')"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -173,7 +191,7 @@ internal object GrammarSpellings {
         "val fence = MarkdownSyntax.FENCE + t",
         "for (c in \"#>\") println(c)",
         // The seventh review: no quote's `>`, no line's start in a regex or a split, a web address's `#`, a
-        // shebang, a pipe that opens no line, chars trimmed off both ends.
+        // shebang, a pipe that opens no line.
         "t.contains(\"=>\")",
         "t.split(\" > \")",
         "t.split(\">>\")",
@@ -184,7 +202,6 @@ internal object GrammarSpellings {
         "val url = t\nurl.substringBefore('#')",
         "t.startsWith(\"#!\")",
         "val typed = t[3]\ntyped == '|'",
-        "l.trim('*', ' ')",
         // The eighth review: a number's sign, `==` that touches no word, a padding's `=`, a word's `_` and `-` in a
         // class. The seventh review's `l.contains("==")` is here now: `==` alone is an operator's, no highlight.
         "val n = t.trimStart('+', '-').toIntOrNull()",
@@ -202,6 +219,16 @@ internal object GrammarSpellings {
         "Regex(\"^[a-z-]+\$\")",
         "Regex(\"^[\\\\w.-]+@[\\\\w.-]+\$\")",
         "Regex(\"[A-Za-z0-9_-]{11}\")",
-        "Regex(\"^-?\\\\d+\$\")"
+        "Regex(\"^-?\\\\d+\$\")",
+        // The ninth review: a text extension reading no mark, a scope on no text, a sign's chars, quotes and
+        // parentheses trimmed, a comma's split, two letters tested.
+        "fun String.isUrl() = startsWith(\"http\")",
+        "val s = with(builder) { append(\"- \") }",
+        "val sign = l.first() == '+' || l.first() == '-'",
+        "val q = l.trim('\"')",
+        "val p = l.trim('(', ')')",
+        "val parts = l.split(\",\")",
+        "fun Int.isOdd() = this % 2 == 1",
+        "val x = l.startsWith('a') || l.startsWith('b')"
     )
 }
