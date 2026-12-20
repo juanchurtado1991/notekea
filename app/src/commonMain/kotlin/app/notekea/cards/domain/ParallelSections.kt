@@ -1,5 +1,7 @@
 package app.notekea.cards.domain
 
+import app.notekea.core.domain.markdown.LineMarks
+
 /**
  * The sections that tell the same kind of fact as a sibling, each about its own thing ("## Toledo 14" and "## Delicias
  * 40", both with "Rent:"): a card of their lines names the section; "## Ingredients" beside "## Steps" may be left out.
@@ -9,7 +11,7 @@ internal object ParallelSections {
     fun of(read: List<Pair<List<String>, String>>): Set<List<String>> {
         val labelled = read.mapNotNull { (headings, line) ->
             val label = LABEL
-                .find(input = line)
+                .find(input = LineMarks.of(line = line).text)
                 ?.groupValues
                 ?.get(index = 1)
                 ?.trim()
@@ -34,7 +36,6 @@ internal object ParallelSections {
         }
     }
 
-    // A line's label, after its quote, list or table mark: "Rent: 870 €", "- **Rooms:** 3"; a few words at most.
-    private val LABEL =
-        Regex(pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)]|\\|)\\s+)?[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
+    // A line's label, past its marks (LineMarks): "Rent: 870 €", "- **Rooms:** 3"; a few words at most.
+    private val LABEL = Regex(pattern = "^[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
 }

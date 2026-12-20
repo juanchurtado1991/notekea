@@ -92,6 +92,21 @@ class StudiedTextTest {
         )
     }
 
+    // The code review of 2026-12-20 (X1): a callout's header and a numbered task's box were read as the sentence's.
+    @Test
+    fun `a card's sentence is past a callout's header and a numbered item's box`() {
+        val studied =
+            StudiedText.of(text = "> [!note] Renta: 870 € al mes\n1. [/] Deposit: two months of rent")
+
+        assertEquals(
+            expected = listOf("Renta: 870 € al mes", "Deposit: two months of rent"),
+            actual = listOf(
+                studied.lineOf(number = 1)?.sentenceOf(answer = "870 €"),
+                studied.lineOf(number = 2)?.sentenceOf(answer = "two months")
+            )
+        )
+    }
+
     // The 12B's cards of 2026-12-02: one in eight came from a piece of a paragraph cut at its editor's width.
     @Test
     fun `a paragraph cut at its width is one line, and a card's sentence is whole across the cut`() {
