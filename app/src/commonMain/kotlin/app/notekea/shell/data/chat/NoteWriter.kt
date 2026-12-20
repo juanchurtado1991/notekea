@@ -160,7 +160,7 @@ internal class NoteWriter(
 
             val after = placed(before, text)
 
-            rewrite(
+            val written = rewritten(
                 rewrite = NoteRewrite(
                     path = path,
                     original = before,
@@ -168,6 +168,8 @@ internal class NoteWriter(
                     linkCount = 0
                 )
             )
+
+            if (written is Outcome.Failure) return written
         }
 
         return Outcome.Success(value = Unit)
@@ -206,18 +208,11 @@ internal class NoteWriter(
             return create(path = path, text = after)
         }
 
-        if (after != before) {
-            rewrite(
-                rewrite = NoteRewrite(
-                    path = path,
-                    original = before,
-                    updated = after,
-                    linkCount = 0
-                )
-            )
-        }
+        if (after == before) return Outcome.Success(value = Unit)
 
-        return Outcome.Success(value = Unit)
+        return rewritten(
+            rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
+        )
     }
 
     // The note's tasks as they are now, not as the plan's index saw them: a task added before is found (T15).
@@ -266,11 +261,9 @@ internal class NoteWriter(
             )
         } ?: return unknown
 
-        rewrite(
+        return rewritten(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
         )
-
-        return Outcome.Success(value = Unit)
     }
 
     /**
@@ -292,11 +285,9 @@ internal class NoteWriter(
 
         val after = document.copy(body = body).toText()
 
-        rewrite(
+        return rewritten(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
         )
-
-        return Outcome.Success(value = Unit)
     }
 
     /** A chart drawn again, written over its file as the card showed it: never over a change made since. */
@@ -314,12 +305,7 @@ internal class NoteWriter(
             linkCount = 0
         )
 
-        val result = applyLinkUpdates(vaultPath = vaultPath, rewrites = listOf(redrawn))
-        val changed = Outcome.Failure(ActionProblem.NoteChanged(name = name))
-        if (draft.path !in result.updated) return changed
-
-        record(rewrite = redrawn)
-        return Outcome.Success(value = Unit)
+        return rewritten(rewrite = redrawn, name = name)
     }
 
     // A note that cannot be read fails the plan: a tag on a note moved away was written nowhere, and said done (A6).
@@ -341,9 +327,19 @@ internal class NoteWriter(
         return Outcome.Success(value = Unit)
     }
 
-    private suspend fun rewrite(rewrite: NoteRewrite) {
+    /**
+     * [rewrite] written only while the note is as it was read, and kept for Undo: one changed meanwhile is left
+     * alone and fails the plan as the note [name] changed, never said done.
+     */
+    private suspend fun rewritten(
+        rewrite: NoteRewrite,
+        name: String = rewrite.path.nameWithoutExtension
+    ): Outcome<Unit, ActionProblem> {
         val result = applyLinkUpdates(vaultPath = vaultPath, rewrites = listOf(rewrite))
-        if (rewrite.path in result.updated) record(rewrite = rewrite)
+        val isWritten = rewrite.path in result.updated
+        if (!isWritten) return Outcome.Failure(error = ActionProblem.NoteChanged(name = name))
+        record(rewrite = rewrite)
+        return Outcome.Success(value = Unit)
     }
 
     /** Keeps a change already written, so Undo writes it back unless the note changed again. */
