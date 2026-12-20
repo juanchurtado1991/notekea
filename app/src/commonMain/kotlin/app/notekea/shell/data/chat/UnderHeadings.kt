@@ -75,9 +75,17 @@ internal object UnderHeadings {
             isHeading && titleOf(line = lines[index]).equals(other = title, ignoreCase = true)
         } ?: return null
 
-        val next = (start + 1 until lines.size).firstOrNull {
+        val heading = (start + 1 until lines.size).firstOrNull {
             levels[it] in 1..level
         } ?: lines.size
+
+        val next = titleStartOf(
+            lines = lines,
+            isCode = isCode,
+            levels = levels,
+            from = start,
+            at = heading
+        )
 
         val section = keptOf(
             lines = lines.subList(fromIndex = 0, toIndex = next),
@@ -99,6 +107,43 @@ internal object UnderHeadings {
         } else {
             written + end + end + rest.joinToString(separator = end)
         }
+    }
+
+    // Where the heading at [at] starts: a setext title's words are its paragraph, every line of it up from its last
+    // one, after [from] (`a⏎b⏎---` is the title "a b"); a row in a table is none of it. An ATX heading is one line.
+    private fun titleStartOf(
+        lines: List<String>,
+        isCode: List<Boolean>,
+        levels: List<Int>,
+        from: Int,
+        at: Int
+    ): Int {
+        if (at == lines.size || levelOf(line = lines[at]) != null) return at
+        var first = at
+
+        while (first - 1 > from) {
+            val isWords =
+                !isCode[first - 1] &&
+                    levels[first - 1] == 0 &&
+                    isParagraphLine(lines = lines, index = first - 1)
+
+            if (!isWords) break
+            first--
+        }
+
+        return first
+    }
+
+    // Whether the line at [index] is a paragraph's: words that open with no mark, a pipe's line outside a table.
+    private fun isParagraphLine(lines: List<String>, index: Int): Boolean {
+        val line = lines[index]
+        val isRow = TableRow.opensRow(text = line.trimStart())
+
+        val isTableRow = isRow && TableRow.isInTable(
+            linesUp = lines.subList(fromIndex = 0, toIndex = index + 1).asReversed().asSequence()
+        )
+
+        return MarkdownBlocks.isParagraphLine(line = line, isTableRow = isTableRow)
     }
 
     // The section without the blank lines and empty template items at its end; a setext underline and code kept.

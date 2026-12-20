@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LinkPipe
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextFolder
@@ -60,11 +61,16 @@ internal object Placeholders {
     private fun partsOf(text: String): List<String> = text
         .lines()
         .flatMap { line ->
-            TableRow.cellsOf(
-                line = line,
-                isClosingPipeNeeded = false,
-                isLinkPipeKept = true
-            ) ?: listOf(LineEdit.textOf(line = line))
+            // A row behind a quote's, a callout's or an item's marks is a row too: `> | (Insert here) | 2 |`.
+            val cells = TableRow.rowOf(line = line)?.let { row ->
+                TableRow.cellsOf(
+                    line = row,
+                    isClosingPipeNeeded = false,
+                    linkPipe = LinkPipe.IN_CELL
+                )
+            }
+
+            cells ?: listOf(LineEdit.textOf(line = line))
         }
         .map { it.trim() }
 }

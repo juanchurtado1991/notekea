@@ -31,4 +31,19 @@ class PlaceholdersTest {
             actual = rows.map { Placeholders.isIn(text = it, sources = emptyList()) }
         )
     }
+
+    // The tenth review of 2026-12-20: a row behind a quote's, a callout's or an item's marks was read as no row.
+    @Test
+    fun `a row behind a quote's, a callout's or an item's marks is cut into its cells`() {
+        val texts = listOf(
+            "> | (Insert the pros here) | 2 |",
+            "> [!note] Pros\n> | (Insert the pros here) | 2 |",
+            "- | (Your name) | 2 |"
+        )
+
+        assertEquals(
+            expected = listOf(true, true, true),
+            actual = texts.map { Placeholders.isIn(text = it, sources = emptyList()) }
+        )
+    }
 }
