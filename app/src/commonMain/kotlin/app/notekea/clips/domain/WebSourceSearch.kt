@@ -39,7 +39,7 @@ class WebSourceSearch(
 
         return closest(
             question = question,
-            candidates = candidates.distinctBy { WebSourceNote.keyOf(url = it.url) }
+            candidates = candidates.distinctBy { PageAddress.keyOf(address = it.url) }
         )
     }
 
@@ -82,7 +82,7 @@ class WebSourceSearch(
     private suspend fun unclipped(section: SourceSection): List<FoundSourcePage> {
         val index = section.index ?: return emptyList()
 
-        val known = section.notes.map { WebSourceNote.keyOf(url = it.source) }.toSet()
+        val known = section.notes.map { PageAddress.keyOf(address = it.source) }.toSet()
 
         val levels = WebSourceNote.levelsOf(text = index.text) + 1
 
@@ -94,7 +94,7 @@ class WebSourceSearch(
 
         return (links.urls + links.rest)
             .filter {
-                WebSourceNote.keyOf(url = it) !in known
+                PageAddress.keyOf(address = it) !in known
             }
             .map {
                 FoundSourcePage(
