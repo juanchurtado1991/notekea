@@ -2,6 +2,8 @@ package app.notekea.graph.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.data.VaultKeyHash
+import app.notekea.core.notes.data.getLines
+import app.notekea.core.notes.data.putLinesOrRemove
 import app.notekea.graph.domain.GraphPreferences
 import app.notekea.graph.domain.GraphPreferencesStore
 import com.russhwolf.settings.Settings
@@ -15,29 +17,26 @@ class SettingsGraphPreferencesStore(
     override suspend fun read(vaultPath: String): GraphPreferences = withContext(
         context = dispatchers.io
     ) {
-        val text = settings.getStringOrNull(key = keyOf(vaultPath = vaultPath)).orEmpty()
-
-        GraphPreferences(
-            excludedFolders = text
-                .split(LINE_SEPARATOR)
-                .filter { it.isNotBlank() }
-                .toSet()
-        )
+        val folders = settings.getLines(key = keyOf(vaultPath = vaultPath))
+        GraphPreferences(excludedFolders = folders.toSet())
     }
 
     override suspend fun write(
         vaultPath: String,
         preferences: GraphPreferences
     ) = withContext(context = dispatchers.io) {
-        val text = preferences.excludedFolders.joinToString(separator = LINE_SEPARATOR)
-        settings.putString(key = keyOf(vaultPath = vaultPath), value = text)
+        settings.putLinesOrRemove(
+            key = keyOf(vaultPath = vaultPath),
+            lines = preferences.excludedFolders.toList()
+        )
     }
 
-    private fun keyOf(vaultPath: String): String =
-        KEY_PREFIX + VaultKeyHash.of(vaultPath = vaultPath)
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
+        prefix = KEY_PREFIX,
+        vaultPath = vaultPath
+    )
 
     private companion object {
         const val KEY_PREFIX = "graph."
-        const val LINE_SEPARATOR = "\n"
     }
 }

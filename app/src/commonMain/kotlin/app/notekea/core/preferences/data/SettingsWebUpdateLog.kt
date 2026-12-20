@@ -23,8 +23,10 @@ class SettingsWebUpdateLog(
     }
 
     // The vault's own key, as its bookmarks and tabs use: two folders never share one.
-    private fun keyOf(vaultPath: String): String =
-        KEY_PREFIX + VaultKeyHash.of(vaultPath = vaultPath)
+    private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
+        prefix = KEY_PREFIX,
+        vaultPath = vaultPath
+    )
 
     private companion object {
         const val KEY_PREFIX = "app.web_updated."

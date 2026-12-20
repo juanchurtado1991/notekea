@@ -2,6 +2,8 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.data.VaultKeyHash
+import app.notekea.core.notes.data.getLines
+import app.notekea.core.notes.data.putLinesOrRemove
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreePreferencesStore
@@ -22,11 +24,8 @@ class SettingsTreePreferencesStore(
         context = dispatchers.io
     ) {
         val expanded = settings
-            .getStringOrNull(key = expandedKey(vaultPath = vaultPath))
-            ?.split(LINE_SEPARATOR)
-            ?.filter { it.isNotEmpty() }
-            ?.map { RelativePath(value = it) }
-            .orEmpty()
+            .getLines(key = expandedKey(vaultPath = vaultPath))
+            .map { RelativePath(value = it) }
 
         val sort = TreeSort.entries.firstOrNull {
             it.name == settings.getStringOrNull(key = SORT_KEY)
@@ -52,20 +51,10 @@ class SettingsTreePreferencesStore(
         vaultPath: String,
         preferences: TreePreferences
     ) = withContext(context = dispatchers.io) {
-        val key = expandedKey(vaultPath = vaultPath)
-
-        if (preferences.expandedFolders.isEmpty()) {
-            settings.remove(key = key)
-        } else {
-            settings.putString(
-                key = key,
-                value = preferences
-                    .expandedFolders
-                    .map { it.value }
-                    .sorted()
-                    .joinToString(separator = LINE_SEPARATOR)
-            )
-        }
+        settings.putLinesOrRemove(
+            key = expandedKey(vaultPath = vaultPath),
+            lines = preferences.expandedFolders.map { it.value }.sorted()
+        )
 
         settings.putString(key = SORT_KEY, value = preferences.sort.name)
 
@@ -74,14 +63,12 @@ class SettingsTreePreferencesStore(
         settings.putBoolean(key = SIDEBAR_COLLAPSED_KEY, value = preferences.isSidebarCollapsed)
     }
 
-    private fun expandedKey(vaultPath: String): String = KEY_PREFIX + VaultKeyHash.of(
-        vaultPath = vaultPath
-    ) + EXPANDED_SUFFIX
+    private fun expandedKey(vaultPath: String): String =
+        VaultKeyHash.keyOf(prefix = KEY_PREFIX, vaultPath = vaultPath, suffix = EXPANDED_SUFFIX)
 
     companion object {
         private const val EXPANDED_SUFFIX = ".expanded"
         private const val KEY_PREFIX = "tree."
-        private const val LINE_SEPARATOR = "\n"
         private const val SIDEBAR_COLLAPSED_KEY = "tree.sidebar.collapsed"
         private const val SIDEBAR_WIDTH_KEY = "tree.sidebar.width"
         private const val SORT_KEY = "tree.sort"

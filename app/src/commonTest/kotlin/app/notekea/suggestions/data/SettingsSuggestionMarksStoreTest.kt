@@ -12,10 +12,25 @@ import kotlin.test.assertEquals
 /** Each vault's marks kept apart, read back as written, ids with the separator in them too. */
 class SettingsSuggestionMarksStoreTest {
     private val dispatcher = StandardTestDispatcher()
+    private val settings = MapSettings()
     private val store = SettingsSuggestionMarksStore(
-        settings = MapSettings(),
+        settings = settings,
         dispatchers = FakeAppDispatchers(dispatcher)
     )
+
+    // The code review of 2026-12-20 (X10): no mark left wrote an empty text, kept for good.
+    @Test
+    fun `no mark left leaves nothing kept`() = runTest(dispatcher) {
+        store.write(vaultPath = "/notes", marks = SuggestionMarks(dismissed = setOf("link|A.md|b")))
+        store.write(vaultPath = "/notes", marks = SuggestionMarks())
+
+        assertEquals(expected = emptySet(), actual = settings.keys)
+
+        assertEquals(
+            expected = SuggestionMarks(),
+            actual = store.read(vaultPath = "/notes")
+        )
+    }
 
     @Test
     fun `marks are read back as written, and another vault has none`() = runTest(dispatcher) {
