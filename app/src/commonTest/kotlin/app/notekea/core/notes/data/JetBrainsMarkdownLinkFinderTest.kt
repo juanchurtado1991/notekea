@@ -134,6 +134,17 @@ class JetBrainsMarkdownLinkFinderTest {
         )
     }
 
+    // The third review of 2026-12-20: in angle brackets a target may hold any parenthesis, and without them one level.
+    @Test
+    fun `a target keeps its parentheses, in angle brackets of any kind and without them one level`() {
+        assertEquals(
+            expected = listOf("Plan (v2.md", "A (b (c)).md", "Dune_(novel).md"),
+            actual = finder
+                .find(markdown = "[t](<Plan (v2.md>) [t](<A (b (c)).md>) [t](Dune_(novel).md)")
+                .map { it.target }
+        )
+    }
+
     @Test
     fun `links inside code are left alone`() {
         val markdown =

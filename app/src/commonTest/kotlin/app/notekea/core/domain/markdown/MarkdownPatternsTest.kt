@@ -70,4 +70,99 @@ class MarkdownPatternsTest {
             )
         )
     }
+
+    // The third review of 2026-12-20: a lone `[` in a link's text opened a text that ran on into the next link.
+    @Test
+    fun `a link's text takes escaped and paired brackets, and a lone one never swallows the next link`() {
+        assertEquals(
+            expected = listOf("C\\[1\\]", "a [b] c", "b"),
+            actual = listOf("[C\\[1\\]](<C[1].md>)", "[a [b] c](x.md)", "[a\\](x) and [b](https://y.com)").map {
+                MarkdownPatterns.MARKDOWN_LINK
+                    .findAll(input = it)
+                    .last()
+                    .groupValues[MarkdownPatterns.TEXT_GROUP]
+            }
+        )
+    }
+
+    // The third review of 2026-12-20: in angle brackets any character but `>` may follow, parentheses of any kind.
+    @Test
+    fun `an angle target holds any parenthesis, an unclosed angle is no link`() {
+        assertEquals(
+            expected = listOf("<Plan (v2.md>", "<A (b (c)).md>", null),
+            actual = listOf("[t](<Plan (v2.md>)", "[t](<A (b (c)).md>)", "[t](<Target.md)").map {
+                MarkdownPatterns.MARKDOWN_LINK
+                    .find(input = it)
+                    ?.groupValues
+                    ?.get(MarkdownPatterns.MARKDOWN_TARGET_GROUP)
+            }
+        )
+    }
+
+    @Test
+    fun `a web link needs an address with a host, and keeps one level of parentheses`() {
+        val text =
+            "[Ocimum](https://es.wikipedia.org/wiki/Ocimum_(planta)), [x](https://) and [note](a.md)"
+
+        assertEquals(
+            expected = listOf("Ocimum" to "https://es.wikipedia.org/wiki/Ocimum_(planta)"),
+            actual = MarkdownPatterns.WEB_LINK
+                .findAll(input = text)
+                .map {
+                    val text = it.groupValues[MarkdownPatterns.WEB_TEXT_GROUP]
+                    text to it.groupValues[MarkdownPatterns.WEB_ADDRESS_GROUP]
+                }
+                .toList()
+        )
+    }
+
+    @Test
+    fun `a link's target splits into its note and the place in it`() {
+        val targets = listOf("Arepas#Steps#Dough", "#Steps", "Arepas^dough", "Arepas")
+
+        assertEquals(
+            expected = listOf("Arepas", "", "Arepas^dough", "Arepas"),
+            actual = targets.map { MarkdownPatterns.noteOfTarget(target = it) }
+        )
+
+        assertEquals(
+            expected = listOf("Arepas", "", "Arepas", "Arepas"),
+            actual = targets.map {
+                MarkdownPatterns.noteOfTarget(target = it, isBareBlockCut = true)
+            }
+        )
+
+        assertEquals(
+            expected = listOf(listOf("Steps", "Dough"), listOf("Steps"), listOf(""), listOf("")),
+            actual = targets.map {
+                val anchor = MarkdownPatterns.anchorOfTarget(target = it)
+                MarkdownPatterns.headingsOfAnchor(anchor = anchor)
+            }
+        )
+
+        assertEquals(
+            expected = listOf(false, true, false, false),
+            actual = targets.map { MarkdownPatterns.isOwnNoteTarget(target = it) }
+        )
+
+        assertEquals(
+            expected = "dough",
+            actual = MarkdownPatterns.blockOfAnchor(anchor = "^dough")
+        )
+    }
+
+    @Test
+    fun `what follows a link's address is read past its brackets or past the address`() {
+        assertEquals(
+            expected = listOf("\"Deal\"", "\"Deal\"", ""),
+            actual = listOf("<a b.pdf> \"Deal\"", "a.pdf \"Deal\"", "<a (b>").map {
+                MarkdownPatterns.afterDestinationOf(target = it)
+            }
+        )
+
+        assertEquals(
+            expected = listOf("a b.pdf", "a.pdf"),
+            actual = listOf("<a b.pdf>", "a.pdf").map { MarkdownPatterns.unbracketed(written = it) }
+        )
+    }
 }
