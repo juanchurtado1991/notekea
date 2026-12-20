@@ -1,5 +1,7 @@
 package app.notekea.chat.presentation.model
 
+import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.presentation.designsystem.components.markdown.InlineLinks
 
 /**
@@ -13,17 +15,12 @@ object AnswerMarkdown {
 
     // Not a link the model wrote itself, "[1](https://…)", nor a task's box.
     private val CITED = Regex(pattern = """\[(\d{1,3})](?!\()""")
-    private val WIKI_LINK = Regex(pattern = """\[\[(?:[^\]|]*\|)?([^\]]+)]]""")
-    private val FENCE = Regex(pattern = """^\s*(```|~~~)""")
 
     fun of(text: String, numbers: Set<Int>, isWriting: Boolean): String {
-        var isCode = false
+        val fences = FenceTracker()
 
         val lines = text.lines().map { line ->
-            val isFence = FENCE.containsMatchIn(input = line)
-            if (isFence) isCode = !isCode
-
-            if (isCode || isFence) {
+            if (fences.read(text = line)) {
                 line
             } else {
                 shown(line = line, numbers = numbers)
@@ -32,13 +29,15 @@ object AnswerMarkdown {
 
         val shown = lines.joinToString(separator = "\n")
         // Inside an open block of code a caret would be read as code.
-        if (!isWriting || isCode) return shown
+        if (!isWriting || fences.isOpen) return shown
 
         return shown.trimEnd() + InlineLinks.of(id = CARET, text = "\u200B")
     }
 
     private fun shown(line: String, numbers: Set<Int>): String {
-        val named = WIKI_LINK.replace(input = line) { "**${it.groupValues[1]}**" }
+        val named = MarkdownPatterns.WIKI_LINK.replace(input = line) {
+            "**${it.groups[3]?.value?.ifEmpty { null } ?: it.groupValues[2]}**"
+        }
 
         return CITED.replace(input = named) { match ->
             val number = match.groupValues[1].toInt()
