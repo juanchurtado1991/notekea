@@ -87,11 +87,10 @@ class SetPropertyUseCase(
         val rewrite = NoteRewrite(
             path = path,
             original = original,
-            updated = document.copy(header = header).toText(),
-            linkCount = 0
+            updated = document.copy(header = header).toText()
         )
 
-        return rewrite.takeIf { applyLinkUpdates(vaultPath, listOf(it)).updated.isNotEmpty() }
+        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
     }
 
     private fun lineBreakOf(document: NoteDocument): String =

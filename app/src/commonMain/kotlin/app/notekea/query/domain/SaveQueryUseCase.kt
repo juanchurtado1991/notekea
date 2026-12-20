@@ -36,13 +36,12 @@ class SaveQueryUseCase(
         val rewrite = NoteRewrite(
             path = path,
             original = original,
-            updated = document.copy(body = written + gap + block).toText(),
-            linkCount = 0
+            updated = document.copy(body = written + gap + block).toText()
         )
 
-        val isWritten = applyLinkUpdates(vaultPath, listOf(rewrite)).updated.isNotEmpty()
+        val saved = applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
 
-        return if (isWritten) QuerySave.Written(rewrite = rewrite) else QuerySave.Failed
+        return saved?.let { QuerySave.Written(rewrite = it) } ?: QuerySave.Failed
     }
 
     private fun blockOf(query: VaultQuery): String = listOf(

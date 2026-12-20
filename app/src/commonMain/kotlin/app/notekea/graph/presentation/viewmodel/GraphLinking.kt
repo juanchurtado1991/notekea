@@ -50,10 +50,10 @@ internal class GraphLinking(
         if (linkJob?.isActive == true) return
 
         linkJob = host.launch {
-            val isUndone = applyLinkUpdates(
-                vaultPath,
-                listOf(rewrite.reversed())
-            ).updated.isNotEmpty()
+            val isUndone = applyLinkUpdates.ifUnchanged(
+                vaultPath = vaultPath,
+                rewrite = rewrite.reversed()
+            ) != null
 
             if (isUndone) {
                 host.graph = host.graph?.withoutLink(one = rewrite.path, other = target)

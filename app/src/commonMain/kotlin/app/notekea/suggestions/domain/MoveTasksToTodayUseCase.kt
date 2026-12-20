@@ -31,13 +31,17 @@ class MoveTasksToTodayUseCase(
         val taken = NoteRewrite(
             path = left.path,
             original = original,
-            updated = document.copy(body = without(body = document.body, blocks = blocks)).toText(),
-            linkCount = 0
+            updated = document.copy(body = without(body = document.body, blocks = blocks)).toText()
         )
 
-        val isTaken = applyLinkUpdates(vaultPath, listOf(taken)).updated.isNotEmpty()
+        val isTaken = applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = taken) != null
         if (isTaken) return listOf(added, taken)
-        applyLinkUpdates(vaultPath, listOf(added.reversed()))
+
+        applyLinkUpdates.ifUnchanged(
+            vaultPath = vaultPath,
+            rewrite = added.reversed()
+        )
+
         return null
     }
 
@@ -121,11 +125,10 @@ class MoveTasksToTodayUseCase(
         val rewrite = NoteRewrite(
             path = today,
             original = original,
-            updated = document.copy(body = body).toText(),
-            linkCount = 0
+            updated = document.copy(body = body).toText()
         )
 
-        return rewrite.takeIf { applyLinkUpdates(vaultPath, listOf(it)).updated.isNotEmpty() }
+        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
     }
 
     // The body without the blocks, each with its line break.
