@@ -52,6 +52,20 @@ data class FrontmatterBlocks(
          */
         fun isDelimiter(line: String): Boolean = line.trimEnd() == DELIMITER
 
+        /**
+         * The index of the line that closes the frontmatter [lines] open with (after a byte order mark), by
+         * [isDelimiter]; null when they open with none or it is never closed. `NoteDocument` reads a text alike.
+         */
+        fun closingLineOf(lines: List<String>): Int? {
+            val isOpened = lines.firstOrNull()?.let {
+                isDelimiter(line = it.removePrefix(prefix = BYTE_ORDER_MARK))
+            }
+
+            if (isOpened != true) return null
+
+            return (1 until lines.size).firstOrNull { isDelimiter(line = lines[it]) }
+        }
+
         /** The blocks of [header], or null when the note has no frontmatter. */
         fun of(header: String): FrontmatterBlocks? {
             val prefix = if (header.startsWith(prefix = BYTE_ORDER_MARK)) {

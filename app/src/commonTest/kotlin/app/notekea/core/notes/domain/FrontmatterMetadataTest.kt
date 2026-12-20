@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -128,4 +129,17 @@ class FrontmatterMetadataTest {
     }
 
     private fun parse(yaml: String): NoteMetadata = reader.metadataOf(header = "---\n$yaml\n---\n")
+
+    @Test
+    fun `a frontmatter closes at its second delimiter line, after a byte order mark too`() {
+        assertEquals(
+            expected = listOf(2, 1, null, null),
+            actual = listOf(
+                listOf("---", "tags: a", "---  ", "Body"),
+                listOf("\uFEFF---", "---"),
+                listOf("---", "never closed"),
+                listOf(" ---", "---")
+            ).map { FrontmatterBlocks.closingLineOf(lines = it) }
+        )
+    }
 }

@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain.index
 
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
@@ -74,7 +75,7 @@ object ChunkBlocks {
     /** Code, tables and lists are split between lines; prose between sentences. */
     private fun isLineByLine(text: String): Boolean = text.lines().let { lines ->
         lines.any { MarkdownSyntax.FENCE_LINE.containsMatchIn(input = it) } ||
-            lines.all { LINE_ITEM.containsMatchIn(input = it) || it.isBlank() }
+            lines.all { isLineItem(line = it) || it.isBlank() }
     }
 
     /** The lines of [range], each without its line break. */
@@ -144,7 +145,9 @@ object ChunkBlocks {
     }
 
     // A list item or a table row: the lines a list or a table is split between.
-    private val LINE_ITEM = Regex(pattern = "^\\s*([-*+]\\s|\\d+[.)]\\s|\\|)")
+    private fun isLineItem(line: String): Boolean = LineMarks.of(line = line).run {
+        isListItem || isTableRow
+    }
     private val SENTENCE_END = Regex(pattern = "[.!?](?=\\s)")
 
     // Characters of a forced cut, within the target size of a chunk at the estimate's two characters a token.

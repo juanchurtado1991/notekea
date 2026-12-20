@@ -22,4 +22,17 @@ class TableRowTest {
             actual = lines.map { TableRow.cellsOf(line = it) }
         )
     }
+
+    @Test
+    fun `an indented row is a row, and the row under a header lines its columns up`() {
+        assertEquals(
+            expected = listOf(listOf("a", "b"), true, true, false),
+            actual = listOf(
+                TableRow.cellsOf(line = "  | a | b |"),
+                TableRow.isDelimiterRow(line = "|---|:-:|"),
+                TableRow.isDelimiterRow(line = " | --: | :-- |"),
+                TableRow.isDelimiterRow(line = "| --- | x |")
+            )
+        )
+    }
 }
