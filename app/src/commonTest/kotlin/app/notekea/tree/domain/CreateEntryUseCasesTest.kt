@@ -3,6 +3,7 @@ package app.notekea.tree.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.domain.CreateNoteUseCase
+import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NewNoteDefaults
@@ -17,7 +18,7 @@ import kotlin.time.Instant
 
 class CreateEntryUseCasesTest {
     private val operations = FakeNoteFileOperations()
-    private val createNote = CreateNoteUseCase(noteFileOperations = operations)
+    private val createNote = CreateNotes.withoutProperties(operations = operations)
     private val createFolder = CreateFolderUseCase(noteFileOperations = operations)
 
     @Test

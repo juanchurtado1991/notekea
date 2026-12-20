@@ -7,7 +7,9 @@ import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelReadiness
+import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
@@ -15,6 +17,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
+import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.query.data.GhostQueryJsonReader
 import app.notekea.query.domain.BuildQueryCatalogUseCase
@@ -71,6 +74,8 @@ class QueryDescribeTest : ViewModelTestBase() {
             localCalendar = FakeLocalCalendar(),
             clock = Clock.System,
             dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
+            propertyPreferences = FakePropertyPreferencesStore(),
+            createNote = CreateNotes.withoutProperties(operations = FakeNoteFileOperations()),
             modelReadiness = readiness
         )
     }
