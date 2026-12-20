@@ -81,7 +81,7 @@ object CardFormat {
      * has no deck yet, so the plugin and Study find it.
      */
     fun handAdded(text: String, question: String, answer: String): String {
-        val line = clean(question) + SEPARATOR + clean(answer)
+        val line = CardLine.written(question = question, answer = answer)
         val isLineStart = text.isEmpty() || text.endsWith(suffix = "\n")
         val start = if (isLineStart) "" else "\n"
         if (!StudyDeck.isTagged(text = text)) return start + HEADING + TAG + "\n\n" + line + "\n"
@@ -120,7 +120,7 @@ object CardFormat {
 
     // A card's line: its question and answer, and its sentence in a comment the plugin keeps and shows nothing of.
     private fun lineOf(card: ProposedCard): String =
-        clean(card.question) + SEPARATOR + clean(card.answer) + " " +
+        CardLine.written(question = card.question, answer = card.answer) + " " +
             SOURCE_OPEN + clean(card.sentence).replace(
                 oldValue = "--",
                 newValue = "-"
