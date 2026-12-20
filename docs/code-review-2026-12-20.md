@@ -53,6 +53,26 @@ matching the enum's values would drop its Spanish names for the periods, and no 
 `ActionStep.period` today (only the jvmTest `EvalTools` asks for one), so the list could go whole once that is
 confirmed; left for the chat work.
 
+**Outcome of X4–X6 and X8–X11** (branch `fix/main-review-1220`, one commit each; the bodies list every difference
+and every output that changed):
+
+- **X4:** `ModelQuestion` is a public object in `core.llm.domain` (`outcomeOf`, `replyOf`, `jsonOf`); the chat's
+  model-JSON reading (`fieldsOf`) stays in the chat, as only the chat has `ModelJson`.
+- **X5:** the one copy is `ApplyLinkUpdatesUseCase.ifUnchanged`, not a new `NoteWrites`: the rule is that use case
+  run on one note, so a second class would be a pass-through. `NoteWriter.rewritten` (B6) calls it.
+- **X6:** `TextFolder.words(text, minLength, withDigits)`. `CardWords.of` keeps its own pattern only for
+  `isDecimalWhole`, where `1.5` and `2,000` are one figure (a number reader, not a word split); `LongNote`,
+  `WrittenFigures` and `CountTool` split text they do not fold, so they are not copies of this rule; `FrameWords`
+  splits before folding, as it reads capitals. `MemoryCheck` was touched only for its words.
+- **X8:** the chat's rename calls `RenameAndUpdateLinksUseCase`; the move already called `MoveEntryUseCase` (B1).
+- **X9:** `RelativePath.folder`, `.topFolder` and `.isHidden`, core `lineNumberAt` and `lineRangeOf`, and
+  `Int.twoDigits()`, the editor's `AttachmentFolder`, `KeepUnsavedTextUseCase` and `AttachmentResolver` included.
+  Left: `TableRow.cellsOf`, with X1; `TableSums`' cents, which are decimals, not a date.
+- **X10:** the shared frame is `VaultKeyHash.keyOf(prefix, vaultPath, suffix)` with `Settings.getLines` and
+  `putLinesOrRemove`, not a `VaultSettingText` class: each store keeps its own `withContext(io)`, one line, so a
+  base class would hold only the key.
+- **X11:** `dailyNotesOrDefault` and `templatesOrDefault` on `VaultSettingsReader`, with the A9 items below.
+
 ## Architecture
 
 | ID | Where | What | Fix | Size |
@@ -76,6 +96,10 @@ were left: they are not among the item's three, and the second is the chat's.
 
 **Outcome A13.** `WorkspaceViewModels.editors` stays public: the window, its callbacks and the tree's followers pick
 an editor by pane, which the three new methods do not cover.
+
+**Outcome of A9** (branch `fix/main-review-1220`): `GetWorkspaceUseCase`, `GetUiZoomUseCase`, `SaveUiZoomUseCase`,
+`GetTemplateSettingsUseCase` and `GetDailyNoteSettingsUseCase` are gone; their callers use the port, and the zoom's
+limits moved into `SettingsUiZoomStore`. `OpenNoteUseCase` went with the editor's work.
 
 ## Simplicity
 
