@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemoryNote
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -43,7 +44,9 @@ object MemoryCheck {
         val spoken = TextFolder.words(text = said).toSet()
 
         val own = TextFolder.words(
-            text = line.replace(regex = NAMED, replacement = " ")
+            text = line
+                .replace(regex = MarkdownPatterns.INLINE_CODE, replacement = " ")
+                .replace(regex = MarkdownPatterns.WIKI_LINK, replacement = " ")
         )
 
         return own
@@ -65,9 +68,9 @@ object MemoryCheck {
 
         val paths = notes.map { it.lowercase() }
 
-        val note = LINK
-            .findAll(input = text)
-            .map { it.groupValues[1].trim().removeSuffix(suffix = ".md") }
+        val note = MarkdownPatterns
+            .notesLinkedIn(text = text)
+            .map { it.removeSuffix(suffix = ".md") }
             .firstOrNull { link ->
                 val wanted = link.lowercase()
                 if ('/' in wanted) wanted !in paths else wanted !in titles
@@ -87,9 +90,7 @@ object MemoryCheck {
 
     private const val MIN_WORD = 3
 
-    private val LINK = Regex(pattern = "\\[\\[([^\\]|#]+)")
     private val FOLDER = Regex(pattern = "`([^`]+/)`")
-    private val NAMED = Regex(pattern = "\\[\\[[^\\]]*]]|`[^`]*`")
 
     // A line's own glue, in the memory's headings' language and the person's: never a fact they must have said.
     private val GLUE = setOf(
