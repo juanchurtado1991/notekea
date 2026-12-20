@@ -116,4 +116,14 @@ class PieceTextTest {
             )
         )
     }
+
+    @Test
+    fun `a backtick run indented past a fence's reach does not lengthen the fence`() {
+        assertEquals(
+            expected = "```\n    ````\nx\n```",
+            actual = PieceText.write(
+                content = PieceContent.Code(language = "", text = "    ````\nx")
+            )
+        )
+    }
 }
