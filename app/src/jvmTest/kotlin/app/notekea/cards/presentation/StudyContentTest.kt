@@ -13,9 +13,9 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.cards.domain.CardChoices
+import app.notekea.cards.domain.FolderDeck
 import app.notekea.cards.domain.ProposedCard
 import app.notekea.cards.domain.StudyCard
-import app.notekea.cards.domain.StudyDeck
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -92,8 +92,8 @@ class StudyContentTest {
                 )
             ),
             decks = listOf(
-                StudyDeck(folder = RelativePath(value = "kmp"), due = 1),
-                StudyDeck(folder = RelativePath(value = "contracts"), due = 0)
+                FolderDeck(folder = RelativePath(value = "kmp"), due = 1),
+                FolderDeck(folder = RelativePath(value = "contracts"), due = 0)
             ),
             allDue = 1
         )
