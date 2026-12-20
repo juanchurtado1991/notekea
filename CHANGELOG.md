@@ -100,6 +100,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Lines, links and tables are read by one grammar everywhere (code review 2026-12-20, X1–X3): the toolbar knows a
+  list item or task inside a quote and keeps the quote when it changes it; a heading or list item written with a tab
+  is one; a link whose address holds parentheses (`wiki/Dune_(novel)`) is one link in the editor, the reading view
+  and embeds; a file embedded with spaces around its name is drawn; a block id on a quoted list item embeds that item;
+  the document viewer cuts table cells as the editor does; and in the chat's answers a `~~~` no longer ends a block of
+  ``` code, nor does an embed show its `!`.
 - The chat finds a task, a line or a note only by whole words of its name: "tea" no longer picks "Steak", and a
   name several notes or folders share is asked by its whole path instead of taking the first.
 - A new note of pasted text keeps it as written: its headings, code comments and links are no longer dropped.
