@@ -19,7 +19,7 @@ import app.notekea.resources.suggestions_model_failed
 import app.notekea.resources.suggestions_model_look
 import app.notekea.resources.suggestions_model_looking
 import app.notekea.resources.suggestions_model_none
-import app.notekea.suggestions.presentation.ModelLook
+import app.notekea.suggestions.domain.ModelLook
 import org.jetbrains.compose.resources.stringResource
 
 /**

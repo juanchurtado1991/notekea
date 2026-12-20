@@ -7,9 +7,9 @@ import app.notekea.suggestions.domain.FactLines
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.FolderChoice
 import app.notekea.suggestions.domain.LinkMentionsUseCase
+import app.notekea.suggestions.domain.ModelLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarksStore
-import app.notekea.suggestions.presentation.ModelLooks
 import app.notekea.suggestions.presentation.SuggestionsViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
@@ -20,6 +20,12 @@ val suggestionsModule = module {
     factoryOf(::FindSuggestionsUseCase)
     factoryOf(::MoveTasksToTodayUseCase)
     factoryOf(::LinkMentionsUseCase)
+    factoryOf(::FactLines)
+    factoryOf(::FactCheck)
+    factoryOf(::FolderChoice)
+
+    // A new one for each view model: it keeps what the model said of that vault.
+    factoryOf(::ModelLooks)
 
     single<SuggestionMarksStore> {
         SettingsSuggestionMarksStore(settings = get(), dispatchers = get())
@@ -31,12 +37,7 @@ val suggestionsModule = module {
             findSuggestions = get(),
             moveTasksToToday = get(),
             linkMentions = get(),
-            modelLooks = ModelLooks(
-                factLines = FactLines(linkFinder = get()),
-                factCheck = FactCheck(llmEngine = get()),
-                folderChoice = FolderChoice(llmEngine = get()),
-                llmEngine = get()
-            ),
+            modelLooks = get(),
             marksStore = get(),
             preferencesStore = get(),
             noteTextCache = get(),

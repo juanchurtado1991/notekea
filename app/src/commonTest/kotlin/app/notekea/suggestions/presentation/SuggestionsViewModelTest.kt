@@ -22,6 +22,7 @@ import app.notekea.suggestions.domain.FactLines
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.FolderChoice
 import app.notekea.suggestions.domain.LinkMentionsUseCase
+import app.notekea.suggestions.domain.ModelLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarks
 import app.notekea.suggestions.domain.SuggestionMarksStore

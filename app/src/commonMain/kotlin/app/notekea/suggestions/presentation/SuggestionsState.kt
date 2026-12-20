@@ -1,5 +1,6 @@
 package app.notekea.suggestions.presentation
 
+import app.notekea.suggestions.domain.ModelLook
 import app.notekea.suggestions.domain.Suggestion
 import app.notekea.suggestions.domain.Tip
 

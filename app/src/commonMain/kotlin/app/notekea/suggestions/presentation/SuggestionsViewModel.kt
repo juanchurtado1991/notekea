@@ -13,6 +13,8 @@ import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.LinkMentionsUseCase
+import app.notekea.suggestions.domain.ModelLook
+import app.notekea.suggestions.domain.ModelLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.NextTip
 import app.notekea.suggestions.domain.Suggestion

@@ -1,4 +1,4 @@
-package app.notekea.suggestions.presentation
+package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.LlmEngine
@@ -6,13 +6,6 @@ import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.suggestions.domain.SuggestionKind
-import app.notekea.suggestions.domain.FactCheck
-import app.notekea.suggestions.domain.FactLine
-import app.notekea.suggestions.domain.FactLines
-import app.notekea.suggestions.domain.FolderChoice
-import app.notekea.suggestions.domain.Suggestion
-import app.notekea.suggestions.domain.TextLines
-import app.notekea.suggestions.domain.VaultLook
 
 /**
  * What the model says of the vault (`docs/suggestions.md`, PR D): the folder a root note belongs in, and the lines that
