@@ -81,4 +81,21 @@ class AnswerItemsLostTest {
             actual = heldOf(text = "- Dune\n- Emma", context = contextOf(answer = books))
         )
     }
+
+    // The ninth review of 2026-12-20: a bold name was trimmed of stars only, so `**_Dune_**` was told as "_Dune_".
+    @Test
+    fun `a name is told as its words read, without the emphasis inside the bold`() {
+        val held = AnswerItemsLost.heldOf(
+            step = PlannedStep(
+                kind = ActionKind.APPEND_TEXT,
+                fields = mapOf(ActionField.TEXT to "- Emma\n- Ulysses")
+            ),
+            context = contextOf(answer = "1. **_Dune_**\n2. **Emma**\n3. **~~Ulysses~~**")
+        )
+
+        assertEquals(
+            expected = true,
+            actual = held?.startsWith(prefix = "The last answer also named Dune. ")
+        )
+    }
 }
