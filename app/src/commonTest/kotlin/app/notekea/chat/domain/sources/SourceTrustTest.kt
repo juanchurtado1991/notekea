@@ -1,7 +1,8 @@
-package app.notekea.core.web.domain
+package app.notekea.chat.domain.sources
 
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.web.domain.WebResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

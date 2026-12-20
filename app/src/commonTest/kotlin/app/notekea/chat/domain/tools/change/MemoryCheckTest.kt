@@ -1,4 +1,4 @@
-package app.notekea.core.memory.domain
+package app.notekea.chat.domain.tools.change
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

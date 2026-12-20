@@ -8,6 +8,7 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.skill.Skill
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.work.TurnWork
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
@@ -16,7 +17,6 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.TemplateSettings
-import app.notekea.core.web.domain.SourceTrust
 
 /**
  * What one turn's tools work on: the vault, its [notes], the [task], what it read, found and works on. A question of

@@ -1,4 +1,7 @@
-package app.notekea.core.memory.domain
+package app.notekea.chat.domain.tools.change
+
+import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.core.memory.domain.MemoryNote
 
 /**
  * What a line of the memory must be before it is proposed (`docs/agent-memory.md`, layers 1 and 2), checked with no

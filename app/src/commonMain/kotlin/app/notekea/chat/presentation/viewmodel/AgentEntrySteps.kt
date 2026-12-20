@@ -3,6 +3,7 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.AgentMoveLine
@@ -10,7 +11,6 @@ import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatGoal
 import app.notekea.chat.presentation.model.ChatStep
-import app.notekea.core.web.domain.SourceTrust
 
 /** The entry once the loop's turn reached [step]: its moves listed, its notes or answer being written, how it ended. */
 internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {

@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
@@ -20,7 +21,6 @@ import app.notekea.chat.domain.understand.Writes
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
-import app.notekea.core.web.domain.Countries
 
 /**
  * The web's checks (`docs/agent-web.md`, "The web's checks"): what each finds wrong. When it is told, and how it
