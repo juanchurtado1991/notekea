@@ -1,6 +1,7 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.CardLine
@@ -102,13 +103,14 @@ object CardFormat {
 
     /**
      * [text] with [card] written as [with] on its line, where it starts again as a new card: its schedule, on its line
-     * or below, goes with the old wording, and the line keeps its indent and list mark.
+     * or below, goes with the old wording, and the line keeps its indent, its quote marks and its list's marker.
      */
     fun replaced(text: String, card: StudyCard, with: ProposedCard): String {
         val lines = text.lines().toMutableList()
         val line = lines[card.line]
-        val lead = line.takeWhile { it.isWhitespace() }
-        val mark = if (line.trimStart().startsWith(prefix = "- ")) "- " else ""
+        val marks = LineMarks.of(line = line)
+        val lead = line.take(n = marks.blockStart)
+        val mark = if (marks.isListItem) marks.marker + " " else ""
         lines[card.line] = lead + mark + lineOf(card = with)
         val below = lines.getOrNull(index = card.line + 1)
         val isScheduleBelow = below != null && SCHEDULE.matches(input = below.trim())

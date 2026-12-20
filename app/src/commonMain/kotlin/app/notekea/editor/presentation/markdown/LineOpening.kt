@@ -59,7 +59,6 @@ internal data class LineOpening(
     }
 
     companion object {
-        private val QUOTE = Regex(pattern = "^\\s{0,3}>(?:\\s?>)*\\s?")
         private val CALLOUT = Regex(pattern = "^(\\[![^\\]\\s]+])[+-]?(?:[ \\t]+|$)")
 
         /**
@@ -67,7 +66,7 @@ internal data class LineOpening(
          * only on its quote's first line ([isInQuote] false).
          */
         fun of(line: String, isCode: Boolean, isInQuote: Boolean): LineOpening? {
-            val quote = QUOTE.find(input = line)?.value.orEmpty()
+            val quote = MarkdownSyntax.QUOTE_MARKS.find(input = line)?.value.orEmpty()
             val rest = line.substring(startIndex = quote.length)
 
             if (isCode) {

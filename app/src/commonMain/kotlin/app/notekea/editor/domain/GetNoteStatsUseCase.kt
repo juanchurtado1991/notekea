@@ -1,6 +1,7 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextTagFinder
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.tasks.TaskFinder
@@ -19,8 +20,10 @@ class GetNoteStatsUseCase(private val linkFinder: LinkFinder) {
         val tags = textTagFinder.tags(lines = body.lineSequence()) + propertyTags
 
         return NoteStats(
-            words = body.split(StringPatterns.WHITESPACE).count { word ->
-                word !in CHECKED_TASK_MARKS && word.any { it.isLetterOrDigit() }
+            words = body.lineSequence().sumOf { line ->
+                wordsOf(line = line).count { word ->
+                    word.any { it.isLetterOrDigit() }
+                }
             },
             links = linkFinder.find(markdown = body).size,
             tags = tags.map { it.lowercase() }.distinct().size,
@@ -29,7 +32,12 @@ class GetNoteStatsUseCase(private val linkFinder: LinkFinder) {
         )
     }
 
-    private companion object {
-        val CHECKED_TASK_MARKS = setOf("[x]", "[X]")
+    // A line's words without a task's box, whose state (`[x]`) is a mark, not a word ([LineMarks]).
+    private fun wordsOf(line: String): List<String> {
+        val marks = LineMarks.of(line = line)
+
+        return line
+            .removeRange(startIndex = marks.boxStart, endIndex = marks.textStart)
+            .split(StringPatterns.WHITESPACE)
     }
 }
