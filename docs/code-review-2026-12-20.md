@@ -119,7 +119,9 @@ limits moved into `SettingsUiZoomStore`. `OpenNoteUseCase` went with the editor'
 **Outcome S8.** The "name: value" rules stay two, side by side in `CardPatterns`: `NAMED_FACT` for a fact in the text
 (a name of letters) and `PROPERTY` for a property's line (any name a property may have); one rule would change which
 lines the cards' model is asked about. `StudiedText`'s word that "says" something (two letters or more) and
-`ParallelSections`' label are other questions and stay theirs.
+`ParallelSections`' label are other questions and stay theirs. When the grammar work (X2) joined it, `CardPatterns`'
+own link rule went: the cards read links with `MarkdownPatterns.LINK`, which also takes an address with parentheses
+inside and a link with no label.
 
 **Outcome S9.** `IdleNativeModel<T>` was left: the chat engine counts the calls running side by side and reloads on a
 new setup, the embedder runs one call at a time on its own thread under one lock, so one class would carry a switch
