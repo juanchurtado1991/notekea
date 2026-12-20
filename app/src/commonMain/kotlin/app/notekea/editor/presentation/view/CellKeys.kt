@@ -26,8 +26,7 @@ internal class CellKeys(
 ) {
     /** False for a key that is not the table's, so the next one handles it. */
     fun onKey(event: KeyEvent): Boolean {
-        val table = page.table
-        val cell = page.cell
+        val inCell = page.mode as? FieldMode.InCell
 
         val isIgnored =
             event.type != KeyEventType.KeyDown ||
@@ -35,12 +34,9 @@ internal class CellKeys(
                 event.isMetaPressed ||
                 event.isAltPressed
 
-        if (table == null ||
-            cell == null ||
-            isIgnored
-        ) {
-            return false
-        }
+        if (inCell == null || isIgnored) return false
+        val table = inCell.table
+        val cell = inCell.cell
 
         val selection = page.buffer.selection
         val isPlain = !event.isShiftPressed

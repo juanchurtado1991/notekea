@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.MaterialTheme
@@ -130,16 +131,7 @@ internal fun EditorWindow(
 
     BasicTextField(
         state = page.buffer,
-        inputTransformation = remember(page) {
-            OnlyNewLines
-                .then(next = KeepInWindow { page.fieldRange })
-                .then(next = CardInput { page.card })
-                .then(next = KeepMarks { page.shown })
-                .then(
-                    next = CellInput { page.cell != null }
-                )
-                .then(next = TypedLine { page.typedLine = it })
-        },
+        inputTransformation = remember(page) { fieldInput(page = page) },
         modifier = modifier
             .cursorInView(page = page)
             .fillMaxWidth()
@@ -272,6 +264,18 @@ private fun PlaceClick(page: EditorPageState) {
         page.focusRequester.requestFocus()
     }
 }
+
+/** What the field lets through: new lines as typed, only inside what it is over, the marks it hides kept whole. */
+private fun fieldInput(page: EditorPageState): InputTransformation = OnlyNewLines
+    .then(next = KeepInWindow { page.mode.range })
+    .then(next = CardInput { (page.mode as? FieldMode.OnCard)?.card })
+    .then(next = KeepMarks { page.shown })
+    .then(
+        next = CellInput {
+            page.mode is FieldMode.InCell
+        }
+    )
+    .then(next = TypedLine { page.typedLine = it })
 
 @Preview
 @Composable
