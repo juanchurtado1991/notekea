@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.markdown.InlineMarks
+import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -19,9 +20,18 @@ internal object AnswerItemsLost {
 
         val lines = step[ActionField.TEXT].orEmpty().lines().map { wordsOf(text = it) }
 
+        // Each name as its words read: no emphasis inside the bold (`**_Dune_**` is "Dune").
         val named = InlineMarks.BOLD
             .findAll(input = answer)
-            .map { it.groupValues[2].trim(' ', ':', '*') }
+            .map {
+                STRIPPER
+                    .strip(
+                        line = it.groupValues[2],
+                        ranges = emptyList()
+                    )
+                    .text
+                    .trim(' ', ':')
+            }
             .filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
             .toList()
@@ -50,4 +60,5 @@ internal object AnswerItemsLost {
     private fun wordsOf(text: String): Set<String> = TextFolder.words(text = text).toSet()
 
     private const val LEAST = 2
+    private val STRIPPER = MarkdownLineStripper()
 }

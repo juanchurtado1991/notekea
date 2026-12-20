@@ -1,12 +1,14 @@
 package app.notekea.chat.domain.actions
 
+import app.notekea.core.domain.files.ValidateFileNameUseCase
+
 /**
  * A note's title as its file's name: the characters no system allows in one are left out. One rule for the plan's
  * checks and for the writer, so a later step finds a new note where it is written ("Ideas?" is `Ideas.md`).
  */
 object NoteFileName {
     private const val UNTITLED = "Untitled"
-    private val FORBIDDEN = Regex(pattern = "[\\\\/:*?\"<>|#^\\[\\]]")
+    private val FORBIDDEN = ValidateFileNameUseCase.NOTE_NAME_BREAKERS
 
     fun of(title: String?): String = title
         .orEmpty()
