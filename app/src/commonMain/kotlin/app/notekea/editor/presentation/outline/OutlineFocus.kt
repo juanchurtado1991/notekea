@@ -4,8 +4,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
+import app.notekea.core.presentation.requestFocusWhenLaidOut
 
 /**
  * How `Mod+Shift+O` reaches the active pane's outline: each request ([opens] counts them) opens its card at the page's
@@ -21,16 +21,7 @@ class OutlineFocus {
     /** Opens the outline's card, then gives its list the keyboard once it is laid out. */
     suspend fun focus() {
         opens++
-
-        repeat(times = FOCUS_FRAMES) {
-            withFrameNanos { }
-
-            try {
-                if (requester.requestFocus()) return
-            } catch (_: IllegalStateException) {
-                // Not laid out yet, or the note has no headings, so there is no list to focus.
-            }
-        }
+        requester.requestFocusWhenLaidOut(frames = FOCUS_FRAMES)
     }
 
     private companion object {

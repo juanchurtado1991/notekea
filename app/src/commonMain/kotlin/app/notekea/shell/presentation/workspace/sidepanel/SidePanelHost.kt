@@ -5,8 +5,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
+import app.notekea.core.presentation.requestFocusWhenLaidOut
 import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 
@@ -45,17 +45,7 @@ class SidePanelHost(
      */
     suspend fun focusChat() {
         if (isOverlay) isOverlayOpen = true
-
-        repeat(times = FOCUS_FRAMES) {
-            withFrameNanos { }
-
-            try {
-                chatFocus.requestFocus()
-                return
-            } catch (_: IllegalStateException) {
-                // Not laid out yet, or no model: the chat shows its notice, with no question field.
-            }
-        }
+        chatFocus.requestFocusWhenLaidOut(frames = FOCUS_FRAMES)
     }
 
     companion object {
