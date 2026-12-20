@@ -2,6 +2,7 @@ package app.notekea.editor.presentation.markdown
 
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
@@ -81,7 +82,7 @@ class MarkdownHighlighter {
 
             val isClosed =
                 contentStart in 1..contentEnd &&
-                    mark in FENCE_CHARS &&
+                    MarkdownBlocks.isFenceChar(char = mark) &&
                     closing.length >= MarkdownSyntax.FENCE.length &&
                     closing.all { it == mark }
 
@@ -119,9 +120,5 @@ class MarkdownHighlighter {
         if (fences.isOpen) blocks += blockStart until text.length
 
         return blocks
-    }
-
-    private companion object {
-        const val FENCE_CHARS = "`~"
     }
 }

@@ -60,7 +60,7 @@ class OkioNoteMetadataReader(
                         lines = text.filterNotNull().onEach { tasks.read(line = it) }
                     )
 
-                    val header = yaml?.let { headerOf(yaml = it) }
+                    val header = yaml?.let { FrontmatterBlocks.headerOf(properties = it) }
 
                     val metadata = header?.let {
                         frontmatterReader.metadataOf(header = it)
@@ -73,12 +73,6 @@ class OkioNoteMetadataReader(
         } catch (_: IOException) {
             null
         }
-    }
-
-    /** The frontmatter block [yaml] is the inside of, between its two `---`. */
-    private fun headerOf(yaml: String): String {
-        val delimiter = FrontmatterBlocks.DELIMITER
-        return delimiter + LINE_SEPARATOR + yaml + LINE_SEPARATOR + delimiter
     }
 
     /** The typed properties of [header], or none when it cannot be read as properties. */
