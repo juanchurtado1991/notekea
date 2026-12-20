@@ -3,6 +3,7 @@ package app.notekea.search.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.domain.MarkdownLineStripper
@@ -36,9 +37,7 @@ class SearchPassagesUseCase(
             .trim()
             .split(WHITESPACE)
             .filter { it.isNotEmpty() }
-            .partition {
-                it.length > 1 && it.startsWith(prefix = TAG_MARK)
-            }
+            .partition { MarkdownSyntax.isTagWritten(word = it) }
 
         if (words.isEmpty()) return Outcome.Success(value = emptyList())
         val text = words.joinToString(separator = WORD_SEPARATOR)
@@ -142,9 +141,7 @@ class SearchPassagesUseCase(
             .lastOrNull {
                 it in headings
             }
-            ?.let { passage.substring(range = it) }
-            ?.trimStart(HEADING_MARK)
-            ?.trim()
+            ?.let { LineMarks.of(line = passage.substring(range = it)).headingTitle }
             ?: hit.headingPath.lastOrNull()
 
         val offset = hit.range.first
@@ -278,8 +275,6 @@ class SearchPassagesUseCase(
         const val MAX_ENDING = 3
         const val MIN_STEM = 4
         const val ELLIPSIS = "…"
-        const val HEADING_MARK = '#'
-        const val TAG_MARK = "#"
         const val WORD_SEPARATOR = " "
         val LINE = Regex(pattern = ".+")
         val WHITESPACE = Regex(pattern = "\\s+")

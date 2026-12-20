@@ -1,5 +1,6 @@
 package app.notekea.settings.presentation.properties
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.preferences.domain.CustomNames
 import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
@@ -105,7 +106,7 @@ class PropertySettingsViewModel(
 
     private fun tagsOf(text: String): List<String> = text
         .split(SEPARATORS)
-        .map { it.removePrefix(prefix = TAG_MARK) }
+        .map { MarkdownSyntax.tagNameOf(written = it) }
         .filter { it.isNotBlank() }
         .distinct()
 
@@ -130,7 +131,6 @@ class PropertySettingsViewModel(
     private companion object {
         const val READ_FAILED = "The properties' settings could not be read"
         const val SAVE_FAILED = "The properties' settings could not be saved"
-        const val TAG_MARK = "#"
         val SEPARATORS = Regex(pattern = "[,\\s]+")
     }
 }

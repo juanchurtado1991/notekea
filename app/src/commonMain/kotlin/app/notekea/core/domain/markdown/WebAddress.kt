@@ -52,4 +52,13 @@ object WebAddress {
         val hasOwnText = address != text && address != MAIL_SCHEME + text
         return hasOwnText || BARE.matches(input = address)
     }
+
+    /** [address] without the place in its page, its `#` and what follows it: `a.com/p#History` is `a.com/p`. */
+    fun withoutFragment(address: String): String =
+        address.substringBefore(delimiter = FRAGMENT_MARK)
+
+    /** Whether a link's [href] is only a place in its own page (`#top`), leading to no other. */
+    fun isFragmentOnly(href: String): Boolean = href.startsWith(char = FRAGMENT_MARK)
+
+    private const val FRAGMENT_MARK = '#'
 }

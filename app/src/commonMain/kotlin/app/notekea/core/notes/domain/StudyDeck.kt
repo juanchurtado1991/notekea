@@ -1,5 +1,8 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
+
 /** A note that holds study cards: one tagged as a deck, as Obsidian's Spaced Repetition plugin tags them. */
 object StudyDeck {
     /** The deck's tag, without its `#`. */
@@ -8,7 +11,8 @@ object StudyDeck {
     // The tag in the text in any case ("#Flashcards"), or among the note's properties ("tags: [flashcards]",
     // "- flashcards"): a deck is tagged there too.
     private val TAGGED = Regex(
-        pattern = "#$TAG\\b|^\\s*(tags:.*|-\\s*)\\b$TAG\\b",
+        pattern = "${MarkdownSyntax.TAG_MARK}$TAG\\b|" +
+            "^\\s*(tags:.*|${FrontmatterBlocks.LIST_ITEM_PATTERN})\\b$TAG\\b",
         options = setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
     )
 

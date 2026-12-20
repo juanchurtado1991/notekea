@@ -47,6 +47,24 @@ class MemoryNoteTest {
         )
     }
 
+    // 72e618863: a "+ " bullet was no line, and a heading closed by "##" was a section the app did not know.
+    @Test
+    fun `a plus bullet is a line, and a heading's closing marks do not change its section`() {
+        assertEquals(
+            expected = listOf(
+                MemoryLine(
+                    section = MemorySection.SOURCES,
+                    text = "Wikipedia for plants",
+                    origin = null
+                ),
+                MemoryLine(section = MemorySection.PEOPLE, text = "Ana is my sister", origin = null)
+            ),
+            actual = MemoryNote.linesOf(
+                text = "# Memory\n\n## Sources ##\n- Wikipedia for plants\n\n## People and names\n+ Ana is my sister"
+            )
+        )
+    }
+
     // docs/agent-memory.md, layer 6: the memory grants no permission, whoever wrote the line.
     @Test
     fun `a line that asks for leave to act is not read, in English or in Spanish`() {

@@ -2,6 +2,7 @@ package app.notekea.core.notes.data
 
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.MomentFormat
@@ -30,7 +31,7 @@ class NoteTaskCollector {
 
     fun read(line: String) {
         if (!fences.read(text = line)) {
-            if (line.startsWith(prefix = HEADING_MARK)) {
+            if (LineMarks.of(line = line).isSectionHeading) {
                 outline
                     .headings(text = line)
                     .firstOrNull()
@@ -81,7 +82,6 @@ class NoteTaskCollector {
         .replace(regex = OTHER_PLUGIN_DATE, replacement = StringPatterns.EMPTY)
 
     private companion object {
-        const val HEADING_MARK = "#"
         const val TASK_MARK = '['
         val ADDRESS = Regex(pattern = "\\S+://\\S+")
         val BLOCK_ID = Regex(pattern = "\\s+\\^[\\w-]+\\s*$")

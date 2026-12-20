@@ -14,7 +14,6 @@ object ChartScript {
 
     // A bullet the chat writes that is no Markdown's; a list's own marker is read by LineMarks.
     private val PLAIN_BULLET = Regex(pattern = "^\\s*•\\s+")
-    private const val HASH = '#'
 
     // Two kinds at least, each with an idea, make groups: a title over plain steps is still a flowchart.
     private const val MIN_GROUPS = 2
@@ -75,7 +74,11 @@ object ChartScript {
         lines.forEach { line ->
             val heading = titleOf(line = line)
             val item = line.trim()
-            val isIdea = isKind && item.any { it != HASH }
+
+            val isIdea =
+                isKind &&
+                    item.isNotEmpty() &&
+                    !LineMarks.of(line = item).isHeading
 
             if (heading != null) {
                 isKind = heading.first == level

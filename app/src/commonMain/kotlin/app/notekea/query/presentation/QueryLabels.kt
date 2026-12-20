@@ -3,6 +3,7 @@ package app.notekea.query.presentation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
@@ -26,8 +27,6 @@ import app.notekea.resources.query_invalid_key
 import app.notekea.resources.query_invalid_order
 import app.notekea.resources.query_invalid_part
 import org.jetbrains.compose.resources.stringResource
-
-private const val TAG_MARK = "#"
 
 /** How a person reads [condition]; a folder and a tag are just "is". */
 @Composable
@@ -61,7 +60,7 @@ internal fun filterLabel(filter: QueryFilter): String = when (filter.condition) 
     QueryCondition.HAS_TAG -> {
         stringResource(
             resource = Res.string.query_chip_tag,
-            filter.value.removePrefix(prefix = TAG_MARK)
+            MarkdownSyntax.tagNameOf(written = filter.value)
         )
     }
 

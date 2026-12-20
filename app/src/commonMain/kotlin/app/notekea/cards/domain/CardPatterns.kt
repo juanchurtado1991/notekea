@@ -14,12 +14,6 @@ internal object CardPatterns {
      */
     val NAMED_FACT = Regex(pattern = "\\p{L}[\\p{L}\\d _-]{2,}:\\s+(\\S.*)")
 
-    /**
-     * A property's line, its name and its value: any name a property may have ("app.version: 2"), as a property is
-     * named by the note's properties, not by its text.
-     */
-    val PROPERTY = Regex(pattern = "^([^\\s:#>|-][^:]*?)\\s*:\\s+(.+)$")
-
     /** Whether [value] only says yes or no: "true", "no.", "Sí". */
     fun isFlag(value: String): Boolean = value.trim().trimEnd('.').lowercase() in FLAGS
 
