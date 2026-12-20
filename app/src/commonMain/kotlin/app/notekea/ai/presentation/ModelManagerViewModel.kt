@@ -1,6 +1,7 @@
 package app.notekea.ai.presentation
 
 import app.notekea.ai.domain.ActiveModelStore
+import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.HardwareProbe
 import app.notekea.ai.domain.ModelCatalog
 import app.notekea.ai.domain.ModelCatalogSource
@@ -23,6 +24,7 @@ class ModelManagerViewModel(
     private val activeModelStore: ActiveModelStore,
     private val installer: ModelInstaller,
     private val recommendModel: RecommendModelUseCase,
+    private val deleteModel: DeleteModelUseCase,
     platformConventions: PlatformConventions
 ) : BaseViewModel<ModelManagerState, ModelManagerIntent, Nothing>(
     initialState = ModelManagerState(
@@ -151,22 +153,8 @@ class ModelManagerViewModel(
         reduce { it.copy(pendingDelete = null, hasChangeFailed = false) }
 
         launchGuarded(onError = ::onChangeError) {
-            modelOf(size = size)?.let { storage.delete(file = it.file) }
-            if (state.value.active == size) activeModelStore.save(size = null)
-            deleteRerankerIfAlone()
+            deleteModel(size = size)
             refreshInstalled()
-        }
-    }
-
-    /** The reranker only serves the chat models, so it goes with the last of them. */
-    private suspend fun deleteRerankerIfAlone() {
-        val catalog = loadedCatalog ?: return
-
-        if (catalog.models.none {
-                storage.isInstalled(file = it.file)
-            }
-        ) {
-            storage.delete(file = catalog.reranker)
         }
     }
 

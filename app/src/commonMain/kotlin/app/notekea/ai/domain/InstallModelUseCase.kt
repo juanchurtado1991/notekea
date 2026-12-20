@@ -19,7 +19,7 @@ class InstallModelUseCase(
         reranker: ModelFile,
         counted: List<ModelFile>? = null
     ): Flow<InstallProgress> = flow {
-        val missing = listOf(reranker, model.file).filterNot { storage.isInstalled(file = it) }
+        val missing = ModelFiles.missing(storage = storage, model = model, reranker = reranker)
 
         val partial = missing.associateWith { storage.partialBytes(file = it) }
 
