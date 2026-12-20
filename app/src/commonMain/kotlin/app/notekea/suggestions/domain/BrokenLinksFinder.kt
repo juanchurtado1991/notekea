@@ -49,12 +49,10 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
         }
     }
 
-    // The note a link names, without its heading or alias; null when it names none, or a file of another kind.
+    // The note a link names, without its heading; null when it names none, or a file of another kind. [target] is
+    // the wiki link's target group (MarkdownPatterns.WIKI_LINK, through LinkFinder), which never holds its alias.
     private fun nameOf(target: String): String? {
-        val name = MarkdownPatterns
-            .noteOfTarget(target = target)
-            .substringBefore(delimiter = ALIAS)
-            .trim()
+        val name = MarkdownPatterns.noteOfTarget(target = target).trim()
 
         val last = name.substringAfterLast(delimiter = RelativePath.SEPARATOR)
 
@@ -77,7 +75,6 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
     }
 
     private companion object {
-        const val ALIAS = "|"
         const val EXTENSION = "."
     }
 }
