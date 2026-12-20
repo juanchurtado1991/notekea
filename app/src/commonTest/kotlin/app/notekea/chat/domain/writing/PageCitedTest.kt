@@ -196,20 +196,33 @@ class PageCitedTest {
     }
 
     // The eleventh review of 2026-12-20: every sign at a title's ends was trimmed, so "Learning C#" was read as
-    // "Learning C" and cited a page about learning curves; a name's own sign stays.
+    // "Learning C" and cited a page about learning curves. The twelfth: a title is matched as whole words, a name's own
+    // sign kept (`C#`), and every other mark at its ends trimmed again, a bullet, a star, an emoji or a note's number.
     @Test
-    fun `a title keeps the sign it ends with`() {
+    fun `a title is matched as whole words, its own sign kept, other marks around it left out`() {
         val curves = ReadPage(
             address = "https://curves.example.org",
-            text = "Learning curves of new tools, and how teams climb them."
+            text = "Learning curves of new tools, and the learning rate of a model. La quinta estación, de N. K. Jemisin."
         )
 
         val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
-        val lines = listOf("- Learning C#", "- \"Learning curves.\"")
+        val apart = listOf("- Learning C#", "- Learning R", "- Learning C")
+
+        val cited = listOf(
+            "- \"Learning curves.\"",
+            "- 📚 La quinta estación",
+            "- ✅ La quinta estación",
+            "- ★ La quinta estación",
+            "• La quinta estación",
+            "- * La quinta estación *",
+            "- → La quinta estación",
+            "- La quinta estación¹",
+            "- La quinta estación 🌋"
+        )
 
         assertEquals(
-            expected = listOf(lines[0], lines[1] + "\n\n[curves.example.org](${curves.address})"),
-            actual = lines.map {
+            expected = apart + cited.map { "$it\n\n[curves.example.org](${curves.address})" },
+            actual = (apart + cited).map {
                 PageCited.underOf(text = it, pages = listOf(other), read = listOf(curves))
             }
         )
