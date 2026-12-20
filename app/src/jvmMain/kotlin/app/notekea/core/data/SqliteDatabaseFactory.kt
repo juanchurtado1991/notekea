@@ -43,7 +43,7 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
         open(url = URL_PREFIX + file)
     } catch (exception: SQLException) {
         // Only a file that is no database any more is made again: one another Notekea holds open, or a full
-        // disk, would otherwise cost the cache every time (the code review of 2026-11-13).
+        // disk, would otherwise cost the cache every time.
         val isBroken = BROKEN.any {
             exception.message.orEmpty().contains(other = it, ignoreCase = true)
         }

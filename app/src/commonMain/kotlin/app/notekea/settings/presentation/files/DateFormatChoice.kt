@@ -5,7 +5,7 @@ import app.notekea.core.domain.time.twoDigits
 
 /**
  * A date format a daily note can be named in, shown by what today looks like in it ([example], "13-11-2026") so nobody
- * has to read "DD-MM-YYYY" (the developer's request of 2026-11-13: the field was not understood).
+ * has to read "DD-MM-YYYY".
  */
 data class DateFormatChoice(
     val format: String,

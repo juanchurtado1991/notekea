@@ -49,8 +49,8 @@ class WorkspaceViewModel(
     private val panelRestored = CompletableDeferred<Unit>()
 
     init {
-        // Restored or not, the panel is no longer waited for: a read that failed left every later toggle, resize
-        // and mode waiting for good (the code review of 2026-11-22).
+        // Restored or not, the panel is no longer waited for: a read that failed would leave every later toggle,
+        // resize and mode waiting for good.
         launchGuarded(onError = ::showUnexpectedError) {
             try {
                 val panel = tools.getSidePanel()
@@ -313,7 +313,7 @@ class WorkspaceViewModel(
     }
 
     // At once when the stored panel is back; a change made before waits for it, or it would save the defaults
-    // over what was stored and then be undone by the restore (the code review of 2026-11-13).
+    // over what was stored and then be undone by the restore.
     private fun updateSidePanel(change: (SidePanelPreferences) -> SidePanelPreferences) {
         val isRestored = panelRestored.isCompleted
         if (isRestored) reduce { it.copy(sidePanel = change(it.sidePanel)) }

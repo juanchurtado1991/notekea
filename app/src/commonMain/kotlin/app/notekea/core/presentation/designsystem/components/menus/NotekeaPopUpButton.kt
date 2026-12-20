@@ -40,8 +40,8 @@ private const val PREVIEW_LABEL = "Language"
 
 /**
  * A setting with a few choices, as a macOS pop-up button: the current [choice] with its double arrow; a click opens the
- * [choices] under it, the current one checked, so the button stays in sight (the developer's choice of 2026-11-23:
- * the menu opened over it). [label] names the setting for screen readers.
+ * [choices] under it, the current one checked, so the button stays in sight. [label] names the setting for screen
+ * readers.
  */
 @Composable
 fun NotekeaPopUpButton(

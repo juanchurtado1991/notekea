@@ -260,7 +260,7 @@ class QueryViewModel(
         refresh()
     }
 
-    // Filtering or describing shows the table (the developer, 2026-12-14): what was found, property by property.
+    // Filtering or describing shows the table: what was found, property by property.
     private fun change(isFiltering: Boolean = false, update: (VaultQuery) -> VaultQuery) {
         reduce {
             val view = if (isFiltering) QueryView.TABLE else it.view

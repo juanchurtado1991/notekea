@@ -42,11 +42,11 @@ import org.jetbrains.compose.resources.stringResource
 private const val DIALOG_HEIGHT_DP = 580
 private const val DIALOG_WIDTH_DP = 780
 
-// Ask about Settings, a card beside the dialog (the developer's review of 2026-11-11).
+// Ask about Settings, a card beside the dialog.
 private const val HELP_WIDTH_DP = 340
 
 /**
- * Settings, as macOS's System Settings (5.2, the developer's choice of 2026-11-11): the sections in a sidebar with
+ * Settings, as macOS's System Settings (5.2): the sections in a sidebar with
  * their icons, the chosen one beside it (AI model and Sync from the app: [aiModelSection], [syncSection]), and Ask
  * about Settings in a card, which opens the section of the setting it shows. Esc, a click outside or ✕ closes it.
  */

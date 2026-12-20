@@ -40,7 +40,7 @@ private const val PREVIEW_SUBTITLE = "YouTube · 3:10"
 private const val PREVIEW_PLAY = "Play"
 
 /**
- * A video in a note before it plays (the developer's design B, 2026-11-11): a small picture of it ([thumbnail], or the
+ * A video in a note before it plays: a small picture of it ([thumbnail], or the
  * theme's dark surface with a play mark), its [title] and, smaller, where it is from ([subtitle]); a click plays it
  * ([onPlay]), in place or in a window of its own. Nothing is loaded to play until then.
  */

@@ -108,8 +108,8 @@ class VaultActionRunner(
         )
 
         // A plan is done whole or not at all: what it did before the step that failed, threw or was cancelled is
-        // taken back (the code review of 2026-11-13: only a step that said it failed was). The trash cannot give
-        // back what it took, so it goes last, after every other step succeeded (A11).
+        // taken back. The trash cannot give back what it took, so it goes last, after every other step succeeded
+        // (A11).
         val links = LinkResolver(notePaths = notes.map { it.file.path })
 
         try {
@@ -135,7 +135,7 @@ class VaultActionRunner(
         journals[id] = journal
 
         // Only the latest plans can be undone: a journal holds what the notes were, so all of them would grow with
-        // the session (memory leak hunt, 2026-11-11).
+        // the session.
         journals
             .keys
             .sorted()
@@ -168,7 +168,7 @@ class VaultActionRunner(
         done: DonePlan
     ): Outcome<Unit, ActionProblem> = lock.withLock {
         // The steps are kept while the app runs: after it was closed there is nothing to take back with, and
-        // saying "undone" would be untrue (the code review of 2026-11-13).
+        // saying "undone" would be untrue.
         val journal = journals.remove(done.id)
             ?: return@withLock Outcome.Failure(error = ActionProblem.CannotUndo)
 
@@ -235,8 +235,7 @@ class VaultActionRunner(
         }
 
         ActionKind.ADD_TASK -> {
-            // After the note's last task, where its list is: at the end, it went under "## Risks" (the third
-            // held-out batch, 2026-12-10).
+            // After the note's last task, where its list is: at the end, it would go under the last section.
             writer.append(
                 notes = notesOrToday(vaultPath, step, writer.journal),
                 text = taskLine(step = step),

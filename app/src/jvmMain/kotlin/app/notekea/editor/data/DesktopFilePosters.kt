@@ -35,8 +35,8 @@ internal class DesktopFilePosters(
         withContext(context = dispatchers.io) {
             if (Files.isRegularFile(kept)) Files.readAllBytes(kept) else null
         }
-            // Made to its end and kept even when who asked stopped waiting (the note was typed in): each keystroke
-            // threw the poster away as it was ready and started FFmpeg again (the code review of 2026-11-13).
+            // Made to its end and kept even when who asked stopped waiting (the note was typed in): else each
+            // keystroke would throw the poster away as it was ready and start FFmpeg again.
             ?: withContext(context = NonCancellable) {
                 made(vaultPath = vaultPath, path = path, file = file)?.also { poster ->
                     withContext(context = dispatchers.io) {

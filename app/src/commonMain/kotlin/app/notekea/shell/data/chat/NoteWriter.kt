@@ -80,8 +80,8 @@ internal class NoteWriter(
 
     suspend fun createDrafts(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.content.forEach { draft ->
-            // A note the chat writes starts with the properties every new note has, as one made by hand (the
-            // developer, 2026-12-14: only notes created empty had its creation date); a chart is no note.
+            // A note the chat writes starts with the properties every new note has, as one made by hand; a chart
+            // is no note.
             val isNote = draft.path.isMarkdown
             val text = if (isNote) defaults?.on(text = draft.text) ?: draft.text else draft.text
             val created = create(path = draft.path, text = text)

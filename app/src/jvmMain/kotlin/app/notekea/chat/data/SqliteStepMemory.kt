@@ -16,7 +16,7 @@ class SqliteStepMemory : StepMemory {
     private val lock = Mutex()
 
     // A table a turn: BM25 weighs a word by its whole table, so turns side by side (the evaluation's four at once)
-    // ranked each other's parts differently from one run to the next (2026-12-01).
+    // would rank each other's parts differently from one run to the next.
     private val tables = mutableMapOf<String, SqlDriver>()
 
     override suspend fun keep(space: String, entry: Int, chunks: List<String>) = lock.withLock {

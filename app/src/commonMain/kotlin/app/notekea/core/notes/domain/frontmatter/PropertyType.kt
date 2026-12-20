@@ -4,7 +4,7 @@ import app.notekea.core.domain.time.CalendarDate
 
 /**
  * The types a custom property can have, each with the empty value it starts with; lists and checkboxes are only
- * read and edited, no longer made (the developer, 2026-12-14), and tags are a known property.
+ * read and edited, no longer made, and tags are a known property.
  */
 enum class PropertyType {
     TEXT, NUMBER, DATE;

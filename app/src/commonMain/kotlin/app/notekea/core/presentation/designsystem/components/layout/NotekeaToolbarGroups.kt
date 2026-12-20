@@ -27,7 +27,7 @@ private const val PREVIEW_MORE = "More"
 
 /**
  * A row of toolbar buttons on the page itself (the editor's formatting bar): [groups] of related buttons separated
- * by thin lines, in one outlined capsule with no fill (design A, 2026-12-18), so a long row reads as one tool.
+ * by thin lines, in one outlined capsule with no fill, so a long row reads as one tool.
  */
 @Composable
 fun NotekeaToolbarGroups(

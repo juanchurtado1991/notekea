@@ -128,7 +128,7 @@ private fun menuSections(
     ).filter { it.isNotEmpty() }
 }
 
-// The entries chosen together go to the trash, asked first (the developer's request of 2026-12-14).
+// The entries chosen together go to the trash, asked first.
 @Composable
 private fun deleteAllItem(
     count: Int,
@@ -153,7 +153,7 @@ private fun deleteAllItem(
     )
 }
 
-// Update from the web, for the Web sources folder and what it holds (the developer's request of 2026-11-13).
+// Update from the web, for the Web sources folder and what it holds.
 @Composable
 private fun webSection(row: TreeRow): List<NotekeaMenuItem> {
     val update = LocalWebSourceUpdater.current ?: return emptyList()
@@ -189,7 +189,7 @@ private fun cardsSection(row: TreeRow): List<NotekeaMenuItem> {
     )
 }
 
-// A note's own graph, opened around it (the developer's request of 2026-12-14).
+// A note's own graph, opened around it.
 @Composable
 private fun graphItem(row: TreeRow): NotekeaMenuItem? {
     val open = LocalGraphOpener.current ?: return null
@@ -237,7 +237,7 @@ private fun editSection(
     )
 }
 
-// A copy of a note beside it (the developer's request of 2026-11-14); a folder or another file has none.
+// A copy of a note beside it; a folder or another file has none.
 @Composable
 private fun duplicateItem(row: TreeRow, onIntent: (VaultTreeIntent) -> Unit): NotekeaMenuItem? {
     val suffix = stringResource(resource = Res.string.tree_copy_suffix)

@@ -18,8 +18,8 @@ private const val POSTERS_FOLDER = "posters"
 private const val PAGE_SCALE = 0.4f
 
 /**
- * The pictures of the files a note embeds (the developer's request of 2026-11-13), composed here because they join two
- * features: the editor's cards, the documents' PDF pages.
+ * The pictures of the files a note embeds, composed here because they join two features: the editor's cards, the
+ * documents' PDF pages.
  */
 val jvmPostersModule = module {
     single<FilePosters> { filePosters() }

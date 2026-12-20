@@ -72,7 +72,7 @@ private const val FIELD_WIDTH_DP = 200
 
 /**
  * Settings → Chat memory (`docs/agent-memory.md`, "How the person sets it up"), drawn as macOS's System Settings
- * draws a pane (chosen by the developer, 2026-11-15): the switch, "About you" with its simple fields, and what the
+ * draws a pane: the switch, "About you" with its simple fields, and what the
  * chat learnt, a row a line, Forget on hover and on right-click; Forget everything… at the bottom, confirmed first.
  */
 @Composable

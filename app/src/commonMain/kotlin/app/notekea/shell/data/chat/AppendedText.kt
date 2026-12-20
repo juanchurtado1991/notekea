@@ -37,7 +37,7 @@ internal object AppendedText {
         // A list item under a list joins it; any other text after one would continue its last item.
         val isListed = LineMarks.of(line = last).isListItem && LineMarks.of(line = text).isListItem
 
-        // A total row after the budget table started a new table after a blank line (held-out 2, 2026-12-12).
+        // A row after a table's last row joins it: after a blank line it would start a new table.
         val isRow = isRow(line = last) && isRow(line = text.lines().first())
 
         val gap = when {

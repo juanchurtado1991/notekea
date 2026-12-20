@@ -1,9 +1,8 @@
 package app.notekea.core.web.domain
 
 /**
- * The site a web address is on, without `www.` and in lower case: "fao.org". The one reading of it: cut only at `/`
- * and with its capitals kept, `https://fao.org?lang=en` and `https://FAO.org/` were sites of their own (the code
- * review of 2026-11-22).
+ * The site a web address is on, without `www.` and in lower case: "fao.org". The one reading of it:
+ * `https://fao.org?lang=en` and `https://FAO.org/` are the same site.
  */
 object WebHost {
     private val ENDS = setOf('/', '?', '#', '\\')

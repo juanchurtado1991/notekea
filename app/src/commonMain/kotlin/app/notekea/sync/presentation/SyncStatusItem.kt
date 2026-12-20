@@ -33,7 +33,7 @@ fun SyncStatusItem(status: SyncStatus, onClick: () -> Unit) {
 
     val (icon, isProblem) = lookOf(status = status)
 
-    // While it syncs a ring turns in the icon's place (the developer's request of 2026-11-13: work shows as work).
+    // While it syncs a ring turns in the icon's place: work shows as work.
     val isSyncing = status == SyncStatus.Syncing
 
     NotekeaStatusLabel(

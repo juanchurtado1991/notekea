@@ -2,8 +2,8 @@ package app.notekea.sync.domain
 
 /**
  * A remote's address apart from the token it may be written with ("https://ghp_x@github.com/me/notes"): the [url] is
- * kept and shown, the [secret] goes to the keychain. Kept whole, it showed the token in Settings and in errors
- * (2026-11-13). Only a web address carries one: "ssh://git@host" names a user.
+ * kept and shown, the [secret] goes to the keychain. Kept whole, it would show the token in Settings and in errors.
+ * Only a web address carries one: "ssh://git@host" names a user.
  */
 data class RemoteAddress(
     val url: String,

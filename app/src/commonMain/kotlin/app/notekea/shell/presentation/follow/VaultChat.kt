@@ -116,7 +116,7 @@ internal fun FollowChat(
     val activePath = tabs.workspace.activePath
 
     // The note of the tab in front, and none when it is a PDF, a view or nothing at all: the editor still holds
-    // the last note it showed, which the chat kept asking about (the code review of 2026-11-13).
+    // the last note it showed, which is not what is in front.
     val activeNote = editorState.notePath?.takeIf { it == activePath }
 
     LaunchedEffect(chat, activeNote) {

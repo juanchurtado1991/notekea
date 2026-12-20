@@ -51,7 +51,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * "+ New property" under the cards (design E, 2026-12-14); a click opens a short form in plain words: what it is
+ * "+ New property" under the cards; a click opens a short form in plain words: what it is
  * called, what it holds (words, a number or a date, with an example) and Create, which a name a known or custom
  * property already has keeps off.
  */

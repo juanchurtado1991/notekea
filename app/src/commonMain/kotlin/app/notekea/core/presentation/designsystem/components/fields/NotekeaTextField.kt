@@ -128,8 +128,7 @@ private fun FieldDecoration(
         visualTransformation = VisualTransformation.None,
         interactionSource = interaction,
         isError = isError,
-        // A one-line field's placeholder stays on one line, cut with "…" when narrow (the developer's smoke of
-        // 2026-12-14: "Folder name" wrapped under the chat's Save in).
+        // A one-line field's placeholder stays on one line, cut with "…" when narrow.
         placeholder = placeholder?.let { text ->
             {
                 Text(

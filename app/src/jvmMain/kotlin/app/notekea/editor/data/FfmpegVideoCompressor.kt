@@ -67,7 +67,7 @@ class FfmpegVideoCompressor internal constructor(
         val target = workFolder.resolve(UUID.randomUUID().toString()).resolve("$name$MP4")
         Files.createDirectories(target.parent)
 
-        // Only a copy that is handed over stays: a failed or cancelled one is deleted (bug hunt, 2026-11-11).
+        // Only a copy that is handed over stays: a failed or cancelled one is deleted.
         var isHandedOver = false
 
         try {

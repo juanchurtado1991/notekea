@@ -4,9 +4,9 @@ import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
 /**
- * Picks a video's poster (the developer's request of 2026-11-13: a video always shows a picture, and never a black
- * one when it has another): its frame at 0 s, or the first later one of [TIMES] that is not dark; when every frame is
- * dark, the first. [frameAt] gives the frame at a second as a PNG, null past the video's end.
+ * Picks a video's poster (a video always shows a picture, and never a black one when it has another): its frame at 0 s,
+ * or the first later one of [TIMES] that is not dark; when every frame is dark, the first. [frameAt] gives the frame at
+ * a second as a PNG, null past the video's end.
  */
 internal class VideoPoster(private val frameAt: suspend (seconds: Int) -> ByteArray?) {
     suspend fun pick(): ByteArray? {

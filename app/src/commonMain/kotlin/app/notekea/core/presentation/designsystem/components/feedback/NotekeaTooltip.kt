@@ -38,7 +38,7 @@ fun NotekeaTooltip(
         ),
         tooltip = {
             // Its text is in another layer of the window: left selectable inside selectable text, a press there
-            // crashed while the selection sorted texts of two layers (crash report of 2026-11-14).
+            // crashes while the selection sorts texts of two layers.
             DisableSelection {
                 PlainTooltip {
                     Text(text = listOfNotNull(label, shortcutHint).joinToString(TOOLTIP_SEPARATOR))

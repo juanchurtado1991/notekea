@@ -19,8 +19,8 @@ object NoteParts {
     }
 
     // [text] in pieces of [max] characters at most: at its paragraphs, never inside a code block, and a block too long
-    // at its lines, a line only when it alone is too long (the review of 2026-12-11: a code block with a blank line in
-    // it went to the model in two parts, a table cut in the middle of a row).
+    // at its lines, a line only when it alone is too long: a code block with a blank line in it stays one part, and
+    // a table is never cut in the middle of a row.
     private fun cut(text: String, max: Int): List<String> {
         if (text.length <= max) return listOf(text)
 

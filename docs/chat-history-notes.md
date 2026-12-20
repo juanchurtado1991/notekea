@@ -4,6 +4,11 @@ The stories behind rules in the chat's code (`app/src/commonMain/kotlin/app/note
 comments so they say only what the code does and why (`GUIDELINES.md` §6: the history goes to `docs/`). Grouped by
 file, paths relative to the chat package; each line keeps the run, review or date that led to the rule.
 
+## data/SqliteStepMemory.kt
+
+- 2026-12-01: with one table for every turn, the evaluation's four turns at once ranked each other's parts differently
+  from one run to the next.
+
 ## domain/AnswerFeedback.kt
 
 - Feedback kept with each turn in the chat history as a case to look into: the goal of 2026-12-08.
@@ -406,6 +411,11 @@ file, paths relative to the chat package; each line keeps the run, review or dat
 ## domain/sources/AnswerFromPagesUseCase.kt
 
 - Review of 2026-12-19, L5: a model failure after clipping was shown as "the pages don't say"; now AnswerStep.Failed.
+
+## domain/sources/Countries.kt
+
+- The code review of 2026-12-03: "Thanks, Jordan" and "invite Ana, Chad" were read as countries.
+- The code review of 2026-12-03: New Mexico was searched as Mexico.
 
 ## domain/sources/SourceSites.kt
 

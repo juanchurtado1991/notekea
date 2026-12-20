@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val COLUMNS = 2
 
 /**
- * Settings → Properties (design E, the developer's pick of 2026-12-14): a card for each property, the ones Notekea
+ * Settings → Properties: a card for each property, the ones Notekea
  * knows then the person's, two a row, each with the switch that puts it in new notes and the value it starts at;
  * "+ New property" under them, then the statuses. The page scrolls as the cards grow.
  */

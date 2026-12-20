@@ -7,7 +7,7 @@ import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 
 /**
- * Settings → Properties (the developer, 2026-12-14): which properties every new note starts with and at what
+ * Settings → Properties: which properties every new note starts with and at what
  * value, the statuses the status property offers, a new one at the end, and the custom properties "Add property"
  * offers, each with a name no known or custom property has.
  */

@@ -18,8 +18,8 @@ class FrontmatterPatch {
         val frontmatter = FrontmatterBlocks.of(header = header) ?: return header
         val old = frontmatter.blockOf(key = key) ?: return header
 
-        // The value it already has is kept as written: `record: off` was rewritten as `record: "off"`, a note's
-        // frontmatter changed though nothing in it did (seen on a blind evaluation vault, 2026-11-17).
+        // The value it already has is kept as written: `record: off` rewritten as `record: "off"` would change a
+        // note's frontmatter though nothing in it did.
         val isSame = valueOf(header = header, key = key) == value
 
         if (isSame) return header
