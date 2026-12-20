@@ -47,6 +47,7 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
     val store = FakeNoteContentStore()
     val operations = FakeNoteFileOperations()
     val trash = FakeTrash()
+    val appearance = FakeAppearanceStore()
     private val settings = FakeVaultSettingsReader()
     private val calendar = FakeLocalCalendar()
     private val clock = FakeClock(currentTime = Instant.parse(input = "2026-11-10T09:00:00Z"))
@@ -95,7 +96,7 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
             localCalendar = calendar,
             clock = clock
         ),
-        appearanceStore = FakeAppearanceStore(),
+        appearanceStore = appearance,
         newNoteDefaults = NewNoteDefaults(
             localCalendar = calendar,
             clock = clock

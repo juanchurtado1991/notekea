@@ -19,7 +19,7 @@ enum class ColorTheme(val id: String) {
 
         /** The theme a person names ("harbor", "the sky theme"), as the chat passes it; null for none. */
         fun named(words: String): ColorTheme? {
-            val named = words.lowercase().split(' ', '_', '-')
+            val named = AppearanceWords.of(text = words)
 
             return entries.firstOrNull {
                 it.name.lowercase() in named
