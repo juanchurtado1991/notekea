@@ -1,6 +1,7 @@
-package app.notekea.core.notes.domain.tasks
+package app.notekea.core.notes.data
 
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
