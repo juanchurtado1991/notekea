@@ -20,9 +20,7 @@ import app.notekea.tree.presentation.model.VaultTreeState
 internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val tasks = viewModels.tasks
 
-    val tabs by viewModels.workspace.state.collectAsState()
-
-    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.TASKS }
+    val isShown = viewModels.isShown(tool = Workspace.TASKS)
 
     LaunchedEffect(tasks, state.tree.notes) {
         tasks.onIntent(intent = TasksIntent.OnNotesChange(notes = state.tree.notes.values))
@@ -36,18 +34,8 @@ internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState)
         tasks.effects.collect { effect ->
             when (effect) {
                 is TasksEffect.OpenNote -> {
-                    viewModels.workspace.onIntent(
-                        intent = WorkspaceIntent.OnOpen(path = effect.path)
-                    )
-
-                    val pane = viewModels
-                        .workspace
-                        .state
-                        .value
-                        .workspace
-                        .paneOpening(path = effect.path)
-
-                    viewModels.editors[pane].onIntent(
+                    viewModels.openNote(
+                        path = effect.path,
                         intent = EditorIntent.OnRevealRequest(
                             path = effect.path,
                             range = effect.range
@@ -56,14 +44,7 @@ internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState)
                 }
 
                 is TasksEffect.NoteRewritten -> {
-                    viewModels.editors.forEach { editor ->
-                        editor.onIntent(
-                            intent = EditorIntent.OnNoteRewritten(
-                                path = effect.path,
-                                original = effect.original
-                            )
-                        )
-                    }
+                    viewModels.noteRewritten(path = effect.path, original = effect.original)
                 }
             }
         }
