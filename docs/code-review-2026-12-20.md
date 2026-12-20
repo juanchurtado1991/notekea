@@ -47,6 +47,12 @@ the cross-cutting items below. Fixing them first makes most per-area duplication
 | X11 | **Settings defaults applied by every caller** (`dailyNotes(...) ?: DEFAULT` 4 times, `templates(...) ?: DEFAULT` 4 times). | tree, shell, suggestions, templates | Non-null `...OrDefault` on the reader; delete the two pass-through use cases. | S |
 | X12 | **Word lists outside the chat:** `Countries`/`CountryNames`, `SourceTrust.NOT` and `MemoryCheck` in core (used only by the chat); `MODES` and `PERIODS` in `shell/data/chat`. | core, shell | Match enum values for modes and periods; move the rest to chat and replace them as `NamedInTalk` and `PageSources` were. | M |
 
+**Outcome X12.** `Countries`/`CountryNames`, `SourceTrust` and `MemoryCheck` moved from core to the chat, unchanged,
+as the only reader of each. `MODES` was already gone (B5). `PERIODS` in `shell/data/chat/VaultActionFinder.kt` stays:
+matching the enum's values would drop its Spanish names for the periods, and no tool of the app fills
+`ActionStep.period` today (only the jvmTest `EvalTools` asks for one), so the list could go whole once that is
+confirmed; left for the chat work.
+
 ## Architecture
 
 | ID | Where | What | Fix | Size |
@@ -65,6 +71,12 @@ the cross-cutting items below. Fixing them first makes most per-area duplication
 | A12 | `vault/presentation/welcome/WelcomeViewModel.kt` | The reference screen passes four lambdas instead of the host pattern of ARCHITECTURE §4. | `WelcomeHost : ViewModelHost`. | S |
 | A13 | `shell/presentation/tabs/` | Each tab repeats open-and-reveal, "note rewritten" to every editor and "is this tab shown"; `WorkspaceViewModels` exposes the raw editors beside `PaneEditors`. | Three methods on `WorkspaceViewModels`. | S–M |
 
+**Outcome A8.** `NewNoteDefaults.preferences` and `VaultActionRunner.newNoteDefaults` are nullable the same way and
+were left: they are not among the item's three, and the second is the chat's.
+
+**Outcome A13.** `WorkspaceViewModels.editors` stays public: the window, its callbacks and the tree's followers pick
+an editor by pane, which the three new methods do not cover.
+
 ## Simplicity
 
 | ID | Where | What | Fix | Size |
@@ -79,6 +91,23 @@ the cross-cutting items below. Fixing them first makes most per-area duplication
 | S8 | `cards/` | Words, links, "name: value" and yes/no each parsed two or three ways; `StudiedText.of` near 60 lines with parallel lists; a shadowed parameter. | One `CardPatterns`; small records; rename. | M |
 | S9 | jvmMain `LlamaLlmEngine`, `LlamaTextEmbedder` | The same model lifecycle twice; a three-state `tokensOf`; an orphan KDoc; the file near the cap. | `IdleNativeModel<T>`; `withModels` and `withRoom`; `LlamaParameters`. | M |
 | S10 | Names | Two `CardWords`, two `StudyDeck`; midnight maths copied in Tasks and Suggestions; history comments with dates in the editor (14). | Rename; `LocalCalendar.untilNextMidnight`; history to docs. | S |
+
+**Outcome S8.** The "name: value" rules stay two, side by side in `CardPatterns`: `NAMED_FACT` for a fact in the text
+(a name of letters) and `PROPERTY` for a property's line (any name a property may have); one rule would change which
+lines the cards' model is asked about. `StudiedText`'s word that "says" something (two letters or more) and
+`ParallelSections`' label are other questions and stay theirs.
+
+**Outcome S9.** `IdleNativeModel<T>` was left: the chat engine counts the calls running side by side and reloads on a
+new setup, the embedder runs one call at a time on its own thread under one lock, so one class would carry a switch
+for each; and the lifecycle is only checked by the real models, which are not run now (no GPU runs until the chat
+goal is done). `withModels`/`withRoom` and `LlamaParameters` are done.
+
+**Outcome S10.** The midnight maths is `LocalMoment.untilNextMidnight`, not on `LocalCalendar`: an interface here
+has no bodies nor extensions (`GUIDELINES.md` §1). Outside the editor, the dated history comments of the cards, charts, clips and AI code moved to
+`docs/feature-history-notes.md`. Those of core, shell, settings, tree, sync, query, vault, documents, suggestions,
+graph, di and the chat (about 145) were left: other branches of this review are rewriting those files now, and the
+comments are to move once they land. Dates that are examples (`CalendarDate`), names of documents
+(`docs/spikes/2026-11-07-...`) or what the code still reads (`ModelSize`'s old "large") are not history and stay.
 
 ## Order proposed
 
