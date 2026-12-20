@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.NoteDocument
 
 /**
@@ -20,27 +22,17 @@ internal object NoteEntries {
 
     fun of(text: String): List<Entry> {
         // The frontmatter's lists are no entries: "tags:" then "- book" in a block.
-        val lines = NoteDocument
-            .fromText(text = text)
-            .body
-            .lineSequence()
-            .map { it.trim() }
-            .toList()
+        val written = NoteDocument.fromText(text = text).body.lines()
 
         // A line inside a fenced block of code is neither a heading nor an entry.
-        val fenced = lines
-            .runningFold(initial = false) { isIn, line ->
-                if (line.startsWith(prefix = FENCE)) !isIn else isIn
-            }
-            .drop(n = 1)
-            .zip(other = lines) { isIn, line ->
-                isIn || line.startsWith(prefix = FENCE)
-            }
+        val fences = FenceTracker()
+        val fenced = written.map { fences.read(text = it) }
+        val lines = written.map { it.trim() }
 
         val sections = lines
             .zip(other = fenced)
             .runningFold(initial = Section()) { section, (line, isFenced) ->
-                val isHeading = !isFenced && HEADING.containsMatchIn(input = line)
+                val isHeading = !isFenced && LineMarks.of(line = line).isSectionHeading
 
                 if (isHeading) {
                     Section(
@@ -75,23 +67,29 @@ internal object NoteEntries {
     }
 
     // A list item, a task, a numbered item or a table row that writes something: neither the table's rule nor an
-    // empty row.
+    // empty row. A quote's lines, a callout's too, are left as written: the chat changes the note's own lists.
     private fun isEntry(line: String): Boolean {
-        val isRow = line.startsWith(prefix = ROW) && line.any { it !in RULE }
-        return isRow || ITEM.containsMatchIn(input = line)
+        val marks = LineMarks.of(line = line)
+        val isRow = marks.isTableRow && line.any { it !in RULE }
+        val isItem = marks.isListItem && marks.text.isNotBlank()
+        return marks.quoteDepth == 0 && (isRow || isItem)
     }
 
     // The row under a table's heading row: its cells hold only dashes and colons, a dash at least ("|---|:-:|"),
     // while an empty row ("|  |  |") holds none.
     private fun isRule(line: String): Boolean =
-        line.startsWith(prefix = ROW) &&
+        LineMarks.of(line = line).isTableRow &&
             line.all { it in RULE } &&
             DASH in line
 
-    private fun kindOf(line: String): NoteEntryKind = when {
-        line.startsWith(prefix = ROW) -> NoteEntryKind.ROW
-        TASK.containsMatchIn(input = line) -> NoteEntryKind.TASK
-        else -> NoteEntryKind.ITEM
+    private fun kindOf(line: String): NoteEntryKind {
+        val marks = LineMarks.of(line = line)
+
+        return when {
+            marks.isTableRow -> NoteEntryKind.ROW
+            marks.isTask -> NoteEntryKind.TASK
+            else -> NoteEntryKind.ITEM
+        }
     }
 
     private data class Section(
@@ -99,13 +97,6 @@ internal object NoteEntries {
         val number: Int = 0
     )
 
-    private val TASK = Regex(pattern = "^[-*+]\\s\\[.]\\s")
-    private val ITEM = Regex(pattern = "^([-*+]\\s|\\d+[.)]\\s)")
-
-    // A heading is "#" to "######" then a space: "#pedidos" is a tag.
-    private val HEADING = Regex(pattern = "^#{1,6}\\s")
-    private const val FENCE = "```"
-    private const val ROW = "|"
     private const val RULE = "|-: "
     private const val DASH = '-'
     private const val SHOWN = 140
