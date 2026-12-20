@@ -32,7 +32,6 @@ import app.notekea.core.presentation.designsystem.theme.NoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
@@ -63,6 +62,7 @@ import app.notekea.shell.presentation.workspace.VaultWorkspace
 import app.notekea.shell.presentation.workspace.WorkspaceState
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
+import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.sync.presentation.SyncStatusViewModel
 import app.notekea.tasks.presentation.TasksViewModel
 import app.notekea.templates.presentation.TemplatePickerContent

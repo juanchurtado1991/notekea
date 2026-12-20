@@ -28,9 +28,6 @@ sealed interface EditorIntent {
     /** Files: pasting, dropping, attaching, opening and locating them, and compressing videos. */
     sealed interface Attachment : EditorIntent
 
-    /** The side panel beside the editor, which its own host handles (`SidePanelHost`). */
-    sealed interface SidePanel : EditorIntent
-
     /** A study card written by hand ([CardDraft]). */
     sealed interface Card : EditorIntent
 
@@ -201,18 +198,6 @@ sealed interface EditorIntent {
         val range: IntRange,
         val isShownOnly: Boolean = false
     ) : Navigation
-
-    /**
-     * `Mod+Shift+O`: the outline takes the keyboard, showing the side panel and opening the outline first if they were
-     * not. The side panel belongs to the tabs around the editor, which handle this and the next four.
-     */
-    data object OnOutlineFocusRequest : SidePanel
-
-    /** `Mod+Shift+\` or the panel's button: show or hide the panel on the right of the editor. */
-    data object OnSidePanelToggle : SidePanel
-
-    /** The user finished dragging the side panel's edge to [widthDp]. */
-    data class OnSidePanelResize(val widthDp: Int) : SidePanel
 
     /** The header's arrows of a daily note: the daily note before ([step] -1) or after ([step] 1) is opened. */
     data class OnDayStep(val step: Int) : Navigation

@@ -22,8 +22,6 @@ import app.notekea.core.presentation.platform.LocalChartPicture
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.editor.presentation.EditorScreen
 import app.notekea.editor.presentation.model.SaveStatus
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
-import app.notekea.editor.presentation.sidepanel.WithSidePanel
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
@@ -44,6 +42,8 @@ import app.notekea.shell.presentation.tabs.FollowQueryBlocks
 import app.notekea.shell.presentation.tabs.SuggestionsTab
 import app.notekea.shell.presentation.tabs.TabKind
 import app.notekea.shell.presentation.vaultViewModelKey
+import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
+import app.notekea.shell.presentation.workspace.sidepanel.WithSidePanel
 import app.notekea.suggestions.presentation.SuggestionsViewModel
 import app.notekea.tasks.presentation.TasksContent
 import app.notekea.tree.domain.FolderCards
@@ -365,7 +365,8 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
             onDialog = { dialogs.shown = it }
         ),
         pane = context.panes[pane],
-        sidePanel = context.sidePanel,
+        outlineFocus = context.sidePanel.outline,
+        onHeadingReveal = { context.sidePanel.isOverlayOpen = false },
         isActive = context.workspaceState.workspace.activePane == pane,
         dayNeighbors = state.dayNeighbors.takeIf { state.selectedPath == path },
         isBookmarked = path in state.bookmarks,
