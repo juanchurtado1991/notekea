@@ -12,32 +12,7 @@ import kotlin.test.assertEquals
 
 class NoteEditingUseCasesTest {
     private val store = FakeNoteContentStore()
-    private val openNote = OpenNoteUseCase(noteContentStore = store)
     private val saveNote = SaveNoteUseCase(noteContentStore = store)
-
-    @Test
-    fun `a note opens split into its header and body`() = runTest {
-        store.texts[NOTE] = "---\ntags: [recipe]\n---\n# Arepas\n"
-
-        assertEquals(
-            expected = Outcome.Success(
-                value = NoteDocument(
-                    header = "---\ntags: [recipe]\n---\n",
-                    body = "# Arepas\n",
-                    usesCrLf = false
-                )
-            ),
-            actual = openNote(vaultPath = VAULT, path = NOTE)
-        )
-    }
-
-    @Test
-    fun `a note that cannot be read does not open`() = runTest {
-        assertEquals(
-            expected = Outcome.Failure(error = NotesError.EntryMissing(path = NOTE.value)),
-            actual = openNote(vaultPath = VAULT, path = NOTE)
-        )
-    }
 
     @Test
     fun `saving writes the header untouched and returns the text written`() = runTest {
@@ -159,7 +134,7 @@ class NoteEditingUseCasesTest {
         assertEquals(
             expected = Triple<Any, Any, Any>(failure, failure, ORIGINAL),
             actual = Triple(
-                openNote(vaultPath = VAULT, path = NOTE),
+                store.readText(vaultPath = VAULT, path = NOTE),
                 saved,
                 store.texts.getValue(NOTE)
             )

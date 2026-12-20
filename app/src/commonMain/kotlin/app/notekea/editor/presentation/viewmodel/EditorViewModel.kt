@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.viewmodel
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
@@ -11,7 +12,6 @@ import app.notekea.core.presentation.ViewModelHost
 import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.domain.OpenNoteUseCase
 import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
@@ -39,7 +39,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class EditorViewModel(
     private val vaultPath: String,
-    private val openNote: OpenNoteUseCase,
+    noteContentStore: NoteContentStore,
     saveNote: SaveNoteUseCase,
     observeNoteOnDisk: ObserveNoteOnDiskUseCase,
     renameAndUpdateLinks: RenameAndUpdateLinksUseCase,
@@ -78,7 +78,7 @@ class EditorViewModel(
     )
     private val properties = EditorProperties(host, saving, noteInfo, propertyTools.preferences)
     private val disk =
-        EditorDisk(host, vaultPath, openNote, observeNoteOnDisk, saving) { autosaveJob?.cancel() }
+        EditorDisk(host, vaultPath, noteContentStore, observeNoteOnDisk, saving) { autosaveJob?.cancel() }
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host = host, textEdits = textEdits)
@@ -389,7 +389,7 @@ class EditorViewModel(
 
         if (path == null) return
 
-        when (val outcome = openNote(vaultPath = vaultPath, path = path)) {
+        when (val outcome = disk.read(path = path)) {
             is Outcome.Failure -> {
                 reduce { it.copy(isLoading = false, loadError = outcome.error) }
             }
