@@ -40,4 +40,15 @@ class DocumentBlockTest {
             actual = DocumentBlock.of(text = "| Pass|40 |\n| a \\| b | c |").map { it.text }
         )
     }
+
+    // Review of 2026-12-20: only a rule written "| ---" was left out; "|---|---|" and "| :-- | --: |" showed as rows.
+    @Test
+    fun `a table's rule is left out however its cells are written`() {
+        val text = "| Item | Cost |\n|---|---|\n| Pass | 40 |\n| :-- | --: |\n| Bus | 2 |"
+
+        assertEquals(
+            expected = listOf("Item   Cost", "Pass   40", "Bus   2"),
+            actual = DocumentBlock.of(text = text).map { it.text }
+        )
+    }
 }

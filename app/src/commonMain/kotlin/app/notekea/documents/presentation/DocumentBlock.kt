@@ -14,8 +14,6 @@ data class DocumentBlock(
     val isTableRow: Boolean = false
 ) {
     companion object {
-        private const val TABLE_RULE = "| ---"
-
         /** The blocks of [text]: one per paragraph or line of a list or table; a table's rule line left out. */
         fun of(text: String): List<DocumentBlock> {
             val blocks = mutableListOf<DocumentBlock>()
@@ -24,7 +22,7 @@ data class DocumentBlock(
             text.split("\n").forEach { line ->
                 val range = offset until offset + line.length
                 offset += line.length + 1
-                val isSkipped = line.isBlank() || line.startsWith(prefix = TABLE_RULE)
+                val isSkipped = line.isBlank() || TableRow.isDelimiterRow(line = line)
                 if (isSkipped) return@forEach
 
                 val heading = MarkdownSyntax.HEADING.matchEntire(input = line)
