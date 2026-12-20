@@ -86,9 +86,8 @@ internal class EditorFocus(
 
     /** The text of [path] (the open note when null) takes the keyboard now if it is open, or once it opens. */
     fun request(path: RelativePath?) {
-        textEdits.releasePickerSelection(isCancelled = path == null)
+        textEdits.releasePickerSelection(isCancelled = false)
         val target = path ?: host.state.value.notePath ?: return
-
         if (host.state.value.isOpen(path = target)) focusText() else pending = target
     }
 

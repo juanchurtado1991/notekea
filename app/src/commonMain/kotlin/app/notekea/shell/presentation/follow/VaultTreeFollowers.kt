@@ -12,7 +12,6 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.resources.Res
@@ -27,6 +26,7 @@ import app.notekea.shell.presentation.workspace.WorkspaceEffect
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceShortcuts
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
+import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.templates.presentation.TemplatePickerEffect
 import app.notekea.templates.presentation.TemplatePickerIntent
 import app.notekea.templates.presentation.TemplatePickerViewModel
@@ -284,13 +284,11 @@ internal fun followSwitcherEffect(
                 source = editors.active.state.value.notePath
             )
 
-            editors.active.onIntent(EditorIntent.OnFormat(action = link))
+            editors.active.onIntent(EditorIntent.OnNotePicked(link = link))
         }
 
         QuickSwitcherEffect.Dismissed -> {
-            editors.active.onIntent(
-                intent = EditorIntent.OnFocusRequest()
-            )
+            editors.active.onIntent(intent = EditorIntent.OnPickerDismissed)
         }
     }
 }
@@ -359,7 +357,7 @@ internal fun FollowTagPicker(
                 }
 
                 TagPickerEffect.Dismissed -> {
-                    EditorIntent.OnFocusRequest()
+                    EditorIntent.OnPickerDismissed
                 }
             }
 
@@ -414,9 +412,7 @@ internal fun FollowTemplatePicker(
                 }
 
                 TemplatePickerEffect.Dismissed -> {
-                    currentEditor.onIntent(
-                        intent = EditorIntent.OnFocusRequest()
-                    )
+                    currentEditor.onIntent(intent = EditorIntent.OnPickerDismissed)
                 }
             }
         }

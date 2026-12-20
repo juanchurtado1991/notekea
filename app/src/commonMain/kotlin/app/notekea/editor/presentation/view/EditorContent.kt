@@ -33,6 +33,7 @@ import app.notekea.editor.presentation.model.EditorHeaderData
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
+import app.notekea.editor.presentation.model.PickerPurpose
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.outline.OutlineTracker
@@ -119,7 +120,7 @@ fun EditorContent(
 
     state
         .pieceDraft
-        ?.takeUnless { it.isPickingNote }
+        ?.takeUnless { state.pickerPurpose == PickerPurpose.PIECE_LINK }
         ?.let { draft ->
             PieceDialog(
                 draft = draft,
