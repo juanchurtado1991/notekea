@@ -107,6 +107,59 @@ class UnderHeadingsTest {
         )
     }
 
+    // The eleventh review of 2026-12-20: a line indented as code was read as a title's words, so `- new` went above
+    // the code; it is a paragraph's only right under one (`Steps:⏎    make build`).
+    @Test
+    fun `indented code is no title's words but under a paragraph line`() {
+        val sections = listOf(
+            "    npm run build\nRelease\n---\nbody" to "    npm run build\n- new\n\nRelease\n---\nbody",
+            "Steps:\n\n    make build\nRelease\n---\nbody" to "Steps:\n\n    make build\n- new\n\nRelease\n---\nbody",
+            "Steps:\n    make build\nRelease\n---\nbody" to "- new\n\nSteps:\n    make build\nRelease\n---\nbody"
+        )
+
+        assertEquals(
+            expected = sections.map { "## Plan\n${it.second}" },
+            actual = sections.map {
+                placed(before = "## Plan\n${it.first}", added = "## Plan\n- new")
+            }
+        )
+    }
+
+    // The eleventh review of 2026-12-20: a header on an indented line under a list item, a blank line between them or
+    // not, held rows of any indent; its table holds rows indented to the item's words only, as GFM reads it.
+    @Test
+    fun `an indented header under an item holds rows indented to its words only`() {
+        val items = listOf("- item\n", "- item\n\n")
+        val table = "  | a | b |\n  | - | - |\n"
+
+        assertEquals(
+            expected = items.map { "## Plan\n$it$table- new\n\n| 1 | 2 |\n---\nbody" },
+            actual = items.map {
+                placed(before = "## Plan\n$it$table| 1 | 2 |\n---\nbody", added = "## Plan\n- new")
+            }
+        )
+    }
+
+    // The eleventh review of 2026-12-20: each row of a title's paragraph walked up the rows above it again, so 20000
+    // rows of no table, or under a header of more cells than its delimiter row, took minutes; each run is read once.
+    @Test
+    fun `a long paragraph of rows is read once, not once per row`() {
+        val rows = (1..LONGER_TABLE).joinToString(separator = "") { "| [[Item $it]] | $it |\n" }
+        val heads = listOf("", "| a | b | c |\n| - | - |\n")
+        val mark = TimeSource.Monotonic.markNow()
+
+        val texts = heads.map {
+            placed(before = "## Budget\n$it$rows---\n\n## Next\nx", added = "## Budget\n- new")
+        }
+
+        assertEquals(
+            expected = heads.map { "## Budget\n- new\n\n$it$rows---" },
+            actual = texts.map { it.substringBefore("\n\n## Next") }
+        )
+
+        assertTrue(actual = mark.elapsedNow() < LONG_TABLE_TIME)
+    }
+
     private fun placed(before: String, added: String): String = UnderHeadings.placed(
         before = before,
         added = added
@@ -114,6 +167,7 @@ class UnderHeadingsTest {
 
     private companion object {
         const val LONG_TABLE = 5000
+        const val LONGER_TABLE = 20000
         val LONG_TABLE_TIME = 3.seconds
     }
 }

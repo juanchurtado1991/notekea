@@ -6,6 +6,9 @@ object MarkdownBlocks {
     const val FENCE_CHARS = "`~"
     private const val BACKTICK = '`'
     private const val RULE_CHARS = "-*_"
+
+    // CommonMark's tab stop, and the indent that makes code.
+    private const val TAB_STOP = 4
     private const val SETEXT_ONE_CHAR = '='
     private val SETEXT_UNDERLINE = Regex(pattern = "^ {0,3}(=+|-+)[ \\t]*$")
     private val HARD_BREAK = Regex(pattern = "(?: {2,}|\\\\)$")
@@ -117,6 +120,24 @@ object MarkdownBlocks {
         isSetextText(line = line, isTableRow = isTableRow) &&
             !isRule(line = line) &&
             setextLevelOf(line = line) == 0
+
+    /**
+     * Whether [line] is indented as code: four columns or more before its words, a tab to the next four. Where no
+     * paragraph goes on above it, it opens indented code, as CommonMark reads it.
+     */
+    fun isCodeIndented(line: String): Boolean {
+        var column = 0
+
+        for (char in line) {
+            column = when (char) {
+                ' ' -> column + 1
+                '\t' -> column + TAB_STOP - column % TAB_STOP
+                else -> return column >= TAB_STOP
+            }
+        }
+
+        return false
+    }
 
     /** Whether [line] ends in CommonMark's hard line break: two spaces or more, or a backslash. */
     fun endsInHardBreak(line: String): Boolean = HARD_BREAK.containsMatchIn(input = line)
