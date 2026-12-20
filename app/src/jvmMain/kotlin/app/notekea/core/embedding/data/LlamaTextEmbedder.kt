@@ -1,5 +1,6 @@
 package app.notekea.core.embedding.data
 
+import app.notekea.core.data.LlamaParameters
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
@@ -20,7 +21,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.ladenthin.llama.LlamaModel
-import net.ladenthin.llama.parameters.ModelParameters
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Executors
@@ -145,22 +145,16 @@ class LlamaTextEmbedder(
     private fun load(): LlamaModel? {
         if (!Files.isRegularFile(Path.of(modelPath))) return null
 
-        System.setProperty(
-            NATIVE_FOLDER_PROPERTY,
-            Files.createDirectories(Path.of(nativeFolder)).toString()
-        )
+        LlamaParameters.extractTo(nativeFolder = nativeFolder)
 
-        val parameters = ModelParameters()
-            .setModel(modelPath)
+        // On the CPU always: the vectors stay the ones indexed, and the GPU is left to the chat model.
+        val parameters = LlamaParameters
+            .of(modelPath = modelPath, isOnGpu = false)
             .enableEmbedding()
-            // On the CPU always: the vectors stay the ones indexed, and the GPU is left to the chat model.
             .setGpuLayers(0)
-            // No GPU device at all: llama.cpp otherwise keeps one in use with no layer on it, and its buffers too.
-            .setDevices(NO_DEVICES)
             .setCtxSize(CONTEXT_TOKENS)
             .setBatchSize(CONTEXT_TOKENS)
             .setUbatchSize(CONTEXT_TOKENS)
-            .setLogVerbosity(ERRORS_ONLY)
 
         return LlamaModel(parameters).also { model = it }
     }
@@ -186,17 +180,12 @@ class LlamaTextEmbedder(
 
         private const val ENGINE_VERSION = "llama.cpp-b11968"
         private const val CONTEXT_TOKENS = 512
-        private const val NO_DEVICES = "none"
         private val CLOSE_WAIT = 2.seconds
         private const val DIMENSIONS = 384
 
         // The model adds a token at each end of every text, inside its context.
         private const val SPECIAL_TOKENS = 2
         private const val IDLE_MILLIS = 3 * 60_000L
-
-        // llama.cpp's default level logs every text it embeds: the notes' words stay out of the logs.
-        private const val ERRORS_ONLY = 1
-        private const val NATIVE_FOLDER_PROPERTY = "net.ladenthin.llama.tmpdir"
         private const val THREAD_NAME = "notekea-embedding-model"
         private const val LOG_TAG = "LlamaTextEmbedder"
         private const val ENGINE_FAILED_MESSAGE = "The embedding model failed"
