@@ -45,4 +45,16 @@ class TitleHeadingTest {
             actual = NoteBlocks.of(text = text).at(offset = start)
         )
     }
+
+    // Read by LineMarks: a heading closed by `#`, written after a tab or indented repeats the name too; `#Arepas` is
+    // a tag.
+    @Test
+    fun `a title heading may be closed by its marks or written after a tab`() {
+        assertEquals(
+            expected = listOf(11, 9, null, 10),
+            actual = listOf("# Arepas #\nText", "#\tArepas\nText", "#Arepas\nText", " # Arepas\nText").map {
+                TitleHeading.endOf(text = it, title = "Arepas")
+            }
+        )
+    }
 }
