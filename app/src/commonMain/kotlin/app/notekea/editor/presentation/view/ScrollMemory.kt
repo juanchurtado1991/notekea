@@ -1,4 +1,4 @@
-package app.notekea.editor.presentation.viewmodel
+package app.notekea.editor.presentation.view
 
 import app.notekea.core.notes.domain.RelativePath
 

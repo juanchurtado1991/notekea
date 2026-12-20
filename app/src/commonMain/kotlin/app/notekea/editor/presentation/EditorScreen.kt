@@ -28,7 +28,6 @@ import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.view.EditorContent
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
-import app.notekea.editor.presentation.viewmodel.EditorCallbacks
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import kotlinx.coroutines.channels.Channel
 

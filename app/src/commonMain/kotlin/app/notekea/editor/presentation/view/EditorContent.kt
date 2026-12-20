@@ -36,7 +36,6 @@ import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.outline.OutlineTracker
-import app.notekea.editor.presentation.viewmodel.ScrollMemory
 import app.notekea.resources.Res
 import app.notekea.resources.editor_find_count
 import app.notekea.resources.editor_find_none
