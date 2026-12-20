@@ -12,6 +12,8 @@ import app.notekea.core.platform.domain.DialogButtonOrder
 data class ModelManagerState(
     val isLoading: Boolean = true,
     val hasLoadFailed: Boolean = false,
+    /** Use or Delete failed: the models stay shown, with a line saying so. */
+    val hasChangeFailed: Boolean = false,
     val memoryGb: Int = 0,
     val models: List<ModelRow> = emptyList(),
     val recommended: ModelSize? = null,
