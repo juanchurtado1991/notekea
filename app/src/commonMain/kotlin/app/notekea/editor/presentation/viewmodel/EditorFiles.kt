@@ -17,16 +17,12 @@ import app.notekea.editor.presentation.attachments.EditorAttachments
 import app.notekea.editor.presentation.markdown.CellInput
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * The files of the open note: what it embeds, resolved a moment after the last change; a pasted image and dropped or
- * picked files attached and embedded where the selection was (a big video compressed first, [EditorVideos]); a file
- * opened with its app; a missing one located.
- * Reading the clipboard, the picker and copying take time: when another note opened meanwhile, the edit is dropped.
+ * The files of the open note: what it embeds, read once typing pauses; pasted, dropped or picked files attached where
+ * the selection was (a big video compressed first, [EditorVideos]); a file opened with its app; a missing one located.
+ * The clipboard, the picker and copying take time: when another note opened meanwhile, the edit is dropped.
  */
 internal class EditorFiles(
     private val host: EditorHost,
@@ -51,7 +47,6 @@ internal class EditorFiles(
         textEdits = textEdits,
         validateFileName = tools.validateFileName
     )
-    private var attachmentsJob: Job? = null
 
     fun onIntent(intent: EditorIntent.Attachment) {
         when (intent) {
@@ -71,28 +66,23 @@ internal class EditorFiles(
     /** Lists the vault's files again when another note opens: one may have been added outside Notekea. */
     fun forgetFiles() = attachments.forgetFiles()
 
-    /** The files [body] embeds, resolved and read a moment after the last change, so typing is never held up. */
-    fun update(body: String) {
+    /**
+     * Reads the files that [body], the open note's text once typing paused, embeds: resolved, then the pictures of its
+     * PDFs and videos, each made once. Shown only if the same note is still open.
+     */
+    suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
-        attachmentsJob?.cancel()
+        val views = attachments.viewsOf(note = note, text = body)
 
-        attachmentsJob = host.launch {
-            delay(duration = PAUSE)
+        host.reduce {
+            if (it.notePath == note) it.copy(attachments = views) else it
+        }
 
-            val views = attachments.viewsOf(note = note, text = body)
+        if (!attachments.makePosters(views = views)) return
+        val pictured = attachments.viewsOf(note = note, text = body)
 
-            host.reduce {
-                if (it.notePath == note) it.copy(attachments = views) else it
-            }
-
-            // The pictures of its PDFs and videos come after the note shows, each made once.
-            if (!attachments.makePosters(views = views)) return@launch
-
-            val pictured = attachments.viewsOf(note = note, text = body)
-
-            host.reduce {
-                if (it.notePath == note) it.copy(attachments = pictured) else it
-            }
+        host.reduce {
+            if (it.notePath == note) it.copy(attachments = pictured) else it
         }
     }
 
@@ -280,9 +270,5 @@ internal class EditorFiles(
                 }
             }
         }
-    }
-
-    companion object {
-        private val PAUSE = 150.milliseconds
     }
 }

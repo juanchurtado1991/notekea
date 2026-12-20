@@ -7,15 +7,13 @@ import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.presentation.viewmodel.EditorDates
 import app.notekea.editor.presentation.viewmodel.EditorHost
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import app.notekea.editor.presentation.viewmodel.EditorReadings
 import kotlinx.coroutines.withContext
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * What the editor tells about the open note besides its text: its outline, and what it holds and when
- * its file was created and modified for Note info. The outline
- * and the counts are found a moment after the last keystroke, so typing is never held up.
+ * its file was created and modified for Note info. The outline and the counts are read once typing pauses
+ * ([EditorReadings] decides when), so typing is never held up.
  */
 internal class EditorNoteInfo(
     private val host: EditorHost,
@@ -24,42 +22,29 @@ internal class EditorNoteInfo(
     private val dates: EditorDates
 ) {
     private val outlineFinder = OutlineFinder()
-    private var outlineJob: Job? = null
-    private var statsJob: Job? = null
 
-    /** The headings of [body], and whether it is a deck's, found a moment after the last change. */
-    fun updateOutline(body: String) {
+    /**
+     * Reads [body], the open note's text once typing paused: its headings and whether it is a deck's, then what it
+     * holds, counted away from the UI thread (links are parsed). Shown only if the same note is still open.
+     */
+    suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
-        outlineJob?.cancel()
+        val outline = outlineFinder.headings(text = body)
+        val properties = host.state.value.propertiesSource
+        val isDeck = StudyDeck.isTagged(text = properties) || StudyDeck.isTagged(text = body)
 
-        outlineJob = host.launch {
-            delay(duration = PAUSE)
-            val outline = outlineFinder.headings(text = body)
-            val properties = host.state.value.propertiesSource
-            val isDeck = StudyDeck.isTagged(text = properties) || StudyDeck.isTagged(text = body)
-
-            host.reduce {
-                if (it.notePath == note) it.copy(outline = outline, isDeck = isDeck) else it
-            }
+        host.reduce {
+            if (it.notePath == note) it.copy(outline = outline, isDeck = isDeck) else it
         }
-    }
 
-    /** Counts what the note holds once typing pauses, away from the UI thread (links are parsed). */
-    fun updateStats(body: String) {
-        val note = host.state.value.notePath ?: return
-        statsJob?.cancel()
+        val tags = propertyTagsOf(content = host.state.value.properties)
 
-        statsJob = host.launch {
-            delay(duration = PAUSE)
-            val tags = propertyTagsOf(content = host.state.value.properties)
+        val stats = withContext(context = noteInfoTools.dispatchers.default) {
+            noteInfoTools.getNoteStats(body = body, propertyTags = tags)
+        }
 
-            val stats = withContext(context = noteInfoTools.dispatchers.default) {
-                noteInfoTools.getNoteStats(body = body, propertyTags = tags)
-            }
-
-            host.reduce {
-                if (it.notePath == note) it.copy(info = it.info.copy(stats = stats)) else it
-            }
+        host.reduce {
+            if (it.notePath == note) it.copy(info = it.info.copy(stats = stats)) else it
         }
     }
 
@@ -90,8 +75,4 @@ internal class EditorNoteInfo(
             .orEmpty()
             .filter { PropertyKeys.isTags(key = it.key) }
             .flatMap { (it.value as? PropertyValue.Items)?.items.orEmpty() }
-
-    companion object {
-        private val PAUSE = 150.milliseconds
-    }
 }
