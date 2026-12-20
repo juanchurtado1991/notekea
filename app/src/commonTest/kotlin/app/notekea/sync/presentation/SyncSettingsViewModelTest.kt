@@ -204,6 +204,13 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `Connect can be clicked again after connecting threw`() = runTest(testDispatcher) {
+        tokens.isLocked = true
+        val state = connect(viewModel = viewModel(), url = URL, token = "secret")
+        assertEquals(expected = false, actual = state.isBusy)
+    }
+
     private companion object {
         const val VAULT = "/vaults/Notes"
         const val URL = "https://example.com/notes.git"
