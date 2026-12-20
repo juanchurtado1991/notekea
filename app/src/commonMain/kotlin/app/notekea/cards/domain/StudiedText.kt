@@ -1,6 +1,8 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
@@ -90,7 +92,7 @@ internal class StudiedText private constructor(
             val (name, value) = match.destructured
             val isShown = name.lowercase().startsWith(prefix = "cssclass")
             // Obsidian writes a property's links quoted, and a list of them in brackets.
-            val unlinked = CardPatterns.LINK.replace(input = value, replacement = "")
+            val unlinked = MarkdownPatterns.LINK.replace(input = value, replacement = "")
             val said = CardPatterns.ADDRESS.replace(input = unlinked, replacement = "")
             val isLinkAlone = LIST_MARKS.matches(input = said)
             val isFlag = CardPatterns.isFlag(value = value)
@@ -122,21 +124,10 @@ internal class StudiedText private constructor(
         // The headings [line] is under: with itself when it is a heading, after those [above] it of a higher level
         // ("# A", "### B", "### C" puts C under A, not under B).
         private fun headingsAt(line: String, above: List<Heading>): List<Heading> {
-            val marks = HEADING
-                .find(input = line)
-                ?.groupValues
-                ?.get(index = 1)
-                ?: return above
-
-            val title = CLOSING
-                .replace(
-                    input = line.trim().drop(n = marks.length),
-                    replacement = ""
-                )
-                .trim()
-
-            val higher = above.filter { it.level < marks.length }
-            return higher + Heading(level = marks.length, title = title)
+            val marks = LineMarks.of(line = line)
+            if (!marks.isSectionHeading) return above
+            val higher = above.filter { it.level < marks.headingLevel }
+            return higher + Heading(level = marks.headingLevel, title = marks.headingTitle)
         }
 
         // A line nobody studies: a card already, a task, a line that starts with a date, links and nothing else (an
@@ -144,8 +135,9 @@ internal class StudiedText private constructor(
         private fun isLeftOut(line: String): Boolean {
             val isCard = CardFormat.isCardLine(line = line)
             val isTask = TASKS.markerIn(line = line, lineStart = 0) != null
-            val isDated = DATED.containsMatchIn(input = line)
-            val isIndex = LINKS_ALONE.matches(input = line)
+            val said = LineMarks.of(line = line).text
+            val isDated = DATED.containsMatchIn(input = said)
+            val isIndex = LINKS_ALONE.matches(input = said)
             val isBlank = BLANK.containsMatchIn(input = line)
 
             return isCard ||
@@ -159,10 +151,10 @@ internal class StudiedText private constructor(
         // be found in the note again; a line of short pieces only ("Dr. Paz. Sala 2. 9:00.") is one, and a short
         // fact by its name whole ("servings: 6").
         private fun sentencesOf(line: String): List<String> {
-            if (HEADING.containsMatchIn(input = line)) return emptyList()
+            val marks = LineMarks.of(line = line)
+            if (marks.isSectionHeading) return emptyList()
 
-            val unmarked = MARK.replace(input = line, replacement = "")
-            val written = unmarked.trim(TABLE_EDGE, ' ')
+            val written = marks.text.trim(TABLE_EDGE, ' ')
 
             return written
                 .split(SENTENCE_END)
@@ -181,18 +173,12 @@ internal class StudiedText private constructor(
         private val LIST_MARKS = Regex(pattern = "[\\s\"',\\[\\]]*")
         private const val TABLE_EDGE = '|'
         private val TASKS = TaskFinder()
-        private val HEADING = Regex(pattern = "^\\s*(#{1,6})\\s")
-        private val CLOSING = Regex(pattern = "\\s+#+\\s*$")
-        private val MARK =
-            Regex(pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)])\\s+(?:\\[.]\\s+)?)?")
         private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
 
-        // A line of links and what joins them, after its quote, list or table mark: "- [[Outline]]",
+        // A line of links and what joins them, past its marks (LineMarks): "- [[Outline]]",
         // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |"; an image or embed alone too.
-        private val LINKS_ALONE = Regex(
-            pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)]|\\|)\\s+)?" +
-                "(?:${CardPatterns.LINK.pattern}(?:[\\s·,;|/–—-]|→)*)+\\s*$"
-        )
+        private val LINKS_ALONE =
+            Regex(pattern = "^(?:${MarkdownPatterns.LINK_PATTERN}(?:[\\s·,;|/–—-]|→)*)+\\s*$")
 
         // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
         // "[NOMBRE DEL INQUILINO]", "{{date}}"; a link and a task's box are no blank.
@@ -200,11 +186,9 @@ internal class StudiedText private constructor(
             pattern = "(?<!\\[)\\[\\p{Lu}[\\p{Lu} _-]{2,}](?![\\](])|\\{\\{[^}]+}}"
         )
 
-        // A date where a line's text starts, after its quote, list or table mark and what emphasises or links it:
+        // A date where a line's text starts, past its marks (LineMarks) and what emphasises or links it:
         // "- 2026-11-02 — ice: $370", "| 02/11/2026 | water | $57 |", "- **2026-11-02**: …", "- [[2026-11-02]] …".
-        private val DATED = Regex(
-            pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)]|\\|)\\s+)?[*_\\[]*" +
-                "(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4})(?!\\d)"
-        )
+        private val DATED =
+            Regex(pattern = "^[*_\\[]*(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4})(?!\\d)")
     }
 }

@@ -5,9 +5,6 @@ internal object CardPatterns {
     /** A word: letters and digits together, "Delicias", "40". */
     val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
 
-    /** A link or an embed, of the vault or of Markdown: `[[Rent]]`, `![[plan.png]]`, `[site](https://x.com)`. */
-    val LINK = Regex(pattern = "!?(?:\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\))")
-
     /** An address written out: "https://x.com/a". */
     val ADDRESS = Regex(pattern = "\\w+://\\S+")
 

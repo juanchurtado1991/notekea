@@ -1,5 +1,7 @@
 package app.notekea.cards.domain
 
+import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.CardLine
 import app.notekea.core.notes.domain.RelativePath
@@ -15,7 +17,6 @@ object CardFormat {
 
     private const val HEADING = "\n## Flashcards\n\n"
     private const val SEPARATOR = CardLine.SEPARATOR
-    private const val FENCE = "```"
     private val SCHEDULE = CardLine.SCHEDULE
 
     // The sentence a card comes from, before its schedule: on its own line it would cost the card its schedule in
@@ -30,10 +31,10 @@ object CardFormat {
         if (!StudyDeck.isTagged(text = text)) return emptyList()
 
         val lines = text.lines()
-        var inCode = false
+        val fences = FenceTracker()
 
         return lines.mapIndexedNotNull { index, line ->
-            if (line.trimStart().startsWith(prefix = FENCE)) inCode = !inCode
+            val inCode = fences.read(text = line)
             if (inCode || SEPARATOR !in line) return@mapIndexedNotNull null
 
             cardOf(
@@ -141,7 +142,7 @@ object CardFormat {
             ?.get(index = 1)
             ?: return false
 
-        val unlinked = CardPatterns.LINK.replace(input = value, replacement = "")
+        val unlinked = MarkdownPatterns.LINK.replace(input = value, replacement = "")
         val said = CardPatterns.ADDRESS.replace(input = unlinked, replacement = "")
         val isSaid = said.any { it.isLetterOrDigit() }
         return isSaid && !CardPatterns.isFlag(value = said)
