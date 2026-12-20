@@ -1,5 +1,6 @@
 package app.notekea.clips.data
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
@@ -186,7 +187,7 @@ internal object HtmlMarkdown {
     /** Whether [node] is something a page draws around or inside its text that a note does not keep. */
     fun isLeftOut(node: Node): Boolean = node is Element && isLeftOut(element = node)
 
-    private const val FENCE = "```"
+    private const val FENCE = MarkdownSyntax.FENCE
     private val LINE = Regex(pattern = "\\bline\\b")
     private const val LONG_FENCE = "~~~~"
     private const val BLOCKS_INSIDE =

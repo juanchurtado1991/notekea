@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.llm.domain.LlmEngine
 
 /**
@@ -18,10 +19,10 @@ class SupportCheck(private val llmEngine: LlmEngine) {
 
     /** [line] with only its backed sentences; null when none is. */
     private suspend fun keptOf(line: String, passages: List<String>): String? {
-        val isHeadingOrBlank = line.isBlank() || line.trimStart().startsWith(prefix = "#")
-        if (isHeadingOrBlank) return line
+        val marks = LineMarks.of(line = line)
+        if (line.isBlank() || marks.isHeading) return line
 
-        val marker = MARKER.find(input = line)?.value.orEmpty()
+        val marker = line.substring(startIndex = 0, endIndex = marks.textStart)
 
         val sentences = SENTENCE
             .findAll(input = line.removePrefix(prefix = marker))
@@ -38,12 +39,12 @@ class SupportCheck(private val llmEngine: LlmEngine) {
 
     private fun withoutEmptyHeadings(lines: List<String>): List<String> =
         lines.filterIndexed { index, line ->
-            if (!line.trimStart().startsWith(prefix = "#")) return@filterIndexed true
+            if (!LineMarks.of(line = line).isHeading) return@filterIndexed true
 
             lines
                 .drop(n = index + 1)
                 .takeWhile {
-                    !it.trimStart().startsWith(prefix = "#")
+                    !LineMarks.of(line = it).isHeading
                 }
                 .any { it.isNotBlank() }
         }
@@ -73,7 +74,6 @@ class SupportCheck(private val llmEngine: LlmEngine) {
         const val SUPPORT = -3f
         private const val PASSAGE_CHARS = 700
         private const val MAX_PASSAGES = 40
-        private val MARKER = Regex(pattern = "^\\s*([-*+] |\\d+[.)] )")
         private val SENTENCE = Regex(pattern = "[^.!?]+[.!?]*")
     }
 }

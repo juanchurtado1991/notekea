@@ -6,6 +6,7 @@ import app.notekea.clips.domain.ArticleExtractor
 import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.LineMarks
 import net.dankito.readability4j.Readability4J
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
@@ -75,12 +76,12 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         return ArticleBlocks
             .cleaned(blocks = blocks)
             .filterIndexed { index, block ->
-                val words = block.trimStart('#', ' ')
+                val marks = LineMarks.of(line = block)
 
                 val isTitle =
                     index == 0 &&
-                        block.startsWith(prefix = "#") &&
-                        named.startsWith(prefix = words)
+                        marks.isHeading &&
+                        named.startsWith(prefix = marks.text)
 
                 !isTitle
             }
