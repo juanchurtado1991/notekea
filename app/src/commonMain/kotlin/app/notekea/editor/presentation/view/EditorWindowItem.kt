@@ -56,10 +56,8 @@ internal fun EditorWindowItem(
     marks: TextMarks?,
     modifier: Modifier = Modifier
 ) {
-    val table = page.table
-    val cell = page.cell
-    val underStart = page.underStart
-    val card = page.card
+    val mode = page.mode
+    val cell = (mode as? FieldMode.InCell)?.cell
     val place = remember(page) { CellPlace() }
 
     val frame = if (cell == null) Modifier else cellFrame()
@@ -81,21 +79,21 @@ internal fun EditorWindowItem(
 
             Column {
                 when {
-                    table != null && cell != null -> {
+                    mode is FieldMode.InCell -> {
                         WindowTable(
                             page = page,
-                            table = table,
-                            cell = cell,
+                            table = mode.table,
+                            cell = mode.cell,
                             place = place,
                             attachments = attachments,
                             onIntent = onIntent
                         )
                     }
 
-                    underStart != null -> {
+                    mode is FieldMode.Under -> {
                         WindowBlock(
                             page = page,
-                            underStart = underStart,
+                            underStart = mode.start,
                             attachments = attachments,
                             onIntent = onIntent,
                             marks = marks,
@@ -103,9 +101,9 @@ internal fun EditorWindowItem(
                         )
                     }
 
-                    card != null -> {
+                    mode is FieldMode.OnCard -> {
                         EditorBlockCard(
-                            card = card,
+                            card = mode.card,
                             text = page.items.textOf(
                                 text = page.buffer.text,
                                 block = page.items.window.first
@@ -126,8 +124,8 @@ internal fun EditorWindowItem(
         },
         modifier = modifier.fillMaxWidth().clipToBounds().onPlaced { place.container = it },
         measurePolicy = windowPolicy(
-            isBlockDrawn = page.isBlockDrawn,
-            isCard = card != null,
+            isBlockDrawn = mode !is FieldMode.Blocks,
+            isCard = mode is FieldMode.OnCard,
             place = place,
             cell = cell
         )
