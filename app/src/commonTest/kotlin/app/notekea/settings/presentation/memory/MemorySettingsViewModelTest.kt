@@ -97,6 +97,31 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `everything forgotten twice on one day is kept twice in the trash`() =
+        runTest(testDispatcher) {
+            val viewModel = viewModelOf()
+
+            repeat(times = 2) {
+                store.texts[MemoryNote.PATH] = note
+                files.existing += MemoryNote.PATH
+                viewModel.onIntent(intent = MemorySettingsIntent.OnForgetAll)
+                viewModel.onIntent(intent = MemorySettingsIntent.OnForgetAllConfirm)
+                advanceUntilIdle()
+            }
+
+            val trashed = files.moves.map { it.second.value }
+
+            assertEquals(
+                expected = listOf<Any?>(2, true, false),
+                actual = listOf(
+                    trashed.distinct().size,
+                    trashed.all { it.startsWith(prefix = ".trash/Memory ") },
+                    viewModel.state.value.hasFailed
+                )
+            )
+        }
+
     // The developer's rule of 2026-12-07: the chat reads the pages it finds unless Settings says to ask first.
     @Test
     fun `asking before web pages are read is off, and turned on it is saved and shown`() =
