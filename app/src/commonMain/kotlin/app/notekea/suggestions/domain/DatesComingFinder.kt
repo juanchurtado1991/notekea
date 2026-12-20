@@ -1,5 +1,6 @@
 package app.notekea.suggestions.domain
 
+import app.notekea.core.domain.lineRangeOf
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.templates.DailyNotes
 
@@ -34,7 +35,7 @@ internal class DatesComingFinder {
                             line = line.number,
                             words = line.words,
                             date = date,
-                            place = TextLines.placeOf(text = body, line = line.number)
+                            place = body.lineRangeOf(number = line.number)
                         )
                     }
             }

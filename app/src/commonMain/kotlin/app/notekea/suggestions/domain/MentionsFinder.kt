@@ -1,5 +1,6 @@
 package app.notekea.suggestions.domain
 
+import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
@@ -49,7 +50,7 @@ class MentionsFinder(
 
             if (named.isEmpty()) return@mapNotNull null
             val first = named.first().second
-            val line = TextLines.lineOf(text = body, index = first.first)
+            val line = body.lineNumberAt(index = first.first)
 
             Suggestion.Mentions(
                 path = path,

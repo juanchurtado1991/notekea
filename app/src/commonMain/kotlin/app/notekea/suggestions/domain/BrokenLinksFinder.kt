@@ -1,5 +1,6 @@
 package app.notekea.suggestions.domain
 
+import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
@@ -34,7 +35,7 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
                 .mapNotNull { link ->
                     val target = nameOf(target = link.target) ?: return@mapNotNull null
                     if (isDay(target = target, look = look)) return@mapNotNull null
-                    val line = TextLines.lineOf(text = body, index = link.targetStart)
+                    val line = body.lineNumberAt(index = link.targetStart)
 
                     Suggestion.BrokenLink(
                         path = path,

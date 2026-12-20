@@ -1,6 +1,8 @@
 package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.lineEndAt
+import app.notekea.core.domain.lineStartAt
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
@@ -59,12 +61,8 @@ class MoveTasksToTodayUseCase(
 
     // The task's line and the lines indented under it, while the line is still the open task found.
     private fun blockOf(body: String, task: NoteTask): TaskBlock? {
-        val start = body.lastIndexOf(
-            char = StringPatterns.NEW_LINE_CHAR,
-            startIndex = task.stateIndex
-        ) + 1
-
-        val end = lineEndOf(body = body, from = task.stateIndex)
+        val start = body.lineStartAt(index = task.stateIndex)
+        val end = body.lineEndAt(index = task.stateIndex)
         val line = body.substring(startIndex = start, endIndex = end)
 
         val isSame =
@@ -79,7 +77,7 @@ class MoveTasksToTodayUseCase(
         while (blockEnd < body.length) {
             val next = body.substring(
                 startIndex = blockEnd + 1,
-                endIndex = lineEndOf(body, from = blockEnd + 1)
+                endIndex = body.lineEndAt(index = blockEnd + 1)
             )
 
             val isUnder = next.isNotBlank() && next.length - next.trimStart().length > indent
@@ -92,11 +90,6 @@ class MoveTasksToTodayUseCase(
             indent = indent
         )
     }
-
-    private fun lineEndOf(body: String, from: Int): Int =
-        body.indexOf(char = StringPatterns.NEW_LINE_CHAR, startIndex = from).takeIf {
-            it >= 0
-        } ?: body.length
 
     // The block's lines, as indented as they were under the task, the task at the start of its line.
     private fun linesOf(body: String, block: TaskBlock): List<String> = body
