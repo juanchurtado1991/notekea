@@ -56,4 +56,16 @@ class MemoryCheckTest {
             }
         )
     }
+
+    // The sixth review of 2026-12-20: a folder is read in code of any run of backticks, as core reads code.
+    @Test
+    fun `a folder in code of two backticks is read as one`() {
+        assertEquals(
+            expected = listOf(null, true),
+            actual = listOf(
+                problemOf("las recetas van en ``Cocina/``", "recuerda que las recetas van en Cocina"),
+                problemOf("receipts go in ``Recibos/``", "receipts go in Recibos") != null
+            )
+        )
+    }
 }
