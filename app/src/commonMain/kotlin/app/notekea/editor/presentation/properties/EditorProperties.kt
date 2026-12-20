@@ -6,7 +6,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.PropertyIntent
-import app.notekea.editor.presentation.noteinfo.EditorNoteInfo
+import app.notekea.editor.presentation.viewmodel.EditorDates
 import app.notekea.editor.presentation.viewmodel.EditorHost
 import app.notekea.editor.presentation.viewmodel.EditorSaving
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
@@ -21,9 +21,10 @@ import kotlinx.coroutines.delay
 internal class EditorProperties(
     private val host: EditorHost,
     private val saving: EditorSaving,
-    private val noteInfo: EditorNoteInfo,
+    private val dates: EditorDates,
     private val propertyPreferences: PropertyPreferencesStore
 ) {
+    private val propertyEditing = PropertyEditing()
     private var sourceJob: Job? = null
     private var pendingSource: PropertyIntent.OnSourceEdit? = null
 
@@ -90,11 +91,11 @@ internal class EditorProperties(
         pendingSource = null
         val state = host.state.value
 
-        return saving.propertyEditing.headerAfter(
+        return propertyEditing.headerAfter(
             intent,
             document.header,
             state.properties,
-            noteInfo.today(),
+            dates.today(),
             state.startStatus,
             StringPatterns.NEW_LINE
         ) ?: document.header
@@ -148,11 +149,11 @@ internal class EditorProperties(
         val lineBreak =
             if (document.usesCrLf) StringPatterns.WINDOWS_NEW_LINE else StringPatterns.NEW_LINE
 
-        val header = saving.propertyEditing.headerAfter(
+        val header = propertyEditing.headerAfter(
             intent,
             document.header,
             state.properties,
-            noteInfo.today(),
+            dates.today(),
             state.startStatus,
             lineBreak
         )
@@ -164,8 +165,7 @@ internal class EditorProperties(
             document = document.copy(
                 header = header,
                 body = host.buffer.text.toString()
-            ),
-            expectedOnDisk = saving.onDisk
+            )
         )
     }
 

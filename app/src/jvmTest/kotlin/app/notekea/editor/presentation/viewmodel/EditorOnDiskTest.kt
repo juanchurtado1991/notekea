@@ -297,7 +297,8 @@ class EditorOnDiskTest {
                 noteTimesReader = OkioNoteTimesReader(
                     fileSystem = FileSystem.SYSTEM,
                     dispatchers = dispatchers
-                )
+                ),
+                dispatchers = dispatchers
             ),
             handCards = HandCards(CardFormat::handAdded)
         )
