@@ -1,5 +1,7 @@
 package app.notekea.cards.domain
 
+import app.notekea.core.domain.markdown.TableRow
+
 /**
  * A table's rows as the cards' maker reads them, each cell after its column's name: "Dish: Tacos | Cost: $31.20 |
  * Price: $85". A row alone does not say which of two amounts, two dates or two lists of names is which.
@@ -17,26 +19,26 @@ internal class TableLines private constructor(
             var columns = emptyList<String>()
 
             lines.forEachIndexed { index, line ->
-                val isRow = line.trimStart().startsWith(prefix = EDGE)
+                val cells = TableRow.cellsOf(line = line)
                 val below = lines.getOrNull(index = index + 1).orEmpty()
-                val isRuled = RULE.containsMatchIn(input = below)
+                val isRuled = TableRow.isDelimiterRow(line = below)
 
                 when {
-                    !isRow -> {
+                    cells == null -> {
                         columns = emptyList()
                     }
 
                     columns.isEmpty() && isRuled -> {
-                        columns = cellsOf(line = line)
+                        columns = cells
                         heads += index
                     }
 
-                    RULE.containsMatchIn(input = line) -> {
+                    TableRow.isDelimiterRow(line = line) -> {
                         heads += index
                     }
 
                     else -> {
-                        val row = named(cells = cellsOf(line = line), columns = columns)
+                        val row = named(cells = cells, columns = columns)
                         if (row != null) rows[index] = row
                     }
                 }
@@ -56,18 +58,5 @@ internal class TableLines private constructor(
                     if (column.isEmpty()) cell else "$column: $cell"
                 }
         }
-
-        private fun cellsOf(line: String): List<String> = line
-            .trim()
-            .trim(EDGE_CHAR)
-            .split(CELL_END)
-            .map { it.trim() }
-
-        private const val EDGE = "|"
-        private const val EDGE_CHAR = '|'
-
-        // A cell ends at a bar, but not at one a link's other name is written after: "[[Tacos\|tacos]]".
-        private val CELL_END = Regex(pattern = "(?<!\\\\)\\|")
-        private val RULE = Regex(pattern = "^\\s*\\|?\\s*:?-{3,}")
     }
 }

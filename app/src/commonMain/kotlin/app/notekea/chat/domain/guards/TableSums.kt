@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.domain.markdown.TableRow
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -14,7 +15,7 @@ internal object TableSums {
      * read of that note; a total row already under the table is not summed again. Null with no such table.
      */
     fun of(text: String, note: String, found: List<String>): String? {
-        val row = text.lines().firstNotNullOfOrNull { cellsOf(line = it) } ?: return null
+        val row = text.lines().firstNotNullOfOrNull { TableRow.cellsOf(line = it) } ?: return null
         val name = note.substringAfterLast(delimiter = '/').removeSuffix(suffix = ".md")
         val read = "read \"$name\""
 
@@ -68,12 +69,12 @@ internal object TableSums {
         var current = mutableListOf<List<String>>()
 
         text.lines().forEach { line ->
-            val cells = cellsOf(line = line)
+            val cells = TableRow.cellsOf(line = line)
 
             if (cells == null) {
                 if (current.isNotEmpty()) tables += current
                 current = mutableListOf()
-            } else if (!RULE.matches(input = line.trim())) {
+            } else if (!TableRow.isDelimiterRow(line = line)) {
                 current += cells
             }
         }
@@ -85,17 +86,6 @@ internal object TableSums {
         } ?: return null
 
         return table.first() to table.drop(n = 1)
-    }
-
-    // The cells of a table line ("| a | b |"), or null for a line of no table.
-    private fun cellsOf(line: String): List<String>? {
-        val trimmed = line.trim()
-        if (!trimmed.startsWith(prefix = "|")) return null
-
-        return trimmed
-            .trim('|')
-            .split('|')
-            .map { it.trim() }
     }
 
     // To the cent, as the cells are written: 0.1 + 0.2 is 0.3, never 0.30000000000000004.
@@ -115,5 +105,4 @@ internal object TableSums {
 
     private const val CENTS = 100.0
     private const val PREFIX = "sums of the columns of the table read: "
-    private val RULE = Regex(pattern = "^[\\s:|-]*-[\\s:|-]*$")
 }

@@ -1,12 +1,13 @@
 package app.notekea.core.domain.figures
 
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.TableRow
+
 /**
  * The figures a text may work out from those it writes: what a column of one of its tables or lists adds up to, and
  * the sum or the difference of two of one line. A total the notes never write is right when it is one of these.
  */
 internal object WorkedFigures {
-    private val LISTED = Regex(pattern = "^\\s*(\\||[-*+]\\s|\\d+[.)]\\s)")
-    private val RULE = Regex(pattern = "^[|\\s:-]+$")
     private const val CENT = 0.005
 
     /** What each column of [text]'s tables and lists adds up to, as far as its figures are among [held]. */
@@ -49,23 +50,19 @@ internal object WorkedFigures {
         val blocks = mutableListOf<MutableList<List<Double?>>>(mutableListOf())
 
         text.lines().forEach { line ->
+            val marks = LineMarks.of(line = line)
+
             when {
-                !LISTED.containsMatchIn(input = line) -> blocks += mutableListOf<List<Double?>>()
-                !RULE.matches(input = line) -> blocks.last() += rowOf(line = line)
+                !marks.isTableRow && !marks.isListItem -> blocks += mutableListOf<List<Double?>>()
+                !TableRow.isDelimiterRow(line = line) -> blocks.last() += rowOf(line = line)
             }
         }
 
         return blocks.filter { it.size > 1 }
     }
 
-    private fun rowOf(line: String): List<Double?> {
-        val isRow = line.trim().startsWith(prefix = "|")
-        if (!isRow) return FigureValues.allIn(text = line)
-
-        return line
-            .trim()
-            .trim('|')
-            .split('|')
-            .map { FigureValues.firstIn(text = it) }
-    }
+    private fun rowOf(line: String): List<Double?> = TableRow
+        .cellsOf(line = line)
+        ?.map { FigureValues.firstIn(text = it) }
+        ?: FigureValues.allIn(text = line)
 }
