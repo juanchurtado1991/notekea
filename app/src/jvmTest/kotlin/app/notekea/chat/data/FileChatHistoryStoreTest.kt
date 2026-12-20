@@ -19,6 +19,11 @@ import co.touchlab.kermit.platformLogWriter
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.IOException
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import java.nio.file.Files
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeText
@@ -28,7 +33,7 @@ import kotlin.test.assertEquals
 /** The chat history on the disk: one file per vault, read back as written, and an empty chat for a damaged file. */
 class FileChatHistoryStoreTest {
     private val folder = Files.createTempDirectory("notekea-chat")
-    private val store = FileChatHistoryStore(folder = folder, dispatchers = JvmAppDispatchers())
+    private val store = storeOn(fileSystem = FileSystem.SYSTEM)
 
     private val turn = ChatTurn(
         question = "¿Cuánta agua lleva la masa?",
@@ -184,6 +189,36 @@ class FileChatHistoryStoreTest {
 
             assertEquals(expected = emptyList(), actual = failures)
         }
+
+    // The code review of 2026-12-20: Windows refuses to replace a file while it is read, and the history was moved
+    // in place once, so a save while the chat read it was lost.
+    @Test
+    fun `a save the system refuses for a moment lands when tried again`() = runBlocking {
+        var refusals = 2
+
+        val busy = object : ForwardingFileSystem(delegate = FileSystem.SYSTEM) {
+            override fun atomicMove(source: Path, target: Path) {
+                if (refusals-- > 0) throw IOException("The file is in use by another process")
+                super.atomicMove(source = source, target = target)
+            }
+        }
+
+        storeOn(fileSystem = busy).save(
+            vaultPath = VAULT,
+            conversation = Conversation(turns = listOf(turn))
+        )
+
+        assertEquals(
+            expected = listOf(turn),
+            actual = store.load(vaultPath = VAULT).turns
+        )
+    }
+
+    private fun storeOn(fileSystem: FileSystem) = FileChatHistoryStore(
+        fileSystem = fileSystem,
+        folder = folder.toOkioPath(),
+        dispatchers = JvmAppDispatchers()
+    )
 
     private companion object {
         const val VAULT = "/home/someone/Notes"
