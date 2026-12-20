@@ -1,11 +1,15 @@
 package app.notekea.shell.data
 
+import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.core.appearance.domain.ColorTheme
+import app.notekea.core.appearance.domain.ThemeMode
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +40,30 @@ class VaultActionRunnerReviewTest {
             actual = listOf(into, fixture.operations.moves)
         )
     }
+
+    @Test
+    fun `a theme is set by its name and a mode by its own, and a name of neither is not done`() =
+        runTest {
+            val isForest = fixture.runner.setTheme(theme = "dark forest")
+            val forest = fixture.appearance.observe().first()
+            val isUnknown = fixture.runner.setTheme(theme = "darkest")
+
+            val step = fixture.run(
+                notes,
+                ActionStep(kind = ActionKind.SET_THEME, theme = "midnight")
+            )
+
+            assertEquals(
+                expected = listOf<Any?>(
+                    true,
+                    ColorTheme.FOREST,
+                    ThemeMode.DARK,
+                    false,
+                    Outcome.Failure(ActionProblem.Missing(ActionKind.SET_THEME, ActionField.THEME))
+                ),
+                actual = listOf(isForest, forest.theme, forest.mode, isUnknown, step)
+            )
+        }
 
     private companion object {
         val NOTE = RelativePath(value = "Projects/Plan.md")
