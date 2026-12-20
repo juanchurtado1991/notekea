@@ -129,6 +129,13 @@ three of the six word lists or one-case rules replaced by structure (`NamedInTal
 `docs/code-review-2026-12-19.md`: merging the three target reviews, writing the answer once, `FrameWords.NOTE_WORDS`,
 "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-20, `fix/main-review-1220-grammar` (review of 2026-12-20, X1–X3, X7, X9's table cells):** one Markdown
+grammar in core: `MarkdownSyntax` (`HEADING`, `LIST_ITEM`, `TASK_LINE`, `QUOTE_PREFIX`), `ListLine`, `MarkdownPatterns`
+(links, embeds, inline code), `EmbedTarget.isFile`, `TableRow.cellsOf`, and `FrontmatterReader.metadataOf` in place of
+`GhostFrontmatterParser`. `MarkdownGrammarTest` fails on a new copy. Open: 43 copies that reach the chat's model are
+listed in that test and wait for a chat replay (`NOTEKEA_REPLAY_ONLY=1`), which should also confirm the core changes
+on ten-digit list numbers and control characters (`docs/code-review-2026-12-20.md`, the last section).
+
 **2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
 what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,
 not enough memory or a model that failed, Settings shows the chat's notice (`ModelNotice`, Sync's steps kept) and
