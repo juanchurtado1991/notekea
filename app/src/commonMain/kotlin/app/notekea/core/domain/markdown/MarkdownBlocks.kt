@@ -114,12 +114,13 @@ object MarkdownBlocks {
 
     /**
      * Whether [line] goes on a paragraph, as a setext title's earlier words do (`a⏎b⏎---` is the title "a b"):
-     * [isSetextText], and neither a rule nor an underline.
+     * [isSetextText], and neither a rule, an underline nor a fence.
      */
     fun isParagraphLine(line: String, isTableRow: Boolean = false): Boolean =
         isSetextText(line = line, isTableRow = isTableRow) &&
             !isRule(line = line) &&
-            setextLevelOf(line = line) == 0
+            setextLevelOf(line = line) == 0 &&
+            !MarkdownSyntax.FENCE_LINE.containsMatchIn(input = line)
 
     /**
      * Whether [line] is indented as code: four columns or more before its words, a tab to the next four. Where no
@@ -137,6 +138,57 @@ object MarkdownBlocks {
         }
 
         return false
+    }
+
+    // A table's rows above the paragraph are no paragraph's. One pass over the paragraph, its rows read once.
+
+    /**
+     * Whether the paragraph the first of [linesUp] ends (lines nearest first) may be a setext title's words, as
+     * CommonMark reads it: opened by a line not indented as code (`## H⏎    a` is code), and not going on, lazily,
+     * from a list item or a quote right above it (`- item⏎text⏎---` holds a rule).
+     */
+    fun isOwnParagraph(linesUp: Sequence<String>): Boolean {
+        val first = linesUp.firstOrNull() ?: return true
+
+        val opener = linesUp.firstOrNull {
+            !isCodeIndented(line = it)
+        }
+
+        val isCode =
+            isCodeIndented(line = first) && opener?.let { isParagraphLine(line = it) } != true
+
+        if (isCode) return false
+
+        var rows = emptyList<Boolean>()
+        var rowsStart = 0
+
+        for ((index, line) in linesUp.withIndex()) {
+            val isNewRun =
+                TableRow.opensRow(text = line.trimStart()) && index >= rowsStart + rows.size
+
+            if (isNewRun) {
+                rows = TableRow.tableRowsUp(linesUp = linesUp.drop(n = index))
+                rowsStart = index
+            }
+
+            val isTableRow = rows.getOrNull(index = index - rowsStart) == true
+            val isWords = !isTableRow && isParagraphLine(line = line)
+            if (isWords) continue
+
+            // A list item or a quote whose words a paragraph opens, not a rule (`- - -`) nor a heading (`> # H`).
+            val marks = LineMarks.of(line = line)
+            val isContainer = marks.isListItem || marks.quoteDepth > 0
+            val words = line.substring(startIndex = marks.itemTextStart)
+
+            val isOpenParagraph =
+                isContainer &&
+                    !isRule(line = line) &&
+                    isParagraphLine(line = words)
+
+            return isTableRow || !isOpenParagraph
+        }
+
+        return true
     }
 
     /** Whether [line] ends in CommonMark's hard line break: two spaces or more, or a backslash. */
