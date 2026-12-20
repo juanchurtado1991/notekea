@@ -6,7 +6,10 @@ import app.notekea.core.notes.domain.TextFolder
 internal object CardWords {
     /** The words of [text], folded; a number with decimals ("3,5") one word when [isDecimalWhole]. */
     fun of(text: String, isDecimalWhole: Boolean = false): List<String> = if (isDecimalWhole) {
-        DECIMAL.findAll(input = TextFolder.fold(text = text)).map { it.value }.toList()
+        DECIMAL
+            .findAll(input = TextFolder.fold(text = text))
+            .map { it.value }
+            .toList()
     } else {
         TextFolder.words(text = text)
     }
