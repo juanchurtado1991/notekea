@@ -36,9 +36,9 @@ import app.notekea.resources.suggestions_loading
 import app.notekea.resources.suggestions_progress
 import app.notekea.resources.suggestions_tips_all
 import app.notekea.resources.suggestions_tips_tomorrow
+import app.notekea.suggestions.domain.ModelLook
 import app.notekea.suggestions.domain.Suggestion
 import app.notekea.suggestions.domain.Tip
-import app.notekea.suggestions.presentation.ModelLook
 import app.notekea.suggestions.presentation.SuggestionsIntent
 import app.notekea.suggestions.presentation.SuggestionsState
 import org.jetbrains.compose.resources.stringResource
