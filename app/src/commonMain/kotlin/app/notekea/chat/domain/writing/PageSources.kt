@@ -66,7 +66,11 @@ internal object PageSources {
         val title = page
             .title
             .trim()
-            .removePrefix(prefix = "# ")
+            .let {
+                LineMarks.of(line = it).run {
+                    if (isHeading) headingTitle else it
+                }
+            }
             .replace(regex = BRACKETS, replacement = "")
             .take(n = MOST_TITLE)
 

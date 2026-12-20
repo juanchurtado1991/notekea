@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.actions
 
 import app.notekea.chat.domain.writing.LineEdit
+import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 
 /**
  * The line of a note a change's words mean (4.2), found as [TaskMatch] finds a task, each line without its marks
@@ -20,12 +22,15 @@ sealed interface LineMatch {
 
     companion object {
         // A code fence, a table's separator row or a thematic break: no line a change means.
-        private val FRAME = Regex(pattern = "^\\s*(```|~~~|\\|?[\\s:|-]*-[\\s:|-]*\\|?\\s*$)")
+        private fun isFrame(line: String): Boolean =
+            MarkdownSyntax.FENCE_LINE.containsMatchIn(input = line) ||
+                TableRow.isDelimiterRow(line = line, isClosingPipeNeeded = false) ||
+                MarkdownSyntax.RULE_LINE.matches(input = line)
 
         /** The line of [lines] [wanted] means; words a card [isShown] are the note's own line ([TaskMatch]). */
         fun of(lines: List<String>, wanted: String, isShown: Boolean = false): LineMatch {
             val changeable = lines.withIndex().filter { (_, line) ->
-                line.isNotBlank() && !FRAME.containsMatchIn(input = line)
+                line.isNotBlank() && !isFrame(line = line)
             }
 
             val tier = TaskMatch.closest(
