@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkResolver
@@ -19,11 +20,10 @@ class EmbedText(files: Collection<RelativePath>) {
             MarkdownSyntax.LINK_LABEL_SEPARATOR + it
         }.orEmpty()
 
-        return EMBED_MARK + MarkdownSyntax.WIKI_LINK_OPEN + target + size +
+        return MarkdownPatterns.WIKI_EMBED_OPEN + target + size +
             MarkdownSyntax.WIKI_LINK_CLOSE
     }
 
     companion object {
-        private const val EMBED_MARK = "!"
     }
 }

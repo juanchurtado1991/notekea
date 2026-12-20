@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.domain.markdown.TableRow
@@ -26,7 +27,6 @@ class TableText private constructor(
         .minBy { maxOf(it.start - offset, offset - it.end, 0) }
 
     companion object {
-        private const val FILE_EMBED = "![["
         private const val NEW_LINE = '\n'
         private const val PADDING = ' '
 
@@ -41,7 +41,7 @@ class TableText private constructor(
             // The code review of 2026-11-22: lines were also cut at `\r`, so a row after `\r\n` started one early.
             val lines = content.split(NEW_LINE)
 
-            if (lines.size < 2 || FILE_EMBED in content) return null
+            if (lines.size < 2 || MarkdownPatterns.WIKI_EMBED_OPEN in content) return null
 
             var lineStart = 0
 
@@ -86,7 +86,9 @@ class TableText private constructor(
         /** What is between the pipes of [line], which starts [lineStart] into the text; null if it is not a row. */
         private fun rawCells(line: String, lineStart: Int): List<IntRange>? = TableRow
             .cellRanges(line = line)
-            ?.map { (lineStart + it.first)..(lineStart + it.last) }
+            ?.map {
+                (lineStart + it.first)..(lineStart + it.last)
+            }
 
         /** The cell of the [raw] text between two pipes: its text starts after the spaces, and ends before one. */
         private fun cellOf(text: CharSequence, raw: IntRange, offset: Int): TableCell {

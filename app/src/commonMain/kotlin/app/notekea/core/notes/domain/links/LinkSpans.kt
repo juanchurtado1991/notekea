@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain.links
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 
 /*
@@ -9,7 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 private const val BAR = "|"
 private const val BLOCK = '^'
-private const val EMBED = '!'
+private const val EMBED = MarkdownPatterns.EMBED_MARK_CHAR
 private const val ESCAPE = '\\'
 private const val HEADING = "#"
 private const val MARKDOWN_CLOSE = ')'

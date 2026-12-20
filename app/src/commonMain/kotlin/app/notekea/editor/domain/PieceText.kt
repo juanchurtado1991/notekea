@@ -10,7 +10,6 @@ import app.notekea.core.domain.markdown.WebAddress
 /** Reads the code, query, link or video title written in a note as its [PieceContent], and writes it back. */
 object PieceText {
     private const val BACKTICK = '`'
-    private const val EMBED_MARK = MarkdownPatterns.EMBED_MARK
     private const val QUERY_LANGUAGE = "query"
     private const val SCHEME_END = "://"
     private val BRACKETS = Regex(pattern = "[\\[\\]|]")
@@ -77,7 +76,7 @@ object PieceText {
         }
 
         is PieceContent.Title -> {
-            EMBED_MARK + labelled(text = content.title, address = content.address)
+            MarkdownPatterns.EMBED_MARK + labelled(text = content.title, address = content.address)
         }
 
         is PieceContent.Link -> {
@@ -98,7 +97,7 @@ object PieceText {
         }.orEmpty()
 
         MarkdownPatterns.WIKI_EMBED.matchEntire(input = written)?.let { match ->
-            return EMBED_MARK + MarkdownSyntax.WIKI_LINK_OPEN + match.groupValues[2] + option +
+            return MarkdownPatterns.WIKI_EMBED_OPEN + match.groupValues[2] + option +
                 MarkdownSyntax.WIKI_LINK_CLOSE
         }
 
@@ -108,7 +107,7 @@ object PieceText {
 
         val alt = match.groupValues[2].replace(regex = WIDTH, replacement = "")
 
-        return "$EMBED_MARK[$alt$option](${match.groupValues[3]})"
+        return "${MarkdownPatterns.EMBED_MARK}[$alt$option](${match.groupValues[3]})"
     }
 
     private fun codeOf(written: String): PieceContent {

@@ -10,6 +10,10 @@ object MarkdownPatterns {
 
     /** What makes a link an embed: the `!` before it. */
     const val EMBED_MARK = "!"
+    const val EMBED_MARK_CHAR = '!'
+
+    /** How a wiki embed opens: `![[`. */
+    const val WIKI_EMBED_OPEN = EMBED_MARK + MarkdownSyntax.WIKI_LINK_OPEN
 
     /**
      * A wiki link or embed: `[[target]]`, `[[target|label]]`, `![[file|300]]`. Group 1 holds the embed's `!` (empty

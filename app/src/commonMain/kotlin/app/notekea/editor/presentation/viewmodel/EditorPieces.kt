@@ -5,6 +5,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.StringPatterns.SPACE
 import app.notekea.core.domain.lineStartAt
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.isTableRow
@@ -238,7 +239,9 @@ internal class EditorPieces(
 
     /** A name that cannot be between `[[` and `]]` is left to be a link. */
     private fun embed(note: FormatAction.NoteLink) {
-        val markdown = EMBED_OPEN + note.target + MarkdownSyntax.WIKI_LINK_CLOSE
+        val markdown =
+            MarkdownPatterns.WIKI_EMBED_OPEN + note.target + MarkdownSyntax.WIKI_LINK_CLOSE
+
         val isEmbeddable = isWikiLinkable(target = note.target)
         val action = if (isEmbeddable) FormatAction.Embed(markdown = markdown) else note
         textEdits.format(action = action)
@@ -316,6 +319,5 @@ internal class EditorPieces(
     }
 
     private companion object {
-        const val EMBED_OPEN = "![["
     }
 }
