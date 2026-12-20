@@ -23,7 +23,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.requestFocusWhenLaidOut
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.outline_title
@@ -211,10 +211,7 @@ private fun OutlineCard(
     }
 
     LaunchedEffect(isHeld) {
-        if (isHeld) {
-            withFrameNanos { }
-            runCatching { requester.requestFocus() }
-        }
+        if (isHeld) requester.requestFocusWhenLaidOut(frames = 1)
     }
 }
 
