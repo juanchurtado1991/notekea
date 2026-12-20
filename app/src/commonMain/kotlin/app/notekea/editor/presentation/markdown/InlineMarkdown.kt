@@ -197,8 +197,8 @@ internal class InlineMarkdown(
     private companion object {
         const val ADDRESS_MARK = "://"
         const val ESCAPE = "\\"
-        val WIDTH = Regex(pattern = "\\s*\\d{1,5}(?:x\\d{1,5})?\\s*")
-        val WIDTH_AFTER_TEXT = Regex(pattern = "\\|\\s*\\d{1,5}(?:x\\d{1,5})?\\s*$")
+        val WIDTH = MarkdownPatterns.EMBED_SIZE
+        val WIDTH_AFTER_TEXT = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT
 
         val FORMATS = listOf(
             HighlightKind.BOLD to InlineMarks.BOLD,

@@ -2,6 +2,7 @@ package app.notekea.cards.domain
 
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
@@ -64,7 +65,9 @@ internal object WholeLines {
     // width: a PDF's column cuts "cronogramas de todos los" from "proyectos". Not a line its
     // writer broke on purpose, nor a field or a card ("autor:: Frank Herbert", "q::a").
     private fun goesOn(line: String, next: String): Boolean {
-        val isBroken = BREAK.containsMatchIn(input = line)
+        val isBroken =
+            MarkdownBlocks.endsInHardBreak(line = line) || BREAK_TAG.containsMatchIn(input = line)
+
         val isField = FIELD in line || FIELD in next
         val last = line.trimEnd().lastOrNull() ?: return false
         val isOpen = last !in SENTENCE_ENDS && last !in CLAUSE_ENDS
@@ -91,8 +94,8 @@ internal object WholeLines {
     private const val CLAUSE_ENDS = ":;"
     private const val FIELD = "::"
 
-    // A break its writer put: two spaces or a backslash at the end, or <br>.
-    private val BREAK = Regex(pattern = "(?: {2,}|\\\\|<br\\s*/?>)$")
+    // A break its writer put as HTML; Markdown's own, two spaces or a backslash, is core's.
+    private val BREAK_TAG = Regex(pattern = "<br\\s*/?>$")
 
     // No editor wraps text narrower than this: lines that short were ended by their writer.
     private const val NARROWEST = 60

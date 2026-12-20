@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -18,9 +19,9 @@ internal object AnswerItemsLost {
 
         val lines = step[ActionField.TEXT].orEmpty().lines().map { wordsOf(text = it) }
 
-        val named = BOLD
+        val named = InlineMarks.BOLD
             .findAll(input = answer)
-            .map { it.groupValues[1].trim(' ', ':', '*') }
+            .map { it.groupValues[2].trim(' ', ':', '*') }
             .filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
             .toList()
@@ -48,6 +49,5 @@ internal object AnswerItemsLost {
 
     private fun wordsOf(text: String): Set<String> = TextFolder.words(text = text).toSet()
 
-    private val BOLD = Regex(pattern = "\\*\\*([^*\\n]+)\\*\\*")
     private const val LEAST = 2
 }

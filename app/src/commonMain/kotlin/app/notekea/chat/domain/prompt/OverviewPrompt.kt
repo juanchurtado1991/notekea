@@ -7,6 +7,7 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
+import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.notes.domain.NoteEntry
@@ -34,9 +35,9 @@ object OverviewPrompt {
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
     private val DATED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
-    private val CELL_EDGE = Regex(pattern = "\\s*\\|\\s*")
     private val DROPPED = Regex(
-        pattern = "(?s)%%.*?%%|<%.*?%>|<[^>\\n]+>|${MarkdownPatterns.WIKI_EMBED.pattern}|" +
+        pattern = "${MarkdownPatterns.COMMENT.pattern}|<%.*?%>|<[^>\\n]+>|" +
+            "${MarkdownPatterns.WIKI_EMBED.pattern}|" +
             MarkdownPatterns.MARKDOWN_EMBED.pattern
     )
     private val EMPHASIS = InlineMarks.dropped()
@@ -204,17 +205,16 @@ object OverviewPrompt {
             .filterNot { fences.read(text = it) }
             .joinToString(separator = "\n")
 
+        // An autolink is its address, as the reading shows it, and no HTML tag dropped.
+        val linked = WebAddress.BRACKETED_ANY.replace(input = prose, replacement = "$1")
+
         val words = DROPPED
-            .replace(input = prose, replacement = "\n")
+            .replace(input = linked, replacement = "\n")
             .lineSequence()
             .map(::unmarked)
             .filter { line -> isSaid(line = line) }
             .take(n = MOST_LINES)
-            .map { line ->
-                line
-                    .trim('|', ' ')
-                    .replace(regex = CELL_EDGE, replacement = ", ")
-            }
+            .map { line -> TableRow.cellsJoined(line = line, separator = ", ") }
             .joinToString(separator = " ")
             .let(MarkdownPatterns::withLinksShown)
             .replace(regex = EMPHASIS, replacement = "")

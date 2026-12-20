@@ -41,7 +41,7 @@ class MarkdownLineStripper {
             }
             .forEach { remove(removed = removed, range = it.range) }
 
-        listOf(InlineMarks.PAIRED_PLAIN, SINGLE_EMPHASIS).forEach { pattern ->
+        listOf(InlineMarks.PAIRED_PLAIN, InlineMarks.ITALIC_PLAIN).forEach { pattern ->
             pattern
                 .findAll(input = line)
                 .filter {
@@ -152,7 +152,5 @@ class MarkdownLineStripper {
 
         // To its end, or the line's: a passage can be cut inside one.
         private val COMMENT = Regex(pattern = "\\s*<!--.*?(?:-->|$)")
-        private val SINGLE_EMPHASIS =
-            Regex(pattern = "(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")
     }
 }

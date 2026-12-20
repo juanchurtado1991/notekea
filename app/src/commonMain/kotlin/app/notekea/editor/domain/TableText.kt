@@ -1,7 +1,6 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.markdown.MarkdownBlocks
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.domain.markdown.TableRow
 
@@ -35,7 +34,7 @@ class TableText private constructor(
          * a row between pipes with the header's number of cells. An alias pipe in a link (`[[a|b]]`) is not a cell's.
          */
         fun of(text: CharSequence, offset: Int = 0): TableText? {
-            if (!text.startsWith(prefix = MarkdownSyntax.TABLE_COLUMN)) return null
+            if (!TableRow.opensRow(text = text)) return null
 
             val content = text.trimEnd()
             // Cut at new lines only: cut at `\r` too, a row after `\r\n` would start one early.

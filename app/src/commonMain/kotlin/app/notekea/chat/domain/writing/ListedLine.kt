@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -12,7 +13,7 @@ internal object ListedLine {
     private const val WEB = "http"
 
     // Words, bold or not, a link or a quoted title: never a heading, a table's row, a picture, a tag nor a callout.
-    private val WORDS = Regex(pattern = "^(?:\\*\\*|\\[|[\"“«¿¡])*[\\p{L}\\p{N}].*")
+    private const val QUOTES = "\"“«¿¡"
 
     private val ENDED = Regex(pattern = "(\\d{4}-\\d{2}-\\d{2}|\\^[\\w-]+)$")
 
@@ -97,7 +98,9 @@ internal object ListedLine {
         val isList = last.size == ITEMS && last.all { outerItemOf(line = it) != null }
 
         val isItem = outerItemOf(line = line) != null
-        val isShort = line.length <= MOST && (isItem || WORDS.matches(input = line))
+
+        val isShort =
+            line.length <= MOST && (isItem || InlineMarks.isWords(line = line, openers = QUOTES))
 
         if (!isOne ||
             !isList ||

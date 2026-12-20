@@ -19,17 +19,6 @@ object WebSourceNote {
 
     private val CLIPPED = Regex(pattern = "^clipped:.*$", option = RegexOption.MULTILINE)
 
-    // The heading alone on its line: "### Original text" or "## Original text of the law" are the person's own.
-    private val ORIGINAL = Regex(
-        pattern = "^${WebClipNote.ORIGINAL}[ \\t]*\\r?$",
-        option = RegexOption.MULTILINE
-    )
-
-    private val PAGES = Regex(
-        pattern = "^${WebClipSection.PAGES}[ \\t]*\\r?$",
-        option = RegexOption.MULTILINE
-    )
-
     private const val CRLF = "\r\n"
     private const val LF = "\n"
 
@@ -54,10 +43,10 @@ object WebSourceNote {
 
     /** The article under "Original text", as it was clipped, its lines ending as an article's do. */
     fun originalOf(text: String): String {
-        val heading = ORIGINAL.find(input = text) ?: return ""
+        val heading = originalIn(text = text) ?: return ""
 
         return text
-            .substring(startIndex = heading.range.last + 1)
+            .substring(startIndex = heading.last + 1)
             .replace(oldValue = CRLF, newValue = LF)
             .trim()
     }
@@ -75,7 +64,8 @@ object WebSourceNote {
     }
 
     /** Whether [text] is a section's index: it lists its pages above its original text. */
-    fun hasPages(text: String): Boolean = PAGES.containsMatchIn(input = headOf(text = text))
+    fun hasPages(text: String): Boolean =
+        LineMarks.headingLineIn(text = headOf(text = text), written = WebClipSection.PAGES) != null
 
     /**
      * [text] with [article] as its original text and [today] as the day it was clipped: what the person or the model
@@ -112,7 +102,7 @@ object WebSourceNote {
         val lines = head.split(ending).toMutableList()
 
         val pages = lines.indexOfFirst {
-            it.trim() == WebClipSection.PAGES
+            LineMarks.isHeadingLine(line = it, written = WebClipSection.PAGES)
         }
 
         if (pages < 0) {
@@ -149,9 +139,13 @@ object WebSourceNote {
 
     // What is above the "Original text" heading; the whole note when it has none.
     private fun headOf(text: String): String {
-        val heading = ORIGINAL.find(input = text) ?: return text
-        return text.substring(startIndex = 0, endIndex = heading.range.first)
+        val heading = originalIn(text = text) ?: return text
+        return text.substring(startIndex = 0, endIndex = heading.first)
     }
+
+    // The heading alone on its line: "### Original text" or "## Original text of the law" are the person's own.
+    private fun originalIn(text: String): IntRange? =
+        LineMarks.headingLineIn(text = text, written = WebClipNote.ORIGINAL)
 
     private fun frontmatterOf(text: String): String = NoteDocument.fromText(text = text).header
 }
