@@ -31,7 +31,7 @@ val jvmTreeModule = module {
     single<FileWatcher> { DirectoryWatcherFileWatcher(dispatchers = get()) }
 
     single<NoteMetadataReader> {
-        OkioNoteMetadataReader(fileSystem = FileSystem.SYSTEM, dispatchers = get(), parser = get())
+        OkioNoteMetadataReader(fileSystem = FileSystem.SYSTEM, dispatchers = get())
     }
 
     single<Trash> {

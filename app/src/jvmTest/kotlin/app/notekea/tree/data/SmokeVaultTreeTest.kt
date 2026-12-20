@@ -2,7 +2,6 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
@@ -65,8 +64,7 @@ class SmokeVaultTreeTest {
             ),
             noteMetadataReader = OkioNoteMetadataReader(
                 fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers,
-                parser = GhostFrontmatterParser()
+                dispatchers = dispatchers
             ),
             fileWatcher = FakeFileWatcher(),
             noteMetadataCache = FakeNoteMetadataCache()

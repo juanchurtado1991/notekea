@@ -1,6 +1,5 @@
 package app.notekea.core.notes.di
 
-import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.CreateNoteUseCase
@@ -40,7 +39,6 @@ val coreNotesModule = module {
     factoryOf(::ApplyLinkUpdatesUseCase)
     factoryOf(::FuzzyMatcher)
     factoryOf(::MarkdownLineStripper)
-    factoryOf(::GhostFrontmatterParser)
     factoryOf(::NaturalNameComparator)
     factoryOf(::NoteTextCache)
     factoryOf(::PlanLinkUpdatesUseCase)

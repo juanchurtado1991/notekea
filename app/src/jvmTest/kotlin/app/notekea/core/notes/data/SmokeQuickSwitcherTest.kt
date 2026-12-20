@@ -152,8 +152,7 @@ class SmokeQuickSwitcherTest {
             ),
             noteMetadataReader = OkioNoteMetadataReader(
                 fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers,
-                parser = GhostFrontmatterParser()
+                dispatchers = dispatchers
             ),
             fileWatcher = FakeFileWatcher(),
             noteMetadataCache = FakeNoteMetadataCache()

@@ -7,7 +7,6 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures
@@ -37,7 +36,7 @@ internal object AgentEvalSetup {
         val copy = Files.createTempDirectory("notekea-agent").toFile()
 
         val reader =
-            OkioNoteMetadataReader(FileSystem.SYSTEM, dispatchers, GhostFrontmatterParser())
+            OkioNoteMetadataReader(FileSystem.SYSTEM, dispatchers)
 
         return indexed.notes.map { note ->
             val target = File(copy, note.file.path.value)
