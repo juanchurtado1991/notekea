@@ -3,8 +3,7 @@ package app.notekea.clips.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.llm.domain.ModelQuestion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -81,17 +80,14 @@ class ClipWebPageUseCase(
     }
 
     // The model's notes, or none when it failed: the article is still worth keeping.
-    private suspend fun written(article: Article): String? = try {
-        val text = ReplyText.of(
+    private suspend fun written(article: Article): String? = ModelQuestion
+        .replyOf(
             llmEngine = llmEngine,
             messages = ClipPrompt.messages(article = article),
             options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
         )
-
-        text.trim().takeIf { it.isNotEmpty() }
-    } catch (_: LlmException) {
-        null
-    }
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
 
     private fun clipOf(page: FetchedPage, article: Article, notes: String) = WebClip(
         url = page.url,

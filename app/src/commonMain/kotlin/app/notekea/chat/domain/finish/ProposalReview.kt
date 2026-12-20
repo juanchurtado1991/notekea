@@ -4,12 +4,13 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.model.ModelQuestion
+import app.notekea.chat.domain.model.fieldsOf
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * The notes of a change to many, each marked by the model as one the task asks to change or not, by what it holds,

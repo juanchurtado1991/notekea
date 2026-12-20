@@ -1,10 +1,8 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.Outcome
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * A hard card written anew from the note's sentence it comes from (4.6, plan step 4): the model writes other wordings
@@ -22,19 +20,13 @@ class RewriteCardUseCase(
         if (sentence == null || card.isOutdated) return null
         if (llmEngine.readiness() is Outcome.Failure) return null
 
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = RewritePrompt.messages(sentence = sentence, card = card),
-                options = GenerationOptions(
-                    maxTokens = MAX_TOKENS,
-                    temperature = TEMPERATURE,
-                    jsonSchema = RewritePrompt.SCHEMA
-                )
-            )
-        } catch (_: LlmException) {
-            return null
-        }
+        val json = ModelQuestion.jsonOf(
+            llmEngine = llmEngine,
+            messages = RewritePrompt.messages(sentence = sentence, card = card),
+            maxTokens = MAX_TOKENS,
+            schema = RewritePrompt.SCHEMA,
+            temperature = TEMPERATURE
+        ) ?: return null
 
         val old = keyOf(text = card.question)
 

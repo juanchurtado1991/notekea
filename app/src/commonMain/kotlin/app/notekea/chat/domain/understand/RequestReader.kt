@@ -2,9 +2,10 @@ package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.model.CopiedWords
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.model.ModelQuestion
+import app.notekea.chat.domain.model.fieldsOf
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * What a request asks for, read once by the model instead of looked for in lists of words, which know only their own

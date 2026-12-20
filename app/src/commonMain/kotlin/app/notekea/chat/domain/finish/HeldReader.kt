@@ -1,10 +1,10 @@
 package app.notekea.chat.domain.finish
 
-import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.prompt.ToldPrompt
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * How much of what a task asks is in what was found, asked of the model: never read from how an answer is worded,

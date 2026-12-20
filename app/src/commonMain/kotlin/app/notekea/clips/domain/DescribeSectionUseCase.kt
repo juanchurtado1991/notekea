@@ -4,8 +4,7 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * What a section's pages offer, in a sentence, for the question that asks whether to clip them: "30 guides to send
@@ -16,26 +15,19 @@ class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
     suspend operator fun invoke(links: SectionLinks, language: String? = null): String? {
         val listed = links.urls.joinToString(separator = "\n") { "- ${links.aboutOf(url = it)}" }
 
-        val written = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = listOf(
-                    ChatMessage(
-                        role = ChatRole.SYSTEM,
-                        text = INSTRUCTIONS + (language?.let { " Write it in $it." } ?: "")
-                    ),
-                    ChatMessage(
-                        role = ChatRole.USER,
-                        text = "Pages under ${links.prefix}:\n$listed"
-                    )
+        val written = ModelQuestion.replyOf(
+            llmEngine = llmEngine,
+            messages = listOf(
+                ChatMessage(
+                    role = ChatRole.SYSTEM,
+                    text = INSTRUCTIONS + (language?.let { " Write it in $it." } ?: "")
                 ),
-                options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
-            )
-        } catch (_: LlmException) {
-            return null
-        }
+                ChatMessage(role = ChatRole.USER, text = "Pages under ${links.prefix}:\n$listed")
+            ),
+            options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
+        )
 
-        return written.trim().takeIf { it.isNotEmpty() }
+        return written?.trim()?.takeIf { it.isNotEmpty() }
     }
 
     private companion object {
