@@ -7,10 +7,20 @@ package app.notekea.core.domain.markdown
 object MarkdownPatterns {
     private const val WIKI_BODY = "\\[\\[([^\\]|\\n]+)(?:\\|([^\\]\\n]*))?]]"
 
-    // A Markdown link's text: a backslash escapes the character after it (`[C\[1\]]`, as the app writes a name a wiki
-    // link cannot hold), as CommonMark reads it.
-    private const val LINK_TEXT = "(?:\\\\.|[^\\]\\\\\\n])*"
-    private const val MARKDOWN_BODY = "\\[($LINK_TEXT)]\\(((?:[^()\\n]|\\([^()\\n]*\\))*)\\)"
+    // A Markdown link's text, as CommonMark reads it: a backslash escapes the character after it (`[C\[1\]]`, as the
+    // app writes a name a wiki link cannot hold), and a bracket inside comes with its pair (`[a [b] c]`), so a lone
+    // `[` never opens a text that runs on into the next link.
+    private const val TEXT_CHAR = "\\\\.|[^\\[\\]\\\\\\n]"
+    private const val LINK_TEXT = "(?:$TEXT_CHAR|\\[(?:$TEXT_CHAR)*])*"
+
+    // A Markdown link's target, with a title after it if any: in `<…>` any character but `>` and a line break
+    // (`<Plan (v2.md>`), else no `<` first and one level of parentheses (`wiki/Dune_(novel)`), as CommonMark reads it.
+    private const val TARGET_PARTS = "(?:[^()\\n]|\\([^()\\n]*\\))*"
+    private const val LINK_TARGET = "<[^>\\n]*>$TARGET_PARTS|(?!<)$TARGET_PARTS"
+    private const val MARKDOWN_BODY = "\\[($LINK_TEXT)]\\(($LINK_TARGET)\\)"
+
+    /** What a wiki link's target cannot hold, read as its heading, block or label: `#`, `^` and `|`. */
+    val LINK_BREAKERS = Regex(pattern = "[#^|]")
 
     /** What makes a link an embed: the `!` before it. */
     const val EMBED_MARK = "!"
@@ -78,6 +88,16 @@ object MarkdownPatterns {
         }
         .filter { it.isNotEmpty() }
 
+    /**
+     * [written] without the wiki link around it when it is one whole (`[[Arepas]]`, `[[Arepas|mine]]`, `![[a.png]]`):
+     * its target as written; any other text as it is. For a name a model writes as a link.
+     */
+    fun targetOf(written: String): String = WIKI_LINK
+        .matchEntire(input = written.trim())
+        ?.groupValues
+        ?.get(TARGET_GROUP)
+        ?: written
+
     /** The addresses the Markdown links and embeds of [text] lead to ([destinationOf]). */
     fun destinationsIn(text: String): Sequence<String> = MARKDOWN_LINK
         .findAll(input = text)
@@ -119,6 +139,59 @@ object MarkdownPatterns {
             trimmed.substringBefore(delimiter = ' ')
         }
     }
+
+    /**
+     * What follows a Markdown link's address in its [target]: a title (`"Deal"`), or nothing; past the `>` of an
+     * address in angle brackets, else past the address itself.
+     */
+    fun afterDestinationOf(target: String): String {
+        val trimmed = target.trim()
+
+        val end = if (trimmed.startsWith(prefix = DESTINATION_OPEN)) {
+            DESTINATION_CLOSE
+        } else {
+            destinationOf(target = trimmed)
+        }
+
+        return trimmed.substringAfter(delimiter = end).trim()
+    }
+
+    /** [written] without the `<` and `>` around it, as an autolink or an address in angle brackets is written. */
+    fun unbracketed(written: String): String =
+        written.removeSurrounding(prefix = DESTINATION_OPEN, suffix = DESTINATION_CLOSE)
+
+    /** Whether [written] is an address in angle brackets (`<a b.pdf>`). */
+    fun isBracketed(written: String): Boolean = unbracketed(written = written) != written
+
+    /**
+     * The note a link's [target] names, without its heading or block (`Arepas#Steps` and `Arepas#^dough` are
+     * `Arepas`); empty for a place in the link's own note (`#Steps`). With [isBareBlockCut], a block written with no
+     * `#` before it (`Arepas^dough`) goes too, as a wiki link may be written.
+     */
+    fun noteOfTarget(target: String, isBareBlockCut: Boolean = false): String {
+        val note = target.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
+        if (!isBareBlockCut) return note
+        return note.substringBefore(delimiter = MarkdownSyntax.BLOCK_ANCHOR_CHAR)
+    }
+
+    /** What a link's [target] points to inside its note, after the first `#`: `Steps`, `^dough`, `A#B`; or empty. */
+    fun anchorOfTarget(target: String): String = target.substringAfter(
+        delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR,
+        missingDelimiterValue = ""
+    )
+
+    /** The headings an [anchor] goes through, outermost first: `Plan#Steps` is `Plan`, then `Steps`. */
+    fun headingsOfAnchor(anchor: String): List<String> =
+        anchor.split(MarkdownSyntax.HEADING_ANCHOR_CHAR)
+
+    /** Whether [anchor] names a block (`^dough`), and that block's id. */
+    fun blockOfAnchor(anchor: String): String? = anchor
+        .takeIf { it.startsWith(char = MarkdownSyntax.BLOCK_ANCHOR_CHAR) }
+        ?.drop(n = 1)
+
+    /** Whether a link's [target] is a place in the link's own note (`#Steps`), naming no other note. */
+    fun isOwnNoteTarget(target: String): Boolean =
+        target.startsWith(char = MarkdownSyntax.HEADING_ANCHOR_CHAR)
 
     private const val DESTINATION_OPEN = "<"
     private const val DESTINATION_CLOSE = ">"
