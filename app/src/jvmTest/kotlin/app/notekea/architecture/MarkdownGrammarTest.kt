@@ -5,18 +5,12 @@ import kotlin.test.assertEquals
 
 /**
  * Outside core's homes no regex holds a Markdown token, and no token is read by: given to kotlin.text's read API
- * ([GrammarCopies.READ]), compared or set as a line's characters, values resolved and escapes decoded first. Writing
+ * ([TextReads.READ]), compared or set as a line's characters, values resolved and escapes decoded first. Writing
  * is free; a read of what is no Markdown is [KEPT_APART] (`docs/code-review-2026-12-20.md`, "Kept apart").
  */
 class MarkdownGrammarTest : ArchitectureTestBase() {
-    private val core = GrammarCopies.coreOf(
-        sources = productionScope
-            .files
-            .filter {
-                it.packagee?.name in HOMES
-            }
-            .map { it.text }
-    )
+    // Every production file's constants, so a value is known wherever it is set (`WebClipNote.ORIGINAL`).
+    private val core = FileConstants.of(sources = productionScope.files.map { it.text })
 
     @Test
     fun `the Markdown grammar is written only in core's home for it`() {
@@ -140,7 +134,11 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 declaration = "headingOf",
                 why = "a web page heading's permalink mark"
             ),
-            KeptApart(file = "WholeLines", declaration = "BREAK_TAG", why = "an HTML line break, <br>"),
+            KeptApart(
+                file = "WholeLines",
+                declaration = "BREAK_TAG",
+                why = "an HTML line break, <br>"
+            ),
             KeptApart(
                 file = "OverviewPrompt",
                 declaration = "DROPPED",
@@ -246,7 +244,40 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "val o = MarkdownSyntax.WIKI_LINK_OPEN\nt.indexOf(o)",
             "t.split(MarkdownSyntax.WIKI_LINK_CLOSE)",
             "l.removeSurrounding(\"[[\", \"]]\")",
-            "\"(?m)^#\".toRegex()"
+            "\"(?m)^#\".toRegex()",
+            // The seventh review: a constant of any file, a marker set as a text, a setext or dash run decoded,
+            // backreferences, an optional blank, `\A` and `\R`, the inline pairs, a row's pipe, an embed's width.
+            "l.startsWith(WebClipSection.PAGES)",
+            "\"-*+\".contains(l.first())",
+            "l.first() in \"-*+\"",
+            "when (l.first()) { in \"-*+\" -> 1 else -> 0 }",
+            "l.trimStart('-', '*', '+', ' ')",
+            "listOf('-', '*', '+').contains(l.first())",
+            "l.trimStart('-', ' ')",
+            "Regex(\"^[=]+\$\")",
+            "Regex(\"^(=)+\$\")",
+            "Regex(\"^\\\\x3d+\$\")",
+            "Regex(\"^ {0,3}-+[ \\\\t]*\$\")",
+            "Regex(\"^-+\\\\s*\$\")",
+            "l.trim() matches Regex(\"-+\")",
+            "Regex(\"^([-*_])(?:\\\\s*\\\\1){2,}\\\\s*\$\")",
+            "Regex(\"^(-)\\\\1\\\\1\")",
+            "Regex(\"^\\\\s*- ?\\\\[\")",
+            "Regex(\"^\\\\s*-\\\\s?\\\\[[ xX]\")",
+            "Regex(\"\\\\A- \")",
+            "Regex(\"\\\\R- \")",
+            "l.contains(\"**\")",
+            "l.startsWith(\"__\")",
+            "l.contains(\"==\")",
+            "Regex(\"\\\\*\\\\*(.+?)\\\\*\\\\*\")",
+            "Regex(\"==(.+?)==\")",
+            "l.startsWith(\"| \")",
+            "l.startsWith(\"|\")",
+            "Regex(\"^\\\\|.*\\\\|\$\")",
+            "l.first() == '|'",
+            "Regex(\"\\\\|\\\\s*\\\\d{1,5}(?:x\\\\d{1,5})?\\\\s*\$\")",
+            "Regex(\"^(?:\\\\*\\\\*|\\\\[)*\\\\w\")",
+            "Regex(\"- (\\\\w+)\").matchEntire(l)"
         )
 
         // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -268,7 +299,20 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "val line = \"# \" + t + \"\\n- [ ] \" + l + \"[[\" + t + \"]]\"",
             "val text = buildString { append(\"> \"); append(\"```\") }",
             "val fence = MarkdownSyntax.FENCE + t",
-            "for (c in \"#>\") println(c)"
+            "for (c in \"#>\") println(c)",
+            // The seventh review: no quote's `>`, no line's start in a regex or a split, a web address's `#`, a
+            // shebang, a pipe that opens no line, chars trimmed off both ends.
+            "t.contains(\"=>\")",
+            "t.split(\" > \")",
+            "t.split(\">>\")",
+            "Regex(\"- (\\\\w+)\")",
+            "Regex(\"\\\\d+\\\\. \")",
+            "Regex(\"(\\\\d+)\\\\) \")",
+            "t.split(\"* \")",
+            "val url = t\nurl.substringBefore('#')",
+            "t.startsWith(\"#!\")",
+            "val typed = t[3]\ntyped == '|'",
+            "l.trim('*', ' ')"
         )
     }
 }
