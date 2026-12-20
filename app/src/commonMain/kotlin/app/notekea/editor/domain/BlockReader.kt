@@ -4,7 +4,6 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.CardLine
 
 /** Reads a note's [text] line by line to tell which ones open a block of [NoteBlocks]. */
@@ -110,40 +109,22 @@ internal class BlockReader(
         val isTitleMark =
             isUnderText &&
                 MarkdownBlocks.setextLevelOf(line = line) > 0 &&
-                isSetextText(start = start)
+                MarkdownBlocks.isSetextText(line = lineBefore(start = start))
 
         if (isTitleMark) return false
         return NoteCard.isDivider(line = line.trimEnd())
     }
 
-    // Whether the line that ends right before [start] is a setext title's words: no table's row ([TableRow.isInTable]),
-    // its own paragraph ([MarkdownBlocks.isOwnParagraph]).
-    private fun isSetextText(start: Int): Boolean {
-        val linesUp = linesAbove(start = start)
+    // The line that ends right before [start].
+    private fun lineBefore(start: Int): String {
+        val end = (start - 1).coerceAtLeast(minimumValue = 0)
 
-        val isText = MarkdownBlocks.isSetextText(
-            line = linesUp.firstOrNull().orEmpty(),
-            isTableRow = TableRow.isInTable(linesUp = linesUp)
-        )
+        val lineStart = text.lastIndexOf(
+            char = '\n',
+            startIndex = end - 1
+        ) + 1
 
-        return isText && MarkdownBlocks.isOwnParagraph(linesUp = linesUp)
-    }
-
-    // The lines that end before [start], the nearest first.
-    private fun linesAbove(start: Int): Sequence<String> = generateSequence(seed = start) {
-        if (it <= 0) {
-            null
-        } else {
-            text.lastIndexOf(
-                char = '\n',
-                startIndex = it - 2
-            ) + 1
-        }
-    }.zipWithNext { end, lineStart ->
-        text.substring(
-            startIndex = lineStart,
-            endIndex = end - 1
-        )
+        return text.substring(startIndex = lineStart, endIndex = end)
     }
 
     // Read on every key: only a line with the card's mark is copied to be read.

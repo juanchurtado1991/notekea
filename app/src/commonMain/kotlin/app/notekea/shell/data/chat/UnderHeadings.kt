@@ -5,7 +5,6 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.domain.markdown.TableRow
 
 /**
  * Text added under a heading the note has goes at the end of that section, its heading not written twice: "## Agenda"
@@ -75,17 +74,9 @@ internal object UnderHeadings {
             isHeading && titleOf(line = lines[index]).equals(other = title, ignoreCase = true)
         } ?: return null
 
-        val heading = (start + 1 until lines.size).firstOrNull {
+        val next = (start + 1 until lines.size).firstOrNull {
             levels[it] in 1..level
         } ?: lines.size
-
-        val next = titleStartOf(
-            lines = lines,
-            isCode = isCode,
-            levels = levels,
-            from = start,
-            at = heading
-        )
 
         val section = keptOf(
             lines = lines.subList(fromIndex = 0, toIndex = next),
@@ -107,52 +98,6 @@ internal object UnderHeadings {
         } else {
             written + end + end + rest.joinToString(separator = end)
         }
-    }
-
-    // Where the heading at [at] starts: a setext title's words are its paragraph, every line of it up from its last
-    // one, after [from] (`a⏎b⏎---` is the title "a b"); a row in a table is none of it, nor indented code where no
-    // paragraph goes on above it. An ATX heading is one line. One pass: each run of rows is read once.
-    private fun titleStartOf(
-        lines: List<String>,
-        isCode: List<Boolean>,
-        levels: List<Int>,
-        from: Int,
-        at: Int
-    ): Int {
-        if (at == lines.size || levelOf(line = lines[at]) != null) return at
-        var first = at
-        var runStart = -1
-        var runRows = emptyList<Boolean>()
-
-        while (first - 1 > from) {
-            val index = first - 1
-            val line = lines[index]
-            val isRow = TableRow.opensRow(text = line.trimStart())
-
-            val isNewRun = isRow && index !in runStart - runRows.size + 1..runStart
-
-            if (isNewRun) {
-                runRows = TableRow.tableRowsUp(
-                    linesUp = lines.subList(0, index + 1).asReversed().asSequence()
-                )
-
-                runStart = index
-            }
-
-            val isTableRow = isRow && runRows[runStart - index]
-
-            val isWords =
-                !isCode[index] &&
-                    levels[index] == 0 &&
-                    MarkdownBlocks.isParagraphLine(line = line, isTableRow = isTableRow)
-
-            if (!isWords) break
-            first--
-        }
-
-        return (first until at).firstOrNull {
-            !MarkdownBlocks.isCodeIndented(line = lines[it])
-        } ?: at
     }
 
     // The section without the blank lines and empty template items at its end; a setext underline and code kept.
@@ -193,32 +138,17 @@ internal object UnderHeadings {
         }
     }
 
-    // The level of the setext heading whose text is the line at [index], under it its = or - line. The table walk
-    // runs only over an underline, so a long table is read once, not once per row.
+    // The level of the setext heading whose text is the line at [index], under it its = or - line.
     private fun setextOf(lines: List<String>, isCode: List<Boolean>, index: Int): Int? {
+        val line = lines[index]
         val under = lines.getOrNull(index = index + 1) ?: return null
-        val level = MarkdownBlocks.setextLevelOf(line = under)
-        if (level == 0 || isCode[index + 1]) return null
 
-        val linesUp = lines
-            .subList(
-                fromIndex = 0,
-                toIndex = index + 1
-            )
-            .asReversed()
-            .asSequence()
+        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so.
+        val isText =
+            MarkdownBlocks.isSetextText(line = line, isTagLineText = false) && !isCode[index + 1]
 
-        // A line of tags over a rule ("#recipe\n---") is no heading: notes write their tags so. Nor is indented code
-        // or a list's lazy line.
-        val isText = MarkdownBlocks.isSetextText(
-            line = lines[index],
-            isTableRow = TableRow.isInTable(linesUp = linesUp),
-            isTagLineText = false
-        )
-
-        return level.takeIf {
-            isText && MarkdownBlocks.isOwnParagraph(linesUp = linesUp)
-        }
+        if (!isText) return null
+        return MarkdownBlocks.setextLevelOf(line = under).takeIf { it > 0 }
     }
 
     // Whether each line is in code.

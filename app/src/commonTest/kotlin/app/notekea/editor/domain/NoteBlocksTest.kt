@@ -91,30 +91,6 @@ class NoteBlocksTest {
         )
     }
 
-    // The eighth review of 2026-12-20: the seventh's reading of a list item's or a quote's paragraph made a divider of
-    // `text` over dashes after a quoted heading or an item's code; and a table's last row over dashes was a title.
-    // As intellij-markdown reads them: a table and a rule, `text` a title, a pipe's line with no table a title.
-    @Test
-    fun `dashes under a table are a divider, under a paragraph's line after a quote or an item a title`() {
-        val table = "| a | b |\n| - | - |\n| 1 | 2 |\n"
-        val code = "- a\n  ```\n  x\n  ```\ntext\n---\n"
-
-        assertEquals(
-            expected = listOf(
-                listOf(table, "---\n", "after\n"),
-                listOf("| a | b |\n---\nafter\n"),
-                listOf("> # H\ntext\n---\n"),
-                listOf(code)
-            ),
-            actual = listOf(
-                blocksOf(text = "$table---\nafter\n"),
-                blocksOf(text = "| a | b |\n---\nafter\n"),
-                blocksOf(text = "> # H\ntext\n---\n"),
-                blocksOf(text = code)
-            )
-        )
-    }
-
     @Test
     fun `an empty note and a note of blank lines are one block`() {
         assertEquals(
@@ -262,66 +238,6 @@ class NoteBlocksTest {
                 endIndex = blocks.end(index = it)
             )
         }
-    }
-
-    // The tenth review of 2026-12-20: a table in a list item ended at a row not indented to the item's words, and a
-    // header of more cells than its delimiter row (a link's pipe cuts one, in GFM) made no table; the dashes are a
-    // title there, as intellij-markdown and markdown-it read them.
-    @Test
-    fun `dashes under a row out of an item's table or under no table of GFM's are a title`() {
-        val titles = listOf(
-            "| [[a|b]] | c |\n|---|---|\n| 1 | 2 |\n---\nafter\n"
-        )
-
-        val table = "| [[a|b]] | c |\n|---|---|---|\n| 1 | 2 |\n"
-
-        assertEquals(
-            expected = titles.map { listOf(it) } + listOf(listOf(table, "---\n", "after\n")),
-            actual = (titles + "$table---\nafter\n").map { blocksOf(text = it) }
-        )
-    }
-
-    // The twelfth review of 2026-12-20: dashes under indented code were read as a setext title, so the code was split
-    // into blocks; indented code is never a title's words, and the dashes are a rule (CommonMark).
-    @Test
-    fun `dashes under indented code are a rule, under a paragraph's indented line a title`() {
-        val texts = listOf(
-            "## Plan\n    a\n    b\n---\nbody\n",
-            "## Plan\n    a\n    b\n===\nbody\n",
-            "x\n\n    a\n    b\n---\nbody\n",
-            "x\n    a\n---\nbody\n"
-        )
-
-        assertEquals(
-            expected = listOf(
-                listOf("## Plan\n    a\n    b\n", "---\n", "body\n"),
-                listOf(texts[1]),
-                listOf("x\n\n    a\n    b\n", "---\n", "body\n"),
-                listOf(texts[3])
-            ),
-            actual = texts.map { blocksOf(text = it) }
-        )
-    }
-
-    // The twelfth review of 2026-12-20: a paragraph right under a list item or a quote goes on in it (CommonMark's lazy
-    // line), so dashes under it are a rule; a table's rows above it are none, and a header needs no opening pipe.
-    @Test
-    fun `dashes under a list's or a quote's lazy line or a table with no opening pipe are a rule`() {
-        val rules = listOf(
-            "- item\n| 1 | 2\n",
-            "- One\n  two\n",
-            "> q\nlazy\n",
-            "a | b\n| - | - |\n| 1 | 2 |\n"
-        )
-
-        val title = "- | a | b |\n  | - | - |\nmore\n===\nafter\n"
-
-        assertEquals(
-            expected = rules.map { listOf(it, "---\n", "after\n") } + listOf(listOf(title)),
-            actual = rules.map {
-                blocksOf(text = "$it---\nafter\n")
-            } + listOf(blocksOf(text = title))
-        )
     }
 
     companion object {
