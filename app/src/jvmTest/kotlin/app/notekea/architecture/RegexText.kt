@@ -32,6 +32,9 @@ internal object RegexText {
             "\\" + codeOf(escape = it)
         }
 
+        read = withBackreferences(pattern = read)
+        read = LINE_ANCHORS.replace(input = read, replacement = "^")
+
         read = FLAGS.replace(input = read, replacement = "")
 
         read = DIGIT_PROPERTY.replace(input = read, replacement = "\\\\d")
@@ -44,11 +47,14 @@ internal object RegexText {
         read = withoutNegativeLooks(pattern = read)
         read = GROUP_OPEN.replace(input = read, replacement = "(")
 
+        // A blank that may be there (`- ?\[`) is either way; one that may repeat or not (`\s*`) is none.
         read = SPACE.replace(input = read) {
-            if (isOptional(quantifier = it.groupValues[1])) {
-                ""
-            } else {
-                " "
+            val quantifier = it.groupValues[1]
+
+            when {
+                quantifier == "?" || quantifier == "{0,1}" -> "(| )"
+                isOptional(quantifier = quantifier) -> ""
+                else -> " "
             }
         }
 
@@ -79,6 +85,8 @@ internal object RegexText {
         read = END.replace(input = read, replacement = "")
         read = GROUP_REPEAT.replace(input = read) { repeated(it.groupValues[1], it.groupValues[2]) }
         read = REPEAT.replace(input = read) { repeated(it.groupValues[1], it.groupValues[2]) }
+        // A group that may be there (`(?:\*\*|\[)*`) is either way; a character that may, none.
+        read = OPTIONAL_GROUP.replace(input = read) { "(${it.groupValues[1]}|)" }
         read = OPTIONAL.replace(input = read, replacement = "")
 
         read = ONE_OR_MORE.replace(input = read) {
@@ -112,6 +120,99 @@ internal object RegexText {
         return ESCAPED.replace(input = read) {
             it.groupValues[1]
         }
+    }
+
+    /**
+     * [pattern] with its escapes undone and a class or group of one character written as it (`[=]+`, `(=)+` and
+     * `\x3d+` are `=+`), its quantifiers kept: what a run's spelling is read in.
+     */
+    fun decoded(pattern: String): String {
+        var read = quotedOf(pattern = pattern).replace(
+            oldValue = "\\\\",
+            newValue = BACKSLASH.toString()
+        )
+
+        read = CODE_ESCAPE.replace(input = read) {
+            "\\" + codeOf(escape = it)
+        }
+
+        read = ONE_CHAR.replace(input = read) { one ->
+            one
+                .groupValues
+                .drop(n = 1)
+                .joinToString(separator = "")
+        }
+
+        return PUNCTUATION_ESCAPE.replace(input = read) {
+            it.groupValues[1]
+        }
+    }
+
+    /** Whether [pattern] ends a line: a `$`, `\z` or `\Z` that is no character. */
+    fun isLineEnding(pattern: String): Boolean = LINE_END.containsMatchIn(
+        input = quotedOf(pattern = pattern).replace(
+            oldValue = "\\\\",
+            newValue = BACKSLASH.toString()
+        )
+    )
+
+    // `\1` and `\k<name>` as what their group holds: `^([-*_])(?:\s*\1){2,}` is a rule's three marks.
+    private fun withBackreferences(pattern: String): String {
+        val groups = mutableListOf<String>()
+        val named = mutableMapOf<String, String>()
+        val open = ArrayDeque<Pair<Int, String?>>()
+        var at = 0
+
+        while (at < pattern.length) {
+            when (pattern[at]) {
+                '\\' -> {
+                    at++
+                }
+
+                '[' -> {
+                    at = classEnd(pattern = pattern, open = at)
+                }
+
+                '(' -> {
+                    open.addLast(at to captureOf(pattern = pattern, open = at))
+                }
+
+                ')' -> {
+                    open.removeLastOrNull()?.let { (start, name) ->
+                        val inner = pattern.substring(
+                            startIndex = start + 1,
+                            endIndex = at
+                        )
+
+                        if (name != null) groups += inner.removePrefix(prefix = name)
+                        val isNamed = name != null && name.isNotEmpty()
+                        if (isNamed) named[name] = inner.removePrefix(prefix = name)
+                    }
+                }
+            }
+
+            at++
+        }
+
+        return BACKREFERENCE.replace(input = pattern) {
+            val (number, name) = it.destructured
+            val held = number.toIntOrNull()?.let { groups.getOrNull(index = it - 1) } ?: named[name]
+
+            held?.let { inner ->
+                if ('|' in inner) "(?:$inner)" else inner
+            } ?: it.value
+        }
+    }
+
+    // What opens a capturing group's text at [open] (`(` is "", `(?<year>` is "?<year>"); null for one that captures
+    // nothing.
+    private fun captureOf(pattern: String, open: Int): String? {
+        val name = NAMED_GROUP.matchAt(
+            input = pattern,
+            index = open + 1
+        )?.value
+
+        return name ?: if (pattern.getOrNull(index = open + 1) == '?') null else ""
     }
 
     // `\Q…\E`, as Regex.escape writes a text: each character of it escaped instead.
@@ -288,10 +389,18 @@ internal object RegexText {
     private val ORDERED =
         Regex(pattern = "(\\(?)(?:\\\\d|0)(?:\\+|\\*|\\{\\d+(?:,\\d*)?})(\\)?)(?:\\\\\\.|\\\\\\)|\u0002)(?!\\\\d|\\d)")
     private val ANCHOR = Regex(pattern = "(?<!\\\\)\\^")
+    private val LINE_ANCHORS = Regex(pattern = "\\\\[AR]")
+    private val LINE_END = Regex(pattern = "(?<!\\\\)\\$|\\\\[zZ]")
+    private val BACKREFERENCE = Regex(pattern = "\\\\(?:([1-9])|k<([A-Za-z]\\w*)>)")
+    private val NAMED_GROUP = Regex(pattern = "\\?<[A-Za-z]\\w*>")
+    private val ONE_CHAR =
+        Regex(pattern = "\\[(\\\\?)([^\\]\\\\])]|\\((?:\\?:)?(\\\\?)([^()\\\\])\\)")
+    private val PUNCTUATION_ESCAPE = Regex(pattern = "\\\\([^\\w\\s])")
     private val END = Regex(pattern = "(?<!\\\\)\\$")
     private val GROUP_REPEAT = Regex(pattern = "\\(([^()]*)\\)\\{(\\d+)(?:,\\d*)?}")
     private val REPEAT = Regex(pattern = "(\\\\.|[^\\\\{}()|])\\{(\\d+)(?:,\\d*)?}")
-    private val OPTIONAL = Regex(pattern = "(?:\\\\.|[^\\\\()|\u0004])[*?]|\\([^()]*\\)[*?]")
+    private val OPTIONAL = Regex(pattern = "(?:\\\\.|[^\\\\()|\u0004])[*?]")
+    private val OPTIONAL_GROUP = Regex(pattern = "\\(([^()]*)\\)[*?]")
     private val ONE_OR_MORE = Regex(pattern = "(\\\\.|[^\\\\()|])\\+")
     private val GROUP_QUANTIFIER = Regex(pattern = "\\)[*+?]")
     private val ALTERNATIVE = Regex(pattern = "(?<!\\\\)\\|")
