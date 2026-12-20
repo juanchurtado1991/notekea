@@ -22,7 +22,7 @@ class KeepUnsavedTextUseCase(
     ): Outcome<RelativePath, NotesError> = createUnderFreeName(
         noteFileOperations = noteFileOperations,
         vaultPath = vaultPath,
-        folder = note.parent ?: RelativePath.ROOT,
+        folder = note.folder,
         baseName = note.nameWithoutExtension + SUFFIX,
         extension = RelativePath.MARKDOWN_EXTENSION
     ) { path ->

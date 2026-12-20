@@ -11,7 +11,7 @@ import app.notekea.core.notes.domain.links.resolvedFrom
 class AttachmentFolder(private val setting: String?) {
     fun folderFor(note: RelativePath): RelativePath {
         val written = setting?.trim()
-        val noteFolder = note.parent ?: RelativePath.ROOT
+        val noteFolder = note.folder
 
         return when {
             written.isNullOrEmpty() -> {
