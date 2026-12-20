@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.lookup.FoundRows
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
@@ -51,7 +52,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         val asked = call.text(name = FOLDER).trim('/')
 
         // "Tags/idea", "#idea", or a folder no note is in that is a tag: the 9B listed "Tags/idea" three times.
-        val named = asked.removePrefix(prefix = "#").substringAfter(delimiter = "Tags/")
+        val named = MarkdownSyntax.tagNameOf(written = asked).substringAfter(delimiter = "Tags/")
         val isTagged = notes.any { it.hasTag(tag = named) }
 
         val isFolder = notes.any { isIn(note = it.file.path, folder = asked) }

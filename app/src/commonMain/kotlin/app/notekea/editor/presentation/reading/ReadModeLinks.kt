@@ -47,7 +47,7 @@ class ReadModeLinks {
             )
         }
 
-        uri.startsWith(char = MarkdownSyntax.HEADING_ANCHOR_CHAR) -> {
+        MarkdownPatterns.isOwnNoteTarget(target = uri) -> {
             null
         }
 
@@ -57,7 +57,7 @@ class ReadModeLinks {
 
         else -> {
             ReadLink.Note(
-                target = uri.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR),
+                target = MarkdownPatterns.noteOfTarget(target = uri),
                 kind = LinkKind.MARKDOWN_ENCODED
             )
         }
@@ -65,7 +65,7 @@ class ReadModeLinks {
 
     /** Where one link leads, as a note writes it ([written], with its marks); null for a heading of the same note. */
     fun linkOf(written: String): ReadLink? {
-        val alone = written.removeSurrounding(prefix = "<", suffix = ">")
+        val alone = MarkdownPatterns.unbracketed(written = written)
         if (WebAddress.BARE.matches(input = alone)) return ReadLink.External(uri = alone)
 
         val address = linkLine(line = written)
@@ -166,10 +166,7 @@ class ReadModeLinks {
         )
             .trim()
 
-        val target = written
-            .substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
-            .substringBefore(delimiter = MarkdownSyntax.BLOCK_ANCHOR_CHAR)
-            .trim()
+        val target = MarkdownPatterns.noteOfTarget(target = written, isBareBlockCut = true).trim()
 
         if (target.isEmpty()) return null
 

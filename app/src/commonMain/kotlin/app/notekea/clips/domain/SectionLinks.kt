@@ -1,5 +1,7 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.markdown.WebAddress
+
 /**
  * The pages a page has under its own path ([prefix]), as a documentation site's index does, from its llms.txt, its
  * sitemap or its links; at most [MAX_PAGES], [more] says how many were left out. A news page has none.
@@ -144,7 +146,7 @@ data class SectionLinks(
             val knownKeys = known.map { keyOf(url = it, origin = origin) }.toSet()
 
             return linksIn(page = page)
-                .map { it.substringBefore(delimiter = '?').substringBefore(delimiter = '#') }
+                .map { WebAddress.withoutFragment(address = it.substringBefore(delimiter = '?')) }
                 .filter {
                     it.startsWith(prefix = origin) && isPage(url = it)
                 }
@@ -187,7 +189,7 @@ data class SectionLinks(
             val self = normalized(path = path)
 
             val pages = candidates
-                .map { it.substringBefore(delimiter = '?').substringBefore(delimiter = '#') }
+                .map { WebAddress.withoutFragment(address = it.substringBefore(delimiter = '?')) }
                 .filter {
                     it.startsWith(prefix = origin) && isPage(url = it)
                 }

@@ -435,7 +435,7 @@ internal object ChangeChecks {
             }
         } ||
             MarkdownPatterns.LINK.containsMatchIn(input = text) ||
-            MarkdownSyntax.WIKI_LINK_OPEN in text ||
+            MarkdownSyntax.opensWikiLink(text = text) ||
             ADDRESS in text
 
     private const val ADDRESS = "://"

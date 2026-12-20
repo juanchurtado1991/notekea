@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import com.mikepenz.markdown.annotator.annotatorSettings
@@ -168,10 +169,9 @@ private fun linkNodes(node: ASTNode, content: String, editing: LinkEditing): Lis
 /** Where [link] leads and the text it shows: the same for an address alone. */
 private fun partsOf(link: ASTNode, content: String): Pair<String, String> {
     if (link.type != MarkdownElementTypes.INLINE_LINK) {
-        val alone = link
-            .getTextInNode(allFileText = content)
-            .toString()
-            .removeSurrounding(prefix = "<", suffix = ">")
+        val alone = MarkdownPatterns.unbracketed(
+            written = link.getTextInNode(allFileText = content).toString()
+        )
 
         return alone to alone
     }

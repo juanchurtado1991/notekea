@@ -2,7 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
@@ -190,12 +190,12 @@ internal object PageCited {
         val isBlock = BLOCK_ID.containsMatchIn(input = trimmed)
 
         val isFrame =
-            trimmed.startsWith(prefix = MarkdownSyntax.HEADING_MARK) ||
+            marks.isHeadingOrTag ||
                 marks.isTableRow ||
                 marks.isTask ||
                 isBlock
 
-        val isLinked = "http" in trimmed || "[[" in trimmed
+        val isLinked = "http" in trimmed || MarkdownPatterns.LINK.containsMatchIn(input = trimmed)
         val isLong = wordsOf(text = trimmed).size >= WORDS
 
         return !isFrame &&

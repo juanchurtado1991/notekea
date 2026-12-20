@@ -53,7 +53,8 @@ internal object TaskInserted {
 
             val own = LEAD.find(input = line)?.value.orEmpty()
             val rest = line.substring(startIndex = own.length)
-            val isSameQuote = own.count { it == '>' } == lead.count { it == '>' }
+            val depth = LineMarks.of(line = own).quoteDepth
+            val isSameQuote = depth == LineMarks.of(line = lead).quoteDepth
             val isDeeper = own.length > lead.length
 
             val isUnder =

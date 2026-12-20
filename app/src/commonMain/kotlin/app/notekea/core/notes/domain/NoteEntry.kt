@@ -1,5 +1,7 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
+
 /** A note of the vault: its file and what its frontmatter says. */
 data class NoteEntry(
     val file: NoteFile,
@@ -18,7 +20,7 @@ data class NoteEntry(
 
     /** Whether it has [tag] or a tag nested under it, whatever their case, with or without the `#`. */
     fun hasTag(tag: String): Boolean {
-        val wanted = tag.trim().removePrefix(prefix = TAG_MARK)
+        val wanted = MarkdownSyntax.tagNameOf(written = tag.trim())
 
         return allTags.any {
             it.equals(other = wanted, ignoreCase = true) || it.startsWith(wanted + NESTED, true)
@@ -27,6 +29,5 @@ data class NoteEntry(
 
     private companion object {
         const val NESTED = "/"
-        const val TAG_MARK = "#"
     }
 }

@@ -27,13 +27,9 @@ class TextTagFinder {
      * The `#tags` of a [line] outside fenced code, each match at its place in the line, its name in group 1. Most lines
      * have no tag: the cheap character check skips the regexes.
      */
-    fun tagsIn(line: String): Sequence<MatchResult> = if (TAG_MARK in line) {
+    fun tagsIn(line: String): Sequence<MatchResult> = if (MarkdownSyntax.mayHoldTag(line = line)) {
         MarkdownSyntax.TAG.findAll(input = MarkdownPatterns.proseOf(line = line))
     } else {
         emptySequence()
-    }
-
-    companion object {
-        private const val TAG_MARK = '#'
     }
 }

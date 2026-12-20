@@ -386,7 +386,7 @@ class ComposeNotesUseCase(
 
         return MarkdownPatterns.WIKI_LINK.replace(input = joined) { link ->
             val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
-            val note = target.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
+            val note = MarkdownPatterns.noteOfTarget(target = target)
             val isKnown = note.substringAfterLast(delimiter = '/').lowercase() in known
 
             if (isKnown) {

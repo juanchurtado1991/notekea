@@ -3,6 +3,8 @@ package app.notekea.chat.domain.actions
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -261,9 +263,9 @@ internal class VaultNames(
     // words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for "Ecosistema Qwen y Study
     // Cards", or splits it at its "y" into two links.
     private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
-        val wanted = name
+        val wanted = MarkdownPatterns
+            .targetOf(written = name)
             .trim()
-            .removeSurrounding(prefix = "[[", suffix = "]]")
             .removeSuffix(ChartFile.EXTENSION)
             .lowercase()
 
@@ -286,10 +288,10 @@ internal class VaultNames(
     }
 
     fun noteOf(name: String): RelativePath {
-        val wanted = name
+        val wanted = MarkdownPatterns
+            .targetOf(written = name)
             .trim()
             .removeSuffix(suffix = MARKDOWN)
-            .removeSurrounding(prefix = "[[", suffix = "]]")
 
         val isOpen = wanted.lowercase() in THIS_NOTE
         if (isOpen) return openNote ?: throw ProblemFound(ActionProblem.UnknownNote(name = name))
@@ -335,7 +337,7 @@ internal class VaultNames(
     // An address as it names its page, however it is written: without the place in the page ("#History"), its last
     // "/", its case, or its letters written as codes ("T%C3%BAnel" is "Túnel").
     private fun samePage(address: String): String = percentDecoded(
-        target = address.substringBefore(delimiter = '#')
+        target = WebAddress.withoutFragment(address = address)
     ).trimEnd('/').lowercase()
 
     private fun folderOf(name: String): RelativePath {

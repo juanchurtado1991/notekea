@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.resolvedFrom
@@ -17,10 +18,7 @@ class AttachmentResolver(
     private val byLowerName = files.groupBy { it.name.lowercase() }
 
     fun resolve(embed: Embed, note: RelativePath): RelativePath? {
-        val target = embed
-            .target
-            .substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
-            .trim()
+        val target = MarkdownPatterns.noteOfTarget(target = embed.target).trim()
 
         val noteFolder = note.folder
 

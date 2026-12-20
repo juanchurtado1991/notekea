@@ -43,6 +43,9 @@ data class FrontmatterBlocks(
     companion object {
         const val DELIMITER = "---"
         const val KEY_SEPARATOR = ":"
+
+        /** An item of a property's list on its own line, as a pattern: `- flashcards`. */
+        const val LIST_ITEM_PATTERN = "-\\s*"
         private const val BYTE_ORDER_MARK = "\uFEFF"
         private val TOP_LEVEL_KEY = Regex(pattern = "^([^\\s#-][^:]*):(\\s|$)")
 

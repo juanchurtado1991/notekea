@@ -1,5 +1,6 @@
 package app.notekea.graph.presentation.viewmodel
 
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -39,7 +40,7 @@ internal class GraphPreviews(
     private fun snippetOf(body: String): String = body
         .lineSequence()
         .filter {
-            it.isNotBlank() && !it.startsWith(prefix = HEADING_MARK)
+            it.isNotBlank() && !LineMarks.of(line = it).isHeadingOrTag
         }
         .take(n = SNIPPET_LINES)
         .joinToString(separator = " ") {
@@ -48,7 +49,6 @@ internal class GraphPreviews(
         .take(n = MAX_SNIPPET)
 
     private companion object {
-        const val HEADING_MARK = "#"
         const val MAX_SNIPPET = 220
         const val SNIPPET_LINES = 4
     }

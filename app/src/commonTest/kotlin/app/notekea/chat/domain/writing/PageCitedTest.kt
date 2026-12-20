@@ -75,6 +75,29 @@ class PageCitedTest {
         )
     }
 
+    // The third review of 2026-12-20: any line opened by "#" was taken for a heading ("#1 …" too), and only a wiki
+    // link made a line linked already; a heading and a tag line are marks, a note's Markdown link is a link.
+    @Test
+    fun `a line opened by a number sign is a claim, a tag line and a line with a note's link are not`() {
+        val page = ReadPage(
+            address = "https://www.garvillo.com/es/plantas",
+            text = "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles."
+        )
+
+        val lines = listOf(
+            "#1 hinojo: segrega fenoles, no plantar cerca del pimiento.",
+            "#plantas hinojo: segrega fenoles, no plantar cerca del pimiento.",
+            "Hinojo: segrega fenoles, no plantar cerca del pimiento, [ver](Plantas.md)."
+        )
+
+        assertEquals(
+            expected = listOf(true, false, false),
+            actual = lines.map {
+                "garvillo.com" in PageCited.of(text = it, pages = listOf(page))
+            }
+        )
+    }
+
     // Suite3 web 5 (batch 17w, 2026-12-13): "Pinch… encourage" of a page's "Pinching… encourages" was left uncited.
     @Test
     fun `a line cites the page that writes its words in another form, a short one sharing two does not`() {

@@ -1,6 +1,7 @@
 package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.lineNumberAt
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
@@ -50,8 +51,8 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
 
     // The note a link names, without its heading or alias; null when it names none, or a file of another kind.
     private fun nameOf(target: String): String? {
-        val name = target
-            .substringBefore(delimiter = HEADING)
+        val name = MarkdownPatterns
+            .noteOfTarget(target = target)
             .substringBefore(delimiter = ALIAS)
             .trim()
 
@@ -76,7 +77,6 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
     }
 
     private companion object {
-        const val HEADING = "#"
         const val ALIAS = "|"
         const val EXTENSION = "."
     }
