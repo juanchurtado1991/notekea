@@ -101,7 +101,7 @@ internal class GrammarCopies(
             calledOn(at = at, close = close, arguments = arguments, receiver = receiver)
         }
 
-        if (isTextRead) cut(at = at, arguments = arguments)
+        if (isTextRead) cut(at = at, arguments = arguments, receiver = receiver)
     }
 
     // A read of a text by [arguments]: its tokens; a web address's `#` is its fragment's (`url.substringBefore('#')`).
@@ -149,25 +149,19 @@ internal class GrammarCopies(
         }
     }
 
-    // A line cut at a table's pipes (`l.split('|')`), or trimmed of a link's brackets (`trim('[', ']')`) or of
-    // emphasis stars (`trim('*')`), or of a list's markers at its start ([trimmedMarkers]).
-    private fun cut(at: Int, arguments: List<Pair<Int, Int>>) {
+    // A line cut or trimmed by a mark ([ReadShapes]), or trimmed of a list's markers at its start ([trimmedMarkers]).
+    private fun cut(at: Int, arguments: List<Pair<Int, Int>>, receiver: Pair<Int, Int>?) {
         val name = tokens[at].text
         val chars = arguments.flatMap { valueOf(range = it)?.texts.orEmpty() }
-        val isRowCut = name in TextReads.SPLITS && chars == listOf(PIPE)
-        val isTrim = name in TextReads.ALL_TRIMS
 
-        val isLinkTrim =
-            isTrim &&
-                "[" in chars &&
-                "]" in chars
+        val held = ReadShapes.heldOf(
+            call = name,
+            chars = chars,
+            receiver = receiver?.let { operands.namesIn(range = it) }.orEmpty(),
+            argument = arguments.firstOrNull()?.let { operands.namesIn(range = it) }.orEmpty()
+        )
 
-        when {
-            isRowCut -> add(at = at, texts = chars, held = listOf(PIPE))
-            isLinkTrim -> add(at = at, texts = chars, held = listOf("[["))
-            isTrim && STAR in chars -> add(at = at, texts = chars, held = listOf(STAR))
-        }
-
+        if (held != null) add(at = at, texts = chars, held = listOf(held))
         if (name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
     }
 
@@ -438,6 +432,7 @@ internal class GrammarCopies(
         }
 
         if (to - from != 1 || !tokens[from].isName) return false
+        if (tokens[from].text == "it") return isFirstCharIt(at = from)
 
         // A value set before [from], not the one it is in (`val line = line.trim()`).
         val declared = (0 until from).lastOrNull {
@@ -453,6 +448,18 @@ internal class GrammarCopies(
                 from = declared + 3
             )
         )
+    }
+
+    // A lambda's `it` called on a line's first character: `l.first().let { it == '*' }`.
+    private fun isFirstCharIt(at: Int): Boolean {
+        val open = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
+            openers[it].takeIf { open -> open >= 0 }
+        }.firstOrNull {
+            textOf(at = it) == "{"
+        } ?: return false
+
+        val isCalledOn = open >= 2 && textOf(at = open - 2) in MEMBER
+        return isCalledOn && operands.before(at = open - 2)?.let { isFirstChar(range = it) } == true
     }
 
     private fun textOf(at: Int): String = operands.textOf(at = at)
@@ -503,7 +510,6 @@ internal class GrammarCopies(
 
     companion object {
         private const val PIPE = "|"
-        private const val STAR = "*"
         private val MEMBER = TokenOperands.MEMBER
         private val CLOSERS = TokenOperands.CLOSERS
         private val DECLARATIONS = setOf("fun", "val", "var")

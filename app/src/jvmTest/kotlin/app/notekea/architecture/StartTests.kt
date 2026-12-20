@@ -38,13 +38,22 @@ internal class StartTests(private val operands: TokenOperands) {
 
             val isNext =
                 last != null &&
-                    operands.textOf(at = last.end) == "||" &&
-                    test.start == last.end + 1 &&
-                    test.subject == last.subject
+                    test.subject == last.subject &&
+                    isJoined(end = last.end, start = test.start)
 
             if (isNext) chains.last() += test else chains += mutableListOf(test)
         }
 
         return chains
+    }
+
+    // Whether a test ending at [end] and one starting at [start] are joined by `||`, each in its parentheses or not:
+    // `(l.first() == '*') || (l.first() == '-')`.
+    private fun isJoined(end: Int, start: Int): Boolean {
+        var or = end
+        while (operands.textOf(at = or) == ")") or++
+        var next = or + 1
+        while (operands.textOf(at = next) == "(") next++
+        return operands.textOf(at = or) == "||" && next == start
     }
 }
