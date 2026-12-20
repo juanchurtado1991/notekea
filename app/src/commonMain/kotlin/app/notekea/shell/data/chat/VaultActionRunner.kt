@@ -11,6 +11,8 @@ import app.notekea.core.appearance.domain.AppearanceStore
 import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.appearance.domain.ThemeMode
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteContentStore
@@ -344,10 +346,21 @@ class VaultActionRunner(
             .text
             .orEmpty()
             .replace(regex = LINE_BREAKS, replacement = " ")
-            .replace(regex = TASK_MARKER, replacement = "")
+            .let(::taskTextOf)
             .trim()
 
         return "- [ ] $text$due"
+    }
+
+    // A task's words past the list marker and box the model may write, the box also alone: "[ ] Buy milk", "[] Buy".
+    private fun taskTextOf(written: String): String {
+        val unmarked = LineMarks
+            .of(line = written.trim())
+            .text
+            .removePrefix(prefix = EMPTY_BOX)
+
+        val boxed = LineMarks.of(line = MarkdownSyntax.BULLET + unmarked.trim())
+        return if (boxed.isCheckbox) boxed.text else unmarked
     }
 
     // The link as the vault resolves it: a bare name two notes share led to either of them (A10).
@@ -404,6 +417,6 @@ class VaultActionRunner(
         const val MAX_UNDOABLE = 20
         val DATE = Regex(pattern = "(\\d{4})-(\\d{2})-(\\d{2})")
         val LINE_BREAKS = Regex(pattern = "\\s*\\r?\\n\\s*")
-        val TASK_MARKER = Regex(pattern = "^\\s*(?:(?:[-*+]|\\d+[.)])\\s+)?(?:\\[[ xX]?]\\s*)?")
+        const val EMPTY_BOX = "[]"
     }
 }

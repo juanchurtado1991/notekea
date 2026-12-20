@@ -2,6 +2,7 @@ package app.notekea.shell.data.chat
 
 import app.notekea.chat.domain.replies.VaultFindings
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteEntry
@@ -72,8 +73,14 @@ class SuggestionsForChat(
 
     // The note a task names alone, as `[[Deep Work]]`.
     private fun linkedOf(task: NoteTask, byName: Map<String, NoteEntry>): NoteEntry? {
-        val match = LINK_ONLY.matchEntire(input = task.text.trim()) ?: return null
-        val name = match.groupValues[1].trim().lowercase()
+        val match = MarkdownPatterns.WIKI_LINK.matchEntire(input = task.text.trim()) ?: return null
+        if (match.groupValues[MarkdownPatterns.EMBED_GROUP].isNotEmpty()) return null
+
+        val name = MarkdownPatterns
+            .notesLinkedIn(text = match.value)
+            .firstOrNull()
+            ?.lowercase() ?: return null
+
         return byName[name]
     }
 
@@ -125,7 +132,6 @@ class SuggestionsForChat(
 
     private companion object {
         const val MOST_LINES = 12
-        val LINK_ONLY = Regex(pattern = "^\\[\\[([^\\]|#]+)(?:[|#][^\\]]*)?]]$")
         val KINDS = setOf(SuggestionKind.BROKEN_LINKS, SuggestionKind.DUPLICATES)
     }
 }

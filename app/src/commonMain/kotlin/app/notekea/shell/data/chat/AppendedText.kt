@@ -1,7 +1,9 @@
 package app.notekea.shell.data.chat
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 
 /**
  * A note's text with text added at its end, in the note's own line endings: after a blank line, after one line break
@@ -9,10 +11,7 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
  * [UnderHeadings] says.
  */
 internal object AppendedText {
-    private const val FENCE = "```"
     private val LINE_END = Regex(pattern = "\\r?\\n")
-    private val LIST_ITEM = Regex(pattern = "^\\s*(?:>\\s*)*(?:[-*+]|\\d+[.)])\\s")
-    private val TABLE_ROW = Regex(pattern = "^\\s*(?:>\\s*)*\\|.*\\|\\s*$")
 
     fun of(before: String, added: String): String = UnderHeadings.placed(
         before = before,
@@ -36,12 +35,10 @@ internal object AppendedText {
         val fence = openFenceOf(text = kept)
 
         // A list item under a list joins it; any other text after one would continue its last item.
-        val isListed =
-            LIST_ITEM.containsMatchIn(input = last) && LIST_ITEM.containsMatchIn(input = text)
+        val isListed = LineMarks.of(line = last).isListItem && LineMarks.of(line = text).isListItem
 
         // A total row after the budget table started a new table after a blank line (held-out 2, 2026-12-12).
-        val isRow =
-            TABLE_ROW.matches(input = last) && TABLE_ROW.matches(input = text.lines().first())
+        val isRow = isRow(line = last) && isRow(line = text.lines().first())
 
         val gap = when {
             fence != null -> end + fence + end + end
@@ -50,6 +47,12 @@ internal object AppendedText {
         }
 
         return kept + gap + text + end
+    }
+
+    // A table's row, also in a quote.
+    private fun isRow(line: String): Boolean {
+        val quoted = line.substring(startIndex = LineMarks.of(line = line).blockStart)
+        return TableRow.cellsOf(line = quoted) != null
     }
 
     // The fence that opened a code block still open at the text's end, to close it with; null when none is.
@@ -64,7 +67,7 @@ internal object AppendedText {
             if (!wasOpen && fences.isOpen) {
                 opened = MarkdownSyntax
                     .FENCE_LINE
-                    .find(input = line.trimStart(' ', '>'))
+                    .find(input = line.substring(startIndex = LineMarks.of(line = line).blockStart))
                     ?.groupValues
                     ?.get(index = 1)
             }
@@ -72,6 +75,6 @@ internal object AppendedText {
 
         if (!fences.isOpen) return null
 
-        return opened ?: FENCE
+        return opened ?: MarkdownSyntax.FENCE
     }
 }
