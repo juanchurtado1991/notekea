@@ -145,9 +145,9 @@ internal object PageCited {
             .singleOrNull { page -> figuresOf(text = page.text).containsAll(elements = figures) }
     }
 
-    // The one page that writes the few words of [text] as they are, whole words, a book's title found for a list ("La
-    // quinta estación"), read as words: a link's shown text, no emphasis marks, nothing but letters and digits at its
-    // ends ([titleOf]); none when the person's [task] writes them. `Learning C` is not in "Learning curves".
+    // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
+    // estación"), read as words: a link's shown text, no emphasis marks, nothing but a word's letters, digits and
+    // marks at its ends ([titleOf]); none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val line = titleOf(
             text = STRIPPER.strip(
@@ -161,22 +161,25 @@ internal object PageCited {
         val isOwn = said in TextFolder.fold(text = task).lowercase()
         if (!isName || isOwn) return null
 
-        val words = Regex(pattern = "$WORD_START${Regex.escape(literal = said)}$NAME_END")
-
         return pages
             .distinctBy { it.address }
             .singleOrNull {
-                words.containsMatchIn(input = TextFolder.fold(text = it.text).lowercase())
+                said in TextFolder.fold(text = it.text).lowercase()
             }
     }
 
-    // [text] from its first letter or digit to its last, quotes, brackets, bullets, stars and marks around it left
-    // out, but a sign a name ends with: `#` or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`).
+    // [text] from its first letter or digit to its last, a combining mark of a word with it (Devanagari's vowel signs),
+    // quotes, brackets, bullets, stars and emoji around it left out, but a sign a name ends with: `#` or `+` after a
+    // letter (`C#`, `C++`), `%` after a digit (`100%`).
     private fun titleOf(text: String): String {
         val first = text.indexOfFirst { it.isLetterOrDigit() }
         if (first < 0) return ""
-        val last = text.indexOfLast { it.isLetterOrDigit() }
-        val signs = if (text[last].isLetter()) LETTER_SIGNS else DIGIT_SIGNS
+
+        val last = text.indexOfLast {
+            it.isLetterOrDigit() || it.category in COMBINING
+        }
+
+        val signs = if (text[last].isDigit()) DIGIT_SIGNS else LETTER_SIGNS
 
         val end = (last + 1..text.length).first {
             it == text.length || text[it] !in signs
@@ -282,9 +285,12 @@ internal object PageCited {
     private const val LETTER_SIGNS = "#+"
     private const val DIGIT_SIGNS = "%"
 
-    // A title's words whole in a page's text: no letter or digit right before them, nor one or a sign right after.
-    private const val WORD_START = "(?<![\\p{L}\\p{N}])"
-    private const val NAME_END = "(?![\\p{L}\\p{N}#+%])"
+    // A word's combining marks (`\p{M}`): a vowel sign of Devanagari ends a word as its letters do.
+    private val COMBINING = setOf(
+        CharCategory.NON_SPACING_MARK,
+        CharCategory.COMBINING_SPACING_MARK,
+        CharCategory.ENCLOSING_MARK
+    )
 
     private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
 
