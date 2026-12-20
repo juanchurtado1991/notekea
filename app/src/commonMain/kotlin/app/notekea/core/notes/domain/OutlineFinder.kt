@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
@@ -48,10 +49,7 @@ class OutlineFinder {
         val match = MarkdownSyntax.HEADING.matchEntire(input = line) ?: return null
         val marks = match.groupValues[1]
 
-        val content = CLOSING_MARKS.replace(
-            input = match.groupValues[2],
-            replacement = StringPatterns.EMPTY
-        )
+        val content = LineMarks.withoutClosingMarks(text = match.groupValues[2])
 
         val shown = stripper
             .strip(
@@ -79,6 +77,5 @@ class OutlineFinder {
 
     companion object {
         private const val CARRIAGE_RETURN = "\r"
-        private val CLOSING_MARKS = Regex(pattern = "(?:^|\\s+)#+\\s*$")
     }
 }

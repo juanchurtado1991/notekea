@@ -1,5 +1,6 @@
 package app.notekea.core.notes.data
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.mentions.MentionFinder
 
 /**
@@ -54,9 +55,9 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
     private companion object {
         val EXCLUDED = listOf(
             // [[wiki links]] and ![[embeds]], with their headings, blocks and aliases.
-            Regex(pattern = """!?\[\[[^\]\n]*]]"""),
+            MarkdownPatterns.WIKI_LINK,
             // [text](address) and ![image](address), whatever the address.
-            Regex(pattern = """!?\[[^\]\n]*]\([^)\n]*\)"""),
+            MarkdownPatterns.MARKDOWN_LINK,
             // Web addresses written as they are.
             Regex(pattern = """<?\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s>)]+>?""")
         )
