@@ -25,22 +25,12 @@ import java.util.zip.ZipFile
  * match is thrown away. [tool] is this system's, null where there is none (then no video is compressed).
  */
 internal class FfmpegInstaller(
+    private val client: HttpClient,
     private val folder: Path,
     private val tool: FfmpegTool?
 ) {
     private val logger = Logger.withTag(tag = LOG_TAG)
     private val installed: Path get() = folder.resolve(FfmpegTool.VERSION)
-
-    private val client by lazy {
-        HttpClient(engineFactory = OkHttp) {
-            expectSuccess = false
-
-            install(HttpTimeout) {
-                connectTimeoutMillis = CONNECT_MILLIS
-                socketTimeoutMillis = SOCKET_MILLIS
-            }
-        }
-    }
 
     private val installing = Mutex()
 
@@ -145,16 +135,26 @@ internal class FfmpegInstaller(
         }
     }
 
-    private companion object {
-        const val LOG_TAG = "FfmpegInstaller"
-        const val DONE = "installed"
-        const val PART = ".part"
-        const val SHA_256 = "SHA-256"
-        const val JAR_ROOT = "org/bytedeco/ffmpeg"
-        const val JNI = "jni"
-        const val BUFFER_BYTES = 64 * 1024
-        const val PERCENT = 100
-        const val CONNECT_MILLIS = 15_000L
-        const val SOCKET_MILLIS = 30_000L
+    companion object {
+        /** The client FFmpeg is downloaded with, which gives up on a server that stops answering. */
+        fun client(): HttpClient = HttpClient(engineFactory = OkHttp) {
+            expectSuccess = false
+
+            install(HttpTimeout) {
+                connectTimeoutMillis = CONNECT_MILLIS
+                socketTimeoutMillis = SOCKET_MILLIS
+            }
+        }
+
+        private const val LOG_TAG = "FfmpegInstaller"
+        private const val DONE = "installed"
+        private const val PART = ".part"
+        private const val SHA_256 = "SHA-256"
+        private const val JAR_ROOT = "org/bytedeco/ffmpeg"
+        private const val JNI = "jni"
+        private const val BUFFER_BYTES = 64 * 1024
+        private const val PERCENT = 100
+        private const val CONNECT_MILLIS = 15_000L
+        private const val SOCKET_MILLIS = 30_000L
     }
 }

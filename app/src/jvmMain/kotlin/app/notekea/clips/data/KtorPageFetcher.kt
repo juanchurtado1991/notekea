@@ -24,22 +24,10 @@ import java.net.UnknownHostException
  * [PageFetcher] with Ktor (`GUIDELINES.md` §13): http and https only; every address, the first and each redirect's,
  * is resolved and refused when it is on this computer or its local network; at most [MAX_BYTES] in [TIMEOUT_MILLIS].
  */
-class KtorPageFetcher(private val dispatchers: AppDispatchers) : PageFetcher {
-    private val client by lazy {
-        HttpClient(engineFactory = OkHttp) {
-            engine {
-                config { dns(LocalRefusingDns()) }
-            }
-
-            expectSuccess = false
-            followRedirects = false
-
-            install(HttpTimeout) {
-                requestTimeoutMillis = TIMEOUT_MILLIS
-                connectTimeoutMillis = CONNECT_MILLIS
-            }
-        }
-    }
+class KtorPageFetcher(
+    private val client: HttpClient,
+    private val dispatchers: AppDispatchers
+) : PageFetcher {
 
     override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> =
         withContext(context = dispatchers.io) {
@@ -148,18 +136,33 @@ class KtorPageFetcher(private val dispatchers: AppDispatchers) : PageFetcher {
         data class Done(val outcome: Outcome<FetchedPage, ClipError>) : Step
     }
 
-    private companion object {
-        const val HTTP = "http"
-        const val HTTPS = "https"
-        const val USER_AGENT = "Notekea (web clip)"
-        const val MAX_REDIRECTS = 5
-        const val TOO_MANY_REDIRECTS = 310
+    companion object {
+        /** The client it is made for: no address on this computer or its network, no redirect followed. */
+        fun client(): HttpClient = HttpClient(engineFactory = OkHttp) {
+            engine {
+                config { dns(LocalRefusingDns()) }
+            }
+
+            expectSuccess = false
+            followRedirects = false
+
+            install(HttpTimeout) {
+                requestTimeoutMillis = TIMEOUT_MILLIS
+                connectTimeoutMillis = CONNECT_MILLIS
+            }
+        }
+
+        private const val HTTP = "http"
+        private const val HTTPS = "https"
+        private const val USER_AGENT = "Notekea (web clip)"
+        private const val MAX_REDIRECTS = 5
+        private const val TOO_MANY_REDIRECTS = 310
 
         // A news page of 2026 weighs 4 MB with its scripts (CNN, the developer's try of 2026-11-11).
-        const val MAX_BYTES = 10 * 1024 * 1024
-        const val TIMEOUT_MILLIS = 20_000L
-        const val CONNECT_MILLIS = 10_000L
-        val OK = 200..299
-        val REDIRECTS = setOf(301, 302, 303, 307, 308)
+        private const val MAX_BYTES = 10 * 1024 * 1024
+        private const val TIMEOUT_MILLIS = 20_000L
+        private const val CONNECT_MILLIS = 10_000L
+        private val OK = 200..299
+        private val REDIRECTS = setOf(301, 302, 303, 307, 308)
     }
 }
