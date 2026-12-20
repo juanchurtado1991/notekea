@@ -65,6 +65,23 @@ class VaultActionRunnerFixesTest {
             )
         }
 
+    // The third review of 2026-12-20: a link's text read as a box ("- [ ] (https://x.com) launch thread").
+    @Test
+    fun `a link that opens a task's words is no box`() = runTest {
+        store.texts[HOME] = "# Home\n"
+
+        fixture.run(
+            notes,
+            task(text = "[X](https://x.com) launch thread"),
+            task(text = "- [x](https://x.com) reply")
+        )
+
+        assertEquals(
+            expected = "# Home\n\n- [ ] [X](https://x.com) launch thread\n- [ ] [x](https://x.com) reply\n",
+            actual = store.texts[HOME]
+        )
+    }
+
     // Held-out 2 (2026-12-12): "ponle un total a la tabla" had no way to add a row to the table ending Budget 2026.
     @Test
     fun `a row after a table ending a note joins it, other text keeps its blank line`() = runTest {

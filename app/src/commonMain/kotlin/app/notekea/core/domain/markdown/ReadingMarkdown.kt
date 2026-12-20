@@ -72,6 +72,6 @@ class ReadingMarkdown {
         private const val QUOTE_MARKS_UP_TO = "^(?:[ \\t]*>[ ]?){1,"
         private const val QUOTE_MARKS_END = "}"
         private val QUOTED_CALLOUT_HEADER =
-            Regex(pattern = "(\\s*(?:>\\s?)+)\\[![^\\]\\s]+][+-]?.*")
+            Regex(pattern = "(\\s*(?:>\\s?)+)${MarkdownSyntax.CALLOUT_HEADER_PATTERN}.*")
     }
 }

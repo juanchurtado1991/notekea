@@ -59,7 +59,9 @@ internal data class LineOpening(
     }
 
     companion object {
-        private val CALLOUT = Regex(pattern = "^(\\[![^\\]\\s]+])[+-]?(?:[ \\t]+|$)")
+        private val CALLOUT = Regex(
+            pattern = "^(${MarkdownSyntax.CALLOUT_TAG_PATTERN})[+-]?(?:[ \\t]+|$)"
+        )
 
         /**
          * How [line] opens; null when it opens with no mark. Only a quote's marks count in code, and a callout's type
