@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.UrlsNamed
+import app.notekea.core.web.domain.WebHost
 
 /**
  * A web page a turn read, by its [address], with the [text] read: a note written from it is written from that
@@ -14,10 +15,7 @@ data class ReadPage(
     val title: String get() = text.substringBefore(delimiter = '\n')
 
     /** The site it is on, as a note names it: "ecojardinmagico.com" of https://www.ecojardinmagico.com/17-plantas. */
-    val host: String get() = address
-        .substringAfter(delimiter = "://")
-        .substringBefore(delimiter = '/')
-        .removePrefix(prefix = "www.")
+    val host: String get() = WebHost.of(address = address)
 
     /** The page by its address alone: once a note is written from it, its text is not kept with the card. */
     fun named(): ReadPage = copy(text = "")
