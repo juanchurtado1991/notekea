@@ -67,9 +67,8 @@ class ObsidianVaultSettingsWriter(
                 JsonFields.withText(json = json, name = name, value = value)
             }
 
-            // A crash half way never leaves Obsidian a cut file. The code review of 2026-11-22: a
-            // move refused (Windows, while Obsidian reads the file) failed at once and left
-            // `app.json.notekea-tmp` behind.
+            // A crash half way never leaves Obsidian a cut file, and a move refused (Windows, while
+            // Obsidian reads the file) leaves no `app.json.notekea-tmp` behind.
             fileSystem.writeWhole(file = file, content = after)
 
             Outcome.Success(value = Unit)

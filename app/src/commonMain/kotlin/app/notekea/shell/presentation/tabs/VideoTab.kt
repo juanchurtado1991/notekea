@@ -22,7 +22,7 @@ import app.notekea.resources.video_tab_cannot_play
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A video's tab (the developer's request of 2026-11-13): the video at [location] played over the whole tab, with its
+ * A video's tab: the video at [location] played over the whole tab, with its
  * volume and full screen. One this system cannot play, or where there is no player, says so over its [details],
  * which open it with its app.
  */

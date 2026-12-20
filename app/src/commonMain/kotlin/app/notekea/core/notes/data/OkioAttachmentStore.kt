@@ -157,8 +157,8 @@ class OkioAttachmentStore(
             writeFile(target)
             Outcome.Success(value = Unit)
         } catch (_: IOException) {
-            // What was written before it failed is no file to keep: half a picture, and its name taken for good
-            // (the code review of 2026-11-13). Nothing was there before, so nothing of the person's is removed.
+            // What was written before it failed is no file to keep: half a picture, and its name taken for good.
+            // Nothing was there before, so nothing of the person's is removed.
             try {
                 fileSystem.delete(path = target, mustExist = false)
             } catch (_: IOException) {

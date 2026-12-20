@@ -116,8 +116,8 @@ fun NotekeaOptionRow(
 private fun OptionTitle(title: String, badge: String?) {
     val colors = MaterialTheme.colorScheme
 
-    // Where the two do not fit on a line the badge goes under the title, whole: squeezed beside it, its word broke
-    // in two (the developer's smoke of 2026-11-14).
+    // Where the two do not fit on a line the badge goes under the title, whole: squeezed beside it, its word would
+    // break in two.
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalArrangement = Arrangement.spacedBy(space = 2.dp),

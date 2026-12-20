@@ -29,8 +29,8 @@ internal object YamlValues {
 
     /**
      * [text], a value as written after its key, without the comment that follows it ("draft # for now" is "draft"):
-     * a "#" after a space and outside quotes starts one, as YAML reads it. It stayed in the value, which then was
-     * no number, date or checkbox (the code review of 2026-11-13). A value that begins with "#" is kept whole.
+     * a "#" after a space and outside quotes starts one, as YAML reads it. Left in the value, it would make it no
+     * number, date or checkbox. A value that begins with "#" is kept whole.
      */
     fun withoutComment(text: String): String {
         var quote: Char? = null

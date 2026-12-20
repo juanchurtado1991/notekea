@@ -11,7 +11,7 @@ object MemoryNote {
     /** Notekea's own folder in a vault: the memory, the vault's instructions and the person's skills. */
     val FOLDER = RelativePath(value = "notekea")
 
-    /** Where the memory is kept: beside the vault's instructions, in Notekea's own folder (2026-11-15). */
+    /** Where the memory is kept: beside the vault's instructions, in Notekea's own folder. */
     val PATH = RelativePath(value = "notekea/Memory.md")
 
     /** Whether [path] is in Notekea's own folder: the chat's, never one of the person's notes to work on. */

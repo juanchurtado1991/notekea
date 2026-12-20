@@ -6,7 +6,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
  * A property the person made in Settings → Properties: its [name] and [type], offered by "Add property", and the
- * [start] every new note gives it (null: new notes leave it out; the developer, 2026-12-14).
+ * [start] every new note gives it (null: new notes leave it out).
  */
 data class CustomProperty(
     val name: String,

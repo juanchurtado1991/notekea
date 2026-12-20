@@ -109,8 +109,7 @@ class JGitRepository(
             if (!root.isDirectory) return@withContext emptyList()
 
             // Never into a hidden folder: .git's objects outnumber the notes and this runs after
-            // every sync, and a note beside its copy in .trash was a conflict nothing settled (the
-            // code review of 2026-11-22).
+            // every sync, and a note beside its copy in .trash would be a conflict nothing settles.
             root
                 .walkTopDown()
                 .onEnter {
@@ -236,7 +235,7 @@ class JGitRepository(
 
         // With nothing the remote lacks there is nothing to push, and the remote is not asked to be written: a
         // repository the person can only read (someone else's notes, a read-only token) still connects and syncs
-        // what it publishes (code review, 2026-11-14: importing one failed after its notes were brought).
+        // what it publishes.
         val isUpToDate = head == git.repository.resolve("refs/remotes/$ORIGIN/$branch")
 
         if (isUpToDate) {

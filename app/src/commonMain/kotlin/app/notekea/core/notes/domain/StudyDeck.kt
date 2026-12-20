@@ -6,7 +6,7 @@ object StudyDeck {
     const val TAG = "flashcards"
 
     // The tag in the text in any case ("#Flashcards"), or among the note's properties ("tags: [flashcards]",
-    // "- flashcards"): a deck tagged there had no cards (the code review of 2026-11-13).
+    // "- flashcards"): a deck is tagged there too.
     private val TAGGED = Regex(
         pattern = "#$TAG\\b|^\\s*(tags:.*|-\\s*)\\b$TAG\\b",
         options = setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)

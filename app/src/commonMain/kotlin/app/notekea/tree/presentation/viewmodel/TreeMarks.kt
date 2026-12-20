@@ -6,7 +6,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /*
- * Several entries chosen in the tree, as any file explorer does (the developer's request of 2026-12-14): Mod+click
+ * Several entries chosen in the tree, as any file explorer does: Mod+click
  * chooses one more or leaves one out, Shift+click chooses every row from the selected one; a plain click chooses one.
  */
 

@@ -35,7 +35,7 @@ private const val PREVIEW_HINT = "Opens in a tab"
 
 /**
  * A document in a note (a PDF) with a picture of its first page ([page]) beside its [name] and, smaller, what a click
- * does ([hint]); a click opens it ([onOpen]). The developer's request of 2026-11-13: a PDF shows what it is.
+ * does ([hint]), so a PDF shows what it is; a click opens it ([onOpen]).
  */
 @Composable
 fun NotekeaDocumentCard(

@@ -139,7 +139,7 @@ class DocumentViewerViewModel(
         if (isDrawn) return
 
         launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
-            // The code review of 2026-11-22: a page whose drawing threw stayed in [drawing], never drawn again.
+            // A page whose drawing throws leaves [drawing], so it is drawn again when asked.
             try {
                 render(page = page)
             } finally {
@@ -172,7 +172,7 @@ class DocumentViewerViewModel(
         }
     }
 
-    // The code review of 2026-11-22: a document whose reading threw left its tab on the spinner for good.
+    // A document whose reading throws shows its error, not the spinner for good.
     private fun showLoadFailure(throwable: Throwable) {
         logger.w(throwable = throwable) { FAILED_MESSAGE }
 

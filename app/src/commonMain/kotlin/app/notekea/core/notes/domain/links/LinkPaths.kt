@@ -13,8 +13,7 @@ private const val ENCODED_BYTE_LENGTH = 3
 private const val ENCODED_SPACE = "%20"
 
 // What would end a Markdown link's target early, be read as part of it or split a table's cell: "%" first, so
-// the others' own "%" is not encoded again. A note renamed "C# (draft)" broke every link to it (the code review of
-// 2026-11-13).
+// the others' own "%" is not encoded again. A note renamed "C# (draft)" keeps every link to it.
 private val ENCODED = linkedMapOf(
     "%" to "%25",
     " " to ENCODED_SPACE,

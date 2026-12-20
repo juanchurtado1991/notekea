@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 520
 
 /**
- * Inline "Import from a repository" panel (the developer's choice of 2026-11-14): the repository's address, the token
+ * Inline "Import from a repository" panel: the repository's address, the token
  * a private one needs, and the folder it is brought into, named after the repository. Each problem shows under the
  * field it is about; while it imports the fields wait and Cancel stops it. Enter imports and Esc cancels.
  */

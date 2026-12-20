@@ -25,7 +25,7 @@ class SetPropertyUseCase(
 
     /**
      * [tag] added to the tags the note writes now, read from its text and not from an index that may be behind it:
-     * two tags added to one note in a plan lost the first (the bug hunt of 2026-11-17). Null when it has the tag.
+     * two tags added to one note in a plan both stay. Null when it has the tag.
      */
     suspend fun withTag(vaultPath: String, path: RelativePath, tag: String): NoteRewrite? {
         val original = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return null

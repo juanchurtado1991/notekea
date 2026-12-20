@@ -8,8 +8,8 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * The models leave memory before the process ends, however it ends (the window closed, Cmd+Q, a session ending): none
- * of those ways stopped Koin, so a chat model used in the last five minutes was still on Metal when the native
- * library's own exit ran, which aborts on that (the crash report at quit; code review of 2026-11-13).
+ * of those ways stops Koin, so a chat model used in the last five minutes would still be on Metal when the native
+ * library's own exit runs, which aborts on that.
  */
 internal object ModelsAtExit {
     // Longer than the wait for the note being typed to be saved (`WindowQuit`), which a halt here would cut.

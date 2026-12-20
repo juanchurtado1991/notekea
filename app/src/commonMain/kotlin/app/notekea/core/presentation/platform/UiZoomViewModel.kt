@@ -12,8 +12,7 @@ class UiZoomViewModel(
     private val uiZoomStore: UiZoomStore
 ) : BaseViewModel<Float, UiZoomIntent, Nothing>(initialState = UiZoomLevels.DEFAULT) {
 
-    // A zoom chosen before the kept one came back stays: the load put the old one over it (the
-    // code review of 2026-11-22).
+    // A zoom chosen before the kept one came back stays: the load never puts the old one over it.
     private var isChanged = false
 
     init {

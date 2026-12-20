@@ -3,7 +3,7 @@ package app.notekea.core.notes.domain.frontmatter
 import app.notekea.core.domain.time.CalendarDate
 
 /**
- * The properties Notekea knows (the developer, 2026-12-14): offered first by "Add property", each with the [key] it
+ * The properties Notekea knows: offered first by "Add property", each with the [key] it
  * is written under, which Obsidian and the queries read, and the value it starts with. New notes start with those the
  * person chose in Settings → Properties.
  */

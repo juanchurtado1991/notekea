@@ -38,7 +38,7 @@ object Countries {
     // A name that is also a word or a person's ("chile relleno", "usa la web", "ask Jordan") is a country only where
     // a place is said: after "in" or "en" ("in the USA", "en Chile"), or as the part of an address said so, after a
     // comma and with its capital ("in Valparaíso, Chile"). Not after "a" or "to": "a turkey", "write to Jordan"; not
-    // in a list of people (the code review of 2026-12-03: "Thanks, Jordan", "invite Ana, Chad").
+    // in a list of people ("Thanks, Jordan", "invite Ana, Chad").
     private fun isPlace(named: MatchResult, words: String, text: String): Boolean {
         if (named.value !in CountryNames.ALSO_WORDS) return true
         val start = named.range.first
@@ -66,7 +66,7 @@ object Countries {
         .toMap()
 
     // Any of the names as a whole word, the longest first: "guinea ecuatorial" is not "guinea". A new place is
-    // another one: "New Mexico", "Nuevo México" (the code review of 2026-12-03: New Mexico was searched as Mexico).
+    // another one: "New Mexico", "Nuevo México".
     private val NAMED = Regex(
         pattern = CODES
             .keys

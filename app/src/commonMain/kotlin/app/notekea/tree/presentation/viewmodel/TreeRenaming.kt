@@ -50,9 +50,8 @@ internal class TreeRenaming(
     private val pending = mutableListOf<Pair<RelativePath, RelativePath>>()
 
     /**
-     * [tree] with the renames it was read too early to show: a tree scanned a moment before a rename put the old
-     * name back until the next change (the code review of 2026-11-13). A rename is forgotten once a tree no longer
-     * holds its old name.
+     * [tree] with the renames it was read too early to show: a tree scanned a moment before a rename would put the
+     * old name back until the next change. A rename is forgotten once a tree no longer holds its old name.
      */
     fun withPending(tree: VaultTree): VaultTree {
         pending.removeAll { (from, _) ->

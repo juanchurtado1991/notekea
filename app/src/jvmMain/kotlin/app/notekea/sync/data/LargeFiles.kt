@@ -7,9 +7,9 @@ import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
 
 /**
- * Files no Git host takes (GitHub refuses any over 100 MB): one is left out of the repository, in its own exclude
- * file, before it is committed; once committed, every push was refused (the code review of 2026-11-13). It stays in
- * the vault, only not synced, and waits in [LeftOutNotice] for the person to be told.
+ * Files no Git host takes (GitHub refuses any over 100 MB): one is left out of the repository, in its own exclude file,
+ * before it is committed; once committed, every push would be refused. It stays in the vault, only not synced, and
+ * waits in [LeftOutNotice] for the person to be told.
  */
 internal object LargeFiles {
     const val MAX_BYTES = 100L * 1024 * 1024

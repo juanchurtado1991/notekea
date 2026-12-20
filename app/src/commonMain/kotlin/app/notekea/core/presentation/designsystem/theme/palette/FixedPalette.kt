@@ -19,7 +19,7 @@ internal object FixedPalette {
     val OnImage = Color(0xFFFFFFFF)
     val SuccessDark = Color(0xFF5FCB8E)
 
-    // Dark enough on white to read as text (4.5:1) and as an icon (3:1): the code review of 2026-11-13.
+    // Dark enough on white to read as text (4.5:1) and as an icon (3:1).
     val SuccessLight = Color(0xFF1A7F45)
     val WarningDark = Color(0xFFF5C542)
     val WarningLight = Color(0xFF9A6700)

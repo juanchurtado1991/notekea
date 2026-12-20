@@ -21,8 +21,8 @@ import app.notekea.resources.tree_cancel
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * "Open another vault?" before the rail's button leaves the vault named [vaultName] for the screen that picks one (the
- * developer's request of 2026-11-13: a click there changed the whole window at once). Nothing is lost either way.
+ * "Open another vault?" before the rail's button leaves the vault named [vaultName] for the screen that picks one.
+ * Nothing is lost either way.
  */
 @Composable
 internal fun SwitchVaultDialog(

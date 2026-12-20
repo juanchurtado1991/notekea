@@ -20,7 +20,7 @@ import app.notekea.resources.properties_section_yours
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The sections of "Add property" (design C, 2026-12-18): the properties Notekea knows, then the [custom] ones made in
+ * The sections of "Add property": the properties Notekea knows, then the [custom] ones made in
  * Settings, each under a small title and without those the note already has ([keys]), then "New property in
  * Settings…", which opens Settings → Properties to make another. A section with nothing left is left out.
  */

@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.Font
 
 /*
  * Bundled typefaces (Inter for the interface, Noto Serif for reading notes, JetBrains Mono for code) and two scales.
- * The interface follows macOS's (macOS redesign 3A, 2026-11-11): text 13, small 11, titles 15 / 17 / 22. The note keeps
+ * The interface follows macOS's: text 13, small 11, titles 15 / 17 / 22. The note keeps
  * its reading scale, in the serif, in slots no interface text uses:
  * `displayMedium` (H1, 28), `displaySmall` (H2, 20) and `bodyLarge` (16, the body and H3–H6). A page's title
  * (a Settings section) speaks with the notes' voice too: `displayLarge`, the serif at 22.

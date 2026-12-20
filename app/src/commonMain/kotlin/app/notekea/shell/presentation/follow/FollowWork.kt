@@ -41,7 +41,7 @@ private val SETTINGS = mapOf(
 )
 
 /**
- * Where the person is, as the chat is told (the developer's choice of 2026-11-13): Settings when it is open, else the
+ * Where the person is, as the chat is told: Settings when it is open, else the
  * active tab's [kind] at [path]; in a note the heading of [outline] the [cursor] is under, and the text [selected].
  */
 internal fun workContextOf(

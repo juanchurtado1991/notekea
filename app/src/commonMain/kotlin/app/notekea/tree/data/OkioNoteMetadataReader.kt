@@ -42,7 +42,7 @@ class OkioNoteMetadataReader(
                     val firstLine = lineOf(source = source)?.removePrefix(prefix = BYTE_ORDER_MARK)
 
                     // What the frontmatter's search read: when it is never closed these are the note's text, and
-                    // were lost with its tags and tasks (the code review of 2026-11-13).
+                    // its tags and tasks are kept.
                     val readAhead = mutableListOf<String>()
 
                     val yaml = firstLine?.takeIf { FrontmatterBlocks.isDelimiter(line = it) }?.let {
@@ -112,7 +112,7 @@ class OkioNoteMetadataReader(
 
     /**
      * The next line of [source], at most [MAX_LINE_BYTES] of it: a file that is one line of hundreds of megabytes
-     * was read whole into memory to find its tags (the code review of 2026-11-13). The rest of such a line is skipped.
+     * is never read whole into memory to find its tags. The rest of such a line is skipped.
      */
     private fun lineOf(source: BufferedSource): String? {
         val end = source.indexOf(NEW_LINE, 0, MAX_LINE_BYTES)

@@ -34,8 +34,8 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     /** Whether a PDF is open now. */
     internal val isOpen: Boolean get() = open.isNotEmpty()
 
-    // The few PDFs last read, by file, size and date: two tabs side by side closed each other's at every page
-    // (the code review of 2026-11-13). The one read longest ago is closed when another is asked for.
+    // The few PDFs last read, by file, size and date, so two tabs side by side never close each other's at every
+    // page. The one read longest ago is closed when another is asked for.
     private val open = LinkedHashMap<String, PDDocument>(MOST_OPEN, LOAD_FACTOR, true)
 
     override suspend fun count(

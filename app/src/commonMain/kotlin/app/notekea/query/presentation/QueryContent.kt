@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The Kanban tab (design C, 2026-12-14): the board of what the query finds, or its table, computed exactly from the
+ * The Kanban tab: the board of what the query finds, or its table, computed exactly from the
  * notes' properties. A property no note has says so, and no match says what to do. [saveTarget] is the note a query
  * can be saved in.
  */

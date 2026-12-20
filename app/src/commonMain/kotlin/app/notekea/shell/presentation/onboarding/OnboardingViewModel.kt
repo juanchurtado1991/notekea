@@ -6,7 +6,7 @@ import co.touchlab.kermit.Severity
 import kotlinx.coroutines.flow.first
 
 /**
- * The first-run welcome (5.1, the developer's design of 2026-11-11): shown at startup until it is finished or skipped,
+ * The first-run welcome (5.1): shown at startup until it is finished or skipped,
  * which [store] keeps, or again after Settings → General's Show again; its three steps go forward and back, and the
  * notes step moves on by itself once a vault opens.
  */

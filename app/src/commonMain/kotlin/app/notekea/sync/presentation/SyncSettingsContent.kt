@@ -184,7 +184,7 @@ private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Un
     }
 }
 
-// Only for a GitHub remote, typed or connected: a vault kept on this computer is never told (2026-11-11).
+// Only for a GitHub remote, typed or connected: a vault kept on this computer is never told.
 @Composable
 private fun TooLarge(bytes: Long) {
     NotekeaCallout(

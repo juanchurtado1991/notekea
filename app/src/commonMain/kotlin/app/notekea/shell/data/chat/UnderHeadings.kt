@@ -7,7 +7,7 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * Text added under a heading the note has goes at the end of that section, its heading not written twice: "## Agenda"
- * went below a meeting template's own empty Agenda (held-out 20, 2026-12-12). The first section of a title wins.
+ * goes in a meeting template's own empty Agenda, not below it. The first section of a title wins.
  */
 internal object UnderHeadings {
     // CommonMark's: a heading indented four spaces or a tab is code.

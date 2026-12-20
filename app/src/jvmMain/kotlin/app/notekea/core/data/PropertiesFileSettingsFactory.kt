@@ -66,11 +66,11 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         val temporaryFile = Files.createTempFile(file.parent, SETTINGS_FILE_NAME, TEMPORARY_SUFFIX)
 
         // Another Notekea running writes the same file: what this one changed since it last wrote goes over what
-        // is on disk now, never its whole memory, which would undo the other's settings (2026-11-13).
+        // is on disk now, never its whole memory, which would undo the other's settings.
         val merged = load(file = file)
 
         // One picture of the settings for the whole save: a key another thread adds after its names were read
-        // would be taken as written without having been (one key of 400 was lost, the full check of 2026-11-14).
+        // would be taken as written without having been.
         val saved = properties.clone() as Properties
 
         (saved.stringPropertyNames() + written.stringPropertyNames()).forEach { key ->
@@ -88,8 +88,8 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
             Files.newOutputStream(temporaryFile).use { merged.store(it, null) }
             moveIntoPlace(source = temporaryFile, target = file)
 
-            // Only once it is on disk: taken as written before, a save that failed was never tried again, and the
-            // setting went back at the next start (the code review of 2026-11-22).
+            // Only once it is on disk: taken as written before, a save that failed would never be tried again, and
+            // the setting would go back at the next start.
             written.clear()
             written.putAll(saved)
         } finally {
