@@ -27,8 +27,11 @@ internal class TreeDays(
         host.reduce { it.copy(dailyFolder = settings.folder) }
     }
 
-    fun onIntent(intent: VaultTreeIntent) {
-        if (intent is VaultTreeIntent.OnDayStep) step(step = intent.step) else openToday()
+    fun onIntent(intent: VaultTreeIntent.Day) {
+        when (intent) {
+            is VaultTreeIntent.OnDayStep -> step(step = intent.step)
+            VaultTreeIntent.OnTodayClick -> openToday()
+        }
     }
 
     /** Finds the selected note's day neighbors when the selection, the notes or the settings changed. */

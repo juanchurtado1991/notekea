@@ -181,17 +181,24 @@ class VaultTreeViewModel(
                 )
             }
 
-            else -> {
-                handleRenameAndSelection(intent = intent)
+            is VaultTreeIntent.Selection -> {
+                handleSelection(intent = intent)
+            }
+
+            is BookmarkIntent -> {
+                bookmarks.onIntent(intent = intent)
+            }
+
+            is VaultTreeIntent.Day -> {
+                dailyNotes.onIntent(intent = intent)
             }
         }
 
         dailyNotes.update()
     }
 
-    // The intents of renaming, revealing, selecting, the sidebar, bookmarks and daily notes: the rest of
-    // [handleIntent].
-    private fun handleRenameAndSelection(intent: VaultTreeIntent) {
+    // The intents of renaming, revealing, selecting and the sidebar: the rest of [handleIntent].
+    private fun handleSelection(intent: VaultTreeIntent.Selection) {
         when (intent) {
             VaultTreeIntent.OnRenameCancel -> {
                 renaming.cancel()
@@ -276,18 +283,6 @@ class VaultTreeViewModel(
             is VaultTreeIntent.OnFileOpen -> {
                 files.openWithApp(path = intent.path)
             }
-
-            is BookmarkIntent -> {
-                bookmarks.onIntent(intent = intent)
-            }
-
-            VaultTreeIntent.OnTodayClick, is VaultTreeIntent.OnDayStep -> {
-                dailyNotes.onIntent(
-                    intent = intent
-                )
-            }
-
-            else -> {}
         }
     }
 
