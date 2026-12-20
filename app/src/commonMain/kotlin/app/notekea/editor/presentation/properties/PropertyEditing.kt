@@ -84,14 +84,6 @@ internal class PropertyEditing {
         }
     }
 
-    /** The YAML of [header], the lines between its `---`, as the source view shows it; empty without frontmatter. */
-    fun sourceOf(header: String): String = FrontmatterBlocks
-        .of(header = header)
-        ?.blocks
-        ?.flatMap { it.lines }
-        ?.joinToString(separator = StringPatterns.NEW_LINE)
-        .orEmpty()
-
     private fun renamed(
         intent: PropertyIntent.OnRename,
         header: String,
@@ -120,5 +112,17 @@ internal class PropertyEditing {
     // A key the note has in any case (`Status` from Obsidian): adding `status` beside it would write the key twice.
     private fun List<String>.has(key: String): Boolean = any {
         it.equals(other = key, ignoreCase = true)
+    }
+
+    companion object {
+        /**
+         * The YAML of [header], the lines between its `---`, as the source view shows it; empty without frontmatter.
+         */
+        fun sourceOf(header: String): String = FrontmatterBlocks
+            .of(header = header)
+            ?.blocks
+            ?.flatMap { it.lines }
+            ?.joinToString(separator = StringPatterns.NEW_LINE)
+            .orEmpty()
     }
 }
