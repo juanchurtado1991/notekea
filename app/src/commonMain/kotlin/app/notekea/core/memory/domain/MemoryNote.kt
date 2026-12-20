@@ -1,5 +1,6 @@
 package app.notekea.core.memory.domain
 
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -37,10 +38,9 @@ object MemoryNote {
             if (heading != null) {
                 read.copy(section = heading)
             } else {
-                val kept = BULLET
-                    .matchEntire(input = line)
-                    ?.groupValues
-                    ?.get(1)
+                val kept = LineMarks
+                    .of(line = line)
+                    .bulletText
                     ?.let { lineOf(section = read.section, written = it) }
 
                 read.copy(lines = read.lines + listOfNotNull(kept))
@@ -72,7 +72,6 @@ object MemoryNote {
         )
     }
 
-    private val BULLET = Regex(pattern = "^[-*]\\s+(.+)$")
     private val ORIGIN = Regex(pattern = "<!--(.*?)-->")
 
     // Leave to skip the card, a question or a search: what only Settings may grant.

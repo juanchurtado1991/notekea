@@ -24,7 +24,7 @@ data class MemoryLine(
                 MarkdownPatterns.notesLinkedIn(text = text).firstOrNull() ?: return emptyList()
 
             return QUOTED
-                .findAll(input = text.substringBefore(delimiter = "[["))
+                .findAll(input = text.take(n = firstLinkAt(text = text)))
                 .map {
                     Named(
                         said = it.groupValues[1],
@@ -42,5 +42,9 @@ data class MemoryLine(
 
     private companion object {
         val QUOTED = Regex(pattern = "[\"“«]([^\"”»]+)[\"”»]")
+
+        // Where the first wiki link of [text] starts: the phrases before it are what it means.
+        fun firstLinkAt(text: String): Int =
+            MarkdownPatterns.WIKI_LINK.find(input = text)?.range?.first ?: text.length
     }
 }
