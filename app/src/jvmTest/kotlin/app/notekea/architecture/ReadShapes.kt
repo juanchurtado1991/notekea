@@ -34,14 +34,13 @@ internal object ReadShapes {
         receiver: List<String>,
         argument: List<String>
     ): String? {
-        // A chain is judged by its root, the name it starts from: `line` of `line.trim().split('|')`.
+        // A chain is a text's when any name in it or in the call's argument is one (`marks.text.split('|')`,
+        // `textOf(line)`), or when its root is bare (`l`, `it`); a web address's, a glob's or a separator's when any
+        // name in it is one.
+        val names = receiver + argument
         val root = receiver.firstOrNull()
-
-        val isAddress = listOfNotNull(root, receiver.lastOrNull()).any {
-            TextReads.isAddressName(name = it)
-        }
-
-        val isGlob = root != null && isNamed(names = listOf(root), words = GLOB_NAMES)
+        val isAddress = names.any { TextReads.isAddressName(name = it) }
+        val isGlob = isNamed(names = names, words = GLOB_NAMES)
         if (isAddress || isGlob) return null
 
         val isPipe = chars == listOf(PIPE)
@@ -49,19 +48,19 @@ internal object ReadShapes {
         val isText =
             root == null ||
                 root.matches(regex = BARE) ||
-                isTextName(name = root)
+                names.any { isTextName(name = it) }
 
         val isTrim = call in TextReads.ALL_TRIMS
 
         // A link's alias read off its text or target: `target.substringBefore("|")`, `link.split(ALIAS)`.
-        val isLinkPipe = isPipe && isNamed(names = receiver + argument, words = LINK_NAMES)
+        val isLinkPipe = isPipe && isNamed(names = names, words = LINK_NAMES)
 
         // A text cut at its row's pipes, not a value split at a separator the file names (`id.split(SEPARATOR)`).
         val isRowCut =
             isPipe &&
                 call in TextReads.SPLITS &&
                 isText &&
-                !isNamed(names = argument, words = SEPARATOR_NAMES)
+                !isNamed(names = names, words = SEPARATOR_NAMES)
 
         val isLinkTrim =
             isTrim &&
