@@ -1,7 +1,6 @@
 package app.notekea.core.notes.data
 
 import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.NoteLink
@@ -73,10 +72,8 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
             it.groups[MarkdownPatterns.TARGET_GROUP]
         }
         .mapNotNull { written ->
-            val name = written
-                .value
-                .substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
-                .substringBefore(delimiter = MarkdownSyntax.BLOCK_ANCHOR_CHAR)
+            val name = MarkdownPatterns
+                .noteOfTarget(target = written.value, isBareBlockCut = true)
                 .removeSuffix(suffix = ESCAPE)
 
             linkOf(start = written.range.first, target = name, kind = LinkKind.WIKI)
@@ -91,20 +88,19 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         val address = MarkdownPatterns.destinationOf(target = written)
         val isAngle = written.startsWith(prefix = ANGLE_OPEN)
 
-        // An address in angle brackets ends at its ">"; one without them ends at a space, and only a title in quotes
-        // may follow it, as CommonMark reads a link.
-        val after = written.substringAfter(delimiter = if (isAngle) ANGLE_CLOSE else address).trim()
+        // An address in angle brackets ends at its ">" (MARKDOWN_LINK has it closed); one without them ends at a
+        // space, and only a title in quotes may follow it, as CommonMark reads a link.
+        val after = MarkdownPatterns.afterDestinationOf(target = written)
         val isTitled = after.isEmpty() || after.first() in TITLE_QUOTES
-        val isClosed = !isAngle || ANGLE_CLOSE in written
 
-        val isAddress = isClosed && (isAngle || isTitled)
+        val isAddress = isAngle || isTitled
         if (!isAddress) return null
 
         val start = target.range.first + target.value.indexOf(string = address)
 
         return linkOf(
             start = start,
-            target = address.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR),
+            target = MarkdownPatterns.noteOfTarget(target = address),
             kind = if (isAngle) LinkKind.MARKDOWN_ANGLE else LinkKind.MARKDOWN_ENCODED
         )
     }
@@ -125,7 +121,6 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         private const val MARKDOWN_EXTENSION = ".md"
         private const val PATH_SEPARATOR = "/"
         private const val ANGLE_OPEN = "<"
-        private const val ANGLE_CLOSE = ">"
         private const val TITLE_QUOTES = "\"'"
         private const val ESCAPE = "\\"
 
