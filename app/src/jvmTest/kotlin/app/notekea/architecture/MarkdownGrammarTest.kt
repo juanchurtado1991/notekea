@@ -40,9 +40,9 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
 
     @Test
     fun `a copy is found in any spelling, and what is no Markdown is left alone`() {
-        val missed = COPIES.filter { copiesOf(code = it).isEmpty() }
+        val missed = GrammarSpellings.COPIES.filter { copiesOf(code = it).isEmpty() }
         assertEquals(expected = emptyList(), actual = missed)
-        val flagged = NOT_COPIES.filter { copiesOf(code = it).isNotEmpty() }
+        val flagged = GrammarSpellings.NOT_COPIES.filter { copiesOf(code = it).isNotEmpty() }
         assertEquals(expected = emptyList(), actual = flagged)
     }
 
@@ -155,164 +155,50 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 why = "a D-Bus reply, <uint32 n>"
             ),
             KeptApart(
+                file = "YouTubeLinks",
+                declaration = "WATCH",
+                why = "a YouTube address's query and fragment"
+            ),
+            KeptApart(
+                file = "YouTubeLinks",
+                declaration = "PATH",
+                why = "a YouTube address's query and fragment"
+            ),
+            KeptApart(
+                file = "YouTubeLinks",
+                declaration = "SHORT_PATH",
+                why = "a YouTube address's query and fragment"
+            ),
+            KeptApart(
+                file = "SectionLinks",
+                declaration = "BROKEN",
+                why = "the characters a web address cannot hold"
+            ),
+            KeptApart(
+                file = "WebClipNote",
+                declaration = "UNSAFE",
+                why = "the characters a clip's file name cannot hold"
+            ),
+            KeptApart(
+                file = "NoteFileName",
+                declaration = "FORBIDDEN",
+                why = "the characters a note's file name cannot hold"
+            ),
+            KeptApart(
+                file = "JGitExclude",
+                declaration = "SPECIAL",
+                why = "a gitignore pattern's special characters"
+            ),
+            KeptApart(
+                file = "HtmlMarkdown",
+                declaration = "LANGUAGE",
+                why = "an HTML code element's language class, c# too"
+            ),
+            KeptApart(
                 file = "CommandSystemMotion",
                 declaration = "isReduced",
                 why = "a gsettings reply, <false>"
             )
-        )
-
-        // The reviews' spellings of a read, each a copy the test must find: the alias, import, `let` and set forms too.
-        val COPIES = listOf(
-            "Regex(\"^\\\\#{1,6}\\\\s+(.*)\")",
-            "Regex(\"^\\\\s*\\\\>\\\\s?\")",
-            "Regex(\"^\\\\s*\\\\`\\\\`\\\\`\")",
-            "when (l.first()) { '#' -> 1 }",
-            "l.matches(\"#{1,6} .*\")",
-            "l.dropWhile { it in setOf('>', ' ') }",
-            "Regex(\"^[ \\\\t]{0,3}>\")",
-            "Regex(\"\\\\[{2}([^\\\\]]+)\\\\]{2}\")",
-            "Regex(Regex.escape(MarkdownSyntax.WIKI_LINK_OPEN) + \"([^|]+?)\" + Regex.escape(\"]]\"))",
-            "t.indexOfAny(listOf(\"[[\", \"](\"))",
-            "Regex(\"\\\\[([^\\\\]]+)\\\\]\\\\s*\\\\(([^)]+)\\\\)\")",
-            "Regex(\"^-{3,}\\\\s*\$\")",
-            "l.trim().all { it == '-' }",
-            "Regex(\"^\\\\s*(\\\\d+)\\\\. \")",
-            "Regex(\"^\\\\s*[0-9]+[.)]\\\\s\")",
-            "Regex(\"^\\\\s*(-|\\\\*|\\\\+)\\\\s\")",
-            "listOf(\"- \", \"* \", \"+ \").any { l.startsWith(it) }",
-            "Regex(\"\\\\[( |x)\\\\]\")",
-            "l.startsWith(\"`\".repeat(3))",
-            "l.startsWith(prefix = \"\${MarkdownSyntax.HEADING_MARK} \")",
-            "Regex(\"^\${MarkdownSyntax.HEADING_MARK}{1,6} \")",
-            "val mark = MarkdownSyntax.QUOTE\nl.startsWith(mark)",
-            "l.startsWith(prefix = HEADING_MARK)",
-            "l.startsWith(MarkdownPatterns.WIKI_EMBED_OPEN)",
-            "l.takeWhile { it == '#' }",
-            "\"[[\" in l",
-            "l.substringAfter(delimiter = \"](\")",
-            "l.trim() == \"---\"",
-            "l.contains(other = \"[!\")",
-            "t.split(\"\\n# \")",
-            "l.trimStart().first() == MarkdownSyntax.QUOTE_MARK",
-            "Regex(\"(?<![\\\\w#])#(\\\\w+)\")",
-            "Regex(\"\${MarkdownSyntax.TAG_MARK}flashcards\\\\b\")",
-            "Regex(\"(?<![\\\\p{L}_\${MarkdownSyntax.TAG_MARK}])\" + Regex.escape(t))",
-            "Regex(\"(?:(?:-[ \\\\t]*){3,}|(?:\\\\*[ \\\\t]*){3,})\")",
-            "\"#\$t\" in l",
-            "Regex(\"^\\\\s*\${MarkdownSyntax.LIST_MARKER_PATTERN}\\\\s\")",
-            "Regex(\"^\\\\s*(?:[-*+]|\\\\d{1,9}[.)])\\\\s\")",
-            "Regex(\"^(\\\\s*)([-*+]|\\\\d+[.)])(\\\\s+)\")",
-            "Regex(\"^\\\\s*(\\\\d+\\\\.|[-*+])\\\\s\")",
-            "l.first() in \"`~\"",
-            "val FENCE_CHARS = \"`~\"\nl.first() in FENCE_CHARS",
-            "l.firstOrNull() in listOf('`', '~')",
-            "l.trimStart('`', '~')",
-            "t.lines().drop(1).indexOfFirst { it.trimEnd() == \"---\" }",
-            "t.lines().count { it == MarkdownSyntax.DIVIDER }",
-            "t.lines().filter { it.first() == '#' }",
-            "t.lines().any { it.trim() == \"> \" }",
-            "t.lines().indexOf(\"---\")",
-            "val marks = listOf(\"- \", \"* \", \"+ \")\nmarks.any { l.startsWith(it) }",
-            "when (l.first()) { '-', '*', '+' -> 1 }",
-            "Regex(\"\\n# (.*)\")",
-            "Regex.fromLiteral(\"[[\").findAll(t)",
-            "java.util.regex.Pattern.compile(\"^#+ \")",
-            "Regex(\"^\\\\x23 \")",
-            "Regex(\"\\\\[(.)\\\\] \")",
-            "Regex(\"#+ (.*)\").matchEntire(l)",
-            "Regex(\"#+ (.*)\").matchAt(l, 0)",
-            "l.regionMatches(0, \"# \", 0, 2)",
-            "l.trim().equals(\"---\", ignoreCase = true)",
-            "l.trim().contentEquals(\"---\")",
-            "t.contains(\"[[\", ignoreCase = true)",
-            "t.split(\"\\n\").indexOfFirst { it == \"---\" }",
-            "l.indexOf(\"# \") == 0",
-            "Regex(\"\\\\A#+ \").find(l)",
-            "Regex(\"^\\\\043 \")",
-            "Regex(\"^\\\\x{23} \")",
-            "Regex(\"^\\\\N{NUMBER SIGN} \")",
-            "Regex(\"^\\\\p{Nd}+\\\\. \")",
-            "Regex(\"^[-*_]{3,}\$\")",
-            "Regex(\"^_{3,}\$\")",
-            "l.trim().all { it == '*' }",
-            "l.trim().all { it == '_' }",
-            "\"[[\".let { t.contains(it) }",
-            "\"#\".plus(\" \").let { l.startsWith(it) }",
-            "val c = l.first()\nwhen (c) { '-', '*', '+' -> 1 else -> 0 }",
-            "l.first() in setOf('-', '*', '+')",
-            "listOf(\"---\").contains(l.trim())",
-            "val o = MarkdownSyntax.WIKI_LINK_OPEN\nt.indexOf(o)",
-            "t.split(MarkdownSyntax.WIKI_LINK_CLOSE)",
-            "l.removeSurrounding(\"[[\", \"]]\")",
-            "\"(?m)^#\".toRegex()",
-            // The seventh review: a constant of any file, a marker set as a text, a setext or dash run decoded,
-            // backreferences, an optional blank, `\A` and `\R`, the inline pairs, a row's pipe, an embed's width.
-            "l.startsWith(WebClipSection.PAGES)",
-            "\"-*+\".contains(l.first())",
-            "l.first() in \"-*+\"",
-            "when (l.first()) { in \"-*+\" -> 1 else -> 0 }",
-            "l.trimStart('-', '*', '+', ' ')",
-            "listOf('-', '*', '+').contains(l.first())",
-            "l.trimStart('-', ' ')",
-            "Regex(\"^[=]+\$\")",
-            "Regex(\"^(=)+\$\")",
-            "Regex(\"^\\\\x3d+\$\")",
-            "Regex(\"^ {0,3}-+[ \\\\t]*\$\")",
-            "Regex(\"^-+\\\\s*\$\")",
-            "l.trim() matches Regex(\"-+\")",
-            "Regex(\"^([-*_])(?:\\\\s*\\\\1){2,}\\\\s*\$\")",
-            "Regex(\"^(-)\\\\1\\\\1\")",
-            "Regex(\"^\\\\s*- ?\\\\[\")",
-            "Regex(\"^\\\\s*-\\\\s?\\\\[[ xX]\")",
-            "Regex(\"\\\\A- \")",
-            "Regex(\"\\\\R- \")",
-            "l.contains(\"**\")",
-            "l.startsWith(\"__\")",
-            "l.contains(\"==\")",
-            "Regex(\"\\\\*\\\\*(.+?)\\\\*\\\\*\")",
-            "Regex(\"==(.+?)==\")",
-            "l.startsWith(\"| \")",
-            "l.startsWith(\"|\")",
-            "Regex(\"^\\\\|.*\\\\|\$\")",
-            "l.first() == '|'",
-            "Regex(\"\\\\|\\\\s*\\\\d{1,5}(?:x\\\\d{1,5})?\\\\s*\$\")",
-            "Regex(\"^(?:\\\\*\\\\*|\\\\[)*\\\\w\")",
-            "Regex(\"- (\\\\w+)\").matchEntire(l)"
-        )
-
-        // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
-        val NOT_COPIES = listOf(
-            "Regex(\"\\\\d+\\\\.\\\\d+\")",
-            "t.split(\" - \")",
-            "t.substringBefore(\" — \")",
-            "Regex(\"(?: - | — )\")",
-            "val isGreater = t == \">=\"",
-            "val color = \"#\" + l",
-            "val said = \"See: # is a hash\"",
-            "val n = l.count { it == '\\n' } // \"# heading\" in a comment",
-            "/* l.startsWith(\"# \") */ val x = 1",
-            "val sign = if (l.startsWith(\"-\")) -1 else 1",
-            "Regex(\"^[+-]?\\\\d+\")",
-            "val word = l.all { it.isLetter() || it == '-' }",
-            "val op = t[0]\nval r = when (op) { '+', '-' -> 1; '*', '/' -> 2; else -> 0 }",
-            "val c = t[2]\nval b = c == '+' || c == '-'",
-            "val line = \"# \" + t + \"\\n- [ ] \" + l + \"[[\" + t + \"]]\"",
-            "val text = buildString { append(\"> \"); append(\"```\") }",
-            "val fence = MarkdownSyntax.FENCE + t",
-            "for (c in \"#>\") println(c)",
-            // The seventh review: no quote's `>`, no line's start in a regex or a split, a web address's `#`, a
-            // shebang, a pipe that opens no line, chars trimmed off both ends.
-            "t.contains(\"=>\")",
-            "t.split(\" > \")",
-            "t.split(\">>\")",
-            "Regex(\"- (\\\\w+)\")",
-            "Regex(\"\\\\d+\\\\. \")",
-            "Regex(\"(\\\\d+)\\\\) \")",
-            "t.split(\"* \")",
-            "val url = t\nurl.substringBefore('#')",
-            "t.startsWith(\"#!\")",
-            "val typed = t[3]\ntyped == '|'",
-            "l.trim('*', ' ')"
         )
     }
 }

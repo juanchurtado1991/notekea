@@ -117,15 +117,7 @@ internal class GrammarCopies(
             .flatMap { valueOf(range = it)?.texts.orEmpty() }
             .filter { it.length == 1 }
 
-        val markers = chars.filter {
-            it in LIST_MARKERS
-        }.distinct()
-
-        val isBlank = chars.any {
-            it == " " || it == "\t"
-        }
-
-        val isList = markers.size >= 2 || (markers.isNotEmpty() && isBlank)
+        val isList = TextReads.isMarkerSet(chars = chars, isBlankRead = true)
         if (isList) add(at = at, texts = chars, held = listOf("list"))
     }
 
@@ -284,12 +276,18 @@ internal class GrammarCopies(
             text.map { it.toString() }
         }
 
-        val markers = chars.filter {
-            it in LIST_MARKERS
-        }.distinct()
+        val isSet = TextReads.isMarkerSet(chars = chars, isBlankRead = false)
+        val isList = isSet && isFirstChar(range = subject)
 
-        val isList = markers.size >= 2 && isFirstChar(range = subject)
-        if (isList) add(at = at, texts = markers, held = listOf("list"))
+        if (isList) {
+            add(
+                at = at,
+                texts = chars.filter {
+                    it in TextReads.LIST_MARKERS
+                }.distinct(),
+                held = listOf("list")
+            )
+        }
     }
 
     // `all { it == '-' }`: a line of a rule's or a setext underline's characters only.
@@ -355,16 +353,20 @@ internal class GrammarCopies(
         return before(at = open - 2)?.let { values.valueOf(from = it.first, to = it.second) }
     }
 
-    // Whether [range] is a line's first character: `l.first()`, `l.firstOrNull()`, or a value set to one.
+    // Whether [range] is a line's first character: `l.first()`, `l[0]`, `l.getOrNull(0)`, `l.take(1)`,
+    // `l.substring(0, 1)`, or a value set to one.
     private fun isFirstChar(range: Pair<Int, Int>): Boolean {
         val (from, to) = range
+        val close = to - 1
+        val open = values.pairOf(index = close)
+        val isBracketed = textOf(at = close) in CLOSERS && open > from
 
-        val isCall =
-            to - from >= 3 &&
-                textOf(at = to - 3) in FIRST &&
-                textOf(at = to - 2) == "("
+        if (isBracketed) {
+            val name = if (textOf(at = close) == "]") "[" else textOf(at = open - 1)
+            val arguments = (open + 1 until close).joinToString(separator = "") { textOf(at = it) }
+            return TextReads.FIRST_READS[name] == arguments
+        }
 
-        if (isCall) return true
         if (to - from != 1 || !tokens[from].isName) return false
 
         val declared = (0 until from).lastOrNull {
@@ -508,7 +510,6 @@ internal class GrammarCopies(
 
     companion object {
         private const val PIPE = "|"
-        private val FIRST = setOf("first", "firstOrNull")
         private val MEMBER = setOf(".", "?.")
         private val OPENERS = setOf("(", "[", "{")
         private val CLOSERS = setOf(")", "]", "}")
@@ -516,7 +517,6 @@ internal class GrammarCopies(
         private val KINDS = setOf("is", "!is")
         private val KEYWORDS =
             setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
-        private const val LIST_MARKERS = "-*+"
         private const val RULE_CHARS = "-*_="
         private const val TEST_TOKENS = 3
     }
