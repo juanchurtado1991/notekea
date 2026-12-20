@@ -1,7 +1,7 @@
-package app.notekea.editor.domain
+package app.notekea.core.domain.markdown
 
 import app.notekea.core.domain.StringPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
+
 /**
  * A line read as a list item or a quote line: [prefix] is its indentation and quote marks (`> `), [marker] its list
  * marker (`- `, `- [ ] `, `1. `; empty for a quote line or plain text) and [content] the rest. [number] and
@@ -15,6 +15,9 @@ data class ListLine(
     val number: Int?
 ) {
     val isItem: Boolean get() = marker.isNotEmpty()
+
+    /** Whether the marker holds a task's box (`- [ ] `). */
+    val isTask: Boolean get() = marker.contains(other = MarkdownSyntax.TASK_BOX_OPEN)
 
     val isQuote: Boolean get() = MarkdownSyntax.QUOTE_MARK in prefix
 
@@ -37,7 +40,7 @@ data class ListLine(
     val indent: Int get() = prefix.length - quote.length
 
     /** Where the item's text starts for Markdown, so a child indented this far nests under it: a task's box is text. */
-    val textOffset: Int get() = if (marker.contains(other = MarkdownSyntax.TASK_BOX_OPEN)) {
+    val textOffset: Int get() = if (isTask) {
         MarkdownSyntax.BULLET.length
     } else {
         marker.length
@@ -49,7 +52,7 @@ data class ListLine(
             (number + 1).toString() + delimiter + StringPatterns.SPACE
         }
 
-        marker.contains(other = MarkdownSyntax.TASK_BOX_OPEN) -> {
+        isTask -> {
             marker.first() +
                 StringPatterns.SPACE +
                 MarkdownSyntax.TASK_BOX
@@ -62,9 +65,10 @@ data class ListLine(
 
     companion object {
         // `[\s\S]` and `\z`: a line can hold what `.` and `$` take for a line end (U+2028, U+2029, U+0085, a lone
-        // `\r`).
+        // `\r`). The prefix and the markers are the ones of [MarkdownSyntax.LIST_ITEM], with the marker's gap kept.
         private val LINE = Regex(
-            pattern = "^([ \\t]*(?:>[ \\t]?)*[ \\t]*)([-*+] \\[[ xX]] |[-*+] |(\\d{1,9})([.)]) )?([\\s\\S]*)\\z"
+            pattern = "^(${MarkdownSyntax.QUOTE_PREFIX_PATTERN})" +
+                "([-*+][ \\t]\\[[ xX]][ \\t]|[-*+][ \\t]|(\\d{1,9})([.)])[ \\t])?([\\s\\S]*)\\z"
         )
 
         fun of(line: String): ListLine {

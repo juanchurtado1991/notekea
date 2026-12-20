@@ -60,6 +60,36 @@ object MarkdownSyntax {
     const val TABLE_ROW_END = " |"
     const val TABLE_DIVIDER_CELL = "---"
 
+    /**
+     * The indentation and quote marks (`> `) that open a line, before its list marker or its text. Every reader of a
+     * line's start goes through it, with [LIST_MARKER_PATTERN], [HEADING], [LIST_ITEM] and [TASK_LINE], so the editor,
+     * the finders and the chat read a line alike.
+     */
+    const val QUOTE_PREFIX_PATTERN = "[ \\t]*(?:>[ \\t]*)*"
+    val QUOTE_PREFIX = Regex(pattern = "^$QUOTE_PREFIX_PATTERN")
+
+    /** A list item's marker: `-`, `*` or `+`, or one to nine digits and `.` or `)`, as CommonMark reads it. */
+    const val LIST_MARKER_PATTERN = "(?:[-*+]|\\d{1,9}[.)])"
+
+    /** One to six `#` and a space or tab, opening the line: a heading. Group 1 holds its marks, group 2 its text. */
+    val HEADING = Regex(pattern = "^(#{1,6})[ \\t]+(.*)")
+
+    /**
+     * A list item, also in a quote, and its marks as they show: group 1 holds its prefix ([QUOTE_PREFIX]), 2 its
+     * marker, 3 the spaces or tabs after it and 4 a task's box with the spaces after it, when it has one.
+     */
+    val LIST_ITEM = Regex(
+        pattern = "^($QUOTE_PREFIX_PATTERN)($LIST_MARKER_PATTERN)([ \\t]+)(\\[[ xX]][ \\t]+)?"
+    )
+
+    /**
+     * A task, as Obsidian reads it: a list item, also in a quote or a callout, whose text starts with `[ ]`, `[x]` or
+     * `[X]` and a space or the line's end. Group 1 holds its state.
+     */
+    val TASK_LINE = Regex(
+        pattern = "^$QUOTE_PREFIX_PATTERN$LIST_MARKER_PATTERN[ \\t]+\\[([ xX])](?=[ \\t]|$)"
+    )
+
     /** The opening or closing line of a fenced code block: up to three spaces, then three or more ` or ~. */
     val FENCE_LINE = Regex(pattern = "^\\s{0,3}(`{3,}(?![^`]*`)|~{3,})")
 
