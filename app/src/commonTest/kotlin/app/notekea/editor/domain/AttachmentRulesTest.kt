@@ -97,6 +97,16 @@ class AttachmentRulesTest {
     }
 
     @Test
+    fun `a file missing from the listing is embedded by its path, which leads to it whatever the vault holds`() {
+        val text = EmbedText(files = listOf(RelativePath(value = "attachments/lisbon.jpg")))
+
+        assertEquals(
+            expected = "![[attachments/plate.png]]",
+            actual = text.of(path = RelativePath(value = "attachments/plate.png"))
+        )
+    }
+
+    @Test
     fun `a new embed is written by name when it is unique, by path otherwise, with its width`() {
         val files = listOf(
             "attachments/plate.png",
