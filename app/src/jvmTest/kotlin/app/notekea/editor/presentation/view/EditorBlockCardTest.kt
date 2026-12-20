@@ -97,9 +97,9 @@ class EditorBlockCardTest {
                 expected = listOf(
                     BODY,
                     BODY.replace(FILE, "$FILE\n") to TextRange(FILE_START + FILE.length + 1),
-                    BODY.replace(FILE, "")
+                    EditorIntent.OnCardRemove(range = FILE_START until FILE_START + FILE.length)
                 ),
-                actual = listOf(typed, added, buffer.text.toString())
+                actual = listOf(typed, added, sent.filterIsInstance<EditorIntent.Piece>().last())
             )
         }
 

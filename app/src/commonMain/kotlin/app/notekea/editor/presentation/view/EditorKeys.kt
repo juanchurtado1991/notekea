@@ -35,7 +35,7 @@ internal class EditorKeys(
 ) {
     private val listEditing = ListEditing()
 
-    private val cardKeys = CardKeys(page = page)
+    private val cardKeys = CardKeys(page = page, onIntent = onIntent)
 
     private val cellKeys = CellKeys(page = page, onIntent = onIntent)
 

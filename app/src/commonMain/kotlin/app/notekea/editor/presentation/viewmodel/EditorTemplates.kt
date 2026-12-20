@@ -1,6 +1,5 @@
 package app.notekea.editor.presentation.viewmodel
 
-import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
@@ -64,18 +63,7 @@ internal class EditorTemplates(
             template = filled
         )
 
-        host.buffer.edit {
-            replace(
-                start = result.edit.start,
-                end = result.edit.end,
-                text = result.edit.replacement
-            )
-
-            this.selection = TextRange(
-                start = result.edit.selectionStart,
-                end = result.edit.selectionEnd
-            )
-        }
+        textEdits.apply(edit = result.edit)
 
         if (result.header != document.header) {
             val written = document.copy(

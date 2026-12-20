@@ -138,14 +138,13 @@ internal class EditorPieces(
 
     /** The selected words; none of a selected card, whose Markdown is not text to put in another. */
     private fun selected(): String {
-        val selection = host.buffer.selection
-        val words = host.buffer.text.substring(startIndex = selection.min, endIndex = selection.max)
+        val words = textEdits.selectedText()
         val isDeck = host.state.value.isDeck
         return if (NoteCard.of(words, start = 0, isDeck = isDeck) == null) words else ""
     }
 
     private fun edit(range: IntRange) {
-        val written = textAt(range = range) ?: return
+        val written = textEdits.textAt(range = range) ?: return
         val content = PieceText.read(written = written) ?: return
         val isEmptyQuery = content is PieceContent.Query && content.text.isBlank()
 
@@ -189,7 +188,7 @@ internal class EditorPieces(
             offset = range.first
         )
 
-        replace(
+        textEdits.replaceIfStill(
             range = range,
             written = draft.written,
             replacement = PieceText.write(content = content, isInTable = isInTable)
@@ -273,18 +272,20 @@ internal class EditorPieces(
     private fun removeLink() {
         val draft = host.state.value.pieceDraft ?: return
         val link = draft.content as? PieceContent.Link ?: return
-        draft.range?.let { replace(range = it, written = draft.written, replacement = link.text) }
+        draft.range?.let {
+            textEdits.replaceIfStill(range = it, written = draft.written, replacement = link.text)
+        }
         close(isCancelled = false)
     }
 
     private fun resize(range: IntRange, width: Int?) {
-        val written = textAt(range = range) ?: return
+        val written = textEdits.textAt(range = range) ?: return
         val resized = PieceText.withWidth(written = written, width = width)
-        replace(range = range, written = written, replacement = resized)
+        textEdits.replaceIfStill(range = range, written = written, replacement = resized)
     }
 
     private fun remove(range: IntRange) {
-        if (textAt(range = range) == null) return
+        if (textEdits.textAt(range = range) == null) return
         val line = CardLines.lineOf(text = host.buffer.text, range = range)
 
         host.buffer.edit {
@@ -298,36 +299,6 @@ internal class EditorPieces(
         }
 
         host.emit(effect = EditorEffect.FocusText)
-    }
-
-    /** Writes [replacement] at [range] unless the text there is no longer what was [written]. */
-    private fun replace(range: IntRange, written: String, replacement: String) {
-        val isChanged = textAt(range = range) == written && written != replacement
-        if (!isChanged) return
-
-        host.buffer.edit {
-            replace(
-                start = range.first,
-                end = range.last + 1,
-                text = replacement
-            )
-        }
-    }
-
-    private fun textAt(range: IntRange): String? {
-        val text = host.buffer.text
-
-        val isInside =
-            range.first >= 0 &&
-                range.last < text.length &&
-                !range.isEmpty()
-
-        if (!isInside) return null
-
-        return text.substring(
-            startIndex = range.first,
-            endIndex = range.last + 1
-        )
     }
 
     /** The dialog closes and the text takes the keyboard back, with the selection it had when nothing changed. */
