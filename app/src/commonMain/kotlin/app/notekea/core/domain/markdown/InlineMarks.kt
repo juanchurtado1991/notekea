@@ -52,6 +52,27 @@ object InlineMarks {
         ?.groupValues
         ?.get(index = 1)
 
+    /**
+     * The words of each bold span of [text], in order, bold italic's too: `***Dune***` is "Dune", where [BOLD] alone
+     * reads "*Dune"; marks inside stay (`**_Dune_**` is "_Dune_").
+     */
+    fun boldWordsIn(text: String): List<String> {
+        val boldItalic = BOLD_ITALIC.findAll(input = text).toList()
+
+        val rest = boldItalic.fold(initial = text) { blanked, span ->
+            blanked.replaceRange(
+                range = span.range,
+                replacement = " ".repeat(n = span.value.length)
+            )
+        }
+
+        return (boldItalic + BOLD.findAll(input = rest))
+            .sortedBy { it.range.first }
+            .map {
+                it.groupValues[2]
+            }
+    }
+
     /** Whether [line] holds a character every inline format, code or tag needs: one without any is not searched. */
     fun mayHoldFormat(line: CharSequence): Boolean = line.any {
         it in FORMAT_CHARS
