@@ -1,30 +1,24 @@
 package app.notekea.vault.presentation.welcome
 
-import app.notekea.core.domain.Outcome
 import app.notekea.vault.domain.FolderPicker
 import app.notekea.vault.domain.ImportVaultUseCase
-import app.notekea.vault.domain.Vault
-import app.notekea.vault.domain.VaultError
 import app.notekea.vault.domain.VaultFileSystem
 import kotlinx.coroutines.Job
 
 /**
  * The welcome screen's "Import from a repository" (the developer's request of 2026-11-14), for [WelcomeViewModel]:
  * its panel, the folder's name following the address until one is typed, and the import, which Cancel stops half way.
- * [open] opens a vault as the screen's other actions do, with the screen busy meanwhile.
+ * The vault is opened through the [host], as the screen's other actions open theirs.
  */
 internal class WelcomeImport(
+    private val host: WelcomeHost,
     private val importVault: ImportVaultUseCase,
     private val vaultFileSystem: VaultFileSystem,
-    private val folderPicker: FolderPicker,
-    private val state: () -> WelcomeState,
-    private val reduce: ((WelcomeState) -> WelcomeState) -> Unit,
-    private val launch: (suspend () -> Unit) -> Job,
-    private val open: suspend (suspend () -> Outcome<Vault, VaultError>) -> Unit
+    private val folderPicker: FolderPicker
 ) {
     private var job: Job? = null
 
-    fun on(intent: WelcomeIntent) {
+    fun on(intent: WelcomeIntent.Import) {
         when (intent) {
             WelcomeIntent.OnImportClick -> {
                 start()
@@ -58,16 +52,14 @@ internal class WelcomeImport(
                     form.copy(url = intent.url, name = name)
                 }
             }
-
-            else -> {}
         }
     }
 
     private fun start() {
-        launch {
+        host.launch {
             val parentPath = vaultFileSystem.suggestedParentFolder()
 
-            reduce {
+            host.reduce {
                 it.copy(
                     importForm = ImportVaultForm(
                         url = "",
@@ -91,21 +83,21 @@ internal class WelcomeImport(
         if (running != null) {
             running.cancel()
 
-            launch {
+            host.launch {
                 running.join()
-                reduce { it.copy(isBusy = false) }
+                host.reduce { it.copy(isBusy = false) }
             }
         } else {
-            reduce { it.copy(importForm = null, error = null) }
+            host.reduce { it.copy(importForm = null, error = null) }
         }
     }
 
     private fun confirm() {
-        val form = state().importForm ?: return
+        val form = host.state.value.importForm ?: return
         if (job?.isActive == true) return
 
-        job = launch {
-            open {
+        job = host.launch {
+            host.open {
                 importVault(
                     parentPath = form.parentPath,
                     name = form.name,
@@ -117,9 +109,9 @@ internal class WelcomeImport(
     }
 
     private fun changeLocation() {
-        val form = state().importForm ?: return
+        val form = host.state.value.importForm ?: return
 
-        launch {
+        host.launch {
             val parentPath = folderPicker.pickFolder(initialPath = form.parentPath) ?: return@launch
             update { it.copy(parentPath = parentPath) }
         }
@@ -127,7 +119,7 @@ internal class WelcomeImport(
 
     // Editing the form clears its error, as the new vault's form does.
     private fun update(transform: (ImportVaultForm) -> ImportVaultForm) {
-        reduce { state ->
+        host.reduce { state ->
             state.copy(
                 importForm = state.importForm?.let(transform),
                 error = null

@@ -4,6 +4,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.presentation.ViewModelHost
 import app.notekea.vault.domain.CreateVaultUseCase
 import app.notekea.vault.domain.FolderPicker
 import app.notekea.vault.domain.GetRecentVaultsUseCase
@@ -40,14 +41,19 @@ class WelcomeViewModel(
     initialState = WelcomeState(platformConventions = platformConventions)
 ) {
 
+    private val host = object :
+        WelcomeHost,
+        ViewModelHost<WelcomeState, Nothing> by hostOf(onError = ::showUnexpectedError) {
+        override suspend fun open(
+            open: suspend () -> Outcome<Vault, VaultError>
+        ) = openNow(open = open)
+    }
+
     private val importing = WelcomeImport(
+        host = host,
         importVault = importVault,
         vaultFileSystem = vaultFileSystem,
-        folderPicker = folderPicker,
-        state = { state.value },
-        reduce = ::reduce,
-        launch = { block -> launchGuarded(onError = ::showUnexpectedError, block = block) },
-        open = ::openNow
+        folderPicker = folderPicker
     )
 
     init {
@@ -84,13 +90,7 @@ class WelcomeViewModel(
                 reduce { it.copy(error = null, hasUnexpectedError = false) }
             }
 
-            WelcomeIntent.OnImportClick,
-            WelcomeIntent.OnImportCancel,
-            WelcomeIntent.OnImportConfirm,
-            WelcomeIntent.OnImportLocationClick,
-            is WelcomeIntent.OnImportNameChange,
-            is WelcomeIntent.OnImportTokenChange,
-            is WelcomeIntent.OnImportUrlChange -> {
+            is WelcomeIntent.Import -> {
                 importing.on(intent = intent)
             }
 

@@ -152,7 +152,7 @@ abstract class BaseViewModel<S, I, E>(
   350 lines). It keeps routing its intents and coordinating what spans the parts (open, save, rename); each part is an
   `internal` class of its own (`EditorFind`, `EditorFiles`, `TreeBookmarks`…) that shares the state through a small
   `internal` host interface that extends `ViewModelHost` (the state, `reduce`, `emit`, `launch`) and the ViewModel
-  implements with a private object delegating to `hostOf` (`EditorHost`, `TreeHost`). Parts never hold another copy of the state. A screen is split the same way: one
+  implements with a private object delegating to `hostOf` (`EditorHost`, `TreeHost`, `WelcomeHost`). Parts never hold another copy of the state. A screen is split the same way: one
   `internal` composable per section, each with its preview.
 - Long editable text is the one exception to "everything in `State`": the note editor's body lives in a
   `TextFieldState` owned by the ViewModel (`EditorViewModel.buffer`), which the text field edits directly and the
