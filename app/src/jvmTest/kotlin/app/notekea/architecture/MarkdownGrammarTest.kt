@@ -2,34 +2,32 @@ package app.notekea.architecture
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
- * The Markdown grammar is written once (`docs/code-review-2026-12-20.md`, X1–X3), in core's homes for it: outside them
- * no regex holds a Markdown token, no text is matched against a literal or a constant holding one, and core's own
- * tokens are not matched by hand ([GrammarCopies] reads them by concept, not by spelling).
+ * Outside core's homes, no text is matched against core's grammar tokens or a value equal to them, however it is
+ * written: each matched value is resolved (constants, templates, `+`, aliases) and each regex read as text first.
+ * It does not catch a token built at runtime from other data: `docs/code-review-2026-12-20.md`, X1–X3.
  */
 class MarkdownGrammarTest : ArchitectureTestBase() {
-    @Test
-    fun `the Markdown grammar is written only in core's home for it`() {
-        val constants = productionScope
+    private val core = GrammarCopies.coreOf(
+        sources = productionScope
             .files
             .filter {
-                it.name in CORE_OBJECTS && it.packagee?.name in HOMES
+                it.packagee?.name in HOMES
             }
-            .map { GrammarCopies.constantsIn(source = it.text) }
-            .reduce { all, next ->
-                all + next
-            }
+            .map { it.text }
+    )
 
+    @Test
+    fun `the Markdown grammar is written only in core's home for it`() {
         val copies = productionScope
             .files
             .filterNot {
                 it.packagee?.name in HOMES
             }
             .flatMap { file ->
-                GrammarCopies
-                    .of(source = file.text, constants = constants)
+                GrammarCopies(source = file.text, core = core)
+                    .copies()
                     .filterNot { copy ->
                         KEPT_APART.any { it.isOf(file = file.name, copy = copy) }
                     }
@@ -40,20 +38,16 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             expected = emptyList(),
             actual = copies,
             message = "docs/code-review-2026-12-20.md X1–X3: read lines with LineMarks, ListLine " +
-                "and FenceTracker, links with MarkdownPatterns, tables with TableRow, frontmatter " +
-                "with FrontmatterBlocks; a real difference is a named parameter there"
+                "and FenceTracker, blocks with MarkdownBlocks, links with MarkdownPatterns, tables with " +
+                "TableRow, frontmatter with FrontmatterBlocks; a real difference is a named parameter there"
         )
     }
 
     @Test
-    fun `a copy is found in any spelling`() {
-        val missed = COPIES.filter { GrammarCopies.of(source = it, constants = CORE).isEmpty() }
+    fun `a copy is found in any spelling, and what is no Markdown is left alone`() {
+        val missed = COPIES.filter { copiesOf(code = it).isEmpty() }
         assertEquals(expected = emptyList(), actual = missed)
-
-        val flagged = NOT_COPIES.filter {
-            GrammarCopies.of(source = it, constants = CORE).isNotEmpty()
-        }
-
+        val flagged = NOT_COPIES.filter { copiesOf(code = it).isNotEmpty() }
         assertEquals(expected = emptyList(), actual = flagged)
     }
 
@@ -63,32 +57,34 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             productionScope
                 .files
                 .filter { it.name == kept.file }
-                .flatMap { GrammarCopies.of(source = it.text, constants = emptyMap()) }
+                .flatMap { GrammarCopies(source = it.text, core = core).copies() }
                 .any { kept.isOf(file = kept.file, copy = it) }
         }
 
-        assertTrue(
-            actual = unused.isEmpty(),
-            message = "Kept apart, no longer written: $unused"
+        assertEquals(
+            expected = emptyList(),
+            actual = unused.map { it.toString() }
         )
     }
 
-    /**
-     * A file that matches a token's character for something that is not Markdown, how its copy starts, and why. Each
-     * is listed under "Kept apart" in `docs/code-review-2026-12-20.md` too.
-     */
+    private fun copiesOf(code: String): List<GrammarCopy> = GrammarCopies(
+        source = "import app.notekea.core.domain.markdown.MarkdownSyntax.HEADING_MARK\n" +
+            "fun f(l: String, t: String) {\n$code\n}",
+        core = core
+    ).copies()
+
+    /** A file that matches a token's character for what is no Markdown, in one declaration of it, and why. */
     private class KeptApart(
         val file: String,
-        val copy: String,
+        val declaration: String,
         val why: String
     ) {
-        // A copy is "line: what [tokens]".
-        fun isOf(file: String, copy: String): Boolean {
-            val what = copy.substringAfter(delimiter = ": ")
-            return file == this.file && what.startsWith(prefix = this.copy)
-        }
+        fun isOf(
+            file: String,
+            copy: GrammarCopy
+        ): Boolean = file == this.file && copy.declaration == declaration
 
-        override fun toString(): String = "$file $copy ($why)"
+        override fun toString(): String = "$file.$declaration ($why)"
     }
 
     private companion object {
@@ -98,76 +94,74 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "app.notekea.core.notes.domain.links"
         )
 
-        // What [GrammarCopies] reads core's tokens from, by these names.
-        val CORE_OBJECTS = setOf("MarkdownSyntax", "MarkdownPatterns")
-
+        /** Listed under "Kept apart" in `docs/code-review-2026-12-20.md` too. */
         val KEPT_APART = listOf(
             KeptApart(
                 file = "CanvasColors",
-                copy = "\"#\"",
+                declaration = "of",
                 why = "a canvas color is written \"#rrggbb\""
             ),
             KeptApart(
-                file = "HtmlMarkdown",
-                copy = "\"#\"",
-                why = "a web page's heading anchor, trimmed off its text"
-            ),
-            KeptApart(
-                file = "HtmlMarkdown",
-                copy = "\"(?:language",
-                why = "an HTML class naming a code's language (language-c#)"
-            ),
-            KeptApart(
-                file = "SectionLinks",
-                copy = "\"<a",
-                why = "an HTML link's address, read up to its fragment"
+                file = "WebHost",
+                declaration = "of",
+                why = "a web address's fragment ends its host"
             )
         )
 
-        // Core's constants, as the test reads them from its homes: the cases below use these.
-        val CORE = mapOf(
-            "HEADING_MARK" to "#",
-            "QUOTE" to "> ",
-            "WIKI_LINK_OPEN" to "[[",
-            "TAG_MARK" to "#"
-        )
-
-        // A copy of each concept in spellings the earlier test never looked for: several for headings, quotes and
-        // links. Each was seen to fail this test alone when written in a production file.
+        // The reviews' spellings, each a copy the test must find; the alias and the import forms included.
         val COPIES = listOf(
-            "val level = line.takeWhile { it == '#' }.length",
-            "val isTitle = line.trimStart().startsWith(prefix = \"## \")",
-            "private const val H = \"###\"\nfun f(l: String) = l.removePrefix(prefix = H)",
-            "val title = Regex(pattern = \"\"\"^\\s{0,3}#{1,6}\\s\"\"\")",
-            "val title = \"^(?<marks>#+) \".toRegex()",
-            "val isQuote = line.trimStart().takeWhile { it == '>' }.isNotEmpty()",
-            "val depth = line.count { it == '>' }",
-            "val q = Regex(pattern = \"^(?:\\\\s?>)+\")",
-            "val isLinked = \"[[\" in line",
-            "val inner = name.removeSurrounding(prefix = \"[[\", suffix = \"]]\")",
-            "val md = Regex(pattern = \"\\\\[(.*?)]\\\\((.*?)\\\\)\")",
-            "val target = line.substringAfter(delimiter = \"](\")",
-            "val isFence = line.trim().startsWith(prefix = \"~~~\")",
-            "val f = Regex(pattern = \"^`{3,}\")",
-            "val isRule = line.trim() == \"---\"",
-            "val item = line.removePrefix(prefix = \"* \")",
-            "val n = Regex(pattern = \"^\\\\d+[.)] \")",
-            "val isDone = \"[x]\" in line",
-            "val box = Regex(pattern = \"\\\\[[ xX]\\\\]\")",
-            "val isCallout = line.contains(other = \"[!\")",
-            "val o = l.startsWith(prefix = MarkdownSyntax.HEADING_MARK)",
-            "val o = MarkdownSyntax.WIKI_LINK_OPEN in l"
+            "Regex(\"^\\\\#{1,6}\\\\s+(.*)\")",
+            "Regex(\"^\\\\s*\\\\>\\\\s?\")",
+            "Regex(\"^\\\\s*\\\\`\\\\`\\\\`\")",
+            "when (l.first()) { '#' -> 1 }",
+            "l.matches(\"#{1,6} .*\")",
+            "l.dropWhile { it in setOf('>', ' ') }",
+            "Regex(\"^[ \\\\t]{0,3}>\")",
+            "Regex(\"\\\\[{2}([^\\\\]]+)\\\\]{2}\")",
+            "Regex(Regex.escape(MarkdownSyntax.WIKI_LINK_OPEN) + \"([^|]+?)\" + Regex.escape(\"]]\"))",
+            "t.indexOfAny(listOf(\"[[\", \"](\"))",
+            "Regex(\"\\\\[([^\\\\]]+)\\\\]\\\\s*\\\\(([^)]+)\\\\)\")",
+            "Regex(\"^-{3,}\\\\s*$\")",
+            "l.trim().all { it == '-' }",
+            "Regex(\"^\\\\s*(\\\\d+)\\\\. \")",
+            "Regex(\"^\\\\s*[0-9]+[.)]\\\\s\")",
+            "Regex(\"^\\\\s*(-|\\\\*|\\\\+)\\\\s\")",
+            "listOf(\"- \", \"* \", \"+ \").any { l.startsWith(it) }",
+            "Regex(\"\\\\[( |x)\\\\]\")",
+            "l.startsWith(\"`\".repeat(3))",
+            "l.startsWith(prefix = \"\${MarkdownSyntax.HEADING_MARK} \")",
+            "Regex(\"^\${MarkdownSyntax.HEADING_MARK}{1,6} \")",
+            "val mark = MarkdownSyntax.QUOTE\nl.startsWith(mark)",
+            "l.startsWith(prefix = HEADING_MARK)",
+            "l.startsWith(MarkdownPatterns.WIKI_EMBED_OPEN)",
+            "l.takeWhile { it == '#' }",
+            "\"[[\" in l",
+            "l.substringAfter(delimiter = \"](\")",
+            "l.trim() == \"---\"",
+            "l.contains(other = \"[!\")",
+            "t.split(\"\\n# \")",
+            "l.trimStart().first() == MarkdownSyntax.QUOTE_MARK",
+            "Regex(\"(?<![\\\\w#])#(\\\\w+)\")",
+            "Regex(\"\${MarkdownSyntax.TAG_MARK}flashcards\\\\b\")",
+            "Regex(\"(?<![\\\\p{L}_\${MarkdownSyntax.TAG_MARK}])\" + Regex.escape(t))",
+            "Regex(\"(?:(?:-[ \\\\t]*){3,}|(?:\\\\*[ \\\\t]*){3,})\")",
+            "\"#\$t\" in l"
         )
 
-        // What is no Markdown: a hex color made, a tag written, an HTML tag, a sentence, comments, a comparison.
+        // Decimals, HTML entities, comparisons, an HTML tag's end, title separators, words, comments.
         val NOT_COPIES = listOf(
-            "val color = \"#\" + hex",
-            "val tag = MarkdownSyntax.TAG_MARK + name",
-            "val html = Regex(pattern = \"<[^>]+>\")",
-            "val said = \"See below: # is a hash\"",
-            "val n = text.count { it == '\\n' } // \"# heading\" in a comment",
-            "val sql = \"a > b\"",
-            "/* line.startsWith(\"# \") */ val x = 1"
+            "Regex(\"\\\\d+\\\\.\\\\d+\")",
+            "Regex(\"&#\\\\d+;\")",
+            "Regex(\">=|<=|>|<\")",
+            "t.indexOf('>')",
+            "t.split(\" - \")",
+            "t.substringBefore(\" — \")",
+            "val color = \"#\" + l",
+            "Regex(\"<[^>]+>\")",
+            "l.count { it == '>' }",
+            "val said = \"See: # is a hash\"",
+            "val n = l.count { it == '\\n' } // \"# heading\" in a comment",
+            "/* l.startsWith(\"# \") */ val x = 1"
         )
     }
 }

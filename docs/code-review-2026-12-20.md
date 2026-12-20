@@ -175,17 +175,31 @@ Done:
   not); `TaskMarker.textStart` and `NoteTask.textStart` replace the `+3` of the Tasks tab and the `+2` of the chat's
   `CurrentTasks` (same text: the chat trimmed the extra space). The editor's toggle already uses `TaskFinder.taskAt`.
 - **X9, table cells.** `TableRow.cellsOf` / `cellRanges`, the editor's rule, for `TableText` and `DocumentBlock`.
-- `MarkdownGrammarTest` (Konsist) reads every production file outside `core.domain.markdown` and
-  `core.notes.domain.frontmatter`, its comment lines left out, and fails on each concept of the grammar in any spelling
-  of a regex (escaped in a quoted string or raw) or of a string call: a heading (`#+`, `#{…}`, `^#`,
-  `trimStart('#', ' ')`, `it == '#'`, `startsWith("#")`, `removePrefix("# ")`, a split at `"\n#"`), a list marker
-  (`[-*+]` in any order, `\d+\.` or `\d{1,9}[.)]` but never a decimal's `\d+\.\d`, `startsWith("- ")`), a task's box
-  (`[ xX]` in any order, `\[x\]`, `"[ ]"`, `"- [x] "`), a quote's marks (`^>`, `^\s{0,3}>`, `(?:\s?>)`,
-  `startsWith(">")`), a fence (a string of three or more backticks or tildes alone, three of them in a regex's group,
-  `` `{3,} ``, `~{3,}`), a wiki link (`\[\[` escaped or raw, `"[["` or `"]]"` looked for), a Markdown link (`]\(`)
-  and a frontmatter's delimiter (`"---"`, `\A---`, `^---`). A tag's `#` alone (`removePrefix("#")`) and a regex of
-  HTML (`<[^>]+>`) are none. Proved by one copy of each concept in a new spelling, in a feature's package: the test
-  named all eight files, and passed once they were gone.
+- `MarkdownGrammarTest` (Konsist) reads every production file outside core's grammar homes
+  (`core.domain.markdown`, `core.notes.domain.frontmatter`, `core.notes.domain.links`) and fails where a text is
+  matched against a Markdown token. **What it guarantees:** any use, outside core, of core's grammar tokens or of
+  their regex or literal equivalents in text matching is found, however it is spelled. **What it does not:** a token
+  computed when the app runs from unrelated data (read from a file, built in a loop) is not seen. How it reads
+  (`GrammarCopies`, `SourceValues`, `RegexText`, `MarkdownTokens`):
+  - Every matched expression is resolved to its value first: literals, string templates (`"${X} "`), `+`,
+    `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's own constants and aliases (`const val MARK =
+    MarkdownSyntax.X`), and every core constant by the value read from core's own files, imported or qualified
+    (`WIKI_EMBED_OPEN`, `QUERY_FENCE`). Using core's constant by hand is a copy as much as writing its value.
+  - A regex is read as the text it matches: escapes undone (`\#`, `` \` ``, `\[`), counted repeats written out
+    (`\[{2}` is `[[`, `-{3,}` is `---`, `#{1,6}` is `#`), an alternation or class of list markers (`(-|\*|\+)`,
+    `[*+-]`) is a marker, of a box's states (`( |x)`) a box, `\d+\.`, `[0-9]+[.)]` an ordered marker but never a
+    decimal's `\d+\.\d`; a negative look holds no matched text, except a `(?<!…#…)` before a word, a tag's rule.
+  - Where it looks: `Regex(…)`, `toRegex()`, `matches(…)` (a whole line), the string calls that match
+    (`startsWith`, `removePrefix`, `dropWhile`, `split`, `indexOfAny`, `contains`, …), `==` and `in` (inside a
+    `takeWhile`/`dropWhile` a character opens the line; `all { it == '-' }` is a rule), a collection read by a lambda
+    that matches (`listOf("- ", "* ").any { l.startsWith(it) }`), and `when (line.first()) { '#' -> … }`.
+  - What counts: a heading's `#`, a quote's `>`, a list marker with its blank and a rule's `---` where the match is
+    anchored at a line's start; `[[`, `]]`, `](`, `![`, `[!`, a fence, a task's box and a tag (`#` before a word)
+    anywhere; in a regex a rule's dashes anywhere too. A decimal, an HTML entity (`&#\d+;`), comparisons
+    (`>=|<=|>|<`), an HTML tag's `>`, a title's `" - "` and a token in the middle of an unanchored text are none.
+  - Its own test holds the reviews' spellings, each to be found, and the false positives, each to be left alone.
+    Kept exceptions name a file and a declaration, never a literal's first characters.
+
 
 - The first pass changed, for the chat, only inputs no note is known to hold: `TaskFinder` no longer takes ten
   digits' numbers nor a form feed, vertical tab or lone carriage return around a task's marker; `OutlineFinder` and
@@ -217,14 +231,31 @@ Done:
   `MarkdownSyntax.QUOTE_MARKS`; the cards keep a line's own list marker. Named parameters for real differences:
   `LineMarks.of(isBoxGapNeeded = false)` reads what a model writes (`- [ ]Buy milk`), `TableRow`'s
   `isClosingPipeNeeded = false` a GFM row without its closing pipe (worked figures, a change's frame lines).
-- Kept apart, with why: `MarkdownGrammarTest` reads copies by concept (`GrammarCopies`: a regex holding a Markdown
-  token, a literal or a file's constant holding one that a text is matched against, a core constant matched by hand)
-  and names four exceptions, none Markdown: `CanvasColors` reads a canvas color `#rrggbb`; `HtmlMarkdown` trims a web
-  page's heading anchor `#` off its text and reads a code's language from an HTML class (`language-c#`);
-  `SectionLinks` reads an HTML link's `href` up to its fragment. `ChartShown` (chat) and `ChartScript` (charts) each
-  read "•", a bullet the chat writes that is no Markdown, because features may not depend on each other;
-  `UnderHeadings` reads a setext heading's underline, read nowhere else; `FenceTracker` keeps its own quote and list
-  reading, as it follows a list's indent between lines.
+- Kept apart, with why: two declarations that match a `#` that is no Markdown: `CanvasColors.of` reads a canvas color
+  `#rrggbb`, `WebHost.of` ends a web address's host at its fragment. Not copies, so not named: `ChartShown` (chat)
+  and `ChartScript` (charts) read "•", a bullet the chat writes; `UnderHeadings` reads a setext heading's underline,
+  read nowhere else; `FenceTracker` is core's own.
+- **Fourth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
+    marker (`1.`, `2)`, `*`, `+`, `>`, a box): `1. Q::A` asks "Q", and editing it no longer writes `1. 1. Q::A`.
+    One rule, `LineMarks.itemTextStart`.
+  - A `[[` never opens a Markdown link's text: `[[Dune]](1965)` is a wiki link and words, as Obsidian reads it.
+  - Copies the third test missed, now through core: `NoteCard` (rule, query fence, embed mark), `TableText`,
+    `JsonFence`, `HtmlMarkdown` (`MarkdownBlocks`: fences, query blocks, rules, embeds), `StudyDeck` (tags through
+    `FrontmatterReader` and `TextTagFinder`, so `[[Decks#Flashcards]]` and a body's `- flashcards` tag no deck),
+    the mention finder (`MarkdownSyntax.wordsAlone`); and those the new test found: `WebSourcesFolder` (the
+    original text's heading by `LineMarks`), `QueryYaml` and `FrontmatterReader` (`YamlValues.isComment`),
+    `BlockReader` (`MarkdownBlocks.isRuleChar`, `isSetextChar`, `isFenceChar`), `ShownTextBuilder`
+    (`ListGlyphs.isBullet`), `LineOpening` (`MarkdownSyntax.CALLOUT_OPENING`), `ReadModeLinks` (a link's target by
+    `MARKDOWN_LINK`), `EditorFiles` (`MarkdownBlocks.opensEmbed`), `RewriteKept` and `StudiedText`
+    (`MarkdownPatterns.linkOr`, `linksAlone`; `LINK_PATTERN` is core's own now).
+  - Behaviour changes of the third pass, kept and now tested or written here: `> # Quoted` is no section heading
+    (`isSectionHeading`), so it counts as words in `FrameCandidates`, `OverviewPrompt`, `PageCited`,
+    `GraphPreviews` and `UnderHeadings`; `PageCited` no longer links an unclosed `[[Garden plan`; in
+    `UnderHeadings`, `#1 priority` over `---` is a setext heading; `NewNotePlace.retitled` rewrites only a first-level
+    title (`## old` stays); `TitleHeading` takes `# Arepas #`, `#\tArepas` and an indented `# Arepas`, never
+    `#Arepas`; `BlockReader.isHeading` and `MarkdownNodes.blankLinesBefore` read a heading after a tab and the
+    blank lines inside a quote.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.

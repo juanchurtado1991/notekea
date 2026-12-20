@@ -1,17 +1,38 @@
 package app.notekea.architecture
 
-/** A string or char literal of Kotlin source: where it is, and its text as the program sees it. */
+/** A piece of a literal: its text, or the code of a template's expression (`${…}`, `$name`) at [start] until [end]. */
+internal sealed interface LiteralPart {
+    data class Text(val text: String) : LiteralPart
+
+    data class Code(
+        val start: Int,
+        val end: Int
+    ) : LiteralPart
+}
+
+/** A string or char literal of Kotlin source: where it is, and its parts as the program sees them. */
 internal data class SourceLiteral(
     val start: Int,
     val end: Int,
-    val text: String
+    val parts: List<LiteralPart>
 )
 
-// Each literal's text is decoded (`"\\d"` and `"""\d"""` alike), a template's part read as [TEMPLATE].
+/** A token of [KotlinSource.code]: a literal, a name, a number or a symbol, at [start] until [end]. */
+internal data class SourceToken(
+    val start: Int,
+    val end: Int,
+    val text: String,
+    val literal: SourceLiteral? = null,
+    val isLineStart: Boolean = false
+) {
+    val isName: Boolean get() = literal == null && (text.first().isLetter() || text.first() == '_')
+}
+
+// A literal's text is decoded (`"\\d"` and `"""\d"""` alike); a template's expression stays code, read as code.
 
 /**
- * Kotlin source read for its literals ([MarkdownGrammarTest]): [code] is the source with its comments and the insides
- * of its literals blanked, every offset kept, so a call around a literal is found by its brackets.
+ * Kotlin source read for its literals and tokens ([MarkdownGrammarTest]): [code] is the source with its comments and
+ * the text of its literals blanked, every offset kept; the code of a literal's templates stays readable.
  */
 internal class KotlinSource(private val source: String) {
     private val blanked = source.toCharArray()
@@ -19,15 +40,81 @@ internal class KotlinSource(private val source: String) {
 
     val code: String
     val literals: List<SourceLiteral>
+    private val literalAt: Map<Int, SourceLiteral>
+
+    /** The tokens of the whole source, outside the literals' templates. */
+    val tokens: List<SourceToken>
 
     init {
         codeFrom(index = 0, isTemplate = false)
         code = blanked.concatToString()
-        literals = found.toList()
+        literals = found.sortedBy { it.start }
+        literalAt = literals.associateBy { it.start }
+        tokens = tokensOf(start = 0, end = source.length)
     }
 
     /** The line [offset] is on, counted from 1. */
     fun lineAt(offset: Int): Int = source.take(n = offset).count { it == '\n' } + 1
+
+    /** The tokens of the code from [start] until [end], a literal one token. */
+    fun tokensOf(start: Int, end: Int): List<SourceToken> {
+        val read = mutableListOf<SourceToken>()
+        var at = start
+        var isLineStart = true
+
+        while (at < end) {
+            val literal = literalAt[at]
+            val char = code[at]
+
+            val next = when {
+                literal != null -> {
+                    literal.end
+                }
+
+                char.isWhitespace() -> {
+                    at + 1
+                }
+
+                char.isLetterOrDigit() || char == '_' -> {
+                    wordEnd(at = at)
+                }
+
+                char == '`' -> {
+                    code.indexOf(
+                        char = '`',
+                        startIndex = at + 1
+                    ) + 1
+                }
+
+                else -> {
+                    at + symbolLength(at = at)
+                }
+            }
+
+            val isToken = literal != null || !char.isWhitespace()
+            if (char == '\n') isLineStart = true
+
+            if (isToken) {
+                read += SourceToken(at, next, source.substring(at, next), literal, isLineStart)
+                isLineStart = false
+            }
+
+            at = maxOf(next, at + 1)
+        }
+
+        return read
+    }
+
+    private fun isWordChar(char: Char): Boolean = char.isLetterOrDigit() || char == '_'
+
+    private fun wordEnd(at: Int): Int {
+        var end = at
+        while (code.getOrNull(index = end)?.let(::isWordChar) == true) end++
+        return end
+    }
+
+    private fun symbolLength(at: Int): Int =
+        SYMBOLS.firstOrNull { code.startsWith(prefix = it, startIndex = at) }?.length ?: 1
 
     // Code from [index] to the end, or to the `}` that closes a template's expression; the index after it.
     private fun codeFrom(index: Int, isTemplate: Boolean): Int {
@@ -121,31 +208,27 @@ internal class KotlinSource(private val source: String) {
     }
 
     private fun raw(start: Int): Int {
-        val text = StringBuilder()
+        val parts = Parts()
         var at = start + RAW.length
 
         while (isInRaw(at = at)) {
             at = if (source[at] == '$') {
-                template(at = at, text = text)
+                template(at = at, parts = parts)
             } else {
-                text.append(source[at])
-                at + 1
+                parts.char(source[at], at)
             }
         }
 
         // `""""` ends a raw string with a quote of its own.
         while (source.startsWith(prefix = "$RAW\"", startIndex = at)) {
-            text.append('"')
+            parts.char('"', at)
             at++
         }
 
-        val inside = start + RAW.length until at
-
         return literal(
             start = start,
-            inside = inside,
             end = at + RAW.length,
-            text = text
+            parts = parts
         )
     }
 
@@ -156,57 +239,45 @@ internal class KotlinSource(private val source: String) {
     private fun isInQuoted(at: Int): Boolean = at < source.length && source[at] !in QUOTED_ENDS
 
     private fun quoted(start: Int): Int {
-        val text = StringBuilder()
+        val parts = Parts()
         var at = start + 1
 
         while (isInQuoted(at = at)) {
             at = when (source[at]) {
-                '\\' -> {
-                    escape(at = at, text = text)
-                }
-
-                '$' -> {
-                    template(at = at, text = text)
-                }
-
-                else -> {
-                    text.append(source[at])
-                    at + 1
-                }
+                '\\' -> escape(at = at, parts = parts)
+                '$' -> template(at = at, parts = parts)
+                else -> parts.char(source[at], at)
             }
         }
 
         return literal(
             start = start,
-            inside = start + 1 until at,
             end = at + 1,
-            text = text
+            parts = parts
         )
     }
 
     private fun character(start: Int): Int {
-        val text = StringBuilder()
+        val parts = Parts()
+        val isEscaped = source[start + 1] == '\\'
 
-        val at = if (source[start + 1] == '\\') {
+        val at = if (isEscaped) {
             escape(
                 at = start + 1,
-                text = text
+                parts = parts
             )
         } else {
-            start + 2
+            parts.char(source[start + 1], start + 1)
         }
-
-        if (text.isEmpty()) text.append(source[start + 1])
 
         return literal(
             start = start,
-            inside = start + 1 until at,
             end = at + 1,
-            text = text
+            parts = parts
         )
     }
 
-    private fun escape(at: Int, text: StringBuilder): Int {
+    private fun escape(at: Int, parts: Parts): Int {
         val escaped = source[at + 1]
 
         if (escaped == 'u') {
@@ -215,44 +286,65 @@ internal class KotlinSource(private val source: String) {
                 endIndex = at + UNICODE_END
             )
 
-            text.append(code.toInt(radix = HEX).toChar())
+            parts.char(code.toInt(radix = HEX).toChar(), at, length = UNICODE_END)
             return at + UNICODE_END
         }
 
-        text.append(ESCAPES[escaped] ?: escaped)
+        parts.char(ESCAPES[escaped] ?: escaped, at, length = 2)
         return at + 2
     }
 
-    // `${…}` or `$name`, read as [TEMPLATE]; a `$` alone is itself.
-    private fun template(at: Int, text: StringBuilder): Int {
+    // `${…}` or `$name`, kept as code; a `$` alone is itself.
+    private fun template(at: Int, parts: Parts): Int {
         if (source.startsWith(prefix = "\${", startIndex = at)) {
-            text.append(TEMPLATE)
-
-            return codeFrom(
+            val end = codeFrom(
                 index = at + 2,
                 isTemplate = true
             )
+
+            parts.code(
+                start = at + 2,
+                end = end - 1
+            )
+
+            return end
         }
 
         val name = NAME.matchAt(
             input = source,
             index = at + 1
+        ) ?: return parts.char('$', at)
+
+        parts.code(
+            start = at + 1,
+            end = at + 1 + name.value.length
         )
 
-        text.append(if (name == null) '$' else TEMPLATE)
-        return at + 1 + (name?.value?.length ?: 0)
+        return at + 1 + name.value.length
     }
 
-    private fun literal(start: Int, inside: IntRange, end: Int, text: CharSequence): Int {
+    private fun literal(start: Int, end: Int, parts: Parts): Int {
         found += SourceLiteral(
             start = start,
             end = end,
-            text = text.toString()
+            parts = parts.done()
+        )
+
+        parts.textSpans.forEach {
+            blank(
+                from = it.first,
+                to = it.last + 1
+            )
+        }
+
+        blank(
+            from = start,
+            to = start + 1
         )
 
         blank(
-            from = inside.first,
-            to = inside.last + 1
+            from = end - 1,
+            to = end
         )
 
         return end
@@ -264,13 +356,41 @@ internal class KotlinSource(private val source: String) {
         }
     }
 
+    // A literal's parts as they are read: its text, and where that text is written, to be blanked.
+    private class Parts {
+        private val read = mutableListOf<LiteralPart>()
+        private val text = StringBuilder()
+        val textSpans = mutableListOf<IntRange>()
+
+        fun char(char: Char, at: Int, length: Int = 1): Int {
+            text.append(char)
+            textSpans += at until at + length
+            return at + 1
+        }
+
+        fun code(start: Int, end: Int) {
+            flush()
+            read += LiteralPart.Code(start = start, end = end)
+        }
+
+        fun done(): List<LiteralPart> {
+            flush()
+            return read.toList()
+        }
+
+        private fun flush() {
+            if (text.isNotEmpty()) read += LiteralPart.Text(text = text.toString())
+            text.clear()
+        }
+    }
+
     companion object {
-        const val TEMPLATE = '\u0000'
         private const val RAW = "\"\"\""
         private const val QUOTED_ENDS = "\"\n"
         private const val HEX = 16
         private const val UNICODE_END = 6
         private val NAME = Regex(pattern = "[A-Za-z_][A-Za-z0-9_]*")
+        private val SYMBOLS = listOf("?.", "!!", "==", "!=", "->", "&&", "||", "::", "<=", ">=")
 
         private val ESCAPES = mapOf(
             't' to '\t',

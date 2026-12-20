@@ -1,237 +1,439 @@
 package app.notekea.architecture
 
-// The tokens: a heading's or a tag's `#` and a quote's `>` that open what is matched, `[[`, `]]`, `](`, a callout's
-// `[!`, a fence's run of three backticks or tildes, `---`, a list's marker at a line's start and a task's box.
+/** A place a file matches text by a Markdown token: its line, its declaration, what it matches and the tokens. */
+internal data class GrammarCopy(
+    val line: Int,
+    val declaration: String,
+    val matched: String,
+    val tokens: List<String>
+) {
+    override fun toString(): String = "$line ($declaration): \"$matched\" $tokens"
+}
+
+// Every expression a text is matched against is read for its value first ([SourceValues]): literals, templates, `+`,
+// `Regex.escape`, `repeat`, collections, the file's constants and aliases and core's constants. A regex is read as
+// the text it matches ([RegexText]); then the value is judged ([MarkdownTokens]).
 
 /**
- * Where a Kotlin file reads the Markdown grammar by its tokens ([MarkdownGrammarTest]): a regex holding one, or a
- * literal, a constant of the file or one of core's holding one that a text is matched against.
+ * Where a Kotlin file matches text by the Markdown grammar's tokens ([MarkdownGrammarTest]): a token that opens a
+ * line counts where the match is anchored there (`startsWith`, `^`, a whole line); a link's, fence's or box's anywhere.
  */
-internal object GrammarCopies {
-    /** Each copy in [source] as "line: what", given core's [constants] (name to value) that hold a token. */
-    fun of(source: String, constants: Map<String, String>): List<String> {
-        val kotlin = KotlinSource(source = source)
-        val code = kotlin.code
-        val copies = mutableListOf<String>()
+internal class GrammarCopies(
+    source: String,
+    core: Map<String, SourceValue>
+) {
+    private val values = SourceValues(kotlin = KotlinSource(source = source), core = core)
+    private val kotlin = values.kotlin
+    private val tokens = kotlin.tokens
+    private val found = mutableListOf<GrammarCopy>()
 
-        fun flag(start: Int, end: Int, text: String, name: String) {
-            val tokens = when (contextOf(code = code, start = start, end = end)) {
-                in REGEX_CALLS -> regexTokens(pattern = text)
-                in MATCHING_CALLS -> textTokens(text = text)
-                else -> emptyList()
-            }
+    /** Each copy, in the file's order. */
+    fun copies(): List<GrammarCopy> {
+        tokens.indices.forEach { at ->
+            val text = textOf(at = at)
 
-            if (tokens.isNotEmpty()) copies += "${kotlin.lineAt(offset = start)}: $name $tokens"
-        }
-
-        kotlin.literals.forEach {
-            flag(start = it.start, end = it.end, text = it.text, name = "\"${it.text}\"")
-        }
-
-        constantsOf(kotlin = kotlin).forEach { (name, text) ->
-            Regex(pattern = "(?<![\\w.])$name\\b").findAll(input = code).forEach {
-                val end = it.range.last + 1
-                val isDeclared = DECLARED.matchesAt(input = code, index = end)
-                if (!isDeclared) flag(start = it.range.first, end = end, text = text, name = name)
+            when {
+                text == "when" -> branches(at = at)
+                tokens[at].isName && tokens.getOrNull(index = at + 1)?.text == "(" -> call(at = at)
+                text == "==" || text == "!=" -> compared(at = at)
+                text == "in" || text == "!in" -> held(at = at)
             }
         }
 
-        CORE_USE.findAll(input = code).forEach { use ->
-            val value = constants[use.groupValues[1]] ?: return@forEach
-
-            val context = contextOf(
-                code = code,
-                start = use.range.first,
-                end = use.range.last + 1
-            )
-
-            val isMatched = context in MATCHING_CALLS && textTokens(text = value).isNotEmpty()
-            if (isMatched) copies += "${kotlin.lineAt(offset = use.range.first)}: ${use.value}"
-        }
-
-        return copies
+        return found.distinct().sortedBy { it.line }
     }
 
-    /** The string and char constants of core's grammar [source], by name: what [of] is given. */
-    fun constantsIn(source: String): Map<String, String> {
-        val kotlin = KotlinSource(source = source)
+    private fun call(at: Int) {
+        val name = tokens[at].text
+        val isMember = at > 0 && tokens[at - 1].text in MEMBER
+        val close = values.pairOf(index = at + 1)
+        if (close < 0) return
 
-        return kotlin
-            .literals
-            .mapNotNull { literal ->
-                val before = kotlin.code.take(n = literal.start)
+        val arguments = values.splitAt(
+            tokens = tokens,
+            from = at + 2,
+            to = close,
+            symbol = ","
+        )
 
-                val name = CONSTANT
-                    .find(input = before)
-                    ?.groupValues
-                    ?.get(1)
+        val (from, to) = arguments.first()
 
-                name?.let {
-                    it to literal.text
-                }
+        when {
+            name == "Regex" && !isMember -> {
+                regex(from = from, to = to, isWhole = false)
             }
-            .toMap()
-    }
 
-    // A file's own constants written as one literal: `private const val MARK = "# "`.
-    private fun constantsOf(kotlin: KotlinSource): Map<String, String> {
-        val named = kotlin.literals.mapNotNull { literal ->
-            val before = kotlin.code.take(n = literal.start)
-
-            val name = VALUE_OF
-                .find(input = before)
-                ?.groupValues
-                ?.get(1)
-
-            val isWhole = STATEMENT_END.matchesAt(input = kotlin.code, index = literal.end)
-
-            name?.takeIf { isWhole }?.let {
-                it to literal.text
+            name == "toRegex" && isMember -> {
+                before(at = at - 1)?.let { regex(it.first, it.second, isWhole = false) }
             }
-        }
 
-        return named.toMap()
-    }
+            name == "matches" && isMember -> {
+                regex(from = from, to = to, isWhole = true)
+            }
 
-    /** Tokens in [text] matched against a line: what it starts with, what it holds. */
-    fun textTokens(text: String): List<String> {
-        val trimmed = text.trim(' ', '\t', '\r', '\n')
+            name in MATCHING && isMember -> {
+                arguments.forEach { text(it.first, it.second, name in ANCHORED) }
+            }
 
-        return listOfNotNull(
-            "#".takeIf { trimmed.startsWith(prefix = "#") },
-            ">".takeIf { trimmed.startsWith(prefix = ">") },
-            "list".takeIf { LIST_MARKER.containsMatchIn(input = text.trimStart(' ', '\t')) },
-            "fence".takeIf { FENCE.containsMatchIn(input = text) },
-            "box".takeIf { BOX.containsMatchIn(input = text) }
-        ) + HELD.filter {
-            it in text
+            name in SourceValues.COLLECTIONS -> {
+                collection(at = at, close = close)
+            }
         }
     }
 
-    /** Tokens in a regex's [pattern]: a `#`, a `>` where a quote's opens, links, fences, rules, markers and boxes. */
-    fun regexTokens(pattern: String): List<String> {
-        val read = pattern
-            .replace(oldValue = "\\\\", newValue = "")
-            .replace(regex = NAMED_GROUP, replacement = "(")
-            .replace(oldValue = "(?<=", newValue = "(")
-            .replace(oldValue = "(?<!", newValue = "(")
+    // `listOf("- ", "* ").any { line.startsWith(it) }`: the lambda after the collection says how it is matched.
+    private fun collection(at: Int, close: Int) {
+        val lambda = close + LAMBDA_AFTER
+        val isMember = tokens.getOrNull(index = close + 1)?.text in MEMBER
+        val isLambda = isMember && tokens.getOrNull(index = lambda)?.text == "{"
+        if (!isLambda) return
+        val end = values.pairOf(index = lambda)
 
-        val outside = CLASS.replace(input = read, replacement = "C")
+        val calls = (lambda until end).map { tokens[it].text }.filter {
+            it in MATCHING
+        }
 
-        // A `#` in a class with `?`, `&` or `/` is an address's, not a heading's or a tag's.
-        val isHash = UNESCAPED_HASH.containsMatchIn(input = outside) ||
-            CLASS.findAll(input = read).any {
-                '#' in it.value && !ADDRESS_CLASS.containsMatchIn(input = it.value)
+        if (calls.isEmpty()) return
+
+        text(
+            from = at,
+            to = close + 1,
+            isAnchored = calls.any {
+                it in ANCHORED
             }
-
-        return listOfNotNull(
-            "#".takeIf { isHash },
-            ">".takeIf { QUOTE.containsMatchIn(input = outside) },
-            "[[".takeIf { WIKI_OPEN.containsMatchIn(input = outside) },
-            "]]".takeIf { WIKI_CLOSE.containsMatchIn(input = outside) },
-            "](".takeIf { LINK_MIDDLE.containsMatchIn(input = outside) },
-            "fence".takeIf { REGEX_FENCE.containsMatchIn(input = read) },
-            "---".takeIf { RULE.containsMatchIn(input = outside) },
-            "[!".takeIf { CALLOUT.containsMatchIn(input = read) },
-            "list".takeIf { REGEX_LIST.containsMatchIn(input = read) },
-            "box".takeIf { REGEX_BOX.containsMatchIn(input = read) }
         )
     }
 
-    // What a literal at [start] until [end] of [code] is given to: a comparison, `in`, a regex, or the call around it.
-    private fun contextOf(code: String, start: Int, end: Int): String? {
-        val before = code.take(n = start)
-        val after = code.substring(startIndex = end)
+    // `line.first() == '#'`, `takeWhile { it == '>' }`, `all { it == '-' }`.
+    private fun compared(at: Int) {
+        val lambda = lambdaAround(at = at)
+        val isRule = lambda == "all" && isOnlyTest(at = at)
 
-        val isCompared = COMPARED_AFTER.containsMatchIn(input = before) ||
-            COMPARED_BEFORE.matchesAt(input = after, index = 0)
+        val isAnchored =
+            lambda == null ||
+                lambda in ANCHORED ||
+                isRule
 
-        return when {
-            isCompared -> COMPARED
-            IN.matchesAt(input = after, index = 0) -> IN_OPERATOR
-            TO_REGEX.matchesAt(input = after, index = 0) -> TO_REGEX_CALL
-            else -> callAround(code = code, start = start)
+        listOfNotNull(before(at = at), after(at = at)).forEach { (from, to) ->
+            val value = values.valueOf(from = from, to = to) ?: return@forEach
+            val texts = if (isRule) value.texts.map { it.repeat(n = RULE_LENGTH) } else value.texts
+            judge(at = from, texts = texts, isAnchored = isAnchored)
         }
     }
 
-    private fun callAround(code: String, start: Int): String? {
-        var depth = 0
-        var at = start - 1
+    // Whether the comparison at [at] is its lambda's whole test: `all { it == '-' }`, not `all { it.isLetter() ||
+    // it == '-' }`.
+    private fun isOnlyTest(at: Int): Boolean {
+        val open = openerBefore(at = at) ?: return true
 
-        while (at >= 0) {
-            val char = code[at]
+        return (open until values.pairOf(index = open)).none {
+            textOf(at = it) == "||"
+        }
+    }
 
-            when {
-                char in CLOSERS -> depth++
-                char in OPENERS && depth > 0 -> depth--
-                char == '[' -> return null
-                char in OPENERS -> return calledBefore(code = code, at = at)
-                char == ';' && depth == 0 -> return null
+    // `"[[" in line` holds a text anywhere; `it in setOf('>', ' ')` and `char in "`~"` test a character.
+    private fun held(at: Int) {
+        val isLoop = textOf(at = at - 2) == "(" && textOf(at = at - LOOP_BEFORE) == "for"
+        if (isLoop) return
+        val left = before(at = at)?.let { values.valueOf(from = it.first, to = it.second) }
+
+        if (left != null) {
+            judge(at = at, texts = left.texts, isAnchored = false)
+            return
+        }
+
+        val (from, to) = after(at = at) ?: return
+        val right = values.valueOf(from = from, to = to) ?: return
+        val lambda = lambdaAround(at = at)
+        val isAnchored = lambda == null || lambda in ANCHORED
+
+        val texts = if (right.isCollection) {
+            right.texts
+        } else {
+            right.texts.single().map { it.toString() }
+        }
+
+        judge(at = at, texts = texts, isAnchored = isAnchored)
+    }
+
+    // `when (line.first()) { '#' -> … }`: a branch's value is compared with the subject whole.
+    private fun branches(at: Int) {
+        if (textOf(at = at + 1) != "(") return
+        val open = values.pairOf(index = at + 1) + 1
+        if (textOf(at = open) != "{") return
+        val end = values.pairOf(index = open)
+        var start = open + 1
+
+        while (start < end) {
+            val arrow = (start until end).firstOrNull {
+                textOf(at = it) == "->"
+            } ?: return
+
+            values.splitAt(
+                tokens = tokens,
+                from = start,
+                to = arrow,
+                symbol = ","
+            ).forEach { (from, to) ->
+                values.valueOf(from = from, to = to)?.let {
+                    judge(at = from, texts = it.texts, isAnchored = true)
+                }
             }
 
-            at--
+            start = branchEnd(
+                from = arrow + 1,
+                end = end
+            )
+        }
+    }
+
+    private fun branchEnd(from: Int, end: Int): Int {
+        if (textOf(at = from) == "{") return values.pairOf(index = from) + 1
+        var at = from
+
+        while (at < end) {
+            val isNextBranch = at > from && tokens[at].isLineStart
+            if (isNextBranch) break
+            at = if (textOf(at = at) in OPENERS) values.pairOf(index = at) + 1 else at + 1
+        }
+
+        return at
+    }
+
+    private fun regex(from: Int, to: Int, isWhole: Boolean) {
+        val value = values.valueOf(from = from, to = to) ?: return
+
+        value.texts.forEach {
+            val held = MarkdownTokens.inRegex(pattern = it, isWhole = isWhole)
+            if (held.isNotEmpty()) add(at = from, matched = it, tokens = held)
+        }
+    }
+
+    private fun text(from: Int, to: Int, isAnchored: Boolean) {
+        val value = values.valueOf(from = from, to = to) ?: return
+        judge(at = from, texts = value.texts, isAnchored = isAnchored)
+    }
+
+    private fun judge(at: Int, texts: List<String>, isAnchored: Boolean) {
+        val held = MarkdownTokens.inChars(texts = texts, isAnchored = isAnchored)
+
+        if (held.isNotEmpty()) {
+            add(
+                at = at,
+                matched = texts.joinToString(separator = " | "),
+                tokens = held
+            )
+        }
+    }
+
+    private fun add(at: Int, matched: String, tokens: List<String>) {
+        val line = kotlin.lineAt(offset = this.tokens[at].start)
+
+        val shown = matched.replace(
+            oldValue = SourceValues.UNKNOWN.toString(),
+            newValue = "…"
+        )
+
+        found += GrammarCopy(
+            line = line,
+            declaration = declarationOf(at = at),
+            matched = shown,
+            tokens = tokens
+        )
+    }
+
+    // The operand that ends right before the token at [at]: `line.first()`, `MarkdownSyntax.QUOTE`, `"#"`.
+    private fun before(at: Int): Pair<Int, Int>? {
+        var start = at
+
+        while (start > 0) {
+            val previous = tokens[start - 1]
+            val text = textOf(at = start - 1)
+
+            val isWord = previous.isName && text !in KEYWORDS
+            val isPart = previous.literal != null || isWord
+
+            start = when {
+                text == ")" || text == "]" -> {
+                    values.pairOf(index = start - 1).takeIf { it >= 0 } ?: return null
+                }
+
+                isPart ||
+                    text in MEMBER ||
+                    text == "!!" -> {
+                    start - 1
+                }
+
+                else -> {
+                    break
+                }
+            }
+        }
+
+        return (start to at).takeIf { start < at }
+    }
+
+    // The operand that starts right after the token at [at].
+    private fun after(at: Int): Pair<Int, Int>? {
+        var end = at + 1
+
+        while (end < tokens.size) {
+            val token = tokens[end]
+            val text = textOf(at = end)
+            val isFirst = end == at + 1
+            val isChained = !isFirst && tokens[end - 1].text in MEMBER
+
+            end = when {
+                isFirst && (token.literal != null || token.isName) -> end + 1
+                isChained && token.isName -> end + 1
+                !isFirst && (text in MEMBER || text == "!!") -> end + 1
+                text == "(" && (isFirst || tokens[end - 1].isName) -> values.pairOf(index = end) + 1
+                text == "[" && !isFirst -> values.pairOf(index = end) + 1
+                else -> break
+            }
+        }
+
+        return (at + 1 to end).takeIf {
+            end > at + 1
+        }
+    }
+
+    // The call whose lambda the token at [at] is in (`takeWhile` for `takeWhile { it == '#' }`), through blocks of
+    // `if` and the like; null in a function's or a class's own body.
+    private fun lambdaAround(at: Int): String? {
+        var index = at - 1
+
+        while (index >= 0) {
+            val text = textOf(at = index)
+
+            if (text == "{") {
+                val header = (index - 1 downTo maxOf(0, index - HEADER_TOKENS)).takeWhile {
+                    textOf(it) !in BOUNDARIES
+                }
+
+                if (header.any { textOf(at = it) in DECLARING }) return null
+
+                lambdaName(open = index)?.takeIf {
+                    it in LAMBDAS
+                }?.let {
+                    return it
+                }
+            }
+
+            if (text == "(") return null
+            if (text in CLOSERS) index = values.pairOf(index = index)
+            index--
         }
 
         return null
     }
 
-    private fun calledBefore(code: String, at: Int): String? = CALLED
-        .find(input = code.take(n = at))
-        ?.groupValues
-        ?.get(1)
+    private fun lambdaName(open: Int): String? {
+        val before = tokens.getOrNull(index = open - 1) ?: return null
+        if (before.isName) return before.text
+        if (before.text != ")") return null
 
-    private const val COMPARED = "=="
-    private const val IN_OPERATOR = "in"
-    private const val TO_REGEX_CALL = "toRegex"
-    private const val OPENERS = "([{"
-    private const val CLOSERS = ")]}"
+        return tokens
+            .getOrNull(index = values.pairOf(index = open - 1) - 1)
+            ?.takeIf { it.isName }
+            ?.text
+    }
 
-    private val REGEX_CALLS = setOf("Regex", TO_REGEX_CALL)
+    // The function the token at [at] is in, else the value it sets: what a kept exception names.
+    private fun declarationOf(at: Int): String {
+        val spans = (0 until at)
+            .filter {
+                textOf(at = it) in DECLARATIONS
+            }
+            .filter {
+                at < SourceValues.statementEnd(tokens = tokens, from = it)
+            }
 
-    private val MATCHING_CALLS = setOf(
-        COMPARED, IN_OPERATOR, "startsWith", "endsWith", "removePrefix", "removeSuffix",
-        "removeSurrounding", "substringBefore", "substringAfter", "substringBeforeLast",
-        "substringAfterLast", "indexOf", "lastIndexOf", "contains", "replace", "replaceFirst",
-        "split", "trim", "trimStart", "trimEnd", "count", "takeWhile", "dropWhile", "takeLastWhile",
-        "dropLastWhile", "indexOfFirst", "indexOfLast"
-    )
+        val declaration = spans.lastOrNull {
+            textOf(at = it) == "fun"
+        } ?: spans.lastOrNull() ?: return "file"
 
-    private val HELD = listOf("[[", "]]", "](", "[!", "---")
-    private val LIST_MARKER = Regex(pattern = "^(?:[-*+]|\\d{1,9}[.)])[ \\t]")
-    private val FENCE = Regex(pattern = "`{3,}|~{3,}")
-    private val BOX = Regex(pattern = "\\[[ xX]]")
+        val isFunction = textOf(at = declaration) == "fun"
+        val names = (declaration + 1 until tokens.size).filter { tokens[it].isName }
 
-    // Where a line's mark may open in a regex: its start, a group or an alternative, after optional spaces.
-    private const val START = "(?:\\^|\\(\\?:|\\(|\\|)" +
-        "(?:\\\\s[*+?]|\\\\s\\{[\\d,]+}| \\{[\\d,]+}|\\[ \\\\t][*+?]| ?[*?+]?)?"
-    private val NAMED_GROUP = Regex(pattern = "\\(\\?<[A-Za-z]\\w*>")
-    private val CLASS = Regex(pattern = "(?<!\\\\)\\[\\^?\\]?(?:\\\\.|[^\\]\\\\])*\\]")
-    private val UNESCAPED_HASH = Regex(pattern = "(?<!\\\\)#")
-    private val ADDRESS_CLASS = Regex(pattern = "[?&/]")
-    private val QUOTE = Regex(pattern = "$START>|\\\\s\\?>")
-    private val WIKI_OPEN = Regex(pattern = "\\\\\\[\\\\\\[")
-    private val WIKI_CLOSE = Regex(pattern = "\\\\]\\\\]|]]")
-    private val LINK_MIDDLE = Regex(pattern = "\\\\?]\\\\\\(")
-    private val REGEX_FENCE = Regex(pattern = "`\\{3|~\\{3|```|~~~")
-    private val RULE = Regex(pattern = "-{3}")
-    private val CALLOUT = Regex(pattern = "\\\\\\[!")
+        val name = if (isFunction) {
+            names.firstOrNull {
+                textOf(at = it + 1) == "("
+            }
+        } else {
+            names.firstOrNull()
+        }
 
-    private val REGEX_LIST = Regex(
-        pattern = START + "(?:\\[[-*+]{2,3}]|-(?:\\\\s| )|\\(\\?:-\\|\\\\\\*|\\\\d\\+\\\\\\.|\\\\d\\+\\[\\.\\)]|" +
-            "\\\\d\\{\\d,?\\d*}\\[\\.\\)]|\\\\d\\{\\d,?\\d*}\\\\\\.)"
-    )
+        return name?.let { tokens[it].text } ?: "file"
+    }
 
-    private val REGEX_BOX =
-        Regex(pattern = "\\\\\\[(?:\\[[ xX]{2,3}]|[ xX.]|\\(\\.\\)|\\(\\[[ xX]{2,3}]\\))\\\\]")
+    // The `{` the token at [at] is inside of.
+    private fun openerBefore(at: Int): Int? {
+        var index = at - 1
 
-    private val COMPARED_AFTER = Regex(pattern = "(?:==|!=)\\s*$")
-    private val COMPARED_BEFORE = Regex(pattern = "\\s*(?:==|!=)")
-    private val IN = Regex(pattern = "\\s*!?in\\b")
-    private val TO_REGEX = Regex(pattern = "\\s*\\.toRegex\\(")
-    private val CALLED = Regex(pattern = "([A-Za-z_]\\w*)\\s*(?:<[^()]*>)?\\s*$")
-    private val CONSTANT = Regex(pattern = "const val (\\w+)\\s*=\\s*$")
-    private val VALUE_OF = Regex(pattern = "\\bval\\s+(\\w+)\\s*(?::\\s*\\w+\\s*)?=\\s*$")
-    private val STATEMENT_END = Regex(pattern = "[ \\t]*(?:\\n|$|\\))")
-    private val DECLARED = Regex(pattern = "\\s*(?::\\s*\\w+\\s*)?=(?!=)")
-    private val CORE_USE = Regex(pattern = "\\b(?:MarkdownSyntax|MarkdownPatterns)\\.(\\w+)")
+        while (index >= 0) {
+            val text = textOf(at = index)
+            if (text == "{") return index
+            if (text in CLOSERS) index = values.pairOf(index = index)
+            index--
+        }
+
+        return null
+    }
+
+    // A token's text as code: a literal is none, so a quoted "(" is never a bracket.
+    private fun textOf(at: Int): String = tokens.getOrNull(index = at)?.let {
+        it.literal?.let { "" } ?: it.text
+    } ?: ""
+
+    companion object {
+        private const val CORE_PASSES = 3
+
+        /** Core's constants by object and name, from its files' [sources]; a constant made of others' too. */
+        fun coreOf(sources: List<String>): Map<String, SourceValue> =
+            (1..CORE_PASSES).fold(initial = emptyMap()) { core, _ ->
+                sources
+                    .map {
+                        SourceValues(kotlin = KotlinSource(source = it), core = core).constants()
+                    }
+                    .fold(initial = emptyMap()) { all, next ->
+                        all + next
+                    }
+            }
+
+        private const val RULE_LENGTH = 3
+        private const val HEADER_TOKENS = 40
+        private const val LAMBDA_AFTER = 3
+        private const val LOOP_BEFORE = 4
+
+        private val MEMBER = setOf(".", "?.")
+        private val OPENERS = setOf("(", "[", "{")
+        private val CLOSERS = setOf(")", "]", "}")
+        private val BOUNDARIES = setOf("{", "}", ";")
+        private val DECLARATIONS = setOf("fun", "val", "var")
+        private val DECLARING = setOf("fun", "class", "object", "interface", "init", "get", "set")
+
+        // The calls that take a lambda testing a text's characters or elements.
+        private val LAMBDAS = setOf(
+            "takeWhile", "dropWhile", "trimStart", "trimEnd", "takeLastWhile", "dropLastWhile", "all", "count", "any",
+            "none", "filter", "filterNot", "indexOfFirst", "indexOfLast", "find", "first", "firstOrNull", "last",
+            "lastOrNull", "partition"
+        )
+
+        private val KEYWORDS =
+            setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
+
+        // The calls that match a text at a line's start, or the whole text.
+        private val ANCHORED = setOf(
+            "startsWith", "removePrefix", "removeSurrounding", "trimStart", "takeWhile", "dropWhile", "matches",
+            "matchesAt", "regionMatches"
+        )
+
+        private val MATCHING = ANCHORED + setOf(
+            "endsWith", "removeSuffix", "substringBefore", "substringAfter", "substringBeforeLast",
+            "substringAfterLast", "indexOf", "lastIndexOf", "indexOfAny", "lastIndexOfAny", "contains", "replace",
+            "replaceFirst", "split", "trim", "trimEnd", "count", "takeLastWhile", "dropLastWhile", "indexOfFirst",
+            "indexOfLast"
+        )
+    }
 }

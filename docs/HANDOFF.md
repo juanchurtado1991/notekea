@@ -134,11 +134,13 @@ grammar in core: `MarkdownSyntax` (`HEADING`, `LIST_ITEM`, `TASK_LINE`, `QUOTE_P
 (links, embeds, inline code), `EmbedTarget.isFile`, `TableRow.cellsOf`, and `FrontmatterReader.metadataOf` in place of
 `GhostFrontmatterParser`; `LineMarks` reads what opens a line for every reader outside the editor (the cards, the
 chat's frame, prompts, writing and checks, the charts, memory, suggestions, clips), and `CurrentTasks` is built by
-`NoteTaskCollector`. `MarkdownGrammarTest` reads every production file outside `core.domain.markdown` and
-`core.notes.domain.frontmatter`, its comment lines left out, and fails on a heading's marks, a list's markers, a
-task's box, a quote's marks, a fence, a wiki link, a Markdown link or a frontmatter's `---`, in any spelling of a
-regex (escaped or raw) or of a string call (`startsWith("- ")`, `trimStart('#', ' ')`); a tag's `#` alone and a
-regex of HTML are none, and one named exception is kept apart (`CanvasColors`' hex color). The review of the branch
+`NoteTaskCollector`. `MarkdownGrammarTest` reads every production file outside core's grammar homes and fails where
+a text is matched against a Markdown token: each matched value is resolved first (literals, templates, `+`, aliases,
+core's constants by their values) and each regex read as the text it matches (escapes undone, repeats written out),
+so any use of core's tokens or of their equivalents outside core is found, whatever the spelling; a token built at
+runtime from other data is not. Two named declarations are kept apart (`CanvasColors.of`, `WebHost.of`); the design
+and the fourth review's fixes (cards keep their item marks, `[[Dune]](1965)` is no Markdown link, `MarkdownBlocks`
+and the copies it caught) are in `docs/code-review-2026-12-20.md`. The review of the branch
 (second round) folded the copies it found: the link and mention finders, the memory's bullets and headings, the
 outline's closing marks, the clips' Markdown blocks and llms.txt links, the chat's headings, callouts, fences and web
 links, the editor's quote marks. Its other findings, each with a test that fails without the fix: the document
