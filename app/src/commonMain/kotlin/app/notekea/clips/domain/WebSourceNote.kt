@@ -1,5 +1,7 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.notes.domain.NoteDocument
+
 /**
  * A clipped note read back, to update the web sources: the page it came from,
  * how deep its section went, the article kept under "Original text", and the note with a newer article in its place.
@@ -25,7 +27,6 @@ object WebSourceNote {
         option = RegexOption.MULTILINE
     )
 
-    private const val FRONTMATTER = "---"
     private const val LINK = "- [["
     private const val CRLF = "\r\n"
     private const val LF = "\n"
@@ -140,11 +141,5 @@ object WebSourceNote {
         return text.substring(startIndex = 0, endIndex = heading.range.first)
     }
 
-    private fun frontmatterOf(text: String): String {
-        if (!text.startsWith(prefix = FRONTMATTER)) return ""
-
-        return text
-            .removePrefix(prefix = FRONTMATTER)
-            .substringBefore(delimiter = "\n$FRONTMATTER")
-    }
+    private fun frontmatterOf(text: String): String = NoteDocument.fromText(text = text).header
 }
