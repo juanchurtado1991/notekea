@@ -183,23 +183,34 @@ Done:
   **What it does not:** a token computed when the app runs from unrelated data (read from a file, built in a loop) is
   not seen. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`, `MarkdownTokens`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
-    own constants and aliases, core's constants by the value read from core's files (imported or qualified), and a
-    lambda's `it` as what the lambda is called on (`"[[".let { t.contains(it) }`, `marks.any { l.startsWith(it) }`).
+    own constants and aliases, any production file's constants by the value read from its file (imported or
+    qualified: `WebClipNote.ORIGINAL` is `## Original text`), and a lambda's `it` as what the lambda is called on
+    (`"[[".let { t.contains(it) }`, `marks.any { l.startsWith(it) }`).
   - A regex (`Regex(…)`, `Pattern.compile`, `toRegex()`, `matches(String)`) is always a reader, whatever it is used
     for, and is read as the text it matches: escapes undone (`\#`, `\x23`, `\x{23}`, `\043`, `\N{NUMBER SIGN}`,
     `\Q#\E`, `\p{Nd}` a digit), counted repeats written out (`\[{2}` is `[[`, `-{3,}` is `---`), each alternative
-    of each group taken, a class or alternation of list markers one marker.
+    of each group taken (an optional group or blank both ways: `(?:\*\*|\[)*`, `- ?\[`), a backreference as what
+    its group holds (`^([-*_])(?:\s*\1){2,}`), `\A` and `\R` a line's start, a class or alternation of list markers
+    one marker. A setext run is read decoded (`^[=]+$`, `^(=)+$`, `^\x3d+$` are `=+`).
   - A token is read by when it is an argument of kotlin.text's read API (`GrammarCopies.READ` and `READ_FIRST`,
     from `Strings.kt`, `StringsJVM.kt` and `Regex.kt`: `startsWith`, `endsWith`, `remove*`, `substring*`'s
     delimiter, `indexOf*`, `contains`, `split*`, `trim*`, `replace*`'s sought text, `matchEntire`, `matchAt`,
     `find*`, `containsMatchIn`, `regionMatches` (every argument), `equals`, `contentEquals`, `compareTo`, …), the
     receiver collection of `contains`/`indexOf` (`listOf("---").contains(l)`), a side of `==`, `!=`, `in`, a `when`
     branch, or `all { it == c }` for a rule's or a setext underline's character. Two list markers or more looked for
-    as a line's first character (`when (l.first()) { '-', '*', '+' -> … }`) are a marker set.
-  - The tokens: `#` and a backtick anywhere; `>` but in `>=`, `->`, `-->` and a regex's `(?<name>`; `~~`; `[[`,
-    `]]`, `](`, `![`, `[!`; a box (`[ ]`, `[x]`, `[X]`, or any one character between brackets before a blank);
-    `---`, `***`, `___`; a list marker (`-`, `*`, `+`, `\d+[.)]`) with its blank where a text or a line opens; a
-    regex's run of `=`. Single `'-'`, `'*'`, `'+'` are operators, never tokens.
+    as a line's first character are a marker set, each character of a text one (`l.first() in "-*+"`,
+    `"-*+".contains(l.first())`, `when (l.first()) { in "-*+" -> … }`), and so are chars trimmed off a line's start
+    with a blank or another marker (`l.trimStart('-', ' ')`). A web address's `#` (`url.substringBefore('#')`, the
+    receiver named `url`, `uri`, `href` or `address`) is no tag's.
+  - The tokens: `#` anywhere but a shebang's `#!`; a backtick anywhere; `>` but in `>=`, `=>`, `>>`, `->`, `-->`,
+    a regex's `(?<name>` and between blanks (` > `); `~~`, `**`, `__`, `==`; `[[`, `]]`, `](`, `![`, `[!`; a box
+    (`[ ]`, `[x]`, `[X]`, any one character between brackets before a blank or after a marker); `---`, `***`,
+    `___`; an embed's width (`|300`); a regex's run of `=`; and, only where a line opens (past `^`, `(?m)`, `\n`,
+    `\A`, `\R`, or at the start when the read itself is anchored: `startsWith`, `removePrefix`, `matches`,
+    `matchEntire`, `==`, a `when` branch), a list marker (`-`, `*`, `+`, `\d+[.)]`) with its blank, a table's pipe
+    (`'|'` alone only as a line's first character or a regex's), and a whole line of `-` or `=` (`^ {0,3}-+[ \t]*$`,
+    `l.trim() matches Regex("-+")`). So `Regex("- (\\w+)")`, `Regex("\\d+\\. ")` and `t.split("* ")` read no list.
+    Single `'-'`, `'*'`, `'+'` are operators, never tokens; a bare `|` is any pipe.
   - Its own test holds the reviews' spellings of a read, each to be found, and writes, decimals, title separators
     (`(?: - | — )`), operators (`when (op) { '+', '-' -> … }`) and loops, each to be left alone.
 
@@ -240,9 +251,10 @@ Done:
   characters a file's name cannot hold; `FindSectionUseCase.NOT_TEXT`, `.TAG` and `.SITEMAP_INDEX`, HTML elements
   with no article text, an HTML tag and an XML sitemap's entry; `PageVideos.IFRAME` and `.LITE`, HTML video
   elements; `SectionRanker.TITLE`, an HTML page's title; `HtmlMarkdown.headingOf`, a web page heading's permalink
-  mark; `WholeLines.BREAK`, an HTML `<br>`; `OverviewPrompt.DROPPED`, HTML tags and Templater's `<% %>` dropped from
-  the overview; `ToolTraces.FROM`, a tool's name in code as the model's own trace phrase quotes it;
-  `JsonFence.opened`, the model's channel tags; `PortalColorSchemeParser.VALUE`, a D-Bus reply `<uint32 n>`;
+  mark; `WholeLines.BREAK_TAG`, an HTML `<br>` (Markdown's hard break is `MarkdownBlocks.endsInHardBreak`);
+  `OverviewPrompt.DROPPED`, HTML tags and Templater's `<% %>` dropped from the overview (Obsidian's `%%` comment is
+  `MarkdownPatterns.COMMENT`, an autolink is kept as its address); `JsonFence.opened`, the model's channel tags;
+  `PortalColorSchemeParser.VALUE`, a D-Bus reply `<uint32 n>`;
   `CommandSystemMotion.isReduced`, a gsettings reply `<false>`. `FenceTracker` is core's own.
 - **Fourth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
   - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
@@ -290,6 +302,46 @@ Done:
     `INLINE_CODE` for `NotekeaMarkdown`, `HtmlInline`, `Placeholders` and `MemoryCheck`;
     `MarkdownBlocks.backtickFenceFor` for `PieceText`; `MarkdownSyntax.isOnlyTag` for `FindRelatedNotesUseCase`;
     `LineMarks` for `MentionsFinder`.
+
+- **Seventh review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - `LineMarks.escaped` and `unescaped` read a run of backslashes in one loop (`isEscapeNeeded`); 10 000 of them
+    before `- x::A` overflowed the stack in `CardLine.of`. A card's line reads back as the same card, not always
+    byte for byte: a question that opens with a mark after the line's own is saved as CommonMark writes it,
+    `- - x::A` as `- \- x::A` (`CardLineTest`); a backslash that escapes no mark stays as stored.
+  - `MarkdownPatterns.codeOf` reads a code span as the parser does, across one line break, never a blank line: the
+    reading view no longer shows the backticks of ``Run `git⏎status` now``. `INLINE_CODE`, read line by line, keeps
+    one line (`codeSpanOf(isLineBreakCrossed = false)`).
+  - "Only marks before the word" is one rule, `LineMarks.isOnlyMarks`: a line's marks, nested ones too, then no
+    letter or digit. For the mention suggestions, `**Rent** is due`, `- **Rent**: 870`, `...`, `)`, `- - `, `1. *`
+    and `#######` open a line again, as before 2026-12-20's sixth pass; `- [x]`, `|` and `> [!note]` now do too
+    (they are marks; the old character list missed `x`, `|`, `!`); `12345` is a word, as the sixth pass made it.
+  - Setext: `MarkdownBlocks.isSetextText` takes a row's pipe line (`| a | b |` over `---` is a title, as GFM and
+    intellij-markdown read it with no delimiter row; `SetextHeadingTest` asserted the wrong rule before). A
+    paragraph in a list item or a quote goes on past its first line, lazily or indented
+    (`MarkdownBlocks.isInItemOrQuote`, kept by `BlockReader` in `LineRead` and by `UnderHeadings` per line), so
+    `- One⏎  two⏎---` and `> q⏎lazy⏎---` are a rule. Kept: a quote's paragraph after a blank line and an indented
+    line is read as still in the quote (the editor's line reader joins an indented line after a blank to the block
+    above, list or not), so dashes there are a rule where CommonMark would make a title.
+  - `WebAddress.BRACKETED_ANY` is CommonMark's autolink, a scheme of 2 to 32 characters and `:`, or an e-mail
+    address: `<#tag<x>` no longer hides its tag from `ReadModeLinks`.
+  - Moved into core, each reader through it: a clip's headings (`LineMarks.isHeadingLine`, `headingLineIn`:
+    `##  Pages` and `## Pages ##` are found; `WebSourcesFolder.originalStartIn` reads the same way); Markdown's hard
+    break (`MarkdownBlocks.endsInHardBreak`) for `WholeLines`; Obsidian's comment (`MarkdownPatterns.COMMENT`) for the
+    overview; a code span opening with a tool's name (`MarkdownPatterns.codeOpeningWith`) for `ToolTraces`; bold
+    (`InlineMarks.BOLD`, `BOLD_MARK`, `isWords`) for `AnswerItemsLost`, `ChatDraftPreview`, `ListedLine`; plain
+    text's italic (`InlineMarks.ITALIC_PLAIN`, `italic(isPlainRead)`) for `MarkdownLineStripper`; a row's pipes
+    (`TableRow.pipesOf`, `opensRow`, `isCut`, `withoutEdges`, `cellsJoined`; `TableAlignment.ofRow`) for
+    `LineCompletion`, `NotesWriter`, `OverviewPrompt`, `StudiedText`, `TableRows`, `TableText` and
+    `NotekeaMarkdownTable`; an embed's size (`MarkdownPatterns.EMBED_SIZE`, `EMBED_SIZE_AFTER_TEXT`) for
+    `EmbedFinder`, `PieceText` and `InlineMarkdown`.
+  - What the model sees differently: the overview's first words keep an autolink as its address (`<https://x.com>`
+    is `https://x.com`; it was dropped as an HTML tag; no open vault note has one, the sealed ones were not read);
+    `AnswerItemsLost` names bold of `__` and bold holding `*` too (`__Emma__`); a clip whose headings carry extra
+    spaces or closing marks has its original text and pages found. The rest is byte-identical.
+  - The detector: every file's constants; marker sets as texts and trimmed chars; setext runs decoded; a dash
+    line; backreferences, optional blanks and groups, `\A`, `\R`; the new tokens `**`, `__`, `==`, a row's pipe and
+    an embed's width; no list where no line opens, no quote in ` > `, `=>`, `>>`, no tag in `#!` or an address's
+    `#`. Each spelling is a case of `MarkdownGrammarTest` (`COPIES`, `NOT_COPIES`).
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
