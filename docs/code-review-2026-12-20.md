@@ -217,11 +217,14 @@ Done:
   `MarkdownSyntax.QUOTE_MARKS`; the cards keep a line's own list marker. Named parameters for real differences:
   `LineMarks.of(isBoxGapNeeded = false)` reads what a model writes (`- [ ]Buy milk`), `TableRow`'s
   `isClosingPipeNeeded = false` a GFM row without its closing pipe (worked figures, a change's frame lines).
-- Kept apart, with why: `CanvasColors` writes a canvas color `#rrggbb`, which `MarkdownGrammarTest` names as its one
-  exception (the heading concept); `ChartShown` (chat) and `ChartScript` (charts) each read "•", a bullet the chat
-  writes that is no Markdown, because features may not depend on each other; `UnderHeadings` reads a setext heading's
-  underline, read nowhere else; `FenceTracker` keeps its own quote and list reading, as it follows a list's indent
-  between lines.
+- Kept apart, with why: `MarkdownGrammarTest` reads copies by concept (`GrammarCopies`: a regex holding a Markdown
+  token, a literal or a file's constant holding one that a text is matched against, a core constant matched by hand)
+  and names four exceptions, none Markdown: `CanvasColors` reads a canvas color `#rrggbb`; `HtmlMarkdown` trims a web
+  page's heading anchor `#` off its text and reads a code's language from an HTML class (`language-c#`);
+  `SectionLinks` reads an HTML link's `href` up to its fragment. `ChartShown` (chat) and `ChartScript` (charts) each
+  read "•", a bullet the chat writes that is no Markdown, because features may not depend on each other;
+  `UnderHeadings` reads a setext heading's underline, read nowhere else; `FenceTracker` keeps its own quote and list
+  reading, as it follows a list's indent between lines.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
