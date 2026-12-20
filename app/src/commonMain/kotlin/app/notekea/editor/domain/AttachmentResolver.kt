@@ -22,7 +22,7 @@ class AttachmentResolver(
             .substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
             .trim()
 
-        val noteFolder = note.parent ?: RelativePath.ROOT
+        val noteFolder = note.folder
 
         if (embed.kind == EmbedKind.MARKDOWN) {
             resolvedFrom(folder = noteFolder, target = target)?.let { find(path = it) }?.let {
