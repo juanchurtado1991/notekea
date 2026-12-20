@@ -47,6 +47,6 @@ class LinkNotesUseCase(
             linkCount = 1
         )
 
-        return rewrite.takeIf { applyLinkUpdates(vaultPath, listOf(it)).updated.isNotEmpty() }
+        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
     }
 }

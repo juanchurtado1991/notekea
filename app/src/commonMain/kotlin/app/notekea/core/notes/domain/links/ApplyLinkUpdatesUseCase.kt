@@ -5,8 +5,9 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Writes planned link updates. A note is rewritten only if its text is still exactly what was planned from: a note
- * edited meanwhile (in Notekea, another app or a sync) is skipped and reported, never overwritten.
+ * Writes planned link updates, and every other rewrite of a note made from its text as read ([ifUnchanged]). A note
+ * is rewritten only if its text is still exactly what was planned from: a note edited meanwhile (in Notekea, another
+ * app or a sync) is skipped and reported, never overwritten.
  */
 class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
     suspend operator fun invoke(vaultPath: String, rewrites: List<NoteRewrite>): LinkUpdateResult {
@@ -36,5 +37,16 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
         }
 
         return LinkUpdateResult(updated = updated, skipped = skipped, originals = originals)
+    }
+
+    /**
+     * One note's [rewrite] written only while the note is as it was read: the rewrite, which [NoteRewrite.reversed]
+     * takes back, or null when the note changed meanwhile or could not be written.
+     */
+    suspend fun ifUnchanged(
+        vaultPath: String,
+        rewrite: NoteRewrite
+    ): NoteRewrite? = rewrite.takeIf {
+        it.path in invoke(vaultPath = vaultPath, rewrites = listOf(it)).updated
     }
 }

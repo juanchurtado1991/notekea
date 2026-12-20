@@ -161,12 +161,7 @@ internal class NoteWriter(
             val after = placed(before, text)
 
             val written = rewritten(
-                rewrite = NoteRewrite(
-                    path = path,
-                    original = before,
-                    updated = after,
-                    linkCount = 0
-                )
+                rewrite = NoteRewrite(path = path, original = before, updated = after)
             )
 
             if (written is Outcome.Failure) return written
@@ -211,7 +206,7 @@ internal class NoteWriter(
         if (after == before) return Outcome.Success(value = Unit)
 
         return rewritten(
-            rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
+            rewrite = NoteRewrite(path = path, original = before, updated = after)
         )
     }
 
@@ -262,7 +257,7 @@ internal class NoteWriter(
         } ?: return unknown
 
         return rewritten(
-            rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
+            rewrite = NoteRewrite(path = path, original = before, updated = after)
         )
     }
 
@@ -286,7 +281,7 @@ internal class NoteWriter(
         val after = document.copy(body = body).toText()
 
         return rewritten(
-            rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
+            rewrite = NoteRewrite(path = path, original = before, updated = after)
         )
     }
 
@@ -297,14 +292,7 @@ internal class NoteWriter(
         val name = draft?.path?.name?.removeSuffix(suffix = ChartFile.EXTENSION).orEmpty()
         val unknown = Outcome.Failure(ActionProblem.UnknownNote(name = name))
         if (draft == null || before == null) return unknown
-
-        val redrawn = NoteRewrite(
-            path = draft.path,
-            original = before,
-            updated = draft.text,
-            linkCount = 0
-        )
-
+        val redrawn = NoteRewrite(path = draft.path, original = before, updated = draft.text)
         return rewritten(rewrite = redrawn, name = name)
     }
 
@@ -335,9 +323,9 @@ internal class NoteWriter(
         rewrite: NoteRewrite,
         name: String = rewrite.path.nameWithoutExtension
     ): Outcome<Unit, ActionProblem> {
-        val result = applyLinkUpdates(vaultPath = vaultPath, rewrites = listOf(rewrite))
-        val isWritten = rewrite.path in result.updated
-        if (!isWritten) return Outcome.Failure(error = ActionProblem.NoteChanged(name = name))
+        applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+            ?: return Outcome.Failure(error = ActionProblem.NoteChanged(name = name))
+
         record(rewrite = rewrite)
         return Outcome.Success(value = Unit)
     }
@@ -347,9 +335,9 @@ internal class NoteWriter(
         journal.changed += rewrite.path
 
         journal.undoSteps += { vault ->
-            applyLinkUpdates(
+            applyLinkUpdates.ifUnchanged(
                 vaultPath = vault,
-                rewrites = listOf(rewrite.reversed())
+                rewrite = rewrite.reversed()
             )
         }
     }

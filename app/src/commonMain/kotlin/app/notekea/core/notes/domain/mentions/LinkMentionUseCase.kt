@@ -63,10 +63,7 @@ class LinkMentionUseCase(
             linkCount = 1
         )
 
-        return applyLinkUpdates(
-            vaultPath = vaultPath,
-            rewrites = listOf(rewrite)
-        ).updated.isNotEmpty()
+        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite) != null
     }
 
     /** `[[target|words]]`, or for a name that would end a wiki link early (`C# notes`), `[words](C%23%20notes.md)`. */

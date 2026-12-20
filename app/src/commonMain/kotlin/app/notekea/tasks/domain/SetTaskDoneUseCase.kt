@@ -44,11 +44,10 @@ class SetTaskDoneUseCase(
         val rewrite = NoteRewrite(
             path = row.path,
             original = original,
-            updated = document.copy(body = updatedBody).toText(),
-            linkCount = 0
+            updated = document.copy(body = updatedBody).toText()
         )
 
-        return rewrite.takeIf { applyLinkUpdates(vaultPath, listOf(it)).updated.isNotEmpty() }
+        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
     }
 
     /** Whether the task's line still ends where the list saw it end: if not, the line was edited since. */
