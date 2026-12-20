@@ -67,4 +67,15 @@ class NoteEntriesTest {
             actual = NoteEntries.of(text = text).map { it.line }
         )
     }
+
+    // The code review of 2026-12-20 (X1): only ``` fences were read, so a list in a ~~~ block was the note's.
+    @Test
+    fun `a list in a block of code fenced by tildes is no entry`() {
+        val text = "# Setup\n~~~\n- not an entry\n~~~\n- Install the app"
+
+        assertEquals(
+            expected = listOf("- Install the app"),
+            actual = NoteEntries.of(text = text).map { it.line }
+        )
+    }
 }

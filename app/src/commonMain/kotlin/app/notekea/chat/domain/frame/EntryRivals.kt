@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.core.domain.markdown.LineMarks
+
 /**
  * The entries of a note the task's own words cannot tell from the one marked: each writes every task word that
  * entry writes: "move my meeting with Ms. Lee" is not settled on the one meeting marked, of several.
@@ -114,15 +116,12 @@ internal object EntryRivals {
 
     private val DATE = Regex(pattern = "\\b\\d{4}-\\d{2}-\\d{2}\\b")
 
-    // The first word of [line], past its list mark and task box, folded.
+    // The first word of [line], past its marks (a list's, a task's box, a table's pipe), folded.
     private fun leadOf(line: String): String? = LEAD
-        .find(
-            input = line.replaceFirst(regex = MARK, replacement = "")
-        )
+        .find(input = LineMarks.of(line = line).text)
         ?.value
         ?.lowercase()
 
-    private val MARK = Regex(pattern = "^\\s*([-*+]\\s(\\[.]\\s)?|\\d+[.)]\\s|\\|\\s*)")
     private val LEAD = Regex(pattern = "\\p{L}+")
 
     // The task's words, initials too ("the GP appointment"), less those of the note's own name, which every entry is

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.time.CalendarDate
 
 /**
@@ -76,9 +77,9 @@ internal object ToldEntries {
     ): List<String> {
         if (entries.size < 2) return entries
 
-        val isDoneMarked = marked.isNotEmpty() && marked.all { TICKED.containsMatchIn(input = it) }
+        val isDoneMarked = marked.isNotEmpty() && marked.all(::isTicked)
 
-        val open = entries.filterNot { TICKED.containsMatchIn(input = it) }
+        val open = entries.filterNot(::isTicked)
         if (open.size == 1 && !isDoneMarked) return open
 
         val day = today?.let { DAY.find(input = it) } ?: return entries
@@ -118,5 +119,5 @@ internal object ToldEntries {
         option = RegexOption.IGNORE_CASE
     )
 
-    private val TICKED = Regex(pattern = "^\\s*[-*+] \\[[xX]]")
+    private fun isTicked(entry: String): Boolean = LineMarks.of(line = entry).isDone
 }
