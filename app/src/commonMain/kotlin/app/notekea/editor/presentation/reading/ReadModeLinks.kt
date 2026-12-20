@@ -120,7 +120,7 @@ class ReadModeLinks {
             MarkdownPatterns.INLINE_CODE,
             MarkdownPatterns.WIKI_LINK,
             MarkdownPatterns.MARKDOWN_LINK,
-            AUTOLINK,
+            WebAddress.BRACKETED_ANY,
             WEB_ADDRESS
         ).flatMap { pattern ->
             pattern.findAll(input = line).map { it.range }
@@ -275,7 +275,6 @@ class ReadModeLinks {
         private const val HEX_RADIX = 16
         private const val UNRESERVED = "-._~/"
         private val OTHER_SCHEME = Regex(pattern = "^[a-zA-Z][a-zA-Z0-9+.-]+:")
-        private val AUTOLINK = Regex(pattern = "<[^>\\s]+>")
         private val WEB_ADDRESS = Regex(pattern = "[a-zA-Z][a-zA-Z0-9+.-]*://\\S+")
     }
 }

@@ -1,5 +1,6 @@
 package app.notekea.clips.data
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.WebAddress
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -75,7 +76,7 @@ internal object HtmlInline {
 
         val isPlain =
             !isPage ||
-                text.startsWith(prefix = "`") ||
+                MarkdownPatterns.opensCode(text = text) ||
                 '[' in text ||
                 ']' in text
 
