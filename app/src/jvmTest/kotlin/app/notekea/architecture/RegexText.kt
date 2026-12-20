@@ -10,6 +10,10 @@ internal object RegexText {
     const val OR = '\u0003'
     const val OTHER = '\u0005'
 
+    /** Where a group opens and closes, its alternatives apart by [OR]. */
+    const val GROUP_START = '\u0007'
+    const val GROUP_END = '\u000E'
+
     /** A `(?<!…#…)`: what follows starts no tag's word, as a tag's own rule says. */
     const val TAG_BOUNDARY = '\u0006'
     private const val ORDERED_END = '\u0002'
@@ -20,6 +24,10 @@ internal object RegexText {
             oldValue = "\\\\",
             newValue = BACKSLASH.toString()
         )
+
+        read = CODE_ESCAPE.replace(input = read) {
+            "\\" + codeOf(escape = it)
+        }
 
         read = FLAGS.replace(input = read, replacement = "")
 
@@ -42,12 +50,17 @@ internal object RegexText {
         read = MARKERS.replace(input = read, replacement = "-")
         read = BOXES.replace(input = read, replacement = "x")
         read = CLASS.replace(input = read) { classOf(written = it.value) }
-        read = ORDERED.replace(input = read, replacement = "1.")
+
+        read = ORDERED.replace(input = read) {
+            it.groupValues[1] + it.groupValues[2] + ORDERED_MARK
+        }
 
         read = read.replace(
             oldValue = "\\n",
             newValue = LINE_START.toString()
         )
+
+        read = read.replace(oldChar = '\n', newChar = LINE_START)
 
         read = ANCHOR.replace(
             input = read,
@@ -70,11 +83,19 @@ internal object RegexText {
             replacement = OR.toString()
         )
 
-        read = GROUP.replace(input = read, replacement = "")
+        read = GROUP.replace(input = read) {
+            if (it.value == "(") "$GROUP_START" else "$GROUP_END"
+        }
+
         read = BOUNDARY.replace(input = read, replacement = "")
         read = DIGIT.replace(input = read, replacement = "0")
 
         read = CLASS_ESCAPE.replace(
+            input = read,
+            replacement = OTHER.toString()
+        )
+
+        read = ANY_CHAR.replace(
             input = read,
             replacement = OTHER.toString()
         )
@@ -157,6 +178,15 @@ internal object RegexText {
         return at
     }
 
+    // The character `\x23` or `\u0023` names.
+    private fun codeOf(escape: MatchResult): Char = escape
+        .groupValues[1]
+        .ifEmpty {
+            escape.groupValues[2]
+        }
+        .toInt(radix = 16)
+        .toChar()
+
     private fun isOptional(quantifier: String): Boolean =
         quantifier == "*" ||
             quantifier == "?" ||
@@ -176,14 +206,17 @@ internal object RegexText {
             )
         )
 
+        val solid = chars.filterNot { it.isWhitespace() }
+
         return when {
             chars.isEmpty() -> OTHER.toString()
             chars.all { it == ' ' || it == '\t' } -> " "
-            chars.size >= 2 && chars.all { it in "-*+" } -> "-"
+            chars.count { it in LIST_MARKERS } >= 2 && chars.none { it.isLetterOrDigit() } -> "-"
             chars.size >= 2 && chars.all { it in " xX" } -> "x"
             chars == setOf('.', ')') -> ORDERED_END.toString()
             chars.any { it.isDigit() } && chars.all { it.isLetterOrDigit() } -> "0"
             chars.size == 1 -> "\\" + chars.single()
+            solid.size == 1 -> "\\" + solid.single()
             chars.all { it in "`~" } -> "\\`"
             else -> OTHER.toString()
         }
@@ -212,6 +245,10 @@ internal object RegexText {
         return chars
     }
 
+    private const val LIST_MARKERS = "-*+"
+    private const val ORDERED_MARK = "1\\."
+    private val CODE_ESCAPE = Regex(pattern = "\\\\(?:x([0-9a-fA-F]{2})|u([0-9a-fA-F]{4}))")
+    private val ANY_CHAR = Regex(pattern = "(?<!\\\\)\\.")
     private val PROPERTY = Regex(pattern = "\\\\[pP]\\{\\w+}")
     private const val LOOK_BEHIND = "(?<!"
     private const val TAG_MARK = '#'
@@ -226,7 +263,7 @@ internal object RegexText {
     private val BOXES = Regex(pattern = "\\([ xX](?:\\|[ xX])+\\)")
     private val CLASS = Regex(pattern = "(?<!\\\\)\\[\\^?\\]?(?:\\\\.|[^\\]\\\\])*\\]")
     private val ORDERED =
-        Regex(pattern = "\\(?(?:\\\\d|0)(?:\\+|\\*|\\{\\d+(?:,\\d*)?})\\)?(?:\\\\\\.|\\\\\\)|\u0002)(?!\\\\d|\\d)")
+        Regex(pattern = "(\\(?)(?:\\\\d|0)(?:\\+|\\*|\\{\\d+(?:,\\d*)?})(\\)?)(?:\\\\\\.|\\\\\\)|\u0002)(?!\\\\d|\\d)")
     private val ANCHOR = Regex(pattern = "(?<!\\\\)\\^")
     private val END = Regex(pattern = "(?<!\\\\)\\$")
     private val GROUP_REPEAT = Regex(pattern = "\\(([^()]*)\\)\\{(\\d+)(?:,\\d*)?}")

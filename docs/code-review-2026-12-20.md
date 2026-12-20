@@ -194,9 +194,15 @@ Done:
     `takeWhile`/`dropWhile` a character opens the line; `all { it == '-' }` is a rule), a collection read by a lambda
     that matches (`listOf("- ", "* ").any { l.startsWith(it) }`), and `when (line.first()) { '#' -> … }`.
   - What counts: a heading's `#`, a quote's `>`, a list marker with its blank and a rule's `---` where the match is
-    anchored at a line's start; `[[`, `]]`, `](`, `![`, `[!`, a fence, a task's box and a tag (`#` before a word)
-    anywhere; in a regex a rule's dashes anywhere too. A decimal, an HTML entity (`&#\d+;`), comparisons
-    (`>=|<=|>|<`), an HTML tag's `>`, a title's `" - "` and a token in the middle of an unanchored text are none.
+    anchored at a line's start, in every alternative of a regex's groups (`^\s*(?:[-*+]|\d+[.)])\s`); `[[`, `]]`,
+    `](`, `![`, `[!`, a fence, a task's box (`\[(.)\] ` too) and a tag (`#` before a word) anywhere; in a regex a
+    rule's dashes anywhere too. Characters matched together count as one set: two list markers (a `when` branch,
+    a `||` of tests, a collection) are a list's, a backtick and a tilde a fence's. A comparison with a line or its
+    first character opens it (`lines().count { it == "---" }`, `lines().indexOf("---")`, `it.first() == '#'`); with
+    a character of a text it is anywhere. A decimal, an HTML entity (`&#\d+;`), comparisons (`>=|<=|>|<`), an
+    HTML tag's `>`, a title's `" - "`, a lone character compared with a token (`t == ">"`) and a token in the
+    middle of an unanchored text are none. `Regex.fromLiteral`, `Pattern.compile`, `\xNN`, `\uNNNN` and a real
+    line break in a regex are read too.
   - Its own test holds the reviews' spellings, each to be found, and the false positives, each to be left alone.
     Kept exceptions name a file and a declaration, never a literal's first characters.
 
@@ -239,7 +245,8 @@ Done:
   - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
     marker (`1.`, `2)`, `*`, `+`, `>`, a box): `1. Q::A` asks "Q", and editing it no longer writes `1. 1. Q::A`.
     One rule, `LineMarks.itemTextStart`.
-  - A `[[` never opens a Markdown link's text: `[[Dune]](1965)` is a wiki link and words, as Obsidian reads it.
+  - A closed wiki link never opens a Markdown link's text: `[[Dune]](1965)` is a wiki link and words, as Obsidian
+    reads it, while `[[PDF] Annual report](…)` and `[[1] Smith](…)` stay links (the fifth review).
   - Copies the third test missed, now through core: `NoteCard` (rule, query fence, embed mark), `TableText`,
     `JsonFence`, `HtmlMarkdown` (`MarkdownBlocks`: fences, query blocks, rules, embeds), `StudyDeck` (tags through
     `FrontmatterReader` and `TextTagFinder`, so `[[Decks#Flashcards]]` and a body's `- flashcards` tag no deck),
@@ -256,6 +263,14 @@ Done:
     title (`## old` stays); `TitleHeading` takes `# Arepas #`, `#\tArepas` and an indented `# Arepas`, never
     `#Arepas`; `BlockReader.isHeading` and `MarkdownNodes.blankLinesBefore` read a heading after a tab and the
     blank lines inside a quote.
+- **Fifth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - A card's question that opens with a mark is written escaped, as CommonMark escapes it (`1\. Step one::B`,
+    `\> quoted::B`), and read back unescaped: `LineMarks.escaped` and `unescaped`, one rule for every marker.
+  - Copies the detector now finds, through core: `LineCompletion`, `MarkdownHighlighter` and `PieceText` read a
+    fence's character by `MarkdownBlocks.isFenceChar`; `OkioNoteMetadataReader` and `QueryYaml` build a header by
+    `FrontmatterBlocks.headerOf`.
+  - `WebSourcesFolder` reads its heading as a heading reads: a tab or several spaces after `##` and closing `#`s
+    count too.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.

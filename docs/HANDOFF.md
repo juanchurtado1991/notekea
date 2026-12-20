@@ -139,8 +139,9 @@ a text is matched against a Markdown token: each matched value is resolved first
 core's constants by their values) and each regex read as the text it matches (escapes undone, repeats written out),
 so any use of core's tokens or of their equivalents outside core is found, whatever the spelling; a token built at
 runtime from other data is not. Two named declarations are kept apart (`CanvasColors.of`, `WebHost.of`); the design
-and the fourth review's fixes (cards keep their item marks, `[[Dune]](1965)` is no Markdown link, `MarkdownBlocks`
-and the copies it caught) are in `docs/code-review-2026-12-20.md`. The review of the branch
+and the fourth and fifth reviews' fixes (cards keep their item marks and escape a question's own, `[[Dune]](1965)` is
+no Markdown link but `[[PDF] Report](…)` is, `MarkdownBlocks` and the copies it caught) are in
+`docs/code-review-2026-12-20.md`. The review of the branch
 (second round) folded the copies it found: the link and mention finders, the memory's bullets and headings, the
 outline's closing marks, the clips' Markdown blocks and llms.txt links, the chat's headings, callouts, fences and web
 links, the editor's quote marks. Its other findings, each with a test that fails without the fix: the document
