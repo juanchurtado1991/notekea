@@ -7,6 +7,12 @@ import app.notekea.tree.domain.TreeSort
 
 /** What the user did in the vault sidebar. Actions without a path apply to the selected entry. */
 sealed interface VaultTreeIntent {
+    /** Renaming, revealing, selecting, opening a row and the sidebar itself: the view model's second half. */
+    sealed interface Selection : VaultTreeIntent
+
+    /** Today's daily note and the days beside the selected one. */
+    sealed interface Day : VaultTreeIntent
+
     data class OnChevronClick(val path: RelativePath) : VaultTreeIntent
 
     data object OnCollapseSelected : VaultTreeIntent
@@ -57,7 +63,7 @@ sealed interface VaultTreeIntent {
     data object OnCollapseAll : VaultTreeIntent
 
     /** Opens a file that is not a note with the system's app for it; null opens the selected one. */
-    data class OnFileOpen(val path: RelativePath? = null) : VaultTreeIntent
+    data class OnFileOpen(val path: RelativePath? = null) : Selection
 
     /** A link in the open note [source] was clicked: select the note it leads to, creating a missing wiki link's. */
     data class OnFollowLink(
@@ -98,62 +104,62 @@ sealed interface VaultTreeIntent {
         val copy: RelativePath?
     ) : VaultTreeIntent
 
-    data object OnRenameCancel : VaultTreeIntent
+    data object OnRenameCancel : Selection
 
-    data object OnRenameConfirm : VaultTreeIntent
+    data object OnRenameConfirm : Selection
 
-    data class OnRenameRequest(val path: RelativePath? = null) : VaultTreeIntent
+    data class OnRenameRequest(val path: RelativePath? = null) : Selection
 
-    data class OnRenameTextChange(val text: String) : VaultTreeIntent
+    data class OnRenameTextChange(val text: String) : Selection
 
-    data object OnRetryClick : VaultTreeIntent
+    data object OnRetryClick : Selection
 
-    data class OnRevealRequest(val path: RelativePath? = null) : VaultTreeIntent
+    data class OnRevealRequest(val path: RelativePath? = null) : Selection
 
     /** A row was clicked: it is selected and opens in a tab, behind the current one when [inBackground]. */
     data class OnRowClick(
         val path: RelativePath,
         val inBackground: Boolean = false
-    ) : VaultTreeIntent
+    ) : Selection
 
     /** Enter on the selected row: it opens in a tab, as a click does. */
-    data object OnOpenSelected : VaultTreeIntent
+    data object OnOpenSelected : Selection
 
     /** A note chosen outside the tree (the quick switcher): it is selected, with the folders above it expanded. */
-    data class OnRevealNote(val path: RelativePath) : VaultTreeIntent
+    data class OnRevealNote(val path: RelativePath) : Selection
 
     /**
      * A folder or note named outside the tree (the status bar's path, the folder above a note's title): the sidebar
      * opens if it was hidden and selects it, with the folders above it expanded, without opening it.
      */
-    data class OnRevealInTree(val path: RelativePath) : VaultTreeIntent
+    data class OnRevealInTree(val path: RelativePath) : Selection
 
     /** Mod+click: [path] is chosen beside the others, or left out when it was chosen; nothing opens. */
-    data class OnRowToggle(val path: RelativePath) : VaultTreeIntent
+    data class OnRowToggle(val path: RelativePath) : Selection
 
     /** Shift+click: every row from the selected one to [path] is chosen; nothing opens. */
-    data class OnRowExtend(val path: RelativePath) : VaultTreeIntent
+    data class OnRowExtend(val path: RelativePath) : Selection
 
     /** Selects without opening or closing a folder (a right click before its menu); one of several chosen keeps all. */
-    data class OnRowSelect(val path: RelativePath) : VaultTreeIntent
+    data class OnRowSelect(val path: RelativePath) : Selection
 
     /** A click or right click on the empty part of the tree: nothing is selected, so new entries go to the root. */
-    data object OnSelectionClear : VaultTreeIntent
+    data object OnSelectionClear : Selection
 
-    data object OnSelectNext : VaultTreeIntent
+    data object OnSelectNext : Selection
 
     /** The user finished dragging the sidebar edge to [widthDp]. */
-    data class OnSidebarResize(val widthDp: Int) : VaultTreeIntent
+    data class OnSidebarResize(val widthDp: Int) : Selection
 
-    data object OnSidebarToggle : VaultTreeIntent
+    data object OnSidebarToggle : Selection
 
-    data object OnSelectPrevious : VaultTreeIntent
+    data object OnSelectPrevious : Selection
 
-    data class OnSortChange(val sort: TreeSort) : VaultTreeIntent
+    data class OnSortChange(val sort: TreeSort) : Selection
 
     /** "Today" or `Mod+D`: today's daily note is selected, created first if needed. */
-    data object OnTodayClick : VaultTreeIntent
+    data object OnTodayClick : Day
 
     /** The daily note before ([step] -1) or after ([step] 1) the selected one is selected, when there is one. */
-    data class OnDayStep(val step: Int) : VaultTreeIntent
+    data class OnDayStep(val step: Int) : Day
 }
