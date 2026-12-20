@@ -2,7 +2,7 @@ package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.ModelJson
-import app.notekea.chat.domain.model.ModelQuestion
+import app.notekea.chat.domain.model.fieldsOf
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.understand.RouterQuestions.FOLLOWS
 import app.notekea.chat.domain.understand.RouterQuestions.NO
@@ -14,6 +14,7 @@ import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * The first call of a turn, a cheap one: which kind of work the request is, so the loop is given only that work's

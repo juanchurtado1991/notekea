@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.writing
 
-import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.ClipPrompt
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 
 /** What a request to clip a page says of the pages it links, read by the model in whatever language it is written. */
 internal class ClipReader(private val llmEngine: LlmEngine) {

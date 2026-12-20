@@ -1,9 +1,7 @@
 package app.notekea.cards.domain
 
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * What kind of thing a card asks, asked of the model a card a call: sorting one written card is all it does there.
@@ -15,19 +13,12 @@ class CardKinds(
 ) {
     /** The kind of [card], of the note named [title]; null when the model fails or its reply is no kind. */
     suspend fun of(title: String, card: ProposedCard): CardKind? {
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = CardKindPrompt.messages(title = title, card = card),
-                options = GenerationOptions(
-                    maxTokens = KIND_TOKENS,
-                    temperature = 0f,
-                    jsonSchema = CardKindPrompt.SCHEMA
-                )
-            )
-        } catch (_: LlmException) {
-            return null
-        }
+        val json = ModelQuestion.jsonOf(
+            llmEngine = llmEngine,
+            messages = CardKindPrompt.messages(title = title, card = card),
+            maxTokens = KIND_TOKENS,
+            schema = CardKindPrompt.SCHEMA
+        ) ?: return null
 
         return reader.kind(json = json)
     }

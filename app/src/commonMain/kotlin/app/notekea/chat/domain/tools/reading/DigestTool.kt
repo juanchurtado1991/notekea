@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools.reading
 
-import app.notekea.chat.domain.model.ModelQuestion
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.DistinctCalls
@@ -13,6 +12,7 @@ import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.chat.domain.writing.TextParts
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.NoteTextCache
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

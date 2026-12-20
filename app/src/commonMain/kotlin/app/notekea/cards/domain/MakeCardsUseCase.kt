@@ -1,11 +1,8 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.Outcome
-import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteParts
 import app.notekea.core.notes.domain.NoteSections
@@ -122,7 +119,8 @@ class MakeCardsUseCase(
     // The lines the model finds worth a card in one [part] of the note, at its [place] when the note has several;
     // null when its reply is not their JSON.
     private suspend fun chosenOf(title: String, part: String, place: String?): ChosenLines? {
-        val json = replyOf(
+        val json = ModelQuestion.jsonOf(
+            llmEngine = llmEngine,
             messages = WorthPrompt.messages(title = title, text = part, place = place),
             maxTokens = WORTH_TOKENS,
             schema = WorthPrompt.SCHEMA
@@ -137,31 +135,14 @@ class MakeCardsUseCase(
         line: StudiedLine,
         language: String
     ): List<WrittenCard> {
-        val json = replyOf(
+        val json = ModelQuestion.jsonOf(
+            llmEngine = llmEngine,
             messages = CardsPrompt.messages(title = title, line = line, language = language),
             maxTokens = CARDS_TOKENS,
             schema = CardsPrompt.SCHEMA
         )
 
         return json?.let { reader.read(json = it) }.orEmpty()
-    }
-
-    private suspend fun replyOf(
-        messages: List<ChatMessage>,
-        maxTokens: Int,
-        schema: String
-    ): String? = try {
-        ReplyText.of(
-            llmEngine = llmEngine,
-            messages = messages,
-            options = GenerationOptions(
-                maxTokens = maxTokens,
-                temperature = 0f,
-                jsonSchema = schema
-            )
-        )
-    } catch (_: LlmException) {
-        null
     }
 
     // [written] as the card it proposes, and the first check it fails, in the order they cost: the model sorts last,

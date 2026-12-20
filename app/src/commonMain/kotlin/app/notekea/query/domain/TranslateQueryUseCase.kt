@@ -1,10 +1,10 @@
 package app.notekea.query.domain
 
+import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.llm.domain.ModelQuestion
 
 /**
  * Turns a request in plain words into a query of the vault (3.8): the model only writes the query, which is checked
@@ -20,23 +20,25 @@ class TranslateQueryUseCase(
         catalog: QueryCatalog,
         today: String
     ): QueryTranslation {
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = QueryPrompt.messages(
-                    request = request,
-                    catalog = catalog,
-                    today = today
-                ),
-                options = GenerationOptions(
-                    maxTokens = MAX_TOKENS,
-                    temperature = 0f,
-                    jsonSchema = QueryPrompt.SCHEMA
-                )
+        val reply = ModelQuestion.outcomeOf(
+            llmEngine = llmEngine,
+            messages = QueryPrompt.messages(request = request, catalog = catalog, today = today),
+            options = GenerationOptions(
+                maxTokens = MAX_TOKENS,
+                temperature = 0f,
+                jsonSchema = QueryPrompt.SCHEMA
             )
-        } catch (failure: LlmException) {
-            val isNoModel = failure.error == LlmError.NoModel
-            return if (isNoModel) QueryTranslation.NoModel else QueryTranslation.Failed
+        )
+
+        val json = when (reply) {
+            is Outcome.Success -> {
+                reply.value
+            }
+
+            is Outcome.Failure -> {
+                val isNoModel = reply.error == LlmError.NoModel
+                return if (isNoModel) QueryTranslation.NoModel else QueryTranslation.Failed
+            }
         }
 
         val written = reader.read(json = json) ?: return QueryTranslation.Failed

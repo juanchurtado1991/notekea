@@ -1,10 +1,8 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.Outcome
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.llm.domain.ModelQuestion
 import kotlin.random.Random
 
 /**
@@ -49,19 +47,13 @@ class MakeChoicesUseCase(
 
     // The wrong answers of one reply, trimmed and each once; null when the model fails.
     private suspend fun writtenFor(card: StudyCard): List<String>? {
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = ChoicesPrompt.messages(card = card),
-                options = GenerationOptions(
-                    maxTokens = MAX_TOKENS,
-                    temperature = TEMPERATURE,
-                    jsonSchema = ChoicesPrompt.SCHEMA
-                )
-            )
-        } catch (_: LlmException) {
-            return null
-        }
+        val json = ModelQuestion.jsonOf(
+            llmEngine = llmEngine,
+            messages = ChoicesPrompt.messages(card = card),
+            maxTokens = MAX_TOKENS,
+            schema = ChoicesPrompt.SCHEMA,
+            temperature = TEMPERATURE
+        ) ?: return null
 
         return reader
             .read(json = json)
