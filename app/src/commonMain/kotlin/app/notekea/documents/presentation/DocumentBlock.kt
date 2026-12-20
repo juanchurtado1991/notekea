@@ -1,6 +1,7 @@
 package app.notekea.documents.presentation
 
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 
 /**
  * A block of a document's text as the viewer shows it: a paragraph, a heading of [level] (1 to 6; 0 for none) or a
@@ -28,6 +29,8 @@ data class DocumentBlock(
 
                 val heading = MarkdownSyntax.HEADING.matchEntire(input = line)
 
+                val cells = TableRow.cellsOf(line = line)
+
                 blocks += when {
                     heading != null -> {
                         DocumentBlock(
@@ -37,12 +40,9 @@ data class DocumentBlock(
                         )
                     }
 
-                    line.startsWith(prefix = "|") -> {
+                    cells != null -> {
                         DocumentBlock(
-                            text = line
-                                .trim('|')
-                                .split(" | ")
-                                .joinToString(separator = "   ") { it.trim() },
+                            text = cells.joinToString(separator = "   "),
                             range = range,
                             isTableRow = true
                         )
