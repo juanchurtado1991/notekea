@@ -3,6 +3,7 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
@@ -18,7 +19,7 @@ data class NoteCard(
     val range: IntRange get() = start until end
 
     companion object {
-        private const val EMBED_MARK = "!["
+        private const val EMBED_MARK = MarkdownPatterns.EMBED_MARK + MarkdownSyntax.LINK_TEXT_OPEN
         private const val FENCE_CHARS = "`~"
         private val DIVIDER =
             Regex(pattern = "(?:(?:-[ \\t]*){3,}|(?:\\*[ \\t]*){3,}|(?:_[ \\t]*){3,})")
