@@ -65,6 +65,26 @@ class VaultActionRunnerReviewTest {
             )
         }
 
+    @Test
+    fun `a note changed while the chat wrote it is left alone and the plan is not said done`() =
+        runTest {
+            fixture.store.texts[NOTE] = "Theirs, written meanwhile\n"
+            fixture.store.staleReads += "# Plan\n"
+
+            val appended = fixture.run(
+                notes,
+                ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(NOTE), text = "Mine")
+            )
+
+            assertEquals(
+                expected = listOf<Any?>(
+                    Outcome.Failure(error = ActionProblem.NoteChanged(name = "Plan")),
+                    "Theirs, written meanwhile\n"
+                ),
+                actual = listOf(appended, fixture.store.texts[NOTE])
+            )
+        }
+
     private companion object {
         val NOTE = RelativePath(value = "Projects/Plan.md")
         val PROJECTS = RelativePath(value = "Projects")
