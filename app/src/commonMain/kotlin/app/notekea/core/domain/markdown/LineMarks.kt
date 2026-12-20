@@ -40,6 +40,12 @@ class LineMarks private constructor(
     /** Where the line's own words start, past every mark. */
     val textStart: Int get() = match.range.last + 1
 
+    /**
+     * Where the words of a list item or a quote start, past its indent, quotes, marker and box; a heading's `#` and a
+     * row's pipe stay with the words. What is before it is kept as written when the words are written again.
+     */
+    val itemTextStart: Int get() = if (isHeading || isTableRow) blockStart else textStart
+
     /** The line's own words, past every mark. */
     val text: String get() = line.substring(startIndex = textStart)
 
