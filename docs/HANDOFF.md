@@ -134,7 +134,19 @@ grammar in core: `MarkdownSyntax` (`HEADING`, `LIST_ITEM`, `TASK_LINE`, `QUOTE_P
 (links, embeds, inline code), `EmbedTarget.isFile`, `TableRow.cellsOf`, and `FrontmatterReader.metadataOf` in place of
 `GhostFrontmatterParser`; `LineMarks` reads what opens a line for every reader outside the editor (the cards, the
 chat's frame, prompts, writing and checks, the charts, memory, suggestions, clips), and `CurrentTasks` is built by
-`NoteTaskCollector`. `MarkdownGrammarTest` fails on any copy, with no exceptions left. Open: what the model now sees
+`NoteTaskCollector`. `MarkdownGrammarTest` reads every production file outside `core.domain.markdown` and
+`core.notes.domain.frontmatter`, its comment lines left out, and fails on a heading's marks, a list's markers, a
+task's box, a quote's marks, a fence, a wiki link, a Markdown link or a frontmatter's `---`, in any spelling of a
+regex (escaped or raw) or of a string call (`startsWith("- ")`, `trimStart('#', ' ')`); a tag's `#` alone and a
+regex of HTML are none, and one named exception is kept apart (`CanvasColors`' hex color). The review of the branch
+(second round) folded the copies it found: the link and mention finders, the memory's bullets and headings, the
+outline's closing marks, the clips' Markdown blocks and llms.txt links, the chat's headings, callouts, fences and web
+links, the editor's quote marks. Its other findings, each with a test that fails without the fix: the document
+viewer leaves out any table rule (`TableRow.isDelimiterRow`), connecting to sync gives back the status when the
+keychain refuses the token, a task the model writes with no space after its box loses it again
+(`LineMarks.of(isBoxGapNeeded = false)`, also for `ChangeChecks.hasItems`), worked figures keep their columns in a row
+without its closing pipe (`TableRow` with `isClosingPipeNeeded = false`), and the draft preview shows links by
+`withLinksShown`. Open: what the model now sees
 differently (each commit's body lists it) is to measure on the GPU against main, with B2 and B5.
 
 **2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
