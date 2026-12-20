@@ -11,9 +11,9 @@ internal data class GrammarCopy(
 }
 
 /**
- * Where a Kotlin file reads text by the Markdown grammar's tokens ([MarkdownGrammarTest]): every regex, whatever it is
- * used for, and every token (a literal's or core's constant's value, [SourceValues]) given to kotlin.text's read API
- * ([READ]), compared (`==`, `in`, `when`) or set as a line's characters (`all { it == '-' }`). Writing is free.
+ * Where a Kotlin file reads text by the Markdown grammar's tokens ([MarkdownGrammarTest]): every regex, and every token
+ * (a literal's or a constant's value, [SourceValues]) given to kotlin.text's read API ([TextReads.READ]), compared
+ * (`==`, `in`, `when`) or set as a line's characters (`all { it == '-' }`). Writing is free.
  */
 internal class GrammarCopies(
     source: String,
@@ -57,58 +57,181 @@ internal class GrammarCopies(
         )
 
         val first = arguments.take(n = 1)
+        val receiver = if (isMember) before(at = at - 1) else null
+        val isRegexAnchored = isAnchoredAt(name = at, close = close)
+        val isAnchored = name in TextReads.ANCHORING
+
+        // A web address's `#` is its fragment's: `url.substringBefore('#')`.
+        val isAddress = receiver?.let { isAddressNamed(range = it) } == true
+
+        val isConverter = name in TextReads.CONVERTERS && isMember
+        val isRegex = (name == "Regex" && !isMember) || (name == "compile" && owner == "Pattern")
+        val judged = if (name in TextReads.READ_FIRST) first else arguments
 
         when {
-            name == "Regex" && !isMember -> regex(ranges = first)
-            name == "compile" && owner == "Pattern" -> regex(ranges = first)
-            name in CONVERTERS && isMember -> regex(ranges = listOfNotNull(before(at = at - 1)))
-            name == "fromLiteral" && owner == "Regex" -> read(ranges = first)
-            name == "matches" && isMember -> read(ranges = first, isPattern = true)
-            name in READ_FIRST && isMember -> read(ranges = first)
-            name in READ && isMember -> read(ranges = arguments)
+            isRegex -> {
+                regex(ranges = first, isAnchored = isRegexAnchored)
+            }
+
+            isConverter -> {
+                regex(ranges = listOfNotNull(receiver), isAnchored = isRegexAnchored)
+            }
+
+            name == "fromLiteral" && owner == "Regex" -> {
+                read(ranges = first)
+            }
+
+            name == "matches" && isMember -> {
+                read(ranges = first, isPattern = true, isAnchored = true)
+            }
+
+            name in TextReads.ALL && isMember -> {
+                read(ranges = judged, isAnchored = isAnchored, isAddress = isAddress)
+            }
         }
 
-        val isCollectionRead = name in READ_IN_COLLECTION && isMember
+        val isCollectionRead = name in TextReads.IN_COLLECTION && isMember
 
-        if (isCollectionRead) {
-            before(at = at - 1)?.let { read(ranges = listOf(it), isCollectionOnly = true) }
+        if (isCollectionRead && receiver != null) {
+            read(
+                ranges = listOf(receiver),
+                isCollectionOnly = true,
+                isAnchored = true,
+                isWhole = true
+            )
+
+            markerSet(
+                at = at,
+                subject = first.firstOrNull(),
+                ranges = listOf(receiver)
+            )
         }
+
+        if (name in TextReads.TRIMS && isMember) trimmedMarkers(at = at, ranges = arguments)
+    }
+
+    // A set of chars trimmed off a line's start that holds a list's marker with a blank or another marker:
+    // `l.trimStart('-', ' ')`, `l.trimStart('-', '*', '+')`.
+    private fun trimmedMarkers(at: Int, ranges: List<Pair<Int, Int>>) {
+        val chars = ranges
+            .flatMap { valueOf(range = it)?.texts.orEmpty() }
+            .filter { it.length == 1 }
+
+        val markers = chars.filter {
+            it in LIST_MARKERS
+        }.distinct()
+
+        val isBlank = chars.any {
+            it == " " || it == "\t"
+        }
+
+        val isList = markers.size >= 2 || (markers.isNotEmpty() && isBlank)
+        if (isList) add(at = at, texts = chars, held = listOf("list"))
+    }
+
+    // Whether the regex the call at [name] makes (`Regex(…)`, closed at [close]) is read whole or from a text's
+    // start: given to `matches` (infix too), `matchEntire` or `startsWith`, or called on with one.
+    private fun isAnchoredAt(name: Int, close: Int): Boolean {
+        val opener = openers[name]
+        val anchoring = TextReads.ANCHORING
+
+        val isArgument =
+            opener > 0 &&
+                textOf(at = opener) == "(" &&
+                textOf(at = opener - 1) in anchoring
+
+        val isInfix = textOf(at = name - 1) in anchoring
+        val isCalledOn = textOf(at = close + 1) in MEMBER && textOf(at = close + 2) in anchoring
+
+        return isArgument ||
+            isInfix ||
+            isCalledOn
+    }
+
+    // Whether the value [range] ends in names a web address: `url`, `pageUrl`, `link.href`, `address`.
+    private fun isAddressNamed(range: Pair<Int, Int>): Boolean {
+        val last = (range.first until range.second).lastOrNull { tokens[it].isName } ?: return false
+        return TextReads.isAddressName(name = tokens[last].text)
     }
 
     // A value read by: its tokens as written; `matches`'s, as the regex it is too.
+    // A value read by: its tokens as written, from its start when the read [isAnchored] there; `matches`'s, as the
+    // regex it is too. A web address's `#` ([isAddress]) is no tag's.
     private fun read(
         ranges: List<Pair<Int, Int>>,
         isPattern: Boolean = false,
-        isCollectionOnly: Boolean = false
+        isCollectionOnly: Boolean = false,
+        isAnchored: Boolean = false,
+        isAddress: Boolean = false,
+        isWhole: Boolean = false
     ) = ranges.forEach { range ->
         val value = valueOf(range = range) ?: return@forEach
         if (isCollectionOnly && !value.isCollection) return@forEach
 
         val held = value.texts.flatMap {
-            if (isPattern) MarkdownTokens.of(text = it) else MarkdownTokens.inText(text = it)
+            if (isPattern) {
+                MarkdownTokens.of(text = it, isAnchored = isAnchored)
+            } else {
+                MarkdownTokens.inText(
+                    text = it,
+                    isAnchored = isAnchored,
+                    isPipeAlone = isAnchored && !isWhole
+                )
+            }
         }
 
-        add(at = range.first, texts = value.texts, held = held)
+        add(
+            at = range.first,
+            texts = value.texts,
+            held = held.filterNot {
+                isAddress && it == "#"
+            }
+        )
     }
 
-    private fun regex(ranges: List<Pair<Int, Int>>) = ranges.forEach { range ->
+    private fun regex(ranges: List<Pair<Int, Int>>, isAnchored: Boolean) = ranges.forEach { range ->
         val value = valueOf(range = range) ?: return@forEach
 
         add(
             at = range.first,
             texts = value.texts,
-            held = value.texts.flatMap { MarkdownTokens.inRegex(pattern = it) }
+            held = value.texts.flatMap {
+                MarkdownTokens.inRegex(pattern = it, isAnchored = isAnchored)
+            }
         )
     }
 
-    // `a == b`: either side read by the other.
-    private fun compared(at: Int) = read(ranges = listOfNotNull(before(at = at), after(at = at)))
+    // `a == b`: either side read by the other, whole; a line's first character compared with a table's pipe.
+    private fun compared(at: Int) {
+        val left = before(at = at)
+        val right = after(at = at)
 
-    // `a in b`: what is looked for, and the collection or text it is looked for in.
+        read(
+            ranges = listOfNotNull(left, right),
+            isAnchored = true,
+            isWhole = true
+        )
+
+        if (left != null && right != null) {
+            listOf(left to right, right to left).forEach { (subject, other) ->
+                val isPipe = valueOf(range = other)?.texts == listOf(PIPE)
+                val isRow = isPipe && isFirstChar(range = subject)
+                if (isRow) add(at = at, texts = listOf(PIPE), held = listOf(PIPE))
+            }
+        }
+    }
+
+    // `a in b`: what is looked for, and the collection (whole, so anchored) or text it is looked for in.
     private fun held(at: Int) {
         val left = before(at = at)
         val right = after(at = at)
-        read(ranges = listOfNotNull(left, right))
+        val isCollection = right?.let { valueOf(range = it)?.isCollection } == true
+
+        read(
+            ranges = listOfNotNull(left, right),
+            isAnchored = isCollection,
+            isWhole = true
+        )
 
         if (left != null && right != null) {
             markerSet(at = at, subject = left, ranges = listOf(right))
@@ -129,9 +252,20 @@ internal class GrammarCopies(
                 textOf(at = it) == "->"
             } ?: return
 
-            val conditions = values.splitAt(tokens = tokens, from = start, to = arrow, symbol = ",")
+            // `in "-*+" ->`: what the subject is looked for in.
+            val isIn = textOf(at = start) == "in" || textOf(at = start) == "!in"
+            val from = if (isIn) start + 1 else start
+            val conditions = values.splitAt(tokens = tokens, from = from, to = arrow, symbol = ",")
             val isElse = textOf(at = start) == "else" || textOf(at = start) in KINDS
-            if (!isElse) read(ranges = conditions)
+
+            if (!isElse) {
+                read(
+                    ranges = conditions,
+                    isAnchored = !isIn,
+                    isWhole = true
+                )
+            }
+
             if (!isElse) markerSet(at = start, subject = subject, ranges = conditions)
 
             start = branchEnd(
@@ -141,11 +275,14 @@ internal class GrammarCopies(
         }
     }
 
-    // Two list markers or more (`'-', '*'`) looked for as a line's first character: a list's marker read.
-    private fun markerSet(at: Int, subject: Pair<Int, Int>, ranges: List<Pair<Int, Int>>) {
-        val chars = ranges.flatMap {
-            valueOf(range = it)?.texts.orEmpty()
-        }.filter { it.length == 1 }
+    // Two list markers or more (`'-', '*'`, `"-*+"`, each character of a text one) looked for as a line's first
+    // character: a list's marker read.
+    private fun markerSet(at: Int, ranges: List<Pair<Int, Int>>, subject: Pair<Int, Int>?) {
+        if (subject == null) return
+
+        val chars = ranges.flatMap { valueOf(range = it)?.texts.orEmpty() }.flatMap { text ->
+            text.map { it.toString() }
+        }
 
         val markers = chars.filter {
             it in LIST_MARKERS
@@ -370,26 +507,7 @@ internal class GrammarCopies(
     }
 
     companion object {
-        /**
-         * kotlin.text's API that reads a text by another (String, CharSequence and Char, from the stdlib's Strings,
-         * StringsJVM and Regex sources), each argument judged; [READ_FIRST]'s judge their first only.
-         */
-        val READ = setOf(
-            "startsWith", "endsWith", "removePrefix", "removeSuffix", "removeSurrounding", "indexOf", "lastIndexOf",
-            "indexOfAny", "lastIndexOfAny", "contains", "split", "splitToSequence", "trim", "trimStart", "trimEnd",
-            "matchEntire", "matchAt", "find", "findAll", "containsMatchIn", "regionMatches", "equals",
-            "contentEquals", "compareTo", "commonPrefixWith", "commonSuffixWith", "containsAll"
-        )
-
-        /** Read by their first argument: what is looked for; the second is what is written or returned instead. */
-        val READ_FIRST = setOf(
-            "substringBefore", "substringAfter", "substringBeforeLast", "substringAfterLast", "replace", "replaceFirst",
-            "replaceBefore", "replaceAfter", "replaceBeforeLast", "replaceAfterLast"
-        )
-
-        // The calls whose receiver, a collection, holds what is looked for: `listOf("---").contains(line)`.
-        private val READ_IN_COLLECTION = setOf("contains", "indexOf", "lastIndexOf", "containsAll")
-        private val CONVERTERS = setOf("toRegex", "toPattern")
+        private const val PIPE = "|"
         private val FIRST = setOf("first", "firstOrNull")
         private val MEMBER = setOf(".", "?.")
         private val OPENERS = setOf("(", "[", "{")
@@ -401,18 +519,5 @@ internal class GrammarCopies(
         private const val LIST_MARKERS = "-*+"
         private const val RULE_CHARS = "-*_="
         private const val TEST_TOKENS = 3
-        private const val CORE_PASSES = 3
-
-        /** Core's constants by object and name, from its files' [sources]; a constant made of others' too. */
-        fun coreOf(sources: List<String>): Map<String, SourceValue> =
-            (1..CORE_PASSES).fold(initial = emptyMap()) { core, _ ->
-                sources
-                    .map {
-                        SourceValues(kotlin = KotlinSource(source = it), core = core).constants()
-                    }
-                    .fold(initial = emptyMap()) { all, next ->
-                        all + next
-                    }
-            }
     }
 }
