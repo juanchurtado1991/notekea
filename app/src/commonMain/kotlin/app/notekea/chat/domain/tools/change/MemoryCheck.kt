@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
-import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.TextFolder
 
 /**
