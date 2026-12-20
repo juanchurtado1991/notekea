@@ -12,15 +12,18 @@ object TableRow {
     // All a delimiter row may hold: pipes, dashes, colons and blanks.
     private const val DELIMITER_CHARS = "|-: \t"
 
+    // No table open while walking down the rows: no row's indent is below it.
+    private const val NO_TABLE = -1
+
     /**
      * Where each cell of [line] is, between its pipes, spaces included; null when it is no row. With
-     * [isClosingPipeNeeded] false a row may leave its closing pipe out, as GFM allows (`| Rent | 870`); with
-     * [isLinkPipeKept] true a wiki link's pipe stays in its cell (`| [[a|b]] | 2 |`), where the editor draws no row.
+     * [isClosingPipeNeeded] false a row may leave its closing pipe out, as GFM allows (`| Rent | 870`); [linkPipe]
+     * says how a wiki link's pipe is read (`| [[a|b]] | 2 |`): no row for the editor, by default ([LinkPipe]).
      */
     fun cellRanges(
         line: String,
         isClosingPipeNeeded: Boolean = true,
-        isLinkPipeKept: Boolean = false
+        linkPipe: LinkPipe = LinkPipe.NO_ROW
     ): List<IntRange>? {
         val row = line.trimEnd()
 
@@ -28,17 +31,12 @@ object TableRow {
             it != ' ' && it != '\t'
         }
 
-        val links = MarkdownPatterns.WIKI_LINK
-            .findAll(input = row)
-            .map { it.range }
-            .toList()
-
         val allPipes = pipesOf(row = row)
 
-        val linkPipes = allPipes.filter { pipe ->
-            links.any {
-                pipe in it
-            }
+        val linkPipes = if (linkPipe == LinkPipe.CUT) {
+            emptyList()
+        } else {
+            linkPipesOf(row = row, pipes = allPipes)
         }
 
         val pipes = allPipes - linkPipes.toSet()
@@ -47,13 +45,29 @@ object TableRow {
 
         val isRow = pipes.firstOrNull() == start && (isClosed || !isClosingPipeNeeded)
 
-        val isLinkRefused = linkPipes.isNotEmpty() && !isLinkPipeKept
+        val isLinkRefused = linkPipes.isNotEmpty() && linkPipe == LinkPipe.NO_ROW
         if (!isRow || isLinkRefused) return null
 
         val bounds = if (isClosed) pipes else pipes + row.length
 
         return bounds.zipWithNext { open, close ->
             open + 1 until close
+        }
+    }
+
+    // Which of [pipes] are inside a wiki link of [row]: `[[Plan|Draft]]`.
+    private fun linkPipesOf(row: String, pipes: List<Int>): List<Int> {
+        if (pipes.isEmpty()) return emptyList()
+
+        val links = MarkdownPatterns.WIKI_LINK
+            .findAll(input = row)
+            .map { it.range }
+            .toList()
+
+        return pipes.filter { pipe ->
+            links.any {
+                pipe in it
+            }
         }
     }
 
@@ -69,12 +83,20 @@ object TableRow {
     fun cellsOf(
         line: String,
         isClosingPipeNeeded: Boolean = true,
-        isLinkPipeKept: Boolean = false
+        linkPipe: LinkPipe = LinkPipe.NO_ROW
     ): List<String>? = cellRanges(
         line = line,
         isClosingPipeNeeded = isClosingPipeNeeded,
-        isLinkPipeKept = isLinkPipeKept
+        linkPipe = linkPipe
     )?.map { line.substring(range = it).trim() }
+
+    /**
+     * The row [line] holds past a quote's, a callout's or a list item's marks (`> | a | 2 |`, `- | a | 2 |`), from
+     * its first pipe; null when no row opens there.
+     */
+    fun rowOf(line: String): String? = line
+        .substring(startIndex = LineMarks.of(line = line).itemTextStart)
+        .takeIf { opensRow(text = it) }
 
     /** Where [row]'s pipes are, those a cell ends at: every `|` but an escaped one (`\|`). */
     fun pipesOf(row: String): List<Int> = row.indices.filter {
@@ -86,36 +108,71 @@ object TableRow {
         text.getOrNull(index = start) == PIPE
 
     /**
-     * Whether the first of [linesUp], a line and the paragraph's lines above it, nearest first, is a table's row: it
-     * and the rows right above it, each opening with a pipe, hold a delimiter row under a header, as GFM starts one.
-     * The header may open a list item (`- | a | b |`), its rows indented under it. One pass, a char test per row.
+     * Whether the first of [linesUp], a line and the paragraph's lines above it, nearest first, is in a table, as GFM
+     * reads one: a header over a delimiter row of as many cells (a link's pipe cuts a cell there, [LinkPipe.CUT]), and
+     * the rows under them. A header on a list item's line (`- | a | b |`) holds only rows indented to its words.
      */
     fun isInTable(linesUp: Sequence<String>): Boolean {
-        val rows = mutableListOf<String>()
+        val rows = rowsUp(linesUp = linesUp).asReversed()
+        var floor = NO_TABLE
+
+        for (index in rows.indices) {
+            val row = rows[index]
+            if (row.indent < floor) floor = NO_TABLE
+            val isHeader = floor == NO_TABLE && isHeaderAt(rows = rows, index = index)
+            if (isHeader) floor = row.floor
+        }
+
+        return floor != NO_TABLE
+    }
+
+    // The rows right above and at the first of [linesUp], nearest first, up to a list item's line that opens one.
+    private fun rowsUp(linesUp: Sequence<String>): List<WalkedRow> {
+        val rows = mutableListOf<WalkedRow>()
 
         for (line in linesUp) {
-            if (opensRow(text = line.trimStart())) {
-                rows += line
+            val indent = line.length - line.trimStart().length
+
+            if (opensRow(text = line, start = indent)) {
+                rows += WalkedRow(text = line, indent = indent, floor = 0)
                 continue
             }
 
-            val item = LineMarks
-                .of(line = line)
-                .takeIf { it.isListItem }
-                ?.text
+            val marks = LineMarks.of(line = line)
+            val isItemRow = marks.isListItem && opensRow(text = marks.text)
 
-            if (item != null && opensRow(text = item)) rows += item
+            if (isItemRow) {
+                rows += WalkedRow(
+                    text = marks.text,
+                    indent = marks.textStart,
+                    floor = marks.textStart
+                )
+            }
+
             break
         }
 
-        return rows.dropLast(n = 1).any { row ->
-            val isLining = row.all {
-                it in DELIMITER_CHARS
-            }
-
-            isLining && isDelimiterRow(line = row, isClosingPipeNeeded = false)
-        }
+        return rows
     }
+
+    // Whether the row at [index] of [rows], top first, is a table's header: a delimiter row of as many cells under it.
+    private fun isHeaderAt(rows: List<WalkedRow>, index: Int): Boolean {
+        val header = rows[index]
+        val delimiter = rows.getOrNull(index = index + 1) ?: return false
+
+        val isLining =
+            delimiter.indent >= header.floor &&
+                delimiter.text.all { it in DELIMITER_CHARS } &&
+                isDelimiterRow(line = delimiter.text, isClosingPipeNeeded = false)
+
+        return isLining && gfmCellsOf(row = header.text) == gfmCellsOf(row = delimiter.text)
+    }
+
+    private fun gfmCellsOf(row: String): Int? = cellRanges(
+        line = row,
+        isClosingPipeNeeded = false,
+        linkPipe = LinkPipe.CUT
+    )?.size
 
     /** Whether [line] is a row cut before its end: it opens with a pipe and does not close with one. */
     fun isCut(line: String): Boolean {
@@ -133,4 +190,11 @@ object TableRow {
     )
 
     private val CELL_EDGE = Regex(pattern = "\\s*\\|\\s*")
+
+    // A row met walking up a table ([isInTable]): its text, its indent, and the least indent of the rows under it.
+    private data class WalkedRow(
+        val text: String,
+        val indent: Int,
+        val floor: Int
+    )
 }

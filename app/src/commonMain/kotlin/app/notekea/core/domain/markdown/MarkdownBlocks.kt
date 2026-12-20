@@ -109,6 +109,15 @@ object MarkdownBlocks {
             !isTagLine
     }
 
+    /**
+     * Whether [line] goes on a paragraph, as a setext title's earlier words do (`a⏎b⏎---` is the title "a b"):
+     * [isSetextText], and neither a rule nor an underline.
+     */
+    fun isParagraphLine(line: String, isTableRow: Boolean = false): Boolean =
+        isSetextText(line = line, isTableRow = isTableRow) &&
+            !isRule(line = line) &&
+            setextLevelOf(line = line) == 0
+
     /** Whether [line] ends in CommonMark's hard line break: two spaces or more, or a backslash. */
     fun endsInHardBreak(line: String): Boolean = HARD_BREAK.containsMatchIn(input = line)
 
