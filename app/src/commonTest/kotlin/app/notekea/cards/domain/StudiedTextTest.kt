@@ -192,6 +192,18 @@ class StudiedTextTest {
         )
     }
 
+    // The code review of 2026-12-20 (S8): a note's own property said "sí" was a fact to study, as the property's
+    // yes or no were "true", "false", "yes" and "no", while the note's text said a "sí" was no fact.
+    @Test
+    fun `a property that only says yes or no, in any of the ways the cards read it, is no fact of the note`() {
+        val text = "---\ntravel insurance bought: sí\nguide booked for the trip: yes.\n---\n# Trip"
+
+        assertEquals(
+            expected = emptyList(),
+            actual = StudiedText.of(text = text, subject = "Trip").properties
+        )
+    }
+
     // The code review of 2026-12-03: a code block's lines were numbered and its "# comment" read as a heading; a
     // skipped level kept the heading before; the note's own cards and an image alone were lines to make cards of.
     @Test

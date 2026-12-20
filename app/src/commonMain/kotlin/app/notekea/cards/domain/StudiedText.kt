@@ -29,29 +29,28 @@ internal class StudiedText private constructor(
             val properties = 1 until OwnProperties.endOf(lines = written)
             val fences = FenceTracker()
 
-            val code = written.indices.filter { fences.read(text = written[it]) }.toSet()
-
             // A code block's lines are kept as they are, none a card's: "# install" in a script is no heading.
-            val kept = written.indices.filter { index ->
-                index !in own && (index in code || !isLeftOut(line = written[index]))
-            }
+            val kept = written
+                .mapIndexed { index, line ->
+                    KeptLine(
+                        text = line,
+                        isCode = fences.read(text = line),
+                        isProperty = subject != null && index in properties
+                    )
+                }
+                .filterIndexed { index, line ->
+                    index !in own && (line.isCode || !isLeftOut(line = line.text))
+                }
 
-            val studied = kept.map { index ->
-                written[index]
-            }
-
-            val isCode = kept.map { index ->
-                index in code
-            }
-
-            val tables = TableLines.of(lines = studied)
+            val tables = TableLines.of(lines = kept.map { it.text })
             val lines = mutableMapOf<Int, StudiedLine>()
             var headings = emptyList<Heading>()
             val facts = mutableListOf<Int>()
 
-            val numbered = studied.mapIndexed { index, line ->
-                if (!isCode[index]) headings = headingsAt(line = line, above = headings)
-                val isRead = !isCode[index] && index !in tables.heads
+            val numbered = kept.mapIndexed { index, keptLine ->
+                val line = keptLine.text
+                if (!keptLine.isCode) headings = headingsAt(line = line, above = headings)
+                val isRead = !keptLine.isCode && index !in tables.heads
                 val sentences = if (isRead) sentencesOf(line = line) else emptyList()
                 val row = tables.rows[index] ?: line
                 val shown = row.trim()
@@ -62,9 +61,8 @@ internal class StudiedText private constructor(
                     sentences = sentences
                 )
 
-                val isProperty = subject != null && kept[index] in properties
-                val isFactStudied = isProperty && isFact(line = line)
-                val named = if (isProperty) "$subject, $row" else row
+                val isFactStudied = keptLine.isProperty && isFact(line = line)
+                val named = if (keptLine.isProperty) "$subject, $row" else row
 
                 if (sentences.isNotEmpty()) lines[lines.size + 1] = read
                 if (sentences.isNotEmpty() && isFactStudied) facts += lines.size
@@ -88,14 +86,14 @@ internal class StudiedText private constructor(
         // under its name, a time, a long number or an id, a link or an address alone, a yes or no, nor a class the
         // note is shown with (the review of the properties studied, 2026-12-13).
         private fun isFact(line: String): Boolean {
-            val match = PROPERTY.matchEntire(input = line.trim()) ?: return false
+            val match = CardPatterns.PROPERTY.matchEntire(input = line.trim()) ?: return false
             val (name, value) = match.destructured
             val isShown = name.lowercase().startsWith(prefix = "cssclass")
             // Obsidian writes a property's links quoted, and a list of them in brackets.
-            val unlinked = LINK.replace(input = value, replacement = "")
-            val said = ADDRESS.replace(input = unlinked, replacement = "")
+            val unlinked = CardPatterns.LINK.replace(input = value, replacement = "")
+            val said = CardPatterns.ADDRESS.replace(input = unlinked, replacement = "")
             val isLinkAlone = LIST_MARKS.matches(input = said)
-            val isFlag = FLAG.matches(input = value.trim())
+            val isFlag = CardPatterns.isFlag(value = value)
             val isTime = TIME.containsMatchIn(input = value)
             val isSaid = WORD.containsMatchIn(input = said) || NUMBER.matches(input = value.trim())
 
@@ -107,6 +105,13 @@ internal class StudiedText private constructor(
 
             return isSaid && !isJunk
         }
+
+        // A line of the note kept to be studied: in a code block, or among the note's own properties.
+        private class KeptLine(
+            val text: String,
+            val isCode: Boolean,
+            val isProperty: Boolean
+        )
 
         // A heading's level and its title, without the marks that may close it ("## Rent ##").
         private class Heading(
@@ -171,13 +176,10 @@ internal class StudiedText private constructor(
                 }
         }
 
-        private val PROPERTY = Regex(pattern = "^([^\\s:#>|-][^:]*?)\\s*:\\s+(.+)$")
+        // A word that says something: two letters or more, not a piece of a code ("A1", "x2").
         private val WORD = Regex(pattern = "(?<![\\p{L}\\p{N}])\\p{L}{2,}(?![\\p{L}\\p{N}])")
         private val NUMBER = Regex(pattern = "\\d{1,4}(?:[.,]\\d+)?")
-        private val ADDRESS = Regex(pattern = "\\w+://\\S+")
-        private val FLAG = Regex(pattern = "(?i)true|false|yes|no")
         private val TIME = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}|\\d{1,2}:\\d{2}")
-        private val LINK = Regex(pattern = "!?\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\)")
         private val LIST_MARKS = Regex(pattern = "[\\s\"',\\[\\]]*")
         private const val TABLE_EDGE = '|'
         private val TASKS = TaskFinder()
@@ -191,7 +193,7 @@ internal class StudiedText private constructor(
         // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |"; an image or embed alone too.
         private val LINKS_ALONE = Regex(
             pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)]|\\|)\\s+)?" +
-                "(?:!?(?:\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\))(?:[\\s·,;|/–—-]|→)*)+\\s*$"
+                "(?:${CardPatterns.LINK.pattern}(?:[\\s·,;|/–—-]|→)*)+\\s*$"
         )
 
         // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
