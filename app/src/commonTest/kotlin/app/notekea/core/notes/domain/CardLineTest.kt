@@ -68,4 +68,31 @@ class CardLineTest {
             }
         )
     }
+
+    // The fifth review of 2026-12-20: a question that opens with a mark lost it when read back.
+    @Test
+    fun `a question that opens with a mark is written escaped and reads back whole`() {
+        val questions =
+            listOf("1. Step one", "2) Two", "- dash", "* star", "+ plus", "> quoted", "> - [x] both")
+
+        val read = questions.flatMap { question ->
+            listOf("Q::A", "1. Q::A", "> Q::A").map { line ->
+                CardLine.of(
+                    line = CardLine.rewritten(line = line, question = question, answer = "B")
+                )
+            }
+        }
+
+        assertEquals(
+            expected = questions.flatMap { question ->
+                List(size = 3) { CardLine(question = question, answer = "B") }
+            },
+            actual = read
+        )
+
+        assertEquals(
+            expected = "1\\. Step one::B",
+            actual = CardLine.rewritten(line = "Q::A", question = "1. Step one", answer = "B")
+        )
+    }
 }

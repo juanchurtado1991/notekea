@@ -201,6 +201,23 @@ class CardFormatTest {
         assertEquals(expected = expected, actual = actual)
     }
 
+    // The fifth review of 2026-12-20: a question that opens with a mark lost it when its line was read back.
+    @Test
+    fun `a card added by hand reads back with the question as written`() {
+        val questions = listOf("1. Step one", "> quoted", "- dash")
+
+        val text = questions.fold(initial = "#flashcards\n") { note, it ->
+            note + hand(note, question = it, answer = "B")
+        }
+
+        val read = CardFormat.cardsOf(
+            note = RelativePath(value = "Deck.md"),
+            text = text
+        ).map { it.question }
+
+        assertEquals(expected = questions, actual = read)
+    }
+
     private fun hand(text: String, question: String, answer: String): String =
         CardFormat.handAdded(text = text, question = question, answer = answer)
 
