@@ -143,7 +143,7 @@ comments are to move once they land. Dates that are examples (`CalendarDate`), n
 Each step is checked by `check koverVerify` and, where it touches what the chat reads (X1–X3, X6, X7, X12), by a
 replay of the chat suites with `NOTEKEA_REPLAY_ONLY=1`, which must ask the model nothing new.
 
-## X1–X3, X7 and X9's table cells: done, and what waits for a chat replay
+## X1–X3, X7 and X9's table cells: done
 
 Branch `fix/main-review-1220-grammar`. The method agreed with the developer: every copy listed, each difference
 decided as drift (the editor's and CommonMark's rule wins) or a real need (a named parameter of the one copy), and
@@ -172,32 +172,30 @@ Done:
 - **X9, table cells.** `TableRow.cellsOf` / `cellRanges`, the editor's rule, for `TableText` and `DocumentBlock`.
 - `MarkdownGrammarTest` (Konsist) fails when a regex of the grammar (heading marks, list markers, a task's box,
   fences, an escaped `[[`, a frontmatter `---`) is written outside `core.domain.markdown` and
-  `core.notes.domain.frontmatter`, except the copies below that wait for a chat replay.
+  `core.notes.domain.frontmatter`.
 
-Changes that reach the chat, only on inputs no note is known to hold; to confirm with a replay
-(`NOTEKEA_REPLAY_ONLY=1`): `TaskFinder` no longer takes `1234567890. [ ] x` (ten digits) for a task, nor a form feed,
-vertical tab or lone carriage return for the space around a task's marker; `OutlineFinder` and `PassageSnippet` no
-longer take `#` followed by one of those characters for a heading. `FrameSnapshotTest` (recorded frames) passes.
+- The first pass changed, for the chat, only inputs no note is known to hold: `TaskFinder` no longer takes ten
+  digits' numbers nor a form feed, vertical tab or lone carriage return around a task's marker; `OutlineFinder` and
+  `PassageSnippet` no longer take `#` and one of those for a heading.
+- **The chat's and the other readers' copies (2026-12-20, second pass).** The developer's call: one copy of
+  everything, the chat's prompts may change, as the GPU measurement against main covers them with B2 and B5.
+  `LineMarks` (core) reads what opens a line once (indent, quotes, a callout's header, a heading's marks, a list's
+  marker with a task's box of any state, a table's pipe) and tells where each starts; a reader's own need is a
+  question to it, never a second copy: `isSectionHeading` (a heading outside quotes, which opens a section),
+  `isCheckbox` (a box Obsidian ticks), `boxStart` (the overview keeps a task's state), `blockStart` (a title of the
+  model's own, a line at its start). `MarkdownPatterns` gained `LINK`, `withLinksShown`, `notesLinkedIn`,
+  `destinationsIn` and `proseOf` (what is not prose blanked: the tags', the tasks' dates' and the coming dates'
+  reader); `TableRow` reads an indented row and `isDelimiterRow`; `FrontmatterBlocks.closingLineOf` is the one
+  frontmatter end for readers of lines (`NoteDocument` the one for texts). The cards, the frame, the prompts, the
+  chat's writing and checks, the charts, the chat's writes to notes, the memory, the suggestions and the clips read
+  through them, and `CurrentTasks` is built by `NoteTaskCollector` (its text is only matched, by `TaskMatch.plain`,
+  which strips the same dates and marks). `MarkdownGrammarTest` has no list of exceptions left. Every change the
+  model may see is in its commit's body; `FrameSnapshotTest` (recorded frames) decides as before.
+- Kept apart, with why: `ChartShown` (chat) and `ChartScript` (charts) each read "•", a bullet the chat writes that is
+  no Markdown, because features may not depend on each other; `UnderHeadings` reads a setext heading's underline,
+  read nowhere else; a frame candidate's gist and the overview skip a line opened by `#`, a heading or a line of tags,
+  which `LineMarks` does not join; `FenceTracker` keeps its own quote and list reading, as it follows a list's indent
+  between lines.
 
-Skipped, with why:
-
-- **43 copies that reach what the chat sends its model**, listed in `MarkdownGrammarTest.WAITING_FOR_CHAT_REPLAY`:
-  the chat's own (`chat/domain`: frames, writing, checks, prompts, skills; `shell/data/chat`), and those it reads
-  through other features: cards (`StudiedText`, `WholeLines`, `ParallelSections`, `CardFormat`, `OwnProperties`),
-  clips (`SupportCheck`, `MarkdownArticle`, `WebSourceNote`), charts (`ChartScript`), suggestions
-  (`DatesComingFinder`), memory (`MemoryLine`, `MemoryCheck`), the index (`ChunkBlocks`), `WorkedFigures`,
-  `MarkdownLineStripper`'s line marks, `TextTagFinder` and `NewNoteDefaults`. Each differs from the one grammar in
-  more than the cases above (an indented heading, a quoted list item, any task state `[.]`, a fence by a flag, a
-  frontmatter closed by `trim()` or opened by `startsWith("---")`), so moving it changes text the model reads. The
-  task's rule was to list such changes, not make them. Next step: move them in one batch and run the chat replay;
-  each leaves the list when the replay asks nothing new.
-- **One "where the frontmatter ends".** Its four copies (`LineEdit`, `PageCited`, `OwnProperties`, `WebSourceNote`,
-  plus `MarkdownArticle` and `FrameCandidates`) are all in that list; no caller outside it needed a line-based end,
-  so none was added (it would be unused).
-- **`CurrentTasks` built by `NoteTaskCollector`.** The chat reads a task's text raw, with its dates and block id,
-  which the Tasks tab strips; that text reaches the model.
-- **Table cells of the cards (`TableLines`), the chat (`TableSums`) and `WorkedFigures`:** they reach the model.
-  `LineCompletion` counts the pipes of a header still being typed, before its closing pipe, which a row's rule
-  refuses: a real need, and it reads no cell.
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
