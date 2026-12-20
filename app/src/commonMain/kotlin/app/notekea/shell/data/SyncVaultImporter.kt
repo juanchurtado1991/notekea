@@ -29,15 +29,24 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
             .connect(settings = SyncSettings(remoteUrl = remoteUrl), token = token)
 
         return when (connected) {
-            is Outcome.Success -> connected
-            is Outcome.Failure -> Outcome.Failure(error = problemOf(error = connected.error))
+            is Outcome.Success -> {
+                connected
+            }
+
+            is Outcome.Failure -> {
+                Outcome.Failure(
+                    error = problemOf(error = connected.error, vaultPath = vaultPath)
+                )
+            }
         }
     }
 
-    private fun problemOf(error: SyncError): VaultError = when (error) {
+    // A vault is brought into a folder made for it, which no merge was left in: were one there, it is no new vault.
+    private fun problemOf(error: SyncError, vaultPath: String): VaultError = when (error) {
         SyncError.AuthFailed -> VaultError.RepositoryRefused
         SyncError.Offline -> VaultError.RepositoryOffline
         SyncError.BadAddress -> VaultError.RepositoryBadAddress
+        SyncError.Interrupted -> VaultError.CreationFailed(path = vaultPath)
         is SyncError.Failed -> VaultError.RepositoryFailed(message = error.message)
     }
 }

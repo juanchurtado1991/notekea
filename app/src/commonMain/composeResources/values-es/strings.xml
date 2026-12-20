@@ -1146,6 +1146,7 @@
     <string name="sync_error_offline">No se puede llegar al repositorio ahora. Notekea lo sigue intentando sola.</string>
     <string name="sync_error_address">Esta no es la dirección de un repositorio Git. Empieza con https://</string>
     <string name="sync_error_failed">Falló la sincronización: %1$s</string>
+    <string name="sync_error_interrupted">Una sincronización interrumpida dejó esta bóveda a medio combinar. Repárala antes de conectar.</string>
     <string name="video_play">Reproducir</string>
     <string name="video_pause">Pausar</string>
     <string name="video_position">Posición en el video</string>

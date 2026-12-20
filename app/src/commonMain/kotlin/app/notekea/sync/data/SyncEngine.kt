@@ -116,7 +116,7 @@ class SyncEngine(
         mutableStatus.value = SyncStatus.Syncing
 
         // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
-        if (isInterrupted()) return@withLock Outcome.Failure(error = INTERRUPTED)
+        if (isInterrupted()) return@withLock Outcome.Failure(error = SyncError.Interrupted)
 
         val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
 
@@ -261,6 +261,11 @@ class SyncEngine(
             SyncStatus.Failed(message = BAD_ADDRESS)
         }
 
+        SyncError.Interrupted -> {
+            val unfinished = repository.unfinished(vaultPath = vaultPath)
+            SyncStatus.Interrupted(changedHere = unfinished?.changedHere.orEmpty())
+        }
+
         is SyncError.Failed -> {
             repository
                 .conflicts(vaultPath = vaultPath)
@@ -273,8 +278,5 @@ class SyncEngine(
     private companion object {
         val NOT_SET = SyncStatus.NotConfigured
         const val BAD_ADDRESS = "This is not the address of a Git repository"
-        const val INTERRUPTED_MESSAGE =
-            "This vault was left in the middle of a sync: repair it first"
-        val INTERRUPTED = SyncError.Failed(message = INTERRUPTED_MESSAGE)
     }
 }

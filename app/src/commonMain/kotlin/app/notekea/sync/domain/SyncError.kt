@@ -11,6 +11,9 @@ sealed interface SyncError {
     /** The address is not an HTTPS (or local) Git remote. */
     data object BadAddress : SyncError
 
+    /** The vault was left in the middle of a merge: nothing is synced until it is repaired. */
+    data object Interrupted : SyncError
+
     /** Anything else Git reported, as it said it. */
     data class Failed(val message: String) : SyncError
 }
