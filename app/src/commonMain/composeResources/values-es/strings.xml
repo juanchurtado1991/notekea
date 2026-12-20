@@ -875,6 +875,7 @@
     <string name="table_row_above">Insertar fila arriba</string>
     <string name="table_row_below">Insertar fila abajo</string>
     <string name="models_cancel">Cancelar</string>
+    <string name="models_change_failed">No se pudo cambiar el modelo. Inténtalo de nuevo.</string>
     <string name="models_checking">Revisando esta computadora…</string>
     <string name="models_delete">Eliminar</string>
     <string name="models_delete_message">Esto libera %1$s del disco. Puedes volver a descargarlo más tarde.</string>

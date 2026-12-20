@@ -67,7 +67,11 @@ class ModelManagerViewModel(
             }
 
             is ModelManagerIntent.OnUse -> {
-                launchGuarded(onError = ::onLoadError) { activeModelStore.save(size = intent.size) }
+                reduce { it.copy(hasChangeFailed = false) }
+
+                launchGuarded(onError = ::onChangeError) {
+                    activeModelStore.save(size = intent.size)
+                }
             }
 
             is ModelManagerIntent.OnDeleteAsk -> {
@@ -144,9 +148,9 @@ class ModelManagerViewModel(
     private fun deletePending() {
         val size = state.value.pendingDelete ?: return
 
-        reduce { it.copy(pendingDelete = null) }
+        reduce { it.copy(pendingDelete = null, hasChangeFailed = false) }
 
-        launchGuarded(onError = ::onLoadError) {
+        launchGuarded(onError = ::onChangeError) {
             modelOf(size = size)?.let { storage.delete(file = it.file) }
             if (state.value.active == size) activeModelStore.save(size = null)
             deleteRerankerIfAlone()
@@ -171,6 +175,12 @@ class ModelManagerViewModel(
     private fun onLoadError(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
         reduce { it.copy(isLoading = false, hasLoadFailed = true) }
+    }
+
+    // A model that could not be put in use or deleted leaves the list as it was: only the change is said failed.
+    private fun onChangeError(throwable: Throwable) {
+        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
+        reduce { it.copy(hasChangeFailed = true) }
     }
 
     private companion object {
