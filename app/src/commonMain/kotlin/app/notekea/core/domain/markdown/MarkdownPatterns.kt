@@ -69,6 +69,9 @@ object MarkdownPatterns {
     /** A pattern for code of one backtick, in a line, whose text opens with [opening]: `` `find_notes(…)` ``. */
     fun codeOpeningWith(opening: String): String = "`(?:$opening)[^`\\n]*`"
 
+    /** A pattern for [text] written plain or as code of one backtick: `` `?(?:read …)`? ``. */
+    fun plainOrCode(text: String): String = "`?(?:$text)`?"
+
     private const val LINK_PATTERN = "!?(?:$WIKI_BODY|$MARKDOWN_BODY)"
 
     /** Any link or embed, wiki or Markdown. */

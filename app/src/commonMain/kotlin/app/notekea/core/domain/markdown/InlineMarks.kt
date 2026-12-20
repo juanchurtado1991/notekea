@@ -21,6 +21,8 @@ object InlineMarks {
         isEscapeRead = false
     )
 
+    private val LABEL = Regex(pattern = "^[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
+
     val BOLD_ITALIC =
         Regex(pattern = "(?<!\\\\)(\\*\\*\\*)(?=[^\\s*])(.+?)(?<=[^\\s*\\\\])(\\*\\*\\*)")
 
@@ -40,6 +42,15 @@ object InlineMarks {
         val opening = (listOf(BOLD_STARS, "\\[") + opener).joinToString(separator = "|")
         return Regex(pattern = "^(?:$opening)*[\\p{L}\\p{N}].*").matches(input = line)
     }
+
+    /**
+     * The label that opens [text], a line's words past its marks ([LineMarks]), bold or italic or not: "Rent" of
+     * "Rent: 870 €" and of "**Rooms:** 3"; a few words at most, null for none.
+     */
+    fun labelOf(text: String): String? = LABEL
+        .find(input = text)
+        ?.groupValues
+        ?.get(index = 1)
 
     /** Whether [line] holds a character every inline format, code or tag needs: one without any is not searched. */
     fun mayHoldFormat(line: CharSequence): Boolean = line.any {
