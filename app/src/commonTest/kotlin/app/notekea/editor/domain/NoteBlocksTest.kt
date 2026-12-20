@@ -282,6 +282,19 @@ class NoteBlocksTest {
         )
     }
 
+    // The eleventh review of 2026-12-20: a header on an indented line under a list item held rows of any indent, so
+    // dashes under a row out of its table were read as a rule; that row is a title's, as GFM reads it.
+    @Test
+    fun `dashes under a row out of an indented item's table are a title`() {
+        val table = "  | a | b |\n  | - | - |\n| 1 | 2 |\n---\nafter\n"
+        val texts = listOf("- item\n$table", "- item\n\n$table")
+
+        assertEquals(
+            expected = texts.map { listOf(it) },
+            actual = texts.map { blocksOf(text = it) }
+        )
+    }
+
     companion object {
         private const val TEXT = "One\n\nTwo\n\nThree"
     }
