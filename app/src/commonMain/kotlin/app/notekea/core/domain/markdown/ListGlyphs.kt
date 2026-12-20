@@ -14,11 +14,10 @@ object ListGlyphs {
     const val INDENT = '\u2002'
     private const val BULLETS = "-*+"
     private const val BOX_START = '['
-    private val MARK = Regex(pattern = "^(\\s*)([-*+]|\\d+[.)])(\\s+)(\\[[ xX]]\\s+)?")
 
     /** How the marks that open [line], an item's without a quote's marks, are shown; empty for another line. */
     fun of(line: String): String {
-        val (indent, mark, gap, box) = MARK.find(input = line)?.destructured ?: return ""
+        val (indent, mark, gap, box) = MarkdownSyntax.LIST_ITEM.find(input = line)?.destructured ?: return ""
         val start = INDENT.toString().repeat(n = indent.length)
 
         return when {

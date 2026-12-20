@@ -112,6 +112,6 @@ class FenceTracker {
     private companion object {
         const val FENCE_CHARS = "`~"
         const val MAX_CLOSING_INDENT = 3
-        val LIST_MARKER = Regex(pattern = "^([-*+]|\\d{1,9}[.)])[ \\t]+")
+        val LIST_MARKER = Regex(pattern = "^${MarkdownSyntax.LIST_MARKER_PATTERN}[ \\t]+")
     }
 }

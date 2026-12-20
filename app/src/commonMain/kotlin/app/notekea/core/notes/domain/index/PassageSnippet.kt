@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain.index
 
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * What a result quotes of a note: the passage found ([text]) with the sentence that shares the
@@ -54,7 +55,7 @@ data class PassageSnippet(
         // Every line goes through the fences, in order, so they know where code starts and ends.
         private fun isHeading(line: String, fences: FenceTracker): Boolean {
             val isCode = fences.read(text = line)
-            return !isCode && HEADING.matches(input = line)
+            return !isCode && MarkdownSyntax.HEADING.matches(input = line)
         }
 
         private fun keywordsIn(
@@ -93,7 +94,6 @@ data class PassageSnippet(
         }
 
         private const val MAX_KEYWORDS = 3
-        private val HEADING = Regex(pattern = "^#{1,6}\\s.*$")
 
         // A sentence ends at its marks followed by a space or the end: a dot inside "3.500" or "v2.1" cut it.
         private val SENTENCE = Regex(pattern = ".+?(?:[.!?]+(?=\\s|$)|$)")

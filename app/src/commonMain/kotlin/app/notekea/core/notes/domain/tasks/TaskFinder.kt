@@ -27,7 +27,7 @@ class TaskFinder {
     }
 
     /** The task of a [line] outside fenced code that starts at [lineStart] in its text, or null when it holds none. */
-    fun markerIn(line: String, lineStart: Int): TaskMarker? = TASK
+    fun markerIn(line: String, lineStart: Int): TaskMarker? = MarkdownSyntax.TASK_LINE
         .find(input = line)
         ?.groups
         ?.get(index = 1)
@@ -47,10 +47,5 @@ class TaskFinder {
         return tasks(text = text).firstOrNull {
             it.stateIndex in lineStart until lineEnd
         }
-    }
-
-    companion object {
-        private val TASK =
-            Regex(pattern = "^\\s*(?:>\\s*)*(?:[-*+]|\\d+[.)])\\s+\\[([ xX])](?=\\s|$)")
     }
 }

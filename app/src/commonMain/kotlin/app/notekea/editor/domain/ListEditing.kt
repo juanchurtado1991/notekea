@@ -6,6 +6,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.ListLine
 import app.notekea.core.notes.domain.TextEdit
 /**
  * Lists and quotes as other editors edit them, one [TextEdit] per key, or null where the key keeps its usual meaning.

@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * The headings of a note's body in text order: every line that starts with one to six `#` and a
@@ -44,7 +45,7 @@ class OutlineFinder {
 
     /** The heading on [line], one step deeper than the lower levels still open above it; null for any other line. */
     private fun headingOf(line: String, offset: Int, openLevels: ArrayDeque<Int>): OutlineHeading? {
-        val match = HEADING.matchEntire(input = line) ?: return null
+        val match = MarkdownSyntax.HEADING.matchEntire(input = line) ?: return null
         val marks = match.groupValues[1]
 
         val content = CLOSING_MARKS.replace(
@@ -78,7 +79,6 @@ class OutlineFinder {
 
     companion object {
         private const val CARRIAGE_RETURN = "\r"
-        private val HEADING = Regex(pattern = "^(#{1,6})\\s+(.*)$")
         private val CLOSING_MARKS = Regex(pattern = "(?:^|\\s+)#+\\s*$")
     }
 }
