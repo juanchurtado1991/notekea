@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterPatch
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
@@ -47,13 +48,11 @@ class NewNoteDefaults(
     }
 
     /** [text] as a new note's: with the default properties unless it brings its own. */
-    suspend fun on(text: String): String = if (text.startsWith(prefix = FENCE)) {
+    suspend fun on(
+        text: String
+    ): String = if (FrontmatterBlocks.closingLineOf(lines = text.lines()) != null) {
         text
     } else {
         header() + text
-    }
-
-    private companion object {
-        const val FENCE = "---"
     }
 }

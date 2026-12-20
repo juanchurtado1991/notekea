@@ -1,5 +1,6 @@
 package app.notekea.cards.domain
 
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.YamlValues
 
 /**
@@ -8,10 +9,7 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
  */
 internal object OwnProperties {
     /** The index of the line that closes the properties of [lines]; 0 in a note with no properties. */
-    fun endOf(lines: List<String>): Int {
-        val isOpened = lines.firstOrNull()?.let(::isFence) == true
-        return if (isOpened) lines.drop(n = 1).indexOfFirst(::isFence) + 1 else 0
-    }
+    fun endOf(lines: List<String>): Int = FrontmatterBlocks.closingLineOf(lines = lines) ?: 0
 
     /** The indexes of [lines] that write one of those properties; none in a note with no properties. */
     fun of(lines: List<String>): Set<Int> {
@@ -30,8 +28,5 @@ internal object OwnProperties {
         }
     }
 
-    private fun isFence(line: String): Boolean = line.trim() == FENCE
-
-    private const val FENCE = "---"
     private val NAME = Regex(pattern = "^([\\w-]+)\\s*:")
 }

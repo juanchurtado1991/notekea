@@ -1,5 +1,8 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
@@ -46,7 +49,7 @@ internal object FrameCandidates {
             entries = entriesOf(task = task, entries = entries),
             lines = linesOf(task = task, text = text),
             words = FrameWords.of(text = text) + FrameWords.shortOf(text = text),
-            title = text.lineSequence().firstOrNull { it.startsWith(prefix = "# ") }.orEmpty(),
+            title = text.lineSequence().firstOrNull(::isTitle).orEmpty(),
             properties = keys[path].orEmpty().flatMapTo(destination = mutableSetOf()) {
                 FrameWords.of(text = it) + FrameWords.shortOf(text = it)
             },
@@ -148,13 +151,21 @@ internal object FrameCandidates {
         return (picked + namesakes).distinct().take(n = MOST + NAMESAKES)
     }
 
-    private fun gistOf(text: String): String = text
+    // A heading of the first level at a line's start: the note's title.
+    private fun isTitle(line: String): Boolean = LineMarks.of(line = line).run {
+        headingLevel == 1 && blockStart == 0
+    }
+
+    // The first line of what the note says: past its properties, not a heading, a line of tags or a rule.
+    private fun gistOf(text: String): String = NoteDocument
+        .fromText(text = text)
+        .body
         .lineSequence()
         .map { it.trim() }
         .firstOrNull {
             it.isNotEmpty() &&
-                !it.startsWith(prefix = "#") &&
-                !it.startsWith(prefix = "---")
+                !it.startsWith(prefix = MarkdownSyntax.HEADING_MARK) &&
+                !MarkdownSyntax.RULE_LINE.matches(input = it)
         }
         .orEmpty()
         .take(n = GIST)
