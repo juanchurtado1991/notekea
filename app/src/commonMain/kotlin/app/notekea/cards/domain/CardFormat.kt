@@ -111,16 +111,22 @@ object CardFormat {
         val marks = LineMarks.of(line = line)
         val lead = line.take(n = marks.blockStart)
         val mark = if (marks.isListItem) marks.marker + " " else ""
-        lines[card.line] = lead + mark + lineOf(card = with)
+
+        lines[card.line] = lead + mark + lineOf(
+            card = with,
+            marks = lead + mark
+        )
+
         val below = lines.getOrNull(index = card.line + 1)
         val isScheduleBelow = below != null && SCHEDULE.matches(input = below.trim())
         if (isScheduleBelow) lines.removeAt(index = card.line + 1)
         return lines.joinToString(separator = "\n")
     }
 
-    // A card's line: its question and answer, and its sentence in a comment the plugin keeps and shows nothing of.
-    private fun lineOf(card: ProposedCard): String =
-        CardLine.written(question = card.question, answer = card.answer) + " " +
+    // A card's line after [marks]: its question and answer, and its sentence in a comment the plugin keeps and shows
+    // nothing of.
+    private fun lineOf(card: ProposedCard, marks: String = ""): String =
+        CardLine.written(question = card.question, answer = card.answer, marks = marks) + " " +
             SOURCE_OPEN + clean(card.sentence).replace(
                 oldValue = "--",
                 newValue = "-"
