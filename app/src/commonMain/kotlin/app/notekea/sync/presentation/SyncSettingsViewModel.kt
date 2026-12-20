@@ -102,7 +102,7 @@ class SyncSettingsViewModel(
 
         reduce { it.copy(isBusy = true, error = null) }
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchGuarded(onError = ::connectFailed) {
             val settings = SyncSettings(
                 remoteUrl = url,
                 isAuto = current.isAuto,
@@ -126,6 +126,12 @@ class SyncSettingsViewModel(
                 )
             }
         }
+    }
+
+    // A connection that threw is logged, and Connect is enabled again to try once more.
+    private fun connectFailed(thrown: Throwable) {
+        logger.w(throwable = thrown) { FAILED_MESSAGE }
+        reduce { it.copy(isBusy = false) }
     }
 
     private fun change(transform: (SyncSettingsState) -> SyncSettingsState) {
