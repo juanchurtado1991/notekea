@@ -94,12 +94,11 @@ internal class BlockReader(
         return MarkdownSyntax.FENCE_LINE.containsMatchIn(input = line)
     }
 
-    /** Whether the line is a divider: dashes right under a text make a title of it instead. */
+    /** Whether the line is a divider: dashes right under a paragraph's line make a setext title of it instead. */
     private fun isDivider(before: LineRead, start: Int, end: Int): Boolean {
-        val mark = text.getOrNull(index = start)?.takeIf {
-            start < end && MarkdownBlocks.isRuleChar(char = it)
-        }
-            ?: return false
+        val isCandidate = start < end && MarkdownBlocks.isRuleChar(char = text[start])
+        if (!isCandidate) return false
+        val line = text.substring(startIndex = start, endIndex = end)
 
         val isUnderText =
             before.hasContent &&
@@ -107,10 +106,25 @@ internal class BlockReader(
                 !before.isAfterAlone &&
                 !before.isAfterHeading
 
-        val isTitleMark = MarkdownBlocks.isSetextChar(char = mark) && isUnderText
+        val isTitleMark =
+            isUnderText &&
+                MarkdownBlocks.setextLevelOf(line = line) > 0 &&
+                MarkdownBlocks.isSetextText(line = lineBefore(start = start))
+
         if (isTitleMark) return false
-        val line = text.substring(startIndex = start, endIndex = end)
         return NoteCard.isDivider(line = line.trimEnd())
+    }
+
+    // The line that ends right before [start].
+    private fun lineBefore(start: Int): String {
+        val end = (start - 1).coerceAtLeast(minimumValue = 0)
+
+        val lineStart = text.lastIndexOf(
+            char = '\n',
+            startIndex = end - 1
+        ) + 1
+
+        return text.substring(startIndex = lineStart, endIndex = end)
     }
 
     // Read on every key: only a line with the card's mark is copied to be read.

@@ -65,6 +65,15 @@ class NoteBlocksTest {
         )
     }
 
+    // The sixth review of 2026-12-20: the editor read dashes under a list item, or spaced ones, as a setext title.
+    @Test
+    fun `dashes under a list item or a quote, and spaced dashes, are a divider, as CommonMark reads them`() {
+        assertEquals(
+            expected = listOf("- One\n", "---\n", "> Two\n", "---\n", "Three\n", "- - -\n", "Four\n---\n"),
+            actual = blocksOf(text = "- One\n---\n> Two\n---\nThree\n- - -\nFour\n---\n")
+        )
+    }
+
     @Test
     fun `an empty note and a note of blank lines are one block`() {
         assertEquals(
