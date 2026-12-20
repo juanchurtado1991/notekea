@@ -1,21 +1,20 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * Text added under a heading the note has goes at the end of that section, its heading not written twice: "## Agenda"
  * went below a meeting template's own empty Agenda (held-out 20, 2026-12-12). The first section of a title wins.
  */
 internal object UnderHeadings {
-    // An ATX heading, indented at most three spaces; closing #s only after a space, so "## C#" is not "## C".
-    private val ATX = Regex(pattern = "^ {0,3}(#{1,6})[ \\t]+(.+?)(?:[ \\t]+#+)?[ \\t]*$")
+    // CommonMark's: a heading indented four spaces or a tab is code.
+    private const val MOST_INDENT = 3
     private val SETEXT_ONE = Regex(pattern = "^ {0,3}=+[ \\t]*$")
     private val SETEXT_TWO = Regex(pattern = "^ {0,3}-+[ \\t]*$")
     private val LINE_END = Regex(pattern = "\\r?\\n")
-    private val NOT_PARAGRAPH = Regex(pattern = "^\\s*(?:[-*+>]|\\d+[.)]|#)")
-
-    // The empty list items a template leaves under a heading for what is written there.
-    private val EMPTY_ITEMS = setOf("-", "*", "+", "- [ ]")
 
     /**
      * [added] after [before]: each of its top parts headed as a section of [before] at that section's end, the rest
@@ -118,7 +117,7 @@ internal object UnderHeadings {
                     levels[last - 2] > 0 &&
                     levelOf(line = lines[last - 2]) == null
 
-            val isTemplateItem = line.trim() in EMPTY_ITEMS && !isUnderline
+            val isTemplateItem = isEmptyItem(line = line) && !isUnderline
             val isEmpty = !isCode[last - 1] && (line.isBlank() || isTemplateItem)
             if (!isEmpty) break
             last--
@@ -147,7 +146,8 @@ internal object UnderHeadings {
 
         val isText =
             line.isNotBlank() &&
-                !NOT_PARAGRAPH.containsMatchIn(input = line) &&
+                !LineMarks.of(line = line).isMarked &&
+                !line.trimStart().startsWith(prefix = MarkdownSyntax.HEADING_MARK) &&
                 !isCode[index + 1]
 
         if (!isText) return null
@@ -165,15 +165,25 @@ internal object UnderHeadings {
         return lines.map { fences.read(text = it) }
     }
 
-    private fun levelOf(line: String): Int? = ATX
-        .matchEntire(input = line)
-        ?.groupValues
-        ?.get(index = 1)
-        ?.length
+    // An ATX heading's level; closing #s only after a space, so "## C#" is not "## C".
+    private fun levelOf(line: String): Int? = headingOf(line = line)?.headingLevel
 
-    private fun titleOf(line: String): String? = ATX
-        .matchEntire(input = line)
-        ?.groupValues
-        ?.get(index = 2)
-        ?.trim()
+    private fun titleOf(line: String): String? = headingOf(line = line)?.headingTitle
+
+    private fun headingOf(line: String): LineMarks? = LineMarks.of(line = line).takeIf {
+        it.isSectionHeading &&
+            it.indent.length <= MOST_INDENT &&
+            StringPatterns.TAB_CHAR !in it.indent &&
+            it.headingTitle.isNotEmpty()
+    }
+
+    // An empty list item a template leaves under a heading for what is written there: "-", "- [ ]".
+    private fun isEmptyItem(line: String): Boolean {
+        val marks = LineMarks.of(line = line)
+
+        return marks.isListItem &&
+            !marks.isNumbered &&
+            marks.text.isBlank() &&
+            (marks.taskState == null || marks.taskState == MarkdownSyntax.TASK_OPEN_STATE)
+    }
 }
