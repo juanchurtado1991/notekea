@@ -4,9 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Outside core's homes, no text is matched against core's grammar tokens or a value equal to them, however it is
- * written: each matched value is resolved (constants, templates, `+`, aliases) and each regex read as text first.
- * It does not catch a token built at runtime from other data: `docs/code-review-2026-12-20.md`, X1–X3.
+ * Outside core's homes no regex holds a Markdown token, and no token is read by: given to kotlin.text's read API
+ * ([GrammarCopies.READ]), compared or set as a line's characters, values resolved and escapes decoded first. Writing
+ * is free; a read of what is no Markdown is [KEPT_APART] (`docs/code-review-2026-12-20.md`, "Kept apart").
  */
 class MarkdownGrammarTest : ArchitectureTestBase() {
     private val core = GrammarCopies.coreOf(
@@ -38,8 +38,9 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             expected = emptyList(),
             actual = copies,
             message = "docs/code-review-2026-12-20.md X1–X3: read lines with LineMarks, ListLine " +
-                "and FenceTracker, blocks with MarkdownBlocks, links with MarkdownPatterns, tables with " +
-                "TableRow, frontmatter with FrontmatterBlocks; a real difference is a named parameter there"
+                "and FenceTracker, blocks with MarkdownBlocks, links with MarkdownPatterns, formats with " +
+                "InlineMarks, tables with TableRow, frontmatter with FrontmatterBlocks; a real difference " +
+                "is a named parameter there"
         )
     }
 
@@ -73,7 +74,7 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
         core = core
     ).copies()
 
-    /** A file that matches a token's character for what is no Markdown, in one declaration of it, and why. */
+    /** A file that reads by a token's character what is no Markdown, in one declaration of it, and why. */
     private class KeptApart(
         val file: String,
         val declaration: String,
@@ -105,10 +106,69 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 file = "WebHost",
                 declaration = "of",
                 why = "a web address's fragment ends its host"
+            ),
+            KeptApart(
+                file = "FetchTool",
+                declaration = "allowedOf",
+                why = "a web address's query and fragment marks"
+            ),
+            KeptApart(
+                file = "ValidateFileNameUseCase",
+                declaration = "invoke",
+                why = "the characters a file's name cannot hold"
+            ),
+            KeptApart(
+                file = "FindSectionUseCase",
+                declaration = "NOT_TEXT",
+                why = "HTML elements that hold no article text"
+            ),
+            KeptApart(file = "FindSectionUseCase", declaration = "TAG", why = "an HTML tag"),
+            KeptApart(
+                file = "FindSectionUseCase",
+                declaration = "SITEMAP_INDEX",
+                why = "an XML sitemap's entry"
+            ),
+            KeptApart(file = "PageVideos", declaration = "IFRAME", why = "an HTML iframe"),
+            KeptApart(
+                file = "PageVideos",
+                declaration = "LITE",
+                why = "an HTML lite-youtube element"
+            ),
+            KeptApart(file = "SectionRanker", declaration = "TITLE", why = "an HTML page's title"),
+            KeptApart(
+                file = "HtmlMarkdown",
+                declaration = "headingOf",
+                why = "a web page heading's permalink mark"
+            ),
+            KeptApart(file = "WholeLines", declaration = "BREAK", why = "an HTML line break, <br>"),
+            KeptApart(
+                file = "OverviewPrompt",
+                declaration = "DROPPED",
+                why = "HTML tags and Templater's <% %> dropped from the overview"
+            ),
+            KeptApart(
+                file = "ToolTraces",
+                declaration = "FROM",
+                why = "a tool's name in code, as the model's own trace phrase quotes it"
+            ),
+            KeptApart(
+                file = "JsonFence",
+                declaration = "opened",
+                why = "the model's channel tags, <|channel> and <channel|>"
+            ),
+            KeptApart(
+                file = "PortalColorSchemeParser",
+                declaration = "VALUE",
+                why = "a D-Bus reply, <uint32 n>"
+            ),
+            KeptApart(
+                file = "CommandSystemMotion",
+                declaration = "isReduced",
+                why = "a gsettings reply, <false>"
             )
         )
 
-        // The reviews' spellings, each a copy the test must find; the alias and the import forms included.
+        // The reviews' spellings of a read, each a copy the test must find: the alias, import, `let` and set forms too.
         val COPIES = listOf(
             "Regex(\"^\\\\#{1,6}\\\\s+(.*)\")",
             "Regex(\"^\\\\s*\\\\>\\\\s?\")",
@@ -121,7 +181,7 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "Regex(Regex.escape(MarkdownSyntax.WIKI_LINK_OPEN) + \"([^|]+?)\" + Regex.escape(\"]]\"))",
             "t.indexOfAny(listOf(\"[[\", \"](\"))",
             "Regex(\"\\\\[([^\\\\]]+)\\\\]\\\\s*\\\\(([^)]+)\\\\)\")",
-            "Regex(\"^-{3,}\\\\s*$\")",
+            "Regex(\"^-{3,}\\\\s*\$\")",
             "l.trim().all { it == '-' }",
             "Regex(\"^\\\\s*(\\\\d+)\\\\. \")",
             "Regex(\"^\\\\s*[0-9]+[.)]\\\\s\")",
@@ -146,7 +206,6 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "Regex(\"(?<![\\\\p{L}_\${MarkdownSyntax.TAG_MARK}])\" + Regex.escape(t))",
             "Regex(\"(?:(?:-[ \\\\t]*){3,}|(?:\\\\*[ \\\\t]*){3,})\")",
             "\"#\$t\" in l",
-            // The fifth review's spellings: every alternative, fence characters, whole lines, sets of markers.
             "Regex(\"^\\\\s*\${MarkdownSyntax.LIST_MARKER_PATTERN}\\\\s\")",
             "Regex(\"^\\\\s*(?:[-*+]|\\\\d{1,9}[.)])\\\\s\")",
             "Regex(\"^(\\\\s*)([-*+]|\\\\d+[.)])(\\\\s+)\")",
@@ -162,37 +221,59 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             "t.lines().indexOf(\"---\")",
             "val marks = listOf(\"- \", \"* \", \"+ \")\nmarks.any { l.startsWith(it) }",
             "when (l.first()) { '-', '*', '+' -> 1 }",
-            "l.first() == '-' || l.first() == '*'",
-            "l.startsWith(\"-\") || l.startsWith(\"*\")",
             "Regex(\"\\n# (.*)\")",
             "Regex.fromLiteral(\"[[\").findAll(t)",
             "java.util.regex.Pattern.compile(\"^#+ \")",
             "Regex(\"^\\\\x23 \")",
-            "Regex(\"\\\\[(.)\\\\] \")"
+            "Regex(\"\\\\[(.)\\\\] \")",
+            "Regex(\"#+ (.*)\").matchEntire(l)",
+            "Regex(\"#+ (.*)\").matchAt(l, 0)",
+            "l.regionMatches(0, \"# \", 0, 2)",
+            "l.trim().equals(\"---\", ignoreCase = true)",
+            "l.trim().contentEquals(\"---\")",
+            "t.contains(\"[[\", ignoreCase = true)",
+            "t.split(\"\\n\").indexOfFirst { it == \"---\" }",
+            "l.indexOf(\"# \") == 0",
+            "Regex(\"\\\\A#+ \").find(l)",
+            "Regex(\"^\\\\043 \")",
+            "Regex(\"^\\\\x{23} \")",
+            "Regex(\"^\\\\N{NUMBER SIGN} \")",
+            "Regex(\"^\\\\p{Nd}+\\\\. \")",
+            "Regex(\"^[-*_]{3,}\$\")",
+            "Regex(\"^_{3,}\$\")",
+            "l.trim().all { it == '*' }",
+            "l.trim().all { it == '_' }",
+            "\"[[\".let { t.contains(it) }",
+            "\"#\".plus(\" \").let { l.startsWith(it) }",
+            "val c = l.first()\nwhen (c) { '-', '*', '+' -> 1 else -> 0 }",
+            "l.first() in setOf('-', '*', '+')",
+            "listOf(\"---\").contains(l.trim())",
+            "val o = MarkdownSyntax.WIKI_LINK_OPEN\nt.indexOf(o)",
+            "t.split(MarkdownSyntax.WIKI_LINK_CLOSE)",
+            "l.removeSurrounding(\"[[\", \"]]\")",
+            "\"(?m)^#\".toRegex()"
         )
 
-        // Decimals, HTML entities, comparisons, an HTML tag's end, title separators, words, comments.
+        // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
         val NOT_COPIES = listOf(
             "Regex(\"\\\\d+\\\\.\\\\d+\")",
-            "Regex(\"&#\\\\d+;\")",
-            "Regex(\">=|<=|>|<\")",
-            "t.indexOf('>')",
             "t.split(\" - \")",
             "t.substringBefore(\" — \")",
+            "Regex(\"(?: - | — )\")",
+            "val isGreater = t == \">=\"",
             "val color = \"#\" + l",
-            "Regex(\"<[^>]+>\")",
-            "l.count { it == '>' }",
             "val said = \"See: # is a hash\"",
             "val n = l.count { it == '\\n' } // \"# heading\" in a comment",
             "/* l.startsWith(\"# \") */ val x = 1",
-            // A lone character compared with a token, not a line; a sign; a word's hyphen.
-            "if (t == \">\") 1",
-            "val isGreater = t == \">=\"",
-            "when (t) { \">\" -> 1; \"<\" -> 2; else -> 0 }",
-            "if (t == \"#\") 1",
             "val sign = if (l.startsWith(\"-\")) -1 else 1",
             "Regex(\"^[+-]?\\\\d+\")",
-            "val word = l.all { it.isLetter() || it == '-' }"
+            "val word = l.all { it.isLetter() || it == '-' }",
+            "val op = t[0]\nval r = when (op) { '+', '-' -> 1; '*', '/' -> 2; else -> 0 }",
+            "val c = t[2]\nval b = c == '+' || c == '-'",
+            "val line = \"# \" + t + \"\\n- [ ] \" + l + \"[[\" + t + \"]]\"",
+            "val text = buildString { append(\"> \"); append(\"```\") }",
+            "val fence = MarkdownSyntax.FENCE + t",
+            "for (c in \"#>\") println(c)"
         )
     }
 }

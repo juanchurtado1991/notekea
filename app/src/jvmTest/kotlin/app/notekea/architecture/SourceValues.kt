@@ -7,9 +7,9 @@ internal data class SourceValue(
 )
 
 /**
- * The values of a Kotlin file's expressions, as far as they are written in it ([GrammarCopies]): literals and their
- * templates, `+`, `Regex.escape`, `repeat`, collections, the file's own constants and aliases, and [core]'s constants
- * by their qualified name (`MarkdownSyntax.FENCE`), or by their simple name where the file imports them.
+ * The values of a Kotlin file's literals and names, as far as they are written in it ([GrammarCopies]): literals,
+ * their templates, `+`, `plus`, `Regex.escape`, `repeat`, collections, the file's own constants and aliases, and
+ * [core]'s constants by their qualified name (`MarkdownSyntax.FENCE`), or by their simple name where imported.
  */
 internal class SourceValues(
     val kotlin: KotlinSource,
@@ -39,6 +39,41 @@ internal class SourceValues(
         }
 
         return SourceValue(texts = listOf(text))
+    }
+
+    /** The value of core's constant the name at [at] reads (`MarkdownSyntax.FENCE`, or `FENCE` imported); else null. */
+    fun coreValueAt(at: Int): SourceValue? {
+        val tokens = kotlin.tokens
+        val name = tokens[at]
+        if (!name.isName || isInImport(at = at)) return null
+        val isMember = tokens.getOrNull(index = at - 1)?.text in MEMBER
+
+        val owner = tokens.getOrNull(index = at - 2)?.takeIf {
+            isMember && it.isName
+        }
+
+        return when {
+            owner != null -> {
+                core["${owner.text}.${name.text}"]
+            }
+
+            isMember || name.text in declared -> {
+                null
+            }
+
+            else -> {
+                imported[name.text]?.let {
+                    core[it]
+                }
+            }
+        }
+    }
+
+    // Whether the token at [at] is on an import's or the package's line.
+    private fun isInImport(at: Int): Boolean {
+        val tokens = kotlin.tokens
+        val first = (at downTo 0).firstOrNull { tokens[it].isLineStart } ?: 0
+        return tokens[first].text in HEADERS
     }
 
     /**
@@ -195,6 +230,20 @@ internal class SourceValues(
                 receiver?.mapped { it.repeat(n = countOf(tokens, inside.single())) }
             }
 
+            name == "plus" && isMember -> {
+                val added = valueOf(
+                    from = open + 1,
+                    to = to - 1,
+                    tokens = tokens
+                )?.texts?.singleOrNull()
+
+                added?.let { text ->
+                    receiver?.mapped {
+                        it + text
+                    }
+                }
+            }
+
             name == "toString" && isMember -> {
                 receiver
             }
@@ -308,6 +357,7 @@ internal class SourceValues(
         )
 
         private val MEMBER = setOf(".", "?.")
+        private val HEADERS = setOf("import", "package")
         private val OWNERS = setOf("object", "class", "interface")
         private val BOUNDARIES = setOf("{", "}", ";")
         private val OPENERS = setOf("(", "[", "{")
