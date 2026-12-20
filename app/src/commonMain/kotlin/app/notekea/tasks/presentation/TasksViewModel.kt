@@ -2,7 +2,6 @@ package app.notekea.tasks.presentation
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.tasks.domain.ListTasksUseCase
@@ -103,11 +102,10 @@ class TasksViewModel(
         val view = state.value.view
         val shown = notes
         val now = clock.now()
-        val moment = localCalendar.momentOf(instant = now)
-        val today = moment.date
+        val today = localCalendar.momentOf(instant = now).date
         refreshJob?.cancel()
 
-        followMidnight(now = now, moment = moment)
+        followMidnight(now = now)
 
         refreshJob = launchLogged(message = UNEXPECTED_ERROR) {
             val list = withContext(context = dispatchers.default) { listTasks(view, shown, today) }
@@ -116,19 +114,15 @@ class TasksViewModel(
     }
 
     /**
-     * Lists the tasks again at the next local midnight after [now] ([moment] where the user is), so "today" does not
+     * Lists the tasks again at the next local midnight after [now], where the user is, so "today" does not
      * go stale while the tab stays open overnight (bug hunt K7). A clock that has not moved since (a fixed one) lists
      * none.
      */
-    private fun followMidnight(now: Instant, moment: LocalMoment) {
+    private fun followMidnight(now: Instant) {
         midnightJob?.cancel()
 
-        val secondOfDay = moment.hour * SECONDS_IN_HOUR +
-            moment.minute * SECONDS_IN_MINUTE +
-            moment.second
-
         midnightJob = launchLogged(message = UNEXPECTED_ERROR) {
-            delay(timeMillis = (SECONDS_IN_DAY - secondOfDay) * MILLIS_IN_SECOND)
+            delay(duration = localCalendar.momentOf(instant = now).untilNextMidnight)
             if (clock.now() > now) refresh()
         }
     }
@@ -177,10 +171,6 @@ class TasksViewModel(
 
     private companion object {
         const val BOX_END = 3
-        const val MILLIS_IN_SECOND = 1_000L
-        const val SECONDS_IN_DAY = 86_400L
-        const val SECONDS_IN_HOUR = 3_600
-        const val SECONDS_IN_MINUTE = 60
         const val UNEXPECTED_ERROR = "Unexpected tasks failure"
     }
 }
