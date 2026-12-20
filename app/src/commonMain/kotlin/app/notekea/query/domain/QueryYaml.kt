@@ -17,8 +17,7 @@ class QueryYaml {
     private val frontmatterReader = FrontmatterReader()
 
     fun read(text: String): QueryParse {
-        val delimiter = FrontmatterBlocks.DELIMITER
-        val header = delimiter + NL + text.trimEnd() + NL + delimiter + NL
+        val header = FrontmatterBlocks.headerOf(properties = text.trimEnd())
 
         val blocks = FrontmatterBlocks.of(header = header)?.blocks.orEmpty()
 

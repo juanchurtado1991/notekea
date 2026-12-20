@@ -13,8 +13,8 @@ object WebSourcesFolder {
     const val ORIGINAL_HEADING = "## $ORIGINAL_TITLE"
 
     /**
-     * Where the page's own text starts in a clipped note's [body], at its heading ([ORIGINAL_HEADING]) where a line
-     * opens; null for a note that is no clip. "### Original text" or "## Original text of the law" are the person's.
+     * Where a clip's own text starts in its [body], at [ORIGINAL_HEADING] opening a line as a heading reads (a tab or
+     * spaces after `##`, closing `#`s); null for no clip. "### Original text", "## Original text of the law" are not.
      */
     fun originalStartIn(body: String): Int? {
         var start = 0

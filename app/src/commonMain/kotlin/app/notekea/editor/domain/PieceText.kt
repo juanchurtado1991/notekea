@@ -3,6 +3,7 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
@@ -18,7 +19,8 @@ object PieceText {
 
     /** What [written] holds; null when it is none of them. */
     fun read(written: String): PieceContent? {
-        if (written.firstOrNull() in listOf(BACKTICK, '~')) return codeOf(written = written)
+        val isCode = written.firstOrNull()?.let(MarkdownBlocks::isFenceChar) == true
+        if (isCode) return codeOf(written = written)
 
         val alone = MarkdownPatterns.unbracketed(written = written)
 
@@ -112,7 +114,7 @@ object PieceText {
 
     private fun codeOf(written: String): PieceContent {
         val lines = written.split(NEW_LINE_CHAR)
-        val language = lines.first().trimStart(BACKTICK, '~').trim()
+        val language = lines.first().trimStart(MarkdownBlocks::isFenceChar).trim()
 
         val text = lines
             .subList(
