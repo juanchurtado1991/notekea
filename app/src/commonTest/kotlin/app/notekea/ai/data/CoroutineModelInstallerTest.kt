@@ -1,5 +1,6 @@
 package app.notekea.ai.data
 
+import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeModelCatalogSource
 import app.notekea.ai.domain.FakeModelDownloader
@@ -31,6 +32,11 @@ class CoroutineModelInstallerTest {
     private val activeModelStore = FakeActiveModelStore()
     private val installer = CoroutineModelInstaller(
         install = InstallModelUseCase(storage = storage, downloader = downloader),
+        deleteModel = DeleteModelUseCase(
+            storage = storage,
+            activeModelStore = activeModelStore,
+            catalogSource = FakeModelCatalogSource()
+        ),
         catalogSource = FakeModelCatalogSource(),
         storage = storage,
         activeModelStore = activeModelStore,
@@ -160,7 +166,7 @@ class CoroutineModelInstallerTest {
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf("reranker.gguf", "compact.gguf"),
+                expected = listOf("compact.gguf", "reranker.gguf"),
                 actual = firstCancel
             )
 
