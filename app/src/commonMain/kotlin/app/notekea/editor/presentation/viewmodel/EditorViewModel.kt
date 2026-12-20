@@ -34,9 +34,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The note editor. The text field edits [buffer] directly and this ViewModel watches it: an edit saves [AUTOSAVE_DELAY]
- * after the last keystroke, and opening another note or closing the window saves first. The header is written back
- * untouched ([EditorSaving]); outside changes are watched ([EditorDisk]). Its other parts each take their intents.
+ * The note editor. The text field edits [buffer] directly: an edit saves [AUTOSAVE_DELAY] after the last keystroke, or
+ * first when another note opens or the window closes ([EditorSaving]); what is read from the text waits for typing to
+ * pause ([EditorReadings]); outside changes are watched ([EditorDisk]). Its other parts each take their intents.
  */
 class EditorViewModel(
     private val vaultPath: String,
@@ -63,11 +63,16 @@ class EditorViewModel(
     private val textEdits = EditorTextEdits(host = host)
     private val dates = EditorDates(propertyTools.localCalendar, propertyTools.clock)
     private val noteInfo = EditorNoteInfo(host, vaultPath, noteInfoTools, dates)
-    private val videos = EditorVideos(host, attachmentTools, textEdits) {
-        files.update(body = buffer.text.toString())
+    private val videos: EditorVideos = EditorVideos(host, attachmentTools, textEdits) {
+        readings.readAgain()
     }
-    private val files =
+    private val files: EditorFiles =
         EditorFiles(host, vaultPath, attachmentTools, textEdits, videos, ::dismissPicker)
+    private val readings: EditorReadings = EditorReadings(
+        host = host,
+        noteInfo = noteInfo,
+        files = files
+    )
     private val saving = EditorSaving(
         host = host,
         vaultPath = vaultPath,
@@ -82,8 +87,9 @@ class EditorViewModel(
         keepUnsavedText = keepUnsavedText
     )
     private val properties = EditorProperties(host, saving, dates, propertyTools.preferences)
-    private val disk =
-        EditorDisk(host, vaultPath, noteContentStore, observeNoteOnDisk, saving) { autosaveJob?.cancel() }
+    private val disk = EditorDisk(host, vaultPath, noteContentStore, observeNoteOnDisk, saving) {
+        autosaveJob?.cancel()
+    }
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host = host, textEdits = textEdits)
@@ -94,6 +100,7 @@ class EditorViewModel(
 
     init {
         launchGuarded(onError = ::showUnexpectedError) { properties.watchPreferences() }
+        launchGuarded(onError = ::showUnexpectedError) { readings.readOnPause() }
 
         launchGuarded(onError = ::showUnexpectedError) {
             snapshotFlow { buffer.text.toString() }
@@ -104,21 +111,13 @@ class EditorViewModel(
     override fun handleIntent(intent: EditorIntent) {
         when (intent) {
             is EditorIntent.Edit -> onEditIntent(intent = intent)
-
             is EditorIntent.Card -> cards.on(intent = intent)
-
             is EditorIntent.Piece -> pieces.on(intent = intent)
-
             is EditorIntent.Find -> onFindIntent(intent = intent)
-
             is EditorIntent.Note -> onNoteIntent(intent = intent)
-
             is EditorIntent.Navigation -> onNavigationIntent(intent = intent)
-
             is EditorIntent.Attachment -> files.onIntent(intent = intent)
-
             is EditorIntent.ChartPicking -> files.onChart(intent = intent)
-
             is PropertyIntent -> properties.onIntent(intent = intent)
         }
     }
@@ -350,9 +349,6 @@ class EditorViewModel(
             find.updateMatches(query = it.query, body = body, keepCurrent = true)
         }
 
-        files.update(body = body)
-        noteInfo.updateOutline(body = body)
-        noteInfo.updateStats(body = body)
         val document = saving.opened ?: return
         autosaveJob?.cancel()
 
@@ -439,7 +435,8 @@ class EditorViewModel(
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return
         val body = buffer.text.toString()
-        if (body == document.body || state.value.isSaveBlocked) return
+        val isNothingToSave = body == document.body || state.value.isSaveBlocked
+        if (isNothingToSave) return
 
         saving.write(
             path = path,
