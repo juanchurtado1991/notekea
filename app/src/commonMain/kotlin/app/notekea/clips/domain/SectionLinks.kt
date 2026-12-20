@@ -93,9 +93,6 @@ data class SectionLinks(
             option = RegexOption.IGNORE_CASE
         )
 
-        // A copy of a page for machines: the same page, by another name.
-        private val COPY = Regex(pattern = "\\.(md|txt|html?)$", option = RegexOption.IGNORE_CASE)
-
         // "/2026/11/11/eeuu/": a news site's day, whose pages are other stories, not a section (CNN, 2026-11-11).
         private val DATED = Regex(pattern = "/\\d{4}/\\d{1,2}/")
 
@@ -264,7 +261,7 @@ data class SectionLinks(
         fun wordsOf(url: String): String = url
             .substringAfter(delimiter = "://")
             .substringAfter(delimiter = '/')
-            .replace(COPY, replacement = "")
+            .replace(PageAddress.COPY, replacement = "")
             .split('/', '-', '_')
             .filter {
                 it.isNotEmpty() &&
@@ -287,12 +284,11 @@ data class SectionLinks(
             origin: String
         ): String = normalized(path = url.removePrefix(prefix = origin))
 
-        // A page's path as one name, however it is written: "/docs/a/", "/docs/a.md", "/docs/_llms/a.txt".
-        private fun normalized(path: String): String = path
-            .replace(oldValue = "/_llms/", newValue = "/")
-            .replace(COPY, replacement = "")
-            .removeSuffix(suffix = "/index")
-            .trimEnd('/')
+        // Compared with the folder as the site writes it, so in its case.
+        private fun normalized(path: String): String = PageAddress.keyOf(
+            address = path,
+            isCaseKept = true
+        )
 
         private fun none(prefix: String) = SectionLinks(
             prefix = prefix,

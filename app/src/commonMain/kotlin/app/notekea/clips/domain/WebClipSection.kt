@@ -18,16 +18,26 @@ object WebClipSection {
     private const val SHARED_SHARE_DIVISOR = 5
     private val SITE_SUFFIX = Regex(pattern = "\\s[-|–—]\\s[^-|–—]+$")
 
-    /** Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). */
+    /**
+     * Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). The index and the folder of its
+     * pages are named [name], by default as [nameOf] names them.
+     */
     fun notesOf(
         done: SectionStep.Done,
         today: String,
-        levels: Int = 1
+        levels: Int = 1,
+        name: String = nameOf(done = done)
     ): List<Pair<RelativePath, String>> = notesOfCleaned(
         done = cleaned(done = done),
         today = today,
-        levels = levels
+        levels = levels,
+        name = name
     )
+
+    /** The section's title, once [cleaned], as a file name: its index's and its folder's. */
+    fun nameOf(
+        done: SectionStep.Done
+    ): String = WebClipNote.nameOf(title = cleaned(done = done).main.title)
 
     /**
      * [done] without what every page repeats (the site's menu, read as text on some sites) and without the site's
@@ -100,10 +110,10 @@ object WebClipSection {
     private fun notesOfCleaned(
         done: SectionStep.Done,
         today: String,
-        levels: Int
+        levels: Int,
+        name: String
     ): List<Pair<RelativePath, String>> {
-        val folderName = WebClipNote.nameOf(title = done.main.title)
-        val folder = WebClipNote.FOLDER.child(name = folderName.lowercase())
+        val folder = WebClipNote.FOLDER.child(name = name.lowercase())
         val taken = mutableSetOf<String>()
 
         val pages = done.pages.map { clip ->
@@ -155,7 +165,7 @@ object WebClipSection {
             levels = levels
         )
 
-        val main = WebClipNote.pathOf(title = done.main.title) to index
+        val main = WebClipNote.FOLDER.child(name = name + RelativePath.MARKDOWN_EXTENSION) to index
 
         return listOf(main) + pages.map { (path, _, text) ->
             path to text
@@ -163,7 +173,7 @@ object WebClipSection {
     }
 
     // "Axiom", then "Axiom 2" when two pages have one title.
-    private fun uniqueName(wanted: String, taken: MutableSet<String>): String {
+    internal fun uniqueName(wanted: String, taken: MutableSet<String>): String {
         var name = wanted
         var number = 1
 

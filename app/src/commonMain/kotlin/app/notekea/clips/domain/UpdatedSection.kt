@@ -106,7 +106,7 @@ internal class UpdatedSection(
         if (!isSection) return emptyList()
 
         val known = (section.notes.map { it.source } + read.map { it.url })
-            .map { WebSourceNote.keyOf(url = it) }
+            .map { PageAddress.keyOf(address = it) }
             .toMutableSet()
 
         val linked = tools
@@ -115,17 +115,17 @@ internal class UpdatedSection(
                 levels = WebSourceNote.levelsOf(text = index.text)
             )
             .filter {
-                WebSourceNote.keyOf(url = it) !in known
+                PageAddress.keyOf(address = it) !in known
             }
-            .distinctBy { WebSourceNote.keyOf(url = it) }
+            .distinctBy { PageAddress.keyOf(address = it) }
 
         return linked.mapNotNull { url ->
             onPage(url)
             val clip = tools.clipOf(url = url) ?: return@mapNotNull null
 
             // Where the link ended, once followed: a page a note already has, or one two links led to.
-            val isNew = known.add(WebSourceNote.keyOf(url = clip.url))
-            known += WebSourceNote.keyOf(url = url)
+            val isNew = known.add(PageAddress.keyOf(address = clip.url))
+            known += PageAddress.keyOf(address = url)
             clip.takeIf { isNew }
         }
     }
@@ -164,14 +164,7 @@ internal class UpdatedSection(
         val written = clips.mapNotNull { clip ->
             val wanted = WebClipNote.nameOf(title = clip.title)
             if (wanted.lowercase() in deleted) return@mapNotNull null
-            var name = wanted
-            var number = 1
-
-            while (!taken.add(name.lowercase())) {
-                number++
-                name = "$wanted $number"
-            }
-
+            val name = WebClipSection.uniqueName(wanted = wanted, taken = taken)
             val path = section.folder.child(name = "$name${RelativePath.MARKDOWN_EXTENSION}")
 
             val isWritten = tools.create(

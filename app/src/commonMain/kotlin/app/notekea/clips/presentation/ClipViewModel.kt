@@ -11,13 +11,10 @@ import app.notekea.clips.domain.SectionStep
 import app.notekea.clips.domain.UpdateStep
 import app.notekea.clips.domain.UpdateWebSourcesUseCase
 import app.notekea.clips.domain.WebClip
-import app.notekea.clips.domain.WebClipNote
-import app.notekea.clips.domain.WebClipSection
+import app.notekea.clips.domain.WebClipWriter
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.presentation.BaseViewModel
@@ -36,8 +33,7 @@ class ClipViewModel(
     private val clipSection: ClipSectionUseCase,
     private val describeSection: DescribeSectionUseCase,
     private val updateWebSources: UpdateWebSourcesUseCase,
-    private val noteContentStore: NoteContentStore,
-    private val noteFileOperations: NoteFileOperations,
+    private val webClipWriter: WebClipWriter,
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val automatic: AutomaticWebUpdate
@@ -240,86 +236,30 @@ class ClipViewModel(
     }
 
     private suspend fun written(clip: WebClip) {
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = WebClipNote.FOLDER)
-
-        val path = freePath(wanted = WebClipNote.pathOf(title = clip.title))
-
-        val isSaved = isWritten(
-            path = path,
-            text = WebClipNote.textOf(clip, today())
-        )
-
-        if (!isSaved) return writeFailed()
-
-        reduce { ClipState() }
-        emit(effect = ClipEffect.Opened(path = path))
+        val path = webClipWriter.page(vaultPath = vaultPath, clip = clip, today = today())
+        opened(path = path)
     }
 
-    // The code review of 2026-11-22: a note the disk refused was taken as written, and the dialog closed on nothing.
-    private suspend fun isWritten(path: RelativePath, text: String): Boolean {
-        val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
-        if (created is Outcome.Failure) return false
-        val saved = noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
-        if (saved is Outcome.Success) return true
-        noteFileOperations.deleteEmptyFile(vaultPath = vaultPath, path = path)
-        return false
-    }
-
-    // The dialog stays open and says so; no note is opened.
-    private fun writeFailed() = reduce {
-        it.copy(step = null, progress = null, hasWriteFailed = true)
-    }
-
-    // The page as the index of its folder of pages, both under a name no note or folder has yet ("Overview 2").
     private suspend fun written(done: SectionStep.Done) {
-        var title = done.main.title
-        var number = 1
-
-        while (isTaken(title = title)) {
-            number++
-            title = "${done.main.title} $number"
-        }
-
-        val notes = WebClipSection.notesOf(
-            done = done.copy(main = done.main.copy(title = title)),
+        val path = webClipWriter.section(
+            vaultPath = vaultPath,
+            done = done,
             today = today(),
             levels = levels
         )
 
         levels = 1
-
-        val folder = WebClipNote.FOLDER.child(name = WebClipNote.nameOf(title = title).lowercase())
-
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = WebClipNote.FOLDER)
-
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
-
-        val isSaved = notes.all { (path, text) -> isWritten(path = path, text = text) }
-
-        if (!isSaved) return writeFailed()
-
-        reduce { ClipState() }
-        emit(effect = ClipEffect.Opened(path = notes.first().first))
+        opened(path = path)
     }
 
-    private suspend fun isTaken(title: String): Boolean {
-        val note = WebClipNote.pathOf(title = title)
-        val folder = WebClipNote.FOLDER.child(name = WebClipNote.nameOf(title = title).lowercase())
-        val isNote = noteFileOperations.exists(vaultPath, note)
-        return isNote || noteFileOperations.exists(vaultPath, folder)
-    }
-
-    // "Title.md", or "Title 2.md" and on when a note of that name is there already.
-    private suspend fun freePath(wanted: RelativePath): RelativePath {
-        var number = 1
-        var path = wanted
-
-        while (noteFileOperations.exists(vaultPath = vaultPath, path = path)) {
-            number++
-            path = WebClipNote.FOLDER.child(name = "${wanted.nameWithoutExtension} $number${RelativePath.MARKDOWN_EXTENSION}")
+    // The note written opened, or the dialog stays open and says the disk refused it.
+    private fun opened(path: RelativePath?) {
+        if (path == null) {
+            return reduce { it.copy(step = null, progress = null, hasWriteFailed = true) }
         }
 
-        return path
+        reduce { ClipState() }
+        emit(effect = ClipEffect.Opened(path = path))
     }
 
     private fun today(): String = CalendarDate.today(
