@@ -110,6 +110,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   block is no list, a callout's header is no part of a card's sentence, a table with an escaped pipe (`\|`) is
   summed, a note wrapped in `~~~` by the model is unwrapped, a property block after a byte order mark is one, and a
   link reads as it shows in the vault's overview.
+- The rest of the app reads by that grammar as well: a link whose text holds escaped brackets (`[C\[1\]](<C[1].md>)`)
+  is found and renamed, the document viewer leaves out a table's rule however it is written (`|---|---|`), a task the
+  chat writes with no space after its box (`[ ]Buy milk`) no longer keeps it in its text, sums of a table whose rows
+  leave out their closing pipe keep their columns, the chat's draft shows `[[Arepas|]]` as "Arepas", a study card
+  rewritten in its note keeps its list's own marker, and a memory section headed `## Sources ##` is read as Sources.
+- Connecting a vault to sync when the keychain refuses the token no longer leaves the status bar turning.
 - The chat finds a task, a line or a note only by whole words of its name: "tea" no longer picks "Steak", and a
   name several notes or folders share is asked by its whole path instead of taking the first.
 - A new note of pasted text keeps it as written: its headings, code comments and links are no longer dropped.
