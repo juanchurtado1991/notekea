@@ -1,5 +1,7 @@
 package app.notekea.charts.domain
 
+import app.notekea.core.domain.markdown.LineMarks
+
 /**
  * A chart as the chat writes it, a line each: a step alone, or arrows from step to step ("A -> B", `-->`, `→`), an
  * answer its arrow's label ("¿Pagó? -> Enviar: sí"); with no arrow, steps under headings are groups ([ChartGroups]).
@@ -9,8 +11,9 @@ object ChartScript {
     private const val LABEL = ": "
     private const val QUESTION = "?"
     private const val CHAINS = ";"
-    private val MARKS = Regex(pattern = "^\\s*(?:[-*•]|\\d+[.)])\\s+")
-    private val HEADING = Regex(pattern = "^\\s*(#{1,6})\\s+(.+)$")
+
+    // A bullet the chat writes that is no Markdown's; a list's own marker is read by LineMarks.
+    private val PLAIN_BULLET = Regex(pattern = "^\\s*•\\s+")
     private const val HASH = '#'
 
     // Two kinds at least, each with an idea, make groups: a title over plain steps is still a flowchart.
@@ -18,25 +21,47 @@ object ChartScript {
 
     /** The chart [script] describes; null when it names no step. */
     fun chartOf(script: String): Chart? {
-        val lines = script.lines().map { it.replace(regex = MARKS, replacement = "") }
+        val lines = script.lines().map(::unmarked)
         val isFlow = lines.any { ARROW.containsMatchIn(input = it) }
         val groups = if (isFlow) emptyList() else groupsOf(lines = lines)
         if (groups.size >= MIN_GROUPS) return ChartGroups.of(groups = groups)
 
         // With arrows, or with too few kinds, a heading is no step: steps follow each other ([ChartLayout]).
-        return flowOf(lines = lines.filterNot { HEADING.matches(input = it) })
+        return flowOf(
+            lines = lines.filterNot {
+                titleOf(line = it) != null
+            }
+        )
+    }
+
+    // [line] without its list marker or bullet.
+    private fun unmarked(line: String): String {
+        val marks = LineMarks.of(line = line)
+
+        return if (marks.isListItem) {
+            marks.text
+        } else {
+            line.replace(regex = PLAIN_BULLET, replacement = "")
+        }
+    }
+
+    // A heading's level and title; null for a line that is no heading or has no title.
+    private fun titleOf(line: String): Pair<Int, String>? {
+        val marks = LineMarks.of(line = line)
+        val title = marks.headingTitle
+        val isTitled = marks.isSectionHeading && title.isNotEmpty()
+
+        return if (isTitled) {
+            marks.headingLevel to title
+        } else {
+            null
+        }
     }
 
     // The ideas under each heading of the kinds' level, the one most headings have ("##" four times under a "#"
     // title): lines before the first, under a heading of another level, and headings with none are left out.
     private fun groupsOf(lines: List<String>): List<ChartGroups.Group> {
-        val levels = lines.mapNotNull {
-            HEADING
-                .find(input = it)
-                ?.groupValues
-                ?.get(1)
-                ?.length
-        }
+        val levels = lines.mapNotNull { titleOf(line = it)?.first }
 
         val level = levels
             .groupingBy { it }
@@ -48,18 +73,15 @@ object ChartScript {
         var isKind = false
 
         lines.forEach { line ->
-            val heading = HEADING.find(input = line)
+            val heading = titleOf(line = line)
             val item = line.trim()
             val isIdea = isKind && item.any { it != HASH }
 
             if (heading != null) {
-                isKind = heading.groupValues[1].length == level
+                isKind = heading.first == level
 
                 if (isKind) {
-                    groups += ChartGroups.Group(
-                        name = heading.groupValues[2].trim(),
-                        items = emptyList()
-                    )
+                    groups += ChartGroups.Group(name = heading.second, items = emptyList())
                 }
             } else if (isIdea) {
                 groups[groups.lastIndex] = groups.last().let { it.copy(items = it.items + item) }
@@ -78,7 +100,7 @@ object ChartScript {
 
         lines
             .flatMap { chainsOf(line = it) }
-            .map { it.replace(regex = MARKS, replacement = "").trim() }
+            .map { unmarked(line = it).trim() }
             .filter { it.isNotEmpty() }
             .forEach { line ->
                 // An arrow with nothing before it leaves the last step written alone, or the one the last arrow left:
