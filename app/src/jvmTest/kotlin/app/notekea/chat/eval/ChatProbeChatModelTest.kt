@@ -42,7 +42,6 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.LuceneVectorIndex
 import app.notekea.core.notes.data.NioNoteFileAttributes
@@ -431,7 +430,7 @@ class ChatProbeChatModelTest {
 
     private suspend fun notesOf(vault: File, scanner: OkioNoteScanner): List<NoteEntry> {
         val listing = (scanner.scan(vaultPath = vault.path) as Outcome.Success).value
-        val reader = OkioNoteMetadataReader(fileSystem, dispatchers, GhostFrontmatterParser())
+        val reader = OkioNoteMetadataReader(fileSystem, dispatchers)
 
         val documents = listing.attachments.filter {
             DocumentFormat.of(path = it.path) != null

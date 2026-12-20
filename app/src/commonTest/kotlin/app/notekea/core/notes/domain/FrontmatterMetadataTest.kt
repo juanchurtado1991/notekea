@@ -1,11 +1,12 @@
-package app.notekea.core.notes.data
+package app.notekea.core.notes.domain
 
-import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class GhostFrontmatterParserTest {
-    private val parser = GhostFrontmatterParser()
+/** The names a note goes by, read from its frontmatter: tags, aliases and title, each key on its own. */
+class FrontmatterMetadataTest {
+    private val reader = FrontmatterReader()
 
     @Test
     fun `title, flow and block lists are read`() {
@@ -24,7 +25,7 @@ class GhostFrontmatterParserTest {
                 aliases = listOf("Prices", "Café prices"),
                 title = "Pricing ideas"
             ),
-            actual = parser.parse(yaml = yaml)
+            actual = parse(yaml = yaml)
         )
     }
 
@@ -42,7 +43,7 @@ class GhostFrontmatterParserTest {
                 aliases = listOf("Arepa", "Arepas reina"),
                 title = null
             ),
-            actual = parser.parse(yaml = yaml)
+            actual = parse(yaml = yaml)
         )
     }
 
@@ -63,7 +64,7 @@ class GhostFrontmatterParserTest {
                 aliases = listOf("Prices"),
                 title = "Pricing ideas"
             ),
-            actual = parser.parse(yaml = yaml)
+            actual = parse(yaml = yaml)
         )
     }
 
@@ -83,7 +84,7 @@ class GhostFrontmatterParserTest {
 
         assertEquals(
             expected = NoteMetadata(tags = listOf("garden"), aliases = emptyList(), title = "2026"),
-            actual = parser.parse(yaml = yaml)
+            actual = parse(yaml = yaml)
         )
     }
 
@@ -98,12 +99,12 @@ class GhostFrontmatterParserTest {
 
         assertEquals(
             expected = NoteMetadata.NONE,
-            actual = parser.parse(yaml = yaml)
+            actual = parse(yaml = yaml)
         )
 
         assertEquals(
             expected = "Kept",
-            actual = parser.parse(yaml = "tags: {a: b}\ntitle: Kept").title
+            actual = parse(yaml = "tags: {a: b}\ntitle: Kept").title
         )
     }
 
@@ -111,7 +112,19 @@ class GhostFrontmatterParserTest {
     fun `duplicates and empty entries are dropped`() {
         assertEquals(
             expected = listOf("a", "b"),
-            actual = parser.parse(yaml = "tags: [a, \"#a\", \"\", b, a]").tags
+            actual = parse(yaml = "tags: [a, \"#a\", \"\", b, a]").tags
         )
     }
+
+    @Test
+    fun `a comment, a null and items written at the key's own indent are read as YAML reads them`() {
+        val yaml = "tags: #recipe\naliases:\n- Arepa\n-\n- \"Arepas, reina\"\ntitle: ~"
+
+        assertEquals(
+            expected = NoteMetadata(tags = emptyList(), aliases = listOf("Arepa", "Arepas, reina"), title = null),
+            actual = parse(yaml = yaml)
+        )
+    }
+
+    private fun parse(yaml: String): NoteMetadata = reader.metadataOf(header = "---\n$yaml\n---\n")
 }
