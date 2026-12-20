@@ -5,9 +5,8 @@ import app.notekea.core.notes.domain.NoteMetadata
 
 /**
  * Reads a note's frontmatter as properties, each typed by what its text shows, as Obsidian does: a list, `true` or
- * `false`, a number, a date (`YYYY-MM-DD`) or text. Nested values and multi-line text are [PropertyValue.Other], kept
- * for the source view; lines that are not YAML properties make it [FrontmatterContent.Invalid]. [metadataOf] reads the
- * names a note goes by (tags, aliases, title) from the same blocks.
+ * `false`, a number, a date (`YYYY-MM-DD`) or text; other values are [PropertyValue.Other], lines that are not YAML
+ * properties make it [FrontmatterContent.Invalid]. [metadataOf] reads the note's tags, aliases and title.
  */
 class FrontmatterReader {
     private val momentFormat = MomentFormat()
@@ -27,10 +26,9 @@ class FrontmatterReader {
     }
 
     /**
-     * What [header]'s frontmatter says the note is filed under and called: its tags (`tags`, or the legacy `tag`), its
-     * aliases (`aliases`, `alias`) and its title, keys read whatever their case. Each key is read on its own, as YAML
-     * reads it: one of the wrong shape (a map, an unclosed list, a comment) is left out, never the others. A list gives
-     * its items; text is split, tags at commas and spaces and aliases at commas; tags lose their `#`.
+     * The tags (`tags`, `tag`), aliases (`aliases`, `alias`) and title of [header], keys in any case, each read on its
+     * own as YAML reads it: one of the wrong shape (a map, an unclosed list, a comment) is left out, never the others.
+     * A list gives its items; text is split, tags at commas and spaces, aliases at commas; tags lose their `#`.
      */
     fun metadataOf(header: String): NoteMetadata {
         val blocks = FrontmatterBlocks.of(header = header)?.blocks.orEmpty()

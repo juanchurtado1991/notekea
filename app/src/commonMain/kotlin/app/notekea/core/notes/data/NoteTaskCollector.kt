@@ -13,9 +13,8 @@ import app.notekea.core.notes.domain.tasks.TaskMarker
 
 /**
  * Collects the [tasks] of a note's body read line by line ([TaskFinder]), each with the heading above it and its date:
- * the Tasks plugin's `📅 2026-11-02`, or else a date written in its text, not in a link or code. A note's text is read
- * once for all of what the cache keeps, so this sees its lines as they pass; it keeps where it is, so it lives in data,
- * held only inside one read.
+ * the Tasks plugin's `📅 2026-11-02`, or else a date written in its text. It sees a note's lines as they pass and keeps
+ * its place between them, so it lives in data, held only inside one read.
  */
 class NoteTaskCollector {
     private val finder = TaskFinder()

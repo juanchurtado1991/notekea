@@ -41,7 +41,8 @@ class TableText private constructor(
             // The code review of 2026-11-22: lines were also cut at `\r`, so a row after `\r\n` started one early.
             val lines = content.split(NEW_LINE)
 
-            if (lines.size < 2 || MarkdownPatterns.WIKI_EMBED_OPEN in content) return null
+            val isNoTable = lines.size < 2 || MarkdownPatterns.WIKI_EMBED_OPEN in content
+            if (isNoTable) return null
 
             var lineStart = 0
 
