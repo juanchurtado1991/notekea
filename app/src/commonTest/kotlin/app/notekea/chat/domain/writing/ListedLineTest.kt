@@ -34,12 +34,14 @@ class ListedLineTest {
     // The review of 2026-12-19 (T11): a list numbered past an Int threw while the append was composed.
     @Test
     fun `a line under a list numbered with many digits takes the next number`() {
-        val written = listOf("9. Mix\n10. Fold", "9999999998. Mix\n9999999999. Fold").map {
-            ListedLine.of(text = "Rest it", body = it)
-        }
+        // Ten digits make no list item, as CommonMark reads it (LineMarks): that list is a paragraph.
+        val written =
+            listOf("9. Mix\n10. Fold", "99999998. Mix\n99999999. Fold", "9999999998. Mix\n9999999999. Fold").map {
+                ListedLine.of(text = "Rest it", body = it)
+            }
 
         assertEquals(
-            expected = listOf("11. Rest it", "10000000000. Rest it"),
+            expected = listOf("11. Rest it", "100000000. Rest it", "Rest it"),
             actual = written
         )
     }

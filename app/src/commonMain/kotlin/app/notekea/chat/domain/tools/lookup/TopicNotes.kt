@@ -2,6 +2,8 @@ package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -25,9 +27,9 @@ internal object TopicNotes {
 
         val tags = note.allTags.map { it.lowercase() }.toSet()
 
-        val linked = LINK
-            .findAll(input = text)
-            .mapNotNull { context.noteNamed(name = it.groupValues[1].trim()) }
+        val linked = MarkdownPatterns
+            .notesLinkedIn(text = text)
+            .mapNotNull { context.noteNamed(name = it) }
             .toSet()
 
         val near = context.looked.filter { other ->
@@ -58,14 +60,11 @@ internal object TopicNotes {
     // told to read the other meetings, a model puts their decisions in it.
     // A heading that links a note says something: an index's "## [[Basil]]".
     private fun isBlank(text: String): Boolean = text.lines().all { line ->
-        val isBareHeading =
-            HEADING.containsMatchIn(input = line) && !LINK.containsMatchIn(input = line)
-
+        val isLinked = MarkdownPatterns.WIKI_LINK.containsMatchIn(input = line)
+        val isBareHeading = LineMarks.of(line = line).isHeading && !isLinked
         isBareHeading || line.none { it.isLetterOrDigit() }
     }
 
-    private val HEADING = Regex(pattern = "^\\s*#{1,6}\\s")
-    private val LINK = Regex(pattern = "\\[\\[([^\\]|#^]+)")
     private const val MOST = 3
 
     // A tag on most of the vault ("#journal" on every day) says nothing of the topic.

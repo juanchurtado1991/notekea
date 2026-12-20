@@ -1,22 +1,19 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
+
 /**
  * One short line added to a note that ends in a list is written as its next item, the page it is from linked in it,
  * not as a paragraph of its own under the list.
  */
 internal object ListedLine {
-    private val ITEM = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s.*\\S")
-    private val NUMBERED = Regex(pattern = "^(\\d+)([.)]\\s+)")
-    private val LINK = Regex(pattern = "^\\[[^\\]]+]\\(https?://\\S+\\)$")
+    private const val WEB = "http"
 
     // Words, bold or not, a link or a quoted title: never a heading, a table's row, a picture, a tag nor a callout.
     private val WORDS = Regex(pattern = "^(?:\\*\\*|\\[|[\"“«¿¡])*[\\p{L}\\p{N}].*")
 
-    private val BOX = Regex(pattern = "\\[.]\\s+")
     private val ENDED = Regex(pattern = "(\\d{4}-\\d{2}-\\d{2}|\\^[\\w-]+)$")
-
-    private val BULLET = Regex(pattern = "^[-*+]\\s+(?!\\[.]\\s)\\S.*")
-    private val LINKED_BOX = Regex(pattern = "^[-*+]\\s+\\[.]\\s+\\[.*")
 
     private const val ITEMS = 2
     private const val MOST = 160
@@ -39,20 +36,45 @@ internal object ListedLine {
 
         // A sentence is a remark, never one more thing of the list: "- Ana recommended it." is no task.
         val isBullets = lines.all {
-            BULLET.matches(input = it) &&
+            val marks = outerItemOf(line = it)
+
+            marks != null &&
+                !marks.isNumbered &&
+                !marks.isTask &&
                 it.length <= MOST &&
                 !it.trimEnd().endsWith(char = '.')
         }
 
         val isBoxes = last.size == ITEMS && last.all {
-            LINKED_BOX.matches(input = it)
+            val marks = outerItemOf(line = it)
+
+            marks != null &&
+                !marks.isNumbered &&
+                marks.isTask &&
+                marks.text.startsWith(prefix = "[")
         }
 
         if (!isBullets || !isBoxes) return null
 
         return lines.joinToString(separator = "\n") {
-            marksAfter(item = last.last()) + it.drop(n = 2).trim()
+            marksAfter(item = last.last()) + LineMarks.of(line = it).text.trim()
         }
+    }
+
+    // [line] as an item at its start, of the list a note ends in, with words of its own; null for any other line.
+    private fun outerItemOf(line: String): LineMarks? = LineMarks.of(line = line).takeIf {
+        it.isListItem &&
+            it.blockStart == 0 &&
+            it.text.isNotBlank()
+    }
+
+    // An address of the web as a link of its own: "[Hotel Baixa](https://…)".
+    private fun isWebLink(line: String): Boolean {
+        val link = MarkdownPatterns.MARKDOWN_LINK.matchEntire(input = line) ?: return false
+
+        return link.groupValues[MarkdownPatterns.EMBED_GROUP].isEmpty() &&
+            link.groupValues[MarkdownPatterns.TEXT_GROUP].isNotEmpty() &&
+            link.groupValues[MarkdownPatterns.MARKDOWN_TARGET_GROUP].startsWith(prefix = WEB)
     }
 
     private fun itemOf(text: String, body: String): String {
@@ -63,7 +85,7 @@ internal object ListedLine {
         val isOne = lines.size == 1 || (
             lines.size == 2 &&
                 link != null &&
-                LINK.matches(input = link)
+                isWebLink(line = link)
             )
 
         val last = body
@@ -71,9 +93,9 @@ internal object ListedLine {
             .filter { it.isNotBlank() }
             .takeLast(n = ITEMS)
 
-        val isList = last.size == ITEMS && last.all { ITEM.matches(input = it) }
+        val isList = last.size == ITEMS && last.all { outerItemOf(line = it) != null }
 
-        val isItem = ITEM.matches(input = line)
+        val isItem = outerItemOf(line = line) != null
         val isShort = line.length <= MOST && (isItem || WORDS.matches(input = line))
 
         if (!isOne ||
@@ -98,17 +120,25 @@ internal object ListedLine {
     // The marks of the item after [item]: the next number, and an open box only in a list of links ("- [x] [[Dune]]"):
     // "the hotel is Hotel Baixa" under two tasks is no task of its own.
     private fun marksAfter(item: String): String {
-        val marks = LineEdit.marksOf(line = item)
-        val isLinked = LineEdit.textOf(line = item).startsWith(prefix = "[")
+        val marks = LineMarks.of(line = item)
+        val isLinked = marks.text.startsWith(prefix = "[")
+        val marker = marks.marker
 
-        return NUMBERED
-            .replace(input = marks) { found ->
-                "${nextOf(number = found.groupValues[1])}${found.groupValues[2]}"
-            }
-            .replace(
-                regex = BOX,
-                replacement = if (isLinked) "[ ] " else ""
-            )
+        val next = if (marks.isNumbered) {
+            nextOf(number = marker.dropLast(n = 1)) + marker.last()
+        } else {
+            marker
+        }
+
+        val box = if (marks.isTask && isLinked) "[ ] " else ""
+        val start = marks.blockStart
+
+        val gap = item.substring(
+            startIndex = start + marker.length,
+            endIndex = marks.boxStart
+        )
+
+        return item.substring(startIndex = 0, endIndex = start) + next + gap + box
     }
 
     // The number after [number], counted on its digits: one of ten digits or more is no Int.

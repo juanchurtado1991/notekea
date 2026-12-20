@@ -1,6 +1,11 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.writing.NoteProperties
+import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.notes.domain.NoteEntry
@@ -28,17 +33,12 @@ object OverviewPrompt {
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
     private val DATED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
-    private val LINE_MARKS =
-        Regex(pattern = "^(?:>\\s*)*(?:\\[![^\\]]*][+-]?\\s*)?(?:[-*+]\\s+|\\d+[.)]\\s+)?")
-    private val TABLE_RULE = Regex(pattern = "^[\\s:|-]*-[\\s:|-]*$")
     private val CELL_EDGE = Regex(pattern = "\\s*\\|\\s*")
     private val DROPPED = Regex(
-        pattern = "(?s)```.*?(?:```|$)|%%.*?%%|<%.*?%>|<[^>\\n]+>|!\\[\\[[^\\]]*]]|!\\[[^\\]]*]\\([^)]*\\)"
+        pattern = "(?s)%%.*?%%|<%.*?%>|<[^>\\n]+>|${MarkdownPatterns.WIKI_EMBED.pattern}|" +
+            MarkdownPatterns.MARKDOWN_EMBED.pattern
     )
-    private val WEB_LINK = Regex(pattern = "\\[([^\\]]+)]\\([^)]*\\)")
     private val EMPHASIS = Regex(pattern = "\\*{2,}|_{2,}|~~|==")
-    private val RULE = Regex(pattern = "^[-*_\\s]{3,}$")
-    private val LINK = Regex(pattern = "!?\\[\\[([^\\]|#]+)[^\\]]*]]")
 
     /**
      * The messages for [question], which asks [kinds] of the vault of [notes]: its map, with the [texts] begun, and
@@ -196,15 +196,17 @@ object OverviewPrompt {
     // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
     // by its words. A task keeps its box, done or open: without it, "A done task" reads as one to do.
     private fun saidOf(text: String, length: Int): String {
+        val fences = FenceTracker()
+
+        val prose = text
+            .lines()
+            .filterNot { fences.read(text = it) }
+            .joinToString(separator = "\n")
+
         val words = DROPPED
-            .replace(input = text, replacement = "\n")
+            .replace(input = prose, replacement = "\n")
             .lineSequence()
-            .map { line ->
-                LINE_MARKS.replace(
-                    input = line.trim(),
-                    replacement = ""
-                )
-            }
+            .map(::unmarked)
             .filter { line -> isSaid(line = line) }
             .take(n = MOST_LINES)
             .map { line ->
@@ -213,17 +215,25 @@ object OverviewPrompt {
                     .replace(regex = CELL_EDGE, replacement = ", ")
             }
             .joinToString(separator = " ")
-            .replace(regex = LINK, replacement = "$1")
-            .replace(regex = WEB_LINK, replacement = "$1")
+            .let(MarkdownPatterns::withLinksShown)
             .replace(regex = EMPHASIS, replacement = "")
 
         if (words.length <= length) return words
         return words.take(n = length).substringBeforeLast(delimiter = ' ') + "…"
     }
 
+    // [line] past its quote marks, a callout's header and a list's marker; a task's box and a heading's marks stay.
+    private fun unmarked(line: String): String {
+        val marks = LineMarks.of(line = line)
+        val start = if (marks.isListItem) marks.boxStart else marks.blockStart
+        return line.substring(startIndex = start).trim()
+    }
+
     // A line that says something: not blank, not a heading or a tag, not a table's rule.
     private fun isSaid(line: String): Boolean {
-        val isRule = TABLE_RULE.matches(input = line) || RULE.matches(input = line)
+        val isRule =
+            TableRow.isDelimiterRow(line = line) || MarkdownSyntax.RULE_LINE.matches(input = line)
+
         val isMark = line.startsWith(prefix = "#") || isRule
         return line.isNotBlank() && !isMark
     }

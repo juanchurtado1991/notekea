@@ -18,6 +18,7 @@ import app.notekea.chat.domain.understand.AskedChange.PROPERTY
 import app.notekea.chat.domain.understand.AskedChange.RENAME
 import app.notekea.chat.domain.understand.AskedChange.TAG
 import app.notekea.chat.domain.writing.PastedText
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -106,7 +107,10 @@ internal object AskedOtherwise {
 
         return step.kind == ActionKind.APPEND_TEXT &&
             place.isNotEmpty() &&
-            text.lines().any { it.startsWith(prefix = "#") && it.trim('#', ' ', ':') == place }
+            text.lines().any { line ->
+                val marks = LineMarks.of(line = line)
+                marks.isSectionHeading && marks.headingTitle.trim(' ', ':') == place
+            }
     }
 
     /** What the model is told when a call of [kind] answers none of the changes [asked], else null. */
