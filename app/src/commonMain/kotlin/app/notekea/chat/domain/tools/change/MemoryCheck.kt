@@ -3,6 +3,8 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemoryNote
 
+import app.notekea.core.notes.domain.TextFolder
+
 /**
  * What a line of the memory must be before it is proposed (`docs/agent-memory.md`, layers 1 and 2), checked with no
  * model call: from the person's own words, one short fact, nothing secret, guessed or permitting, and a note or a
@@ -39,9 +41,9 @@ object MemoryCheck {
      * what they [said] (layer 1). A line made of a page's or a note's text is not.
      */
     fun isFromPerson(line: String, said: String): Boolean {
-        val spoken = MemoryLines.wordsOf(text = said).toSet()
+        val spoken = TextFolder.words(text = said).toSet()
 
-        val own = MemoryLines.wordsOf(
+        val own = TextFolder.words(
             text = line.replace(regex = NAMED, replacement = " ")
         )
 

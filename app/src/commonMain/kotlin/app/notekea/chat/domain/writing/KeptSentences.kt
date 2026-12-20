@@ -42,16 +42,14 @@ internal object KeptSentences {
     }
 
     // A sentence's words, folded, of four letters or more: the ones a rewrite has no reason to change.
-    private fun wordsOf(text: String): List<String> = WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .map { it.value }
-        .filter { it.length >= SHORTEST }
-        .toList()
+    private fun wordsOf(text: String): List<String> = TextFolder.words(
+        text = text,
+        minLength = SHORTEST
+    )
 
     private const val SHORTEST = 4
 
     // A sentence of three such words or more: a running header ("Contract Page 2 of 13") is no sentence to keep.
     private const val LEAST_WORDS = 3
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+")
 }

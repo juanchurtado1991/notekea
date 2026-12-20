@@ -14,7 +14,6 @@ internal object PropertyPassages {
     private const val MAX_PASSAGES = 8
     private const val MIN_WORD = 3
     private const val STEM = 4
-    private val NOT_A_LETTER = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
     // Words are compared without accents, so "cafe" names "Café" and "dueño" is the "duen" above.
 
@@ -80,8 +79,8 @@ internal object PropertyPassages {
         .map { TextFolder.fold(text = it) }
         .toSet()
 
-    private fun wordsOf(text: String): List<String> = TextFolder
-        .fold(text = text)
-        .split(NOT_A_LETTER)
-        .filter { it.length >= MIN_WORD }
+    private fun wordsOf(text: String): List<String> = TextFolder.words(
+        text = text,
+        minLength = MIN_WORD
+    )
 }

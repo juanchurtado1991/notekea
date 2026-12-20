@@ -55,13 +55,9 @@ internal object GeneralPart {
         return long.startsWith(prefix = short) && long.length - short.length <= PLURAL_LETTERS
     }
 
-    private fun wordsOf(text: String): Set<String> = WORD
-        .findAll(input = TextFolder.fold(text = text))
-        .map { it.value }
-        .filter { it.length >= MIN_LETTERS }
-        .toSet()
+    private fun wordsOf(text: String): Set<String> =
+        TextFolder.words(text = text, minLength = MIN_LETTERS, withDigits = false).toSet()
 
-    private val WORD = Regex(pattern = "\\p{L}+")
     private const val MIN_LETTERS = 4
     private const val PLURAL_LETTERS = 2
 

@@ -40,11 +40,7 @@ class WebQuery(
         return query.takeIf { isTheirs }
     }
 
-    private fun wordsOf(text: String): List<String> = TextFolder
-        .fold(text = text)
-        .lowercase()
-        .split(NOT_WORD)
-        .filter { it.isNotEmpty() }
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text = text)
 
     private fun messagesOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
@@ -62,7 +58,6 @@ class WebQuery(
         const val QUERY = "query"
         const val MOST_CHARS = 120
         const val SPARE_TOKENS = 8
-        val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
         val SCHEMA =
             "{\"type\":\"object\",\"properties\":{\"$QUERY\":{\"type\":\"string\",\"maxLength\":$MOST_CHARS}}," +
