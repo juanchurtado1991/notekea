@@ -110,8 +110,8 @@ class LineMarks private constructor(
         private const val BOX_GAP = "(?!\\()[ \\t]*"
         private const val ESCAPE = "\\"
 
-        // A line's first mark escaped, as [escaped] writes it: `1\.`, `2\)`, `\>`, `\-`, `\*`, `\+`.
-        private val ESCAPED_MARK = Regex(pattern = "^[ \\t]*(?:\\d{1,9}\\\\[.)]|\\\\[>*+-])")
+        // Where [escaped] puts its backslash: past the indent and an ordered marker's digits (`1\.`, `\>`, `\[x]`).
+        private val ESCAPE_AT = Regex(pattern = "^[ \\t]*\\d{0,9}")
 
         private val MARKS = marksOf(boxGap = GAP)
         private val MARKS_LOOSE_BOX = marksOf(boxGap = BOX_GAP)
@@ -134,18 +134,26 @@ class LineMarks private constructor(
         )
 
         /**
-         * [words] put where a line's marks are read, their first mark escaped as CommonMark escapes it (`1\. Step`,
-         * `\> quoted`), so they read back whole through [unescaped]; words that open no item nor quote stay as written.
+         * [words] put after a line's [marks], their first mark escaped as CommonMark escapes it (`1\. Step`,
+         * `\> quoted`, `- \[1] Smith`), so they read back whole through [unescaped]; other words stay as written.
          */
-        fun escaped(words: String): String {
-            val marks = of(line = words)
-            if (marks.itemTextStart == 0) return words
-            val lead = marks.indent.length
+        fun escaped(words: String, marks: String = ""): String {
+            val isMarkOpening = of(line = words).itemTextStart > 0
+            val isBoxOpening = of(line = marks + words).itemTextStart > marks.length
+            val isEscapedAlready = unescaped(words = words, marks = marks) != words
 
-            val at = lead + words
-                .drop(n = lead)
-                .takeWhile { it.isDigit() }
-                .length
+            val isEscaped =
+                isMarkOpening ||
+                    isBoxOpening ||
+                    isEscapedAlready
+
+            if (!isEscaped) return words
+
+            val at = ESCAPE_AT
+                .find(input = words)
+                ?.range
+                ?.last
+                ?.plus(other = 1) ?: 0
 
             return words.substring(
                 startIndex = 0,
@@ -153,9 +161,25 @@ class LineMarks private constructor(
             ) + ESCAPE + words.substring(startIndex = at)
         }
 
-        /** [words] as [escaped] wrote them, their first mark as written. */
-        fun unescaped(words: String): String = ESCAPED_MARK.replace(input = words) {
-            it.value.replace(oldValue = ESCAPE, newValue = "")
+        /**
+         * [words] after [marks] as [escaped] wrote them, their first mark as written: its exact inverse, so a backslash
+         * [escaped] would not have written (`\*Note\*:`, `1\.5 kg`, `\-5 C`) stays.
+         */
+        fun unescaped(words: String, marks: String = ""): String {
+            val at = ESCAPE_AT
+                .find(input = words)
+                ?.range
+                ?.last
+                ?.plus(other = 1) ?: 0
+
+            if (!words.startsWith(prefix = ESCAPE, startIndex = at)) return words
+
+            val written = words.removeRange(
+                startIndex = at,
+                endIndex = at + ESCAPE.length
+            )
+
+            return if (escaped(words = written, marks = marks) == words) written else words
         }
 
         /** A heading's [text] without the run of `#` that may close it (`Rent ##`), as [headingTitle] reads it. */
