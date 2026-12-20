@@ -187,7 +187,12 @@ Done:
   no blank, so `^(\w+)\s*==\s*(\w+)$` reads `x==y`. A call with no receiver is read only in an extension of
   `String`, `CharSequence` or `StringBuilder` and in a `with`, `run` or `apply` block (not in a class's own
   members, nor in a `let` whose `it` is not the subject); an `||` chain is read only as tests written side by side
-  on one subject spelled the same (`l.first() == '*' || l.first() == '-'`), not split across values. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
+  on one subject spelled the same (`l.first() == '*' || l.first() == '-'`, each in parentheses or not, `it` in a first
+  char's `let` too), not split across values. A read shape is judged by the names around it: a pipe split only on a
+  line's text (a receiver named `line`, `text`, `title`, `groupValues`) and not by a constant named a separator or
+  delimiter; a star trim only on such a text or with another mark; a pipe read as a link's alias only on a value or
+  by a constant named `link`, `target`, `alias` or `label`. A link's pipe read on a value named otherwise
+  (`inner`, `s`) is not seen: a name is all the test has to tell a link's text from any other. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
   `MarkdownTokens`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
     own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
@@ -427,6 +432,38 @@ Done:
     holding `*` and another marker; `kotlin.text.Regex(…)` and `java.util.regex.Pattern.compile(…)`; a line cut at
     its pipes (`split('|')`); `trim` of `[` and `]` or of `*`. An earlier review's must-not `l.trim('*', ' ')` is a
     must-find now. The new shapes found `AnswerItemsLost`'s `trim(' ', ':', '*')`, now through core.
+- **Tenth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
+  - `Placeholders` read the cells of a row behind a quote's, a callout's or a list item's marks as no row
+    (`> | (Insert the pros here) | 2 |`, the callout's table, `- | (Your name) | 2 |`): the ninth review cut the raw
+    line. It reads the row past those marks by the new `TableRow.rowOf` (`LineMarks.itemTextStart`).
+  - `AnswerItemsLost` read `***Dune***` as "*Dune": the names are read by the new `InlineMarks.boldWordsIn`, bold
+    italic first (`BOLD_ITALIC`), then bold.
+  - `TableRow.isInTable` reads GFM's table: a header over a delimiter row of as many cells, and rows under them; a
+    header on a list item's line holds only rows indented to the item's words.
+    `- | a | b |⏎  | - | - |⏎| 1 | 2 |⏎---` is a table in the item and the title `| 1 | 2 |`; `| [[a|b]] | c |⏎|---|---|⏎| 1 | 2 |⏎---` is no table (three
+    header cells, a link's pipe cutting one in GFM, over two) and one title of three lines, as intellij-markdown and
+    markdown-it read both. The link's pipe is read three ways, now one named parameter, `LinkPipe`:
+    `NO_ROW`, the editor's (`TableText`, `DocumentBlock`, the chat's tables: Obsidian draws no table there unless the
+    pipe is escaped, `\|`), `IN_CELL` (`Placeholders`: the link as it reads) and `CUT` (GFM, for where a table ends
+    under dashes only). The ninth's `isLinkPipeKept = true` is `LinkPipe.IN_CELL`.
+  - `UnderHeadings` read a setext title by its last line, so a section ended between the words of a title of several
+    lines (`x⏎first⏎second⏎---`, the no-table case above); it ends above the title's first line now, its paragraph
+    read up by the new `MarkdownBlocks.isParagraphLine` (no mark, no rule, no underline, no table's row).
+  - `PageCited.namedOf` read `- [La quinta estación]` with its brackets since the ninth review. A lone bracketed
+    title is no link (CommonMark: no reference defined, the brackets are text), so it is punctuation around the
+    words: the line, stripped of its Markdown by `MarkdownLineStripper`, is trimmed of whatever is no letter or digit
+    at its ends, quotes and brackets alike.
+  - Through core: `BrokenLinksFinder` no longer cuts a link's target at `|` (the target is `WIKI_LINK`'s target
+    group, through `LinkFinder`, which holds no alias); `ReadModeLinks` reads a wiki link's target and label by the
+    new `MarkdownPatterns.wikiPartsOf` (a table's `[[A\|b]]` too) instead of joining and cutting them again.
+    Byte-identical; the detector's new link-pipe shape found both.
+  - What the model sees differently: a placeholder in a quoted, callout or list item's table is found again (as
+    before the ninth review); a name in bold italic is told as its words; a bracketed title is cited with its page
+    again; `UnderHeadings` places what the chat adds above a title of several lines, and above a title right after
+    an item's table or under a header of more cells than its delimiter row.
+  - The detector: an `||` chain in parentheses, an extension property (`val String.isQuote get() = …`), a chain in a
+    first char's `let`; the shapes (`ReadShapes`) judged by names: a web address's brackets, a glob's star and a pipe
+    a file names as its separator are none; a pipe read on a link's text is one (`target.substringBefore(ALIAS)`).
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
