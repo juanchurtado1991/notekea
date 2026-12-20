@@ -46,6 +46,25 @@ class VaultActionRunnerFixesTest {
             )
         }
 
+    // The review of 2026-12-20: a box written with no space after it stayed in the task's text ("- [ ] [ ]Buy milk").
+    @Test
+    fun `a task's box written with no space after it and a heading's marks are not its text`() =
+        runTest {
+            store.texts[HOME] = "# Home\n"
+
+            fixture.run(
+                notes,
+                task(text = "[ ]Buy milk"),
+                task(text = "- [x]Buy eggs"),
+                task(text = "# Buy bread")
+            )
+
+            assertEquals(
+                expected = "# Home\n\n- [ ] Buy milk\n- [ ] Buy eggs\n- [ ] Buy bread\n",
+                actual = store.texts[HOME]
+            )
+        }
+
     // Held-out 2 (2026-12-12): "ponle un total a la tabla" had no way to add a row to the table ending Budget 2026.
     @Test
     fun `a row after a table ending a note joins it, other text keeps its blank line`() = runTest {
