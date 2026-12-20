@@ -3,6 +3,7 @@ package app.notekea.ai.data
 import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.ai.domain.HardwareProbe
 import app.notekea.ai.domain.ModelCatalogSource
+import app.notekea.ai.domain.ModelFiles
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSetupSource
 import app.notekea.ai.domain.ModelStorage
@@ -31,8 +32,9 @@ class InstalledModelSetupSource(
         val model = catalog.models.firstOrNull { it.size == size }
             ?: return Outcome.Failure(error = LlmError.NoModel)
 
-        val isInstalled =
-            storage.isInstalled(file = model.file) && storage.isInstalled(file = catalog.reranker)
+        val isInstalled = ModelFiles
+            .missing(storage = storage, model = model, reranker = catalog.reranker)
+            .isEmpty()
 
         if (!isInstalled) return Outcome.Failure(error = LlmError.NoModel)
 

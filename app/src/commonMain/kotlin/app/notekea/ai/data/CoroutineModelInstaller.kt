@@ -2,11 +2,13 @@ package app.notekea.ai.data
 
 import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.ai.domain.ChatModel
+import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.InstallModelUseCase
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogSource
 import app.notekea.ai.domain.ModelFile
+import app.notekea.ai.domain.ModelFiles
 import app.notekea.ai.domain.ModelInstaller
 import app.notekea.ai.domain.ModelSize
 import app.notekea.ai.domain.ModelStorage
@@ -30,6 +32,7 @@ import kotlin.time.Clock
  */
 class CoroutineModelInstaller(
     private val install: InstallModelUseCase,
+    private val deleteModel: DeleteModelUseCase,
     private val catalogSource: ModelCatalogSource,
     private val storage: ModelStorage,
     private val activeModelStore: ActiveModelStore,
@@ -59,7 +62,7 @@ class CoroutineModelInstaller(
             val reranker = catalogSource.load().reranker
 
             val files =
-                resumed ?: listOf(reranker, model.file).filterNot { storage.isInstalled(file = it) }
+                resumed ?: ModelFiles.missing(storage = storage, model = model, reranker = reranker)
 
             counted.value = Counted(size = model.size, files = files)
 
@@ -89,8 +92,6 @@ class CoroutineModelInstaller(
     override fun cancel() {
         val size = current.value?.size ?: return
 
-        val started = counted.value?.takeIf { it.size == size }?.files.orEmpty()
-
         val previous = job.value
         current.value = null
         counted.value = null
@@ -108,14 +109,7 @@ class CoroutineModelInstaller(
                     model != null &&
                     storage.isInstalled(file = model)
 
-            if (isInUse) return@launch
-
-            (started + listOfNotNull(model))
-                .distinct()
-                .filterNot {
-                    it != model && storage.isInstalled(file = it)
-                }
-                .forEach { storage.delete(file = it) }
+            if (!isInUse) deleteModel(size = size, keepsInstalledReranker = true)
         }
     }
 

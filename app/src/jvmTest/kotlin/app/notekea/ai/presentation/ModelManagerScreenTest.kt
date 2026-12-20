@@ -4,6 +4,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
+import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeHardwareProbe
 import app.notekea.ai.domain.FakeModelCatalogSource
@@ -48,6 +49,11 @@ class ModelManagerScreenTest {
         activeModelStore = activeModelStore,
         installer = installer,
         recommendModel = RecommendModelUseCase(),
+        deleteModel = DeleteModelUseCase(
+            storage = storage,
+            activeModelStore = activeModelStore,
+            catalogSource = FakeModelCatalogSource()
+        ),
         platformConventions = PreviewPlatformConventions.linux
     )
 

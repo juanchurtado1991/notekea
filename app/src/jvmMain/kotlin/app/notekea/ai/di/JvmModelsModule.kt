@@ -54,6 +54,7 @@ val jvmModelsModule = module {
     single {
         CoroutineModelInstaller(
             install = get(),
+            deleteModel = get(),
             catalogSource = get(),
             storage = get(),
             activeModelStore = get(),

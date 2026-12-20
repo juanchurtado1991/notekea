@@ -4,6 +4,7 @@ import app.notekea.ai.data.BundledModelCatalogSource
 import app.notekea.ai.data.EngineModelReadinessSource
 import app.notekea.ai.data.SettingsActiveModelStore
 import app.notekea.ai.domain.ActiveModelStore
+import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.InstallModelUseCase
 import app.notekea.ai.domain.ModelCatalogSource
 import app.notekea.ai.domain.RecommendModelUseCase
@@ -24,6 +25,7 @@ val modelsModule = module {
     }
 
     factoryOf(::InstallModelUseCase)
+    factoryOf(::DeleteModelUseCase)
     factoryOf(::RecommendModelUseCase)
     viewModelOf(::ModelManagerViewModel)
     viewModelOf(::ModelDownloadViewModel)
