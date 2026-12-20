@@ -12,7 +12,7 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
+import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.resources.Res
@@ -79,7 +79,7 @@ internal fun FollowWorkspace(
     WorkspaceShortcuts(
         platformConventions = conventions,
         onIntent = workspace::onIntent,
-        onSidePanelToggle = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) }
+        onSidePanelToggle = { sidePanel.onIntent(intent = WorkspaceIntent.OnSidePanelToggle) }
     )
 
     FollowTree(state = state, viewModels = viewModels)

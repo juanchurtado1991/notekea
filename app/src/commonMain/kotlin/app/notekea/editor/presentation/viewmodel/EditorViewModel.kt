@@ -115,9 +115,6 @@ class EditorViewModel(
             is EditorIntent.ChartPicking -> files.onChart(intent = intent)
 
             is PropertyIntent -> properties.onIntent(intent = intent)
-
-            // The side panel's own host acts on these, beside the editor.
-            is EditorIntent.SidePanel -> Unit
         }
     }
 

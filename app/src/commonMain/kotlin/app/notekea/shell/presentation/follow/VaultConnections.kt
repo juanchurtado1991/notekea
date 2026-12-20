@@ -18,18 +18,18 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
+import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.tree.presentation.model.VaultTreeState
 
 /** The side panel's host, with the vault's [chat]; its requests go to the tabs ([workspace]). */
 internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): SidePanelHost =
     SidePanelHost(
-        send = { workspace.onIntent(intent = workspaceIntentOf(intent = it)) },
+        send = workspace::onIntent,
         chat = { inputFocus -> VaultChatPanel(chat = chat, inputFocus = inputFocus) }
     )
 
@@ -132,19 +132,4 @@ fun FollowConnections(
         onIntent = mentions::onIntent,
         note = editorState.notePath
     )
-}
-
-/** The side panel's requests from the editor's toolbar and outline, as the tabs' intents. */
-internal fun workspaceIntentOf(intent: EditorIntent): WorkspaceIntent = when (intent) {
-    is EditorIntent.OnSidePanelResize -> {
-        WorkspaceIntent.OnSidePanelResize(widthDp = intent.widthDp)
-    }
-
-    EditorIntent.OnOutlineFocusRequest -> {
-        WorkspaceIntent.OnOutlineFocusRequest
-    }
-
-    else -> {
-        WorkspaceIntent.OnSidePanelToggle
-    }
 }

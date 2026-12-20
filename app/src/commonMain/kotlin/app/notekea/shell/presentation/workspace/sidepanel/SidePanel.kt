@@ -1,4 +1,4 @@
-package app.notekea.editor.presentation.sidepanel
+package app.notekea.shell.presentation.workspace.sidepanel
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

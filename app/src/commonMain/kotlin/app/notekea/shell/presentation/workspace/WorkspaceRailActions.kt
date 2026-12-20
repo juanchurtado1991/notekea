@@ -1,9 +1,8 @@
 package app.notekea.shell.presentation.workspace
 
 import app.notekea.core.presentation.platform.WindowDialog
-import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.shell.domain.Workspace
+import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.tree.presentation.view.SidebarRailActions
 
 /** The rail's actions: search, the tools, the side panel, another vault, and About or Settings, with [onDialog]. */
@@ -34,7 +33,7 @@ internal fun railActionsOf(
     },
     suggestionCount = suggestionCount,
     dueCards = dueCards,
-    onSidePanelToggle = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) },
+    onSidePanelToggle = { sidePanel.onIntent(intent = WorkspaceIntent.OnSidePanelToggle) },
     onSwitchVault = onSwitchVault,
     onSettings = { onDialog(WindowDialog.SETTINGS) }
 )
