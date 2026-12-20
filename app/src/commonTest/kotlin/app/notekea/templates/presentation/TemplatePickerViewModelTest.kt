@@ -13,7 +13,6 @@ import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.effectsOf
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
-import app.notekea.templates.domain.GetTemplateSettingsUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -33,7 +32,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
     private val viewModel by lazy {
         TemplatePickerViewModel(
             vaultPath = VAULT,
-            getTemplateSettings = GetTemplateSettingsUseCase(vaultSettingsReader = settings),
+            vaultSettings = settings,
             createTemplatesFolder = CreateTemplatesFolderUseCase(
                 vaultSettingsReader = settings,
                 noteFileOperations = operations,

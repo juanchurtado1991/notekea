@@ -23,7 +23,7 @@ internal class TreeDays(
     private var inputs: Triple<Any?, Any?, DailyNoteSettings>? = null
 
     suspend fun loadSettings() {
-        settings = days.getDailyNoteSettings(vaultPath = vaultPath)
+        settings = days.vaultSettings.dailyNotesOrDefault(vaultPath = vaultPath)
         host.reduce { it.copy(dailyFolder = settings.folder) }
     }
 
