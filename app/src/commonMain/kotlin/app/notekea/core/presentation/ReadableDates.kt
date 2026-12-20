@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalMoment
+import app.notekea.core.domain.time.twoDigits
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.date_long
@@ -38,10 +39,8 @@ fun readableDate(date: CalendarDate, withYear: Boolean = true): String {
 fun readableMoment(moment: LocalMoment): String = stringResource(
     Res.string.date_with_time,
     readableDate(date = moment.date),
-    "${twoDigits(moment.hour)}:${twoDigits(moment.minute)}"
+    "${moment.hour.twoDigits()}:${moment.minute.twoDigits()}"
 )
-
-private fun twoDigits(value: Int): String = value.toString().padStart(length = 2, padChar = '0')
 
 @Preview
 @Composable
