@@ -146,8 +146,8 @@ internal object PageCited {
     }
 
     // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
-    // estación"), read as words: a link's shown text, no emphasis marks, no quotes or brackets around them (a lone
-    // `[La quinta estación]` is no link, CommonMark's text); none when the person's [task] writes them.
+    // estación"), read as words: a link's shown text, no emphasis marks, no quotes, brackets or sentence marks around
+    // them (a lone `[La quinta estación]` is no link, CommonMark's text); none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val line = STRIPPER
             .strip(
@@ -155,9 +155,7 @@ internal object PageCited {
                 ranges = emptyList()
             )
             .text
-            .trim {
-                !it.isLetterOrDigit()
-            }
+            .trim { isAroundTitle(char = it) }
 
         val said = TextFolder.fold(text = line).lowercase()
         val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1
@@ -170,6 +168,13 @@ internal object PageCited {
                 said in TextFolder.fold(text = it.text).lowercase()
             }
     }
+
+    // What may wrap a title's words but end none of them: blanks, quotes, brackets, dashes and a sentence's marks.
+    // A sign a name ends with stays: `Learning C#`, `C++`, `100%`.
+    private fun isAroundTitle(char: Char): Boolean =
+        char.isWhitespace() ||
+            char in SENTENCE_MARKS ||
+            char.category in WRAPPING
 
     private fun figuresOf(text: String): Set<String> = FIGURE
         .findAll(input = text)
@@ -265,6 +270,15 @@ internal object PageCited {
         .toList()
 
     private val STRIPPER = MarkdownLineStripper()
+    private const val SENTENCE_MARKS = ".,:;!?\"'…¡¿"
+
+    private val WRAPPING = setOf(
+        CharCategory.START_PUNCTUATION,
+        CharCategory.END_PUNCTUATION,
+        CharCategory.INITIAL_QUOTE_PUNCTUATION,
+        CharCategory.FINAL_QUOTE_PUNCTUATION,
+        CharCategory.DASH_PUNCTUATION
+    )
 
     private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
 
