@@ -46,9 +46,7 @@ internal fun FollowTools(
 private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val query = viewModels.query
 
-    val tabs by viewModels.workspace.state.collectAsState()
-
-    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.QUERY }
+    val isShown = viewModels.isShown(tool = Workspace.QUERY)
 
     val dialogs = LocalWindowDialogs.current
 
@@ -64,18 +62,8 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
         query.effects.collect { effect ->
             when (effect) {
                 is QueryEffect.OpenNote -> {
-                    viewModels.workspace.onIntent(
-                        intent = WorkspaceIntent.OnOpen(path = effect.path)
-                    )
-
-                    val pane = viewModels
-                        .workspace
-                        .state
-                        .value
-                        .workspace
-                        .paneOpening(path = effect.path)
-
-                    viewModels.editors[pane].onIntent(
+                    viewModels.openNote(
+                        path = effect.path,
                         intent = EditorIntent.OnFocusRequest(path = effect.path)
                     )
                 }
@@ -85,14 +73,7 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
                 }
 
                 is QueryEffect.NoteRewritten -> {
-                    viewModels.editors.forEach { editor ->
-                        editor.onIntent(
-                            intent = EditorIntent.OnNoteRewritten(
-                                path = effect.path,
-                                original = effect.original
-                            )
-                        )
-                    }
+                    viewModels.noteRewritten(path = effect.path, original = effect.original)
                 }
             }
         }

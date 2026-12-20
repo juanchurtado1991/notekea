@@ -24,9 +24,7 @@ import app.notekea.tree.presentation.model.VaultTreeState
 internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val study = viewModels.study
 
-    val tabs by viewModels.workspace.state.collectAsState()
-
-    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.STUDY }
+    val isShown = viewModels.isShown(tool = Workspace.STUDY)
 
     LaunchedEffect(study, state.tree.notes) {
         study.onIntent(intent = StudyIntent.OnNotesChange(notes = state.tree.notes.values))
@@ -44,14 +42,7 @@ internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState)
                 }
 
                 is StudyEffect.NoteRewritten -> {
-                    viewModels.editors.forEach { editor ->
-                        editor.onIntent(
-                            intent = EditorIntent.OnNoteRewritten(
-                                path = effect.path,
-                                original = effect.original
-                            )
-                        )
-                    }
+                    viewModels.noteRewritten(path = effect.path, original = effect.original)
                 }
             }
         }

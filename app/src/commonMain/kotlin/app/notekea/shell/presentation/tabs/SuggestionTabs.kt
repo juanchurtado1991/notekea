@@ -60,8 +60,7 @@ internal fun FollowSuggestions(
     state: VaultTreeState
 ) {
     val suggestions = suggestionsOf(vaultPath = state.vaultPath)
-    val tabs by viewModels.workspace.state.collectAsState()
-    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.SUGGESTIONS }
+    val isShown = viewModels.isShown(tool = Workspace.SUGGESTIONS)
     val dialogs = LocalWindowDialogs.current
 
     LaunchedEffect(suggestions, state.tree.notes, state.tree.attachments) {
@@ -101,10 +100,8 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
 
     when (effect) {
         is SuggestionsEffect.OpenNote -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = effect.path))
-            val pane = workspace.state.value.workspace.paneOpening(path = effect.path)
             val reveal = EditorIntent.OnRevealRequest(path = effect.path, range = effect.place)
-            viewModels.editors[pane].onIntent(intent = reveal)
+            viewModels.openNote(path = effect.path, intent = reveal)
         }
 
         is SuggestionsEffect.CreateNote -> {
@@ -129,12 +126,7 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
         }
 
         is SuggestionsEffect.NoteRewritten -> {
-            val rewritten = EditorIntent.OnNoteRewritten(
-                path = effect.path,
-                original = effect.original
-            )
-
-            viewModels.editors.forEach { it.onIntent(intent = rewritten) }
+            viewModels.noteRewritten(path = effect.path, original = effect.original)
         }
 
         is SuggestionsEffect.TryTip, is SuggestionsEffect.MakeCards -> {}
