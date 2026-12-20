@@ -165,9 +165,17 @@ internal object GrammarSpellings {
         "val p = java.util.regex.Pattern.compile(\"^> \")",
         "val cells = line.split('|')",
         "val name = l.trim('[', ']')",
-        "val bold = l.trim('*')",
+        "val bold = line.trim('*')",
         "val words = l.trim('[', ']', '*', '\"')",
-        "l.trim('*', ' ')"
+        "line.trim('*', ' ')",
+        // The tenth review: an `||` chain in parentheses, an extension property, a chain in a first char's `let`, a
+        // link's alias read off its target by a pipe. A star is trimmed off a line's words (`line`, `text`), not off
+        // any value: the ninth's `l.trim('*')` is spelled on a line now.
+        "val m = (l.first() == '*') || (l.first() == '-')",
+        "val String.isQuote: Boolean get() = startsWith(\"> \")",
+        "val k = l.first().let { it == '*' || it == '-' }",
+        "val ALIAS = \"|\"\nval name = target.substringBefore(delimiter = ALIAS)",
+        "val label = link.substringAfter(\"|\")"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -229,6 +237,14 @@ internal object GrammarSpellings {
         "val p = l.trim('(', ')')",
         "val parts = l.split(\",\")",
         "fun Int.isOdd() = this % 2 == 1",
-        "val x = l.startsWith('a') || l.startsWith('b')"
+        "val x = l.startsWith('a') || l.startsWith('b')",
+        // The tenth review: a web address's brackets (IPv6), a glob's star, a pipe a file names as its separator
+        // (`SettingsSuggestionMarksStore`, `Suggestion`, `TallyTool`, rewritten as splits).
+        "val host = address.trim('[', ']')",
+        "val g = pattern.trim('*')",
+        "val h = glob.trim('*')",
+        "val SEPARATOR = \"|\"\nval parts = line.split(SEPARATOR)",
+        "val SEPARATOR = \"|\"\nval parts = id.split(SEPARATOR)",
+        "val SEPARATOR = \"|\"\nval parts = item.split(SEPARATOR)"
     )
 }
