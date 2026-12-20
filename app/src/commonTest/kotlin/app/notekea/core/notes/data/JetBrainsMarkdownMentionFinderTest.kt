@@ -31,4 +31,16 @@ class JetBrainsMarkdownMentionFinderTest {
             ).map { it.first }
         )
     }
+
+    // The eighth review of 2026-12-20: the finder's own address pattern took only `://` addresses, so a name in an
+    // autolink with no `//` (`<mailto:Ana@x.com>`, `<Ana@x.com>`) was a mention; CommonMark's autolink is left out.
+    @Test
+    fun `a name in any autolink or a written address is no mention`() {
+        val markdown = "<mailto:Ana@x.com> <Ana@x.com> <obsidian://Ana> https://x.com/Ana and Ana"
+
+        assertEquals(
+            expected = listOf(markdown.lastIndexOf(string = "Ana")),
+            actual = finder.find(markdown = markdown, names = listOf("Ana")).map { it.first }
+        )
+    }
 }
