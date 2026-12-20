@@ -38,7 +38,7 @@ class TableText private constructor(
             if (!text.startsWith(prefix = MarkdownSyntax.TABLE_COLUMN)) return null
 
             val content = text.trimEnd()
-            // The code review of 2026-11-22: lines were also cut at `\r`, so a row after `\r\n` started one early.
+            // Cut at new lines only: cut at `\r` too, a row after `\r\n` would start one early.
             val lines = content.split(NEW_LINE)
 
             val isNoTable = lines.size < 2 || MarkdownPatterns.WIKI_EMBED_OPEN in content

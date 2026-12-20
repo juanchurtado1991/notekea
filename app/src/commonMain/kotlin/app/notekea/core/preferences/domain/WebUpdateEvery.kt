@@ -1,8 +1,7 @@
 package app.notekea.core.preferences.domain
 
 /**
- * How often the web sources are updated on their own (the developer's request of 2026-11-13): never, or once every
- * [days]. [id] is how the choice is kept.
+ * How often the web sources are updated on their own: never, or once every [days]. [id] is how the choice is kept.
  */
 enum class WebUpdateEvery(
     val id: String,

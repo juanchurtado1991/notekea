@@ -11,8 +11,8 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /**
  * [bytes] as a picture, decoded on [dispatcher]; null when Skia cannot read them (a broken or renamed file). A picture
- * wider than [maxWidth] is kept at that width: a camera's photo held a hundred megabytes of memory to be drawn a
- * few hundred points wide (the code review of 2026-11-13).
+ * wider than [maxWidth] is kept at that width: a camera's photo would hold a hundred megabytes of memory to be
+ * drawn a few hundred points wide.
  */
 suspend fun decodedImage(
     bytes: ByteArray,

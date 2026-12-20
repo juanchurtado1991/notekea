@@ -32,9 +32,9 @@ private const val DIALOG_WIDTH_DP = 480
 private const val LIST_MAX_HEIGHT_DP = 240
 
 /**
- * The files a sync left out of the repository because they are over 100 MB, which no Git host takes (the code review
- * of 2026-11-22): it names them and says they stay on this computer, no longer synced. OK, Esc or a click outside
- * close it ([onDismiss]); it shows again only when another file is left out.
+ * The files a sync left out of the repository because they are over 100 MB, which no Git host takes: it names them and
+ * says they stay on this computer, no longer synced. OK, Esc or a click outside close it ([onDismiss]); it shows again
+ * only when another file is left out.
  */
 @Composable
 fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {

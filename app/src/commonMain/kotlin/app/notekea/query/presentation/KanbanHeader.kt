@@ -34,7 +34,7 @@ import app.notekea.resources.query_count_of
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The top of the Kanban tab (design C, 2026-12-14), one quiet line: Filters, the query in plain words (why not, while
+ * The top of the Kanban tab, one quiet line: Filters, the query in plain words (why not, while
  * the model cannot answer), how many notes it found, the board's columns and Board or Table. Filters unfolds the
  * rules, sort, columns and saving below: the query stays at hand without leading.
  */

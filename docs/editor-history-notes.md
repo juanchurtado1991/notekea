@@ -4,9 +4,25 @@ The stories behind rules in the editor's code (`app/src/commonMain/kotlin/app/no
 comments so they say only what the code does and why (`GUIDELINES.md` §6: the history goes to `docs/`). Grouped by
 file, paths relative to the editor package; each line keeps the request, review or date that led to the rule.
 
+## data/DesktopFilePosters.kt
+
+- The code review of 2026-11-13: each keystroke threw the poster away as it was ready and started FFmpeg again.
+
+## data/FfmpegVideoCompressor.kt
+
+- Failed or cancelled copies deleted: the bug hunt of 2026-11-11.
+
+## data/VideoPoster.kt
+
+- A video's poster never black when it has another frame: the developer's request of 2026-11-13.
+
 ## domain/FilePosters.kt
 
 - A PDF's and a video's card shows a small picture of the file: the developer's request of 2026-11-13.
+
+## domain/TableText.kt
+
+- The code review of 2026-11-22: lines were also cut at `\r`, so a row after `\r\n` started one early.
 
 ## domain/VideoCompressor.kt
 
@@ -19,6 +35,10 @@ file, paths relative to the editor package; each line keeps the request, review 
 ## presentation/attachments/EditorAttachments.kt
 
 - Bug hunt of 2026-11-11: the YouTube pictures were kept for the whole session; now only the note shown keeps them.
+
+## presentation/properties/AddPropertySections.kt
+
+- The sections of "Add property": design C of 2026-12-18.
 
 ## presentation/properties/PropertiesView.kt, PropertyChips.kt
 

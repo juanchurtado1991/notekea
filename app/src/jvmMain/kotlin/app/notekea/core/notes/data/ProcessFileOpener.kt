@@ -38,7 +38,7 @@ class ProcessFileOpener(
 
             OperatingSystem.MACOS -> listOf(OPEN, file.toString())
 
-            // Never through cmd: a file named "a & calc.exe" would run what its name says (2026-11-13).
+            // Never through cmd: a file named "a & calc.exe" would run what its name says.
             OperatingSystem.WINDOWS -> listOf(RUNDLL, FILE_HANDLER, file.toString())
         }
 

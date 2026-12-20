@@ -69,7 +69,7 @@ private const val EDGE_STEP_PX = 24f
 private const val EDGE_TICK_MILLIS = 16L
 
 /**
- * The Kanban board (design C, 2026-12-14): a column per value of the grouped property, its notes as cards, each column
+ * The Kanban board: a column per value of the grouped property, its notes as cards, each column
  * with how many and New note, scrolled sideways when they do not fit. A card opens its note; dragged, it floats above
  * every column, the board scrolls when it nears an edge, and dropped on another column its note gets that value.
  */

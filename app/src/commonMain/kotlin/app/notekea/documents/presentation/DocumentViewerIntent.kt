@@ -14,7 +14,7 @@ sealed interface DocumentViewerIntent {
 
     /**
      * Its tab left the screen (another tab, or closed): the drawn pages and the open PDF are let go, as the tab's
-     * ViewModel stays while the vault is open; they are drawn again when it comes back (memory leak hunt, 2026-11-11).
+     * ViewModel stays while the vault is open; they are drawn again when it comes back.
      */
     data object OnHidden : DocumentViewerIntent
 }

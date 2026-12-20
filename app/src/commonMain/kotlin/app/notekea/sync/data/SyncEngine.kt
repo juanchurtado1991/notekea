@@ -135,8 +135,8 @@ class SyncEngine(
             }
 
             is Outcome.Failure -> {
-                // A token just typed that the remote refused is not kept: left there it was sent again when the
-                // field was later left empty, for a repository that needs none (code review, 2026-11-14).
+                // A token just typed that the remote refused is not kept: left there it would be sent again when
+                // the field was later left empty, for a repository that needs none.
                 val isRefused = typed != null && connected.error == SyncError.AuthFailed
                 if (isRefused) tokens.delete(remoteUrl = settings.remoteUrl)
                 mutableStatus.value = statusOf(error = connected.error)

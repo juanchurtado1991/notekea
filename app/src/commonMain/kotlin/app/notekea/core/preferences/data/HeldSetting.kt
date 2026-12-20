@@ -12,8 +12,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * A value of the settings file, read once on the first [observe] and then held, so every window sees each [save] at
- * once. Saves go one at a time, in the order asked: two quick changes left the file on one and the windows on the
- * other (the code review of 2026-11-22).
+ * once. Saves go one at a time, in the order asked: two quick changes never leave the file on one and the windows
+ * on the other.
  */
 class HeldSetting<T : Any>(
     private val dispatchers: AppDispatchers,

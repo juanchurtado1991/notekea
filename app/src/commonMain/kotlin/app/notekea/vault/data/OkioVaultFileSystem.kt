@@ -50,7 +50,7 @@ class OkioVaultFileSystem(
 
         try {
             // All of it: notes already checked out without their Git folder would be a vault that no longer syncs,
-            // and would take the folder's name from the next try (code review, 2026-11-14).
+            // and would take the folder's name from the next try.
             fileSystem.deleteRecursively(fileOrDirectory = folder)
         } catch (_: IOException) {
             // What could not be removed stays: the next import names the folder as taken.

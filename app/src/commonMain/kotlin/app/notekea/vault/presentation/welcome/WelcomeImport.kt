@@ -6,7 +6,7 @@ import app.notekea.vault.domain.VaultFileSystem
 import kotlinx.coroutines.Job
 
 /**
- * The welcome screen's "Import from a repository" (the developer's request of 2026-11-14), for [WelcomeViewModel]:
+ * The welcome screen's "Import from a repository", for [WelcomeViewModel]:
  * its panel, the folder's name following the address until one is typed, and the import, which Cancel stops half way.
  * The vault is opened through the [host], as the screen's other actions open theirs.
  */
@@ -76,7 +76,7 @@ internal class WelcomeImport(
 
     // An import under way stops, and the panel stays to try again; with none, the panel closes. The screen stays busy
     // until the import has really ended: Git's work is not interrupted at once, and Import pressed meanwhile would
-    // do nothing (code review, 2026-11-14).
+    // do nothing.
     private fun cancel() {
         val running = job?.takeIf { it.isActive }
 

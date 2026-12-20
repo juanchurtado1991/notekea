@@ -31,7 +31,7 @@ private const val CARD_MIN_HEIGHT_DP = 96
 private const val ON_BORDER_ALPHA = 0.5f
 
 /**
- * A property in Settings → Properties (design E, 2026-12-14): its icon, [name] and [kind], the switch that puts it
+ * A property in Settings → Properties: its icon, [name] and [kind], the switch that puts it
  * in new notes, its border lit while on, and under them the [start] value new notes get, or "Not in new notes".
  * [onRemove], for a property the person made, adds a × beside the switch.
  */

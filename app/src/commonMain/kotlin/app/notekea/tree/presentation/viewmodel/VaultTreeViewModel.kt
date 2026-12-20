@@ -380,7 +380,7 @@ class VaultTreeViewModel(
             return
         }
 
-        // The code review of 2026-11-22: asked until the trash ended, a second Enter trashed the entry again.
+        // Asked no more before the trash ends, so a second Enter does not trash the entry again.
         reduce { it.copy(pendingDelete = emptyList(), marked = emptySet()) }
 
         launchGuarded(onError = ::showUnexpectedError) {

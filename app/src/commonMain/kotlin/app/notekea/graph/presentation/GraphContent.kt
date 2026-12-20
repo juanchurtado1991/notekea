@@ -133,8 +133,7 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
             )
         }
 
-        // The note's own dot and name sit in the middle; what the tab says goes below them, never over them (the
-        // developer's smoke of 2026-12-14).
+        // The note's own dot and name sit in the middle; what the tab says goes below them, never over them.
         if (state.isEmpty) {
             EmptyState(
                 title = stringResource(resource = Res.string.graph_empty_title),

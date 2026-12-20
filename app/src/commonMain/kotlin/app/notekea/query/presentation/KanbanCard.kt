@@ -132,7 +132,7 @@ private suspend fun PointerInputScope.cardDrags(
     )
 }
 
-/** What a card shows (design B, 2026-12-14): the note's name, its properties one per line, editable there, and tags. */
+/** What a card shows: the note's name, its properties one per line, editable there, and tags. */
 @Composable
 internal fun CardBody(
     card: BoardCard,

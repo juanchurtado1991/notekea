@@ -133,7 +133,7 @@ class ObserveVaultTreeUseCase(
     }
 
     // "Note.md" renamed "note.md" comes as a delete and a create; where the disk tells no case apart the old name
-    // still answers, and stayed in the tree beside the new one (the code review of 2026-11-13).
+    // still answers, and would stay in the tree beside the new one.
     private fun isOldCase(path: RelativePath, batch: List<VaultChange>): Boolean {
         val isDeleted = batch.any {
             it is VaultChange.Deleted && it.path == path

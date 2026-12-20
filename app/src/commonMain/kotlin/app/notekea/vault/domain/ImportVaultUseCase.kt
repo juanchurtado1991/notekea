@@ -7,7 +7,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
- * A vault brought from a Git repository (the developer's request of 2026-11-14): a new folder named `name` inside
+ * A vault brought from a Git repository: a new folder named `name` inside
  * `parentPath`, the repository's notes in it, opened and left syncing. The folder must be new or empty, so nothing of
  * the person's is ever written over; when the repository cannot be brought, what was made is taken away again.
  */

@@ -40,7 +40,7 @@ private val NAMES: Map<WebUpdateEvery, StringResource> = mapOf(
 )
 
 /**
- * Settings → General, first: the web sources (the developer's requests of 2026-11-13 and 2026-11-14). How often they
+ * Settings → General, first: the web sources. How often they
  * are updated on their own, never unless chosen; and, with a vault open, when they were last updated and Update now,
  * the update the Web sources folder's menu offers.
  */

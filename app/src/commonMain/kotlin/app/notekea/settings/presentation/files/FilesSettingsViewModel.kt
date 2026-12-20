@@ -16,8 +16,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Settings → Files (5.2) for the vault at [vaultPath], read from and written to its `.obsidian/` files ([reader],
- * [writer]) so Obsidian and Notekea agree (the developer's choice, 2026-11-11); a choice is saved a moment after it
- * is made. The folders offered are the vault's own ([attachmentStore]).
+ * [writer]) so Obsidian and Notekea agree; a choice is saved a moment after it is made. The folders offered are the
+ * vault's own ([attachmentStore]).
  */
 class FilesSettingsViewModel(
     private val reader: VaultSettingsReader,
@@ -30,7 +30,7 @@ class FilesSettingsViewModel(
     initialState = FilesSettingsState(hasVault = vaultPath != null)
 ) {
 
-    // Each field waits for its own pause, so typing in one never drops another's write (bug hunt, 2026-11-11).
+    // Each field waits for its own pause, so typing in one never drops another's write.
     private val saving = mutableMapOf<Field, Job>()
 
     init {
@@ -68,8 +68,8 @@ class FilesSettingsViewModel(
         }
     }
 
-    // The code review of 2026-11-22: a load over a choice not saved yet put the old value back, which the save then
-    // wrote. A field waiting to be saved, or changed before the load ends, keeps what the person chose.
+    // A load never puts the old value back over a choice not saved yet: a field waiting to be saved, or changed
+    // before the load ends, keeps what the person chose.
     private suspend fun load(vault: String) {
         val jobs = saving.toMap()
         val unsaved = jobs.filterValues { it.isActive }.keys
