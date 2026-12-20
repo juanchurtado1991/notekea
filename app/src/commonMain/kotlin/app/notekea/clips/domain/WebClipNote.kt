@@ -3,6 +3,7 @@ package app.notekea.clips.domain
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.YouTubeLinks
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
  * A clip as the note it becomes: `Web sources/<title>.md`, with the properties `source` and `clipped`, the notes, the
@@ -39,11 +40,18 @@ object WebClipNote {
         before: String = "",
         levels: Int = 1
     ): String = buildString {
-        append("---\nsource: \"").append(clip.url.replace("\"", "%22")).append("\"\n")
+        append(FrontmatterBlocks.DELIMITER).append('\n')
+        append("source: \"").append(clip.url.replace("\"", "%22")).append("\"\n")
 
         // How deep its section's links were followed, so an update follows them as deep again.
         if (levels > 1) append(LEVELS).append(levels).append('\n')
-        append(CLIPPED).append(today).append("\n---\n\n")
+
+        append(CLIPPED)
+            .append(today)
+            .append('\n')
+            .append(FrontmatterBlocks.DELIMITER)
+            .append("\n\n")
+
         append("# ").append(clip.title).append("\n\n")
         if (clip.notes.isNotBlank()) append(clip.notes.trim()).append("\n\n")
         if (before.isNotBlank()) append(before.trim()).append("\n\n")

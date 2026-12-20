@@ -33,7 +33,7 @@ internal object MarkdownArticle {
 
         val blocks = blocksOf(text = bare)
             .filterNot {
-                it.startsWith(prefix = ">") && "llms.txt" in it
+                LineMarks.of(line = it).quoteDepth > 0 && "llms.txt" in it
             }
 
         val heading = blocks.firstOrNull {

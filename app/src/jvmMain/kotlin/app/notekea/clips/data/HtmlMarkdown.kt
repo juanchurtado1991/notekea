@@ -126,7 +126,7 @@ internal object HtmlMarkdown {
             ?.get(index = 1)
             .orEmpty()
 
-        val fence = if (FENCE in code) LONG_FENCE else FENCE
+        val fence = if (FENCE in code) MarkdownSyntax.TILDE_FENCE else FENCE
 
         return "$fence$language\n$code\n$fence"
     }
@@ -189,7 +189,6 @@ internal object HtmlMarkdown {
 
     private const val FENCE = MarkdownSyntax.FENCE
     private val LINE = Regex(pattern = "\\bline\\b")
-    private const val LONG_FENCE = "~~~~"
     private const val BLOCKS_INSIDE =
         "p, div, ul, ol, pre, table, blockquote, h1, h2, h3, h4, h5, h6, section"
     private val HEADINGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")

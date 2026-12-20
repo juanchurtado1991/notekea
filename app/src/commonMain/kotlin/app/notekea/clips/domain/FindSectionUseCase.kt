@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -30,8 +31,8 @@ class FindSectionUseCase(
 
         val linked = SectionLinks.linksIn(page = page)
 
-        val listed = indexed(url = page.url, name = LLMS, links = MARKDOWN_LINK, linked = linked)
-            ?: indexed(url = page.url, name = SITEMAP, links = SITEMAP_LOC, linked = linked)
+        val listed = indexed(url = page.url, name = LLMS, index = LLMS_INDEX, linked = linked)
+            ?: indexed(url = page.url, name = SITEMAP, index = SITEMAP_INDEX, linked = linked)
 
         val ownLinks = SectionLinks.within(
             url = page.url,
@@ -152,7 +153,7 @@ class FindSectionUseCase(
     private suspend fun indexed(
         url: String,
         name: String,
-        links: Regex,
+        index: Index,
         linked: List<String>
     ): SectionLinks? {
         SectionLinks.placesAbove(url = url, name = name).forEach { place ->
@@ -162,13 +163,14 @@ class FindSectionUseCase(
             val isPage = !MarkdownArticle.isMarkdown(text = text) && "<urlset" !in text
             if (isPage) return@forEach
 
-            val about = if (links == MARKDOWN_LINK) aboutIn(text = text) else emptyMap()
+            val about = if (index == LLMS_INDEX) aboutIn(text = text) else emptyMap()
 
             val found = SectionLinks.within(
                 url = url,
-                candidates = links
+                candidates = index
+                    .links
                     .findAll(input = text)
-                    .map { it.groupValues[1].trim() }
+                    .map { it.groupValues[index.addressGroup].trim() }
                     .toList(),
                 linked = linked
             )
@@ -196,6 +198,12 @@ class FindSectionUseCase(
             }.joinToString(separator = ": ")
         }
 
+    // How an index file writes its pages' addresses: [links] finds them, each address in [addressGroup].
+    private class Index(
+        val links: Regex,
+        val addressGroup: Int
+    )
+
     private companion object {
         // The pages read at once for their links: a site answers a few at a time without slowing.
         const val AT_ONCE = 4
@@ -209,11 +217,21 @@ class FindSectionUseCase(
 
         val TAG = Regex(pattern = "<[^>]+>")
         val SPACES = Regex(pattern = "\\s+")
-        val ENTRY =
-            Regex(pattern = "\\[([^\\]]+)\\]\\((https?://[^)\\s]+)\\)(?::[ \\t]*([^\\n]*))?")
+
+        // "- [Axiom](https://x.com/axiom.md): Send traces to Axiom": its text, address and what follows its colon.
+        val ENTRY = Regex(pattern = "${MarkdownPatterns.WEB_LINK.pattern}(?::[ \\t]*([^\\n]*))?")
         const val LLMS = "llms.txt"
         const val SITEMAP = "sitemap.xml"
-        val MARKDOWN_LINK = Regex(pattern = "\\]\\((https?://[^)\\s]+)\\)")
-        val SITEMAP_LOC = Regex(pattern = "<loc>\\s*(https?://[^<\\s]+)\\s*</loc>")
+
+        // An llms.txt lists its pages as Markdown links, a sitemap as <loc> addresses.
+        val LLMS_INDEX = Index(
+            links = MarkdownPatterns.WEB_LINK,
+            addressGroup = MarkdownPatterns.WEB_ADDRESS_GROUP
+        )
+
+        val SITEMAP_INDEX = Index(
+            links = Regex(pattern = "<loc>\\s*(https?://[^<\\s]+)\\s*</loc>"),
+            addressGroup = 1
+        )
     }
 }
