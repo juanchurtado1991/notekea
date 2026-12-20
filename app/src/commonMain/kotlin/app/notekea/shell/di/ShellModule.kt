@@ -24,7 +24,6 @@ import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
 import app.notekea.shell.domain.GetNoteCoverUseCase
 import app.notekea.shell.domain.GetSidePanelUseCase
-import app.notekea.shell.domain.GetWorkspaceUseCase
 import app.notekea.shell.domain.SaveSidePanelUseCase
 import app.notekea.shell.domain.WorkspaceStore
 import app.notekea.shell.presentation.onboarding.OnboardingViewModel
@@ -48,7 +47,6 @@ import org.koin.dsl.module
 val shellModule = module {
     single<WorkspaceStore> { SettingsWorkspaceStore(settings = get(), dispatchers = get()) }
 
-    factoryOf(::GetWorkspaceUseCase)
     factoryOf(::GetNoteCoverUseCase)
     factoryOf(::WorkspaceTools)
     factoryOf(::GetSidePanelUseCase)

@@ -17,7 +17,6 @@ import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.domain.GetNoteCoverUseCase
 import app.notekea.shell.domain.GetSidePanelUseCase
-import app.notekea.shell.domain.GetWorkspaceUseCase
 import app.notekea.shell.domain.SaveSidePanelUseCase
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
@@ -72,7 +71,6 @@ abstract class WorkspaceViewModelTestBase {
         val viewModel = WorkspaceViewModel(
             vaultPath = VAULT,
             tools = WorkspaceTools(
-                getWorkspace = GetWorkspaceUseCase(workspaceStore = workspaces),
                 workspaceStore = workspaces,
                 getSidePanel = GetSidePanelUseCase(editorPreferencesStore = preferences),
                 saveSidePanel = SaveSidePanelUseCase(editorPreferencesStore = preferences),

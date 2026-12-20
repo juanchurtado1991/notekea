@@ -4,8 +4,6 @@ import app.notekea.core.appearance.data.SettingsAppearanceStore
 import app.notekea.core.appearance.data.SettingsUiZoomStore
 import app.notekea.core.appearance.data.SettingsWindowBoundsStore
 import app.notekea.core.appearance.domain.AppearanceStore
-import app.notekea.core.appearance.domain.GetUiZoomUseCase
-import app.notekea.core.appearance.domain.SaveUiZoomUseCase
 import app.notekea.core.appearance.domain.UiZoomStore
 import app.notekea.core.appearance.domain.WindowBoundsStore
 import app.notekea.core.domain.files.ValidateFileNameUseCase
@@ -54,8 +52,6 @@ val coreModule = module {
 
     single<WindowBoundsStore> { SettingsWindowBoundsStore(settings = get(), dispatchers = get()) }
 
-    factoryOf(::GetUiZoomUseCase)
-    factoryOf(::SaveUiZoomUseCase)
     viewModelOf(::WindowBoundsViewModel)
     viewModelOf(::UiZoomViewModel)
 }

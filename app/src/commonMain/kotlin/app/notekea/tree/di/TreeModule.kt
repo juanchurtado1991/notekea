@@ -9,7 +9,6 @@ import app.notekea.tree.domain.CreateFolderUseCase
 import app.notekea.tree.domain.DuplicateNoteUseCase
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.FollowLinkUseCase
-import app.notekea.tree.domain.GetDailyNoteSettingsUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.NoteMetadataCache
 import app.notekea.tree.domain.ObserveVaultTreeUseCase
@@ -35,7 +34,6 @@ val treeModule = module {
 
     single<BookmarkStore> { SettingsBookmarkStore(settings = get(), dispatchers = get()) }
 
-    factoryOf(::GetDailyNoteSettingsUseCase)
     factoryOf(::OpenDailyNoteUseCase)
     factoryOf(::ApplyTemplateUseCase)
     factoryOf(::DailyNoteTools)

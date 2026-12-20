@@ -1,8 +1,6 @@
 package app.notekea.core.presentation.platform
 
 import app.notekea.core.appearance.data.SettingsUiZoomStore
-import app.notekea.core.appearance.domain.GetUiZoomUseCase
-import app.notekea.core.appearance.domain.SaveUiZoomUseCase
 import app.notekea.core.appearance.domain.UiZoomStore
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.presentation.ViewModelTestBase
@@ -21,10 +19,9 @@ class UiZoomViewModelTest : ViewModelTestBase() {
         dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
     )
 
-    private fun viewModel(uiZoomStore: UiZoomStore = store) = UiZoomViewModel(
-        getUiZoom = GetUiZoomUseCase(uiZoomStore = uiZoomStore),
-        saveUiZoom = SaveUiZoomUseCase(uiZoomStore = uiZoomStore)
-    )
+    private fun viewModel(
+        uiZoomStore: UiZoomStore = store
+    ) = UiZoomViewModel(uiZoomStore = uiZoomStore)
 
     @Test
     fun `the zoom starts where it was left, moves a step at a time and is kept`() = runTest(
