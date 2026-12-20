@@ -25,8 +25,13 @@ data class CardLine(
                 replacement = ""
             ).trim()
 
-            val before = content.substringBefore(delimiter = SEPARATOR).trim()
-            val question = (LineMarks.of(line = before).bulletText ?: before).trim()
+            // The marks of the item or quote the card is in are no part of its question: `1. [ ] Q::A` asks "Q".
+            val start = LineMarks.of(line = content).itemTextStart
+
+            val question = content
+                .substring(startIndex = start)
+                .substringBefore(delimiter = SEPARATOR)
+                .trim()
 
             val answer = content.substringAfter(delimiter = SEPARATOR).trim()
             val isHalf = question.isEmpty() || answer.isEmpty()
@@ -34,13 +39,15 @@ data class CardLine(
             return CardLine(question = question, answer = answer)
         }
 
-        /** The card's [line] with another [question] and [answer]; its place in a list and what is after them stay. */
+        /**
+         * The card's [line] with another [question] and [answer]: the marks [of] leaves out of the question, its place
+         * in a list or quote, and what is after them stay.
+         */
         fun rewritten(line: String, question: String, answer: String): String {
-            val marks = LineMarks.of(line = line)
-            val indent = marks.indent
-            val isItem = marks.isListItem && marks.quoteDepth == 0
-            val written = line.substring(startIndex = indent.length, endIndex = marks.boxStart)
-            val mark = if (isItem) written else ""
+            val marks = line.substring(
+                startIndex = 0,
+                endIndex = LineMarks.of(line = line).itemTextStart
+            )
 
             val kept = (SOURCE.findAll(input = line) + SCHEDULE.findAll(input = line))
                 .sortedBy { it.range.first }
@@ -48,8 +55,7 @@ data class CardLine(
                     " " + it.value
                 }
 
-            return indent + mark + oneLine(text = question) + SEPARATOR +
-                oneLine(text = answer) + kept
+            return marks + oneLine(text = question) + SEPARATOR + oneLine(text = answer) + kept
         }
 
         /** A card is one line, and its first `::` ends its question. */
