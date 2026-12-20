@@ -17,7 +17,8 @@ object ListGlyphs {
 
     /** How the marks that open [line], an item's without a quote's marks, are shown; empty for another line. */
     fun of(line: String): String {
-        val (indent, mark, gap, box) = MarkdownSyntax.LIST_ITEM.find(input = line)?.destructured ?: return ""
+        val item = MarkdownSyntax.LIST_ITEM.find(input = line) ?: return ""
+        val (indent, mark, gap, box) = item.destructured
         val start = INDENT.toString().repeat(n = indent.length)
 
         return when {
