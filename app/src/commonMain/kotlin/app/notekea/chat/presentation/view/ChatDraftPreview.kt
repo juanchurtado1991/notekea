@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.writing.NoteDraft
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
@@ -20,7 +21,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_LINES = 4
-private val EMPHASIS = Regex(pattern = "\\*\\*|__")
+private val EMPHASIS = InlineMarks.BOLD_MARK
 
 // The start of the text a step of the action card ([ChatActionCard]) will write: the note's name over its first lines.
 @Composable
