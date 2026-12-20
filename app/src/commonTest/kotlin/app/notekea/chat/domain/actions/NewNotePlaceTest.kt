@@ -119,4 +119,28 @@ class NewNotePlaceTest {
             actual = (checked as Outcome.Success).value.single().folder?.value
         )
     }
+
+    // The fourth review of 2026-12-20: the index was retitled by replacing "# Journal\n" anywhere, so a
+    // "## Journal" heading lost its level; only the first-level title is retitled now.
+    @Test
+    fun `an index placed elsewhere is retitled at its title only`() {
+        val step = ActionStep(
+            kind = ActionKind.NOTES_FROM_TEXT,
+            content = listOf(
+                NoteDraft(
+                    path = RelativePath(value = "Journal/Journal.md"),
+                    text = "## Journal\nNotes\n# Journal\nEnd"
+                )
+            )
+        )
+
+        assertEquals(
+            expected = "## Journal\nNotes\n# Contracts\nEnd",
+            actual = NewNotePlace
+                .placed(step = step, folder = RelativePath(value = "Contracts"))
+                .content
+                .single()
+                .text
+        )
+    }
 }

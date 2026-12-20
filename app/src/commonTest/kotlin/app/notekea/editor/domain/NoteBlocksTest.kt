@@ -189,6 +189,16 @@ class NoteBlocksTest {
         )
     }
 
+    // The fourth review of 2026-12-20: a heading is read by LineMarks, a tab after its marks too; an indented or quoted
+    // one opens no block.
+    @Test
+    fun `a heading after a tab opens a block, an indented or a quoted one does not`() {
+        assertEquals(
+            expected = listOf("Intro\n", "#\tTab\n  # Indented\n> # Quoted\n", "# \nEnd\n"),
+            actual = blocksOf(text = "Intro\n#\tTab\n  # Indented\n> # Quoted\n# \nEnd\n")
+        )
+    }
+
     private fun blocksOf(
         text: String,
         isDeck: Boolean = false,
