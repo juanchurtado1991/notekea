@@ -1,5 +1,6 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.preferences.domain.WebUpdateEvery
@@ -25,6 +26,8 @@ class AutomaticWebUpdateTest {
         override fun now(): Instant = now
     }
 
+    private val calendar = FakeLocalCalendar()
+
     private val log = object : WebUpdateLog {
         val days = mutableMapOf<String, Long>()
 
@@ -42,7 +45,8 @@ class AutomaticWebUpdateTest {
             val automatic = AutomaticWebUpdate(
                 preferences = FakeAppPreferencesStore(initial = AppPreferences()),
                 log = log,
-                clock = clock
+                clock = clock,
+                localCalendar = calendar
             )
 
             val never = automatic.daysSinceLast(vaultPath = "/vault")
@@ -66,6 +70,7 @@ class AutomaticWebUpdateTest {
                 preferences = store,
                 log = log,
                 clock = clock,
+                localCalendar = calendar,
                 pause = 1.hours
             )
 
@@ -104,6 +109,28 @@ class AutomaticWebUpdateTest {
                 actual = listOf(never, first, retried, beforeAWeek, turns)
             )
         }
+
+    // The code review of 2026-12-20: the days were counted in UTC, so an update at 22:00 in Bogotá was tomorrow's.
+    @Test
+    fun `the days since the last update are the person's own days`() = runTest {
+        calendar.offsetHours = -5
+        now = Instant.parse(input = "2026-11-13T03:00:00Z")
+
+        val automatic = AutomaticWebUpdate(
+            preferences = FakeAppPreferencesStore(initial = AppPreferences()),
+            log = log,
+            clock = clock,
+            localCalendar = calendar
+        )
+
+        automatic.done(vaultPath = "/vault")
+        now = Instant.parse(input = "2026-11-13T06:00:00Z")
+
+        assertEquals(
+            expected = 1,
+            actual = automatic.daysSinceLast(vaultPath = "/vault")
+        )
+    }
 
     @Test
     fun `an update is due when it never ran or its days have passed, and never when it is off`() {

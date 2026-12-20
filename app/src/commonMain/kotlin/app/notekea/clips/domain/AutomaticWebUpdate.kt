@@ -1,5 +1,7 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.preferences.domain.WebUpdateLog
 import kotlinx.coroutines.delay
@@ -19,6 +21,7 @@ class AutomaticWebUpdate(
     private val preferences: AppPreferencesStore,
     private val log: WebUpdateLog,
     private val clock: Clock,
+    private val localCalendar: LocalCalendar,
     private val pause: Duration = 1.hours
 ) {
     /** Emits each time an update of the vault at [vaultPath] is due, for as long as it is collected. */
@@ -42,9 +45,9 @@ class AutomaticWebUpdate(
         .lastDay(vaultPath = vaultPath)
         ?.let { (today() - it).toInt().coerceAtLeast(minimumValue = 0) }
 
-    private fun today(): Long = clock.now().epochSeconds / SECONDS_IN_DAY
-
-    private companion object {
-        const val SECONDS_IN_DAY = 86_400L
-    }
+    // The person's own day, not UTC's: at 22:00 in Bogotá it is still today there.
+    private fun today(): Long = CalendarDate.today(
+        localCalendar = localCalendar,
+        clock = clock
+    ).epochDay
 }
