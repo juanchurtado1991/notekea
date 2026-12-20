@@ -84,15 +84,14 @@ sealed interface LineStyle {
 
         override fun add(line: String, number: Int): String = MarkdownSyntax.QUOTE + line
 
-        override fun remove(line: String): String = line.replaceFirst(
-            regex = QUOTE,
-            replacement = StringPatterns.EMPTY
-        )
+        override fun remove(line: String): String = if (matches(line = line)) {
+            line.drop(n = 1).removePrefix(prefix = StringPatterns.SPACE)
+        } else {
+            line
+        }
     }
 
     companion object {
-        private val QUOTE = Regex(pattern = "^> ?")
-
         private fun listItem(line: String, marker: String): String {
             val item = ListLine.of(line = line)
             return item.prefix + marker + item.content.trimStart()
