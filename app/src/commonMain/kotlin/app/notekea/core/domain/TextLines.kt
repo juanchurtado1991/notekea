@@ -15,6 +15,27 @@ fun CharSequence.lineEndAt(index: Int): Int = indexOf(
     startIndex = index
 ).takeIf { it >= 0 } ?: length
 
+/** The number of the line holding the character at [index], from 1 as people count; past the end, the last line. */
+fun CharSequence.lineNumberAt(index: Int): Int {
+    val end = index.coerceIn(range = 0..length)
+
+    return 1 + (0 until end).count {
+        this[it] == NEW_LINE_CHAR
+    }
+}
+
+/** Where line [number] (from 1) of the text is, without its line break; an empty place past the last line. */
+fun CharSequence.lineRangeOf(number: Int): IntRange {
+    val lines = split(NEW_LINE_CHAR)
+
+    val start = lines.take(n = number - 1).sumOf {
+        it.length + 1
+    }
+
+    val length = lines.getOrNull(index = number - 1)?.length ?: 0
+    return start until start + length
+}
+
 /**
  * Calls [action] with the start and end of every line, the newline left out; a text ending in a newline has an empty
  * last line, and an empty text one empty line.

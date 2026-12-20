@@ -139,7 +139,7 @@ class SearchNoteContentUseCase(
     }
 
     private fun lineAround(body: String, offset: Int): IntRange {
-        val start = body.lastIndexOf(char = NEW_LINE_CHAR, startIndex = offset) + 1
+        val start = body.lineStartAt(index = offset)
         val end = body.lineEndAt(index = offset)
         return start until end
     }

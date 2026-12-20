@@ -1,5 +1,7 @@
 package app.notekea.suggestions.domain
 
+import app.notekea.core.domain.lineNumberAt
+import app.notekea.core.domain.lineRangeOf
 import app.notekea.core.notes.domain.templates.DailyNotes
 
 /** The daily notes of the last week, before today, that still hold open tasks: one suggestion a note. */
@@ -22,12 +24,8 @@ internal class TasksLeftFinder {
             if (!isLastWeek || open.isEmpty()) return@mapNotNull null
             val body = look.texts[path]?.body.orEmpty()
 
-            val line = TextLines.lineOf(
-                text = body,
-                index = open.first().stateIndex
-            )
-
-            val place = TextLines.placeOf(text = body, line = line)
+            val line = body.lineNumberAt(index = open.first().stateIndex)
+            val place = body.lineRangeOf(number = line)
             Suggestion.TasksLeft(path = path, date = date, tasks = open, line = line, place = place)
         }
     }

@@ -1,6 +1,7 @@
 package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.notes.domain.RelativePath
@@ -171,10 +172,7 @@ class ModelLooks(
         path = fact.source,
         target = fact.target,
         words = fact.line,
-        line = TextLines.lineOf(
-            text = look.texts[fact.source]?.body.orEmpty(),
-            index = fact.place.first
-        ),
+        line = look.texts[fact.source]?.body.orEmpty().lineNumberAt(index = fact.place.first),
         place = fact.place
     )
 
