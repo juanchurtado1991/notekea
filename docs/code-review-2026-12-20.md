@@ -188,11 +188,12 @@ Done:
   `String`, `CharSequence` or `StringBuilder` and in a `with`, `run` or `apply` block (not in a class's own
   members, nor in a `let` whose `it` is not the subject); an `||` chain is read only as tests written side by side
   on one subject spelled the same (`l.first() == '*' || l.first() == '-'`, each in parentheses or not, `it` in a first
-  char's `let` too), not split across values. A read shape is judged by the names around it, read as whole words or camelCase parts
-  (`rowText` is a row's, `pipeline`, `context`, `deadline` and `subtitle` hold no line's word): a pipe split and a
-  star trim on any text (a bare name such as `l` or `it`, or one naming a line, text, title, row, cell, word, group,
-  value or content), not by a constant named a separator or delimiter, nor on a glob's or pattern's name, nor on a web
-  address; a star trimmed with another mark on any value; a pipe read as a link's alias only on a value or by a
+  char's `let` too), not split across values. A read shape is judged by the names around it, a chain by its root
+  name and a lambda's `it` by what the lambda is called on, a name by its last word (`rowText` is a text,
+  `headerValue` a value; `pipeline`, `context`, `deadline` and `subtitle` hold no line's word): a pipe split and a
+  star trim on any text (one letter or `it`, a name whose last word is a line, text, title, row, cell, word or header,
+  or the whole name `value`, `content`, `group` or `groupValues`), not by a constant named a separator or delimiter,
+  nor on a glob's or pattern's name, nor on a web address; a star trimmed with another mark on any value; a pipe read as a link's alias only on a value or by a
   constant named `link`, `target`, `alias` or `label`. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
   `MarkdownTokens`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
@@ -491,6 +492,51 @@ Done:
     `context`, `deadline`, `subtitle` are none), a glob's or pattern's name kept apart as a web address's is; the
     ninth review's `l.trim('*')` and `l.trim('*', ' ')` are must-find as first written; an extension property whose
     getter is on a line of its own counts.
+
+- **Twelfth review of the branch (2026-12-20).** Decided: each round's fix for a table inside a list item broke
+  another container case, so the readers stop following list containers for tables.
+  - Removed: the tenth review's floor for a header on an item's line and the eleventh's for an indented header under
+    an item (`itemFloorOf` and its walk, with the quadratic walk the review found in it). A row is any line that
+    opens with a pipe, whatever its indent, an item's header read past its marks: `- | a | b |⏎  | - | - |⏎  | 1 | 2 |⏎---`
+    stays a table and a rule. The tests that asserted the floor are deleted (the tenth's item entries in
+    `NoteBlocksTest` and `UnderHeadingsTest`, the eleventh's indented-header tests), not turned around.
+  - Kept, a table inside a list item, whose rows' membership depends on the container, as line readers do not track
+    list containers (the same reason as the lazy line below): `- | a | b |⏎  | - | - |⏎| 1 | 2 |⏎---`,
+    `- item⏎  | a | b |⏎  | - | - |⏎| 1 | 2 |⏎---` and the nested
+    `- item⏎  - sub⏎    | a | b |⏎    | - | - |⏎| 1 | 2 |⏎---` are a table in the item and the title `| 1 | 2 |` in
+    GFM, a table and a rule here. So is an item's paragraph after a blank line (`- | a | b |⏎⏎  | a | b |⏎---`, a
+    rule in GFM, a title here).
+  - Fixed, each with a test that fails without it: indented code was read as a setext title's words, so
+    `## Plan⏎    a⏎    b⏎---⏎body` split the code from its section (`- new` went above the dashes) and the editor
+    kept the dashes with the code. `MarkdownBlocks.isOwnParagraph`, asked by `BlockReader` and `UnderHeadings` over
+    an underline, takes a title only from a paragraph a line not indented as code opens: `---` under code is a rule,
+    `===` text, `x⏎    a⏎---` still a title. It also reads CommonMark's lazy line: a paragraph right under a list
+    item or a quote (`- item⏎| 1 | 2⏎---`, `> q⏎lazy⏎---`) goes on in it, so dashes under it are a rule (the
+    seventh review's kept `- One⏎  two⏎---` and `> q⏎lazy⏎---` read as CommonMark now); a table's rows above are no
+    paragraph's (`- | a | b |⏎  | - | - |⏎more⏎===` is a title). One pass over the paragraph, its rows read once.
+  - `TableRow` reads a header with no pipe at its start (`a | b⏎| - | - |⏎| 1 | 2 |⏎---` is a table and a rule, as
+    GFM reads it), cells counted as GFM does (a link's pipe cuts one), so `LinkPipe.CUT` is gone.
+  - `PageCited.namedOf` trims every mark at a title's ends again (a bullet, a star, an emoji, ✅, ★, →, a note's
+    `¹`), but a name's own sign: `#` or `+` after a letter (`C#`, `C++`), `%` after a digit. The title is matched as
+    whole words, so `Learning C` is not in "Learning curves" nor `Learning R` in "learning rate".
+  - What the model sees differently: what the chat adds under a heading goes after indented code and its dashes, at
+    the section's end; dashes under a list item's or a quote's lazy line no longer end a section; a title with a mark
+    around it is cited again, one ending in `C#` only with a page that writes `C#`, and a title is never cited with a
+    page that writes it only inside longer words.
+  - The detector: a chain is judged by its root name (`line.trimStart().split('|')`, `lines.first().split('|')`,
+    `title.lowercase().trim('*')`), a lambda's `it` by what the lambda is called on (`patterns.map { it.trim('*') }`
+    is a glob's), a name by its last word (`headerValue`, `envValue`, `contentType` are no text; `rowText` and
+    `header` are), `value`, `content` and `group` only as the whole name, one letter or `it` bare (`id` and `os` are
+    names).
+  - Differential fuzz (in the scratchpad, not the repository): 36 000 notes of 2–7 lines over headings, words,
+    `---`, `===`, `***`, items, nested items, tasks, quotes, quoted headings and items, fences, indented code, rows,
+    delimiter rows, link rows and rows with no pipe at their start; the editor's blocks and `UnderHeadings` compared
+    with a76cab840 and markdown-it. The branch reads 495 notes' dashes and 1 886 placements as markdown-it does where
+    a76cab840 did not; the 14 notes where it differs from a76cab840 and a76cab840 agrees with markdown-it are kept: a lazy line that goes on
+    through an `===` line (7, `- item⏎===⏎| a | b | c |⏎---`), a GFM table's body over lines with no pipe
+    (`| 1 | 2⏎  | - | - |⏎#tag⏎| a | b | c |⏎===`: GFM's rows go on to a blank line, the readers' end at a line with
+    no pipe; 4), and an item's content after a blank line (3). a76cab840 read them as markdown-it does only because it
+    never took a pipe's line for a title's words.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.

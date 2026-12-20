@@ -140,14 +140,15 @@ literal's or any file's constant's value, aliases and a lambda's `it` resolved) 
 (`TextReads.READ`), compared or set as a line's characters; a list's marker, a row's pipe and a line of `-` or `=`
 only where a line opens. Writing Markdown is free, and a token built at runtime from other data is not seen. Reads
 of what is no Markdown (HTML, XML, URLs, file names, gitignore patterns, D-Bus and gsettings replies, the model's
-channel tags) are 22 named declarations kept apart. The design and the fourth to eleventh reviews' fixes (cards keep
+channel tags) are 22 named declarations kept apart. The design and the fourth to twelfth reviews' fixes (cards keep
 their item marks and escape a question's own, the same card read back, in one pass however many backslashes, only a
 backslash `escaped` writes read away; `[[Dune]](1965)` is no Markdown link but `[[PDF] Report](…)` is; one setext
 rule, dashes under a line with no mark a title, a pipe's line too outside a table (`TableRow.isInTable`, GFM's: as many
-header as delimiter cells, an item's rows indented to its words, its header's indented line too, asked only over an
-underline, one pass a run of rows), a title's paragraph read whole by `UnderHeadings`, indented code no title's words; a link's pipe read three ways by one parameter
-(`LinkPipe`); CommonMark's lazy list and quote continuation
-and pipe-less GFM tables kept apart as line readers cannot know them or the editor draws none; file names'
+header as delimiter cells, a header with no opening pipe too, asked only over an underline, one pass a run of rows),
+a title's paragraph read whole by `UnderHeadings`, a title only from a paragraph of its own (`isOwnParagraph`: no
+indented code, no lazy line of a list item or a quote); tables inside list items read as any rows, kept; a link's pipe read three ways by one parameter
+(`LinkPipe`); a lazy line through an `===` line, a GFM table's body over lines with no pipe and an item's content after
+a blank line kept apart as line readers cannot know them; file names'
 characters from core (`NOTE_NAME_BREAKERS`); a row's cells and a line's words read through core; a code span across a line break;
 CommonMark's autolink; `LineMarks.isOnlyMarks`; `InlineMarks`, `TableRow` and the copies the test caught) are in
 `docs/code-review-2026-12-20.md`. The review of the branch
