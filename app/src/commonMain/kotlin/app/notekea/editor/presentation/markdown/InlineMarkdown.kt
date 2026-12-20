@@ -1,5 +1,6 @@
 package app.notekea.editor.presentation.markdown
 
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
@@ -21,7 +22,7 @@ internal class InlineMarkdown(
 
     fun read(from: Int): MarkdownReading {
         // Every pattern needs one of these characters: a line without any (most prose) is not searched.
-        val hasMarks = line.any { it in TRIGGERS } || ADDRESS_MARK in line
+        val hasMarks = InlineMarks.mayHoldFormat(line = line) || ADDRESS_MARK in line
         if (hasMarks) find(from = from)
 
         return MarkdownReading(
@@ -47,7 +48,7 @@ internal class InlineMarkdown(
         }
 
         addresses(from = from)
-        val boldItalic = matches(regex = BOLD_ITALIC, from = from, isFormat = true)
+        val boldItalic = matches(regex = InlineMarks.BOLD_ITALIC, from = from, isFormat = true)
         boldItalic.forEach { wrapped(it, HighlightKind.BOLD, HighlightKind.ITALIC) }
 
         FORMATS.forEach { (kind, regex) ->
@@ -139,7 +140,7 @@ internal class InlineMarkdown(
 
     /** An address alone is a link that shows itself, without the `<` and `>` it may have around it. */
     private fun addresses(from: Int) {
-        listOf(BRACKETED_ADDRESS, WebAddress.BARE).forEach { regex ->
+        listOf(WebAddress.BRACKETED, WebAddress.BARE).forEach { regex ->
             val links = elements.toList()
 
             matches(regex = regex, from = from)
@@ -193,30 +194,17 @@ internal class InlineMarkdown(
         end = offset + range.last + 1
     )
 
-    // A mark after a `\` is text: it opens and closes nothing.
     private companion object {
         const val ADDRESS_MARK = "://"
-        val BRACKETED_ADDRESS = Regex(pattern = "<(https?://[^\\s<>]+)>")
-        val BOLD = Regex(pattern = "(?<!\\\\)(\\*\\*|__)(?=\\S)(.+?)(?<=[^\\s\\\\])(\\1)")
-        val BOLD_ITALIC =
-            Regex(pattern = "(?<!\\\\)(\\*\\*\\*)(?=[^\\s*])(.+?)(?<=[^\\s*\\\\])(\\*\\*\\*)")
         const val ESCAPE = "\\"
-        val HIGHLIGHT = Regex(pattern = "(?<!\\\\)(==)(?=\\S)(.+?)(?<=[^\\s\\\\])(==)")
-
-        val ITALIC = Regex(
-            pattern = "((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))"
-        )
-
-        val STRIKETHROUGH = Regex(pattern = "(?<!\\\\)(~~)(?=\\S)(.+?)(?<=[^\\s\\\\])(~~)")
-        const val TRIGGERS = "`[*_#~="
         val WIDTH = Regex(pattern = "\\s*\\d{1,5}(?:x\\d{1,5})?\\s*")
         val WIDTH_AFTER_TEXT = Regex(pattern = "\\|\\s*\\d{1,5}(?:x\\d{1,5})?\\s*$")
 
         val FORMATS = listOf(
-            HighlightKind.BOLD to BOLD,
-            HighlightKind.ITALIC to ITALIC,
-            HighlightKind.STRIKETHROUGH to STRIKETHROUGH,
-            HighlightKind.HIGHLIGHT to HIGHLIGHT
+            HighlightKind.BOLD to InlineMarks.BOLD,
+            HighlightKind.ITALIC to InlineMarks.ITALIC,
+            HighlightKind.STRIKETHROUGH to InlineMarks.STRIKETHROUGH,
+            HighlightKind.HIGHLIGHT to InlineMarks.HIGHLIGHT
         )
     }
 }

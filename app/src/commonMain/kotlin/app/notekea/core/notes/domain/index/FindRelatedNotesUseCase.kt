@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain.index
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.domain.CardLine
@@ -158,7 +159,7 @@ class FindRelatedNotesUseCase(
     private fun plainLine(line: String, isDeck: Boolean): String {
         val text = stripper.strip(line = line, ranges = emptyList()).text
         if (!isDeck) return text
-        if (text.trim().equals(other = "#${StudyDeck.TAG}", ignoreCase = true)) return ""
+        if (MarkdownSyntax.isOnlyTag(text = text, name = StudyDeck.TAG)) return ""
         val card = CardLine.of(line = text) ?: return text
         return "${card.question} ${card.answer}"
     }

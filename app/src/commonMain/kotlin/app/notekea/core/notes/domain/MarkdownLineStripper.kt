@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
@@ -40,7 +41,7 @@ class MarkdownLineStripper {
             }
             .forEach { remove(removed = removed, range = it.range) }
 
-        listOf(PAIRED_EMPHASIS, SINGLE_EMPHASIS).forEach { pattern ->
+        listOf(InlineMarks.PAIRED_PLAIN, SINGLE_EMPHASIS).forEach { pattern ->
             pattern
                 .findAll(input = line)
                 .filter {
@@ -151,7 +152,6 @@ class MarkdownLineStripper {
 
         // To its end, or the line's: a passage can be cut inside one.
         private val COMMENT = Regex(pattern = "\\s*<!--.*?(?:-->|$)")
-        private val PAIRED_EMPHASIS = Regex(pattern = "(\\*\\*|__|~~|==)(?=\\S)(.+?)(?<=\\S)\\1")
         private val SINGLE_EMPHASIS =
             Regex(pattern = "(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")
     }

@@ -10,7 +10,6 @@ import app.notekea.core.domain.markdown.WebAddress
 
 /** Reads the code, query, link or video title written in a note as its [PieceContent], and writes it back. */
 object PieceText {
-    private const val BACKTICK = '`'
     private const val QUERY_LANGUAGE = "query"
     private const val SCHEME_END = "://"
     private val BRACKETS = Regex(pattern = "[\\[\\]|]")
@@ -132,20 +131,7 @@ object PieceText {
 
     /** A fence longer than any fence line of the text, which would close it early. */
     private fun fenced(language: String, text: String): String {
-        val longest = text
-            .split(NEW_LINE_CHAR)
-            .mapNotNull {
-                MarkdownSyntax.FENCE_LINE
-                    .find(input = it)
-                    ?.groupValues
-                    ?.get(index = 1)
-            }
-            .filter {
-                it.first() == BACKTICK
-            }
-            .maxOfOrNull { it.length } ?: 0
-
-        val fence = BACKTICK.toString().repeat(n = maxOf(MarkdownSyntax.FENCE.length, longest + 1))
+        val fence = MarkdownBlocks.backtickFenceFor(code = text)
         return fence + language + NEW_LINE + text.trimEnd() + NEW_LINE + fence
     }
 

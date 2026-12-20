@@ -223,4 +223,13 @@ object MarkdownPatterns {
 
     /** Inline code: a run of backticks, its text and the same run again. Group 1 holds the run, 2 the text. */
     val INLINE_CODE = Regex(pattern = "(`+)(.+?)\\1")
+
+    /** A code span's text, without the run of backticks at either end; [span] as it is when it is no code span. */
+    fun codeOf(span: String): String = INLINE_CODE
+        .matchEntire(input = span)
+        ?.groupValues
+        ?.get(index = 2) ?: span
+
+    /** Whether [text] opens with code's backtick. */
+    fun opensCode(text: String): Boolean = text.startsWith(prefix = MarkdownSyntax.INLINE_CODE)
 }
