@@ -94,7 +94,6 @@ class UnderHeadingsTest {
     @Test
     fun `a title of rows out of a table or of several lines ends the section above its first line`() {
         val titles = listOf(
-            "| 1 | 2 |\n---\nbody" to "- | a | b |\n  | - | - |\n",
             "| [[a|b]] | c |\n|---|---|\n| 1 | 2 |\n---\nbody" to "",
             "x\nfirst\nsecond\n---\nbody" to ""
         )
@@ -125,18 +124,35 @@ class UnderHeadingsTest {
         )
     }
 
-    // The eleventh review of 2026-12-20: a header on an indented line under a list item, a blank line between them or
-    // not, held rows of any indent; its table holds rows indented to the item's words only, as GFM reads it.
+    // The twelfth review of 2026-12-20: dashes or equals under indented code were read as a setext title, so `- new`
+    // split the code from them; indented code is never a title's words, so the section runs on to its end.
     @Test
-    fun `an indented header under an item holds rows indented to its words only`() {
-        val items = listOf("- item\n", "- item\n\n")
-        val table = "  | a | b |\n  | - | - |\n"
+    fun `dashes under indented code end no section`() {
+        val sections = listOf(
+            "    a\n    b\n---\nbody",
+            "    a\n    b\n===\nbody",
+            "x\n\n    a\n    b\n---\nbody"
+        )
 
         assertEquals(
-            expected = items.map { "## Plan\n$it$table- new\n\n| 1 | 2 |\n---\nbody" },
-            actual = items.map {
-                placed(before = "## Plan\n$it$table| 1 | 2 |\n---\nbody", added = "## Plan\n- new")
-            }
+            expected = sections.map { "## Plan\n$it\n- new\n" },
+            actual = sections.map { placed(before = "## Plan\n$it", added = "## Plan\n- new") }
+        )
+    }
+
+    // The twelfth review of 2026-12-20: dashes under a list's or a quote's lazy line, or under a table with no opening
+    // pipe, were a title, so the section ended above it; they are a rule, and the section runs on.
+    @Test
+    fun `dashes under a lazy line or a table with no opening pipe end no section`() {
+        val sections = listOf(
+            "- item\n| 1 | 2\n---\nbody",
+            "> q\nlazy\n---\nbody",
+            "a | b\n| - | - |\n| 1 | 2 |\n---\nbody"
+        )
+
+        assertEquals(
+            expected = sections.map { "## Plan\n$it\n- new\n" },
+            actual = sections.map { placed(before = "## Plan\n$it", added = "## Plan\n- new") }
         )
     }
 

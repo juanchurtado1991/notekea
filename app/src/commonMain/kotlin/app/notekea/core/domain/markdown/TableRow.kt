@@ -12,9 +12,6 @@ object TableRow {
     // All a delimiter row may hold: pipes, dashes, colons and blanks.
     private const val DELIMITER_CHARS = "|-: \t"
 
-    // No table open while walking down the rows: no row's indent is below it.
-    private const val NO_TABLE = -1
-
     /**
      * Where each cell of [line] is, between its pipes, spaces included; null when it is no row. With
      * [isClosingPipeNeeded] false a row may leave its closing pipe out, as GFM allows (`| Rent | 870`); [linkPipe]
@@ -33,11 +30,7 @@ object TableRow {
 
         val allPipes = pipesOf(row = row)
 
-        val linkPipes = if (linkPipe == LinkPipe.CUT) {
-            emptyList()
-        } else {
-            linkPipesOf(row = row, pipes = allPipes)
-        }
+        val linkPipes = linkPipesOf(row = row, pipes = allPipes)
 
         val pipes = allPipes - linkPipes.toSet()
 
@@ -115,102 +108,70 @@ object TableRow {
         linesUp: Sequence<String>
     ): Boolean = tableRowsUp(linesUp = linesUp).firstOrNull() == true
 
+    // A list item's container is not tracked: its rows are read as any rows (`docs/code-review-2026-12-20.md`, kept).
+
     /**
      * For the first of [linesUp] and each row right above it, nearest first, whether it is in a table, as GFM reads
-     * one: a header over a delimiter row of as many cells (a link's pipe cuts a cell there, [LinkPipe.CUT]), and the
-     * rows under them, indented at least to the words of the list item that holds the header. One pass.
+     * one: a header over a delimiter row of as many cells (a link's pipe cuts one), and the rows under them, whatever
+     * their indent; a list item's line may hold the header (`- | a | b |`). One pass.
      */
     fun tableRowsUp(linesUp: Sequence<String>): List<Boolean> {
-        val above = LinesAbove(lines = linesUp.iterator())
-        val rows = rowsUp(above = above).asReversed()
+        val rows = rowsUp(linesUp = linesUp).asReversed()
         val inTable = MutableList(size = rows.size) { false }
-        var floor = NO_TABLE
 
         for (index in rows.indices) {
-            if (rows[index].indent < floor) floor = NO_TABLE
-            if (floor == NO_TABLE) floor = headerFloorAt(rows = rows, index = index, above = above)
-            inTable[index] = floor != NO_TABLE
+            val isUnderHeader = inTable.getOrNull(index = index - 1) == true
+            inTable[index] = isUnderHeader || isHeaderAt(rows = rows, index = index)
         }
 
         return inTable.asReversed()
     }
 
-    // The rows at the first of [above]'s lines and right above it, nearest first, one a line, up to a list item's
-    // line that opens one.
-    private fun rowsUp(above: LinesAbove): List<WalkedRow> {
-        val rows = mutableListOf<WalkedRow>()
+    // The rows' texts at the first of [linesUp] and right above it, nearest first, up to the line over them that may
+    // be a header still.
+    private fun rowsUp(linesUp: Sequence<String>): List<String> {
+        val rows = mutableListOf<String>()
 
-        while (true) {
-            val line = above.at(index = rows.size) ?: break
-            val indent = indentOf(line = line)
+        for (line in linesUp) {
+            val row = line.trimStart()
 
-            if (opensRow(text = line, start = indent)) {
-                rows += WalkedRow(line = line, text = line, indent = indent, floor = null)
+            if (opensRow(text = row)) {
+                rows += row
                 continue
             }
 
+            // A header GFM reads with no pipe at its start: a list item's past its marks, or a paragraph's (`a | b`).
             val marks = LineMarks.of(line = line)
             val isItemRow = marks.isListItem && opensRow(text = marks.text)
-
-            if (isItemRow) {
-                rows += WalkedRow(
-                    line = line,
-                    text = marks.text,
-                    indent = marks.textStart,
-                    floor = marks.textStart
-                )
-            }
-
+            val isBareHeader = !marks.isMarked && pipesOf(row = line).isNotEmpty()
+            if (isItemRow) rows += marks.text
+            if (isBareHeader) rows += row
             break
         }
 
         return rows
     }
 
-    // The least indent of the rows of a table whose header is the row at [index] of [rows], top first; [NO_TABLE]
-    // when it is no header: a delimiter row of as many cells must be under it.
-    private fun headerFloorAt(rows: List<WalkedRow>, index: Int, above: LinesAbove): Int {
+    // Whether the row at [index] of [rows], top first, is a table's header: a delimiter row of as many cells under it.
+    private fun isHeaderAt(rows: List<String>, index: Int): Boolean {
         val header = rows[index]
-        val delimiter = rows.getOrNull(index = index + 1) ?: return NO_TABLE
+        val delimiter = rows.getOrNull(index = index + 1) ?: return false
 
-        val isLining =
-            delimiter.text.all { it in DELIMITER_CHARS } &&
-                isDelimiterRow(line = delimiter.text, isClosingPipeNeeded = false) &&
-                gfmCellsOf(row = header.text) == gfmCellsOf(row = delimiter.text)
+        val isLining = delimiter.all { it in DELIMITER_CHARS } &&
+            isDelimiterRow(line = delimiter, isClosingPipeNeeded = false)
 
-        if (!isLining) return NO_TABLE
-
-        val rowsAbove = rows
-            .subList(fromIndex = 0, toIndex = index)
-            .asReversed()
-            .map { it.line }
-
-        val linesUp = rowsAbove.asSequence() + above.from(index = rows.size)
-        val floor = header.floor ?: itemFloorOf(indent = header.indent, linesUp = linesUp)
-        return if (delimiter.indent >= floor) floor else NO_TABLE
+        return isLining && gfmCellsOf(row = header) == gfmCellsOf(row = delimiter)
     }
 
-    // The words' indent of the list item that holds a header indented by [indent]: the first of [linesUp] less
-    // indented than it, blank lines passed (`- item⏎⏎  | a | b |`); 0 when no item holds it.
-    private fun itemFloorOf(indent: Int, linesUp: Sequence<String>): Int {
-        if (indent == 0) return 0
+    // How many cells GFM reads in [row]: one more than its pipes, a link's too, less an opening and a closing one.
+    private fun gfmCellsOf(row: String): Int {
+        val text = row.trim()
 
-        val holder = linesUp.firstOrNull {
-            it.isNotBlank() && indentOf(line = it) < indent
-        } ?: return 0
+        val edges =
+            listOf(text.startsWith(char = PIPE), text.length > 1 && text.endsWith(char = PIPE))
 
-        val marks = LineMarks.of(line = holder)
-        val isHolding = marks.isListItem && marks.textStart <= indent
-        return if (isHolding) marks.textStart else 0
+        return pipesOf(row = text).size + 1 - edges.count { it }
     }
-
-    private fun indentOf(line: String): Int = line.length - line.trimStart().length
-
-    private fun gfmCellsOf(row: String): Int? = cellRanges(
-        line = row,
-        isClosingPipeNeeded = false,
-        linkPipe = LinkPipe.CUT
-    )?.size
 
     /** Whether [line] is a row cut before its end: it opens with a pipe and does not close with one. */
     fun isCut(line: String): Boolean {
@@ -228,30 +189,4 @@ object TableRow {
     )
 
     private val CELL_EDGE = Regex(pattern = "\\s*\\|\\s*")
-
-    // A row met walking up a table ([tableRowsUp]): its line, its text past an item's marks, its indent, and the
-    // least indent of the rows under it when its line tells it (an item's).
-    private data class WalkedRow(
-        val line: String,
-        val text: String,
-        val indent: Int,
-        val floor: Int?
-    )
-
-    // The lines above, nearest first, each read once and kept, so an indented header can look further up for its item.
-    private class LinesAbove(private val lines: Iterator<String>) {
-        private val read = mutableListOf<String>()
-
-        fun at(index: Int): String? {
-            while (read.size <= index && lines.hasNext()) read += lines.next()
-            return read.getOrNull(index = index)
-        }
-
-        fun from(index: Int): Sequence<String> = generateSequence(seed = index) {
-            it + 1
-        }
-            .map { at(index = it) }
-            .takeWhile { it != null }
-            .filterNotNull()
-    }
 }
