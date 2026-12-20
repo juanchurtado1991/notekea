@@ -115,7 +115,7 @@ internal class EditorFiles(
             val image =
                 withContext(context = tools.dispatchers.io) { tools.clipboardReader.image() }
 
-            if (!isOpen(note = note)) return@launch
+            if (!host.state.value.isOpen(path = note)) return@launch
 
             when {
                 // An image the clipboard cannot give is explained, instead of pasting nothing or other text.
@@ -136,7 +136,7 @@ internal class EditorFiles(
 
             val text = withContext(context = tools.dispatchers.io) { tools.clipboardReader.text() }
 
-            if (!isOpen(note = note)) return@launch
+            if (!host.state.value.isOpen(path = note)) return@launch
 
             // A YouTube video's address pasted alone becomes its card, then gets its title (#141).
             val address = text?.trim()?.takeIf {
@@ -196,7 +196,7 @@ internal class EditorFiles(
 
         host.launch {
             val title = tools.youTubeDetails.fetch(id = id)
-            val isDropped = title == null || !isOpen(note = note)
+            val isDropped = title == null || !host.state.value.isOpen(path = note)
             if (isDropped) return@launch
             if (video.title.isBlank()) titleVideo(video = video, title = title)
             // The picture is there now, and the text may have stayed the same.
@@ -280,7 +280,7 @@ internal class EditorFiles(
             copy?.let { tools.videoCompressor.discard(path = it.absolutePath) }
         }
 
-        if (!isOpen(note = note)) {
+        if (!host.state.value.isOpen(path = note)) {
             textEdits.releasePickerSelection(isCancelled = false)
         } else if (embeds.isNotEmpty()) {
             textEdits.format(action = FormatAction.Embed(markdown = embeds.joinToString(NEW_LINE)))
@@ -371,9 +371,6 @@ internal class EditorFiles(
         return null
     }
 
-    /** Whether [note], which an edit started from, is still the one in the text. */
-    private fun isOpen(note: RelativePath): Boolean = host.state.value.notePath == note
-
     // A document Notekea reads and a video open in a tab of their own; any other file with its app.
     private fun open(path: RelativePath) {
         val isShownHere = FilesShownHere.holds(path = path)
@@ -417,7 +414,7 @@ internal class EditorFiles(
                 }
 
                 is Outcome.Success -> {
-                    if (isOpen(note = note)) {
+                    if (host.state.value.isOpen(path = note)) {
                         replaceEmbed(embed = embed, written = written, replacement = attached.value)
                     }
                 }
