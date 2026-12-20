@@ -5,10 +5,12 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.VaultListing
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
+import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.Trash
 
 /**
@@ -20,6 +22,7 @@ internal class EntryMoves(
     private val noteScanner: NoteScanner,
     private val renameEntry: RenameEntryUseCase,
     private val updateLinksAfterRename: UpdateLinksAfterRenameUseCase,
+    private val moveEntry: MoveEntryUseCase,
     private val trash: Trash
 ) {
     suspend fun rename(
@@ -62,7 +65,7 @@ internal class EntryMoves(
             val moved = moved(
                 vaultPath = vaultPath,
                 from = from,
-                to = folder.child(name = from.name),
+                folder = folder,
                 journal = journal
             )
 
@@ -72,23 +75,36 @@ internal class EntryMoves(
         return Outcome.Success(value = Unit)
     }
 
-    // One entry moved; a name in the way fails the plan, as the move said done and moved nothing (A11).
+    // One entry moved as the tree moves it ([MoveEntryUseCase]); a name in the way or a folder moved into itself
+    // fails the plan, as the move said done and moved nothing (A11).
     private suspend fun moved(
         vaultPath: String,
         from: RelativePath,
-        to: RelativePath,
+        folder: RelativePath,
         journal: ActionJournal
     ): Outcome<Unit, ActionProblem> {
-        if (from == to) return Outcome.Success(value = Unit)
-        val isTaken = noteFileOperations.exists(vaultPath = vaultPath, path = to)
-        if (isTaken) return Outcome.Failure(error = ActionProblem.Exists(path = to))
         val before = listingOf(vaultPath = vaultPath)
-        val moved = noteFileOperations.move(vaultPath = vaultPath, from = from, to = to)
-        if (moved is Outcome.Failure) return Outcome.Failure(ActionProblem.UnknownNote(from.value))
+
+        val to = when (val moved = moveEntry(vaultPath = vaultPath, path = from, folder = folder)) {
+            is Outcome.Success -> moved.value
+            is Outcome.Failure -> return Outcome.Failure(problemOf(moved.error, from, folder))
+        }
+
+        if (to == from) return Outcome.Success(value = Unit)
         updateLinks(vaultPath = vaultPath, before = before, from = from, to = to)
         journal.moved += from to to
         journal.undoSteps += { path -> movedBack(vaultPath = path, from = to, to = from) }
         return Outcome.Success(value = Unit)
+    }
+
+    private fun problemOf(
+        error: NotesError,
+        from: RelativePath,
+        folder: RelativePath
+    ): ActionProblem = when (error) {
+        is NotesError.NameTaken -> ActionProblem.Exists(path = folder.child(name = from.name))
+        NotesError.InvalidName -> ActionProblem.UnknownFolder(name = folder.value)
+        else -> ActionProblem.UnknownNote(name = from.value)
     }
 
     // A move back that fails is a step of Undo not done, and counted as one.

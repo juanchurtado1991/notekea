@@ -38,6 +38,7 @@ import app.notekea.tasks.domain.SetTaskDoneUseCase
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.FakeBookmarkStore
 import app.notekea.tree.domain.FakeTrash
+import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -73,6 +74,7 @@ class VaultActionRunnerTest {
             ),
             applyLinkUpdates = apply
         ),
+        moveEntry = MoveEntryUseCase(noteFileOperations = operations),
         applyLinkUpdates = apply,
         applyTemplate = ApplyTemplateUseCase(
             fillTemplate = FillTemplateUseCase(settings, store, calendar, clock),

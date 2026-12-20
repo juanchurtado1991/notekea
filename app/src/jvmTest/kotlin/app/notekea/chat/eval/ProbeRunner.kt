@@ -29,6 +29,7 @@ import app.notekea.tasks.domain.SetTaskDoneUseCase
 import app.notekea.tree.data.VaultFolderTrash
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.FakeBookmarkStore
+import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import okio.FileSystem
 import kotlin.time.Clock
@@ -60,6 +61,7 @@ internal object ProbeRunner {
             noteScanner = scanner,
             renameEntry = RenameEntryUseCase(operations, ValidateFileNameUseCase()),
             updateLinksAfterRename = UpdateLinksAfterRenameUseCase(links, apply),
+            moveEntry = MoveEntryUseCase(operations),
             applyLinkUpdates = apply,
             applyTemplate = template,
             openDailyNote = OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
