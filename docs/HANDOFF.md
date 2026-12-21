@@ -141,9 +141,9 @@ literal's or any file's constant's value, aliases and a lambda's `it` resolved) 
 only where a line opens, and a pipe anywhere in a cut's or search's arguments or a star or bracket anywhere in a trim's
 on any receiver (a value's own pipe is written as a `const val` or top-level `val` outside core, named a separator or
 delimiter and set to one plain literal, and given alone; such a constant is trusted, so a row cut through one is not
-seen by design). Writing Markdown is free, and a token built at runtime from other data is not seen. Reads
+seen by design; trust is per declaration, and in its own file every declaration of the name must be trusted). Writing Markdown is free, and a token built at runtime from other data is not seen. Reads
 of what is no Markdown (HTML, XML, URLs, file names, gitignore patterns, D-Bus and gsettings replies, the model's
-channel tags, an emoji's keycap) are 23 named declarations kept apart. The design and the fourth to twentieth reviews' fixes (cards keep
+channel tags, an emoji's keycap) are 23 named declarations kept apart. The design and the fourth to twenty-first reviews' fixes (cards keep
 their item marks and escape a question's own, the same card read back, in one pass however many backslashes, only a
 backslash `escaped` writes read away; `[[Dune]](1965)` is no Markdown link but `[[PDF] Report](…)` is; one setext
 rule, dashes under a line with no mark a title; the editor's blocks and `UnderHeadings` read setext titles, tables and
