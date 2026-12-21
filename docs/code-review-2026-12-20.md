@@ -181,9 +181,9 @@ Done:
   after decoding; reads of what is no Markdown are listed under "Kept apart". Writing Markdown is free: literals,
   templates, `+`, `buildString`, prompts, previews and core's named constants used to write are never flagged.
   **What it does not:** a token computed when the app runs from unrelated data (read from a file, built in a loop) is
-  not seen; a constant declared outside core, set to a literal and named a separator or a delimiter is trusted, so a
-  table row cut through one (`line.split(CELL_SEPARATOR)` with `const val CELL_SEPARATOR = "|"`) is not seen, by
-  design: the name is the code's word that the value is its own; nor a pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
+  not seen; a trusted separator (below) given alone is trusted, so a table row cut through one
+  (`line.split(CELL_SEPARATOR)` with `const val CELL_SEPARATOR = "|"` outside core) is not seen, by design: the
+  name is the code's word that the value is its own; nor a pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
   spelled as a predicate over a line's characters other than `all { it == c }` (`all { it == '-' || it == ' ' }`,
   `all { it in "-=" }`) or as a Unicode class (`\p{Pd}`, `\p{Zs}`, `\p{Blank}`); `\s*` around a token counts as
   no blank, so `^(\w+)\s*==\s*(\w+)$` reads `x==y`. A call with no receiver is read only in an extension of
@@ -193,13 +193,17 @@ Done:
   char's `let` too), not split across values. A pipe given to a cut or a search (`split`, `splitToSequence`,
   `substringBefore`/`After` and their `Last`, `indexOf`, `lastIndexOf`, `contains`), and a star or a bracket given
   to a trim (`trim`, `trimStart`, `trimEnd`), are Markdown's whatever the call is on (since the eighteenth review):
-  no name around the call counts, because no name can tell a note's line from other text. `"|" in line` is
-  `contains`, and an `if`'s branches are each a value it may give (`split(if (x) "|" else ",")`). A named constant
-  counts by its value, as every token does, except a trusted separator (since the nineteenth review): the argument
-  is that constant alone, a `const` or a top-level, object or companion `val` (no local value, no parameter, no
-  expression), declared outside core's grammar homes (never `MarkdownSyntax.LINK_LABEL_SEPARATOR`), its own
-  declared name (never an import's alias) holding the word separator or delimiter, plurals too, and set to a literal
-  (never `= PIPE`): that is how code writes a value's own pipe, and how it must. How it reads (`GrammarCopies`,
+  no name around the call counts, because no name can tell a note's line from other text. `"|" in line` and
+  `"|" !in line` are `contains`. Since the twentieth review every literal and every name anywhere inside an
+  argument counts by its value, wherever it stands: an `if`'s or a `when`'s branch, an elvis, braces, parentheses,
+  a call on it, a named argument (`delimiter = if (a) "|" else ","`, `SEPARATOR.repeat(2)`, `s ?: "|"`). The one
+  exception is a trusted separator: the whole argument (after an optional `name =`) is one name, plain or
+  qualified, or an import's alias of it, that resolves to a constant declared `const val` or as a top-level `val`
+  (no class instance member, no `init`, `let` or function local, no anonymous object's property), in a package
+  outside core's grammar homes and their sub-packages (never `MarkdownSyntax.LINK_LABEL_SEPARATOR`), whose own
+  declared name holds the word separator or delimiter (plurals too), and whose initializer is one literal with no
+  template part (never `= PIPE`, `"$PIPE"` or `"${MarkdownSyntax.TABLE_COLUMN}"`). Calls on it, parentheses,
+  templates and `+` never carry the trust. That is how code writes a value's own pipe, and how it must. How it reads (`GrammarCopies`,
   `SourceValues`, `RegexText`, `MarkdownTokens`, `ReadShapes`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
     own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
@@ -679,12 +683,43 @@ Done:
     no longer trusted), and `SEPARATORS` and `DELIMITERS` set to "|".
   - A constant's owner is found past an expression-bodied function before it (`fun x() = …` then `private companion
     object { const val SEPARATOR = "|" }`): the nearer of `fun` and `object`/`class` decides. Without it
-    `SettingsSuggestionMarksStore`'s and `Suggestion`'s separators read as local and their splits were flagged.
+    `SettingsSuggestionMarksStore`'s separator read as local and its two splits were flagged (`Suggestion`'s and
+    `TallyTool`'s were not affected; corrected in the twentieth review).
   - `"|" in line` and `'|' in line` are read as `contains` (must-finds). `TextReads.SPLITS` and
     `TokenOperands.namesIn`, no longer used, are removed.
   - The tree scan outside the homes: no new hit, 24 hits for the 23 kept-apart declarations. Inside a home it finds
     `EmbedTarget.kt:24` again (`MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR`, core's own and not trusted), which the
     homes are allowed.
+  - What the model sees differently: nothing (test code and docs only).
+
+- **Twentieth review of the branch (2026-12-20).**
+  - **A, any mark anywhere.** `ReadShapes.marksOf` reads an argument's value and every literal's and name's inside
+    it, wherever it stands, so an `if` (plain, braced, nested), a `when`, an elvis, a named argument and a call on a
+    separator (`SEPARATOR.plus("")`, `.repeat(2)`, `.toString()`, `(SEPARATOR)`, `SEPARATOR + ""`) all count.
+    `TokenOperands.branchesOf` is removed. `in` reads its left operand the same way.
+  - **B, trust from the declaration.** `ReadShapes.isTrustedSeparator` now asks for `const val` or a top-level
+    `val`, a separator's or delimiter's own name, one literal with only text parts, and a package outside the homes
+    and their sub-packages (`FileConstants.isHome`, which the tree scan uses too); the argument must be that name
+    alone. Trust no longer depends on the constant's owner, so an object's or class's plain `val`, an instance
+    member, an `init`, `let`, function or anonymous object's local, and a template initializer are read.
+  - **Owners.** `SourceValues.ownerOf` still names a constant's object for other files' reads (`Kinds.MARK`), so it
+    stays, simpler: the nearest word that declares a block decides, `A::class` never counts, a named type is the
+    owner, a companion looks to its class, and a function's, an anonymous object's, an `init`'s or a lambda's
+    block has none. Tests in `FileConstantsTest`: `After.MARK` (a companion after `fun x() = 1`), `Kinds.MARK`
+    (after `fun kind() = Kinds::class`) and `Typed.MARK` (`class Typed : Base(Typed::class)`) are found;
+    `Anon.MARK` and `Init.MARK` are not constants.
+  - **C, `!in`.** `!in` is one symbol in `KotlinSource` when no word char follows (`!inside` stays `!` and a
+    name), so `"|" !in line` is `contains`.
+  - Tests: `SeparatorTrustTest` holds every reviewer input as a whole file: 37 reads (template initializers,
+    named-argument `if`, calls on a separator, `A::class` local, anonymous object, `init` and `let` locals, an
+    instance member, `!in`, braced and nested `if`, `when`, elvis, a sub-package of a home) and 14 trusted
+    separators (alias, qualified, top-level `const` and `val`, nested object, enum and private companions, char and
+    raw literals, `delimiter =` with a second argument, `SEPARATOR in l`). Each of A, B (const or top-level, plain
+    literal, name alone, sub-package home) and C fails it when removed; each `ownerOf` clause fails
+    `FileConstantsTest` when removed.
+  - Production: `Suggestion`, `SettingsSuggestionMarksStore` and `TallyTool` already declare their separators as
+    `const val`, so no production file changed. The tree scan outside the homes: no new hit, 24 hits for the 23
+    kept-apart declarations; inside the homes unchanged.
   - What the model sees differently: nothing (test code and docs only).
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
