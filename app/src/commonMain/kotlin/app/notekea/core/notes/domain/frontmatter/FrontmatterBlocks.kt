@@ -48,7 +48,7 @@ data class FrontmatterBlocks(
     companion object {
         const val DELIMITER = "---"
         const val KEY_SEPARATOR = ":"
-        private const val BYTE_ORDER_MARK = "\uFEFF"
+        const val BYTE_ORDER_MARK = "\uFEFF"
         private val TOP_LEVEL_KEY = Regex(pattern = "^([^\\s#-][^:]*):(\\s|$)")
 
         /**
@@ -75,13 +75,16 @@ data class FrontmatterBlocks(
             return (1 until lines.size).firstOrNull { isDelimiter(line = lines[it]) }
         }
 
+        /** The byte order mark [header] opens with, or nothing. */
+        fun markOf(header: String): String = if (header.startsWith(prefix = BYTE_ORDER_MARK)) {
+            BYTE_ORDER_MARK
+        } else {
+            StringPatterns.EMPTY
+        }
+
         /** The blocks of [header], or null when the note has no frontmatter. */
         fun of(header: String): FrontmatterBlocks? {
-            val prefix = if (header.startsWith(prefix = BYTE_ORDER_MARK)) {
-                BYTE_ORDER_MARK
-            } else {
-                StringPatterns.EMPTY
-            }
+            val prefix = markOf(header = header)
 
             val windows = StringPatterns.WINDOWS_NEW_LINE
 
@@ -134,7 +137,33 @@ data class FrontmatterBlocks(
                 }
             }
 
-            return blocks
+            return blocks.flatMap { withTrailingNotesApart(block = it) }
+        }
+
+        /**
+         * [block] with its ending blank and comment lines in a keyless block of their own, so a property set, removed
+         * or merged leaves them. In a block scalar (`|`, `>`) an indented `#` line is text: only lines at the margin
+         * are set apart.
+         */
+        private fun withTrailingNotesApart(block: Block): List<Block> {
+            if (block.key == null) return listOf(block)
+            val isScalar = block.inlineValue in YamlValues.BLOCK_SCALARS
+            val kept = block.lines.dropLastWhile { isNote(line = it, isScalar = isScalar) }
+            if (kept.size == block.lines.size) return listOf(block)
+
+            return listOf(
+                block.copy(lines = kept),
+                Block(
+                    lines = block.lines.drop(n = kept.size),
+                    key = null
+                )
+            )
+        }
+
+        private fun isNote(line: String, isScalar: Boolean): Boolean {
+            val text = if (isScalar) line else line.trimStart()
+            val isComment = text.startsWith(prefix = YamlValues.COMMENT_MARK)
+            return text.isEmpty() || isComment
         }
     }
 }

@@ -182,6 +182,25 @@ class PropertiesFileSettingsFactoryTest {
         )
     }
 
+    // The code review of 2026-12-11: a save that could not read the file merged onto nothing and wrote only its own
+    // change, wiping every other setting.
+    @Test
+    fun `a save that cannot read the file keeps the settings this app knows`() {
+        val settings = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create()
+
+        settings.putString(key = "theme", value = "forest")
+        settings.putString(key = "language", value = "es")
+        appData.resolve(SETTINGS_FILE).writeText(text = MALFORMED)
+        settings.putString(key = "size", value = "large")
+
+        val reloaded = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create()
+
+        assertEquals(
+            expected = listOf("forest", "es", "large"),
+            actual = listOf("theme", "language", "size").map { reloaded.getStringOrNull(key = it) }
+        )
+    }
+
     companion object {
         private const val THREADS = 8
         private const val WRITES = 50

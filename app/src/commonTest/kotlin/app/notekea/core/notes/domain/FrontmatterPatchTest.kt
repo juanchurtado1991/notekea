@@ -196,4 +196,32 @@ class FrontmatterPatchTest {
             actual = properties.map { patch.set(header = written, key = it.key, value = it.value) }
         )
     }
+
+    // The code review of 2026-12-11: an item with brackets was written bare in an inline list, no YAML.
+    @Test
+    fun `an item with brackets or braces added to an inline list is quoted`() {
+        val header = "---\nrelated: [a]\n---\n"
+
+        assertEquals(
+            expected = "---\nrelated: [a, \"see [[Note]]\", \"{x}\"]\n---\n",
+            actual = patch.set(
+                header = header,
+                key = "related",
+                value = PropertyValue.Items(items = listOf("a", "see [[Note]]", "{x}"))
+            )
+        )
+    }
+
+    // The code review of 2026-12-11: a note with a byte order mark and no frontmatter lost the mark.
+    @Test
+    fun `a property added to a note with a byte order mark and no frontmatter keeps the mark`() {
+        assertEquals(
+            expected = "\uFEFF---\nstatus: draft\n---\n",
+            actual = patch.add(
+                header = "\uFEFF",
+                key = "status",
+                value = PropertyValue.Text(text = "draft")
+            )
+        )
+    }
 }
