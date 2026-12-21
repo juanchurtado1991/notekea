@@ -863,7 +863,7 @@ An independent audit of `fix/main-review-1220-final` found four items left undon
   says why a rewrite was not written (`RewriteProblem.Changed` or `NotWritten`; `ifUnchanged` and `invoke` read it as
   before), and `NoteWriter.rewritten` reports the second as `ActionProblem.NotWritten`, with its own message
   ("I could not save …"). Tested in `VaultActionRunnerReviewTest`.
-- Found on the way, not fixed (a behaviour change, left for the developer): `AddTagUseCase`, as `withTag` before it,
-  looks for the tags under `tags` exactly, while `SetPropertyUseCase` writes under the note's own key in any case. A
-  note whose frontmatter says `Tags: reading` gets `Tags: scifi`: the old tag is lost. The fix is to find the block
-  ignoring case, as the property write does; `AddTagUseCaseTest` uses `tags` until then.
+- Found on the way, then fixed: `AddTagUseCase`, as `withTag` before it, looked for the tags under `tags` exactly,
+  while `SetPropertyUseCase` writes under the note's own key in any case, so a note whose frontmatter says
+  `Tags: reading` got `Tags: scifi` and lost its tag. Both now find a key's block by one rule,
+  `FrontmatterBlocks.blockNamed` (any case): the note keeps `Tags: reading, scifi`. `AddTagUseCaseTest` pins it.
