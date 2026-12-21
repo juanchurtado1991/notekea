@@ -181,11 +181,14 @@ Done:
   after decoding; reads of what is no Markdown are listed under "Kept apart". Writing Markdown is free: literals,
   templates, `+`, `buildString`, prompts, previews and core's named constants used to write are never flagged.
   **What it does not:** a token computed when the app runs from unrelated data (read from a file, built in a loop) is
-  not seen; nor a constant whose type takes more than three tokens (`val SEPARATORS: List<String> = …`, a type on
-  lines of its own) or a getter (`val SEPARATOR: String get() = "|"`, a getter on the next line), whose value is not
-  read; nor, since a file's name holds its last declaration's value, a constant whose simple name another
+  not seen; nor a constant whose type takes more than two tokens (`String?` is read; `kotlin.String`, `(String)`,
+  `List<String>` and a type on lines of its own are not) or a typed getter (`val SEPARATOR: String get() = "|"`, a
+  getter on the next line; an untyped `val SEP get() = "|"` is read), whose value is not read; nor a declaration a
+  `;` ends (`val sep = "|"; l.split(sep)` on one line); nor an initializer that is not a plain value (`x ?: "|"`,
+  `if (a) "|" else ","`, `by lazy { "|" }`, `"|".also { }`), though the same forms are read given to a call; nor, since a file's name holds its last declaration's value, a constant whose simple name another
   declaration in its file shares (same-named nested types, `Outer.Inner.SEPARATOR` beside `Outer.Nested.SEPARATOR`;
-  a companion's constant and a member or local of the same name): only the last is read; nor a named companion's
+  a companion's constant and a member or local of the same name; two functions' locals of the same name): only the
+  last is read; nor a named companion's
   constant read through its class (`Annotated.SEPARATOR` for `companion object Named`, read only as
   `Annotated.Named.SEPARATOR`), or a value an enum entry gives its constructor (`P("|")` read as `P.s`); nor a
   pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
@@ -242,7 +245,9 @@ Done:
     (`'|'` alone only as a line's first character or a regex's), a whole line of `-` or `=` (`^ {0,3}-+[ \t]*$`,
     `l.trim() matches Regex("-+")`, `startsWith("===")`) and a regex's run of `=` (`^=+`). So `Regex("- (\\w+)")`,
     `Regex("\\d+\\. ")` and `t.split("* ")` read no list.
-    Single `'-'`, `'*'`, `'+'` are operators, never tokens; a bare `|` is any pipe.
+    Single `'-'`, `'*'`, `'+'` are operators, never tokens; a bare `|` is any pipe, and a cut by a pipe is found only
+    when the pipe is its whole mark (`split(" | ")` is not); a trim by a predicate is found only when `{` follows the
+    call's name (`trimStart() { it == '*' }` is not).
   - Its own test holds the reviews' spellings of a read, each to be found, and writes, decimals, title separators
     (`(?: - | — )`), operators (`when (op) { '+', '-' -> … }`) and loops, each to be left alone.
   - Shapes of a read: a line cut at a table's pipes (`split('|')`), trimmed of a link's brackets (`trim('[', ']')`)
@@ -279,8 +284,8 @@ Done:
   `MarkdownSyntax.QUOTE_MARKS`; the cards keep a line's own list marker. Named parameters for real differences:
   `LineMarks.of(isBoxGapNeeded = false)` reads what a model writes (`- [ ]Buy milk`), `TableRow`'s
   `isClosingPipeNeeded = false` a GFM row without its closing pipe (worked figures, a change's frame lines).
-- Kept apart, with why (`MarkdownGrammarTest.KEPT_APART`, a file and a declaration each; the test fails when one
-  is no longer needed): `CanvasColors.of`, a canvas color `#rrggbb`; `WebHost.of`, a web address's fragment ends its
+- Kept apart, with why (`MarkdownGrammarTest.KEPT_APART`, a file and a declaration each, the three separators
+  their pipe alone; the test fails when one is no longer needed): `CanvasColors.of`, a canvas color `#rrggbb`; `WebHost.of`, a web address's fragment ends its
   host; `FetchTool.allowedOf`, a web address's query and fragment marks; `ValidateFileNameUseCase.invoke`, the
   characters a file's name cannot hold; `FindSectionUseCase.NOT_TEXT`, `.TAG` and `.SITEMAP_INDEX`, HTML elements
   with no article text, an HTML tag and an XML sitemap's entry; `PageVideos.IFRAME` and `.LITE`, HTML video
@@ -296,7 +301,8 @@ Done:
   `CommandSystemMotion.isReduced`, a gsettings reply `<false>`; `Suggestion.dateOf`, a suggestion's id, its fields
   joined by its own separator; `SettingsSuggestionMarksStore.snoozeOf`, a stored snooze's fields;
   `TallyTool.checkedOf`, a tally item's figure and words (the three since the twenty-second review, when no
-  separator constant is trusted for its name). `FenceTracker` is core's own.
+  separator constant is trusted for its name; for these three only a read of the pipe itself is kept apart, so any
+  other copy in them is still found). `FenceTracker` is core's own.
 - **Fourth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
   - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
     marker (`1.`, `2)`, `*`, `+`, `>`, a box): `1. Q::A` asks "Q", and editing it no longer writes `1. 1. Q::A`.
@@ -810,6 +816,13 @@ Done:
   - Lost finds: the 273 probes of `rv19/`, `rv20/pr` and `rv21/pr`, each with the production tree's constants:
     231 found now, 137 at d37cf66c0, 35 at 7a33daaa6; none found at either base is lost.
   - Production: unchanged. The tree scan outside the homes: 29 hits, all kept apart.
+  - Its review (independent, no code bug this round brings): the type-token limit was written as three and is two,
+    the getter limit holds only for a typed getter, and `;`-ended declarations, initializers that are no plain
+    value and two functions' same-named locals were missing from "What it does not" (all missed at d37cf66c0 too):
+    the text is corrected. Keeping the three separators apart by declaration hid every other copy in those
+    functions (`trimStart('-', ' ')` added to `checkedOf` was filtered away); they are now kept apart only for the
+    pipe (`KeptApart.tokens`), pinned by a test that fails without it. `calledWithLambda`'s comment now says it
+    reads any token a `{` follows, which `heldOf` filters by name.
   - What the model sees differently: nothing (test code and docs only).
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);

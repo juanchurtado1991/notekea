@@ -164,7 +164,8 @@ internal class GrammarCopies(
         }
     }
 
-    // A call given only a trailing lambda, the lambda its argument: a trim by a predicate (`trimStart { it == '*' }`).
+    // Any token a `{` follows, its block taken as a trailing lambda: a trim by a predicate (`trimStart { it == '*' }`);
+    // a class body or an `else` block reads nothing, since `heldOf` keeps only a read call's name.
     private fun calledWithLambda(at: Int) {
         cut(
             at = at,
