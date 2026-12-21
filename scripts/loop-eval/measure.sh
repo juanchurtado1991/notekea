@@ -17,7 +17,8 @@
 #           measures those exams instead of a seed's sample
 #   webjudge  the where-to-buy answers of a web run (NOTEKEA_SHOPS=<its folder>) that named another shop, judged by
 #           the size given, the 12B, on the pages they cite
-#   cards   the study cards of the dev vaults and the long notes (CardsEvalChatModelTest, docs/gemma-plan.md section 8)
+# cards   the study cards of the dev vaults and the long notes (CardsEvalChatModelTest, docs/history.md, "Gemma plan"
+# section 8)
 #
 # It measures the commit of this checkout in the worktree $NOTEKEA_MEASURE (default ../notekea-measure), because the
 # evaluation reads the vaults from git HEAD: what is not committed is not measured. Never run another Gradle build

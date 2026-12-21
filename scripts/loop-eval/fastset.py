@@ -4,7 +4,8 @@
 Reads every round of $NOTEKEA_RUNS whose label starts with <prefix> and holds the whole set, and prints the tasks
 that failed in at least one of them: a task right in every round says nothing new. With [cause], the number a
 failure is counted under (buckets.py: 1 to 7), only the tasks that ever failed by that cause. The counts go to
-stderr. A fast round misses what breaks a task that never failed: confirm on the whole set (docs/gemma-plan.md, 7).
+stderr. A fast round misses what breaks a task that never failed: confirm on the whole set
+(docs/history.md, "Gemma plan", 7).
 """
 import collections
 import os

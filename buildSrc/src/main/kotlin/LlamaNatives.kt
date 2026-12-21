@@ -4,7 +4,7 @@ import org.gradle.api.artifacts.MinimalExternalModuleDependency
  * The natives of `net.ladenthin:llama`, as `compose.desktop.currentOs` picks Skiko's: each installer is built on its
  * own system. Every system gets its CPU jar; Windows and Linux on x86-64 also get the Vulkan jar next to it, which
  * puts a chat model on the GPU with nothing but the GPU's driver and falls back to the CPU without one
- * (`docs/spikes/2026-11-07-llm-parallel.md`). macOS's jar is Metal, for Apple silicon; there is none for Intel macOS.
+ * (`docs/history.md`, "LLM parallel spike"). macOS's jar is Metal, for Apple silicon; there is none for Intel macOS.
  */
 object LlamaNatives {
     private val classifiers = mapOf(

@@ -56,7 +56,7 @@ type's subtypes stay in its package (Kotlin requires it), so `PropertyIntent` li
   it. A screen that needs several features belongs there. Enforced by Konsist.
 - **`core.notes` holds only what two features use.** A file enters it when a second feature needs it, not before.
 - **New work starts as its own feature,** never inside an existing one. Features are packages, not Gradle modules, as
-  long as a full compile stays short (`docs/spikes/2026-11-04-notes-feature-split.md`).
+  long as a full compile stays short (`docs/history.md`, "Notes feature split spike").
 - One top-level class, interface or object per file, named after it; DTOs, interfaces and utility functions each in
   their own file (`GUIDELINES.md` §2, "File organization").
 
@@ -309,9 +309,9 @@ themselves.
 
 ## 12. The chat: one loop (M3, M4)
 
-Local models are small, so precision comes from the steps around the model, not from the model alone (`ROADMAP.md`
-M3). Every request of the chat, of the whole vault or of the open note or its folder, is worked on by one loop on
-every model (`docs/agent-loop.md`; decided with the developer on 2026-11-27, measured in `docs/gemma-plan.md`):
+Local models are small, so precision comes from the steps around the model, not from the model alone (`ROADMAP.md` M3).
+Every request of the chat, of the whole vault or of the open note or its folder, is worked on by one loop on every model
+(`docs/agent-loop.md`; decided with the developer on 2026-11-27, measured in `docs/history.md`, "Gemma plan"):
 
 ```
 request ─▶ router (a kind of work) ─▶ frame (which notes it means) ─▶ call ─▶ tool ─▶ result ─▶ … ─▶ end

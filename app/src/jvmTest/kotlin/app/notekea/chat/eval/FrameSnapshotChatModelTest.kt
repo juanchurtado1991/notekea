@@ -33,8 +33,8 @@ import kotlin.test.Test
 
 /**
  * Records the frame's decisions on the development exams and the unsealed blind pool, never the sealed exams, for
- * [FrameSnapshotTest] to replay without a model (`docs/loop-frame-plan.md`, step 1). Run it with the 12B and its
- * reply cache after a change to the frame that is meant: `./gradlew :app:chatModelTest --tests '*FrameSnapshot*'`.
+ * [FrameSnapshotTest] to replay without a model (`docs/history.md`, "Loop-frame plan", step 1). Run it with the 12B and
+ * its reply cache after a change to the frame that is meant: `./gradlew :app:chatModelTest --tests '*FrameSnapshot*'`.
  */
 class FrameSnapshotChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

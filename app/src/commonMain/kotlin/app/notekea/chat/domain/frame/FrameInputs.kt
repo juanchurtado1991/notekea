@@ -6,8 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a frame is built from, once the search is done: the [task], the notes the search [found], those that come
- * [first] (the memory's, then the [near] ones: open, or the last answer's), the [memory] and the day. From them the
- * frame is deterministic but for the model's replies, so it can be replayed (`docs/loop-frame-plan.md`, step 1).
+ * [first] (the memory's, then the [near] ones: open, or the last answer's), the [memory] and the day. The frame
+ * they build is deterministic but for the model's replies, so it replays (`docs/history.md`, "Loop-frame plan").
  */
 data class FrameInputs(
     val task: String,

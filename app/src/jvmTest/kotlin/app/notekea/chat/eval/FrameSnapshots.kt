@@ -11,9 +11,9 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * The frame's decisions on the exams, kept to be replayed without a model (`docs/loop-frame-plan.md`, step 1): one
- * file per vault, its notes, then a record per task with the frame's inputs, the model's replies by the hash of what
- * was asked, and what the frame decided.
+ * The frame's decisions on the exams, kept to be replayed without a model (`docs/history.md`, "Loop-frame plan", step
+ * 1): one file per vault, its notes, then a record per task with the frame's inputs, the model's replies by the hash of
+ * what was asked, and what the frame decided.
  */
 internal object FrameSnapshots {
     /** One task's frame: built from [inputs], the model's [replies], and the [decision] it came to. */

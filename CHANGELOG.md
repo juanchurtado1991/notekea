@@ -523,7 +523,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New color themes: Paper, Graphite, Sky, Canvas, Sepia and Forest, each in light and dark, replace Polar, Desert,
   Storm, Ocean, Lavender and the old Forest. Workspace Blue stays as it was and is still the default; whoever had a
-  theme that is gone gets Workspace Blue (`docs/premium-themes.md`).
+  theme that is gone gets Workspace Blue (`docs/history.md`, "Premium themes").
 - A pop-up button's menu (Language, the folders, the date format, the sync interval) opens under the button, which
   stays in sight; it opened over it (the developer's choice between two rendered options, 2026-11-23).
 - The buttons of Clip a web page and of a sync conflict follow the platform, as a confirmation's did: on Windows
@@ -818,7 +818,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   switched at once, without losing what the screens hold. The chat keeps answering in the language of each question.
   Dates in the interface read in its language. Notekea QA's manager, its manual cases and the testers' guides are in
   Spanish too.
-- **A macOS look** (the developer's approval of the macOS review, `docs/macos-redesign.md`):
+- **A macOS look** (the developer's approval of the macOS review, `docs/history.md`, "macOS redesign"):
   - macOS's type scale (interface text 13, small 11). The note keeps its own reading scale.
   - The sidebar a gray of its own, a source list: section headers in small bold type, counts as muted text, and the
     selected row filled with the theme's color.
@@ -939,13 +939,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings → AI model: the chat model for this computer (Small, Medium or Large, from its memory and GPU) downloads
   with its reranker, with progress, pause and resume, checked by SHA-256 before use; the other sizes can be
   downloaded, used or deleted.
-- Spike report `docs/spikes/2026-11-08-model-tournament.md` (Linux only): eight open models on 504 questions;
+- Spike report `docs/history.md`, "Model tournament spike" (Linux only): eight open models on 504 questions;
   Qwen3.5 2B, 4B and 9B stay the defaults, and answers are graded strictly (facts, language, no pasted excerpt).
-- Spike report `docs/spikes/2026-11-08-answer-quality.md` (Linux only): the three default models graded on 92
+- Spike report `docs/history.md`, "Answer quality spike" (Linux only): the three default models graded on 92
   questions, by hand and automatically; answering in one call beats the extraction pipeline on every model, the
   reranker gate moves to −8, expected facts grade answers better than a model judge, and parallel calls or
   judges did not improve the Small model.
-- Spike report `docs/spikes/2026-11-07-llm-parallel.md` (`ROADMAP.md` 3.0, Linux only): parallel slots, the Vulkan
+- Spike report `docs/history.md`, "LLM parallel spike" (`ROADMAP.md` 3.0, Linux only): parallel slots, the Vulkan
   route, prompt time, memory, grammar, reranking and actions measured on seven open models; Qwen3.5 2B, 4B and 9B
   become the Small, Medium and Large defaults and bge-reranker-v2-m3 the reranker, until 3.4 confirms them.
 - Vault tasks: the Tasks tab lists every task of the vault by note or by date, limited by folder and tag. Checking one
@@ -1446,7 +1446,7 @@ A full audit of the project (`fix/audit-findings`):
 - Community files: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, pull request template and issue templates.
 - Privacy rules in `GUIDELINES.md`: zero telemetry, no note content in logs, credentials only in the OS keychain.
 - Mandatory manual smoke test on at least one OS for every `feature/` and `fix/` pull request.
-- Technical spike report `docs/spikes/2026-10-23-ghost-llama.md`: app launch, Ghost JSON/YAML and java-llama.cpp
+- Technical spike report `docs/history.md`, "Ghost and llama spike": app launch, Ghost JSON/YAML and java-llama.cpp
   embeddings and chat verified on Linux, with the gotchas that shape the roadmap.
 - Documentation: `LIBRARIES.md`, `GUIDELINES.md`, `ARCHITECTURE.md` (naming, `Outcome` with sealed errors,
   `BaseViewModel`, injected dispatchers and clock, string resources, testing strategy),

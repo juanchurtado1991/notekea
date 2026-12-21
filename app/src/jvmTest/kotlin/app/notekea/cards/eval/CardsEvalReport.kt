@@ -18,9 +18,9 @@ internal data class NoteCards(
 }
 
 /**
- * The cards' set read by counts (`docs/gemma-plan.md`, section 8, step 1): what became of the cards proposed, how many
- * of those kept their sentence holds, and how much of each note they cover; for a long note, how many come from
- * past the part the model is given ([cut] characters).
+ * The cards' set read by counts (`docs/history.md`, "Gemma plan", section 8, step 1): what became of the cards
+ * proposed, how many of those kept their sentence holds, and how much of each note they cover; for a long note, how
+ * many come from past the part the model is given ([cut] characters).
  */
 internal class CardsEvalReport(
     private val notes: List<NoteCards>,
