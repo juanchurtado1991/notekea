@@ -190,13 +190,15 @@ Done:
   on one subject spelled the same (`l.first() == '*' || l.first() == '-'`, each in parentheses or not, `it` in a first
   char's `let` too), not split across values. A read shape is judged by the names around it (since the sixteenth
   review): the names of the values in the chain it is called on and in its argument, a template's too, never a called
-  function's nor `this`; a lambda's `it` is read as what the lambda is called on. A pipe split and a star trim are a
-  text's when the chain's root is one letter, or is `title`, `value` or `content` as the whole name (not
+  function's nor `this`; the `it` of a lambda called on a member (`lines.map { it }`) is read as that receiver, and
+  any other `it` (a lambda given to a value or to a call with no receiver) is bare. A pipe split and a star trim are
+  a text's when the chain's root is one letter or a bare `it`, or is `title`, `value` or `content` as the whole name (not
   `window.title`, `noteTitle`, `envValue`); when any name's last word is a line, text, row, cell, word or header
   (`rowText`, `marks.text`; `pipeline`, `context`, `deadline`, `subtitle` hold none), or a name is `group` or
-  `groupValues` whole; or when no value is named (no receiver, or calls alone such as `trim()` or `lines()` under a
-  lambda's `it`) inside a text's extension or scope; calls alone outside one are no text (`loadIds()`,
-  `readLine()!!`). Not when a name of the chain is a separator's or delimiter's, a glob's or pattern's, or a web
+  `groupValues` whole; or when no value is named and the chain opens on the scope's text (no receiver, `this`, a
+  call with no receiver such as `trim()`, a lambda's `it` or a template over one; never a literal or a constant)
+  inside a text's extension or a `with`, `run` or `apply` block whose subject is a text by these names (the
+  innermost decides); otherwise no text (`loadIds()`, `readLine()!!`, `with(config) { getenv("X") }`). Not when a name of the chain is a separator's or delimiter's, a glob's or pattern's, or a web
   address's. A star trimmed with another mark on any value; a pipe read as a link's alias only on a value or by a
   constant named `link`, `target`, `alias` or `label`. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
   `MarkdownTokens`):
@@ -612,6 +614,31 @@ Done:
   - `PageCited.EMOJI_FORM` is in the "Kept apart" list above.
   - What the model sees differently, against the fifteenth review: a title with an emoji in its middle is cited
     again with the page that writes it.
+
+- **Seventeenth review of the branch (2026-12-20).**
+  - The detector: a receiver that names no value reads the scope's text only when it opens on it (`this`, a call
+    with no receiver, a lambda's `it` or a template over one; never a literal or a constant) and only when the scope
+    is a text's: a `String` or `CharSequence` extension, or the innermost `with`, `run` or `apply` block whose subject
+    is a text by the name rules (a text's name, one letter, an `it` read as its receiver). Must-nots:
+    `fun String.isKnown() = "png|jpg|gif".split('|').contains(this)`, `fun String.x() = "a*b*".trim('*')`,
+    `Properties().apply { getProperty("ids").split('|') }`, `with(config) { getenv("X").split('|') }`. A template
+    leaves `this` out of its names as the code does, so `"$this"`, `"${this}"` and `"${this.trim()}"` in a text
+    extension are found. The rule above (how a read shape is judged) states when `it` is bare: in a lambda no
+    member call holds.
+  - `PageCited`: a selector right after a title's last letter is no word's mark (`- La quinta estación︎` and
+    `- Rock ♥︎ Roll︎` cite; the test fails without `|| it in emoji`). A name's own sign keeps its place before a
+    selector (`- Learning C#️` is "Learning C#", so not cited on "Learning curves"; `- Growth of 100%️` keeps its
+    `%`), but a whole keycap is an emoji, never a sign: `- Learning C#️⃣` reads "Learning C" (the keycap trimmed)
+    and is cited by a page about learning curves, a limit kept for one rule. U+FE0F shows a symbol as emoji only
+    after a symbol (`\p{So}`, `\p{Sm}`, `\p{Sc}`, `\p{Sk}`, `\p{Po}` and letter-like symbols such as `ℹ`), never
+    after a letter, a digit or a mark, and alone it is dropped: `- गोदान की कहानी️` keeps its vowel sign and is not
+    cited by a page about `कहानियाँ` (the sixteenth review's `.` had taken the sign with it).
+  - Compared with a76cab840, 25c9de98d, dde269ac4 and 96677cfd6 on the review's 690 pairs and this branch's 660:
+    nothing any of them cited is lost but three wrong citations (`- Learning C#️` and `- Growth of 100%️` on pages
+    that write "Learning curves" and "Growth of 1000", `- गोदान की कहानी️` on one that writes `कहानियाँ`).
+  - What the model sees differently: a title ending in a stray selector after its last letter is cited again; a
+    title ending in `C#️`, `100%️` or a Devanagari word with a selector is no longer cited by a page that only
+    writes a longer word.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
