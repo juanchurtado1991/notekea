@@ -195,13 +195,20 @@ internal object GrammarSpellings {
         "val c = headers.map { it.split('|') }",
         "val c = groupValues[1].split('|')",
         // The thirteenth review: a chain is a text's when any name in it is one, not only its root. Its
-        // `page.title.trim('*')` is a limit since the fourteenth: a title behind another name reads as `window.title`.
+        // `page.title.trim('*')` is a limit since the fourteenth, as are `match.value`, `block.content` and
+        // `note.content` since the fifteenth: a title, a value or a content behind another name reads as
+        // `window.title`, `state.value` or `response.content`.
         "val c = marks.text.split('|')",
         "val c = match.groupValues[1].split('|')",
         "val c = block.line.split('|')",
         "val c = node.cells.split('|')",
         "val c = textOf(line).split('|')",
-        "val c = LineMarks.of(line).text.split('|')"
+        "val c = LineMarks.of(line).text.split('|')",
+        // The fifteenth review: a title as a root's last word, a template's names, a read with no receiver written.
+        "val b = noteTitle.trim('*')",
+        "val b = pageTitle.trim('*')",
+        "val c = \"\$line\".split('|')",
+        "fun String.cells() = split('|')"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -299,6 +306,12 @@ internal object GrammarSpellings {
         "val c = settings.value.split('|')",
         "val c = response.content.split('|')",
         "val b = window.title.trim('*')",
-        "val b = frame.title.trimEnd('*', ' ')"
+        "val b = frame.title.trimEnd('*', ' ')",
+        // The fifteenth review: a receiver of calls alone holds no value named, so no text.
+        "val c = loadIds().split('|')",
+        "val c = getenv(\"X\").split('|')",
+        "val c = joined().split('|')",
+        "val b = name().trim('*')",
+        "val c = readLine()!!.split('|')"
     )
 }

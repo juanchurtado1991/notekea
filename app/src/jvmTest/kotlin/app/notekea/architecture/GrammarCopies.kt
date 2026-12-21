@@ -157,8 +157,8 @@ internal class GrammarCopies(
         val held = ReadShapes.heldOf(
             call = name,
             chars = chars,
-            receiver = receiver?.let { operands.namesIn(range = it) }.orEmpty(),
-            argument = arguments.firstOrNull()?.let { operands.namesIn(range = it) }.orEmpty()
+            argument = arguments.firstOrNull()?.let { operands.namesIn(range = it) }.orEmpty(),
+            receiver = receiver?.let { operands.namesIn(range = it) }
         )
 
         if (held != null) add(at = at, texts = chars, held = listOf(held))
