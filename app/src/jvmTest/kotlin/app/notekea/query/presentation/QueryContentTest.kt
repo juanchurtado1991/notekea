@@ -24,6 +24,10 @@ import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryResult
 import app.notekea.query.domain.VaultQuery
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryPreviewData
+import app.notekea.query.presentation.model.QueryState
+import app.notekea.query.presentation.model.QueryView
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

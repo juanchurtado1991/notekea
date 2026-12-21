@@ -24,7 +24,6 @@ import app.notekea.core.presentation.designsystem.theme.NoteLooks
 import app.notekea.core.presentation.platform.LocalChatAsker
 import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.platform.LocalWebSourceUpdater
-import app.notekea.core.presentation.platform.LocalWindowLoading
 import app.notekea.core.presentation.platform.LocalWindowWebSources
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.search.presentation.index.SearchIndexViewModel

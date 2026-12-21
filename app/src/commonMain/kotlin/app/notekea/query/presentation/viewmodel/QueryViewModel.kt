@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.viewmodel
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
@@ -24,6 +24,11 @@ import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.SaveQueryUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.domain.VaultQuery
+import app.notekea.query.presentation.model.QueryEffect
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryNotice
+import app.notekea.query.presentation.model.QueryState
+import app.notekea.query.presentation.model.QueryView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

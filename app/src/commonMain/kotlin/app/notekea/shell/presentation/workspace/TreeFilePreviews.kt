@@ -1,4 +1,4 @@
-package app.notekea.tree.presentation.viewmodel
+package app.notekea.shell.presentation.workspace
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome

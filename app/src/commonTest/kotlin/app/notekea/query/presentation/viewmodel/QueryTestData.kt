@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.FakeAppDispatchers
