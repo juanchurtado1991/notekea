@@ -85,6 +85,26 @@ class VaultActionRunnerReviewTest {
             )
         }
 
+    // The audit of 2026-12-21: a write the disk refused was said to be a note changed meanwhile.
+    @Test
+    fun `a note the disk refuses is said not written, not changed meanwhile`() = runTest {
+        fixture.store.texts[NOTE] = "# Plan\n"
+        fixture.store.refused += NOTE
+
+        val appended = fixture.run(
+            notes,
+            ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(NOTE), text = "Mine")
+        )
+
+        assertEquals(
+            expected = listOf<Any?>(
+                Outcome.Failure(error = ActionProblem.NotWritten(name = "Plan")),
+                "# Plan\n"
+            ),
+            actual = listOf(appended, fixture.store.texts[NOTE])
+        )
+    }
+
     // The code review of 2026-12-20 (X8): a rename to the name it had was kept as a move, which Undo then could
     // not make, and said undone it was not.
     @Test

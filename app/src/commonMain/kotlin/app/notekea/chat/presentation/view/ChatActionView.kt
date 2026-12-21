@@ -53,6 +53,7 @@ import app.notekea.resources.chat_problem_no_cards
 import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_not_in_notes
 import app.notekea.resources.chat_problem_not_kept
+import app.notekea.resources.chat_problem_not_written
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
 import app.notekea.resources.chat_problem_nothing_to_read
@@ -309,6 +310,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.NoteChanged -> {
         replyString(Res.string.chat_problem_note_changed, problem.name)
+    }
+
+    is ActionProblem.NotWritten -> {
+        replyString(Res.string.chat_problem_not_written, problem.name)
     }
 
     ActionProblem.CannotUndo -> {
