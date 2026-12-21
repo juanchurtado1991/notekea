@@ -134,7 +134,8 @@ property write and `AddTagUseCase` in `core.notes.domain.frontmatter`), A10 done
 `model/`, `viewmodel/`, `view/` and `kanban/`, the rules' decisions in `query.domain.QueryRuleDrafts`,
 `TreeFilePreviews` and `WindowLoading` in the shell that uses them), B7's test now fails when either appearance
 setting's default reader loses its timeout, and a write the disk refuses is `ActionProblem.NotWritten`, no longer
-`NoteChanged` (B6). Only that last one changes what the app does: the chat's message on a failed save.
+`NoteChanged` (B6). Found on the way and fixed: a tag added to a note whose tags are under `Tags` (any case) keeps the
+old ones. These two change what the app does: the chat's message on a failed save, and the tags kept.
 `docs/code-review-2026-12-20.md`, "Whole-branch audit (2026-12-21)".
 
 **2026-12-20, `fix/main-review-1220-grammar` (review of 2026-12-20, X1–X3, X7, X9's table cells):** one Markdown

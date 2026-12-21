@@ -6,9 +6,9 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.NoteRewrite
 
 /**
- * Adds a tag to the tags a note writes now, read from its text and not from an index that may be behind it: two
- * tags added to one note in a plan both stay. The tags are written through [setProperty], under their key as the
- * note writes it. Returns what was written, or null when the note has the tag or nothing was written.
+ * Adds a tag to the tags a note writes now, read from its text, not an index that may be behind it, under their key
+ * in any case (`Tags`): two tags added in a plan both stay. Written through [setProperty]; null when the note has the
+ * tag or nothing was written.
  */
 class AddTagUseCase(
     private val noteContentStore: NoteContentStore,
@@ -19,7 +19,7 @@ class AddTagUseCase(
 
         val block = FrontmatterBlocks
             .of(header = NoteDocument.fromText(text = original).header)
-            ?.blockOf(key = KnownProperty.TAGS.key)
+            ?.blockNamed(key = KnownProperty.TAGS.key)
 
         val held = when (val value = block?.let { FrontmatterReader().valueOf(block = it) }) {
             is PropertyValue.Items -> value.items

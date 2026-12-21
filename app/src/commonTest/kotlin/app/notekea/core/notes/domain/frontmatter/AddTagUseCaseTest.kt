@@ -32,6 +32,20 @@ class AddTagUseCaseTest {
         )
     }
 
+    // The audit of 2026-12-21: tags under `Tags`, as another app writes them, were replaced by the one added.
+    @Test
+    fun `tags under a key in capitals keep theirs and the new one, under that key`() = runTest {
+        store.texts[NOTE] = "---\nTags: reading\n---\nDune\n"
+
+        addTag(vaultPath = VAULT, path = NOTE, tag = "scifi")
+        val again = addTag(vaultPath = VAULT, path = NOTE, tag = "Reading")
+
+        assertEquals(
+            expected = listOf<Any?>("---\nTags: reading, scifi\n---\nDune\n", null),
+            actual = listOf(store.texts[NOTE], again)
+        )
+    }
+
     @Test
     fun `a note with no tags gets them`() = runTest {
         store.texts[NOTE] = "Dune\n"

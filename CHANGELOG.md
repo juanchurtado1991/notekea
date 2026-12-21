@@ -115,6 +115,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chat writes with no space after its box (`[ ]Buy milk`) no longer keeps it in its text, sums of a table whose rows
   leave out their closing pipe keep their columns, the chat's draft shows `[[Arepas|]]` as "Arepas", a study card
   rewritten in its note keeps its list's own marker, and a memory section headed `## Sources ##` is read as Sources.
+- A tag added to a note whose tags are written under `Tags` (or any other case), from the chat, keeps the tags it
+  had instead of replacing them.
 - A note the chat could not save is said not saved, no longer that it changed meanwhile (code review 2026-12-20,
   B6).
 - Connecting a vault to sync when the keychain refuses the token no longer leaves the status bar turning.
