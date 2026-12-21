@@ -69,16 +69,35 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
         core = core
     ).copies()
 
-    /** A file that reads by a token's character what is no Markdown, in one declaration of it, and why. */
+    @Test
+    fun `a separator kept apart hides only its own pipe`() {
+        val listRead = GrammarCopy(line = 1, declaration = "checkedOf", matched = "- ", tokens = listOf("list"))
+        val pipeRead = listRead.copy(matched = "|", tokens = listOf("|"))
+
+        assertEquals(
+            expected = listOf(false, true),
+            actual = listOf(listRead, pipeRead).map { copy ->
+                KEPT_APART.any { it.isOf(file = "TallyTool", copy = copy) }
+            }
+        )
+    }
+
+    /**
+     * A file that reads by a token's character what is no Markdown, in one declaration of it, and why; with
+     * [tokens], only reads of those tokens there are kept apart.
+     */
     private class KeptApart(
         val file: String,
         val declaration: String,
-        val why: String
+        val why: String,
+        val tokens: List<String>? = null
     ) {
         fun isOf(
             file: String,
             copy: GrammarCopy
-        ): Boolean = file == this.file && copy.declaration == declaration
+        ): Boolean = file == this.file &&
+            copy.declaration == declaration &&
+            (tokens == null || copy.tokens == tokens)
 
         override fun toString(): String = "$file.$declaration ($why)"
     }
@@ -193,17 +212,20 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
             KeptApart(
                 file = "Suggestion",
                 declaration = "dateOf",
-                why = "a suggestion's id, its fields joined by the id's own separator"
+                why = "a suggestion's id, its fields joined by the id's own separator",
+                tokens = listOf("|")
             ),
             KeptApart(
                 file = "SettingsSuggestionMarksStore",
                 declaration = "snoozeOf",
-                why = "a stored snooze, its fields joined by the store's own separator"
+                why = "a stored snooze, its fields joined by the store's own separator",
+                tokens = listOf("|")
             ),
             KeptApart(
                 file = "TallyTool",
                 declaration = "checkedOf",
-                why = "a tally item, its figure and its words joined by the tool's own separator"
+                why = "a tally item, its figure and its words joined by the tool's own separator",
+                tokens = listOf("|")
             )
         )
     }
