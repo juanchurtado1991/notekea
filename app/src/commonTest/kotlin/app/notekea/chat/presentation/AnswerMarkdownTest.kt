@@ -29,13 +29,13 @@ class AnswerMarkdownTest {
     @Test
     fun `a citation glued to a word is drawn, an index of code is not`() {
         val shown = AnswerMarkdown.of(
-            text = "On the coast[1], see my_list[1] and `a[1]`.",
+            text = "On the coast[1] and iOS[1], see my_list[1] and `a[1]`.",
             numbers = setOf(1),
             isWriting = false
         )
 
         assertEquals(
-            expected = "On the coast[\\[1\\]](inline:citation:1), see my_list[1] and `a[1]`.",
+            expected = "On the coast[\\[1\\]](inline:citation:1) and iOS[\\[1\\]](inline:citation:1), see my_list[1] and `a[1]`.",
             actual = shown
         )
     }

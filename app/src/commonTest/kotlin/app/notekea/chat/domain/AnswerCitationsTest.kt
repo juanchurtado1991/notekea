@@ -47,8 +47,8 @@ class AnswerCitationsTest {
 
     // Review 2026-12-11: in a stopped answer, "args[1]" became "args [1]" with a source, and "list[0]" lost its "[0]".
     @Test
-    fun `an index of a name written as code, a zero or one in code is no citation`() {
-        val code = "Use my_list[1], row.cells[2], itemList[1] and list[0], or `read[2]`,"
+    fun `an index of a name only code writes, a zero or one in code is no citation`() {
+        val code = "Use my_list[1], \$args[1] and list[0], or `read[2]`,"
         val answer = AnswerCitations.of(text = "$code as the steps say [2].", read = read)
 
         assertEquals(
@@ -65,6 +65,21 @@ class AnswerCitationsTest {
 
         assertEquals(
             expected = "Lima [1]. It is on the coast [2]." to listOf("Serving", "Ingredients"),
+            actual = answer.text to answer.sources.map { it.text }
+        )
+    }
+
+    // Names prose writes with a capital inside, digits, or dots are words, not code: "iOS[1]" and "the 1990s[2]" were
+    // drawn as plain text and lost their sources (code review of the replay, 2026-12-21).
+    @Test
+    fun `a citation glued to a name with capitals, digits or dots is counted`() {
+        val answer = AnswerCitations.of(
+            text = "Runs on iOS[3] since the 1990s[1], e.g.[3]",
+            read = read
+        )
+
+        assertEquals(
+            expected = "Runs on iOS [1] since the 1990s [2], e.g. [1]" to listOf("Serving", "Ingredients"),
             actual = answer.text to answer.sources.map { it.text }
         )
     }
