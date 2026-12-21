@@ -74,8 +74,8 @@ class NoteBlocksTest {
         )
     }
 
-    // The ninth review of 2026-12-20: a row holding a wiki link's or an embed's pipe stopped the walk up the table, and
-    // a header on a list item's line was no row, so the dashes under the table were a title's. A table and a rule.
+    // The ninth review of 2026-12-20 found these read as a title's. As the base reads them again since the thirteenth,
+    // a line that opens with a pipe, after an item's marks too, is no title's words: a table and a rule.
     @Test
     fun `dashes under a table with a link's pipe or an item's header are a divider`() {
         val tables = listOf(
@@ -238,6 +238,33 @@ class NoteBlocksTest {
                 endIndex = blocks.end(index = it)
             )
         }
+    }
+
+    // The base's reading (a76cab840), the sub-cases of tests the thirteenth review deleted that hold as CommonMark
+    // and GFM read them. Left out, a limit of the base (docs/code-review-2026-12-20.md, thirteenth and fourteenth
+    // reviews): `| a | b |⏎---` and `| [[a|b]] | c |⏎|---|---|⏎| 1 | 2 |⏎---`, titles in GFM, and indented code.
+    @Test
+    fun `the base's reading, dashes under a table or a list's lazy row are a divider, under a paragraph a title`() {
+        val rules = listOf(
+            "| a | b |\n| - | - |\n| 1 | 2 |\n",
+            "| [[a|b]] | c |\n|---|---|---|\n| 1 | 2 |\n",
+            "- item\n| 1 | 2\n",
+            "a | b\n| - | - |\n| 1 | 2 |\n"
+        )
+
+        val titles = listOf(
+            "> # H\ntext\n---\n",
+            "- a\n  ```\n  x\n  ```\ntext\n---\n",
+            "x\n    a\n---\nbody\n",
+            "- | a | b |\n  | - | - |\nmore\n===\nafter\n"
+        )
+
+        val read = rules.map { blocksOf(text = "$it---\nafter\n") }
+
+        assertEquals(
+            expected = rules.map { listOf(it, "---\n", "after\n") } + titles.map { listOf(it) },
+            actual = read + titles.map { blocksOf(text = it) }
+        )
     }
 
     companion object {
