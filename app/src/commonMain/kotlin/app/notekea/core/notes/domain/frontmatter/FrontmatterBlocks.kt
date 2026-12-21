@@ -22,6 +22,11 @@ data class FrontmatterBlocks(
     /** The block of [key], or null. */
     fun blockOf(key: String): Block? = blocks.firstOrNull { it.key == key }
 
+    /** The block of the property [key] names in any case (`Status` from Obsidian for `status`), or null. */
+    fun blockNamed(key: String): Block? = blocks.firstOrNull {
+        it.key.equals(other = key, ignoreCase = true)
+    }
+
     /** One top-level property ([key] as written), or the lines before the first one (null key). */
     data class Block(
         val lines: List<String>,
