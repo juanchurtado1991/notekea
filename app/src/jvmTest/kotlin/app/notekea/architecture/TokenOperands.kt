@@ -91,10 +91,17 @@ internal class TokenOperands(private val values: SourceValues) {
         return at
     }
 
-    /** The names written in [range], a named argument's own name left out: `delimiter = ALIAS` is `ALIAS`. */
+    /**
+     * The names of values written in [range], a named argument's own name and a called function's left out:
+     * `delimiter = ALIAS` is `ALIAS`, `reader.readLine()` is `reader`.
+     */
     fun namesIn(range: Pair<Int, Int>): List<String> {
         val from = if (textOf(at = range.first + 1) == "=") range.first + 2 else range.first
-        val names = (from until range.second).filter { tokens[it].isName }
+
+        val names = (from until range.second).filter {
+            tokens[it].isName && textOf(at = it + 1) != "("
+        }
+
         val isIt = names.firstOrNull()?.let { tokens[it].text } == "it"
         val lambda = if (isIt) lambdaReceiverOf(at = names.first()) else null
 
