@@ -16,9 +16,13 @@ internal object ReadShapes {
     private val GLOB_NAMES = listOf("glob", "pattern", "wildcard")
 
     // What a note's text is read in, a name's last word: its lines and their words, a row, its cells and a header. A
-    // match's groups, a value or a content only as the whole name: `envValue` and `contentType` are none.
-    private val TEXT_NAMES = listOf("line", "text", "title", "row", "cell", "word", "header")
-    private val TEXT_WHOLE_NAMES = listOf("value", "content", "group", "groupvalue")
+    // match's groups only as the whole name (`groupName` is none).
+    private val TEXT_NAMES = listOf("line", "text", "row", "cell", "word", "header")
+    private val TEXT_WHOLE_NAMES = listOf("group", "groupvalue")
+
+    // A title, a value or a content only as a chain's root, the whole name: `title.trim('*')`, never what another
+    // value holds (`window.title`, `state.value`, `response.content`) nor `envValue` or `contentType`.
+    private val ROOT_NAMES = listOf("title", "value", "content")
 
     // A name that says nothing of what it holds: one letter, or a lambda's `it` on nothing named.
     private val BARE = Regex(pattern = "[A-Za-z]|it")
@@ -35,8 +39,8 @@ internal object ReadShapes {
         argument: List<String>
     ): String? {
         // A chain is a text's when any name in it or in the call's argument is one (`marks.text.split('|')`,
-        // `textOf(line)`), or when its root is bare (`l`, `it`); a web address's, a glob's or a separator's when any
-        // name in it is one.
+        // `textOf(line)`), or when its root is bare (`l`, `it`) or a [ROOT_NAMES]; a web address's, a glob's or a
+        // separator's when any name in it is one. A function's name is none (`reader.readLine()`).
         val names = receiver + argument
         val root = receiver.firstOrNull()
         val isAddress = names.any { TextReads.isAddressName(name = it) }
@@ -48,7 +52,8 @@ internal object ReadShapes {
         val isText =
             root == null ||
                 root.matches(regex = BARE) ||
-                names.any { isTextName(name = it) }
+                names.any { isTextName(name = it) } ||
+                root.lowercase().removeSuffix(suffix = "s") in ROOT_NAMES
 
         val isTrim = call in TextReads.ALL_TRIMS
 
@@ -86,7 +91,7 @@ internal object ReadShapes {
         }
     }
 
-    // A name is what its last word says (`rowText` is a text, `headerValue` a value): one of [TEXT_NAMES], or one of
+    // A name is what its last word says (`rowText` is a text, `headerValue` not): one of [TEXT_NAMES], or one of
     // [TEXT_WHOLE_NAMES] as the whole name.
     private fun isTextName(name: String): Boolean {
         val last = name.split(PARTS).last()

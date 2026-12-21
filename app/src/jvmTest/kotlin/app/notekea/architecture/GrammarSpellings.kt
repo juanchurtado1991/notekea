@@ -194,11 +194,11 @@ internal object GrammarSpellings {
         "val c = header.split('|')",
         "val c = headers.map { it.split('|') }",
         "val c = groupValues[1].split('|')",
-        // The thirteenth review: a chain is a text's when any name in it is one, not only its root.
+        // The thirteenth review: a chain is a text's when any name in it is one, not only its root. Its
+        // `page.title.trim('*')` is a limit since the fourteenth: a title behind another name reads as `window.title`.
         "val c = marks.text.split('|')",
         "val c = match.groupValues[1].split('|')",
         "val c = block.line.split('|')",
-        "val b = page.title.trim('*')",
         "val c = node.cells.split('|')",
         "val c = textOf(line).split('|')",
         "val c = LineMarks.of(line).text.split('|')"
@@ -289,6 +289,16 @@ internal object GrammarSpellings {
         "val p = groupName.split('|')",
         "val p = valueRange.split('|')",
         "val p = patterns.map { it.trim('*') }",
-        "val p = globs.map { it.trim('*') }"
+        "val p = globs.map { it.trim('*') }",
+        // The fourteenth review: a function's name is no value's (`readLine`), a title, a value or a content only as
+        // a chain's root, never another value's.
+        "val c = reader.readLine().split('|')",
+        "val c = process.inputStream.bufferedReader().readText().split('|')",
+        "val c = entry.value.split('|')",
+        "val c = state.value.split('|')",
+        "val c = settings.value.split('|')",
+        "val c = response.content.split('|')",
+        "val b = window.title.trim('*')",
+        "val b = frame.title.trimEnd('*', ' ')"
     )
 }
