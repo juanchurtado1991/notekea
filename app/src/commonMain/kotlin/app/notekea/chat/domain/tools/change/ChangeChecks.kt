@@ -278,8 +278,8 @@ internal object ChangeChecks {
         changes: List<PlannedStep>
     ): PlannedStep? = changes.lastOrNull { earlier ->
         val isAlike = earlier.kind == step.kind && earlier.fields == step.fields
-        val notes = step.notes.toSet()
-        val others = earlier.notes.toSet()
+        val notes = namedOf(step = step)
+        val others = namedOf(step = earlier)
         val isNested = notes.containsAll(elements = others) || others.containsAll(elements = notes)
 
         // A new note is its title where it goes: written again, one note would be proposed over and over; made empty
@@ -292,15 +292,22 @@ internal object ChangeChecks {
                 isWrittenOver &&
                 isSamePlace(one = earlier, other = step)
 
+        // A change naming no note is the open note's, never one inside another's list: "this note and Ideas" set
+        // twice had the second take the first's place, and the open note was left out (the code review of 2026-12-11).
         val isRenoted =
             isAlike &&
                 isNested &&
-                step.notes.isNotEmpty()
+                notes.isNotEmpty() &&
+                others.isNotEmpty()
 
         isSameNewNote ||
             isRenoted ||
             isRewritten(earlier = earlier, step = step)
     }
+
+    // The notes [step] names, in its list or as its one note.
+    private fun namedOf(step: PlannedStep): Set<String> =
+        (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
 
     // Text added to a note again, starting as it did: the same text written over, not appended once more. Or a note
     // written again whole once more: beside the first, it would find the note changed at Do it. The last takes its

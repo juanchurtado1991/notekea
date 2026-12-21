@@ -52,7 +52,10 @@ class ChangeTool(
         .joinToString(separator = ", ")
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val titled = NewNoteTitle.placed(step = calledOf(call = call), notes = context.notes)
+        val titled = NewNoteTitle.placed(
+            step = calledOf(call = call, task = context.task),
+            notes = context.notes
+        )
 
         val words = AsWritten.wordsOf(step = titled, context = context)
 
@@ -116,16 +119,22 @@ class ChangeTool(
         return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
-    private fun calledOf(call: ToolCall): PlannedStep = PlannedStep(
+    private fun calledOf(call: ToolCall, task: String): PlannedStep = PlannedStep(
         kind = kind,
         fields = fields
             .filter { it != ActionField.NOTES }
             .associateWith { writtenOf(call = call, field = it) }
-            .filterValues {
-                it.isNotEmpty() && it.lowercase() !in NONE
-            },
+            .filterValues { isFilled(value = it, task = task) },
         notes = call.list(name = ActionField.NOTES.written)
     )
+
+    // Whether [value] fills its field: what a model writes in one it leaves empty ("none", "null", "n/a") does not,
+    // unless [task] writes it as the value ("set priority to none" was refused as no value, the code review of
+    // 2026-12-11).
+    private fun isFilled(value: String, task: String): Boolean {
+        val isNone = value.lowercase() in NONE
+        return value.isNotEmpty() && (!isNone || ChangeMisuse.isWritten(value = value, task = task))
+    }
 
     // Why the step is not added, every time: the vault cannot take it, or the task does not ask it.
     private suspend fun notAddedOf(
