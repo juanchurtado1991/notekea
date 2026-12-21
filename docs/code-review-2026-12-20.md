@@ -188,12 +188,16 @@ Done:
   `String`, `CharSequence` or `StringBuilder` and in a `with`, `run` or `apply` block (not in a class's own
   members, nor in a `let` whose `it` is not the subject); an `||` chain is read only as tests written side by side
   on one subject spelled the same (`l.first() == '*' || l.first() == '-'`, each in parentheses or not, `it` in a first
-  char's `let` too), not split across values. A read shape is judged by the names around it: any name of the
-  chain it is called on or of its argument, a lambda's `it` read as what the lambda is called on, a name by its last
-  word (`rowText` is a text, `headerValue` a value; `pipeline`, `context`, `deadline` and `subtitle` hold no line's
-  word): a pipe split and a star trim on any text (a chain from one letter or `it`, or with a name whose last word is
-  a line, text, title, row, cell, word or header, or the whole name `value`, `content`, `group` or `groupValues`), not
-  when a name of the chain is a separator's or delimiter's, a glob's or pattern's, or a web address's; a star trimmed with another mark on any value; a pipe read as a link's alias only on a value or by a
+  char's `let` too), not split across values. A read shape is judged by the names around it (since the sixteenth
+  review): the names of the values in the chain it is called on and in its argument, a template's too, never a called
+  function's nor `this`; a lambda's `it` is read as what the lambda is called on. A pipe split and a star trim are a
+  text's when the chain's root is one letter, or is `title`, `value` or `content` as the whole name (not
+  `window.title`, `noteTitle`, `envValue`); when any name's last word is a line, text, row, cell, word or header
+  (`rowText`, `marks.text`; `pipeline`, `context`, `deadline`, `subtitle` hold none), or a name is `group` or
+  `groupValues` whole; or when no value is named (no receiver, or calls alone such as `trim()` or `lines()` under a
+  lambda's `it`) inside a text's extension or scope; calls alone outside one are no text (`loadIds()`,
+  `readLine()!!`). Not when a name of the chain is a separator's or delimiter's, a glob's or pattern's, or a web
+  address's. A star trimmed with another mark on any value; a pipe read as a link's alias only on a value or by a
   constant named `link`, `target`, `alias` or `label`. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
   `MarkdownTokens`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
@@ -279,7 +283,8 @@ Done:
   `PortalColorSchemeParser.VALUE`, a D-Bus reply `<uint32 n>`; `YouTubeLinks.WATCH`, `.PATH` and `.SHORT_PATH`, a
   YouTube address's query and fragment; `SectionLinks.BROKEN`, the characters a web address cannot hold;
   `JGitExclude.SPECIAL`, a gitignore pattern's special characters; `HtmlMarkdown.LANGUAGE`, an HTML code element's
-  language class (`language-c#`);
+  language class (`language-c#`); `PageCited.EMOJI_FORM`, an emoji's keycap, whose bases are a digit, `#` and `*`
+  (the fifteenth review);
   `CommandSystemMotion.isReduced`, a gsettings reply `<false>`. `FenceTracker` is core's own.
 - **Fourth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
   - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
@@ -589,6 +594,24 @@ Done:
     equals.
   - What the model sees differently: a title in a list that starts or ends with a keycap, or ends with a symbol shown
     as emoji, is cited with the page that writes it. Nothing else.
+
+- **Sixteenth review of the branch (2026-12-20).**
+  - The detector: a receiver that names no value (`trim()`, `trim('|')`, `lines()` under a lambda's `it`, and
+    `this`) reads the text of the extension or scope it is in, as a read with no receiver does, so
+    `fun String.cells() = trim().split('|')`, `with(l) { trim().split('|') }`, `l.run { trim().split('|') }`,
+    `fun String.x() = lines().map { it.split('|') }` and `fun String.cells() = this.split('|')` are found. Outside a
+    text's extension or scope, calls alone stay no text; a template's `it` is read as the lambda's receiver too.
+    Limits, not found and kept as must-nots so the rule stays one: `loadLines().map { it.split('|') }`,
+    `File("x").readLines().map { it.split('|') }` and `loadIds().map { "$it".split('|') }` outside a text's scope. A title counts only as the whole root, as a value
+    and a content do: `noteTitle.trim('*')` and `pageTitle.trim('*')` join the limits (a name cannot tell a note's
+    title from a window's), and `windowTitle.trimEnd('*', ' ')` and `frameTitle.trimEnd('*', ' ')` pass.
+  - `PageCited`: `EMOJI_FORM` is read only at a title's ends, the middle kept as written, so `- I ❤️ NY Cookbook`,
+    `- Rock ♥︎ Roll`, `- Top 1️⃣0️⃣ recetas` and `- Notion™️ para todos` cite again (the fifteenth review's
+    replace dropped them). Compared on 330 titles by 2 pages with a76cab840 and 25c9de98d: nothing either cited
+    is lost; 76 more cite, each with a keycap or `ℹ️` at an end.
+  - `PageCited.EMOJI_FORM` is in the "Kept apart" list above.
+  - What the model sees differently, against the fifteenth review: a title with an emoji in its middle is cited
+    again with the page that writes it.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
