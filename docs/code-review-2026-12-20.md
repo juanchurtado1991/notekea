@@ -188,20 +188,13 @@ Done:
   `String`, `CharSequence` or `StringBuilder` and in a `with`, `run` or `apply` block (not in a class's own
   members, nor in a `let` whose `it` is not the subject); an `||` chain is read only as tests written side by side
   on one subject spelled the same (`l.first() == '*' || l.first() == '-'`, each in parentheses or not, `it` in a first
-  char's `let` too), not split across values. A read shape is judged by the names around it (since the sixteenth
-  review): the names of the values in the chain it is called on and in its argument, a template's too, never a called
-  function's nor `this`; the `it` of a lambda called on a member (`lines.map { it }`) is read as that receiver, and
-  any other `it` (a lambda given to a value or to a call with no receiver) is bare. A pipe split and a star trim are
-  a text's when the chain's root is one letter or a bare `it`, or is `title`, `value` or `content` as the whole name (not
-  `window.title`, `noteTitle`, `envValue`); when any name's last word is a line, text, row, cell, word or header
-  (`rowText`, `marks.text`; `pipeline`, `context`, `deadline`, `subtitle` hold none), or a name is `group` or
-  `groupValues` whole; or when no value is named and the chain opens on the scope's text (no receiver, `this`, a
-  call with no receiver such as `trim()`, a lambda's `it` or a template over one; never a literal or a constant)
-  inside a text's extension or a `with`, `run` or `apply` block whose subject is a text by these names (the
-  innermost decides); otherwise no text (`loadIds()`, `readLine()!!`, `with(config) { getenv("X") }`). Not when a name of the chain is a separator's or delimiter's, a glob's or pattern's, or a web
-  address's. A star trimmed with another mark on any value; a pipe read as a link's alias only on a value or by a
-  constant named `link`, `target`, `alias` or `label`. How it reads (`GrammarCopies`, `SourceValues`, `RegexText`,
-  `MarkdownTokens`):
+  char's `let` too), not split across values. A pipe given to a cut or a search (`split`, `splitToSequence`,
+  `substringBefore`/`After` and their `Last`, `indexOf`, `lastIndexOf`, `contains`), and a star or a bracket given
+  to a trim (`trim`, `trimStart`, `trimEnd`), are Markdown's whatever the call is on (since the eighteenth review):
+  no name around the call counts, because no name can tell a note's line from other text. A named constant counts by
+  its value, as every token does, except one whose name says separator or delimiter (`SEPARATOR`, `DELIMITER`,
+  `FIELD_SEPARATOR`): that is how code writes a value's own pipe, and how it must. How it reads (`GrammarCopies`,
+  `SourceValues`, `RegexText`, `MarkdownTokens`, `ReadShapes`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
     own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
     by an import's alias, a companion's, a getter's, or a top-level one by its package: `WebClipNote.ORIGINAL` is
@@ -623,8 +616,8 @@ Done:
     `fun String.isKnown() = "png|jpg|gif".split('|').contains(this)`, `fun String.x() = "a*b*".trim('*')`,
     `Properties().apply { getProperty("ids").split('|') }`, `with(config) { getenv("X").split('|') }`. A template
     leaves `this` out of its names as the code does, so `"$this"`, `"${this}"` and `"${this.trim()}"` in a text
-    extension are found. The rule above (how a read shape is judged) states when `it` is bare: in a lambda no
-    member call holds.
+    extension are found; `it` was bare in a lambda no member call holds. (All of this name and scope reading is
+    replaced by the eighteenth review's rule.)
   - `PageCited`: a selector right after a title's last letter is no word's mark (`- La quinta estación︎` and
     `- Rock ♥︎ Roll︎` cite; the test fails without `|| it in emoji`). A name's own sign keeps its place before a
     selector (`- Learning C#️` is "Learning C#", so not cited on "Learning curves"; `- Growth of 100%️` keeps its
@@ -636,9 +629,36 @@ Done:
   - Compared with a76cab840, 25c9de98d, dde269ac4 and 96677cfd6 on the review's 690 pairs and this branch's 660:
     nothing any of them cited is lost but three wrong citations (`- Learning C#️` and `- Growth of 100%️` on pages
     that write "Learning curves" and "Growth of 1000", `- गोदान की कहानी️` on one that writes `कहानियाँ`).
-  - What the model sees differently: a title ending in a stray selector after its last letter is cited again; a
-    title ending in `C#️`, `100%️` or a Devanagari word with a selector is no longer cited by a page that only
-    writes a longer word.
+  - What the model sees differently: a title ending in a selector after its last letter is no longer cited by a page
+    that writes only a longer word (the sixteenth review's `.` took the last letter: `- Deep Work️` was cited on
+    "Deep Worry", `- 三体 II️` on "三体 IV"; titles with a selector after a symbol, `estación︎`, were cited before
+    and still are); nor are `C#️`, `100%️` or a Devanagari word with a selector.
+
+- **Eighteenth review of the branch (2026-12-20).**
+  - Decided: the pipe cuts and the star and bracket trims are judged by no name. The ninth to seventeenth reviews
+    judged them by the receiver's names, its root, bare letters, lambdas' `it`, templates and the scope's subject,
+    and every round found a new hole, because no name can tell a note's line from other text. The rule is now the one
+    above: a literal `'|'` or `"|"` given to `split`, `splitToSequence`, a `substring…`, `indexOf`, `lastIndexOf` or
+    `contains`, and a literal `*`, `[` or `]` given to `trim`, `trimStart` or `trimEnd`, is a Markdown read on any
+    receiver; a named constant counts by its value, but not one named a separator or a delimiter. `ReadShapes` is
+    one rule in one place; the receiver names, `ROOT_NAMES`, `BARE`, the scope's subject, `isScopeRoot` and the
+    templates' `it` are gone, and `TokenOperands.isTextScope` is back to the twelfth review's (any `with`, `run` or
+    `apply` block, used by the other receiverless reads).
+  - A deliberate change of the spec, not a test edited to pass: the earlier must-nots the rule finds
+    (`pipeline.split('|')`, `id.split('|')`, `address.trim('[', ']')`, `pattern.trim('*')`, `window.title.trim('*')`,
+    `windowTitle.trimEnd('*', ' ')`, `getenv("X").split('|')`, the calls-only and literal-in-scope lines,
+    `entry.value.split('|')` and the rest) are `GrammarSpellings.FLAGGED_BY_DESIGN`, asserted found: code that cuts
+    its own value at a pipe writes the separator as a named constant. New must-nots: `split(SEPARATOR)`,
+    `split(DELIMITER)`, `substringBefore(FIELD_SEPARATOR)`. Every former must-find is found, and the name limits of
+    the thirteenth to seventeenth reviews (`page.title`, `noteTitle`, `match.value`, `note.content`, …) are found
+    and no longer limits.
+  - The tree scan: no new hit. The production code already writes its own pipes as named separators (the tenth
+    review's rewrites), so nothing was rewritten, moved to core or kept apart; the count stays 24.
+  - `PageCited`: tests for `- La quinta estación️` (a lone U+FE0F after the last letter, cited; fails without the
+    lone-selector clause), `- Learning C#️⃣` (read "Learning C", so a page about learning curves is cited, the
+    documented keycap limit; fails without the keycap clause), and `- Deep Work️` and `- 三体 II️` not cited on
+    "Deep Worry" and "三体 IV" (cited at 96677cfd6).
+  - What the model sees differently: nothing against the seventeenth review.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
