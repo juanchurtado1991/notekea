@@ -2,6 +2,7 @@ package app.notekea.clips.presentation
 
 import app.notekea.clips.domain.Article
 import app.notekea.clips.domain.AutomaticWebUpdate
+import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
 import app.notekea.clips.domain.DescribeSectionUseCase
@@ -44,6 +45,9 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
 
+    // The search for a section fails while this is on, as without a network.
+    private var isOffline = false
+
     private val pages = mapOf(
         URL to "<a href=\"/docs/integrations/axiom\">Axiom</a><a href=\"/docs/integrations/datadog\">Datadog</a>",
         "https://x.com/docs/integrations/axiom" to "",
@@ -80,7 +84,11 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         vaultPath = VAULT,
         clipWebPage = clip,
         findSection = FindSectionUseCase(fetcher = { url ->
-            Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
+            if (isOffline) {
+                Outcome.Failure(error = ClipError.Offline)
+            } else {
+                Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
+            }
         }),
         clipSection = ClipSectionUseCase(clipWebPage = clip),
         describeSection = DescribeSectionUseCase(llmEngine = engine),
@@ -106,8 +114,9 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         )
     )
 
-    private fun kotlinx.coroutines.test.TestScope.asked(): ClipViewModel {
-        val viewModel = viewModel()
+    private fun kotlinx.coroutines.test.TestScope.asked(
+        viewModel: ClipViewModel = viewModel()
+    ): ClipViewModel {
         viewModel.onIntent(intent = ClipIntent.OnOpen)
         viewModel.onIntent(intent = ClipIntent.OnUrlChange(url = URL))
         viewModel.onIntent(intent = ClipIntent.OnClip)
@@ -204,6 +213,27 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                 )
             )
         }
+
+    // The code review of 2026-12-11: a deeper clip whose search failed left its depth to the next ordinary section,
+    // whose updates then followed links three levels down.
+    @Test
+    fun `a section clipped after a deeper clip failed keeps one level`() = runTest(testDispatcher) {
+        val viewModel = asked()
+
+        isOffline = true
+        viewModel.onIntent(intent = ClipIntent.OnClipDeep(levels = 3))
+        advanceUntilIdle()
+        isOffline = false
+        asked(viewModel = viewModel).onIntent(intent = ClipIntent.OnClipSection)
+        advanceUntilIdle()
+
+        val index = store.texts.getValue(RelativePath(value = "web sources/Introduction.md"))
+
+        assertEquals(
+            expected = false,
+            actual = "levels:" in index
+        )
+    }
 
     // The code review of 2026-11-22: a section with a page the vault refused was opened on notes left empty.
     @Test
