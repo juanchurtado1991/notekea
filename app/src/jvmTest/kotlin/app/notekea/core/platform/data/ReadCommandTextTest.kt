@@ -26,8 +26,11 @@ class ReadCommandTextTest {
         // instead of hanging it.
         val waiting = Executors.newSingleThreadExecutor()
         val reading = waiting.submit<String?> { readCommandText(command = sleeper) }
-        val stuck = reading.get(WAIT_SECONDS, TimeUnit.SECONDS)
-        waiting.shutdown()
+        val stuck = try {
+            reading.get(WAIT_SECONDS, TimeUnit.SECONDS)
+        } finally {
+            waiting.shutdownNow()
+        }
 
         assertEquals(
             expected = listOf("<false>", null),
@@ -53,8 +56,11 @@ class ReadCommandTextTest {
             waiting.submit<String?> { read(sleeper) }
         }
 
-        val read = readings.map { it.get(WAIT_SECONDS, TimeUnit.SECONDS) }
-        waiting.shutdown()
+        val read = try {
+            readings.map { it.get(WAIT_SECONDS, TimeUnit.SECONDS) }
+        } finally {
+            waiting.shutdownNow()
+        }
 
         assertEquals(
             expected = listOf(null, null),
