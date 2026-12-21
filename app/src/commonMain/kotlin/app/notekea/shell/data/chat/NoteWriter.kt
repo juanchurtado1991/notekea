@@ -19,6 +19,7 @@ import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
+import app.notekea.core.notes.domain.links.RewriteProblem
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.Trash
 
@@ -317,17 +318,29 @@ internal class NoteWriter(
 
     /**
      * [rewrite] written only while the note is as it was read, and kept for Undo: one changed meanwhile is left
-     * alone and fails the plan as the note [name] changed, never said done.
+     * alone and fails the plan as the note [name] changed, one the disk refused as not written; never said done.
      */
     private suspend fun rewritten(
         rewrite: NoteRewrite,
         name: String = rewrite.path.nameWithoutExtension
     ): Outcome<Unit, ActionProblem> {
-        applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
-            ?: return Outcome.Failure(error = ActionProblem.NoteChanged(name = name))
+        val written = applyLinkUpdates.writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite)
 
-        record(rewrite = rewrite)
-        return Outcome.Success(value = Unit)
+        return when (written) {
+            is Outcome.Success -> {
+                record(rewrite = rewrite)
+                Outcome.Success(value = Unit)
+            }
+
+            is Outcome.Failure -> {
+                val problem = when (written.error) {
+                    RewriteProblem.Changed -> ActionProblem.NoteChanged(name = name)
+                    RewriteProblem.NotWritten -> ActionProblem.NotWritten(name = name)
+                }
+
+                Outcome.Failure(error = problem)
+            }
+        }
     }
 
     /** Keeps a change already written, so Undo writes it back unless the note changed again. */
