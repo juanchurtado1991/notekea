@@ -181,39 +181,32 @@ Done:
   after decoding; reads of what is no Markdown are listed under "Kept apart". Writing Markdown is free: literals,
   templates, `+`, `buildString`, prompts, previews and core's named constants used to write are never flagged.
   **What it does not:** a token computed when the app runs from unrelated data (read from a file, built in a loop) is
-  not seen; a trusted separator (below) given alone is trusted, so a table row cut through one
-  (`line.split(CELL_SEPARATOR)` with `const val CELL_SEPARATOR = "|"` outside core) is not seen, by design: the
-  name is the code's word that the value is its own; nor a named companion's constant read through its class
-  (`Annotated.SEPARATOR` for `companion object Named`, read only as `Annotated.Named.SEPARATOR`), a value an enum
-  entry gives its constructor (`P("|")` read as `P.s`), or a getter on the line after its `val`; in a
-  file a simple name holds its last declaration's value; nor a pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
+  not seen; nor a constant whose type takes more than three tokens (`val SEPARATORS: List<String> = …`, a type on
+  lines of its own) or a getter (`val SEPARATOR: String get() = "|"`, a getter on the next line), whose value is not
+  read; nor, since a file's name holds its last declaration's value, a constant whose simple name another
+  declaration in its file shares (same-named nested types, `Outer.Inner.SEPARATOR` beside `Outer.Nested.SEPARATOR`;
+  a companion's constant and a member or local of the same name): only the last is read; nor a named companion's
+  constant read through its class (`Annotated.SEPARATOR` for `companion object Named`, read only as
+  `Annotated.Named.SEPARATOR`), or a value an enum entry gives its constructor (`P("|")` read as `P.s`); nor a
+  pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
   spelled as a predicate over a line's characters other than `all { it == c }` (`all { it == '-' || it == ' ' }`,
   `all { it in "-=" }`) or as a Unicode class (`\p{Pd}`, `\p{Zs}`, `\p{Blank}`); `\s*` around a token counts as
   no blank, so `^(\w+)\s*==\s*(\w+)$` reads `x==y`. A call with no receiver is read only in an extension of
   `String`, `CharSequence` or `StringBuilder` and in a `with`, `run` or `apply` block (not in a class's own
   members, nor in a `let` whose `it` is not the subject); an `||` chain is read only as tests written side by side
   on one subject spelled the same (`l.first() == '*' || l.first() == '-'`, each in parentheses or not, `it` in a first
-  char's `let` too), not split across values. A pipe given to a cut or a search (`split`, `splitToSequence`,
+  char's `let` too), not split across values. It also flags what is no read: an `in` or `!in` that opens a `when`
+  branch is read with the line before it as its left operand (`'x' -> "|"` then `!in "abc" -> …`; no production
+  hit). A pipe given to a cut or a search (`split`, `splitToSequence`,
   `substringBefore`/`After` and their `Last`, `indexOf`, `lastIndexOf`, `contains`), and a star or a bracket given
   to a trim (`trim`, `trimStart`, `trimEnd`), are Markdown's whatever the call is on (since the eighteenth review):
   no name around the call counts, because no name can tell a note's line from other text. `"|" in line` and
-  `"|" !in line` are `contains`. Since the twentieth review every literal and every name anywhere inside an
-  argument counts by its value, wherever it stands: an `if`'s or a `when`'s branch, an elvis, braces, parentheses,
-  a call on it, a named argument (`delimiter = if (a) "|" else ","`, `SEPARATOR.repeat(2)`, `s ?: "|"`); a trailing
-  lambda ends a name as a call does (`PIPE.let { it }`, `SEPARATOR.ifEmpty { "," }`), a trim's predicate lambda is
-  its argument (`trimStart { it == '*' }`), `this.X` is `X`, and an `in` or `!in` that opens a line starts a `when`
-  branch, so it has no left operand. The one
-  exception is a trusted separator: the whole argument (after an optional `name =`) is one name, plain or
-  qualified, or an import's alias of it, that resolves to a constant declared `const val` (`const` anywhere among
-  the modifiers on its line) or as a top-level `val`
-  (no class instance member, no `init`, `let` or function local, no anonymous object's property), in a package
-  outside core's grammar homes and their sub-packages (never `MarkdownSyntax.LINK_LABEL_SEPARATOR`), whose own
-  declared name holds the word separator or delimiter (plurals too), and whose initializer is one literal with no
-  template part (never `= PIPE`, `"$PIPE"` or `"${MarkdownSyntax.TABLE_COLUMN}"`). Trust is per declaration: read
-  from another file, each declaration has its own key (`Outer.Inner.SEPARATOR` and `Outer.Nested.SEPARATOR`); in
-  its own file a simple name is trusted only if every declaration of it there is (a local or a member of the same
-  name shadows the constant). Calls on it, parentheses,
-  templates and `+` never carry the trust. That is how code writes a value's own pipe, and how it must. How it reads (`GrammarCopies`,
+  `"|" !in line` are `contains`. Every literal and every name anywhere inside an argument counts by its value,
+  wherever it stands (since the twentieth review): an `if`'s or a `when`'s branch, an elvis, braces, parentheses, a
+  call on it (`SEPARATOR.repeat(2)`, `s ?: "|"`, `delimiter = if (a) "|" else ","`); a trailing lambda ends a name
+  as a call does (`PIPE.let { it }`), a call's trailing lambda is its argument (`trimStart { it == '*' }`), and
+  `this.X` is `X`. No constant is trusted for its name (since the twenty-second review): a value's own pipe, a
+  store's or an id's field separator, is kept apart by name in the list below, explicit and reviewed. How it reads (`GrammarCopies`,
   `SourceValues`, `RegexText`, `MarkdownTokens`, `ReadShapes`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
     own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
@@ -300,7 +293,10 @@ Done:
   `JGitExclude.SPECIAL`, a gitignore pattern's special characters; `HtmlMarkdown.LANGUAGE`, an HTML code element's
   language class (`language-c#`); `PageCited.EMOJI_FORM`, an emoji's keycap, whose bases are a digit, `#` and `*`
   (the fifteenth review);
-  `CommandSystemMotion.isReduced`, a gsettings reply `<false>`. `FenceTracker` is core's own.
+  `CommandSystemMotion.isReduced`, a gsettings reply `<false>`; `Suggestion.dateOf`, a suggestion's id, its fields
+  joined by its own separator; `SettingsSuggestionMarksStore.snoozeOf`, a stored snooze's fields;
+  `TallyTool.checkedOf`, a tally item's figure and words (the three since the twenty-second review, when no
+  separator constant is trusted for its name). `FenceTracker` is core's own.
 - **Fourth review of the branch (2026-12-20).** Fixed, each with a test that fails without it:
   - `CardLine` strips an item's or a quote's marks from a card's question on read and keeps them on write, for every
     marker (`1.`, `2)`, `*`, `+`, `>`, a box): `1. Q::A` asks "Q", and editing it no longer writes `1. 1. Q::A`.
@@ -738,15 +734,18 @@ Done:
     `SEPARATOR.let { it }` (no trust), `PIPE.also { … }`, `PIPE.takeIf { b } ?: ","`, `Rows.PIPE.let { it }` and
     `STAR.let { it }` in a trim are read. `TokenOperands.before` reads through a lambda (`PIPE.let { it } in l`). A
     trim's predicate lambda is its argument (`trimStart { it == '*' }`, `trim { it == '[' || it == ']' }`).
-  - An `in` or `!in` that opens a line starts a `when` branch and has no left operand (`'x' -> "|"` then
+  - (Reverted in the twenty-second review: it lost a parenthesised `in` on its own line.) An `in` or `!in` that
+    opens a line starts a `when` branch and has no left operand (`'x' -> "|"` then
     `!in "abc" -> …` is no search).
-  - Trust per declaration: `SourceStatements.declarationsOf` keeps every declaration of a name; `constants()`
+  - (Reverted in the twenty-second review, which removes all separator trust and keeps a name's last
+    declaration.) Trust per declaration: `SourceStatements.declarationsOf` keeps every declaration of a name; `constants()`
     gives each its own key and trust (`Outer.Inner.SEPARATOR` and `Outer.Nested.SEPARATOR`, both found by other
     files; `Ids.SEPARATOR` trusted beside `Md`'s plain `val`), and in its own file a simple name is trusted only if
     every declaration of it is (a local `SEPARATOR` beside a companion's, `object Md { val SEPARATOR }` beside
     `object Ids { const val SEPARATOR }`, are read).
   - The whole-argument value is dropped from `marksOf`: the literals and names inside give every mark it gave.
-  - A `val`'s `=` is found by scanning its line past the type (`List<String>`, `Set<String>`) and a getter's
+  - (Reverted in the twenty-second review: the fixed window is back, and these forms are listed under "What it does
+    not".) A `val`'s `=` is found by scanning its line past the type (`List<String>`, `Set<String>`) and a getter's
     `get()`, or opening the next line; no fixed window. So `val SEPARATORS: List<String> = listOf("|")` and the
     interface getter `val SEPARATOR: String get() = "|"` are read (neither is trusted). `const` counts anywhere
     among the modifiers on the declaration's line (`const private val`), and `this.X` is `X`.
@@ -761,7 +760,8 @@ Done:
     (name word, const or top-level, plain literal, not home, plural, text parts only). `FileConstants.isHome`: the
     home itself and its sub-packages. `SourceValues`: `ownerOf`'s `::` guard, types-only owners, a companion looking
     out (and a companion as none), the nearest word, every declaration's trust in the file, every declaration's
-    key, `const` among modifiers, the top-level `val`, `this.`. `SourceStatements`: the type scan on one line, an
+    key, `const` among modifiers, the top-level `val`, `this.` (most of these are gone since the twenty-second
+    review; its own mutation pass is the one that holds). `SourceStatements`: the type scan on one line, an
     `=` opening the next line (this one first survived as a guard that refused it; the guard is removed and the
     form is read, with a test). `TokenOperands`: an operand through a lambda. `KotlinSource`: `!in`, the word check.
     `GrammarCopies`: a `when` branch's `in`, the trim by a predicate, `in` as `contains`.
@@ -770,6 +770,46 @@ Done:
     home nor a home's sub-package, so its separator is trusted as the rule says.
   - Production: unchanged. The tree scan outside the homes: no new hit (24 hits, 23 kept-apart declarations);
     inside the homes unchanged.
+  - What the model sees differently: nothing (test code and docs only).
+
+- **Twenty-second review of the branch (2026-12-20).** The detector is shrunk to rules that cannot silently lose a
+  find.
+  - **A, no separator trust.** Rule B is removed whole: trust per declaration, the `const` and top-level checks, the
+    name words and plurals, the literal-initializer check, `FileConstants.isHome` and the name-alone argument check
+    (`SourceValue.isSeparator` and `ReadShapes.isTrustedSeparator` are gone). The three production separators are
+    kept apart by name instead, each with its reason: `Suggestion.dateOf`, `SettingsSuggestionMarksStore.snoozeOf`
+    and `TallyTool.checkedOf` (26 declarations kept apart, 29 hits). The former trusted must-nots are
+    `GrammarSpellings.FLAGGED_BY_DESIGN`; `SeparatorTrustTest` became `ArgumentMarksTest` (73 reads, 9 not).
+  - **B, back to the twentieth review's declarations.** `SourceStatements` and its `=` scan are removed;
+    `declarationsOf` and `statementEnd` are back in `SourceValues`, a name holding its last declaration's value. The
+    round-21 finding-1 inputs give the base's results. Generic-typed, multi-line-typed and getter constants are
+    listed under "What it does not". Dead code found by the mutation pass is removed: the type check inside the
+    `=` window (no valid declaration reaches it), the name check after `val`, the literal and gap checks of
+    `isNewStatement` (a literal's text holds its quotes; a line start always follows a gap), `(` among the joiners
+    and `{` among the continuing words (a bracket already holds the statement open), and `fun` among `ownerOf`'s
+    words (a function's block has no type word, so it already owns nothing). The `?:` joiner was dead too, since
+    `?:` was lexed as `?` and `:`; `?:` is now one symbol, so an elvis that ends or opens a line keeps a statement
+    going.
+  - **C.** The `when`-branch rule for `in`/`!in` is reverted: a parenthesised `in` on its own line is found again;
+    the `when`-branch false positive is listed under "What it does not".
+  - **D, kept.** A path ends at `(` or `{`, a call's trailing lambda is its argument (any call: `in ALL_TRIMS` was
+    redundant and is removed, as is `cut`'s `isTextRead`, now the caller's), `this.X`, `in`/`!in` as `contains`,
+    `marksOf`'s scan of every literal and name (the whole-argument value and an argument's own name skipped), the
+    `!in` symbol and its word guard, an operand through a lambda, and `ownerOf`'s key fixes.
+  - **E.** A file's name holds its last declaration: `FileConstantsTest` pins it (`Twice.Second.MARK` is read,
+    `Twice.First.MARK` is not), and the shared-key cases are under "What it does not".
+  - Mutation gate, every guard and branch rounds 18 to 22 touched in `ReadShapes`, `SourceValues`, `FileConstants`,
+    `TokenOperands`, `KotlinSource` and `GrammarCopies`, with the reviewer's `muts.py` adapted (its
+    `SourceStatements` and trust mutants have no code left): 70 of 70 killed (`ArgumentMarksTest`,
+    `FileConstantsTest`, `MarkdownGrammarTest`, `StatementSpansTest`); `isPathLink` always true never ends and is
+    killed by a timeout. Survivors of the first pass got a test (`o?.PIPE`, `o::PIPE`, `trimEnd('-', ' ')`, a
+    `trimStart` of a class's own, a `,` or `->` ending a line, a bodiless class before a type) or their code was
+    removed (above). New `StatementSpansTest`: a copy on a statement's next line is named by its declaration, for
+    each joiner and continuing word; a constant set over lines or typed `String?` holds its value; `o.sep = "|"`
+    declares nothing.
+  - Lost finds: the 273 probes of `rv19/`, `rv20/pr` and `rv21/pr`, each with the production tree's constants:
+    231 found now, 137 at d37cf66c0, 35 at 7a33daaa6; none found at either base is lost.
+  - Production: unchanged. The tree scan outside the homes: 29 hits, all kept apart.
   - What the model sees differently: nothing (test code and docs only).
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
