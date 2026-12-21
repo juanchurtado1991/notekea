@@ -91,50 +91,14 @@ internal class TokenOperands(private val values: SourceValues) {
         return at
     }
 
-    /**
-     * The names of values written in [range], its templates' too; a named argument's own name, a called function's
-     * and `this` left out: `delimiter = ALIAS` is `ALIAS`, `reader.readLine()` is `reader`, `"$line"` is `line`.
-     */
+    /** The names written in [range], a named argument's own name left out: `delimiter = ALIAS` is `ALIAS`. */
     fun namesIn(range: Pair<Int, Int>): List<String> {
         val from = if (textOf(at = range.first + 1) == "=") range.first + 2 else range.first
 
-        val names = (from until range.second).filter {
-            tokens[it].isName &&
-                textOf(at = it + 1) != "(" &&
-                textOf(at = it) != THIS
-        }
-
-        val isIt = names.firstOrNull()?.let { tokens[it].text } == "it"
-        val lambda = if (isIt) lambdaReceiverOf(at = names.first()) else null
-
-        val written = lambda?.let {
-            namesIn(range = it) + names.drop(n = 1).map { tokens[it].text }
-        }
-            ?: names.map { tokens[it].text }
-
-        return written + (from until range.second).flatMap { templateNamesOf(at = it) }
+        return (from until range.second)
+            .filter { tokens[it].isName }
+            .map { tokens[it].text }
     }
-
-    // The names of values in the templates of the literal at [at]: `line` of `"$line"`, `row` of `"${row.trim()}"`,
-    // a lambda's `it` by what the lambda is called on.
-    private fun templateNamesOf(at: Int): List<String> = tokens[at]
-        .literal
-        ?.parts
-        .orEmpty()
-        .filterIsInstance<LiteralPart.Code>()
-        .flatMap { part ->
-            val inside = values.kotlin.tokensOf(start = part.start, end = part.end)
-
-            inside.filterIndexed { index, it ->
-                it.isName &&
-                    inside.getOrNull(index = index + 1)?.text != "(" &&
-                    it.text != THIS
-            }
-        }
-        .flatMap { name ->
-            val lambda = if (name.text == "it") lambdaReceiverOf(at = at) else null
-            lambda?.let { namesIn(range = it) } ?: listOf(name.text)
-        }
 
     /** What the lambda the token at [at] is in is called on: `lines` of `lines.map { it.split('|') }`. */
     fun lambdaReceiverOf(at: Int): Pair<Int, Int>? {
@@ -149,78 +113,26 @@ internal class TokenOperands(private val values: SourceValues) {
     }
 
     /**
-     * Whether a call with no receiver at [at] reads a text: the innermost scope function's block it is in is on a
-     * text by its names (`with(l) { … }`, `l.run { … }`, not `with(config)`), or, in none, it is in an extension of a
-     * text (`fun String.isQuote() = startsWith("> ")`).
+     * Whether a call with no receiver at [at] reads a text: it is in an extension of a text (`fun String.isQuote() =
+     * startsWith("> ")`) or in a scope function's block on one (`with(l) { … }`, `l.run { … }`).
      */
     fun isTextScope(at: Int): Boolean {
-        val scope = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
+        val isScoped = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
             openers[it].takeIf { open -> open >= 0 }
-        }.firstNotNullOfOrNull {
-            if (textOf(at = it) == "{") subjectOf(open = it) else null
+        }.any {
+            textOf(at = it) == "{" && isScopeBlock(open = it)
         }
 
-        val isTextSubject = scope?.let { ReadShapes.isTextChain(receiver = namesIn(range = it)) }
-        return isTextSubject ?: isInTextExtension(at = at)
+        return isScoped || isInTextExtension(at = at)
     }
 
-    /**
-     * Whether what [range] is read from is the text of the scope it is in, no value named: a call with no receiver
-     * (`trim()`), `this`, a lambda's `it` over one, a template of one (`"$this"`); never a literal or a constant.
-     */
-    fun isScopeRoot(range: Pair<Int, Int>): Boolean {
-        val root = tokens[range.first]
-        val lambda = if (root.text == "it") lambdaReceiverOf(at = range.first) else null
-
-        return when {
-            root.literal != null -> {
-                root.literal.parts.any { isTemplateScopeRoot(at = range.first, part = it) }
-            }
-
-            lambda != null -> {
-                isScopeRoot(range = lambda)
-            }
-
-            else -> {
-                val isCall = root.isName && textOf(at = range.first + 1) == "("
-                root.text == THIS || isCall
-            }
-        }
-    }
-
-    // A template of the literal at [at] whose code opens on the scope's text: `"$this"`, `"${this.trim()}"`, a
-    // lambda's `"$it"` over a call with no receiver.
-    private fun isTemplateScopeRoot(at: Int, part: LiteralPart): Boolean {
-        val code = part as? LiteralPart.Code ?: return false
-        val inside = values.kotlin.tokensOf(start = code.start, end = code.end)
-        val first = inside.firstOrNull() ?: return false
-        val lambda = if (first.text == "it") lambdaReceiverOf(at = at) else null
-
-        return when {
-            lambda != null -> {
-                isScopeRoot(range = lambda)
-            }
-
-            else -> {
-                val isCall = first.isName && inside.getOrNull(index = 1)?.text == "("
-                first.text == THIS || isCall
-            }
-        }
-    }
-
-    // What the block opened at [open] reads with no receiver, if it is a scope function's: `x` of `with(x) {`,
-    // `x.run {` and `x.apply {`.
-    private fun subjectOf(open: Int): Pair<Int, Int>? {
+    // `with(x) {` or `x.run {`, `x.apply {`: a block whose calls with no receiver are on `x`.
+    private fun isScopeBlock(open: Int): Boolean {
         val isWith =
             textOf(at = open - 1) == ")" && textOf(at = values.pairOf(index = open - 1) - 1) == "with"
 
         val isRun = textOf(at = open - 1) in SCOPES && textOf(at = open - 2) in MEMBER
-
-        return when {
-            isWith -> values.pairOf(index = open - 1) + 1 to open - 1
-            isRun -> before(at = open - 2)
-            else -> null
-        }
+        return isWith || isRun
     }
 
     // Whether a declaration the token at [at] is in extends a text, up to its function: `fun String.x()`,
@@ -270,7 +182,6 @@ internal class TokenOperands(private val values: SourceValues) {
         val CLOSERS = setOf(")", "]", "}")
         val KEYWORDS =
             setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
-        private const val THIS = "this"
         private val SCOPES = setOf("run", "apply")
         private val TEXT_TYPES = setOf("String", "CharSequence", "StringBuilder")
     }
