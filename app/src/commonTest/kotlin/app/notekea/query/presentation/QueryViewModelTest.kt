@@ -14,6 +14,7 @@ import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.presentation.ViewModelTestBase
@@ -28,7 +29,6 @@ import app.notekea.query.domain.QueryValueKind
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.SaveQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.domain.VaultQuery
 import app.notekea.query.presentation.QueryEffect.NoteRewritten

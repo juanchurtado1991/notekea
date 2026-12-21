@@ -8,7 +8,6 @@ import app.notekea.query.domain.QueryPreferencesStore
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.SaveQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.presentation.QueryViewModel
 import org.koin.core.module.dsl.factoryOf
@@ -25,7 +24,6 @@ val queryModule = module {
     factoryOf(::QueryYaml)
     factoryOf(::RunQueryUseCase)
     factoryOf(::SaveQueryUseCase)
-    factoryOf(::SetPropertyUseCase)
     factoryOf(::TranslateQueryUseCase)
     factory<QueryJsonReader> { GhostQueryJsonReader() }
 

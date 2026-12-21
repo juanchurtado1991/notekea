@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.preferences.domain.PropertyPreferences
@@ -22,7 +23,6 @@ import app.notekea.query.domain.QuerySort
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.SaveQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.presentation.QueryTestData.DUNE
 import app.notekea.query.presentation.QueryTestData.NOTES

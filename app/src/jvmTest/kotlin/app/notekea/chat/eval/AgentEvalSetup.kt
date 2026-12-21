@@ -12,12 +12,13 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.query.data.GhostQueryJsonReader
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.search.eval.EvalVault
 import app.notekea.shell.data.chat.VaultActionFinder
@@ -82,6 +83,7 @@ internal object AgentEvalSetup {
             ListTasksUseCase(),
             SetTaskDoneUseCase(indexed.store, apply),
             SetPropertyUseCase(indexed.store, apply),
+            AddTagUseCase(indexed.store, SetPropertyUseCase(indexed.store, apply)),
             cache,
             JetBrainsMarkdownLinkFinder(),
             calendar,

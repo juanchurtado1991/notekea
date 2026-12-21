@@ -14,15 +14,16 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.query.data.GhostQueryJsonReader
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.tasks.domain.ListTasksUseCase
@@ -40,6 +41,7 @@ class VaultActionFinderTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
     private val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
+    private val setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply)
     private val home = RelativePath(value = "Home.md")
 
     private val finder = VaultActionFinder(
@@ -49,7 +51,8 @@ class VaultActionFinderTest {
         queryYaml = QueryYaml(),
         listTasks = ListTasksUseCase(),
         setTaskDone = SetTaskDoneUseCase(noteContentStore = store, applyLinkUpdates = apply),
-        setPropertyUseCase = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply),
+        setPropertyUseCase = setProperty,
+        addTag = AddTagUseCase(noteContentStore = store, setProperty = setProperty),
         noteTextCache = NoteTextCache(contentStore = store),
         linkFinder = JetBrainsMarkdownLinkFinder(),
         localCalendar = FakeLocalCalendar(),
