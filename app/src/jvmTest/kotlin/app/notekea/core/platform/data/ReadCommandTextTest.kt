@@ -26,6 +26,7 @@ class ReadCommandTextTest {
         // instead of hanging it.
         val waiting = Executors.newSingleThreadExecutor()
         val reading = waiting.submit<String?> { readCommandText(command = sleeper) }
+
         val stuck = try {
             reading.get(WAIT_SECONDS, TimeUnit.SECONDS)
         } finally {
