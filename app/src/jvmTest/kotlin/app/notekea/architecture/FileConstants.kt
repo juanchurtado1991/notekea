@@ -4,6 +4,13 @@ package app.notekea.architecture
 internal object FileConstants {
     private const val PASSES = 3
 
+    /** Core's homes of the Markdown grammar: the packages that may read it, and whose constants are its own. */
+    val HOMES = setOf(
+        "app.notekea.core.domain.markdown",
+        "app.notekea.core.notes.domain.frontmatter",
+        "app.notekea.core.notes.domain.links"
+    )
+
     /** The constants of the files of [sources] by object and name, a constant made of others' too. */
     fun of(sources: List<String>): Map<String, SourceValue> =
         (1..PASSES).fold(initial = emptyMap()) { core, _ ->

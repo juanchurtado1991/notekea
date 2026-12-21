@@ -17,7 +17,7 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
         val copies = productionScope
             .files
             .filterNot {
-                it.packagee?.name in HOMES
+                it.packagee?.name in FileConstants.HOMES
             }
             .flatMap { file ->
                 GrammarCopies(source = file.text, core = core)
@@ -84,12 +84,6 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
     }
 
     private companion object {
-        val HOMES = setOf(
-            "app.notekea.core.domain.markdown",
-            "app.notekea.core.notes.domain.frontmatter",
-            "app.notekea.core.notes.domain.links"
-        )
-
         /** Listed under "Kept apart" in `docs/code-review-2026-12-20.md` too. */
         val KEPT_APART = listOf(
             KeptApart(

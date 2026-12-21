@@ -1,9 +1,13 @@
 package app.notekea.architecture
 
-/** What an expression holds once read: one text, or the elements of a collection (`listOf("- ", "* ")`). */
+/**
+ * What an expression holds once read: one text, or the elements of a collection (`listOf("- ", "* ")`); a
+ * constant trusted as a value's own separator too ([ReadShapes.isTrustedSeparator]).
+ */
 internal data class SourceValue(
     val texts: List<String>,
-    val isCollection: Boolean = false
+    val isCollection: Boolean = false,
+    val isSeparator: Boolean = false
 )
 
 /**
@@ -103,7 +107,12 @@ internal class SourceValues(
                     tokens[it].text !in BOUNDARIES || tokens[it].literal != null
                 }
 
-                if (header.any { tokens[it].text == "fun" }) return null
+                // A function's body, unless a nearer `object` or `class` opens it: a companion after `fun x() = …`.
+                val opener = header.firstOrNull {
+                    tokens[it].text == "fun" || tokens[it].text in OWNERS
+                }
+
+                if (opener != null && tokens[opener].text == "fun") return null
 
                 val owner = header.firstOrNull {
                     tokens[it].text in OWNERS && tokens.getOrNull(it + 1)?.isName == true
@@ -323,7 +332,16 @@ internal class SourceValues(
         if (name in known) return known[name]
         if (!reading.add(name)) return null
         val (from, to) = declared.getValue(name)
-        val value = valueOf(from = from, to = to)
+
+        val isSeparator = ReadShapes.isTrustedSeparator(
+            name = name,
+            packageName = packageName.takeIf {
+                keyOf(name = name) != null
+            },
+            isLiteral = to - from == 1 && kotlin.tokens[from].literal != null
+        )
+
+        val value = valueOf(from = from, to = to)?.copy(isSeparator = isSeparator)
         reading -= name
         known[name] = value
         return value
