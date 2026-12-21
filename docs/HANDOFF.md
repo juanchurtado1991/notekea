@@ -212,43 +212,67 @@ Mermaid and comments show as written.
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
-Last updated: 2026-12-08 (**kotlinx-datetime** counts `CalendarDate`'s days, `chore/kotlinx-datetime`, see "Decisions to keep"); before that 2026-12-06 (**suggestions with the model, PR D**: names written without a link, notes with no cards, a folder for a root note and facts told differently, each measured on the dev vaults before it was kept (`docs/suggestions.md`, "PR D"); before that **suggestions and tips, PR C**: a Suggestions section on the rail with what the code finds in the notes (tasks left last week, dates coming, links to missing notes, notes almost the same), a quiet dot, tips learnt by use (`IntentTrail.steps`), Settings › Suggestions, `docs/suggestions.md`; before that **charts**: a Charts section on the rail, a Lucidchart-like editor of JSON Canvas files, charts drawn in notes and made by the chat; before that **study cards, PR B**: a folder's cards from the chat or the tree's menu, a card written by hand from More, and the cards of a note the same request writes; before that **a file dropped on the chat**, PDF, Office, text or a note, read by the documents' reader into a card above the field whose text goes with the next message (`ChatAttaching`); before that **PR A, reliability, first round merged**: two last looks before a change, measured, and the fixes of the developer's first use of the chat on an empty vault (`docs/loop-frame-plan.md`, "PR A, first round"); next PR B study cards, then charts (a rail section and a toolbar insert, Lucidchart-like), then PR A's second round with the developer's dogfooding; before that **PR E, premium color themes, on `claude/premium-themes-8209ab`, also holds the design
-rounds** (later the same day: Sky the default, Workspace Blue renamed Harbor, selectors on a blue wash, the focus ring for
-the keyboard only, the tabs' menu redone, YouTube in a tab on Linux (GtkPlug) and Windows, and the Linux video fixes:
-GStreamer's crash trap off, vertical videos kept vertical; the bugs a review found in the Settings help and the query
-description fixed, `docs/premium-themes.md`) the developer asked for on that branch: reading in Noto Serif, Settings option C, Tasks as one grouped list,
-the theme's accent on the open tab and unsaved dot, a quieter status bar, the welcome and the tree, each picked from
-renders (`docs/premium-themes.md`, "The design rounds"); and two video fixes found in the packaged jar: YouTube's
-player relaunch (`RelaunchCommand`) and the video player broken by kotlinx-coroutines-test shipping (now
-`checkShippedLibraries`). Left on purpose: the Study tab (its own PR), tabs shrinking evenly, folder counts on hover,
-the word count shown twice. Still open from the UI review: `^block` ids shown in text, the graph opening empty, the
-quick switcher listing templates first; before that 2026-12-04: Paper, Graphite, Sky,
-Canvas, Sepia and Forest replace the six old palettes beside Workspace Blue, picked by the developer from renders
-(`docs/premium-themes.md`); open for review, its smoke is 2.12-02 by eyes; before that **the loop's refactor, the web's benchmark and the study cards in smaller calls, one PR on
-`refactor/loop-frame`**, closed by the developer's decision with what is measured; at its last commit the sealed chat
-is E2B 62.39 %, E4B 78.90 %, 12B 86.24 % (a little above 2026-11-29), the sealed web 64.75 %, 69.25 %, 75.25 %, the
-cards by the strict judge 63 %, 76 %, 77 %; the targets are 65, 80 and 90 %; **the next PRs no longer chase those
-targets**: by the developer's decision the first brings harmful and confidently wrong answers near zero, keeps the
-targets as a floor on the blind pool, and cushions failures in the app; then come the study cards by folder with a
-card on the editor's toolbar, and suggestions and tips (`docs/suggestions.md`), split in four PRs, and a fifth of
-premium color themes in place of all but the default: `docs/loop-frame-plan.md`, "Where it ends"); before that
-2026-11-29 (**the blind pool reached every target** on PR #146: E2B 66.97 %, E4B 82.92 %, 12B 90.66 % of 439 tasks,
-seed 10, commit `df91a9e7`; what changed and what was tried is `docs/gemma-plan.md`, section 9; the
-E2B is only a regression guard now, by the developer's decision; the sealed exams, the final number, fall about five
-points short on every size: E2B 62.16 %, E4B 77.75 %, 12B 85.55 %, and **the developer decided they are the
-target**: tuning goes on over rotating unsealed seeds (seed 11: E4B 81.15 %, 12B 87.82 %), the sealed run once more at
-the end;
-then the study cards' leftovers in the same PR — the judge asking that a card name its subject,
-answers held to their sentence, and cover); before that 2026-11-27 (**the chat is one loop** for every request, on every model and every scope: the modes,
-their menu, the loop's setting, the planner, the question agent, today's agent and the 3.2 answer are gone, and the
-loop does what only they did (pasted text to notes, the untagged and broken-link lists, found tables, the clip's
-question and progress, cards of several notes, a note or folder as scope, sources, the answer as it is written):
-`docs/agent-loop.md`, "Step 6, finished"; measured by `docs/gemma-plan.md`, "The modes measured"; the study cards'
-judge and the developer's review of 40 cards in `docs/gemma-plan.md`); before that 2026-11-23 (**the developer chose Gemma 4 QAT as the one model family**, after pool round 10 in the loop: E2B 242, E4B 315 of 439 on a harness tuned on Qwen; the plan to tune it is `docs/gemma-plan.md`; the review's own commits reviewed: the large-file notice now waits in `.git/notekea-left-out` and a file the remote holds stays synced (`12745fb9`), and a second pass of the refactor, with what was left and why in `docs/code-review-2026-11-22.md`); before that 2026-11-22 (a whole-project code review: its bugs fixed in `dba8eb15`, a synced file past 100 MB leaves the repository with a dialog (`7ff9e238`), the review's refactor done block by block with what is left in `docs/code-review-2026-11-22.md`, and the review's fixes and Q5 measured on pool round 10 (`docs/loop-goal-plan.md` §7: 4B 324, 9B 330, 2B 163; Q5 327, 338, 160); before that, the weekend goal closed unmet: pool rounds 2 to 10 opened at the same code; over the ten rounds, every exam at least once, about 74.4 % blind on the 4B and 76.7 % on the 9B, against the weekend's 75 % and 80 %; design work stopped; the yearly days step, s67, held on dev and tuned and fell 6 on the pool, reverted); before that 2026-11-20 (the 9B at 337 on the pool); before that 2026-11-19, with the plan to the blind targets under way on #145: the pool's first round at 73.4 %
+Last updated: 2026-12-08 (**kotlinx-datetime** counts `CalendarDate`'s days, `chore/kotlinx-datetime`, see "Decisions to
+keep"); before that 2026-12-06 (**suggestions with the model, PR D**: names written without a link, notes with no cards,
+a folder for a root note and facts told differently, each measured on the dev vaults before it was kept
+(`docs/suggestions.md`, "PR D"); before that **suggestions and tips, PR C**: a Suggestions section on the rail with what
+the code finds in the notes (tasks left last week, dates coming, links to missing notes, notes almost the same), a quiet
+dot, tips learnt by use (`IntentTrail.steps`), Settings › Suggestions, `docs/suggestions.md`; before that **charts**: a
+Charts section on the rail, a Lucidchart-like editor of JSON Canvas files, charts drawn in notes and made by the chat;
+before that **study cards, PR B**: a folder's cards from the chat or the tree's menu, a card written by hand from More,
+and the cards of a note the same request writes; before that **a file dropped on the chat**, PDF, Office, text or a
+note, read by the documents' reader into a card above the field whose text goes with the next message (`ChatAttaching`);
+before that **PR A, reliability, first round merged**: two last looks before a change, measured, and the fixes of the
+developer's first use of the chat on an empty vault (`docs/history.md`, "Loop-frame plan", "PR A, first round"); next PR
+B study cards, then charts (a rail section and a toolbar insert, Lucidchart-like), then PR A's second round with the
+developer's dogfooding; before that **PR E, premium color themes, on `claude/premium-themes-8209ab`, also holds the
+design rounds** (later the same day: Sky the default, Workspace Blue renamed Harbor, selectors on a blue wash, the focus
+ring for the keyboard only, the tabs' menu redone, YouTube in a tab on Linux (GtkPlug) and Windows, and the Linux video
+fixes: GStreamer's crash trap off, vertical videos kept vertical; the bugs a review found in the Settings help and the
+query description fixed, `docs/history.md`, "Premium themes") the developer asked for on that branch: reading in Noto
+Serif, Settings option C, Tasks as one grouped list, the theme's accent on the open tab and unsaved dot, a quieter
+status bar, the welcome and the tree, each picked from renders (`docs/history.md`, "Premium themes", "The design
+rounds"); and two video fixes found in the packaged jar: YouTube's player relaunch (`RelaunchCommand`) and the video
+player broken by kotlinx-coroutines-test shipping (now `checkShippedLibraries`). Left on purpose: the Study tab (its own
+PR), tabs shrinking evenly, folder counts on hover, the word count shown twice. Still open from the UI review: `^block`
+ids shown in text, the graph opening empty, the quick switcher listing templates first; before that 2026-12-04: Paper,
+Graphite, Sky, Canvas, Sepia and Forest replace the six old palettes beside Workspace Blue, picked by the developer from
+renders (`docs/history.md`, "Premium themes"); open for review, its smoke is 2.12-02 by eyes; before that **the loop's
+refactor, the web's benchmark and the study cards in smaller calls, one PR on `refactor/loop-frame`**, closed by the
+developer's decision with what is measured; at its last commit the sealed chat is E2B 62.39 %, E4B 78.90 %, 12B 86.24 %
+(a little above 2026-11-29), the sealed web 64.75 %, 69.25 %, 75.25 %, the cards by the strict judge 63 %, 76 %, 77 %;
+the targets are 65, 80 and 90 %; **the next PRs no longer chase those targets**: by the developer's decision the first
+brings harmful and confidently wrong answers near zero, keeps the targets as a floor on the blind pool, and cushions
+failures in the app; then come the study cards by folder with a card on the editor's toolbar, and suggestions and tips
+(`docs/suggestions.md`), split in four PRs, and a fifth of premium color themes in place of all but the default:
+`docs/history.md`, "Loop-frame plan", "Where it ends"); before that 2026-11-29 (**the blind pool reached every target**
+on PR #146: E2B 66.97 %, E4B 82.92 %, 12B 90.66 % of 439 tasks, seed 10, commit `df91a9e7`; what changed and what was
+tried is `docs/history.md`, "Gemma plan", section 9; the E2B is only a regression guard now, by the developer's
+decision; the sealed exams, the final number, fall about five points short on every size: E2B 62.16 %, E4B 77.75 %, 12B
+85.55 %, and **the developer decided they are the target**: tuning goes on over rotating unsealed seeds (seed 11: E4B
+81.15 %, 12B 87.82 %), the sealed run once more at the end; then the study cards' leftovers in the same PR — the judge
+asking that a card name its subject, answers held to their sentence, and cover); before that 2026-11-27 (**the chat is
+one loop** for every request, on every model and every scope: the modes, their menu, the loop's setting, the planner,
+the question agent, today's agent and the 3.2 answer are gone, and the loop does what only they did (pasted text to
+notes, the untagged and broken-link lists, found tables, the clip's question and progress, cards of several notes, a
+note or folder as scope, sources, the answer as it is written): `docs/agent-loop.md`, "Step 6, finished"; measured by
+`docs/history.md`, "Gemma plan", "The modes measured"; the study cards' judge and the developer's review of 40 cards in
+`docs/history.md`, "Gemma plan"); before that 2026-11-23 (**the developer chose Gemma 4 QAT as the one model family**,
+after pool round 10 in the loop: E2B 242, E4B 315 of 439 on a harness tuned on Qwen; the plan to tune it is
+`docs/history.md`, "Gemma plan"; the review's own commits reviewed: the large-file notice now waits in
+`.git/notekea-left-out` and a file the remote holds stays synced (`12745fb9`), and a second pass of the refactor, with
+what was left and why in `docs/code-review-2026-11-22.md`); before that 2026-11-22 (a whole-project code review: its
+bugs fixed in `dba8eb15`, a synced file past 100 MB leaves the repository with a dialog (`7ff9e238`), the review's
+refactor done block by block with what is left in `docs/code-review-2026-11-22.md`, and the review's fixes and Q5
+measured on pool round 10 (`docs/loop-goal-plan.md` §7: 4B 324, 9B 330, 2B 163; Q5 327, 338, 160); before that, the
+weekend goal closed unmet: pool rounds 2 to 10 opened at the same code; over the ten rounds, every exam at least once,
+about 74.4 % blind on the 4B and 76.7 % on the 9B, against the weekend's 75 % and 80 %; design work stopped; the yearly
+days step, s67, held on dev and tuned and fell 6 on the pool, reverted); before that 2026-11-20 (the 9B at 337 on the
+pool); before that 2026-11-19, with the plan to the blind targets under way on #145: the pool's first round at 73.4 %
 (4B) and 75.0 % (9B), the targets 85 % and 90 %; where it stands and what to measure next is in
-`docs/loop-goal-plan.md`, sections 2 ("Now") and 7 (the log). Step 4.2, `change_line` (card design B, the
-developer's choice), is built and measured at 316 of 436 on the pool (-4, within the noise), and kept by the developer; next is
-step 2 (asking).
+`docs/loop-goal-plan.md`, sections 2 ("Now") and 7 (the log). Step 4.2, `change_line` (card design B, the developer's
+choice), is built and measured at 316 of 436 on the pool (-4, within the noise), and kept by the developer; next is step
+2 (asking).
 
 **The goal for the weekend of 2026-11-21 (set by the developer):** the pool at 75 % or more on the 4B (316 of 436,
 72.5 %, now) and 80 % or more on the 9B (75.0 %), by the plan's steps 2 and 3, with its rules: no patches, every
@@ -342,7 +366,7 @@ request, with one QA run at the end, in Notekea QA, for the whole MVP.
   - **Spanish:** the whole interface, switched live; the chat follows each question's language. Notekea QA's manager,
     manual cases and guides are in Spanish too.
 - **The macOS redesign:** the developer approved every pick of the HIG review. The audit, the order and what was left
-  out are in `docs/macos-redesign.md`, and the rules in `PLATFORM_GUIDELINES.md`. The window buttons stay the
+  out are in `docs/history.md`, "macOS redesign", and the rules in `PLATFORM_GUIDELINES.md`. The window buttons stay the
   system's own everywhere.
 - **5.3 Packaging:** `.github/workflows/release.yml` on tag `v*`, and the README's First launch.
 - **5.4 Performance:** measured on Linux with everything built (`docs/performance.md`, M5). Windows and macOS come
@@ -414,13 +438,13 @@ pasted documentation page asks its question in the chat again.
 - **Not looked into yet:** a ggml Metal abort when the app quits after using the model, and the onboarding card that
   shows before the app finishes loading. The developer asked to wait until the smoke test ends.
 
-**Decisions of this pull request** (also in `ROADMAP.md` 5.1–5.4, `docs/macos-redesign.md`, `PLATFORM_GUIDELINES.md`,
-`qa/AUTO_TEST.md` *Language*):
+**Decisions of this pull request** (also in `ROADMAP.md` 5.1–5.4, `docs/history.md`, "macOS redesign",
+`PLATFORM_GUIDELINES.md`, `qa/AUTO_TEST.md` *Language*):
 
 - **Spanish:** the whole interface switches live. The chat's `_es` reply strings stay in English inside `values-es`,
   because replies follow the question's language. Tests run with `user.language=en`.
 - **The macOS redesign** was approved whole. The window buttons stay the system's own everywhere. 8C (popovers), the
-  high-contrast mode and the page's extra top margin were left out, with reasons in `docs/macos-redesign.md`.
+  high-contrast mode and the page's extra top margin were left out, with reasons in `docs/history.md`, "macOS redesign".
 - **Test audit:** the developer asked to automate every manual case a text, an order or a count can check. There are
   191 automatic and 91 manual cases now.
 
@@ -826,7 +850,7 @@ developer (Windows), each with Notekea QA and their guide (`qa/GUIDE_*.md`).
 - **Post-MVP repositories** (`ROADMAP.md`, post-MVP): clone the repository as it is, index it with a parser, answer
   with file and line; Notekea never writes notes about the code nor writes code.
 - **One editing mode** (`ROADMAP.md`, post-MVP item 4): the plan and the design were agreed on 2026-11-09, and
-  both spikes are done (`docs/spikes/2026-11-09-one-editing-mode.md`). Steps 2 to 6 of the plan below are written on
+  both spikes are done (`docs/history.md`, "One editing mode spike"). Steps 2 to 6 of the plan below are written on
   `feature/one-editing-mode`; what is left is under the steps. Design: the cursor's line shows
   all its Markdown marks, muted, and every other line looks finished (the two designs not chosen revealed only the
   element under the cursor, or the whole block). The raw Markdown is a "Source" action that takes over today's

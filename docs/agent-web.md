@@ -143,7 +143,7 @@ Half of this is in the app already, and is extended, not duplicated:
   while the request runs. A fetch gives the page's start and, past it, the index's closest passages of every page
   the turn may read. The loop reads a page itself before a conclusion that no page backs, and the next page it may
   read before a turn ends with nothing found; never a page past the turn's reads. A page the request asks to keep
-  as a note is clipped first, whole unless the request names a note. Measured in `docs/loop-frame-plan.md`.
+  as a note is clipped first, whole unless the request names a note. Measured in `docs/history.md`, "Loop-frame plan".
 
 ## Privacy (`GUIDELINES.md` §13)
 

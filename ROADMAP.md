@@ -142,7 +142,7 @@ below is that first palette, which the logo keeps; the app's themes are in 2.12.
 - **Themes:** light and dark, following the system by default; since 2.12 also chosen in Settings → Appearance,
   with seven color themes, Sky the one it starts with (Workspace Blue until PR E, now named Harbor). PR E replaced six and
   reshaped the look around them: the brand's blue on the open tab, unsaved dot and chosen selectors, Tasks as one grouped
-  list, Settings titled in the serif with a gray ✕, a quieter status bar (`docs/premium-themes.md`).
+  list, Settings titled in the serif with a gray ✕, a quieter status bar (`docs/history.md`, "Premium themes").
 - **Accessibility:** WCAG AA contrast for text, every action reachable by keyboard, visible focus ring,
   semantics for screen readers on all interactive elements.
 
@@ -221,9 +221,9 @@ Built in #142:
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
-  `docs/macos-redesign.md`. It covers macOS's type scale, the sidebar's and chrome's colors, the source list, push
-  buttons, a unified title bar and a menu bar on macOS, the chat as a document, macOS's alert, springs and the system's
-  accent color. The window buttons stay the system's own on every platform.
+  `docs/history.md`, "macOS redesign". It covers macOS's type scale, the sidebar's and chrome's colors, the source list,
+  push buttons, a unified title bar and a menu bar on macOS, the chat as a document, macOS's alert, springs and the
+  system's accent color. The window buttons stay the system's own on every platform.
 - **Web sources in General (the developer, 2026-11-14):** the update of the web sources was in General and was not
   found, so it is General's first group, titled Web sources: Update on their own (Never, Every day, Every week,
   Every month), Last update (Never, Today, Yesterday, N days ago) and Update now, which runs the folder's update
@@ -398,7 +398,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
    - **The web's benchmark (2026-12-04)** on `refactor/loop-frame`: 50 exams of invented people, 10 sealed
      (`docs/eval-web-blind.md`), and the web read in smaller pieces (`docs/agent-web.md`). Sealed: E2B 64.75 %, E4B
      69.25 %, 12B 75.25 %, against targets of 65, 80 and 90 %. The next pull request keeps them as a floor and
-     brings harmful and confidently wrong answers near zero (`docs/loop-frame-plan.md`, "Where it ends").
+     brings harmful and confidently wrong answers near zero (`docs/history.md`, "Loop-frame plan", "Where it ends").
 
 14. **The chat's memory between conversations** — asked about by the developer on 2026-11-15: the chat learns which
    note a name means, where things go and how the person likes answers, and keeps it from one chat to the next. It

@@ -305,7 +305,7 @@ What it says:
 - **The long note stopped being the cost.** Scrolling its 2,000 lines adds 37 MB to the process; it added about 170 MB
   in Edit and 170 MB more in Preview. Only the blocks on screen are composed, and they leave when they scroll away.
 - Source is the old editor: the whole note laid out in one text field, which adds about 150 MB and types as slowly
-  as Edit did on a long note (`docs/spikes/2026-11-09-one-editing-mode.md`: 1,380 ms per key against 6 ms).
+  as Edit did on a long note (`docs/history.md`, "One editing mode spike": 1,380 ms per key against 6 ms).
 - As before, nothing comes back when the note or the vault closes.
 
 Not measured: Windows and macOS, the packaged app, and a median of several runs.

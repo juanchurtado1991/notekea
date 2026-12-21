@@ -1,8 +1,8 @@
 package app.notekea.core.appearance.domain
 
 /**
- * The app's color themes: [SKY], the one the app starts with, and six more (`docs/premium-themes.md`). [id] is how
- * the choice is kept between runs, so renaming a theme never loses it (Harbor was Workspace Blue).
+ * The app's color themes: [SKY], the one the app starts with, and six more (`docs/history.md`, "Premium themes"). [id]
+ * is how the choice is kept between runs, so renaming a theme never loses it (Harbor was Workspace Blue).
  */
 enum class ColorTheme(val id: String) {
     SKY(id = "sky"),

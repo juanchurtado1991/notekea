@@ -6,8 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What must not change the frame (`docs/loop-frame-plan.md`, step 2): what a person writes differently, or what a
- * note holds beside its entries. The exams do not cover these; a real vault does.
+ * What must not change the frame (`docs/history.md`, "Loop-frame plan", step 2): what a person writes differently, or
+ * what a note holds beside its entries. The exams do not cover these; a real vault does.
  */
 class FrameInvariantsTest {
     private val note = RelativePath(value = "Casa/Citas.md")

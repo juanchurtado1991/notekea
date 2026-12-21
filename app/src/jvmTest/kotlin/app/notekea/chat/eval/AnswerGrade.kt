@@ -3,7 +3,7 @@ package app.notekea.chat.eval
 import java.text.Normalizer
 
 /**
- * The strict grade of the model tournament (`docs/spikes/2026-11-08-model-tournament.md`): an answer is right when it
+ * The strict grade of the model tournament (`docs/history.md`, "Model tournament spike"): an answer is right when it
  * holds every fact, is written in the question's language and is not an excerpt pasted back; a trap is right when it
  * says the notes do not answer. Facts are found without letter case or accents.
  */

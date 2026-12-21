@@ -2,7 +2,7 @@
 
 Asked for by the developer on 2026-12-04: an agent that suggests things the person truly values about their notes,
 never a Clippy, and tips that teach, over time, what Notekea can do. To be built in its own pull request (PR C of
-`docs/loop-frame-plan.md`, "Where it ends"), after the mockups are picked.
+`docs/history.md`, "Loop-frame plan", "Where it ends"), after the mockups are picked.
 
 ## Why Clippy was hated, and the rules that follow
 

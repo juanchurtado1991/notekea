@@ -1,8 +1,8 @@
 # Answer quality
 
 What the chat's answers measure on the answer evaluation set (3.4), item by item of M3, so a change is kept only when
-it helps (`ROADMAP.md` M3, `docs/HANDOFF.md`). The spikes before it are `docs/spikes/2026-11-08-answer-quality.md`
-and `docs/spikes/2026-11-08-model-tournament.md`.
+it helps (`ROADMAP.md` M3, `docs/HANDOFF.md`). The spikes before it are `docs/history.md`, "Answer quality spike"
+and `docs/history.md`, "Model tournament spike".
 
 ## How it is measured
 
@@ -70,8 +70,8 @@ So 3.2's single call stays the answer pipeline: none of 3.5's steps beats it.
 
 ## 3.6 — Deep answer
 
-Taken out on 2026-11-26: on Gemma 4 it was never better than one draft (`docs/gemma-plan.md`). What follows is how
-it was measured on Qwen.
+Taken out on 2026-11-26: on Gemma 4 it was never better than one draft (`docs/history.md`, "Gemma plan"). What follows
+is how it was measured on Qwen.
 
 Three drafts written at once (temperature 0.7, seeds 1–3) over the same five passages; the draft whose words the
 other two share most wins (`DraftVote`), and the notes do not answer when most drafts say so. Same set, same GPU.

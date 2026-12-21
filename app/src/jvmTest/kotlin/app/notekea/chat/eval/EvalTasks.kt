@@ -4,8 +4,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * The tasks a round is narrowed to (`docs/gemma-plan.md`, section 7): those holding one of [words], and those a file
- * lists, a task a line as written. With neither, every task.
+ * The tasks a round is narrowed to (`docs/history.md`, "Gemma plan", section 7): those holding one of [words], and
+ * those a file lists, a task a line as written. With neither, every task.
  */
 internal class EvalTasks(
     private val words: List<String>,

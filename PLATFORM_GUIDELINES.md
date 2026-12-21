@@ -6,9 +6,9 @@ How Notekea looks and behaves on Windows, macOS and Linux.
 
 **Native window frame + one Notekea design inside + each platform's conventions.**
 
-- There is one visual design, not three: since the macOS redesign (2026-11-11, `docs/macos-redesign.md`) it follows
-  macOS's Human Interface Guidelines on every system: macOS's type scale, a source list, push buttons, alerts. It reads
-  well on Windows and Linux too, where the controls stay compact and familiar.
+- There is one visual design, not three: since the macOS redesign (2026-11-11, `docs/history.md`, "macOS redesign") it
+  follows macOS's Human Interface Guidelines on every system: macOS's type scale, a source list, push buttons, alerts.
+  It reads well on Windows and Linux too, where the controls stay compact and familiar.
 - The window frame and the behaviors users rely on (shortcuts, dialogs) follow each platform, so the app feels at home
   everywhere. macOS also gets what only it has: a unified title bar (§1) and a menu bar (§4).
 - Platform differences are resolved in one place (see "Implementation"), never with `if (isMac)` scattered across

@@ -146,15 +146,15 @@ new setup, the embedder runs one call at a time on its own thread under one lock
 for each; and the lifecycle is only checked by the real models, which are not run now (no GPU runs until the chat
 goal is done). `withModels`/`withRoom` and `LlamaParameters` are done.
 
-**Outcome S10.** The midnight maths is `LocalMoment.untilNextMidnight`, not on `LocalCalendar`: an interface here
-has no bodies nor extensions (`GUIDELINES.md` §1). Outside the editor, the dated history comments of the cards, charts, clips and AI code moved to
-`docs/feature-history-notes.md`. Once the other branches of this review had landed, those of core, shell,
-settings, tree, sync, query, vault, documents, graph, di and the app's own files followed them (116 comments in 98
-files); the chat's and the editor's last ones went to `docs/chat-history-notes.md` and
-`docs/editor-history-notes.md`. Tests and the Auto-Test cases keep theirs: they name the finding each case guards.
-Dates that are examples (`CalendarDate`), names of documents
-(`docs/spikes/2026-11-07-...`), what the code still reads (`ModelSize`'s old "large", the memory's and web sources'
-old folder names) or when a source was read (`GitHubLimits`, `FfmpegTool`'s hashes) are not history and stay.
+**Outcome S10.** The midnight maths is `LocalMoment.untilNextMidnight`, not on `LocalCalendar`: an interface here has no
+bodies nor extensions (`GUIDELINES.md` §1). Outside the editor, the dated history comments of the cards, charts, clips
+and AI code moved to `docs/feature-history-notes.md`. Once the other branches of this review had landed, those of core,
+shell, settings, tree, sync, query, vault, documents, graph, di and the app's own files followed them (116 comments in
+98 files); the chat's and the editor's last ones went to `docs/chat-history-notes.md` and
+`docs/editor-history-notes.md`. Tests and the Auto-Test cases keep theirs: they name the finding each case guards. Dates
+that are examples (`CalendarDate`), names of documents (`docs/history.md`, "LLM parallel spike"), what the code still
+reads (`ModelSize`'s old "large", the memory's and web sources' old folder names) or when a source was read
+(`GitHubLimits`, `FfmpegTool`'s hashes) are not history and stay.
 
 ## Order proposed
 

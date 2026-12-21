@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 
 /**
  * A text's size in tokens, estimated: never less than its characters or words suggest, at the
- * multilingual model's worst (`docs/spikes/2026-11-01-embedding-models.md`).
+ * multilingual model's worst (`docs/history.md`, "Embedding models spike").
  */
 class TokenEstimateTest {
     // Audit: without spaces a run of ideographs was one word, and counted half of what the model reads.

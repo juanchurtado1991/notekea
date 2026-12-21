@@ -1,7 +1,7 @@
 # Web exams, written blind
 
-The benchmark of web research (`docs/loop-frame-plan.md`, section 7): 50 exams, 10 of them sealed, written and
-checked the way the chat's blind pool was (`docs/eval-blind.md`), graded by the code. This file is the whole brief
+The benchmark of web research (`docs/history.md`, "Loop-frame plan", section 7): 50 exams, 10 of them sealed, written
+and checked the way the chat's blind pool was (`docs/eval-blind.md`), graded by the code. This file is the whole brief
 an exam's writer and its checker get: they read nothing else of the repository.
 
 ## For the writer of one exam

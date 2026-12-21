@@ -123,8 +123,8 @@ PR's own review, the same day, is fixed in `28a594d3`.
 
 ## Where each stands
 
-All fixed the same day, each with a test that failed before it, except where said. Marked *loop*: it changes what
-the model is shown or what the loop decides, measured on the pool with the others (`docs/loop-frame-plan.md`).
+All fixed the same day, each with a test that failed before it, except where said. Marked *loop*: it changes what the
+model is shown or what the loop decides, measured on the pool with the others (`docs/history.md`, "Loop-frame plan").
 
 | # | Commit | Note |
 |---|---|---|
