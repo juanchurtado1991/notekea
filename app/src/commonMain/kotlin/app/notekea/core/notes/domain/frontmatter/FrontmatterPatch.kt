@@ -79,8 +79,10 @@ class FrontmatterPatch {
         value: PropertyValue,
         lineBreak: String = StringPatterns.NEW_LINE
     ): String {
+        // A note without frontmatter keeps its byte order mark before the new one.
         val frontmatter = FrontmatterBlocks.of(header = header) ?: FrontmatterBlocks(
             blocks = emptyList(),
+            prefix = FrontmatterBlocks.markOf(header = header),
             lineBreak = lineBreak
         )
 
