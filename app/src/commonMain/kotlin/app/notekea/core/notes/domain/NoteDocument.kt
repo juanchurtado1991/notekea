@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks.Companion.BYTE_ORDER_MARK
 
 /**
  * A note split for editing: the [header] (byte order mark and frontmatter, exactly as stored), which the editor never
@@ -41,7 +42,6 @@ data class NoteDocument(
     }
 
     companion object {
-        private const val BYTE_ORDER_MARK = "\uFEFF"
         private const val CR = '\r'
         private const val CRLF = "\r\n"
         private const val LF = "\n"
