@@ -215,7 +215,11 @@ internal object GrammarSpellings {
         "val c = l.run { trim().split('|') }",
         "fun String.x() = lines().map { it.split('|') }",
         "fun String.x() = lines().map { it.trim('*') }",
-        "fun String.cells() = this.split('|')"
+        "fun String.cells() = this.split('|')",
+        // The seventeenth review: `this` in a text extension's template.
+        "fun String.x() = \"\$this\".split('|')",
+        "fun String.x() = \"\${this}\".split('|')",
+        "fun String.x() = \"\${this.trim()}\".split('|')"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -327,6 +331,11 @@ internal object GrammarSpellings {
         "val b = frameTitle.trimEnd('*', ' ')",
         "val c = loadLines().map { it.split('|') }",
         "val c = File(\"x\").readLines().map { it.split('|') }",
-        "val x = loadIds().map { \"\$it\".split('|') }"
+        "val x = loadIds().map { \"\$it\".split('|') }",
+        // The seventeenth review: a literal is no scope's text, nor is a scope's subject that no name says is one.
+        "fun String.isKnown() = \"png|jpg|gif\".split('|').contains(this)",
+        "fun String.x() = \"a*b*\".trim('*')",
+        "val p = Properties().apply { getProperty(\"ids\").split('|') }",
+        "val x = with(config) { getenv(\"X\").split('|') }"
     )
 }

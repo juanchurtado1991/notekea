@@ -24,8 +24,8 @@ internal object ReadShapes {
     // `state.value`, `response.content`), nor a longer name (`windowTitle`, `envValue`).
     private val ROOT_NAMES = listOf("title", "value", "content")
 
-    // A name that says nothing of what it holds: one letter, or `it` outside any lambda (a lambda's `it` is read as
-    // what the lambda is called on, [TokenOperands.namesIn]).
+    // A name that says nothing of what it holds: one letter, or `it` when no member call holds its lambda (`{ it }`
+    // given to a value, `f { it }`); a lambda called on a member reads `it` as its receiver ([TokenOperands.namesIn]).
     private val BARE = Regex(pattern = "[A-Za-z]|it")
     private val PARTS = Regex(pattern = "(?<=[a-z0-9])(?=[A-Z])|_")
 
@@ -45,7 +45,6 @@ internal object ReadShapes {
         // separator's when any name in it is one. A function's name is none, so a receiver of calls alone outside a
         // text's scope is no text (`reader.readLine()`, `loadIds()`). A web address's text is never Markdown.
         val names = receiver.orEmpty() + argument
-        val root = receiver?.firstOrNull()
         val isAddress = names.any { TextReads.isAddressName(name = it) }
         val isGlob = isNamed(names = names, words = GLOB_NAMES)
         if (isAddress || isGlob) return null
@@ -54,8 +53,8 @@ internal object ReadShapes {
 
         val isText =
             receiver == null ||
-                root?.let { isRootText(root = it) } == true ||
-                names.any { isTextName(name = it) }
+                isTextChain(receiver = receiver) ||
+                argument.any { isTextName(name = it) }
 
         val isTrim = call in TextReads.ALL_TRIMS
 
@@ -91,6 +90,12 @@ internal object ReadShapes {
             isStarTrim -> STAR
             else -> null
         }
+    }
+
+    /** Whether a chain of these value names is a text's: its root bare or a [ROOT_NAMES], or a text's name in it. */
+    fun isTextChain(receiver: List<String>): Boolean {
+        val root = receiver.firstOrNull() ?: return false
+        return isRootText(root = root) || receiver.any { isTextName(name = it) }
     }
 
     // A root that is a text's by its name: bare, or a title, a value or a content as the whole name.
