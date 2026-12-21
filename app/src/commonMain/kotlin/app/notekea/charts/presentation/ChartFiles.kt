@@ -151,8 +151,9 @@ internal class ChartFiles(
         )
     }
 
-    // Checked here, so the tree's rename, which has no field on screen for it, only meets the disk's own refusals.
-    fun rename(name: String) {
+    // Checked here, so the tree's rename, which has no field on screen for it, only meets the disk's own refusals. The
+    // chart's change waiting to be saved is written first ([saveFirst]).
+    fun rename(name: String, saveFirst: suspend (RelativePath) -> Unit) {
         val path = host.state.value.renaming ?: return
 
         host.launchLogged(message = RENAME_FAILED) {
@@ -172,14 +173,18 @@ internal class ChartFiles(
 
             if (refused != null) return@launchLogged host.reduce { it.copy(nameError = refused) }
             host.reduce { it.copy(renaming = null, nameError = null) }
-            if (!isSame) host.emit(effect = ChartsEffect.Rename(path = path, name = fileName))
+            if (isSame) return@launchLogged
+            saveFirst(path)
+            host.emit(effect = ChartsEffect.Rename(path = path, name = fileName))
         }
     }
 
-    // The copy is named as the tree names one ("Orders copy", then "Orders copy 1"), beside the chart.
+    // The copy is named as the tree names one ("Orders copy", then "Orders copy 1"), beside the chart. An open chart is
+    // copied as it shows: read from its file, the copy would lack the change not saved yet.
     fun duplicate(intent: ChartsIntent.OnDuplicate) {
         host.launchLogged(message = CREATE_FAILED) {
-            val chart = host.read(path = intent.path) ?: return@launchLogged
+            val open = host.state.value.open[intent.path]
+            val chart = open ?: host.read(path = intent.path) ?: return@launchLogged
             val name = intent.path.chartName + " " + intent.suffix
 
             val created = createUnderFreeName(

@@ -4,9 +4,9 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A flashcard of a note (4.6), as Obsidian's Spaced Repetition plugin writes it: `Question::Answer` on one line at
- * [line] of its [note], its schedule ([due], [interval], [ease]) in a `<!--SR:...-->` comment, none when new.
- * [source] is the sentence Notekea made it from, and [isOutdated] says the note no longer writes it.
+ * A flashcard (4.6) at [line] of its [note], its schedule ([due], [interval], [ease]) in a `<!--SR:...-->` comment.
+ * [source] is the sentence Notekea made it from, [isOutdated] says the note no longer writes it. A two-way card
+ * (`Question:::Answer`) is two, one per [side]: [FORWARD] asks its question, [REVERSE] its answer.
  */
 data class StudyCard(
     val note: RelativePath,
@@ -17,7 +17,8 @@ data class StudyCard(
     val interval: Int = 0,
     val ease: Int = CardSchedule.START_EASE,
     val source: String? = null,
-    val isOutdated: Boolean = false
+    val isOutdated: Boolean = false,
+    val side: Int = FORWARD
 ) {
     val isNew: Boolean get() = due == null
 
@@ -25,4 +26,12 @@ data class StudyCard(
     val isStruggling: Boolean get() = !isNew && ease <= CardSchedule.STRUGGLING_EASE
 
     fun isDue(today: CalendarDate): Boolean = due == null || due <= today
+
+    companion object {
+        /** The side whose schedule comes first in the card's comment. */
+        const val FORWARD = 0
+
+        /** A two-way card's other side, its schedule second. */
+        const val REVERSE = 1
+    }
 }

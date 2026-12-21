@@ -147,6 +147,17 @@ internal class ChartEditing(
         saves[path] = host.launchLogged(message = SAVE_FAILED) { saveLater(path = path) }
     }
 
+    /**
+     * Writes [path]'s change waiting to be saved now, before the tree renames its file: written later, it would go to
+     * the old path, gone by then, and be lost.
+     */
+    suspend fun saveNow(path: RelativePath) {
+        val chart = host.state.value.open[path] ?: return
+        if (!dirty.remove(element = path)) return
+        saves.remove(key = path)?.cancel()
+        write(path = path, chart = chart)
+    }
+
     private suspend fun saveLater(path: RelativePath) {
         delay(timeMillis = ChartsViewModel.SAVE_DELAY_MILLIS)
         val latest = host.state.value.open[path] ?: return

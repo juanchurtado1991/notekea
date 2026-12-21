@@ -28,6 +28,26 @@ class CardLineTest {
         )
     }
 
+    // The code review of 2026-12-11: `Q:::A`, a two-way card, asked `Q` with the answer `:A`; written again in the
+    // editor it became a one-way card.
+    @Test
+    fun `a two-way card is read without its third colon and stays two-way when written again`() {
+        val line = "- Capital of France:::Paris <!--SR:!2026-12-01,3,250!2026-12-02,4,270-->"
+
+        val rewritten = CardLine.rewritten(
+            line = line,
+            question = "France's capital?",
+            answer = "Paris"
+        )
+
+        val read = CardLine(question = "Capital of France", answer = "Paris", isTwoWay = true)
+
+        assertEquals(
+            expected = read to "- France's capital?:::Paris <!--SR:!2026-12-01,3,250!2026-12-02,4,270-->",
+            actual = CardLine.of(line = line) to rewritten
+        )
+    }
+
     // The fourth review of 2026-12-20: a numbered card's question kept `1. `, and writing it again gave
     // `1. 1. Q::A`. The item's marks are read off the question and written back as they were.
     @Test
