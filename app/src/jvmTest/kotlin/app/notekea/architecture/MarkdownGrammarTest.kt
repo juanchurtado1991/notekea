@@ -16,9 +16,7 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
     fun `the Markdown grammar is written only in core's home for it`() {
         val copies = productionScope
             .files
-            .filterNot {
-                it.packagee?.name in FileConstants.HOMES
-            }
+            .filterNot { FileConstants.isHome(packageName = it.packagee?.name) }
             .flatMap { file ->
                 GrammarCopies(source = file.text, core = core)
                     .copies()
