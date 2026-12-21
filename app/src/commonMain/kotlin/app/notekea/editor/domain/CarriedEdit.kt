@@ -43,6 +43,20 @@ object CarriedEdit {
         )
     }
 
+    /**
+     * Where [offset] of [before] is in [after], carried through the one part that changed: before it, it stays; after
+     * it, it moves with the text; inside it, it goes to the end of the new part.
+     */
+    fun offsetAfter(offset: Int, before: String, after: String): Int {
+        val change = changeOf(before = before, after = after)
+
+        return when {
+            offset <= change.start -> offset
+            offset >= change.end -> offset + after.length - before.length
+            else -> change.start + change.replacement.length
+        }
+    }
+
     /** [before] became [after] by replacing its text from [start] until [end] with [replacement]. */
     private data class Change(
         val start: Int,

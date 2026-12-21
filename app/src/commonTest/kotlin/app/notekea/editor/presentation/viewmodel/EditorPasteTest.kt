@@ -44,7 +44,32 @@ class EditorPasteTest : EditorViewModelTestBase() {
         )
     }
 
+    // The code review of 2026-12-11: the title went into the first copy of the embed, one whose title never came.
+    @Test
+    fun `a pasted YouTube link's title goes into its own embed, not an earlier untitled one`() =
+        runEditorTest {
+            putOnDisk(path = TASKS, text = "$UNTITLED\n\nIntro\n")
+            fixture.youTube.titles[VIDEO] = "Arepas"
+
+            open(path = TASKS)
+            fixture.clipboard.text = "https://youtu.be/$VIDEO"
+            viewModel.buffer.edit { selection = TextRange(index = length) }
+
+            viewModel.onIntent(intent = EditorIntent.OnPaste)
+            runCurrent()
+
+            val text = viewModel.buffer.text.toString()
+
+            assertEquals(
+                expected = true to true,
+                actual = text.startsWith(prefix = UNTITLED) to
+                    text.contains(other = "![Arepas](https://youtu.be/$VIDEO)")
+            )
+        }
+
     private companion object {
         const val TABLE = "| A |\n| --- |\n| x |\n"
+        const val VIDEO = "dQw4w9WgXcQ"
+        const val UNTITLED = "![](https://youtu.be/$VIDEO)"
     }
 }

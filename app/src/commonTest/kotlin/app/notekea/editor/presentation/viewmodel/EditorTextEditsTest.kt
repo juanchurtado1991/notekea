@@ -75,6 +75,28 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             )
         }
 
+    // The code review of 2026-12-11: kept by its index, the current match became an earlier one.
+    @Test
+    fun `text typed above the current match keeps that match current`() = runEditorTest {
+        open(path = AREPAS)
+        type(text = "foo bar foo baz foo")
+        viewModel.onIntent(intent = EditorIntent.OnFindOpen)
+        viewModel.onIntent(intent = EditorIntent.OnFindQueryChange(query = "foo"))
+        viewModel.onIntent(intent = EditorIntent.OnFindNext)
+        viewModel.onIntent(intent = EditorIntent.OnFindNext)
+
+        type(text = "foo foo bar foo baz foo")
+
+        assertEquals(
+            expected = 20..22,
+            actual = viewModel.state.value.find?.run {
+                current?.let {
+                    matches[it]
+                }
+            }
+        )
+    }
+
     @Test
     fun `a query that is not in the note has no current match`() = runEditorTest {
         open(path = AREPAS)

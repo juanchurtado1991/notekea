@@ -15,6 +15,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.math.abs
 
 /**
  * The note's videos: a YouTube video written in the note gets its title and picture once ([onDescribed] then reads
@@ -54,22 +55,31 @@ internal class EditorVideos(
     fun describe(video: PieceContent.Title) {
         val note = host.state.value.notePath ?: return
         val id = YouTubeLinks.idOf(url = video.address) ?: return
+        val writtenAt = host.buffer.selection.min
 
         host.launch {
             val title = tools.youTubeDetails.fetch(id = id)
             val isDropped = title == null || !host.state.value.isOpen(path = note)
             if (isDropped) return@launch
-            if (video.title.isBlank()) giveTitle(video = video, title = title)
+
+            if (video.title.isBlank()) {
+                giveTitle(video = video, title = title, writtenAt = writtenAt)
+            }
+
             // The picture is there now, and the text may have stayed the same.
             onDescribed()
         }
     }
 
-    private fun giveTitle(video: PieceContent.Title, title: String) {
+    /**
+     * Puts [title] in [video]'s embed: the copy that ends nearest to [writtenAt], the cursor once it was written, as
+     * the same untitled embed can be in the note already (one whose title never came).
+     */
+    private fun giveTitle(video: PieceContent.Title, title: String, writtenAt: Int) {
         val embed = PieceText.write(content = video)
 
         host.buffer.edit {
-            val at = toString().indexOf(string = embed)
+            val at = nearestIndexOf(text = toString(), part = embed, end = writtenAt)
 
             if (at >= 0) {
                 replace(
@@ -79,6 +89,25 @@ internal class EditorVideos(
                 )
             }
         }
+    }
+
+    /** Where the copy of [part] in [text] that ends nearest to [end] starts, or -1 when [text] has none. */
+    private fun nearestIndexOf(text: String, part: String, end: Int): Int {
+        var nearest = -1
+        var at = text.indexOf(string = part)
+
+        while (at >= 0) {
+            val distance = abs(n = at + part.length - end)
+            val isNearer = nearest < 0 || distance < abs(n = nearest + part.length - end)
+            if (isNearer) nearest = at
+
+            at = text.indexOf(
+                string = part,
+                startIndex = at + 1
+            )
+        }
+
+        return nearest
     }
 
     /**
