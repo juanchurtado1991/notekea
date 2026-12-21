@@ -129,6 +129,14 @@ three of the six word lists or one-case rules replaced by structure (`NamedInTal
 `docs/code-review-2026-12-19.md`: merging the three target reviews, writing the answer once, `FrameWords.NOTE_WORDS`,
 "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-21, `fix/main-review-1220-final` (the whole-branch audit of the review of 2026-12-20):** A6 done (the
+property write and `AddTagUseCase` in `core.notes.domain.frontmatter`), A10 done (`query/presentation` split into
+`model/`, `viewmodel/`, `view/` and `kanban/`, the rules' decisions in `query.domain.QueryRuleDrafts`,
+`TreeFilePreviews` and `WindowLoading` in the shell that uses them), B7's test now fails when either appearance
+setting's default reader loses its timeout, and a write the disk refuses is `ActionProblem.NotWritten`, no longer
+`NoteChanged` (B6). Only that last one changes what the app does: the chat's message on a failed save.
+`docs/code-review-2026-12-20.md`, "Whole-branch audit (2026-12-21)".
+
 **2026-12-20, `fix/main-review-1220-grammar` (review of 2026-12-20, X1–X3, X7, X9's table cells):** one Markdown
 grammar in core: `MarkdownSyntax` (`HEADING`, `LIST_ITEM`, `TASK_LINE`, `QUOTE_PREFIX`), `ListLine`, `MarkdownPatterns`
 (links, embeds, inline code), `EmbedTarget.isFile`, `TableRow.cellsOf`, and `FrontmatterReader.metadataOf` in place of

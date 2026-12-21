@@ -101,6 +101,24 @@ an editor by pane, which the three new methods do not cover.
 `GetTemplateSettingsUseCase` and `GetDailyNoteSettingsUseCase` are gone; their callers use the port, and the zoom's
 limits moved into `SettingsUiZoomStore`. `OpenNoteUseCase` went with the editor's work.
 
+**Outcome A6.** `SetPropertyUseCase` is in `core.notes.domain.frontmatter` with `invoke` alone, and its tag entry
+point is `AddTagUseCase` beside it (reads the note's tags, writes them through `SetPropertyUseCase`); both are bound in
+`coreNotesModule`. `QueryViewModel` and the chat's `VaultActionFinder` take them from core. The property cases of
+`QueryNoteWritesTest` are `SetPropertyUseCaseTest` in core, its saved-query cases `SaveQueryUseCaseTest`, and
+`AddTagUseCaseTest` is new. No behaviour change.
+
+**Outcome A10.** `ScrollMemory`, `EditorCallbacks` and the editor's hand-over moved with the editor's work. The rest:
+`query/presentation` follows ARCHITECTURE's split of a large screen: `QueryContent` (the tab) and `QueryBlock` (a
+note's block, the shell's entry) stay at its root; `model/` holds `QueryState`, `QueryIntent`, `QueryEffect`,
+`QueryNotice`, `QueryView` and `QueryPreviewData`; `viewmodel/` `QueryViewModel`; `view/` the bar, controls, describe
+field, labels, model line, rules and table; `kanban/` the board, card, drag and header. The rules' decisions (where a
+new rule starts, a property's kind, the conditions a rule can take, the value kept on a condition change, when a rule
+is whole, which values fit a kind) are `query.domain.QueryRuleDrafts`, tested on their own; `QueryRules` only renders.
+`TreeFilePreviews` is used only by the shell's `WorkspaceViewModel`, so it is in `shell.presentation.workspace`;
+`WindowLoading` and `LocalWindowLoading` are written by the shell's `VaultClips` and read by its `OnboardingHost`
+only, so they are in `shell.presentation.follow` (what follows what: the welcome follows the vault's first scan).
+No behaviour change.
+
 ## Simplicity
 
 | ID | Where | What | Fix | Size |
@@ -831,3 +849,21 @@ Done:
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
+
+## Whole-branch audit (2026-12-21)
+
+An independent audit of `fix/main-review-1220-final` found four items left undone; each is one commit.
+
+- **A6** and **A10**: done as their outcomes above say.
+- **B7's test pinned only `readCommandText`**: putting either appearance setting's default reader back to one with no
+  timeout still passed. `CommandSystemMotion.run` and `CommandSystemAccent.run` are `internal`, and
+  `ReadCommandTextTest` reads a never-ending tool through each class's default: it fails when either default is
+  reverted (checked by putting the old `CommandOutput.of` back). `CommandOutput` was already gone.
+- **B6's label**: a rewrite the disk refused was reported as `NoteChanged`. `ApplyLinkUpdatesUseCase.writeIfUnchanged`
+  says why a rewrite was not written (`RewriteProblem.Changed` or `NotWritten`; `ifUnchanged` and `invoke` read it as
+  before), and `NoteWriter.rewritten` reports the second as `ActionProblem.NotWritten`, with its own message
+  ("I could not save …"). Tested in `VaultActionRunnerReviewTest`.
+- Found on the way, not fixed (a behaviour change, left for the developer): `AddTagUseCase`, as `withTag` before it,
+  looks for the tags under `tags` exactly, while `SetPropertyUseCase` writes under the note's own key in any case. A
+  note whose frontmatter says `Tags: reading` gets `Tags: scifi`: the old tag is lost. The fix is to find the block
+  ignoring case, as the property write does; `AddTagUseCaseTest` uses `tags` until then.
