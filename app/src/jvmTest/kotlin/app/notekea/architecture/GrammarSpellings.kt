@@ -194,21 +194,15 @@ internal object GrammarSpellings {
         "val c = header.split('|')",
         "val c = headers.map { it.split('|') }",
         "val c = groupValues[1].split('|')",
-        // The thirteenth review: a chain is a text's when any name in it is one, not only its root. Its
-        // `page.title.trim('*')` is a limit since the fourteenth, as are `match.value`, `block.content` and
-        // `note.content` since the fifteenth: a title, a value or a content behind another name reads as
-        // `window.title`, `state.value` or `response.content`.
+        // The thirteenth to seventeenth reviews' chains, found by the mark since the eighteenth, whatever they are on.
         "val c = marks.text.split('|')",
         "val c = match.groupValues[1].split('|')",
         "val c = block.line.split('|')",
         "val c = node.cells.split('|')",
         "val c = textOf(line).split('|')",
         "val c = LineMarks.of(line).text.split('|')",
-        // The fifteenth review: a template's names, a read with no receiver written. Its `noteTitle.trim('*')` and
-        // `pageTitle.trim('*')` are limits since the sixteenth: a name tells a note's title from a window's no more.
         "val c = \"\$line\".split('|')",
         "fun String.cells() = split('|')",
-        // The sixteenth review: calls with no receiver, `this` and a lambda's `it` over them read a text's scope.
         "fun String.cells() = trim().split('|')",
         "fun String.cells() = trim('|').split('|')",
         "val c = with(l) { trim().split('|') }",
@@ -216,10 +210,13 @@ internal object GrammarSpellings {
         "fun String.x() = lines().map { it.split('|') }",
         "fun String.x() = lines().map { it.trim('*') }",
         "fun String.cells() = this.split('|')",
-        // The seventeenth review: `this` in a text extension's template.
         "fun String.x() = \"\$this\".split('|')",
         "fun String.x() = \"\${this}\".split('|')",
-        "fun String.x() = \"\${this.trim()}\".split('|')"
+        "fun String.x() = \"\${this.trim()}\".split('|')",
+        "val b = page.title.trim('*')",
+        "val b = noteTitle.trim('*')",
+        "val c = match.value.split('|')",
+        "val c = note.content.split('|')"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -282,60 +279,58 @@ internal object GrammarSpellings {
         "val parts = l.split(\",\")",
         "fun Int.isOdd() = this % 2 == 1",
         "val x = l.startsWith('a') || l.startsWith('b')",
-        // The tenth review: a web address's brackets (IPv6), a glob's star, a pipe a file names as its separator
-        // (`SettingsSuggestionMarksStore`, `Suggestion`, `TallyTool`, rewritten as splits).
-        "val host = address.trim('[', ']')",
-        "val g = pattern.trim('*')",
-        "val h = glob.trim('*')",
+        // The tenth review: a pipe a file names as its separator (`SettingsSuggestionMarksStore`, `Suggestion`,
+        // `TallyTool`, rewritten as splits); the eighteenth: a delimiter's, any separator's name too.
         "val SEPARATOR = \"|\"\nval parts = line.split(SEPARATOR)",
         "val SEPARATOR = \"|\"\nval parts = id.split(SEPARATOR)",
         "val SEPARATOR = \"|\"\nval parts = item.split(SEPARATOR)",
-        // The eleventh review: a name that only holds a text's word inside another word, a glob's star.
+        "val DELIMITER = \"|\"\nval parts = line.split(DELIMITER)",
+        "val FIELD_SEPARATOR = \"|\"\nval head = line.substringBefore(FIELD_SEPARATOR)"
+    )
+
+    /**
+     * Since the eighteenth review a literal pipe given to a cut or a search, and a literal star or bracket given to a
+     * trim, are Markdown's whatever they are on: no name can tell a note's line from other text. The earlier reviews'
+     * must-nots below are flagged by design; code that splits its own value writes the separator as a named constant.
+     */
+    val FLAGGED_BY_DESIGN = listOf(
+        "val host = address.trim('[', ']')",
+        "val g = pattern.trim('*')",
         "val p = pipeline.split('|')",
         "val p = context.split('|')",
         "val p = deadline.trim('*')",
         "val p = subtitle.trim('*')",
-        "val p = pattern.trim('*')",
-        "val p = glob.trim('*')",
-        // The twelfth review: two letters are a name, a value's or a content's kind only as the whole name (a name is
-        // what its last word says), a glob's star through a lambda's `it`.
         "val p = id.split('|')",
-        "val p = os.split('|')",
         "val p = envValue.split('|')",
-        "val p = headerValue.split('|')",
         "val p = contentType.split('|')",
+        "val p = globs.map { it.trim('*') }",
+        "val c = reader.readLine().split('|')",
+        "val c = entry.value.split('|')",
+        "val c = response.content.split('|')",
+        "val b = window.title.trim('*')",
+        "val b = windowTitle.trimEnd('*', ' ')",
+        "val c = getenv(\"X\").split('|')",
+        "val c = readLine()!!.split('|')",
+        "val c = loadLines().map { it.split('|') }",
+        "val x = loadIds().map { \"\$it\".split('|') }",
+        "fun String.isKnown() = \"png|jpg|gif\".split('|').contains(this)",
+        "fun String.x() = \"a*b*\".trim('*')",
+        "val x = with(config) { getenv(\"X\").split('|') }",
+        "val h = glob.trim('*')",
+        "val p = os.split('|')",
+        "val p = headerValue.split('|')",
         "val p = groupName.split('|')",
         "val p = valueRange.split('|')",
         "val p = patterns.map { it.trim('*') }",
-        "val p = globs.map { it.trim('*') }",
-        // The fourteenth review: a function's name is no value's (`readLine`), a title, a value or a content only as
-        // a chain's root, never another value's.
-        "val c = reader.readLine().split('|')",
         "val c = process.inputStream.bufferedReader().readText().split('|')",
-        "val c = entry.value.split('|')",
         "val c = state.value.split('|')",
         "val c = settings.value.split('|')",
-        "val c = response.content.split('|')",
-        "val b = window.title.trim('*')",
         "val b = frame.title.trimEnd('*', ' ')",
-        // The fifteenth review: a receiver of calls alone holds no value named, so no text.
         "val c = loadIds().split('|')",
-        "val c = getenv(\"X\").split('|')",
         "val c = joined().split('|')",
         "val b = name().trim('*')",
-        "val c = readLine()!!.split('|')",
-        // The sixteenth review: a title only as the whole root, and a lambda's `it` (a template's too) over calls
-        // alone outside a text's scope, no text. The last three are limits: their lines may be a note's, but no name
-        // says so (docs/code-review-2026-12-20.md, sixteenth review).
-        "val b = windowTitle.trimEnd('*', ' ')",
         "val b = frameTitle.trimEnd('*', ' ')",
-        "val c = loadLines().map { it.split('|') }",
         "val c = File(\"x\").readLines().map { it.split('|') }",
-        "val x = loadIds().map { \"\$it\".split('|') }",
-        // The seventeenth review: a literal is no scope's text, nor is a scope's subject that no name says is one.
-        "fun String.isKnown() = \"png|jpg|gif\".split('|').contains(this)",
-        "fun String.x() = \"a*b*\".trim('*')",
-        "val p = Properties().apply { getProperty(\"ids\").split('|') }",
-        "val x = with(config) { getenv(\"X\").split('|') }"
+        "val p = Properties().apply { getProperty(\"ids\").split('|') }"
     )
 }

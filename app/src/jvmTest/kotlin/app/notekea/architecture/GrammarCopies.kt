@@ -101,7 +101,7 @@ internal class GrammarCopies(
             calledOn(at = at, close = close, arguments = arguments, receiver = receiver)
         }
 
-        if (isTextRead) cut(at = at, arguments = arguments, receiver = receiver)
+        cut(at = at, arguments = arguments, isTextRead = isTextRead)
     }
 
     // A read of a text by [arguments]: its tokens; a web address's `#` is its fragment's (`url.substringBefore('#')`).
@@ -149,30 +149,19 @@ internal class GrammarCopies(
         }
     }
 
-    // A line cut or trimmed by a mark ([ReadShapes]), or trimmed of a list's markers at its start ([trimmedMarkers]).
-    private fun cut(at: Int, arguments: List<Pair<Int, Int>>, receiver: Pair<Int, Int>?) {
+    // A text cut, searched or trimmed by a mark ([ReadShapes]), whatever it is on, or trimmed of a list's markers at
+    // its start ([trimmedMarkers]).
+    private fun cut(at: Int, arguments: List<Pair<Int, Int>>, isTextRead: Boolean) {
         val name = tokens[at].text
         val chars = arguments.flatMap { valueOf(range = it)?.texts.orEmpty() }
 
-        // A receiver that names no value and opens on the scope's text (`trim()`, `this`, `lines()` under a lambda's
-        // `it`, not a literal) reads the text of the extension or scope it is in, as a read with no receiver does
-        // (`fun String.cells() = trim().split('|')`).
-        val names = receiver?.let { operands.namesIn(range = it) }
+        val given = arguments.map {
+            valueOf(range = it)?.texts.orEmpty() to operands.namesIn(range = it)
+        }
 
-        val isScopeText =
-            names?.isEmpty() == true &&
-                operands.isScopeRoot(range = receiver) &&
-                operands.isTextScope(at = at)
-
-        val held = ReadShapes.heldOf(
-            call = name,
-            chars = chars,
-            argument = arguments.firstOrNull()?.let { operands.namesIn(range = it) }.orEmpty(),
-            receiver = names.takeUnless { isScopeText }
-        )
-
+        val held = ReadShapes.heldOf(call = name, arguments = given)
         if (held != null) add(at = at, texts = chars, held = listOf(held))
-        if (name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
+        if (isTextRead && name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
     }
 
     // A test of a line's start in an `||` chain: `l.first() == '*'`, `l.startsWith('-')`, from [start] to [end].

@@ -40,7 +40,8 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
 
     @Test
     fun `a copy is found in any spelling, and what is no Markdown is left alone`() {
-        val missed = GrammarSpellings.COPIES.filter { copiesOf(code = it).isEmpty() }
+        val found = GrammarSpellings.COPIES + GrammarSpellings.FLAGGED_BY_DESIGN
+        val missed = found.filter { copiesOf(code = it).isEmpty() }
         assertEquals(expected = emptyList(), actual = missed)
         val flagged = GrammarSpellings.NOT_COPIES.filter { copiesOf(code = it).isNotEmpty() }
         assertEquals(expected = emptyList(), actual = flagged)
