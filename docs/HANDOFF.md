@@ -140,7 +140,7 @@ literal's or any file's constant's value, aliases and a lambda's `it` resolved) 
 (`TextReads.READ`), compared or set as a line's characters; a list's marker, a row's pipe and a line of `-` or `=`
 only where a line opens. Writing Markdown is free, and a token built at runtime from other data is not seen. Reads
 of what is no Markdown (HTML, XML, URLs, file names, gitignore patterns, D-Bus and gsettings replies, the model's
-channel tags) are 22 named declarations kept apart. The design and the fourth to thirteenth reviews' fixes (cards keep
+channel tags) are 22 named declarations kept apart. The design and the fourth to fourteenth reviews' fixes (cards keep
 their item marks and escape a question's own, the same card read back, in one pass however many backslashes, only a
 backslash `escaped` writes read away; `[[Dune]](1965)` is no Markdown link but `[[PDF] Report](…)` is; one setext
 rule, dashes under a line with no mark a title; the editor's blocks and `UnderHeadings` read setext titles, tables and
@@ -159,7 +159,11 @@ keychain refuses the token, a task the model writes with no space after its box 
 (`LineMarks.of(isBoxGapNeeded = false)`, also for `ChangeChecks.hasItems`), worked figures keep their columns in a row
 without its closing pipe (`TableRow` with `isClosingPipeNeeded = false`), and the draft preview shows links by
 `withLinksShown`. Open: what the model now sees
-differently (each commit's body lists it) is to measure on the GPU against main, with B2 and B5.
+differently (each commit's body lists it) is to measure on the GPU against main, with B2 and B5. Follow-up, a bug of
+main outside this review: `UnderHeadings` places the chat's addition inside a paragraph of several lines over `---` or
+`===`, and inside indented code over dashes or equals (`docs/code-review-2026-12-20.md`, fourteenth review). The fix
+is a block-aware `UnderHeadings` that reuses `BlockReader`, accepted by the differential fuzz; line-by-line attempts
+regressed other notes in every round.
 
 **2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
 what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,

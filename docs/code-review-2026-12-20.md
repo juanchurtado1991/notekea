@@ -520,19 +520,52 @@ Done:
     line over dashes (a title in GFM when no table is open) are read as the base reads them. On the fuzz, a76cab840
     (and so the branch) classes the dashes or equals differently from markdown-it in 4 386 of the 36 000 notes and
     7 773 of the 30 000, and places what the chat adds elsewhere in 1 995 and 2 977. The branch keeps the base's
-    reading on purpose.
+    reading on purpose. One of those is a bug of main itself, written up under the fourteenth review.
   - `PageCited.namedOf` keeps the twelfth review's trim (every character that is no letter or digit at a title's
     ends, but `#` or `+` after a letter and `%` after a digit) and counts a combining mark (`\p{M}`) as a word's,
     so a Devanagari vowel sign is never trimmed (`गोदान की कहानी` is not `गोदान की कहान`, which a page about
     `कहानियाँ` writes). The match is the plain substring again, as before the twelfth review. Kept, as before this
-    review: `Learning R` is found in "learning rate", and a curly apostrophe is not folded to a straight one.
+    review: `Learning R` is found in "learning rate" (and since the twelfth review `- Learning R ★` is too, the star
+    trimmed), and a curly apostrophe is not folded to a straight one.
   - The detector: a chain is a text's when any name in it or in the call's argument is one (`marks.text`,
-    `match.groupValues[1]`, `block.line`, `page.title`, `node.cells`, `textOf(line)`, `LineMarks.of(line).text`), a
-    web address's, a glob's or a separator's when any name in it is one; a name is still judged by its last word.
+    `match.groupValues[1]`, `block.line`, `node.cells`, `textOf(line)`, `LineMarks.of(line).text`), a web
+    address's, a glob's or a separator's when any name in it is one; a name is still judged by its last word. (The
+    fourteenth review narrowed this: see below.)
   - What the model sees differently, against the base: nothing in where the chat adds under a heading (the base's
     reading); a title in a list with a mark around it (a bullet, a star, an emoji, CJK brackets, a note's number,
     quotes) is cited with the page that writes it, as only `[`, `]`, `*` and `"` were trimmed before; a title
     ending in a Devanagari vowel sign or in `C#` is matched whole.
+
+- **Fourteenth review of the branch (2026-12-20).**
+  - A bug of main, pre-existing and outside this review: `UnderHeadings` (identical on main, at a76cab840 and on the
+    branch) places what the chat adds inside a paragraph of several lines directly over `---` or `===`:
+    `## Plan⏎Some text here,⏎and more text.⏎---⏎body` with `## Plan⏎- new` puts `- new` between the paragraph's two
+    lines. It also places inside indented code over dashes or equals: `## Plan⏎    a⏎    b⏎---⏎body`, its `===`
+    variant, and `x⏎⏎    a⏎    b⏎---`. Not fixed here: the seventh to twelfth reviews showed that a fix needs
+    reading blocks with their containers (lists, quotes, lazy lines, indented code), and every attempt in those rounds
+    regressed other notes. Follow-up: a block-aware `UnderHeadings` that reuses the editor's block reader
+    (`BlockReader`), accepted by the differential fuzz of the thirteenth review (no note placed worse than the base,
+    the bug's notes placed as markdown-it reads them). The tests that would assert it are left out, so they do not
+    lock the bug in.
+  - The base's reading has its tests back: the sub-cases of the tests the thirteenth review deleted that hold as
+    CommonMark and GFM read them, each asserting a76cab840's output (`NoteBlocksTest` and `UnderHeadingsTest`, "the
+    base's reading"). Dashes under a table, under a link row's table whose rule counts the alias's pipe, under a
+    list's lazy row and under a table with no opening pipe are a rule. Dashes under a line after a quote's heading,
+    after an item's closed fence, or under a paragraph whose second line is indented, and equals under a line after
+    an item's table, are a title's. A title after indented code starts below the code. Left out: the sub-cases where
+    the base differs from GFM (`| a | b |⏎---`, and a link row's table whose rule has the header's two cells, both
+    titles in GFM), a quote's lazy line over dashes (a limit of the base), and the bug above.
+  - `PageCited`: a combining mark counts as a word's only right after a letter, a digit or such a mark, so an
+    emoji's variation selector (U+FE0F, U+FE0E) is trimmed with it, as are a ZWJ sequence's joiners and a skin tone
+    (`- La quinta estación ❤️`, `✔️`, `⭐️`, `♥︎`, `👩🏽‍💻` cite again); a Devanagari vowel sign is still kept. Tests
+    for `- Learning C++` and `- Growth of 100%` fail if `LETTER_SIGNS` loses `+` or `DIGIT_SIGNS` loses `%`.
+  - The detector: only a value's names count, never a called function's (`readLine`, `readText`,
+    `bufferedReader`); `value`, `content` and `title` count only as a chain's root, whole, never behind another name,
+    so `entry.value`, `state.value`, `settings.value`, `response.content`, `window.title` and `frame.title` pass, as
+    do `reader.readLine()` and `process.inputStream.bufferedReader().readText()`. Kept, a limit: the thirteenth
+    review's `page.title.trim('*')` can no longer be told from `window.title.trim('*')`, so it is not found.
+  - What the model sees differently: a title in a list that ends in an emoji with a variation selector, a joiner or
+    a skin tone is cited with the page that writes it, as one ending in a plain emoji was. Nothing else.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
