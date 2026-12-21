@@ -216,7 +216,23 @@ internal object GrammarSpellings {
         "val b = page.title.trim('*')",
         "val b = noteTitle.trim('*')",
         "val c = match.value.split('|')",
-        "val c = note.content.split('|')"
+        "val c = note.content.split('|')",
+        // The nineteenth review: no trust for core's separators, a local value, a constant of another, an alias's
+        // name; the values an `if` may take; a pipe looked for by `in`.
+        "import app.notekea.core.domain.markdown.MarkdownSyntax.LINK_LABEL_SEPARATOR\n" +
+            "val x = target.substringBefore(LINK_LABEL_SEPARATOR)",
+        "val x = target.substringBefore(MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR)",
+        "import app.notekea.core.domain.markdown.MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR\n" +
+            "val x = l.split(LINK_LABEL_SEPARATOR_CHAR)",
+        "val separator = '|'\nval c = l.split(separator)",
+        "val cellDelimiter = \"|\"\nval c = row.split(cellDelimiter)",
+        "val c = l.split(if (hasSeparator) \"|\" else \",\")",
+        "import app.notekea.core.domain.markdown.MarkdownSyntax.TABLE_COLUMN as CELL_SEPARATOR\n" +
+            "val c = l.split(CELL_SEPARATOR)",
+        "object Rows {\n    const val PIPE = \"|\"\n    const val CELL_SEPARATOR = PIPE\n" +
+            "    fun cells(l: String) = l.split(CELL_SEPARATOR)\n}",
+        "val b = \"|\" in l",
+        "val b = '|' in l"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -280,12 +296,14 @@ internal object GrammarSpellings {
         "fun Int.isOdd() = this % 2 == 1",
         "val x = l.startsWith('a') || l.startsWith('b')",
         // The tenth review: a pipe a file names as its separator (`SettingsSuggestionMarksStore`, `Suggestion`,
-        // `TallyTool`, rewritten as splits); the eighteenth: a delimiter's, any separator's name too.
-        "val SEPARATOR = \"|\"\nval parts = line.split(SEPARATOR)",
-        "val SEPARATOR = \"|\"\nval parts = id.split(SEPARATOR)",
-        "val SEPARATOR = \"|\"\nval parts = item.split(SEPARATOR)",
-        "val DELIMITER = \"|\"\nval parts = line.split(DELIMITER)",
-        "val FIELD_SEPARATOR = \"|\"\nval head = line.substringBefore(FIELD_SEPARATOR)"
+        // `TallyTool`); since the nineteenth only a constant declared outside core, named a separator's or a
+        // delimiter's itself, plurals too, and set to a literal.
+        "object Rows {\n    const val SEPARATOR = \"|\"\n    fun cells(line: String) = line.split(SEPARATOR)\n}",
+        "object Ids {\n    const val SEPARATOR = \"|\"\n    fun of(id: String) = id.split(SEPARATOR)\n}",
+        "object Rows {\n    const val DELIMITER = \"|\"\n    fun cells(line: String) = line.split(DELIMITER)\n}",
+        "object Rows {\n    const val FIELD_SEPARATOR = \"|\"\n    fun head(l: String) = l.substringBefore(FIELD_SEPARATOR)\n}",
+        "object Rows {\n    const val SEPARATORS = \"|\"\n    fun cells(line: String) = line.split(SEPARATORS)\n}",
+        "object Rows {\n    const val DELIMITERS = \"|\"\n    fun cells(line: String) = line.split(DELIMITERS)\n}"
     )
 
     /**
