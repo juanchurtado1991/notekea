@@ -8,6 +8,7 @@ import app.notekea.chat.domain.conversation.TurnNotes
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.presentation.model.ChatEntry
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,14 +39,27 @@ internal class ChatKeeping(
     // newest, however long an earlier one takes.
     private val writing = Mutex()
 
-    /** The chat of an earlier session as entries, numbered by [nextId]; its next question compacts it first. */
-    suspend fun load(nextId: () -> Long): List<ChatEntry> {
-        val kept = historyStore.load(vaultPath = vaultPath)
-        val entries = kept.turns.map { ChatEntry.of(turn = it, id = nextId()) }
+    // Review 2026-12-11: a turn asked before the history was read took the first id, before the turns read, and its
+    // write could replace the history. The turns read take the ids below [FIRST_NEW_ID]; writes wait for the read.
+    private val loaded = CompletableDeferred<Unit>()
+
+    /** The chat of an earlier session as entries, numbered from 0; its next question compacts it first. */
+    suspend fun load(): List<ChatEntry> = try {
+        val kept = historyStore.load(vaultPath = vaultPath).last(count = MAX_TURNS)
+
+        val entries = kept.turns.mapIndexed { index, turn ->
+            ChatEntry.of(
+                turn = turn,
+                id = index.toLong()
+            )
+        }
+
         summary = kept.summary
         compactedThrough = entries.getOrNull(index = kept.compacted - 1)?.id ?: NONE
         if (entries.isNotEmpty()) lastAsked = Instant.DISTANT_PAST
-        return entries
+        entries
+    } finally {
+        loaded.complete(value = Unit)
     }
 
     /** What the question asked as entry [id] is given of the chat before it. */
@@ -95,6 +109,7 @@ internal class ChatKeeping(
      * clears Compacting early.
      */
     suspend fun compactIfIdle() {
+        loaded.await()
         val now = clock.now()
 
         val isIdle = lastAsked?.let {
@@ -118,6 +133,8 @@ internal class ChatKeeping(
     fun keep() {
         host.launch {
             writing.withLock {
+                loaded.await()
+
                 val conversation =
                     conversationOf(entries = host.state.value.entries).last(count = MAX_TURNS)
 
@@ -135,7 +152,10 @@ internal class ChatKeeping(
         compactedThrough = NONE
 
         host.launch {
-            writing.withLock { historyStore.clear(vaultPath = vaultPath) }
+            writing.withLock {
+                loaded.await()
+                historyStore.clear(vaultPath = vaultPath)
+            }
         }
     }
 
@@ -167,9 +187,12 @@ internal class ChatKeeping(
         }
     }
 
-    private companion object {
-        const val MAX_TURNS = 100
-        const val NONE = -1L
-        val IDLE = 30.minutes
+    companion object {
+        private const val MAX_TURNS = 100
+
+        /** The first id of a turn asked in this session: the history read holds [MAX_TURNS] turns at most. */
+        const val FIRST_NEW_ID = MAX_TURNS.toLong()
+        private const val NONE = -1L
+        private val IDLE = 30.minutes
     }
 }

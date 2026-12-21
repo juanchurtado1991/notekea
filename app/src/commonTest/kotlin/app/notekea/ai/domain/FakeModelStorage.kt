@@ -1,16 +1,19 @@
 package app.notekea.ai.domain
 
 import app.notekea.core.domain.Outcome
+import okio.IOException
 
 /**
  * [ModelStorage] in memory: [partial] holds the downloaded bytes of each file and [installed] the verified ones;
- * [corrupted] files fail their checksum, as a damaged download does, and are deleted.
+ * [corrupted] files fail their checksum, as a damaged download does, and are deleted; [broken] makes reading the free
+ * space throw, as a folder that cannot be written does.
  */
 class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage {
     val partial = mutableMapOf<String, Long>()
     val installed = mutableSetOf<String>()
     val corrupted = mutableSetOf<String>()
     val deleted = mutableListOf<String>()
+    var broken: IOException? = null
 
     override val folder: String = "/data/notekea/models"
 
@@ -18,7 +21,13 @@ class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage 
 
     override suspend fun partialBytes(file: ModelFile): Long = partial[file.fileName] ?: 0
 
-    override suspend fun freeBytes(): Long = freeSpace
+    override suspend fun freeBytes(): Long {
+        broken?.let {
+            throw it
+        }
+
+        return freeSpace
+    }
 
     override suspend fun verifyAndInstall(file: ModelFile): Outcome<Unit, ModelError> {
         partial.remove(key = file.fileName)

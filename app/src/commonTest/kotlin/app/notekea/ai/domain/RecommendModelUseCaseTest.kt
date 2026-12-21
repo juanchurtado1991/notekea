@@ -69,6 +69,24 @@ class RecommendModelUseCaseTest {
         )
     }
 
+    // Review 2026-12-11: a Mac's GPU shares its RAM, so a model fits from its memory with a GPU, as it runs.
+    @Test
+    fun `a Mac runs a model on its shared GPU from the memory a GPU needs, a PC without one does not`() {
+        val mac = Hardware(memoryGb = 24, videoMemoryGb = null, sharesMemoryWithGpu = true)
+        val smallMac = Hardware(memoryGb = 8, videoMemoryGb = null, sharesMemoryWithGpu = true)
+        val pc = Hardware(memoryGb = 24, videoMemoryGb = null)
+        val sixteen = Hardware(memoryGb = 16, videoMemoryGb = null, sharesMemoryWithGpu = true)
+
+        val fits = listOf(mac, smallMac, pc, sixteen).map {
+            ModelCatalogs.large.fits(hardware = it)
+        }
+
+        assertEquals(
+            expected = listOf(true, false, false, false),
+            actual = fits
+        )
+    }
+
     // The developer, 2026-12-10: the 26B and 31B are offered for powerful computers, not measured, never recommended.
     @Test
     fun `a model Notekea did not measure is never recommended`() {
