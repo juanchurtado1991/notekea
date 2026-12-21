@@ -91,23 +91,6 @@ internal class TokenOperands(private val values: SourceValues) {
         return at
     }
 
-    /**
-     * The branches of the `if` expression [range] holds, each a value it may take (`if (x) "|" else ","`); [range]
-     * alone when it holds none.
-     */
-    fun branchesOf(range: Pair<Int, Int>): List<Pair<Int, Int>> {
-        val (from, to) = range
-        val isIf = textOf(at = from) == "if" && textOf(at = from + 1) == "("
-        if (!isIf) return listOf(range)
-        val close = values.pairOf(index = from + 1)
-
-        val otherwise = (close + 1 until to).firstOrNull {
-            textOf(at = it) == "else"
-        } ?: return listOf(range)
-
-        return listOf(close + 1 to otherwise) + branchesOf(range = otherwise + 1 to to)
-    }
-
     /** What the lambda the token at [at] is in is called on: `lines` of `lines.map { it.split('|') }`. */
     fun lambdaReceiverOf(at: Int): Pair<Int, Int>? {
         val open = generateSequence(seed = openers[at].takeIf { it >= 0 }) {

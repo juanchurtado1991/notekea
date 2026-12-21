@@ -296,8 +296,8 @@ internal object GrammarSpellings {
         "fun Int.isOdd() = this % 2 == 1",
         "val x = l.startsWith('a') || l.startsWith('b')",
         // The tenth review: a pipe a file names as its separator (`SettingsSuggestionMarksStore`, `Suggestion`,
-        // `TallyTool`); since the nineteenth only a constant declared outside core, named a separator's or a
-        // delimiter's itself, plurals too, and set to a literal.
+        // `TallyTool`); since the twentieth only a `const` or top-level constant outside core, named a separator's
+        // or a delimiter's itself, plurals too, set to one literal with no template, and given alone.
         "object Rows {\n    const val SEPARATOR = \"|\"\n    fun cells(line: String) = line.split(SEPARATOR)\n}",
         "object Ids {\n    const val SEPARATOR = \"|\"\n    fun of(id: String) = id.split(SEPARATOR)\n}",
         "object Rows {\n    const val DELIMITER = \"|\"\n    fun cells(line: String) = line.split(DELIMITER)\n}",
