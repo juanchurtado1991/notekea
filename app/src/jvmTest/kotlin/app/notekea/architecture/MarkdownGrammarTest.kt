@@ -16,7 +16,9 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
     fun `the Markdown grammar is written only in core's home for it`() {
         val copies = productionScope
             .files
-            .filterNot { FileConstants.isHome(packageName = it.packagee?.name) }
+            .filterNot {
+                it.packagee?.name in FileConstants.HOMES
+            }
             .flatMap { file ->
                 GrammarCopies(source = file.text, core = core)
                     .copies()
@@ -186,6 +188,22 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 file = "CommandSystemMotion",
                 declaration = "isReduced",
                 why = "a gsettings reply, <false>"
+            ),
+            // The twenty-second review: a value's own pipe is kept apart by name, not trusted by a rule.
+            KeptApart(
+                file = "Suggestion",
+                declaration = "dateOf",
+                why = "a suggestion's id, its fields joined by the id's own separator"
+            ),
+            KeptApart(
+                file = "SettingsSuggestionMarksStore",
+                declaration = "snoozeOf",
+                why = "a stored snooze, its fields joined by the store's own separator"
+            ),
+            KeptApart(
+                file = "TallyTool",
+                declaration = "checkedOf",
+                why = "a tally item, its figure and its words joined by the tool's own separator"
             )
         )
     }

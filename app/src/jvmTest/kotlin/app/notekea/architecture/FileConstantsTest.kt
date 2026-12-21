@@ -28,7 +28,10 @@ class FileConstantsTest {
             "import app.notekea.d.Anon\nfun f(l: String) = l.startsWith(Anon.MARK)",
             "import app.notekea.d.Init\nfun f(l: String) = l.startsWith(Init.MARK)",
             // The twenty-first review: a function's local is no constant named by the function.
-            "import app.notekea.d.local\nfun f(l: String) = l.startsWith(local.MARK)"
+            "import app.notekea.d.local\nfun f(l: String) = l.startsWith(local.MARK)",
+            // The twenty-second review: a file's name holds its last declaration, so `Twice.First.MARK` shares
+            // `Twice.Second.MARK`'s key and is not read (a limit the review's document lists).
+            "import app.notekea.d.Twice\nfun f(l: String) = l.startsWith(Twice.First.MARK)"
         ).filter { code ->
             GrammarCopies(
                 source = "package app.notekea.z\n$code",
@@ -54,6 +57,10 @@ class FileConstantsTest {
                 "package app.notekea.d\nclass After {\n    fun x() = 1\n    companion object {\n" +
                     "        const val MARK = \"# \"\n    }\n}",
                 "package app.notekea.d\nclass Anon {\n    fun f() = object {\n        val MARK = \"# \"\n    }\n}",
+                "package app.notekea.d\nclass Bodiless\nclass Holder {\n    companion object {\n" +
+                    "        const val MARK = \"# \"\n    }\n}",
+                "package app.notekea.d\nclass Twice {\n    object First {\n        const val MARK = \"# \"\n" +
+                    "    }\n    object Second {\n        const val MARK = \"## \"\n    }\n}",
                 "package app.notekea.d\nfun local() {\n    val MARK = \"# \"\n}",
                 "package app.notekea.d\nclass Init {\n    init {\n        val MARK = \"# \"\n    }\n}"
             )
@@ -72,7 +79,10 @@ class FileConstantsTest {
             // a class whose header names `Typed::class`.
             "import app.notekea.d.After\nfun f(l: String) = l.startsWith(After.MARK)",
             "import app.notekea.d.Kinds\nfun f(l: String) = l.startsWith(Kinds.MARK)",
-            "import app.notekea.d.Typed\nfun f(l: String) = l.startsWith(Typed.MARK)"
+            "import app.notekea.d.Typed\nfun f(l: String) = l.startsWith(Typed.MARK)",
+            "import app.notekea.d.Twice\nfun f(l: String) = l.startsWith(Twice.Second.MARK)",
+            // The twenty-second review: the nearest type word owns a block, not a bodiless class before it.
+            "import app.notekea.d.Holder\nfun f(l: String) = l.startsWith(Holder.MARK)"
         )
     }
 }
