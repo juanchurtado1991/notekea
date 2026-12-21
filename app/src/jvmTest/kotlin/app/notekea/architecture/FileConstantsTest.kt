@@ -26,7 +26,9 @@ class FileConstantsTest {
             "fun f(l: String, TOP: String) = l.startsWith(TOP)",
             // The twentieth review: a value of an anonymous object's or of an `init` block is no class's constant.
             "import app.notekea.d.Anon\nfun f(l: String) = l.startsWith(Anon.MARK)",
-            "import app.notekea.d.Init\nfun f(l: String) = l.startsWith(Init.MARK)"
+            "import app.notekea.d.Init\nfun f(l: String) = l.startsWith(Init.MARK)",
+            // The twenty-first review: a function's local is no constant named by the function.
+            "import app.notekea.d.local\nfun f(l: String) = l.startsWith(local.MARK)"
         ).filter { code ->
             GrammarCopies(
                 source = "package app.notekea.z\n$code",
@@ -52,6 +54,7 @@ class FileConstantsTest {
                 "package app.notekea.d\nclass After {\n    fun x() = 1\n    companion object {\n" +
                     "        const val MARK = \"# \"\n    }\n}",
                 "package app.notekea.d\nclass Anon {\n    fun f() = object {\n        val MARK = \"# \"\n    }\n}",
+                "package app.notekea.d\nfun local() {\n    val MARK = \"# \"\n}",
                 "package app.notekea.d\nclass Init {\n    init {\n        val MARK = \"# \"\n    }\n}"
             )
         )
