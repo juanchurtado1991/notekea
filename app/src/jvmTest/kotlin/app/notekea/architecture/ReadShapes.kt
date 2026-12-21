@@ -20,12 +20,12 @@ internal object ReadShapes {
     private val TEXT_NAMES = listOf("line", "text", "row", "cell", "word", "header")
     private val TEXT_WHOLE_NAMES = listOf("group", "groupvalue")
 
-    // A title only as a chain's root, its last word (`noteTitle`), a value or a content only as the whole root;
-    // never what another value holds (`window.title`, `state.value`, `response.content`), nor `envValue`.
-    private const val ROOT_TITLE = "title"
-    private val ROOT_NAMES = listOf("value", "content")
+    // A title, a value or a content only as a chain's whole root: never what another value holds (`window.title`,
+    // `state.value`, `response.content`), nor a longer name (`windowTitle`, `envValue`).
+    private val ROOT_NAMES = listOf("title", "value", "content")
 
-    // A name that says nothing of what it holds: one letter, or a lambda's `it` on nothing named.
+    // A name that says nothing of what it holds: one letter, or `it` outside any lambda (a lambda's `it` is read as
+    // what the lambda is called on, [TokenOperands.namesIn]).
     private val BARE = Regex(pattern = "[A-Za-z]|it")
     private val PARTS = Regex(pattern = "(?<=[a-z0-9])(?=[A-Z])|_")
 
@@ -39,11 +39,11 @@ internal object ReadShapes {
         argument: List<String>,
         receiver: List<String>?
     ): String? {
-        // A chain is a text's when any name in it or in the call's argument is one (`marks.text.split('|')`,
-        // `textOf(line)`), when its root is bare (`l`, `it`) or a root's name, or when no receiver is written (a
-        // text's scope); a web address's, a glob's or a separator's when any name in it is one. A function's name is
-        // none, so a receiver of calls alone is no text (`reader.readLine()`, `loadIds()`). A web address's text is
-        // never Markdown (`address.trim('[', ']')`).
+        // A chain is a text's when any name in it or in the call's argument is one by its last word
+        // (`marks.text.split('|')`, `textOf(line)`), when its root is bare (`l`) or a [ROOT_NAMES] whole, or when
+        // [receiver] is null (a text's extension or scope, [GrammarCopies]); a web address's, a glob's or a
+        // separator's when any name in it is one. A function's name is none, so a receiver of calls alone outside a
+        // text's scope is no text (`reader.readLine()`, `loadIds()`). A web address's text is never Markdown.
         val names = receiver.orEmpty() + argument
         val root = receiver?.firstOrNull()
         val isAddress = names.any { TextReads.isAddressName(name = it) }
@@ -93,20 +93,9 @@ internal object ReadShapes {
         }
     }
 
-    // A root that is a text's by its name: bare, a title (its last word), a value or a content (the whole name).
-    private fun isRootText(root: String): Boolean {
-        val whole = root.lowercase().removeSuffix(suffix = "s")
-
-        val last = root
-            .split(PARTS)
-            .last()
-            .lowercase()
-            .removeSuffix(suffix = "s")
-
-        return root.matches(regex = BARE) ||
-            last == ROOT_TITLE ||
-            whole in ROOT_NAMES
-    }
+    // A root that is a text's by its name: bare, or a title, a value or a content as the whole name.
+    private fun isRootText(root: String): Boolean =
+        root.matches(regex = BARE) || root.lowercase().removeSuffix(suffix = "s") in ROOT_NAMES
 
     // A name is what its last word says (`rowText` is a text, `headerValue` not): one of [TEXT_NAMES], or one of
     // [TEXT_WHOLE_NAMES] as the whole name.

@@ -204,11 +204,18 @@ internal object GrammarSpellings {
         "val c = node.cells.split('|')",
         "val c = textOf(line).split('|')",
         "val c = LineMarks.of(line).text.split('|')",
-        // The fifteenth review: a title as a root's last word, a template's names, a read with no receiver written.
-        "val b = noteTitle.trim('*')",
-        "val b = pageTitle.trim('*')",
+        // The fifteenth review: a template's names, a read with no receiver written. Its `noteTitle.trim('*')` and
+        // `pageTitle.trim('*')` are limits since the sixteenth: a name tells a note's title from a window's no more.
         "val c = \"\$line\".split('|')",
-        "fun String.cells() = split('|')"
+        "fun String.cells() = split('|')",
+        // The sixteenth review: calls with no receiver, `this` and a lambda's `it` over them read a text's scope.
+        "fun String.cells() = trim().split('|')",
+        "fun String.cells() = trim('|').split('|')",
+        "val c = with(l) { trim().split('|') }",
+        "val c = l.run { trim().split('|') }",
+        "fun String.x() = lines().map { it.split('|') }",
+        "fun String.x() = lines().map { it.trim('*') }",
+        "fun String.cells() = this.split('|')"
     )
 
     // Writes, decimals, title separators, operators, loops, comments: what reads no Markdown.
@@ -312,6 +319,14 @@ internal object GrammarSpellings {
         "val c = getenv(\"X\").split('|')",
         "val c = joined().split('|')",
         "val b = name().trim('*')",
-        "val c = readLine()!!.split('|')"
+        "val c = readLine()!!.split('|')",
+        // The sixteenth review: a title only as the whole root, and a lambda's `it` (a template's too) over calls
+        // alone outside a text's scope, no text. The last three are limits: their lines may be a note's, but no name
+        // says so (docs/code-review-2026-12-20.md, sixteenth review).
+        "val b = windowTitle.trimEnd('*', ' ')",
+        "val b = frameTitle.trimEnd('*', ' ')",
+        "val c = loadLines().map { it.split('|') }",
+        "val c = File(\"x\").readLines().map { it.split('|') }",
+        "val x = loadIds().map { \"\$it\".split('|') }"
     )
 }
