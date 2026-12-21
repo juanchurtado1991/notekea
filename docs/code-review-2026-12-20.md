@@ -181,7 +181,9 @@ Done:
   after decoding; reads of what is no Markdown are listed under "Kept apart". Writing Markdown is free: literals,
   templates, `+`, `buildString`, prompts, previews and core's named constants used to write are never flagged.
   **What it does not:** a token computed when the app runs from unrelated data (read from a file, built in a loop) is
-  not seen; nor a pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
+  not seen; a constant declared outside core, set to a literal and named a separator or a delimiter is trusted, so a
+  table row cut through one (`line.split(CELL_SEPARATOR)` with `const val CELL_SEPARATOR = "|"`) is not seen, by
+  design: the name is the code's word that the value is its own; nor a pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
   spelled as a predicate over a line's characters other than `all { it == c }` (`all { it == '-' || it == ' ' }`,
   `all { it in "-=" }`) or as a Unicode class (`\p{Pd}`, `\p{Zs}`, `\p{Blank}`); `\s*` around a token counts as
   no blank, so `^(\w+)\s*==\s*(\w+)$` reads `x==y`. A call with no receiver is read only in an extension of
@@ -191,9 +193,13 @@ Done:
   char's `let` too), not split across values. A pipe given to a cut or a search (`split`, `splitToSequence`,
   `substringBefore`/`After` and their `Last`, `indexOf`, `lastIndexOf`, `contains`), and a star or a bracket given
   to a trim (`trim`, `trimStart`, `trimEnd`), are Markdown's whatever the call is on (since the eighteenth review):
-  no name around the call counts, because no name can tell a note's line from other text. A named constant counts by
-  its value, as every token does, except one whose name says separator or delimiter (`SEPARATOR`, `DELIMITER`,
-  `FIELD_SEPARATOR`): that is how code writes a value's own pipe, and how it must. How it reads (`GrammarCopies`,
+  no name around the call counts, because no name can tell a note's line from other text. `"|" in line` is
+  `contains`, and an `if`'s branches are each a value it may give (`split(if (x) "|" else ",")`). A named constant
+  counts by its value, as every token does, except a trusted separator (since the nineteenth review): the argument
+  is that constant alone, a `const` or a top-level, object or companion `val` (no local value, no parameter, no
+  expression), declared outside core's grammar homes (never `MarkdownSyntax.LINK_LABEL_SEPARATOR`), its own
+  declared name (never an import's alias) holding the word separator or delimiter, plurals too, and set to a literal
+  (never `= PIPE`): that is how code writes a value's own pipe, and how it must. How it reads (`GrammarCopies`,
   `SourceValues`, `RegexText`, `MarkdownTokens`, `ReadShapes`):
   - Values first: literals, string templates, `+`, `plus`, `Regex.escape`, `repeat`, `listOf`/`setOf`, the file's
     own constants and aliases, any production file's constants by the value read from its file (qualified, imported,
@@ -653,12 +659,33 @@ Done:
     the thirteenth to seventeenth reviews (`page.title`, `noteTitle`, `match.value`, `note.content`, …) are found
     and no longer limits.
   - The tree scan: no new hit. The production code already writes its own pipes as named separators (the tenth
-    review's rewrites), so nothing was rewritten, moved to core or kept apart; the count stays 24.
+    review's rewrites), so nothing was rewritten, moved to core or kept apart: the 24 hits are the 23 kept-apart
+    declarations' (`JsonFence.opened` twice).
   - `PageCited`: tests for `- La quinta estación️` (a lone U+FE0F after the last letter, cited; fails without the
     lone-selector clause), `- Learning C#️⃣` (read "Learning C", so a page about learning curves is cited, the
     documented keycap limit; fails without the keycap clause), and `- Deep Work️` and `- 三体 II️` not cited on
     "Deep Worry" and "三体 IV" (cited at 96677cfd6).
   - What the model sees differently: nothing against the seventeenth review.
+
+- **Nineteenth review of the branch (2026-12-20).**
+  - The separator exemption is narrowed to a trusted separator, as the rule above says: one constant alone, not
+    local, declared outside the grammar homes, its own name a separator's or a delimiter's, set to a literal. The
+    trust travels with the constant's value (`SourceValue.isSeparator`, decided by `ReadShapes.isTrustedSeparator`),
+    so an import's alias, a constant made of another, an expression or a local value never carry it. Must-finds:
+    `target.substringBefore(LINK_LABEL_SEPARATOR)` imported, `MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR` and its
+    imported `l.split(…_CHAR)`, `val separator = '|'`, `val cellDelimiter = "|"`, `split(if (hasSeparator) "|"
+    else ",")`, the `TABLE_COLUMN as CELL_SEPARATOR` alias and `const val CELL_SEPARATOR = PIPE`. Must-nots: the
+    three earlier ones, now written as an object's constants (a value declared in the test's function is local and
+    no longer trusted), and `SEPARATORS` and `DELIMITERS` set to "|".
+  - A constant's owner is found past an expression-bodied function before it (`fun x() = …` then `private companion
+    object { const val SEPARATOR = "|" }`): the nearer of `fun` and `object`/`class` decides. Without it
+    `SettingsSuggestionMarksStore`'s and `Suggestion`'s separators read as local and their splits were flagged.
+  - `"|" in line` and `'|' in line` are read as `contains` (must-finds). `TextReads.SPLITS` and
+    `TokenOperands.namesIn`, no longer used, are removed.
+  - The tree scan outside the homes: no new hit, 24 hits for the 23 kept-apart declarations. Inside a home it finds
+    `EmbedTarget.kt:24` again (`MarkdownSyntax.LINK_LABEL_SEPARATOR_CHAR`, core's own and not trusted), which the
+    homes are allowed.
+  - What the model sees differently: nothing (test code and docs only).
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
