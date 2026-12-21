@@ -18,6 +18,8 @@ import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RenameEntryUseCase
+import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
@@ -26,7 +28,6 @@ import app.notekea.query.data.GhostQueryJsonReader
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
@@ -90,6 +91,10 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
             setPropertyUseCase = SetPropertyUseCase(
                 noteContentStore = store,
                 applyLinkUpdates = apply
+            ),
+            addTag = AddTagUseCase(
+                noteContentStore = store,
+                setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply)
             ),
             noteTextCache = NoteTextCache(contentStore = store),
             linkFinder = JetBrainsMarkdownLinkFinder(),

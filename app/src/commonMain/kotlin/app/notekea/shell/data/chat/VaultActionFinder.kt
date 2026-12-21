@@ -12,8 +12,10 @@ import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
@@ -22,7 +24,6 @@ import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryTranslation
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.domain.VaultQuery
 import app.notekea.tasks.domain.ListTasksUseCase
@@ -46,6 +47,7 @@ class VaultActionFinder(
     private val listTasks: ListTasksUseCase,
     private val setTaskDone: SetTaskDoneUseCase,
     private val setPropertyUseCase: SetPropertyUseCase,
+    private val addTag: AddTagUseCase,
     private val noteTextCache: NoteTextCache,
     private val linkFinder: LinkFinder,
     private val localCalendar: LocalCalendar,
@@ -243,7 +245,7 @@ class VaultActionFinder(
         notes: Collection<NoteEntry>
     ): NoteRewrite? {
         if (step.kind == ActionKind.ADD_TAG) {
-            return setPropertyUseCase.withTag(
+            return addTag(
                 vaultPath = vaultPath,
                 path = path,
                 tag = step.tag.orEmpty()
