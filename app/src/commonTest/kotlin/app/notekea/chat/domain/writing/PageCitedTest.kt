@@ -201,13 +201,15 @@ class PageCitedTest {
     // every other mark at a title's ends is trimmed again: a bullet, a star, an emoji, CJK brackets, a note's number.
     // The fourteenth: `+` and `%` are kept too (`C++`, `100%`), and an emoji's variation selector, joiner and skin
     // tone are no word's marks: `❤️` and `👩🏽‍💻` are trimmed as `🌋` is. The fifteenth: a keycap (`1️⃣`) is no
-    // digit and a letter-like symbol shown as emoji (`ℹ️`) no letter, both trimmed.
+    // digit and a letter-like symbol shown as emoji (`ℹ️`) no letter, both trimmed. The sixteenth: only at a title's
+    // ends, its middle kept as written (`I ❤️ NY Cookbook`, `Top 1️⃣0️⃣ recetas`).
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
             address = "https://books.example.org",
             text = "Learning curves of new tools. La quinta estación, de N. K. Jemisin. गोदान की कहानियाँ पढ़ें। " +
-                "한강의 소년이 온다 는 소설이다. 刘慈欣 三体 II 黑暗森林. Growth of 1000 cells."
+                "한강의 소년이 온다 는 소설이다. 刘慈欣 三体 II 黑暗森林. Growth of 1000 cells. I ❤️ NY Cookbook. " +
+                "Rock ♥︎ Roll. Top 1️⃣0️⃣ recetas. Notion™️ para todos."
         )
 
         val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
@@ -238,6 +240,10 @@ class PageCitedTest {
             "**1️⃣ La quinta estación**",
             "- La quinta estación 1️⃣",
             "- La quinta estación ℹ️",
+            "- I ❤️ NY Cookbook",
+            "- Rock ♥︎ Roll",
+            "- Top 1️⃣0️⃣ recetas",
+            "- Notion™️ para todos",
             "- 「소년이 온다」",
             "- 《三体 II》"
         )
