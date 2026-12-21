@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings → Properties: custom properties (words, a number or a date) that Add property offers after the known
   ones; any of them can start in every new note with a value, a date on the day the note is made. The status new
   notes start at is starred among the statuses. "Custom property…" in Add property opens it.
+- Two-way study cards, `Question:::Answer`, as in Obsidian's Spaced Repetition plugin: each is studied both ways,
+  and its schedule is written in the plugin's two-part form.
 
 ### Changed
 
@@ -100,6 +102,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixes of the code review of 2026-12-11, replayed on main (`docs/code-review-2026-12-11.md`):
+  - Settings → Chat memory: Forget everything moves Memory.md to the system's trash, else the vault's `.trash`; it
+    failed in a vault with no `.trash` folder. A field waiting to be saved keeps what was typed.
+  - A chat step whose write, folder or undo did not happen is reported as failed, never Done; a rename to a name
+    taken says so. The chat's moves and trashes reach open tabs, the graph and bookmarks, and a bookmark the chat
+    adds is no longer lost when the sidebar changes its bookmarks.
+  - A failed import into a folder that was already there never deletes the folder.
+  - A sync token the keychain cannot keep is still used for the rest of the run.
+  - An undo never goes back across a note reloaded from disk; properties typed in the source view and not yet saved
+    count as unsaved work; a rename keeps the edits typed while it ran; the cursor stays in place on a reload; a
+    pasted video's title goes to its own embed; find keeps its match through an edit.
+  - Windows line breaks (CRLF) are kept when a one-line note is saved or a card is answered; a card that moved is
+    found by its question and answer; a property's comment lines, a byte order mark and YAML values with `[ ] { }`
+    are kept; strict ISO dates; a renamed `<…>` link to a name with `#` stays a link.
+  - A chart keeps a node of an unknown kind, and a change not yet saved when it is renamed or duplicated.
+  - A Mac with 24 GB or more is offered the Standard model (its GPU shares the memory); a disk error ends a model's
+    installation failed instead of 0 % for ever; the reranker stays while another size installs.
+  - The chat's answers keep task boxes and brackets that are no dropped link, `args[1]` is no citation, a decimal
+    such as 1.250 is no thousand in sums, and `NOT_FOUND` quoted from code no longer reads as "not found"; a
+    question asked before the history loads keeps the history. `count` asks which of two folders of one name is
+    meant; a value "none" the request writes is set.
+  - Web clips: a site's root is never fetched as a ".md" page, sentences keep their dots, links with an anchor, a
+    port or a colon in the path are pages, a section update with too few pages read leaves the section alone, and a
+    failed deeper clip no longer sets the next one's depth. A PDF changed on disk shows its new version.
 - Lines, links and tables are read by one grammar everywhere (code review 2026-12-20, X1–X3): the toolbar knows a
   list item or task inside a quote and keeps the quote when it changes it; a heading or list item written with a tab
   is one; a link whose address holds parentheses (`wiki/Dune_(novel)`) is one link in the editor, the reading view

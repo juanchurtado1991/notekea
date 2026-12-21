@@ -129,6 +129,14 @@ three of the six word lists or one-case rules replaced by structure (`NamedInTal
 `docs/code-review-2026-12-19.md`: merging the three target reviews, writing the answer once, `FrameWords.NOTE_WORDS`,
 "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-21, `fix/code-review-1211-redo` (the review of 2026-12-11, replayed on main):** PR #252 never merged; its
+seven area commits were replayed on main one by one, each fix kept only when its defect still existed (its test fails
+without it), on main's rules where main has one. Kept 54, dropped 17 that the reviews of 2026-12-19 and 2026-12-20
+had already fixed, or whose code is gone; each commit's body says which and why. What changes for the person: Forget
+everything uses the system's trash (else the vault's `.trash`), two-way cards `Q:::A`, chat steps not done are
+failures, the Mac's shared GPU counts. `docs/code-review-2026-12-11.md` marks every item; its "Left" list is still
+open. `check koverVerify` passed on the last commit.
+
 **2026-12-21, `fix/main-review-1220-final` (the whole-branch audit of the review of 2026-12-20):** A6 done (the
 property write and `AddTagUseCase` in `core.notes.domain.frontmatter`), A10 done (`query/presentation` split into
 `model/`, `viewmodel/`, `view/` and `kanban/`, the rules' decisions in `query.domain.QueryRuleDrafts`,
