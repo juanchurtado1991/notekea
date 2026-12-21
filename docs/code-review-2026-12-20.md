@@ -541,7 +541,9 @@ Done:
     branch) places what the chat adds inside a paragraph of several lines directly over `---` or `===`:
     `## Plan⏎Some text here,⏎and more text.⏎---⏎body` with `## Plan⏎- new` puts `- new` between the paragraph's two
     lines. It also places inside indented code over dashes or equals: `## Plan⏎    a⏎    b⏎---⏎body`, its `===`
-    variant, and `x⏎⏎    a⏎    b⏎---`. Not fixed here: the seventh to twelfth reviews showed that a fix needs
+    variant, and `x⏎⏎    a⏎    b⏎---`; and above a single line of indented code over them (`## Plan⏎    a⏎---⏎body`
+    and its `===` variant end the section before the code, where CommonMark reads code, then a rule or a paragraph;
+    added by the fifteenth review). Not fixed here: the seventh to twelfth reviews showed that a fix needs
     reading blocks with their containers (lists, quotes, lazy lines, indented code), and every attempt in those rounds
     regressed other notes. Follow-up: a block-aware `UnderHeadings` that reuses the editor's block reader
     (`BlockReader`), accepted by the differential fuzz of the thirteenth review (no note placed worse than the base,
@@ -563,9 +565,30 @@ Done:
     `bufferedReader`); `value`, `content` and `title` count only as a chain's root, whole, never behind another name,
     so `entry.value`, `state.value`, `settings.value`, `response.content`, `window.title` and `frame.title` pass, as
     do `reader.readLine()` and `process.inputStream.bufferedReader().readText()`. Kept, a limit: the thirteenth
-    review's `page.title.trim('*')` can no longer be told from `window.title.trim('*')`, so it is not found.
+    review's `page.title.trim('*')` can no longer be told from `window.title.trim('*')`, so it is not found
+    (`match.value`, `block.content` and `note.content` joined it in the fifteenth review).
   - What the model sees differently: a title in a list that ends in an emoji with a variation selector, a joiner or
     a skin tone is cited with the page that writes it, as one ending in a plain emoji was. Nothing else.
+
+- **Fifteenth review of the branch (2026-12-20).**
+  - The detector told "no receiver written" from "a receiver with no value's name" apart: a read with no receiver
+    (inside a text's extension or scope, `fun String.cells() = split('|')`) is still a text's, but a receiver made
+    of calls alone holds no value named and is none (`loadIds().split('|')`, `getenv("X").split('|')`,
+    `joined().split('|')`, `name().trim('*')`, `readLine()!!.split('|')` pass). A template's names are read as a
+    value's (`"$line".split('|')` is found). A title counts again as a root's last word (`noteTitle.trim('*')`,
+    `pageTitle.trim('*')` found), still never behind another name (`window.title` passes); a value and a content
+    only as the whole root. Kept, limits next to `page.title.trim('*')`: `match.value.split('|')`,
+    `block.content.split('|')` and `note.content.split('|')` read as `state.value` and `response.content` do.
+  - `PageCited`: an emoji's own form is never a word's. A keycap (`1️⃣`: a digit, `#` or `*`, U+FE0F optional,
+    U+20E3), a character shown as emoji by U+FE0F (`ℹ️`, a letter by its category; `❤️`) and U+FE0E are taken out
+    before a title's ends are found, so `- 1️⃣ La quinta estación`, `**1️⃣ La quinta estación**`,
+    `- La quinta estación 1️⃣` and `- La quinta estación ℹ️` cite; Devanagari, `C#`, `C++`, `100%` and the
+    fourteenth review's emoji are unchanged. `EMOJI_FORM` holds `#` and `*` as a keycap's bases, so the grammar test
+    keeps it apart by name (`KeptApart`), the twenty-third.
+  - `UnderHeadings`' pre-existing bug (fourteenth review) also covers one line of indented code over dashes or
+    equals.
+  - What the model sees differently: a title in a list that starts or ends with a keycap, or ends with a symbol shown
+    as emoji, is cited with the page that writes it. Nothing else.
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
   nothing to do under them.
