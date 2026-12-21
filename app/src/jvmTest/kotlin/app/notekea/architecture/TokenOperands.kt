@@ -92,14 +92,16 @@ internal class TokenOperands(private val values: SourceValues) {
     }
 
     /**
-     * The names of values written in [range], its templates' too, a named argument's own name and a called
-     * function's left out: `delimiter = ALIAS` is `ALIAS`, `reader.readLine()` is `reader`, `"$line"` is `line`.
+     * The names of values written in [range], its templates' too; a named argument's own name, a called function's
+     * and `this` left out: `delimiter = ALIAS` is `ALIAS`, `reader.readLine()` is `reader`, `"$line"` is `line`.
      */
     fun namesIn(range: Pair<Int, Int>): List<String> {
         val from = if (textOf(at = range.first + 1) == "=") range.first + 2 else range.first
 
         val names = (from until range.second).filter {
-            tokens[it].isName && textOf(at = it + 1) != "("
+            tokens[it].isName &&
+                textOf(at = it + 1) != "(" &&
+                textOf(at = it) != THIS
         }
 
         val isIt = names.firstOrNull()?.let { tokens[it].text } == "it"
@@ -110,11 +112,12 @@ internal class TokenOperands(private val values: SourceValues) {
         }
             ?: names.map { tokens[it].text }
 
-        return written + (from until range.second).flatMap { templateNamesOf(token = tokens[it]) }
+        return written + (from until range.second).flatMap { templateNamesOf(at = it) }
     }
 
-    // The names of values in a literal's templates: `line` of `"$line"`, `row` of `"${row.trim()}"`.
-    private fun templateNamesOf(token: SourceToken): List<String> = token
+    // The names of values in the templates of the literal at [at]: `line` of `"$line"`, `row` of `"${row.trim()}"`,
+    // a lambda's `it` by what the lambda is called on.
+    private fun templateNamesOf(at: Int): List<String> = tokens[at]
         .literal
         ?.parts
         .orEmpty()
@@ -122,11 +125,14 @@ internal class TokenOperands(private val values: SourceValues) {
         .flatMap { part ->
             val inside = values.kotlin.tokensOf(start = part.start, end = part.end)
 
-            inside.filterIndexed { at, it ->
-                it.isName && inside.getOrNull(index = at + 1)?.text != "("
+            inside.filterIndexed { index, it ->
+                it.isName && inside.getOrNull(index = index + 1)?.text != "("
             }
         }
-        .map { it.text }
+        .flatMap { name ->
+            val lambda = if (name.text == "it") lambdaReceiverOf(at = at) else null
+            lambda?.let { namesIn(range = it) } ?: listOf(name.text)
+        }
 
     /** What the lambda the token at [at] is in is called on: `lines` of `lines.map { it.split('|') }`. */
     fun lambdaReceiverOf(at: Int): Pair<Int, Int>? {
@@ -210,6 +216,7 @@ internal class TokenOperands(private val values: SourceValues) {
         val CLOSERS = setOf(")", "]", "}")
         val KEYWORDS =
             setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
+        private const val THIS = "this"
         private val SCOPES = setOf("run", "apply")
         private val TEXT_TYPES = setOf("String", "CharSequence", "StringBuilder")
     }
