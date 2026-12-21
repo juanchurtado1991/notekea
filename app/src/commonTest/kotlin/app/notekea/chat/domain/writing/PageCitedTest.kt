@@ -204,7 +204,9 @@ class PageCitedTest {
     // digit and a letter-like symbol shown as emoji (`ℹ️`) no letter, both trimmed. The sixteenth: only at a title's
     // ends, its middle kept as written (`I ❤️ NY Cookbook`, `Top 1️⃣0️⃣ recetas`). The seventeenth: a selector right
     // after the last letter is no word's mark (`estación︎`), a name's sign keeps its place before one (`C#️`,
-    // `100%️`), and only a symbol is shown as emoji, so a letter's vowel sign before U+FE0F stays (`कहानी️`).
+    // `100%️`), and only a symbol is shown as emoji, so a letter's vowel sign before U+FE0F stays (`कहानी️`). The
+    // eighteenth: a lone U+FE0F after the last letter is trimmed too (`estación️`), and a keycap is never a name's
+    // sign, so `- Learning C#️⃣` reads "Learning C" and a page about learning curves is cited (a limit, documented).
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
@@ -250,6 +252,8 @@ class PageCitedTest {
             "- Top 1️⃣0️⃣ recetas",
             "- Notion™️ para todos",
             "- La quinta estación︎",
+            "- La quinta estación️",
+            "- Learning C#️⃣",
             "- Rock ♥︎ Roll︎",
             "- 「소년이 온다」",
             "- 《三体 II》"
@@ -258,6 +262,26 @@ class PageCitedTest {
         assertEquals(
             expected = apart + cited.map { "$it\n\n[books.example.org](${page.address})" },
             actual = (apart + cited).map {
+                PageCited.underOf(text = it, pages = listOf(other), read = listOf(page))
+            }
+        )
+    }
+
+    // The eighteenth review of 2026-12-20: the sixteenth review's `.` before U+FE0F took a title's last letter with
+    // it, so "Deep Work" ended "Deep Wor" and a page about "Deep Worry" was cited; a selector takes no letter now.
+    @Test
+    fun `a selector after a title's last letter takes no letter with it`() {
+        val page = ReadPage(
+            address = "https://books.example.org",
+            text = "Deep Worry, and 三体 IV in stores."
+        )
+
+        val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
+        val apart = listOf("- Deep Work️", "- 三体 II️")
+
+        assertEquals(
+            expected = apart,
+            actual = apart.map {
                 PageCited.underOf(text = it, pages = listOf(other), read = listOf(page))
             }
         )
