@@ -200,7 +200,8 @@ class PageCitedTest {
     // (`C#`), a word's combining mark too (a Devanagari vowel sign, so "कहानी" is not "कहान" of "कहानियाँ"), and
     // every other mark at a title's ends is trimmed again: a bullet, a star, an emoji, CJK brackets, a note's number.
     // The fourteenth: `+` and `%` are kept too (`C++`, `100%`), and an emoji's variation selector, joiner and skin
-    // tone are no word's marks: `❤️` and `👩🏽‍💻` are trimmed as `🌋` is.
+    // tone are no word's marks: `❤️` and `👩🏽‍💻` are trimmed as `🌋` is. The fifteenth: a keycap (`1️⃣`) is no
+    // digit and a letter-like symbol shown as emoji (`ℹ️`) no letter, both trimmed.
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
@@ -233,6 +234,10 @@ class PageCitedTest {
             "- La quinta estación ⭐️",
             "- La quinta estación ♥︎",
             "- La quinta estación 👩🏽‍💻",
+            "- 1️⃣ La quinta estación",
+            "**1️⃣ La quinta estación**",
+            "- La quinta estación 1️⃣",
+            "- La quinta estación ℹ️",
             "- 「소년이 온다」",
             "- 《三体 II》"
         )

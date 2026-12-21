@@ -150,7 +150,7 @@ internal object PageCited {
     // marks at its ends ([titleOf]); none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val line = titleOf(
-            text = STRIPPER.strip(
+            line = STRIPPER.strip(
                 line = text.trim(),
                 ranges = emptyList()
             ).text
@@ -170,8 +170,10 @@ internal object PageCited {
 
     // [text] from its first letter or digit to its last and the combining marks right after it (Devanagari's vowel
     // signs), quotes, brackets, bullets, stars and emoji around it left out with their selectors, joiners and skin
-    // tones, but a sign a name ends with: `#` or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`).
-    private fun titleOf(text: String): String {
+    // tones, keycaps and symbols shown as emoji too, but a sign a name ends with: `#` or `+` after a letter (`C#`,
+    // `C++`), `%` after a digit (`100%`).
+    private fun titleOf(line: String): String {
+        val text = EMOJI_FORM.replace(input = line, replacement = " ")
         val first = text.indexOfFirst { it.isLetterOrDigit() }
         if (first < 0) return ""
 
@@ -286,8 +288,11 @@ internal object PageCited {
     private const val LETTER_SIGNS = "#+"
     private const val DIGIT_SIGNS = "%"
 
-    // Combining marks (`\p{M}`): a word's right after its letters (Devanagari's vowel signs), not an emoji's
-    // variation selector (U+FE0F, U+FE0E), which follows a symbol.
+    // An emoji's own form, never a word's: a keycap (`1️⃣`, a digit, `#` or `*` with U+20E3), a character shown as
+    // emoji by U+FE0F (`ℹ️`, `❤️`) and the text-form selector U+FE0E.
+    private val EMOJI_FORM = Regex(pattern = "[0-9#*]\uFE0F?\u20E3|.\uFE0F|\uFE0E")
+
+    // Combining marks (`\p{M}`): a word's right after its letters (Devanagari's vowel signs).
     private val COMBINING = setOf(
         CharCategory.NON_SPACING_MARK,
         CharCategory.COMBINING_SPACING_MARK,
