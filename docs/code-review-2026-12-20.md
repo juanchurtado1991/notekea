@@ -289,8 +289,8 @@ Done:
 - Kept apart, with why (`MarkdownGrammarTest.KEPT_APART`, a file and a declaration each, the three separators
   their pipe alone; the test fails when one is no longer needed): `CanvasColors.of`, a canvas color `#rrggbb`;
   `WebHost.of`, a web address's fragment ends its host; `FetchTool.allowedOf`, a web address's query and fragment
-  marks; `ValidateFileNameUseCase.invoke`, the characters a file's name cannot hold; `FindSectionUseCase.NOT_TEXT`, `.TAG` and `.SITEMAP_INDEX`, HTML elements
-  with no article text, an HTML tag and an XML sitemap's entry; `PageVideos.IFRAME` and `.LITE`, HTML video
+  marks; `ValidateFileNameUseCase.invoke`, the characters a file's name cannot hold; `FindSectionUseCase.NOT_TEXT`,
+  `.TAG` and `.SITEMAP_INDEX`, HTML elements with no article text, an HTML tag and an XML sitemap's entry; `PageVideos.IFRAME` and `.LITE`, HTML video
   elements; `SectionRanker.TITLE`, an HTML page's title; `HtmlMarkdown.headingOf`, a web page heading's permalink
   mark; `WholeLines.BREAK_TAG`, an HTML `<br>` (Markdown's hard break is `MarkdownBlocks.endsInHardBreak`);
   `OverviewPrompt.DROPPED`, HTML tags and Templater's `<% %>` dropped from the overview (Obsidian's `%%` comment is
