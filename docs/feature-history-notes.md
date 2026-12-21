@@ -266,6 +266,10 @@ by file, paths relative to the package root; each line keeps the run, review, re
 
 - Settings → Files written where Obsidian keeps them: the developer's choice, 2026-11-11.
 
+## core/notes/domain/frontmatter/AddTagUseCase.kt
+
+- The bug hunt of 2026-11-17: two tags added to one note in a plan lost the first.
+
 ## core/notes/domain/frontmatter/FrontmatterPatch.kt
 
 - Seen on a blind evaluation vault, 2026-11-17: `record: off` was rewritten as `record: "off"`.
@@ -356,10 +360,6 @@ by file, paths relative to the package root; each line keeps the run, review, re
 
 - The code review of 2026-11-22: the load put the old zoom over one just chosen.
 
-## core/presentation/platform/WindowLoading.kt
-
-- The developer's smoke of 2026-11-12: the first-run welcome showed over a window still loading.
-
 ## core/presentation/platform/WindowWebSources.kt
 
 - The web sources in Settings → General: the developer's request of 2026-11-14.
@@ -390,27 +390,23 @@ by file, paths relative to the package root; each line keeps the run, review, re
 
 - The developer's smoke of 2026-12-14: what the note's graph tab said covered the note's own dot and name.
 
-## query/domain/SetPropertyUseCase.kt
-
-- The bug hunt of 2026-11-17: two tags added to one note in a plan lost the first.
-
-## query/presentation/KanbanBoard.kt
-
-- The Kanban board: design C of 2026-12-14.
-
-## query/presentation/KanbanCard.kt
-
-- The Kanban card: design B of 2026-12-14.
-
-## query/presentation/KanbanHeader.kt
-
-- The top of the Kanban tab: design C of 2026-12-14.
-
 ## query/presentation/QueryContent.kt
 
 - The Kanban tab: design C of 2026-12-14.
 
-## query/presentation/QueryViewModel.kt
+## query/presentation/kanban/KanbanBoard.kt
+
+- The Kanban board: design C of 2026-12-14.
+
+## query/presentation/kanban/KanbanCard.kt
+
+- The Kanban card: design B of 2026-12-14.
+
+## query/presentation/kanban/KanbanHeader.kt
+
+- The top of the Kanban tab: design C of 2026-12-14.
+
+## query/presentation/viewmodel/QueryViewModel.kt
 
 - Filtering or describing shows the table: the developer, 2026-12-14.
 
@@ -486,6 +482,10 @@ by file, paths relative to the package root; each line keeps the run, review, re
 ## shell/presentation/follow/VaultChat.kt
 
 - The code review of 2026-11-13: the chat kept asking about the last note the editor showed.
+
+## shell/presentation/follow/WindowLoading.kt
+
+- The developer's smoke of 2026-11-12: the first-run welcome showed over a window still loading.
 
 ## shell/presentation/onboarding/OnboardingGate.kt
 
