@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.view
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable

@@ -1,4 +1,4 @@
-package app.notekea.core.presentation.platform
+package app.notekea.shell.presentation.follow
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
