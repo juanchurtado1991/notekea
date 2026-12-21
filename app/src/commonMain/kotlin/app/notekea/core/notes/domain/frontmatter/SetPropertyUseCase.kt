@@ -30,8 +30,7 @@ class SetPropertyUseCase(
         // The key as the note writes it (`Status` from Obsidian): set under another case it would be written twice.
         val written = FrontmatterBlocks
             .of(header = document.header)
-            ?.blocks
-            ?.firstOrNull { it.key.equals(other = property.key, ignoreCase = true) }
+            ?.blockNamed(key = property.key)
             ?.key
 
         val header = if (written != null) {
