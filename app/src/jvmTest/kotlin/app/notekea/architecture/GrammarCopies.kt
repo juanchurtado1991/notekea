@@ -38,7 +38,7 @@ internal class GrammarCopies(
                 (text == "in" || text == "!in") && !operands.isLoop(at = at) -> held(at = at)
                 text == "all" && textOf(at = at + 1) == "{" -> rule(at = at)
                 tokens[at].isName && textOf(at = at + 1) == "(" -> call(at = at)
-                text in TextReads.ALL_TRIMS && textOf(at = at + 1) == "{" -> trimmedBy(at = at)
+                textOf(at = at + 1) == "{" -> calledWithLambda(at = at)
             }
         }
 
@@ -102,7 +102,8 @@ internal class GrammarCopies(
             calledOn(at = at, close = close, arguments = arguments, receiver = receiver)
         }
 
-        cut(at = at, arguments = arguments, isTextRead = isTextRead)
+        cut(at = at, arguments = arguments)
+        if (isTextRead && name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
     }
 
     // A read of a text by [arguments]: its tokens; a web address's `#` is its fragment's (`url.substringBefore('#')`).
@@ -150,9 +151,8 @@ internal class GrammarCopies(
         }
     }
 
-    // A text cut, searched or trimmed by a mark ([ReadShapes]), whatever it is on, or trimmed of a list's markers at
-    // its start ([trimmedMarkers]).
-    private fun cut(at: Int, arguments: List<Pair<Int, Int>>, isTextRead: Boolean) {
+    // A text cut, searched or trimmed by a mark ([ReadShapes]), whatever it is on.
+    private fun cut(at: Int, arguments: List<Pair<Int, Int>>) {
         val name = tokens[at].text
 
         val marks = arguments.flatMap { ReadShapes.marksOf(values = values, range = it) }
@@ -160,20 +160,16 @@ internal class GrammarCopies(
         val held = ReadShapes.heldOf(call = name, marks = marks)
 
         if (held != null) {
-            add(
-                at = at,
-                texts = marks.distinct(),
-                held = listOf(held)
-            )
+            add(at = at, texts = marks, held = listOf(held))
         }
-
-        if (isTextRead && name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
     }
 
-    // A trim by a predicate, its trailing lambda the argument: `l.trimStart { it == '*' }`.
-    private fun trimmedBy(at: Int) {
-        val lambda = at + 2 to values.pairOf(index = at + 1)
-        cut(at = at, arguments = listOf(lambda), isTextRead = false)
+    // A call given only a trailing lambda, the lambda its argument: a trim by a predicate (`trimStart { it == '*' }`).
+    private fun calledWithLambda(at: Int) {
+        cut(
+            at = at,
+            arguments = listOf(at + 2 to values.pairOf(index = at + 1))
+        )
     }
 
     // A test of a line's start in an `||` chain: `l.first() == '*'`, `l.startsWith('-')`, from [start] to [end].
@@ -301,8 +297,7 @@ internal class GrammarCopies(
 
     // `a in b`: what is looked for, and the collection (whole, so anchored) or text it is looked for in.
     private fun held(at: Int) {
-        // An `in` that opens a line starts a `when` branch: it has no left operand (`in "abc" -> …`).
-        val left = operands.before(at = at).takeUnless { tokens[at].isLineStart }
+        val left = operands.before(at = at)
         val right = operands.after(at = at)
         val isCollection = right?.let { valueOf(range = it)?.isCollection } == true
 
@@ -447,11 +442,11 @@ internal class GrammarCopies(
             textOf(at = it) == "val" &&
                 textOf(at = it + 1) == tokens[from].text &&
                 textOf(at = it + 2) == "=" &&
-                SourceStatements.statementEnd(tokens = tokens, from = it + 3) <= from
+                SourceValues.statementEnd(tokens = tokens, from = it + 3) <= from
         } ?: return false
 
         return isFirstChar(
-            range = declared + 3 to SourceStatements.statementEnd(
+            range = declared + 3 to SourceValues.statementEnd(
                 tokens = tokens,
                 from = declared + 3
             )
@@ -487,7 +482,7 @@ internal class GrammarCopies(
                 textOf(at = it) in DECLARATIONS
             }
             .filter {
-                at < SourceStatements.statementEnd(tokens = tokens, from = it)
+                at < SourceValues.statementEnd(tokens = tokens, from = it)
             }
 
         val declaration = spans.lastOrNull {
