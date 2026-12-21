@@ -11,6 +11,8 @@ import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RenameEntryUseCase
+import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
@@ -25,7 +27,8 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
 /**
- * What features share about notes: the Markdown readers, the note text cache and the link updates.
+ * What features share about notes: the Markdown readers, the note text cache, the link updates and the
+ * property and tag writes.
  */
 val coreNotesModule = module {
     single<LinkFinder> { JetBrainsMarkdownLinkFinder() }
@@ -37,6 +40,8 @@ val coreNotesModule = module {
     factoryOf(::FindRelatedNotesUseCase)
     factoryOf(::FillTemplateUseCase)
     factoryOf(::ApplyLinkUpdatesUseCase)
+    factoryOf(::SetPropertyUseCase)
+    factoryOf(::AddTagUseCase)
     factoryOf(::FuzzyMatcher)
     factoryOf(::MarkdownLineStripper)
     factoryOf(::NaturalNameComparator)

@@ -12,6 +12,8 @@ import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RenameEntryUseCase
+import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
+import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
@@ -20,7 +22,6 @@ import app.notekea.query.data.GhostQueryJsonReader
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
@@ -75,6 +76,7 @@ internal object ProbeRunner {
                 ListTasksUseCase(),
                 SetTaskDoneUseCase(store, apply),
                 SetPropertyUseCase(store, apply),
+                AddTagUseCase(store, SetPropertyUseCase(store, apply)),
                 cache,
                 JetBrainsMarkdownLinkFinder(),
                 calendar,
