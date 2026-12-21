@@ -1,5 +1,8 @@
 package app.notekea.core.platform.data
 
+import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.platform.domain.OperatingSystem.LINUX
+import kotlinx.coroutines.test.StandardTestDispatcher
 import java.nio.file.Files
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -29,6 +32,33 @@ class ReadCommandTextTest {
         assertEquals(
             expected = listOf("<false>", null),
             actual = listOf(printed, stuck)
+        )
+    }
+
+    // The audit of 2026-12-21: the test above passed with either setting's default reader put back to one with no
+    // timeout. Each reads through its own default here, so a default that never gives up fails it.
+    @Test
+    fun `reduce motion and the accent color give up on a tool that never ends`() {
+        val sleeper = listOf(java, programOf(body = "Thread.sleep(600_000);"))
+        val dispatchers = FakeAppDispatchers(dispatcher = StandardTestDispatcher())
+
+        val readers = listOf(
+            CommandSystemMotion(operatingSystem = LINUX, dispatchers = dispatchers).run,
+            CommandSystemAccent(operatingSystem = LINUX, dispatchers = dispatchers).run
+        )
+
+        val waiting = Executors.newFixedThreadPool(readers.size)
+
+        val readings = readers.map { read ->
+            waiting.submit<String?> { read(sleeper) }
+        }
+
+        val read = readings.map { it.get(WAIT_SECONDS, TimeUnit.SECONDS) }
+        waiting.shutdown()
+
+        assertEquals(
+            expected = listOf(null, null),
+            actual = read
         )
     }
 
