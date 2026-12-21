@@ -202,7 +202,9 @@ class PageCitedTest {
     // The fourteenth: `+` and `%` are kept too (`C++`, `100%`), and an emoji's variation selector, joiner and skin
     // tone are no word's marks: `❤️` and `👩🏽‍💻` are trimmed as `🌋` is. The fifteenth: a keycap (`1️⃣`) is no
     // digit and a letter-like symbol shown as emoji (`ℹ️`) no letter, both trimmed. The sixteenth: only at a title's
-    // ends, its middle kept as written (`I ❤️ NY Cookbook`, `Top 1️⃣0️⃣ recetas`).
+    // ends, its middle kept as written (`I ❤️ NY Cookbook`, `Top 1️⃣0️⃣ recetas`). The seventeenth: a selector right
+    // after the last letter is no word's mark (`estación︎`), a name's sign keeps its place before one (`C#️`,
+    // `100%️`), and only a symbol is shown as emoji, so a letter's vowel sign before U+FE0F stays (`कहानी️`).
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
@@ -218,7 +220,10 @@ class PageCitedTest {
             "- Learning C#",
             "- Learning C++",
             "- Growth of 100%",
-            "- गोदान की कहानी"
+            "- गोदान की कहानी",
+            "- Learning C#️",
+            "- Growth of 100%️",
+            "- गोदान की कहानी️"
         )
 
         val cited = listOf(
@@ -244,6 +249,8 @@ class PageCitedTest {
             "- Rock ♥︎ Roll",
             "- Top 1️⃣0️⃣ recetas",
             "- Notion™️ para todos",
+            "- La quinta estación︎",
+            "- Rock ♥︎ Roll︎",
             "- 「소년이 온다」",
             "- 《三体 II》"
         )

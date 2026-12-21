@@ -171,10 +171,16 @@ internal object PageCited {
     // [text] from its first letter or digit to its last and the combining marks right after it (Devanagari's vowel
     // signs), as written between: quotes, brackets, bullets, stars and emoji around it left out with their selectors,
     // joiners and skin tones, keycaps and symbols shown as emoji ([EMOJI_FORM]) too, but a sign a name ends with: `#`
-    // or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`).
+    // or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`), its selector after it too (`C#️`), never a
+    // keycap's (`C#️⃣` is `C`).
     private fun titleOf(text: String): String {
-        val emoji = EMOJI_FORM
-            .findAll(input = text)
+        val forms = EMOJI_FORM.findAll(input = text).toList()
+        val emoji = forms.flatMap { it.range }.toSet()
+
+        val keycaps = forms
+            .filter {
+                it.value.last() == KEYCAP_MARK
+            }
             .flatMap { it.range }
             .toSet()
 
@@ -193,7 +199,9 @@ internal object PageCited {
         }
 
         val end = (marked..text.length).first {
-            it == text.length || text[it] !in signs
+            it == text.length ||
+                text[it] !in signs ||
+                it in keycaps
         }
 
         return text.substring(startIndex = first, endIndex = end)
@@ -296,9 +304,16 @@ internal object PageCited {
     private const val LETTER_SIGNS = "#+"
     private const val DIGIT_SIGNS = "%"
 
-    // An emoji's own form, never a word's end: a keycap (`1️⃣`, a digit, `#` or `*` with U+20E3), a character shown
-    // as emoji by U+FE0F (`ℹ️`, `❤️`) and the text-form selector U+FE0E.
-    private val EMOJI_FORM = Regex(pattern = "[0-9#*]\uFE0F?\u20E3|.\uFE0F|\uFE0E")
+    // A keycap's last mark, U+20E3: a digit, `#` or `*`, U+FE0F optional, then it (`1️⃣`, `#️⃣`); an emoji, never
+    // a sign.
+    private const val KEYCAP_MARK = '\u20E3'
+    private const val KEYCAP_FORM = "[0-9#*]\uFE0F?\u20E3"
+
+    // An emoji's own form, never a word's end: a keycap, a symbol shown as emoji by U+FE0F (`❤️`, `™️`, `‼️`, a
+    // letter-like symbol such as `ℹ️`; never a letter, digit or mark, so `कहानी️` keeps its vowel sign), and the
+    // selectors U+FE0F and U+FE0E alone.
+    private const val SYMBOL = "[\\p{So}\\p{Sm}\\p{Sc}\\p{Sk}\\p{Po}\\p{InLetterlikeSymbols}]"
+    private val EMOJI_FORM = Regex(pattern = "$KEYCAP_FORM|$SYMBOL\uFE0F|\uFE0F|\uFE0E")
 
     // Combining marks (`\p{M}`): a word's right after its letters (Devanagari's vowel signs).
     private val COMBINING = setOf(
