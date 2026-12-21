@@ -47,14 +47,24 @@ class AnswerCitationsTest {
 
     // Review 2026-12-11: in a stopped answer, "args[1]" became "args [1]" with a source, and "list[0]" lost its "[0]".
     @Test
-    fun `an index glued to a name or in code is no citation`() {
-        val answer = AnswerCitations.of(
-            text = "Use args[1] and list[0], or `read[2]`, as the steps say [2].",
-            read = read
-        )
+    fun `an index of a name written as code, a zero or one in code is no citation`() {
+        val code = "Use my_list[1], row.cells[2], itemList[1] and list[0], or `read[2]`,"
+        val answer = AnswerCitations.of(text = "$code as the steps say [2].", read = read)
 
         assertEquals(
-            expected = "Use args[1] and list[0], or `read[2]`, as the steps say [1]." to listOf("Steps"),
+            expected = "$code as the steps say [1]." to listOf("Steps"),
+            actual = answer.text to answer.sources.map { it.text }
+        )
+    }
+
+    // A citation glued to a plain word was left out of the count while the chat still drew it: "coast[1]" showed the
+    // third excerpt, renumbered 1 (code review of the replay, 2026-12-21).
+    @Test
+    fun `a citation glued to a plain word is counted and renumbered like any other`() {
+        val answer = AnswerCitations.of(text = "Lima [3]. It is on the coast[1].", read = read)
+
+        assertEquals(
+            expected = "Lima [1]. It is on the coast [2]." to listOf("Serving", "Ingredients"),
             actual = answer.text to answer.sources.map { it.text }
         )
     }

@@ -1,6 +1,7 @@
 package app.notekea.chat.presentation.model
 
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.answer.CitationMarks
 
 /**
  * What to ask next after an answer: the headings of the notes it read, the
@@ -12,14 +13,13 @@ object FollowUps {
     // A clipped note's own sections, which say nothing of what is under them.
     private val PLAIN =
         setOf("original text", "videos", "pages", "notes", "summary", "resumen", "notas")
-    private val CITED = Regex(pattern = """\[(\d{1,3})]""")
 
     fun of(entry: ChatEntry): List<String> {
         if (entry.outcome != TurnOutcome.ANSWERED) return emptyList()
 
-        val cited = CITED
-            .findAll(input = entry.answer)
-            .map { it.groupValues[1].toInt() }
+        val cited = CitationMarks
+            .of(text = entry.answer)
+            .map { it.number }
             .toSet()
 
         return entry

@@ -24,6 +24,22 @@ class AnswerMarkdownTest {
         )
     }
 
+    // The answer check's rule: one glued to a plain word is drawn, an index of a name written as code or one in
+    // inline code is not (code review of the replay, 2026-12-21).
+    @Test
+    fun `a citation glued to a word is drawn, an index of code is not`() {
+        val shown = AnswerMarkdown.of(
+            text = "On the coast[1], see my_list[1] and `a[1]`.",
+            numbers = setOf(1),
+            isWriting = false
+        )
+
+        assertEquals(
+            expected = "On the coast[\\[1\\]](inline:citation:1), see my_list[1] and `a[1]`.",
+            actual = shown
+        )
+    }
+
     @Test
     fun `the caret follows the text being written, and never inside a block of code still open`() {
         val written = AnswerMarkdown.of(text = "Rest it ", numbers = emptySet(), isWriting = true)
