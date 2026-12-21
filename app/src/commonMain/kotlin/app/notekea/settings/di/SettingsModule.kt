@@ -39,6 +39,7 @@ val settingsModule = module {
         MemorySettingsViewModel(
             noteContentStore = get(),
             noteFileOperations = get(),
+            noteTrash = get(),
             attachmentStore = get(),
             preferencesStore = get(),
             localCalendar = get(),

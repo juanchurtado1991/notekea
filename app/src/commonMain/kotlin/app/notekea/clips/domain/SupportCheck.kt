@@ -3,6 +3,7 @@ package app.notekea.clips.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.notes.domain.index.PassageSnippet
 
 /**
  * Keeps of the model's notes only the sentences the article backs (4.4, as 3.5 checks answers): each sentence is
@@ -24,7 +25,9 @@ class SupportCheck(private val llmEngine: LlmEngine) {
 
         val marker = line.substring(startIndex = 0, endIndex = marks.textStart)
 
-        val sentences = SENTENCE
+        // Split as the search's snippets are ([PassageSnippet.SENTENCE]): at every dot, "Node.js 3.5" came back as
+        // "Node. js 3. 5", and links and file names broke the same way (code review 2026-12-11).
+        val sentences = PassageSnippet.SENTENCE
             .findAll(input = line.removePrefix(prefix = marker))
             .map { it.value.trim() }
             .toList()
@@ -74,6 +77,5 @@ class SupportCheck(private val llmEngine: LlmEngine) {
         const val SUPPORT = -3f
         private const val PASSAGE_CHARS = 700
         private const val MAX_PASSAGES = 40
-        private val SENTENCE = Regex(pattern = "[^.!?]+[.!?]*")
     }
 }
