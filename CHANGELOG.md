@@ -119,9 +119,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A chart keeps a node of an unknown kind, and a change not yet saved when it is renamed or duplicated.
   - A Mac with 24 GB or more is offered the Standard model (its GPU shares the memory); a disk error ends a model's
     installation failed instead of 0 % for ever; the reranker stays while another size installs.
-  - The chat's answers keep task boxes and brackets that are no dropped link, `args[1]` is no citation, a decimal
-    such as 1.250 is no thousand in sums, and `NOT_FOUND` quoted from code no longer reads as "not found"; a
-    question asked before the history loads keeps the history. `count` asks which of two folders of one name is
+  - The chat's answers keep task boxes and brackets that are no dropped link, an index of a name written as code
+    (`my_list[1]`, `row.cells[2]`) or a `[0]` is no citation while one glued to a word ("the coast[1]") still is,
+    counted and drawn by one rule, a decimal such as 1.250 is no thousand in sums, and `NOT_FOUND` quoted from code
+    no longer reads as "not found"; a question asked before the history loads keeps the history. `count` asks which of two folders of one name is
     meant; a value "none" the request writes is set.
   - Web clips: a site's root is never fetched as a ".md" page, sentences keep their dots, links with an anchor, a
     port or a colon in the path are pages, a section update with too few pages read leaves the section alone, and a
