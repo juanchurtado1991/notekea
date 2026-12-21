@@ -138,9 +138,10 @@ chat's frame, prompts, writing and checks, the charts, memory, suggestions, clip
 text is read by a Markdown token: any regex holding one (escapes decoded, repeats written out), or a token (a
 literal's or any file's constant's value, aliases and a lambda's `it` resolved) given to kotlin.text's read API
 (`TextReads.READ`), compared or set as a line's characters; a list's marker, a row's pipe and a line of `-` or `=`
-only where a line opens. Writing Markdown is free, and a token built at runtime from other data is not seen. Reads
+only where a line opens, and a pipe given to a cut or search or a star or bracket given to a trim on any receiver (a
+value's own pipe is written as a constant named a separator or delimiter). Writing Markdown is free, and a token built at runtime from other data is not seen. Reads
 of what is no Markdown (HTML, XML, URLs, file names, gitignore patterns, D-Bus and gsettings replies, the model's
-channel tags, an emoji's keycap) are 23 named declarations kept apart. The design and the fourth to seventeenth reviews' fixes (cards keep
+channel tags, an emoji's keycap) are 23 named declarations kept apart. The design and the fourth to eighteenth reviews' fixes (cards keep
 their item marks and escape a question's own, the same card read back, in one pass however many backslashes, only a
 backslash `escaped` writes read away; `[[Dune]](1965)` is no Markdown link but `[[PDF] Report](…)` is; one setext
 rule, dashes under a line with no mark a title; the editor's blocks and `UnderHeadings` read setext titles, tables and
