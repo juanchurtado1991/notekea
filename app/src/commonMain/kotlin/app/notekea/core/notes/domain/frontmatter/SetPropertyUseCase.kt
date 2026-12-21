@@ -1,16 +1,18 @@
 package app.notekea.core.notes.domain.frontmatter
 
+import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
+import app.notekea.core.notes.domain.links.RewriteProblem
 
 /**
  * Sets a property of a note, adding it when the note has none, with the same patch as the properties view, so the
  * rest of the note stays byte for byte: a query's table, the Kanban board and the chat write through it. The note is
- * written only if it does not change meanwhile. Returns what was written, or null if nothing was.
+ * written only if it does not change meanwhile. Returns what was written, or null if nothing was; [written] says why.
  */
 class SetPropertyUseCase(
     private val noteContentStore: NoteContentStore,
@@ -22,8 +24,18 @@ class SetPropertyUseCase(
         vaultPath: String,
         path: RelativePath,
         property: NoteProperty
-    ): NoteRewrite? {
-        val original = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return null
+    ): NoteRewrite? = written(vaultPath = vaultPath, path = path, property = property).valueOrNull()
+
+    /**
+     * What was written, or why nothing was: the note changed (or went away) meanwhile, or the disk refused the write.
+     */
+    suspend fun written(
+        vaultPath: String,
+        path: RelativePath,
+        property: NoteProperty
+    ): Outcome<NoteRewrite, RewriteProblem> {
+        val original = noteContentStore.read(vaultPath = vaultPath, path = path)
+            ?: return Outcome.Failure(error = RewriteProblem.Changed)
 
         val document = NoteDocument.fromText(text = original)
 
@@ -50,7 +62,7 @@ class SetPropertyUseCase(
             updated = document.copy(header = header).toText()
         )
 
-        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+        return applyLinkUpdates.writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite)
     }
 
     private fun lineBreakOf(document: NoteDocument): String =

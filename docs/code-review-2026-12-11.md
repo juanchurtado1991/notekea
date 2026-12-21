@@ -67,8 +67,9 @@ Editor 2 (very long lists) was left in the original too, below.
   bookmark the chat adds is kept when the tree changes bookmarks (`TreeBookmarks`); the chat's moves and trashes
   reach tabs, editors, the graph and bookmarks (`ChatVaultChanges`, `FollowChatVaultChanges`,
   `ChatChangeReporter`); a property not written, a folder not made or an undo of a changed text is a failed step,
-  never Done (`NoteWriter`, `CannotUndo`); a rename to a name taken says `Exists`; a sync token is kept for the run
-  when the system has no keychain (`SyncEngine`); `TrashLast` follows a later rename
+  never Done (`NoteWriter`, `CannotUndo`), a property the disk refused said as not written, as every other write
+  (`NoteWriter.recorded`), not as a note changed; a rename to a name taken says `Exists`; a sync token is kept for
+  the run when the system has no keychain (`SyncEngine`); `TrashLast` follows a later rename
   (`RenameEntryUseCase.targetOf`).
 - Dropped: an unknown theme fails its step (review 2026-12-20 B5); appended text the disk refuses already fails
   (review 2026-12-20 B6, `NotWritten`); a folder made with its parents (`NoteWriter.createFolder`; only the failure

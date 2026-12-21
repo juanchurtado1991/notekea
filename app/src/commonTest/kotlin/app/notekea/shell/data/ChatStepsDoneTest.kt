@@ -29,25 +29,32 @@ class ChatStepsDoneTest {
     private val notes = listOf(entry(path = HOME.value))
 
     @Test
-    fun `a property the disk refuses fails the step instead of saying done`() = runTest {
-        store.texts[HOME] = "# Home\n"
-        store.refused += HOME
+    fun `a property the disk refuses fails the step as not written instead of saying done`() =
+        runTest {
+            store.texts[HOME] = "# Home\n"
+            store.refused += HOME
 
-        val property = fixture.run(
-            notes,
-            ActionStep(
-                kind = ActionKind.SET_PROPERTY,
-                notes = listOf(HOME),
-                property = "status",
-                value = "done"
+            assertEquals(
+                expected = Outcome.Failure(error = ActionProblem.NotWritten(name = "Home")),
+                actual = fixture.run(notes, status())
             )
-        )
+        }
 
-        assertEquals(
-            expected = Outcome.Failure(error = ActionProblem.NoteChanged(name = "Home")),
-            actual = property
-        )
-    }
+    @Test
+    fun `a property on a note changed while it was set fails the step and leaves the change`() =
+        runTest {
+            val edited = "# Home\nMine\n"
+            store.texts[HOME] = edited
+            // The step's first two reads began before the person's edit; the check before writing sees it.
+            store.staleReads += listOf("# Home\n", "# Home\n")
+
+            val changed = Outcome.Failure(error = ActionProblem.NoteChanged(name = "Home"))
+
+            assertEquals(
+                expected = listOf(changed, edited),
+                actual = listOf(fixture.run(notes, status()), store.texts[HOME])
+            )
+        }
 
     @Test
     fun `Undo of a text the person changed since says it could not, and leaves their text`() =
@@ -117,6 +124,13 @@ class ChatStepsDoneTest {
                 actual = listOf(nested, renamed, made)
             )
         }
+
+    private fun status() = ActionStep(
+        kind = ActionKind.SET_PROPERTY,
+        notes = listOf(HOME),
+        property = "status",
+        value = "done"
+    )
 
     private fun appended(text: String) = ActionStep(
         kind = ActionKind.APPEND_TEXT,

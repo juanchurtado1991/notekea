@@ -300,8 +300,8 @@ internal class NoteWriter(
     }
 
     // A note that cannot be read fails the plan: a tag on a note moved away was written nowhere, and said done (A6).
-    // A property not written (the note changed meanwhile, or the disk refused) fails it too (code review 2026-12-11);
-    // a tag gives no answer for that, as it gives none for a tag the note already had.
+    // A property not written fails it as every other write does: the note changed meanwhile, or the disk refused
+    // (code review 2026-12-11); a tag gives no answer for that, as it gives none for a tag the note already had.
     suspend fun setProperty(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.notes.forEach { path ->
             val name = path.nameWithoutExtension
@@ -318,9 +318,8 @@ internal class NoteWriter(
                 notes = notes
             )
 
-            val isRefused = written == null && step.kind != ActionKind.ADD_TAG
-            if (isRefused) return Outcome.Failure(ActionProblem.NoteChanged(name))
-            written?.let { record(rewrite = it) }
+            val done = written?.let { recorded(written = it, name = name) }
+            if (done is Outcome.Failure) return done
         }
 
         return Outcome.Success(value = Unit)
@@ -333,23 +332,28 @@ internal class NoteWriter(
     private suspend fun rewritten(
         rewrite: NoteRewrite,
         name: String = rewrite.path.nameWithoutExtension
-    ): Outcome<Unit, ActionProblem> {
-        val written = applyLinkUpdates.writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+    ): Outcome<Unit, ActionProblem> = recorded(
+        written = applyLinkUpdates.writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite),
+        name = name
+    )
 
-        return when (written) {
-            is Outcome.Success -> {
-                record(rewrite = rewrite)
-                Outcome.Success(value = Unit)
+    /** A write's result as the plan's: what was written kept for Undo, or why the note [name] was not. */
+    private fun recorded(
+        written: Outcome<NoteRewrite, RewriteProblem>,
+        name: String
+    ): Outcome<Unit, ActionProblem> = when (written) {
+        is Outcome.Success -> {
+            record(rewrite = written.value)
+            Outcome.Success(value = Unit)
+        }
+
+        is Outcome.Failure -> {
+            val problem = when (written.error) {
+                RewriteProblem.Changed -> ActionProblem.NoteChanged(name = name)
+                RewriteProblem.NotWritten -> ActionProblem.NotWritten(name = name)
             }
 
-            is Outcome.Failure -> {
-                val problem = when (written.error) {
-                    RewriteProblem.Changed -> ActionProblem.NoteChanged(name = name)
-                    RewriteProblem.NotWritten -> ActionProblem.NotWritten(name = name)
-                }
-
-                Outcome.Failure(error = problem)
-            }
+            Outcome.Failure(error = problem)
         }
     }
 
