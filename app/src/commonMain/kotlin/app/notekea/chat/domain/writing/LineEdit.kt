@@ -30,7 +30,16 @@ object LineEdit {
         val trimmed = new.trim()
         val isBare = marksOf(line = trimmed).isBlank()
         val indent = LineMarks.of(line = old).indent
-        return if (isBare) marksOf(line = old) + trimmed else indent + trimmed
+        return if (isBare) keptMarksOf(old = old, new = trimmed) + trimmed else indent + trimmed
+    }
+
+    // [old]'s marks, its task box left out when [new] writes one of its own after them: "[x] Restock gloves" ticks
+    // "- [ ] Restock gloves", never "- [ ] [x] Restock gloves" (the code review of 2026-12-11).
+    private fun keptMarksOf(old: String, new: String): String {
+        val marks = LineMarks.of(line = old)
+        val beforeBox = old.substring(startIndex = 0, endIndex = marks.boxStart)
+        val isBoxWritten = marks.isTask && LineMarks.of(line = beforeBox + new).isTask
+        return if (isBoxWritten) beforeBox else marksOf(line = old)
     }
 
     /**

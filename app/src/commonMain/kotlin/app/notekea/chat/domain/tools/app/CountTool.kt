@@ -42,6 +42,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val what = call.text(name = WHAT).lowercase()
         val written = call.text(name = WHERE)
+        val shared = sharedFoldersSaid(where = written, context = context)
+        if (shared != null) return ToolResult(forModel = shared)
 
         // A place the task does not write and the vault does not hold ("none" for "how many notes do I have?") is
         // left out: the whole vault is counted, as when no place is given.
@@ -105,11 +107,11 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         if (where.isEmpty()) return all
         if (MarkdownSyntax.isTagWritten(word = where)) return all.filter { it.hasTag(tag = where) }
 
-        val folder = where.trim('/').lowercase()
+        val folder = foldersNamed(where = where, notes = all).singleOrNull()
 
-        val inFolder = all.filter {
-            "/$folder/" in "/${it.file.path.value.lowercase()}"
-        }
+        val inFolder = folder?.let { found ->
+            all.filter { it.file.path.value.startsWith(prefix = "$found/") }
+        }.orEmpty()
 
         val note = context.lookedNamed(name = where)
 
@@ -118,6 +120,36 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             note != null -> all.filter { it.file.path == note }
             else -> null
         }
+    }
+
+    // A folder named by its last name that several folders have is asked, never counted with the others: "Web" added
+    // up Projects/Web and Archive/Web (the code review of 2026-12-11).
+    private fun sharedFoldersSaid(where: String, context: ToolContext): String? {
+        val notes = context.looked.filter { it.file.path.isMarkdown }
+        val shared = foldersNamed(where = where, notes = notes)
+        if (shared.size < 2) return null
+
+        return "count: ${shared.size} folders are named \"$where\" (${shared.joinToString()}). Call count with " +
+            "the whole path of the one the task means, or with each when it means them all."
+    }
+
+    // The folders [where] names: the one at that path, else those whose last name it is.
+    private fun foldersNamed(where: String, notes: Collection<NoteEntry>): List<String> {
+        val wanted = where.trim('/')
+        val folders = notes.flatMap { foldersOf(path = it.file.path.value) }.distinct()
+        val atPath = folders.filter { it.equals(other = wanted, ignoreCase = true) }
+
+        return atPath.ifEmpty {
+            folders.filter {
+                it.substringAfterLast(delimiter = '/').equals(other = wanted, ignoreCase = true)
+            }
+        }
+    }
+
+    // The folders [path] is in, outermost first: "A/B/c.md" is in "A" and "A/B".
+    private fun foldersOf(path: String): List<String> {
+        val parts = path.split('/').dropLast(n = 1)
+        return parts.indices.map { parts.take(n = it + 1).joinToString(separator = "/") }
     }
 
     // "How many servings do all the recipes add up to": the property's numbers summed, each note's shown, so the
