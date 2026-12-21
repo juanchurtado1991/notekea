@@ -154,14 +154,18 @@ internal class GrammarCopies(
     private fun cut(at: Int, arguments: List<Pair<Int, Int>>, isTextRead: Boolean) {
         val name = tokens[at].text
 
-        val given = arguments
-            .flatMap { operands.branchesOf(range = it) }
-            .map { valueOf(range = it) }
+        val marks = arguments.flatMap { ReadShapes.marksOf(values = values, range = it) }
 
-        val chars = given.flatMap { it?.texts.orEmpty() }
+        val held = ReadShapes.heldOf(call = name, marks = marks)
 
-        val held = ReadShapes.heldOf(call = name, arguments = given)
-        if (held != null) add(at = at, texts = chars, held = listOf(held))
+        if (held != null) {
+            add(
+                at = at,
+                texts = marks.distinct(),
+                held = listOf(held)
+            )
+        }
+
         if (isTextRead && name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
     }
 
@@ -296,7 +300,10 @@ internal class GrammarCopies(
 
         // `"|" in line` is `line.contains("|")` ([ReadShapes]).
         val mark = left?.takeUnless { isCollection }?.let {
-            ReadShapes.heldOf(call = CONTAINS, arguments = listOf(valueOf(range = it)))
+            ReadShapes.heldOf(
+                call = CONTAINS,
+                marks = ReadShapes.marksOf(values = values, range = it)
+            )
         }
 
         if (mark != null) add(at = at, texts = listOf(mark), held = listOf(mark))

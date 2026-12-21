@@ -1,16 +1,6 @@
 package app.notekea.architecture
 
 /**
- * What an expression holds once read: one text, or the elements of a collection (`listOf("- ", "* ")`); a
- * constant trusted as a value's own separator too ([ReadShapes.isTrustedSeparator]).
- */
-internal data class SourceValue(
-    val texts: List<String>,
-    val isCollection: Boolean = false,
-    val isSeparator: Boolean = false
-)
-
-/**
  * The values of a Kotlin file's literals and names, as far as they are written in it ([GrammarCopies]): literals,
  * their templates, `+`, `plus`, `Regex.escape`, `repeat`, collections, the file's own constants, and [core]'s (every
  * file's) by their qualified name, an import's simple name or alias (`as S`), a companion's or a package's.
@@ -107,18 +97,15 @@ internal class SourceValues(
                     tokens[it].text !in BOUNDARIES || tokens[it].literal != null
                 }
 
-                // A function's body, unless a nearer `object` or `class` opens it: a companion after `fun x() = …`.
+                // The nearest word that declares the block (never `A::class`): a named type's is its owner, a
+                // companion's is in its class's; a function's, an anonymous object's, an `init`'s or a lambda's none.
                 val opener = header.firstOrNull {
-                    tokens[it].text == "fun" || tokens[it].text in OWNERS
-                }
+                    tokens[it].text in DECLARING && tokens.getOrNull(index = it - 1)?.text != "::"
+                } ?: return null
 
-                if (opener != null && tokens[opener].text == "fun") return null
-
-                val owner = header.firstOrNull {
-                    tokens[it].text in OWNERS && tokens.getOrNull(it + 1)?.isName == true
-                }
-
-                if (owner != null) return tokens[owner + 1].text
+                val name = tokens.getOrNull(index = opener + 1)?.takeIf { it.isName }
+                if (name != null && tokens[opener].text in OWNERS) return name.text
+                if (tokens.getOrNull(index = opener - 1)?.text != "companion") return null
             }
 
             if (text in CLOSERS) index = pairOf(index = index)
@@ -333,12 +320,17 @@ internal class SourceValues(
         if (!reading.add(name)) return null
         val (from, to) = declared.getValue(name)
 
+        val tokens = kotlin.tokens
+
+        val at = (from - 1 downTo 1).first {
+            tokens[it].text == name && tokens[it - 1].text == "val"
+        } - 1
+
         val isSeparator = ReadShapes.isTrustedSeparator(
             name = name,
-            packageName = packageName.takeIf {
-                keyOf(name = name) != null
-            },
-            isLiteral = to - from == 1 && kotlin.tokens[from].literal != null
+            isConstant = tokens.getOrNull(index = at - 1)?.text == "const" || isTopLevel(at = at),
+            initializer = tokens.subList(fromIndex = from, toIndex = to),
+            packageName = packageName
         )
 
         val value = valueOf(from = from, to = to)?.copy(isSeparator = isSeparator)
@@ -384,6 +376,7 @@ internal class SourceValues(
 
         private val MEMBER = setOf(".", "?.")
         private val OWNERS = setOf("object", "class", "interface")
+        private val DECLARING = OWNERS + "fun"
         private val BOUNDARIES = setOf("{", "}", ";")
         private val OPENERS = setOf("(", "[", "{")
         private val CLOSERS = setOf(")", "]", "}")

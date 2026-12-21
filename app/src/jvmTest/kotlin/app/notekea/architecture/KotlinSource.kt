@@ -113,8 +113,17 @@ internal class KotlinSource(private val source: String) {
         return end
     }
 
-    private fun symbolLength(at: Int): Int =
-        SYMBOLS.firstOrNull { code.startsWith(prefix = it, startIndex = at) }?.length ?: 1
+    // A symbol that ends in a word's char ends a word there too: `!in` of `x !in y`, not of `!inside`.
+    private fun symbolLength(at: Int): Int = SYMBOLS.firstOrNull {
+        val next = code.getOrNull(index = at + it.length)
+
+        val isWordAfter =
+            isWordChar(char = it.last()) &&
+                next != null &&
+                isWordChar(char = next)
+
+        code.startsWith(prefix = it, startIndex = at) && !isWordAfter
+    }?.length ?: 1
 
     // Code from [index] to the end, or to the `}` that closes a template's expression; the index after it.
     private fun codeFrom(index: Int, isTemplate: Boolean): Int {
@@ -390,7 +399,8 @@ internal class KotlinSource(private val source: String) {
         private const val HEX = 16
         private const val UNICODE_END = 6
         private val NAME = Regex(pattern = "[A-Za-z_][A-Za-z0-9_]*")
-        private val SYMBOLS = listOf("?.", "!!", "==", "!=", "->", "&&", "||", "::", "<=", ">=")
+        private val SYMBOLS =
+            listOf("?.", "!!", "==", "!=", "->", "&&", "||", "::", "<=", ">=", "!in")
 
         private val ESCAPES = mapOf(
             't' to '\t',
