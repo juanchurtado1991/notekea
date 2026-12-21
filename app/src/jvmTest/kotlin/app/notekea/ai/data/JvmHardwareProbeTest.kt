@@ -83,6 +83,18 @@ class JvmHardwareProbeTest {
         )
     }
 
+    @Test
+    fun `only macOS reports a GPU that shares the RAM`() = runBlocking {
+        val shares = OperatingSystem.entries.map {
+            probe(operatingSystem = it, nvidia = null).probe().sharesMemoryWithGpu
+        }
+
+        assertEquals(
+            expected = OperatingSystem.entries.map { it == OperatingSystem.MACOS },
+            actual = shares
+        )
+    }
+
     private companion object {
         const val GIBIBYTE = 1073741824.0
         const val TEMP_PREFIX = "notekea-drm"

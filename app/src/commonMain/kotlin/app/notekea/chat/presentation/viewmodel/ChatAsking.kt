@@ -24,10 +24,11 @@ internal class ChatAsking(
     private val log: (throwable: Throwable, message: String) -> Unit,
     private val onEnded: (entry: ChatEntry?) -> Unit
 ) {
-    private var nextId = 0L
+    // The turns read from the history take the ids below it ([ChatKeeping.load]), however late the read ends.
+    private var nextId = ChatKeeping.FIRST_NEW_ID
 
-    /** The id of the next entry, a turn's or one loaded from the history. */
-    fun newId(): Long = nextId++
+    // The id of the next turn's entry.
+    private fun newId(): Long = nextId++
 
     fun send() {
         val current = host.state.value

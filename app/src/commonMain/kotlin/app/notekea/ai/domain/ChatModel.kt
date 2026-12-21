@@ -14,11 +14,18 @@ data class ChatModel(
     val minimumVideoMemoryGb: Int,
     val isTested: Boolean = true
 ) {
-    /** Whether [hardware] can chat with this model, on the CPU or on its GPU, the GPU holding half of it or more. */
+    /**
+     * Whether [hardware] can chat with this model, on the CPU or on its GPU: one holding half of it or more, or one
+     * that shares the RAM (Apple silicon), as [ModelSetup.of] runs it.
+     */
     fun fits(hardware: Hardware): Boolean {
-        val fitsGpu =
-            gpuShareOn(hardware = hardware) > 0f && hardware.memoryGb >= minimumMemoryWithGpuGb
-
+        // Review 2026-12-11: a Mac reports no video memory, so its shared GPU never counted and a 24 GB Mac was
+        // told it lacked memory for a model ModelSetup runs on Metal from 16 GB.
+        // A GPU that shares the RAM takes the model from it, beside the system: a 16 GB Mac gets the Compact model
+        // (the developer's goal of 2026-12-10), a 24 GB one the Standard.
+        val hasGpu = hardware.sharesMemoryWithGpu || gpuShareOn(hardware = hardware) > 0f
+        val shared = if (hardware.sharesMemoryWithGpu) SHARED_SYSTEM_GB else 0
+        val fitsGpu = hasGpu && hardware.memoryGb >= minimumMemoryWithGpuGb + shared
         return hardware.memoryGb >= minimumMemoryGb || fitsGpu
     }
 
@@ -35,5 +42,8 @@ data class ChatModel(
     private companion object {
         const val LEAST_GPU_SHARE = 0.5f
         const val FIXED_VIDEO_GB = 1
+
+        // What a Mac's system and apps keep of the RAM its GPU shares.
+        const val SHARED_SYSTEM_GB = 8
     }
 }
