@@ -13,7 +13,8 @@ import kotlinx.coroutines.withContext
 class CommandSystemMotion(
     private val operatingSystem: OperatingSystem,
     private val dispatchers: AppDispatchers,
-    private val run: (List<String>) -> String? = ::readCommandText
+    // Internal so `ReadCommandTextTest` pins the default: a reader that never gives up blocks an IO thread.
+    internal val run: (List<String>) -> String? = ::readCommandText
 ) : SystemMotion {
     override suspend fun isReduced(): Boolean = withContext(context = dispatchers.io) {
         when (operatingSystem) {
