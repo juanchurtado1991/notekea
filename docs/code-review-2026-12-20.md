@@ -186,12 +186,13 @@ Done:
   getter on the next line; an untyped `val SEP get() = "|"` is read), whose value is not read; nor a declaration a
   `;` ends (`val sep = "|"; l.split(sep)` on one line); nor an initializer that is not a plain value (`x ?: "|"`,
   `if (a) "|" else ","`, `by lazy { "|" }`, `"|".also { }`), though the same forms are read given to a cut or a
-  trim; nor such a form given to any other read (`l.startsWith(x ?: "# ")`, `l.startsWith(if (a) "# " else "> ")`);
+  search by a pipe or to a trim by a star or a bracket (`ReadShapes`); nor such a form given to any other read or
+  with any other mark (`l.startsWith(x ?: "# ")`, `l.startsWith(if (a) "# " else "> ")`, `l.split(x ?: "# ")`);
   nor, since a file's name holds its last declaration's value, a constant whose simple name another declaration in
   its file shares (same-named nested types, `Outer.Inner.SEPARATOR` beside `Outer.Nested.SEPARATOR`; a companion's
   constant and a member or local of the same name; two functions' locals of the same name): only the last is read;
-  nor a named companion's constant read through its class (`Annotated.SEPARATOR` for `companion object Named`, read only as
-  `Annotated.Named.SEPARATOR`), or a value an enum entry gives its constructor (`P("|")` read as `P.s`); nor a
+  nor a named companion's constant read through its class (`Annotated.SEPARATOR` for `companion object Named`, read
+  only as `Annotated.Named.SEPARATOR`), or a value an enum entry gives its constructor (`P("|")` read as `P.s`); nor a
   pattern a core function builds (`MarkdownPatterns.plainOrCode`), which is core's; nor a read
   spelled as a predicate over a line's characters other than `all { it == c }` (`all { it == '-' || it == ' ' }`,
   `all { it in "-=" }`) or as a Unicode class (`\p{Pd}`, `\p{Zs}`, `\p{Blank}`); `\s*` around a token counts as
@@ -287,8 +288,8 @@ Done:
   `isClosingPipeNeeded = false` a GFM row without its closing pipe (worked figures, a change's frame lines).
 - Kept apart, with why (`MarkdownGrammarTest.KEPT_APART`, a file and a declaration each, the three separators
   their pipe alone; the test fails when one is no longer needed): `CanvasColors.of`, a canvas color `#rrggbb`;
-  `WebHost.of`, a web address's fragment ends its host; `FetchTool.allowedOf`, a web address's query and fragment marks; `ValidateFileNameUseCase.invoke`, the
-  characters a file's name cannot hold; `FindSectionUseCase.NOT_TEXT`, `.TAG` and `.SITEMAP_INDEX`, HTML elements
+  `WebHost.of`, a web address's fragment ends its host; `FetchTool.allowedOf`, a web address's query and fragment
+  marks; `ValidateFileNameUseCase.invoke`, the characters a file's name cannot hold; `FindSectionUseCase.NOT_TEXT`, `.TAG` and `.SITEMAP_INDEX`, HTML elements
   with no article text, an HTML tag and an XML sitemap's entry; `PageVideos.IFRAME` and `.LITE`, HTML video
   elements; `SectionRanker.TITLE`, an HTML page's title; `HtmlMarkdown.headingOf`, a web page heading's permalink
   mark; `WholeLines.BREAK_TAG`, an HTML `<br>` (Markdown's hard break is `MarkdownBlocks.endsInHardBreak`);
@@ -824,7 +825,8 @@ Done:
     functions (`trimStart('-', ' ')` added to `checkedOf` was filtered away); they are now kept apart only for the
     pipe (`KeptApart.tokens`), pinned by a test that fails without it. `calledWithLambda`'s comment now says it
     reads any token a `{` follows, which `heldOf` filters by name. Its confirming review: an elvis or an `if` given
-    to a read other than a cut or a trim (`l.startsWith(x ?: "# ")`) is not found either (as before); listed.
+    to a read other than a pipe's cut or search or a star's or bracket's trim (`l.startsWith(x ?: "# ")`,
+    `l.split(x ?: "# ")`) is not found either (as before); listed.
   - What the model sees differently: nothing (test code and docs only).
 
 - **D1, D2, D6–D8:** this review has no editor items with those ids (the editor's findings are A1–A3, S1–S5 here);
