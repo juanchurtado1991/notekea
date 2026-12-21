@@ -43,6 +43,24 @@ class TrashLastTest {
         )
     }
 
+    // Code review 2026-12-11: the rename's new name was not counted, so the trash went last and the rename failed.
+    @Test
+    fun `a trash whose name a later rename takes stays where it was written`() {
+        val steps = listOf(
+            trash(path = RelativePath(value = "Ideas.md")),
+            ActionStep(
+                kind = ActionKind.RENAME,
+                notes = listOf(RelativePath(value = "Draft.md")),
+                title = "Ideas"
+            )
+        )
+
+        assertEquals(
+            expected = steps,
+            actual = TrashLast.ordered(steps = steps)
+        )
+    }
+
     private fun trash(path: RelativePath) = ActionStep(
         kind = ActionKind.TRASH,
         notes = listOf(path)
