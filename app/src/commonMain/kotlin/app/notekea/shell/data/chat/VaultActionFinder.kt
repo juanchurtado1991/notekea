@@ -19,6 +19,7 @@ import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
+import app.notekea.core.notes.domain.links.RewriteProblem
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryTranslation
@@ -237,19 +238,22 @@ class VaultActionFinder(
         return FoundNotes(rows = rows)
     }
 
-    /** Sets the step's property, or adds its tag to the note's tags, and returns what was written. */
+    /**
+     * Sets the step's property, and returns what was written or why nothing was; or adds its tag to the note's tags,
+     * and returns what was written, or null when nothing was (a tag the note had gives no answer).
+     */
     suspend fun setProperty(
         vaultPath: String,
         step: ActionStep,
         path: RelativePath,
         notes: Collection<NoteEntry>
-    ): NoteRewrite? {
+    ): Outcome<NoteRewrite, RewriteProblem>? {
         if (step.kind == ActionKind.ADD_TAG) {
             return addTag(
                 vaultPath = vaultPath,
                 path = path,
                 tag = step.tag.orEmpty()
-            )
+            )?.let { Outcome.Success(value = it) }
         }
 
         val property = NoteProperty(
@@ -257,7 +261,7 @@ class VaultActionFinder(
             value = valueOf(text = step.value.orEmpty())
         )
 
-        return setPropertyUseCase(vaultPath = vaultPath, path = path, property = property)
+        return setPropertyUseCase.written(vaultPath = vaultPath, path = path, property = property)
     }
 
     /**
