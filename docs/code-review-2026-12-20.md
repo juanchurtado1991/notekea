@@ -103,8 +103,8 @@ limits moved into `SettingsUiZoomStore`. `OpenNoteUseCase` went with the editor'
 
 **Outcome A6.** `SetPropertyUseCase` is in `core.notes.domain.frontmatter` with `invoke` alone, and its tag entry
 point is `AddTagUseCase` beside it (reads the note's tags, writes them through `SetPropertyUseCase`); both are bound in
-`coreNotesModule`. `QueryViewModel` and the chat's `VaultActionFinder` take them from core. The property cases of
-`QueryNoteWritesTest` are `SetPropertyUseCaseTest` in core, its saved-query cases `SaveQueryUseCaseTest`, and
+`coreNotesModule`. `QueryViewModel` takes `SetPropertyUseCase` from core, the chat's `VaultActionFinder` both. The
+property cases of `QueryNoteWritesTest` are `SetPropertyUseCaseTest` in core, its saved-query cases `SaveQueryUseCaseTest`, and
 `AddTagUseCaseTest` is new. No behaviour change.
 
 **Outcome A10.** `ScrollMemory`, `EditorCallbacks` and the editor's hand-over moved with the editor's work. The rest:
