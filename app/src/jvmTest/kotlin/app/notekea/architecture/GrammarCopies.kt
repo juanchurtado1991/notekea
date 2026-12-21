@@ -154,10 +154,15 @@ internal class GrammarCopies(
         val name = tokens[at].text
         val chars = arguments.flatMap { valueOf(range = it)?.texts.orEmpty() }
 
-        // A receiver that names no value (`trim()`, `lines()` under a lambda's `it`) reads the text of the extension
-        // or scope it is in, as a read with no receiver does (`fun String.cells() = trim().split('|')`).
+        // A receiver that names no value and opens on the scope's text (`trim()`, `this`, `lines()` under a lambda's
+        // `it`, not a literal) reads the text of the extension or scope it is in, as a read with no receiver does
+        // (`fun String.cells() = trim().split('|')`).
         val names = receiver?.let { operands.namesIn(range = it) }
-        val isScopeText = names?.isEmpty() == true && operands.isTextScope(at = at)
+
+        val isScopeText =
+            names?.isEmpty() == true &&
+                operands.isScopeRoot(range = receiver) &&
+                operands.isTextScope(at = at)
 
         val held = ReadShapes.heldOf(
             call = name,
