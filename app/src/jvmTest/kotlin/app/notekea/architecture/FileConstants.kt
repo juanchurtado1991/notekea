@@ -11,11 +11,6 @@ internal object FileConstants {
         "app.notekea.core.notes.domain.links"
     )
 
-    /** Whether [packageName] is one of [HOMES] or inside one. */
-    fun isHome(packageName: String?): Boolean = HOMES.any {
-        packageName == it || packageName?.startsWith(prefix = "$it.") == true
-    }
-
     /** The constants of the files of [sources] by object and name, a constant made of others' too. */
     fun of(sources: List<String>): Map<String, SourceValue> =
         (1..PASSES).fold(initial = emptyMap()) { core, _ ->

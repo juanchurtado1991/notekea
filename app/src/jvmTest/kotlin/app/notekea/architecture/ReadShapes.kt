@@ -14,9 +14,6 @@ internal object ReadShapes {
         "indexOf", "lastIndexOf", "contains"
     )
 
-    // A constant named so writes a value's own separator, not Markdown's pipe: `id.split(SEPARATOR)`.
-    private val SEPARATOR_WORDS = listOf("separator", "delimiter")
-    private val PARTS = Regex(pattern = "(?<=[a-z0-9])(?=[A-Z])|_")
     private val PATH_LINKS = setOf(".", "?.", "::")
     private val CALL_OPENERS = setOf("(", "{")
 
@@ -37,26 +34,12 @@ internal object ReadShapes {
 
     /**
      * What the argument [range] holds, read by [values]: every literal's and name's value in it, wherever it is (an
-     * `if`'s branch, an elvis, a call's argument); nothing when it is one trusted separator's name alone.
+     * `if`'s branch, an elvis, a call on it, a lambda); an argument's own name (`delimiter =`) is none.
      */
     fun marksOf(values: SourceValues, range: Pair<Int, Int>): List<String> {
         val tokens = values.kotlin.tokens
         val (start, to) = range
-
-        val isNamed =
-            start + 1 < to &&
-                tokens[start].isName &&
-                tokens[start + 1].text == "="
-
-        val from = if (isNamed) start + 2 else start
-
-        val isName =
-            from < to &&
-                tokens[from].isName &&
-                pathEnd(tokens = tokens, from = from) == to
-
-        val isTrusted = isName && values.valueOf(from = from, to = to)?.isSeparator == true
-        if (isTrusted) return emptyList()
+        val from = if (tokens.getOrNull(index = start + 1)?.text == "=") start + 2 else start
 
         return (from until to)
             .filter { at ->
@@ -74,33 +57,6 @@ internal object ReadShapes {
             .flatMap { it.texts }
     }
 
-    /**
-     * Whether a constant [name]d so writes a value's own separator: declared `const` or at its file's top
-     * ([isConstant]), in a package not core's ([FileConstants.isHome]), its own name a separator's or a delimiter's
-     * (`SEPARATOR`, `FIELD_SEPARATORS`), and set to one literal with no template ([initializer]).
-     */
-    fun isTrustedSeparator(
-        name: String,
-        isConstant: Boolean,
-        initializer: List<SourceToken>,
-        packageName: String
-    ): Boolean {
-        val isNamed = name
-            .split(PARTS)
-            .any {
-                it.lowercase().removeSuffix(suffix = "s") in SEPARATOR_WORDS
-            }
-
-        val isPlain = initializer.singleOrNull()?.literal?.parts?.all {
-            it is LiteralPart.Text
-        } == true
-
-        return isNamed &&
-            isConstant &&
-            isPlain &&
-            !FileConstants.isHome(packageName = packageName)
-    }
-
     // `A.B.C` from [from], a literal alone: where the names joined by dots end, before a call (`A.B.repeat(2)`,
     // `A.B.let { … }`).
     private fun pathEnd(tokens: List<SourceToken>, from: Int): Int {
@@ -112,6 +68,5 @@ internal object ReadShapes {
 
     private fun isPathLink(tokens: List<SourceToken>, at: Int): Boolean =
         tokens.getOrNull(index = at)?.text == "." &&
-            tokens.getOrNull(index = at + 1)?.isName == true &&
             tokens.getOrNull(index = at + 2)?.text !in CALL_OPENERS
 }
