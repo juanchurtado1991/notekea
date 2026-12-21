@@ -19,15 +19,13 @@ internal object ReadShapes {
     private val PARTS = Regex(pattern = "(?<=[a-z0-9])(?=[A-Z])|_")
 
     /**
-     * The mark a call named [call] reads by, given its [arguments] (each one's values and the names written in it);
-     * null for none. No name around the call counts: a name cannot tell a note's line from any other text.
+     * The mark a call named [call] reads by, given its [arguments]' values; null for none. No name around the call
+     * counts: a name cannot tell a note's line from any other text. A trusted separator is no mark.
      */
-    fun heldOf(call: String, arguments: List<Pair<List<String>, List<String>>>): String? {
+    fun heldOf(call: String, arguments: List<SourceValue?>): String? {
         val marks = arguments
-            .filterNot { (_, names) ->
-                names.any { isSeparatorName(name = it) }
-            }
-            .flatMap { (texts, _) -> texts }
+            .filterNot { it?.isSeparator == true }
+            .flatMap { it?.texts.orEmpty() }
 
         val isTrim = call in TextReads.ALL_TRIMS
 
@@ -39,10 +37,21 @@ internal object ReadShapes {
         }
     }
 
-    // A separator's or a delimiter's name, a camelCase or underscore word of it: `SEPARATOR`, `FIELD_SEPARATOR`.
-    private fun isSeparatorName(name: String): Boolean = name
-        .split(PARTS)
-        .any {
-            it.lowercase() in SEPARATOR_WORDS
-        }
+    /**
+     * Whether a constant [name]d so, declared in [packageName] (null: in a function, no constant) and set to a
+     * literal ([isLiteral]), writes a value's own separator: outside core's [FileConstants.HOMES], its own name a
+     * separator's or a delimiter's (`SEPARATOR`, `FIELD_SEPARATORS`), never another constant (`= PIPE`).
+     */
+    fun isTrustedSeparator(name: String, isLiteral: Boolean, packageName: String?): Boolean {
+        val isNamed = name
+            .split(PARTS)
+            .any {
+                it.lowercase().removeSuffix(suffix = "s") in SEPARATOR_WORDS
+            }
+
+        return isNamed &&
+            isLiteral &&
+            packageName != null &&
+            packageName !in FileConstants.HOMES
+    }
 }

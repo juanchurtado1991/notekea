@@ -153,11 +153,12 @@ internal class GrammarCopies(
     // its start ([trimmedMarkers]).
     private fun cut(at: Int, arguments: List<Pair<Int, Int>>, isTextRead: Boolean) {
         val name = tokens[at].text
-        val chars = arguments.flatMap { valueOf(range = it)?.texts.orEmpty() }
 
-        val given = arguments.map {
-            valueOf(range = it)?.texts.orEmpty() to operands.namesIn(range = it)
-        }
+        val given = arguments
+            .flatMap { operands.branchesOf(range = it) }
+            .map { valueOf(range = it) }
+
+        val chars = given.flatMap { it?.texts.orEmpty() }
 
         val held = ReadShapes.heldOf(call = name, arguments = given)
         if (held != null) add(at = at, texts = chars, held = listOf(held))
@@ -292,6 +293,13 @@ internal class GrammarCopies(
         val left = operands.before(at = at)
         val right = operands.after(at = at)
         val isCollection = right?.let { valueOf(range = it)?.isCollection } == true
+
+        // `"|" in line` is `line.contains("|")` ([ReadShapes]).
+        val mark = left?.takeUnless { isCollection }?.let {
+            ReadShapes.heldOf(call = CONTAINS, arguments = listOf(valueOf(range = it)))
+        }
+
+        if (mark != null) add(at = at, texts = listOf(mark), held = listOf(mark))
 
         read(
             ranges = listOfNotNull(left, right),
@@ -487,6 +495,7 @@ internal class GrammarCopies(
 
     companion object {
         private const val PIPE = "|"
+        private const val CONTAINS = "contains"
         private val MEMBER = TokenOperands.MEMBER
         private val CLOSERS = TokenOperands.CLOSERS
         private val DECLARATIONS = setOf("fun", "val", "var")

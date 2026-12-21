@@ -34,7 +34,6 @@ internal object TextReads {
 
     val TRIMS = setOf("trimStart")
     val ALL_TRIMS = setOf("trim", "trimStart", "trimEnd")
-    val SPLITS = setOf("split", "splitToSequence")
 
     /** What reads a text's first character, by the call's name and its arguments: `[0]` is "[" and "0". */
     val FIRST_READS = mapOf(
