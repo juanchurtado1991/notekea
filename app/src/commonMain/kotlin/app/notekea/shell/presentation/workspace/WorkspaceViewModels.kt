@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.viewmodel.GraphViewModel
-import app.notekea.query.presentation.QueryViewModel
+import app.notekea.query.presentation.viewmodel.QueryViewModel
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.tabs.DocumentFocus

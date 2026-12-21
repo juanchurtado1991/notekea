@@ -24,6 +24,14 @@ import app.notekea.query.domain.QueryParse
 import app.notekea.query.domain.QueryResult
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.VaultQuery
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryNotice
+import app.notekea.query.presentation.model.QueryPreviewData
+import app.notekea.query.presentation.view.QueryHeader
+import app.notekea.query.presentation.view.QueryTableRow
+import app.notekea.query.presentation.view.filterLabel
+import app.notekea.query.presentation.view.invalidLabel
+import app.notekea.query.presentation.view.noteCountLabel
 import app.notekea.resources.Res
 import app.notekea.resources.query_invalid_title
 import app.notekea.resources.query_more_rows

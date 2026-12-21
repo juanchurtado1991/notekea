@@ -9,7 +9,7 @@ import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.SaveQueryUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
-import app.notekea.query.presentation.QueryViewModel
+import app.notekea.query.presentation.viewmodel.QueryViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module

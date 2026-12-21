@@ -36,7 +36,7 @@ import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.viewmodel.GraphViewModel
-import app.notekea.query.presentation.QueryViewModel
+import app.notekea.query.presentation.viewmodel.QueryViewModel
 import app.notekea.search.presentation.index.SearchIndexIntent
 import app.notekea.search.presentation.index.SearchIndexNotice
 import app.notekea.search.presentation.index.SearchIndexViewModel

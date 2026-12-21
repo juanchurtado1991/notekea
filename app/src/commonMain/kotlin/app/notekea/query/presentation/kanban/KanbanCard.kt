@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.kanban
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +26,9 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryCatalog
 import app.notekea.query.domain.QuerySort
 import app.notekea.query.domain.VaultQuery
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryPreviewData
+import app.notekea.query.presentation.model.QueryState
 import app.notekea.resources.Res
 import app.notekea.resources.query_add_filter
 import app.notekea.resources.query_columns

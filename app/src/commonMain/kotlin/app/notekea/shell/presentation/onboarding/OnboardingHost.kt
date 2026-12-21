@@ -17,9 +17,9 @@ import app.notekea.ai.presentation.ModelManagerViewModel
 import app.notekea.core.presentation.designsystem.components.NotekeaDialog
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.formatBytes
-import app.notekea.core.presentation.platform.LocalWindowLoading
 import app.notekea.resources.Res
 import app.notekea.resources.welcome_new_vault_default_name
+import app.notekea.shell.presentation.follow.LocalWindowLoading
 import app.notekea.vault.presentation.welcome.WelcomeIntent
 import app.notekea.vault.presentation.welcome.WelcomeViewModel
 import org.jetbrains.compose.resources.stringResource

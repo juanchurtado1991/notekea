@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.kanban
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -24,6 +24,13 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryValueKind
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryPreviewData
+import app.notekea.query.presentation.model.QueryState
+import app.notekea.query.presentation.model.QueryView
+import app.notekea.query.presentation.view.QueryBar
+import app.notekea.query.presentation.view.QueryDescribeField
+import app.notekea.query.presentation.view.QueryModelLine
 import app.notekea.resources.Res
 import app.notekea.resources.kanban_board
 import app.notekea.resources.kanban_columns

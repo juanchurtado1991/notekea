@@ -13,10 +13,10 @@ import app.notekea.editor.presentation.view.LocalQueryBlock
 import app.notekea.query.domain.QueryResult
 import app.notekea.query.domain.VaultQuery
 import app.notekea.query.presentation.QueryBlock
-import app.notekea.query.presentation.QueryEffect
-import app.notekea.query.presentation.QueryIntent
-import app.notekea.query.presentation.QueryNotice
-import app.notekea.query.presentation.QueryViewModel
+import app.notekea.query.presentation.model.QueryEffect
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryNotice
+import app.notekea.query.presentation.viewmodel.QueryViewModel
 import app.notekea.search.presentation.index.SearchIndexViewModel
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent

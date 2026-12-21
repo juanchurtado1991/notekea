@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaFieldFrame
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
@@ -29,7 +28,10 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryCatalog
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
+import app.notekea.query.domain.QueryRuleDrafts
 import app.notekea.query.domain.QueryValueKind
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.query_add_filter
 import app.notekea.resources.query_choose
@@ -41,16 +43,12 @@ import app.notekea.resources.query_value
 import app.notekea.resources.query_yes
 import org.jetbrains.compose.resources.stringResource
 
-private const val FALSE = "false"
 private const val POPUP_WIDTH_DP = 120
-private const val TRUE = "true"
-private val NEW_RULE = QueryFilter(condition = QueryCondition.IN_FOLDER)
-private val TAG_RULE = QueryFilter(condition = QueryCondition.HAS_TAG)
 
 /**
  * The query's filters as rules, one a row, as a Finder smart folder writes them. A rule
- * is edited in place and reaches the query only once it is whole, so the table never runs on half a rule; [isAdding]
- * shows a new one after the last. A value that does not fit its property is outlined in red and not taken.
+ * is edited in place and reaches the query only once it is whole ([QueryRuleDrafts] decides what a rule may be);
+ * [isAdding] shows a new one after the last. A value that does not fit its property is outlined in red and not taken.
  */
 @Composable
 internal fun QueryRules(
@@ -103,16 +101,18 @@ private fun QueryRule(
     filter: QueryFilter?,
     onAdd: (() -> Unit)?
 ) {
-    var draft by remember(filter) { mutableStateOf(value = filter ?: newRule(catalog = catalog)) }
+    var draft by remember(filter) {
+        mutableStateOf(value = filter ?: QueryRuleDrafts.newRule(catalog = catalog))
+    }
 
-    val kind = kindOf(filter = draft, catalog = catalog)
+    val kind = QueryRuleDrafts.kindOf(filter = draft, catalog = catalog)
 
     val change = { changed: QueryFilter ->
         draft = changed
 
-        val isReady = isWhole(
+        val isReady = QueryRuleDrafts.isWhole(
             filter = changed,
-            kind = kindOf(filter = changed, catalog = catalog)
+            kind = QueryRuleDrafts.kindOf(filter = changed, catalog = catalog)
         )
 
         if (changed != filter && isReady) onWhole(changed)
@@ -182,27 +182,19 @@ private fun fieldSections(
     draft: QueryFilter,
     onChange: (QueryFilter) -> Unit
 ): List<List<NotekeaMenuItem>> {
-    val isChosen = { field: QueryFilter ->
-        if (field.condition.needsProperty) {
-            field.property == draft.property
-        } else {
-            field.condition == draft.condition
-        }
-    }
-
     val choose = { field: QueryFilter ->
-        if (!isChosen(field)) onChange(field)
+        if (!QueryRuleDrafts.isSameField(field = field, draft = draft)) onChange(field)
     }
 
     val noteItems = listOfNotNull(
         NotekeaMenuItem(
             label = stringResource(resource = Res.string.query_filter_folder),
-            onClick = { choose(NEW_RULE) },
+            onClick = { choose(QueryRuleDrafts.FOLDER_RULE) },
             isChecked = draft.condition == QueryCondition.IN_FOLDER
         ).takeIf { catalog.folders.isNotEmpty() },
         NotekeaMenuItem(
             label = stringResource(resource = Res.string.query_filter_tag),
-            onClick = { choose(TAG_RULE) },
+            onClick = { choose(QueryRuleDrafts.TAG_RULE) },
             isChecked = draft.condition == QueryCondition.HAS_TAG
         ).takeIf { catalog.tags.isNotEmpty() }
     )
@@ -210,14 +202,7 @@ private fun fieldSections(
     val keyItems = catalog.keys.map { key ->
         NotekeaMenuItem(
             label = key.name,
-            onClick = {
-                choose(
-                    QueryFilter(
-                        condition = key.kind.conditions.first(),
-                        property = key.name
-                    )
-                )
-            },
+            onClick = { choose(QueryRuleDrafts.ruleOn(key = key)) },
             isChecked = draft.property == key.name
         )
     }
@@ -232,20 +217,12 @@ private fun conditionItems(
     kind: QueryValueKind,
     onChange: (QueryFilter) -> Unit
 ): List<NotekeaMenuItem> {
-    val conditions = if (draft.condition.needsProperty) kind.conditions else listOf(draft.condition)
-
-    return conditions.map { condition ->
-        fun choose() {
-            val value = draft.value.takeIf { condition.needsValue }.orEmpty()
-
-            onChange(
-                draft.copy(condition = condition, value = value)
-            )
-        }
-
+    return QueryRuleDrafts.conditionsOf(draft = draft, kind = kind).map { condition ->
         NotekeaMenuItem(
             label = conditionLabel(condition = condition),
-            onClick = { choose() },
+            onClick = {
+                onChange(QueryRuleDrafts.withCondition(draft = draft, condition = condition))
+            },
             isChecked = condition == draft.condition
         )
     }
@@ -322,8 +299,8 @@ private fun CheckboxValue(value: String, onChoose: (String) -> Unit) {
     val no = stringResource(resource = Res.string.query_no)
 
     val text = when (value) {
-        TRUE -> yes
-        FALSE -> no
+        QueryRuleDrafts.TRUE -> yes
+        QueryRuleDrafts.FALSE -> no
         else -> stringResource(resource = Res.string.query_choose)
     }
 
@@ -333,13 +310,13 @@ private fun CheckboxValue(value: String, onChoose: (String) -> Unit) {
             listOf(
                 NotekeaMenuItem(
                     label = yes,
-                    onClick = { onChoose(TRUE) },
-                    isChecked = value == TRUE
+                    onClick = { onChoose(QueryRuleDrafts.TRUE) },
+                    isChecked = value == QueryRuleDrafts.TRUE
                 ),
                 NotekeaMenuItem(
                     label = no,
-                    onClick = { onChoose(FALSE) },
-                    isChecked = value == FALSE
+                    onClick = { onChoose(QueryRuleDrafts.FALSE) },
+                    isChecked = value == QueryRuleDrafts.FALSE
                 )
             )
         ),
@@ -355,64 +332,9 @@ private fun TypedValue(value: String, kind: QueryValueKind, onCommit: (String) -
             onCommit = { onCommit(it.trim()) },
             placeholder = stringResource(resource = Res.string.query_value),
             isValid = {
-                it.isBlank() || fits(text = it.trim(), kind = kind)
+                it.isBlank() || QueryRuleDrafts.fits(text = it.trim(), kind = kind)
             }
         )
-    }
-}
-
-/** Where a rule starts: on the first of Folder, Tag and the properties that the vault has any of. */
-private fun newRule(catalog: QueryCatalog): QueryFilter {
-    val key = catalog.keys.firstOrNull()
-
-    return when {
-        catalog.folders.isNotEmpty() -> {
-            NEW_RULE
-        }
-
-        catalog.tags.isNotEmpty() -> {
-            TAG_RULE
-        }
-
-        key != null -> {
-            QueryFilter(
-                condition = key.kind.conditions.first(),
-                property = key.name
-            )
-        }
-
-        else -> {
-            NEW_RULE
-        }
-    }
-}
-
-private fun kindOf(filter: QueryFilter, catalog: QueryCatalog): QueryValueKind = catalog
-    .keys
-    .firstOrNull { it.name == filter.property }
-    ?.kind ?: QueryValueKind.TEXT
-
-private fun isWhole(
-    filter: QueryFilter,
-    kind: QueryValueKind
-): Boolean = !filter.condition.needsValue ||
-    (filter.value.isNotBlank() && fits(text = filter.value, kind = kind))
-
-private fun fits(text: String, kind: QueryValueKind): Boolean = when (kind) {
-    QueryValueKind.NUMBER -> {
-        text.toDoubleOrNull() != null
-    }
-
-    QueryValueKind.DATE -> {
-        MomentFormat().parseDate(text = text, pattern = MomentFormat.ISO_DATE) != null
-    }
-
-    QueryValueKind.CHECKBOX -> {
-        text == TRUE || text == FALSE
-    }
-
-    QueryValueKind.TEXT -> {
-        true
     }
 }
 

@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.kanban
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -10,6 +10,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.query.domain.VaultQuery
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryPreviewData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

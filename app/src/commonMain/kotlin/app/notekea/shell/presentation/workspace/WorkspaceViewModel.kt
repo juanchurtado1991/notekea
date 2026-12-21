@@ -11,7 +11,6 @@ import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.core.presentation.designsystem.images.scaledToCover
 import app.notekea.shell.domain.Workspace
-import app.notekea.tree.presentation.viewmodel.TreeFilePreviews
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex

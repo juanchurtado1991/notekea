@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.kanban
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
