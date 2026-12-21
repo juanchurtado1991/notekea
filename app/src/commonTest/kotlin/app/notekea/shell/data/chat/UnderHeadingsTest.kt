@@ -55,8 +55,8 @@ class UnderHeadingsTest {
         )
     }
 
-    // The ninth review of 2026-12-20: a row with a wiki link's or an embed's pipe stopped the walk up the table, and a
-    // header on a list item's line was no row, so the rule under the table was a title and `- new` went inside it.
+    // The ninth review of 2026-12-20 found these read as a title, `- new` inside the table. As the base reads them
+    // again since the thirteenth, a line that opens with a pipe is no title's words: the section runs past the rule.
     @Test
     fun `a table with a link's pipe or an item's header ends at its rule, the section past it`() {
         val tables = listOf(
@@ -76,8 +76,8 @@ class UnderHeadingsTest {
         )
     }
 
-    // The ninth review of 2026-12-20: every line walked up the table above it, so a long table took seconds. The walk
-    // runs only over an underline now: 5000 rows place at once (about 7 s before, well under 1 s now).
+    // The ninth review of 2026-12-20: every line walked up the table above it, so a long table took seconds. No line
+    // walks a table since the thirteenth (the base's reading): 5000 rows place at once.
     @Test
     fun `a long table is read once, not once per row`() {
         val rows = (1..LONG_TABLE).joinToString(separator = "") { "| [[Item $it]] | $it |\n" }
@@ -86,6 +86,32 @@ class UnderHeadingsTest {
         val text = placed(before = before, added = "## Budget\n- new")
         assertTrue(actual = "$rows---\n- new\n" in text)
         assertTrue(actual = mark.elapsedNow() < LONG_TABLE_TIME)
+    }
+
+    // The base's reading (a76cab840), the sub-cases of tests the thirteenth review deleted that hold as CommonMark
+    // and GFM read them: dashes under a table or a list's lazy row are a rule, a title after indented code starts
+    // below the code. Left out, the base's bug of a title of several lines and of indented code over dashes
+    // (docs/code-review-2026-12-20.md, fourteenth review), and a quote's lazy line, a limit of the base.
+    @Test
+    fun `the base's reading, a rule under a table or a lazy row ends no section, a title after code starts below it`() {
+        val rules = listOf(
+            "- item\n| 1 | 2\n---\nbody",
+            "a | b\n| - | - |\n| 1 | 2 |\n---\nbody"
+        )
+
+        val titles = listOf(
+            "    npm run build\n" to "Release\n---\nbody",
+            "Steps:\n\n    make build\n" to "Release\n---\nbody"
+        )
+
+        assertEquals(
+            expected = rules.map { "## Plan\n$it\n- new\n" } +
+                titles.map { (above, title) -> "## Plan\n$above- new\n\n$title" },
+            actual = rules.map { placed(before = "## Plan\n$it", added = "## Plan\n- new") } +
+                titles.map { (above, title) ->
+                    placed(before = "## Plan\n$above$title", added = "## Plan\n- new")
+                }
+        )
     }
 
     private fun placed(before: String, added: String): String = UnderHeadings.placed(
