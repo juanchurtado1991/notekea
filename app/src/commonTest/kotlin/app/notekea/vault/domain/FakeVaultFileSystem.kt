@@ -10,10 +10,13 @@ class FakeVaultFileSystem : VaultFileSystem {
     val folders = mutableMapOf<String, FolderAccess>()
     val filled = mutableSetOf<String>()
     val discarded = mutableListOf<String>()
+    val emptied = mutableListOf<String>()
     var createFailure: VaultError? = null
     var suggestedParent = DEFAULT_PARENT
 
     override suspend fun access(path: String): FolderAccess = folders[path] ?: FolderAccess.MISSING
+
+    override fun childPath(parentPath: String, name: String): String = parentPath + SEPARATOR + name
 
     override suspend fun createFolder(
         parentPath: String,
@@ -23,7 +26,7 @@ class FakeVaultFileSystem : VaultFileSystem {
             return Outcome.Failure(error = it)
         }
 
-        val path = parentPath + SEPARATOR + name
+        val path = childPath(parentPath = parentPath, name = name)
 
         if (path in filled) {
             return Outcome.Failure(error = VaultError.FolderAlreadyExists(path = path))
@@ -34,9 +37,13 @@ class FakeVaultFileSystem : VaultFileSystem {
         return Outcome.Success(value = path)
     }
 
-    override suspend fun discardImport(path: String) {
-        discarded += path
-        folders -= path
+    override suspend fun discardImport(path: String, keepFolder: Boolean) {
+        if (keepFolder) {
+            emptied += path
+        } else {
+            discarded += path
+            folders -= path
+        }
     }
 
     override suspend fun suggestedParentFolder(): String = suggestedParent

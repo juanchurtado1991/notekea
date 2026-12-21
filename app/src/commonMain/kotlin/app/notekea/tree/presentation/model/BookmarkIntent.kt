@@ -19,6 +19,9 @@ sealed interface BookmarkIntent : VaultTreeIntent {
     /** A bookmark was clicked: its entry is selected in the tree and opens in a tab. */
     data class OnClick(val path: RelativePath) : BookmarkIntent
 
+    /** Something else (the chat) changed the saved bookmarks: the list is read again. */
+    data object OnStoreChange : BookmarkIntent
+
     /** The Bookmarks section's header: folds or unfolds the list. */
     data object OnSectionToggle : BookmarkIntent
 }

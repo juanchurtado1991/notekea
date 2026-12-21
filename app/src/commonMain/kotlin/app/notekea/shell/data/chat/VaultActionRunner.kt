@@ -26,6 +26,7 @@ import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
+import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.MoveEntryUseCase
@@ -53,13 +54,16 @@ class VaultActionRunner(
     private val applyLinkUpdates: ApplyLinkUpdatesUseCase,
     private val applyTemplate: ApplyTemplateUseCase,
     private val openDailyNote: OpenDailyNoteUseCase,
-    private val bookmarkStore: BookmarkStore,
+    bookmarkStore: BookmarkStore,
     private val trash: Trash,
     private val finder: VaultActionFinder,
     private val appearanceStore: AppearanceStore,
-    private val newNoteDefaults: NewNoteDefaults? = null
+    private val newNoteDefaults: NewNoteDefaults? = null,
+    vaultChanges: ChatVaultChanges = ChatVaultChanges()
 ) : ActionRunner {
     private val lock = Mutex()
+
+    private val reporter = ChatChangeReporter(bookmarkStore = bookmarkStore, changes = vaultChanges)
 
     private val moves = EntryMoves(
         noteFileOperations = noteFileOperations,
@@ -71,7 +75,8 @@ class VaultActionRunner(
         ),
         updateLinksAfterRename = updateLinksAfterRename,
         moveEntry = moveEntry,
-        trash = trash
+        trash = trash,
+        reporter = reporter
     )
 
     private val journals = mutableMapOf<Long, ActionJournal>()
@@ -264,7 +269,7 @@ class VaultActionRunner(
         }
 
         ActionKind.BOOKMARK -> {
-            bookmark(vaultPath = vaultPath, step = step, journal = writer.journal)
+            reporter.bookmarked(vaultPath = vaultPath, step = step, journal = writer.journal)
         }
 
         ActionKind.CREATE_FOLDER -> {
@@ -276,7 +281,7 @@ class VaultActionRunner(
         }
 
         ActionKind.MOVE -> {
-            moves.move(vaultPath = vaultPath, step = step, journal = writer.journal)
+            moves.move(vaultPath = vaultPath, step = step, writer = writer)
         }
 
         ActionKind.TRASH -> {
@@ -387,38 +392,6 @@ class VaultActionRunner(
         }
 
         return writer.append(notes = step.notes, text = text)
-    }
-
-    private suspend fun bookmark(
-        vaultPath: String,
-        step: ActionStep,
-        journal: ActionJournal
-    ): Outcome<Unit, ActionProblem> {
-        val before = bookmarkStore.read(vaultPath = vaultPath)
-
-        val wanted = (step.notes + listOfNotNull(step.folder)).filterNot {
-            it in before
-        }
-
-        bookmarkStore.write(
-            vaultPath = vaultPath,
-            bookmarks = wanted.fold(before) { marks, path -> marks.toggled(path) }
-        )
-
-        journal.undoSteps += { path ->
-            val now = bookmarkStore.read(vaultPath = path)
-
-            val added = wanted.filter {
-                it in now
-            }
-
-            bookmarkStore.write(
-                vaultPath = path,
-                bookmarks = added.fold(now) { marks, mark -> marks.toggled(mark) }
-            )
-        }
-
-        return Outcome.Success(value = Unit)
     }
 
     private companion object {

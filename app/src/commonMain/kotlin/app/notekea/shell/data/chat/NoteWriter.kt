@@ -94,8 +94,8 @@ internal class NoteWriter(
 
     suspend fun createFolder(folder: RelativePath): Outcome<Unit, ActionProblem> {
         // A folder named "../.." would be made outside the vault.
-        val outside = ActionProblem.UnknownFolder(folder.value)
-        if (!folder.isInside) return Outcome.Failure(error = outside)
+        val unmade = ActionProblem.UnknownFolder(folder.value)
+        if (!folder.isInside) return Outcome.Failure(error = unmade)
 
         // The folders above it too, from the top: a new folder typed "Frogs/Tadpoles" is made with Frogs.
         val missing = generateSequence(seed = folder) { it.parent }
@@ -104,8 +104,10 @@ internal class NoteWriter(
             .asReversed()
             .filterNot { noteFileOperations.exists(vaultPath = vaultPath, path = it) }
 
+        // A folder not made fails the step, which said done with no folder (code review 2026-12-11).
         missing.forEach {
-            noteFileOperations.createFolder(vaultPath = vaultPath, path = it)
+            val made = noteFileOperations.createFolder(vaultPath = vaultPath, path = it)
+            if (made is Outcome.Failure) return Outcome.Failure(error = unmade)
             journal.createdFolders += it
         }
 
@@ -298,19 +300,27 @@ internal class NoteWriter(
     }
 
     // A note that cannot be read fails the plan: a tag on a note moved away was written nowhere, and said done (A6).
+    // A property not written (the note changed meanwhile, or the disk refused) fails it too (code review 2026-12-11);
+    // a tag gives no answer for that, as it gives none for a tag the note already had.
     suspend fun setProperty(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.notes.forEach { path ->
+            val name = path.nameWithoutExtension
+
             noteContentStore.read(
                 vaultPath = vaultPath,
                 path = path
-            ) ?: return Outcome.Failure(ActionProblem.UnknownNote(name = path.nameWithoutExtension))
+            ) ?: return Outcome.Failure(ActionProblem.UnknownNote(name = name))
 
-            finder.setProperty(
+            val written = finder.setProperty(
                 vaultPath = vaultPath,
                 step = step,
                 path = path,
                 notes = notes
-            )?.let { record(rewrite = it) }
+            )
+
+            val isRefused = written == null && step.kind != ActionKind.ADD_TAG
+            if (isRefused) return Outcome.Failure(ActionProblem.NoteChanged(name))
+            written?.let { record(rewrite = it) }
         }
 
         return Outcome.Success(value = Unit)
@@ -343,15 +353,20 @@ internal class NoteWriter(
         }
     }
 
-    /** Keeps a change already written, so Undo writes it back unless the note changed again. */
+    /**
+     * Keeps a change already written, so Undo writes it back unless the note changed again; one not written back is
+     * a step of Undo that failed, never counted as done (code review 2026-12-11).
+     */
     private fun record(rewrite: NoteRewrite) {
         journal.changed += rewrite.path
 
         journal.undoSteps += { vault ->
-            applyLinkUpdates.ifUnchanged(
+            val written = applyLinkUpdates.ifUnchanged(
                 vaultPath = vault,
                 rewrite = rewrite.reversed()
             )
+
+            if (written == null) throw UndoFailed()
         }
     }
 }

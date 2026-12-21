@@ -22,6 +22,7 @@ import app.notekea.shell.data.chat.SourceSitesForChat
 import app.notekea.shell.data.chat.SuggestionsForChat
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
+import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.shell.domain.GetNoteCoverUseCase
 import app.notekea.shell.domain.GetSidePanelUseCase
 import app.notekea.shell.domain.SaveSidePanelUseCase
@@ -113,6 +114,9 @@ val shellModule = module {
     }
 
     single<VaultImporter> { SyncVaultImporter(vaultSyncs = get()) }
+
+    // One for the app, as the runner is: the chat's moves reach the window of their vault (code review 2026-12-11).
+    single { ChatVaultChanges() }
 
     singleOf(::VaultActionRunner) bind ActionRunner::class
 

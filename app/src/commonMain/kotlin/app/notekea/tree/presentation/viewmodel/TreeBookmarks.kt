@@ -8,8 +8,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The vault's bookmarks: read when the vault opens, changed by the sidebar, the star and the
- * renames and deletions of their entries, and saved after every change, one save at a time.
+ * The vault's bookmarks, changed by the sidebar, the star and their entries' renames and deletions, saved one change
+ * at a time. A change is made to the saved list as it is then, never to the copy shown: the chat writes bookmarks
+ * too, and saving the copy lost them (code review 2026-12-11).
  */
 internal class TreeBookmarks(
     private val host: TreeHost,
@@ -17,6 +18,7 @@ internal class TreeBookmarks(
     private val bookmarkStore: BookmarkStore
 ) {
     private val saving = Mutex()
+    private var pending = 0
 
     suspend fun load() {
         val bookmarks = bookmarkStore.read(vaultPath = vaultPath)
@@ -41,24 +43,45 @@ internal class TreeBookmarks(
                 host.reveal(path = intent.path)
             }
 
+            BookmarkIntent.OnStoreChange -> {
+                change { it }
+            }
+
             BookmarkIntent.OnSectionToggle -> {
                 host.reduce { it.copy(isBookmarksExpanded = !it.isBookmarksExpanded) }
             }
         }
     }
 
-    /** Changes the bookmarks and saves them, one save at a time, each writing the latest ones. */
+    /**
+     * Changes the bookmarks: shown at once, then made to the saved ones and saved, one save at a
+     * time; the list shown becomes the saved one when no other change waits.
+     */
     fun change(transform: (Bookmarks) -> Bookmarks) {
-        val before = host.state.value.bookmarks
-
         host.reduce { it.copy(bookmarks = transform(it.bookmarks)) }
-
-        if (host.state.value.bookmarks == before) return
+        pending++
 
         host.launch {
-            saving.withLock {
-                bookmarkStore.write(vaultPath = vaultPath, bookmarks = host.state.value.bookmarks)
+            val changed = saving.withLock {
+                try {
+                    saved(transform = transform)
+                } finally {
+                    pending--
+                }
             }
+
+            if (pending == 0) host.reduce { it.copy(bookmarks = changed) }
         }
+    }
+
+    private suspend fun saved(transform: (Bookmarks) -> Bookmarks): Bookmarks {
+        val stored = bookmarkStore.read(vaultPath = vaultPath)
+        val changed = transform(stored)
+
+        if (changed != stored) {
+            bookmarkStore.write(vaultPath = vaultPath, bookmarks = changed)
+        }
+
+        return changed
     }
 }

@@ -17,18 +17,9 @@ class RenameEntryUseCase(
         path: RelativePath,
         newName: String
     ): Outcome<RelativePath, NotesError> {
-        val trimmed = newName.trim()
-
-        val baseName = if (path.isMarkdown) {
-            trimmed.removeSuffixIgnoringCase(suffix = RelativePath.MARKDOWN_EXTENSION)
-        } else {
-            trimmed
-        }
-
-        val fileName =
-            if (path.isMarkdown) baseName.trimEnd() + RelativePath.MARKDOWN_EXTENSION else baseName
-
-        val target = path.folder.child(name = fileName)
+        val baseName = baseNameOf(path = path, newName = newName)
+        val target = targetOf(path = path, newName = newName)
+        val fileName = target.name
 
         return when {
             !validateFileName(name = baseName.trimEnd()) || !validateFileName(name = fileName) -> {
@@ -61,12 +52,31 @@ class RenameEntryUseCase(
         to = target
     ).map { target }
 
-    private fun String.removeSuffixIgnoringCase(suffix: String): String {
-        val hasSuffix = endsWith(suffix = suffix, ignoreCase = true)
-        return if (hasSuffix) dropLast(n = suffix.length) else this
-    }
-
     companion object {
         private const val HIDDEN_PREFIX = "."
+
+        /** Where [path] renamed to [newName] goes: in its folder, a note's `.md` added once. */
+        fun targetOf(path: RelativePath, newName: String): RelativePath {
+            val baseName = baseNameOf(path = path, newName = newName)
+
+            val fileName = if (path.isMarkdown) {
+                baseName.trimEnd() + RelativePath.MARKDOWN_EXTENSION
+            } else {
+                baseName
+            }
+
+            return path.folder.child(name = fileName)
+        }
+
+        private fun baseNameOf(path: RelativePath, newName: String): String {
+            val trimmed = newName.trim()
+            if (!path.isMarkdown) return trimmed
+            return trimmed.removeSuffixIgnoringCase(suffix = RelativePath.MARKDOWN_EXTENSION)
+        }
+
+        private fun String.removeSuffixIgnoringCase(suffix: String): String {
+            val hasSuffix = endsWith(suffix = suffix, ignoreCase = true)
+            return if (hasSuffix) dropLast(n = suffix.length) else this
+        }
     }
 }

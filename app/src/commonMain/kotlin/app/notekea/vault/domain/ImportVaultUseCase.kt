@@ -2,7 +2,6 @@ package app.notekea.vault.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.ValidateFileNameUseCase
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
@@ -33,6 +32,11 @@ class ImportVaultUseCase(
         val isNamed = validateFileName(name = folderName)
         if (!isNamed) return Outcome.Failure(error = VaultError.InvalidName)
 
+        // A folder the person already had (empty) is emptied again on failure, never removed (code review 2026-12-11).
+        val existed = vaultFileSystem.access(
+            path = vaultFileSystem.childPath(parentPath = parentPath, name = folderName)
+        ) != FolderAccess.MISSING
+
         val folder = when (
             val created = vaultFileSystem.createFolder(parentPath = parentPath, name = folderName)
         ) {
@@ -46,14 +50,19 @@ class ImportVaultUseCase(
                 remoteUrl = address,
                 token = token?.trim()?.takeIf { it.isNotEmpty() }
             )
-        } catch (cancelled: CancellationException) {
-            // Cancelled half way: the folder made for it goes too, so the same name can be used again.
-            withContext(context = NonCancellable) { vaultFileSystem.discardImport(path = folder) }
-            throw cancelled
+        } catch (thrown: Throwable) {
+            // Cancelled or broken half way: what was brought goes too, so the same name can be used again. Any
+            // throwable, not only a cancellation, or a crash in the importer left a half vault (code review
+            // 2026-12-11).
+            withContext(context = NonCancellable) {
+                vaultFileSystem.discardImport(path = folder, keepFolder = existed)
+            }
+
+            throw thrown
         }
 
         if (imported is Outcome.Failure) {
-            vaultFileSystem.discardImport(path = folder)
+            vaultFileSystem.discardImport(path = folder, keepFolder = existed)
             return imported
         }
 
