@@ -133,16 +133,15 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             "the whole path of the one the task means, or with each when it means them all."
     }
 
-    // The folders [where] names: the one at that path, else those whose last name it is.
+    // The folders [where] names: the one at that path, else those whose path ends with its folder names, whole
+    // names only: "Projects/Web" is Work/Projects/Web, "Web" both Projects/Web and Archive/Web, "eb" neither.
     private fun foldersNamed(where: String, notes: Collection<NoteEntry>): List<String> {
         val wanted = where.trim('/')
         val folders = notes.flatMap { foldersOf(path = it.file.path.value) }.distinct()
         val atPath = folders.filter { it.equals(other = wanted, ignoreCase = true) }
 
         return atPath.ifEmpty {
-            folders.filter {
-                it.substringAfterLast(delimiter = '/').equals(other = wanted, ignoreCase = true)
-            }
+            folders.filter { it.endsWith(suffix = "/$wanted", ignoreCase = true) }
         }
     }
 
