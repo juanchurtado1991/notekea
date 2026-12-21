@@ -185,6 +185,11 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 why = "an HTML code element's language class, c# too"
             ),
             KeptApart(
+                file = "PageCited",
+                declaration = "EMOJI_FORM",
+                why = "an emoji's keycap, whose bases are a digit, # and *"
+            ),
+            KeptApart(
                 file = "CommandSystemMotion",
                 declaration = "isReduced",
                 why = "a gsettings reply, <false>"
