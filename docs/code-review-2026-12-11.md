@@ -23,9 +23,11 @@ Below, **kept** says where the fix lives now; **dropped** says what on main alre
 
 - Kept: `change_line` never takes a shorter line found inside the new text as the line changed (`LineMatch`, the
   new text means a line only as written); a change of the open note stays beside one of named notes
-  (`ChangeChecks.corrected`); a folder name two folders share is asked by its path in a count (`count`); a "none" the
-  task writes is a value (`ChangeMisuse.isWritten`); a task box written alone takes the old line's box (`LineEdit`
-  with core's `LineMarks`); a new line of several lines is refused whichever argument holds it.
+  (`ChangeChecks.corrected`); a folder name two folders share is asked by its path in a count (`count`), a folder
+  still found by the last names of its path, whole names only ("Projects/Web" is Work/Projects/Web; the first replay
+  took only a whole path or a last name); a "none" the task writes is a value (`ChangeMisuse.isWritten`); a task box
+  written alone takes the old line's box (`LineEdit` with core's `LineMarks`); a new line of several lines is refused
+  whichever argument holds it.
 - Dropped: pasted or dictated text kept as written (review 2026-12-19 T4, `Drafted.isKept`; a dictated note stays
   cleaned by that later choice); lines matched by whole words (`TaskMatch.holdsWhole`); a note named by whole words
   of its name (`PointedNote.isNamed`); a shared folder name in moves (`ActionProblem.SharedName`); `[[Note.md]]` and
