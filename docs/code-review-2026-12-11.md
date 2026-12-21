@@ -39,9 +39,10 @@ Below, **kept** says where the fix lives now; **dropped** says what on main alre
   error ends an installation failed (`CoroutineModelInstaller`, `ModelFiles.missing`); three-digit decimals are no
   thousands in sums (`SumsChecked`); NOT_FOUND counts only alone, never quoted from code (`AnswerPrompt`, with a new
   core `MarkdownCode` instead of the original's chat-side copy); only the brackets a dropped link left go
-  (`AnswerLinks`); a question asked before the history is read keeps it (`ChatKeeping.FIRST_NEW_ID`); `args[1]` is
-  no citation (`AnswerCitations`); the Spanish strings match the English ones (`StringResourcesTest`, in the core
-  commit).
+  (`AnswerLinks`); a question asked before the history is read keeps it (`ChatKeeping.FIRST_NEW_ID`); an index of a
+  name written as code is no citation, one glued to a plain word still is, by one rule the check, the drawing and the
+  follow-ups read (`CitationMarks`; the first replay skipped every glued `[n]`, so a stopped answer drew "coast[1]" as
+  another source); the Spanish strings match the English ones (`StringResourcesTest`, in the core commit).
 - Dropped: a follow-up that fails puts the waiting card back (review 2026-12-19 P2, `ChatAnswering`,
   `ReplacedCardTest`); a model failing on clipped pages ends the turn with Retry (`ChatSiteSearch`, `ClipEndsTest`);
   one compaction at a time (`ChatKeeping.compactIfIdle`, `CompactionOnceTest`).
