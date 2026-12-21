@@ -165,6 +165,8 @@ import app.notekea.resources.chat_problem_not_in_notes
 import app.notekea.resources.chat_problem_not_in_notes_es
 import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_not_kept_es
+import app.notekea.resources.chat_problem_not_written
+import app.notekea.resources.chat_problem_not_written_es
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
 import app.notekea.resources.chat_problem_note_changed_es
@@ -237,6 +239,7 @@ internal val GENERAL_SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_problem_not_in_notes to Res.string.chat_problem_not_in_notes_es,
     Res.string.chat_problem_not_kept to Res.string.chat_problem_not_kept_es,
     Res.string.chat_problem_note_changed to Res.string.chat_problem_note_changed_es,
+    Res.string.chat_problem_not_written to Res.string.chat_problem_not_written_es,
     Res.string.chat_action_clip_url to Res.string.chat_action_clip_url_es,
     Res.string.chat_step_clipping to Res.string.chat_step_clipping_es,
     Res.string.chat_step_finding to Res.string.chat_step_finding_es,

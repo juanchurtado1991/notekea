@@ -16,19 +16,9 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
         val originals = mutableMapOf<RelativePath, String>()
 
         rewrites.forEach { rewrite ->
-            val isUnchanged = noteContentStore.read(
-                vaultPath = vaultPath,
-                path = rewrite.path
-            ) == rewrite.original
+            val written = writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite)
 
-            val written = isUnchanged &&
-                noteContentStore.write(
-                    vaultPath = vaultPath,
-                    path = rewrite.path,
-                    content = rewrite.updated
-                ) is Outcome.Success
-
-            if (written) {
+            if (written is Outcome.Success) {
                 updated += rewrite.path
                 originals.getOrPut(key = rewrite.path) { rewrite.original }
             } else {
@@ -46,7 +36,30 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
     suspend fun ifUnchanged(
         vaultPath: String,
         rewrite: NoteRewrite
-    ): NoteRewrite? = rewrite.takeIf {
-        it.path in invoke(vaultPath = vaultPath, rewrites = listOf(it)).updated
+    ): NoteRewrite? = writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite).valueOrNull()
+
+    /**
+     * One note's [rewrite] written only while the note is as it was read, with why it was not: the note changed
+     * meanwhile, or the disk refused the write.
+     */
+    suspend fun writeIfUnchanged(
+        vaultPath: String,
+        rewrite: NoteRewrite
+    ): Outcome<NoteRewrite, RewriteProblem> {
+        val now = noteContentStore.read(vaultPath = vaultPath, path = rewrite.path)
+
+        if (now != rewrite.original) return Outcome.Failure(error = RewriteProblem.Changed)
+
+        val written = noteContentStore.write(
+            vaultPath = vaultPath,
+            path = rewrite.path,
+            content = rewrite.updated
+        )
+
+        return if (written is Outcome.Success) {
+            Outcome.Success(value = rewrite)
+        } else {
+            Outcome.Failure(error = RewriteProblem.NotWritten)
+        }
     }
 }
