@@ -18,6 +18,17 @@ class SeparatorTrustTest {
         assertEquals(expected = emptyList(), actual = flagged)
     }
 
+    // The twenty-first review: a word after a bang (`!inside`) is no `!in`.
+    @Test
+    fun `a bang before a word that starts with in is no negated in`() {
+        val texts = KotlinSource(source = "val a = !inside && x !in y").tokens.map { it.text }
+
+        assertEquals(
+            expected = listOf("val", "a", "=", "!", "inside", "&&", "x", "!in", "y"),
+            actual = texts
+        )
+    }
+
     private fun copiesOf(source: String): List<GrammarCopy> =
         GrammarCopies(source = "package app.p\n$source", core = CORE).copies()
 
@@ -30,7 +41,9 @@ class SeparatorTrustTest {
                 "package app.notekea.core.domain.markdown.sub\nobject SubSyntax {\n" +
                     "    const val CELL_SEPARATOR = \"|\"\n}",
                 "package app.notekea.core.domain.markdown\nobject MarkdownSyntax {\n" +
-                    "    const val TABLE_COLUMN = \"|\"\n}"
+                    "    const val TABLE_COLUMN = \"|\"\n}",
+                "package app.ext\nclass Outer {\n    class Inner {\n        companion object {\n            const val SEPARATOR = \"|\"\n        }\n    }\n    object Nested {\n        const val SEPARATOR = \"|\"\n    }\n}",
+                "package app.ext\nobject Md {\n    val SEPARATOR = \"|\"\n}\nobject Ids {\n    const val SEPARATOR = \"|\"\n}"
             )
         )
 
@@ -80,10 +93,35 @@ class SeparatorTrustTest {
             "fun f(l: String, a: Boolean, b: Boolean) = l.split(if (a) \",\" else if (b) \";\" else \"|\")",
             "fun f(l: String, a: Boolean) = l.substringBefore(if (a) \"|\" else \",\")",
             "fun f(l: String, a: Boolean) = l.substringBefore(delimiter = if (a) \"|\" else \",\")",
-            "fun f(l: String, a: Boolean) = l.trim(if (a) '*' else ' ')"
+            "fun f(l: String, a: Boolean) = l.trim(if (a) '*' else ' ')",
+            // The twenty-first review: a trailing lambda ends a name, a separator shadowed or declared twice, a typed
+            // collection or a getter, `this.`, a trim by a predicate.
+            "object A {\n    const val PIPE = \"|\"\n    fun f(l: String) = l.split(PIPE.ifEmpty { \",\" })\n}",
+            "object A {\n    const val SEPARATOR = \"|\"\n    fun f(l: String) = l.split(SEPARATOR.let { it })\n}",
+            "object A {\n    const val PIPE = \"|\"\n    fun f(l: String) = l.split(PIPE.also { println(it) })\n}",
+            "object A {\n    const val PIPE = \"|\"\n    fun f(l: String, b: Boolean) = l.substringBefore(PIPE.takeIf { b } ?: \",\")\n}",
+            "import app.ext.Rows\nfun f(l: String) = l.split(Rows.PIPE.let { it })",
+            "object A {\n    const val STAR = '*'\n    fun f(l: String) = l.trim(STAR.let { it })\n}",
+            "object A {\n    const val PIPE = \"|\"\n    fun f(l: String) = PIPE.let { it } in l\n}",
+            "fun f(l: String) = l.split(\"|\".let { it })",
+            "fun f(l: String) = l.split(\"|\".also { println(it) })",
+            "fun f(l: String) = l.split('|'.code.toChar())",
+            "class A {\n    fun f(l: String): List<String> {\n        val SEPARATOR = \"|\"\n        return l.split(SEPARATOR)\n    }\n    companion object {\n        const val SEPARATOR = \"|\"\n    }\n}",
+            "object Md {\n    val SEPARATOR = \"|\"\n    fun f(l: String) = l.split(SEPARATOR)\n}\nobject Ids {\n    const val SEPARATOR = \"|\"\n}",
+            "import app.ext.Md\nfun f(l: String) = l.split(Md.SEPARATOR)",
+            "import app.ext.Outer\nfun f(l: String) = l.split(Outer.Inner.SEPARATOR.toString())",
+            "object A {\n    val SEPARATORS: List<String> = listOf(\"|\")\n    fun f(l: String) = l.split(*SEPARATORS.toTypedArray())\n}",
+            "val SEPARATORS: List<String> = listOf(\"|\")\nfun f(l: String) = l.split(*SEPARATORS.toTypedArray())",
+            "object A {\n    private val SEPARATORS: Set<String> = setOf(\"|\")\n    fun f(l: String) = l.split(SEPARATORS.first())\n}",
+            "interface I {\n    val SEPARATOR: String get() = \"|\"\n    fun f(l: String) = l.split(SEPARATOR)\n}",
+            "object A {\n    val SEPARATOR = \"|\"\n    fun f(l: String) = l.split(this.SEPARATOR)\n}",
+            "fun f(l: String) = l.trimStart { it == '*' }",
+            "object A {\n    val SEPARATOR: String\n        = \"|\"\n    fun f(l: String) = l.split(SEPARATOR)\n}",
+            "fun f(l: String) = l.trim { it == '[' || it == ']' }"
         )
 
-        // A trusted separator's name alone: `const` or at the file's top, outside core, named so, set to a literal.
+        // A trusted separator's name alone: `const` or at the file's top, outside core, named so, set to a literal;
+        // and what reads no mark.
         val SEPARATORS = listOf(
             "import app.ext.Rows.SEPARATOR as S\nfun f(l: String) = l.split(S)",
             "import app.ext.Rows\nfun f(l: String) = l.split(Rows.SEPARATOR)",
@@ -103,7 +141,20 @@ class SeparatorTrustTest {
                 "fun f(l: String) = l.substringAfter(delimiter = SEPARATOR, missingDelimiterValue = \"\")",
             "object A {\n    const val SEPARATOR = '|'\n    fun f(l: String) = l.split(SEPARATOR)\n}",
             "object A {\n    const val SEPARATOR = \"\"\"|\"\"\"\n    fun f(l: String) = l.split(SEPARATOR)\n}",
-            "object A {\n    const val SEPARATOR = \"|\"\n    fun f(l: String) = SEPARATOR in l\n}"
+            "object A {\n    const val SEPARATOR = \"|\"\n    fun f(l: String) = SEPARATOR in l\n}",
+            // The twenty-first review: `const` after another modifier, each declaration's own trust, another
+            // value's member, and an `in` that opens a `when` branch, which has no left operand.
+            "object A {\n    const private val SEPARATOR = \"|\"\n    fun f(l: String) = l.split(SEPARATOR)\n}",
+            "object A {\n    const val SEPARATOR = \"|\"\n    fun f(l: String) = l.split(this.SEPARATOR)\n}",
+            "import app.ext.Ids\nfun f(l: String) = l.split(Ids.SEPARATOR)",
+            "import app.ext.Outer\nfun f(l: String) = l.split(Outer.Inner.SEPARATOR)",
+            "import app.ext.Outer\nfun f(l: String) = l.split(Outer.Nested.SEPARATOR)",
+            "object A {\n    const val PIPE = \"|\"\n    fun f(l: String, o: Holder) = l.split(o.PIPE)\n}",
+            "object A {\n    const val PIPE = \"|\"\n    fun f(l: String, o: Holder) = l.split(o.PIPE.ifBlank { \",\" })\n}",
+            "fun f(c: Char) = when (c) {\n    'x' -> \"|\"\n    !in \"abc\" -> \"a\"\n    else -> \"b\"\n}",
+            "fun f(c: Char) = when (c) {\n    'x' -> \"|\"\n    in \"abc\" -> \"a\"\n    else -> \"b\"\n}",
+            "fun f(c: Char) = when (c) {\n    'x' -> { \"|\" }\n    !in \"abc\" -> \"a\"\n    else -> \"b\"\n}",
+            "fun f(s: String) = when (s) {\n    \"x\" -> \"|\"\n    !in listOf(\"a\", \"b\") -> \"a\"\n    else -> \"b\"\n}"
         )
     }
 }

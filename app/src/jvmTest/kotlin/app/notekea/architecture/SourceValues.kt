@@ -10,7 +10,8 @@ internal class SourceValues(
     private val core: Map<String, SourceValue>
 ) {
     private val pairs = pairsOf(tokens = kotlin.tokens)
-    private val declared = declarationsOf(tokens = kotlin.tokens)
+    private val declarations = SourceStatements.declarationsOf(tokens = kotlin.tokens)
+    private val declared = declarations.mapValues { it.value.last() }
     private val imported = importsOf(code = kotlin.code)
     private val packageName = PACKAGE
         .find(input = kotlin.code)
@@ -43,22 +44,28 @@ internal class SourceValues(
     /**
      * The values of the constants declared in this file, by the object or class that holds them
      * (`MarkdownSyntax.FENCE`) or, at the file's top, by its package: what [core] is made of, read from every file.
+     * Each declaration has its own key and trust, two objects' `SEPARATOR` too.
      */
-    fun constants(): Map<String, SourceValue> = declared
-        .keys
-        .mapNotNull { name ->
-            val key = keyOf(name = name) ?: return@mapNotNull null
+    fun constants(): Map<String, SourceValue> = declarations
+        .flatMap { (name, ranges) ->
+            ranges.map {
+                name to it
+            }
+        }
+        .mapNotNull { (name, range) ->
+            val (from, to) = range
+            val key = keyOf(name = name, at = from) ?: return@mapNotNull null
+            val isSeparator = isTrusted(name = name, from = from, to = to)
 
-            constantOf(name = name)?.let {
-                key to it
+            valueOf(from = from, to = to)?.let {
+                key to it.copy(isSeparator = isSeparator)
             }
         }
         .toMap()
 
     // A constant's key in [core]: its object's or class's (`MarkdownSyntax.FENCE`), else its package's when it is
     // declared at the file's top (`app.notekea.c.TOP`); null in a function.
-    private fun keyOf(name: String): String? {
-        val at = declared.getValue(name).first
+    private fun keyOf(name: String, at: Int): String? {
         val owner = ownerOf(at = at)
 
         return when {
@@ -163,7 +170,7 @@ internal class SourceValues(
             }
 
             isPath(tokens = tokens, from = start, to = to) -> {
-                nameOf(path = pathOf(tokens = tokens, from = start, to = to))
+                nameOf(written = pathOf(tokens = tokens, from = start, to = to))
             }
 
             last.text == ")" -> {
@@ -292,8 +299,13 @@ internal class SourceValues(
         return SourceValue(texts = listOf(text))
     }
 
-    // A name as the file sees it: the file's own, else [core]'s by its path, an import's head written out.
-    private fun nameOf(path: List<String>): SourceValue? {
+    // A name as the file sees it: the file's own, else [core]'s by its path, an import's head written out;
+    // `this.X` is `X`.
+    private fun nameOf(written: List<String>): SourceValue? {
+        val path = written.dropWhile { it == "this" }.ifEmpty {
+            return null
+        }
+
         val simple = path.singleOrNull()
         if (simple != null && simple in declared) return constantOf(name = simple)
         val head = imported[path.first()]
@@ -320,23 +332,34 @@ internal class SourceValues(
         if (!reading.add(name)) return null
         val (from, to) = declared.getValue(name)
 
+        // Every declaration of the name in the file must be trusted: a local or a member may shadow another.
+        val isSeparator = declarations.getValue(name).all { (start, end) ->
+            isTrusted(name = name, from = start, to = end)
+        }
+
+        val value = valueOf(from = from, to = to)?.copy(isSeparator = isSeparator)
+        reading -= name
+        known[name] = value
+        return value
+    }
+
+    // The declaration of [name] set to the tokens [from] until [to]: `const` among its line's modifiers, or at the
+    // file's top.
+    private fun isTrusted(name: String, from: Int, to: Int): Boolean {
         val tokens = kotlin.tokens
 
         val at = (from - 1 downTo 1).first {
             tokens[it].text == name && tokens[it - 1].text == "val"
         } - 1
 
-        val isSeparator = ReadShapes.isTrustedSeparator(
+        val start = (at downTo 0).firstOrNull { tokens[it].isLineStart } ?: 0
+
+        return ReadShapes.isTrustedSeparator(
             name = name,
-            isConstant = tokens.getOrNull(index = at - 1)?.text == "const" || isTopLevel(at = at),
+            isConstant = (start until at).any { tokens[it].text == "const" } || isTopLevel(at = at),
             initializer = tokens.subList(fromIndex = from, toIndex = to),
             packageName = packageName
         )
-
-        val value = valueOf(from = from, to = to)?.copy(isSeparator = isSeparator)
-        reading -= name
-        known[name] = value
-        return value
     }
 
     private fun openOf(tokens: List<SourceToken>, close: Int): Int? {
@@ -378,8 +401,8 @@ internal class SourceValues(
         private val OWNERS = setOf("object", "class", "interface")
         private val DECLARING = OWNERS + "fun"
         private val BOUNDARIES = setOf("{", "}", ";")
-        private val OPENERS = setOf("(", "[", "{")
-        private val CLOSERS = setOf(")", "]", "}")
+        private val OPENERS = SourceStatements.OPENERS
+        private val CLOSERS = SourceStatements.CLOSERS
         private const val COMPANION = "Companion"
         private val IMPORT = Regex(
             pattern = "^import\\s+([\\w.]+)(?:\\s+as\\s+(\\w+))?\\s*$",
@@ -436,83 +459,5 @@ internal class SourceValues(
 
             return pairs
         }
-
-        // `val NAME = …` and `const val NAME = …`: the tokens of what it is set to, up to the statement's end.
-        private fun declarationsOf(tokens: List<SourceToken>): Map<String, Pair<Int, Int>> {
-            val found = mutableMapOf<String, Pair<Int, Int>>()
-
-            tokens.forEachIndexed { index, token ->
-                val name = tokens.getOrNull(index = index + 1)
-                val type = index + 2 until minOf(index + TYPE_TOKENS, tokens.size)
-
-                val equals = type.firstOrNull {
-                    tokens[it].text == "="
-                } ?: return@forEachIndexed
-
-                val isTyped = (index + 2 until equals).all {
-                    tokens[it].isName || tokens[it].text in TYPE
-                }
-
-                val isDeclared =
-                    token.text == "val" &&
-                        name?.isName == true &&
-                        isTyped
-
-                if (isDeclared) {
-                    found[name.text] = equals + 1 to statementEnd(
-                        tokens = tokens,
-                        from = equals + 1
-                    )
-                }
-            }
-
-            return found
-        }
-
-        private const val TYPE_TOKENS = 6
-
-        // A type's tokens, and a getter's (`val MARK get() = "#"`).
-        private val TYPE = setOf(":", "<", ">", "?", ",", ".", "(", ")")
-
-        /** Where the statement that starts at [from] ends: a token on a line of its own past its brackets. */
-        fun statementEnd(tokens: List<SourceToken>, from: Int): Int {
-            var depth = 0
-            var at = from
-
-            while (at < tokens.size) {
-                val text = tokens[at].literal?.let { "" } ?: tokens[at].text
-                if (text in OPENERS) depth++
-                if (text in CLOSERS) depth--
-                if (depth < 0) return at
-
-                val isNext =
-                    at > from &&
-                        depth == 0 &&
-                        isNewStatement(tokens = tokens, at = at)
-
-                if (isNext) return at
-                at++
-            }
-
-            return at
-        }
-
-        // A token on a line after the one before it starts another statement, unless either joins them.
-        private fun isNewStatement(tokens: List<SourceToken>, at: Int): Boolean {
-            val before = tokens[at - 1]
-            val token = tokens[at]
-            val isJoinedAfter = before.literal == null && before.text in JOINERS
-
-            val isJoinedBefore =
-                token.literal == null && (token.text in JOINERS || token.text in CONTINUING)
-
-            return token.start > before.end &&
-                !isJoinedAfter &&
-                !isJoinedBefore &&
-                token.isLineStart
-        }
-
-        private val CONTINUING = setOf(")", "]", "}", "{", "else", "catch", "finally", ":")
-        private val JOINERS = setOf("+", "=", "(", ",", ".", "?.", "&&", "||", "->", "?:")
     }
 }

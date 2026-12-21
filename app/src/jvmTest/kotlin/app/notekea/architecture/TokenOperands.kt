@@ -17,7 +17,8 @@ internal class TokenOperands(private val values: SourceValues) {
     // `for (x in xs)` is a loop, not a test.
     fun isLoop(at: Int): Boolean = openers[at] > 0 && textOf(at = openers[at] - 1) == "for"
 
-    // The operand that ends right before the token at [at]: `line.first()`, `MarkdownSyntax.QUOTE`, `"#"`.
+    // The operand that ends right before the token at [at]: `line.first()`, `MarkdownSyntax.QUOTE`, `"#"`,
+    // `PIPE.let { it }`.
     fun before(at: Int): Pair<Int, Int>? {
         var start = at
 
@@ -34,7 +35,9 @@ internal class TokenOperands(private val values: SourceValues) {
             if (isLineBreak && start < at) break
 
             start = when {
-                text == ")" || text == "]" -> {
+                text == ")" ||
+                    text == "]" ||
+                    text == "}" -> {
                     values.pairOf(index = start - 1).takeIf { it >= 0 } ?: return null
                 }
 
@@ -150,9 +153,9 @@ internal class TokenOperands(private val values: SourceValues) {
     // Where the declaration at [declared] ends: past its getter on a line of its own too (`val String.x: Boolean⏎
     // get() = …`).
     private fun declarationEnd(declared: Int): Int {
-        val end = SourceValues.statementEnd(tokens = tokens, from = declared)
+        val end = SourceStatements.statementEnd(tokens = tokens, from = declared)
         val isGetter = textOf(at = declared) == "val" && textOf(at = end) == "get"
-        return if (isGetter) SourceValues.statementEnd(tokens = tokens, from = end) else end
+        return if (isGetter) SourceStatements.statementEnd(tokens = tokens, from = end) else end
     }
 
     private fun openersOf(): IntArray {

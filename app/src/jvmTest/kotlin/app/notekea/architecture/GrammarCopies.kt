@@ -38,6 +38,7 @@ internal class GrammarCopies(
                 (text == "in" || text == "!in") && !operands.isLoop(at = at) -> held(at = at)
                 text == "all" && textOf(at = at + 1) == "{" -> rule(at = at)
                 tokens[at].isName && textOf(at = at + 1) == "(" -> call(at = at)
+                text in TextReads.ALL_TRIMS && textOf(at = at + 1) == "{" -> trimmedBy(at = at)
             }
         }
 
@@ -169,6 +170,12 @@ internal class GrammarCopies(
         if (isTextRead && name in TextReads.TRIMS) trimmedMarkers(at = at, ranges = arguments)
     }
 
+    // A trim by a predicate, its trailing lambda the argument: `l.trimStart { it == '*' }`.
+    private fun trimmedBy(at: Int) {
+        val lambda = at + 2 to values.pairOf(index = at + 1)
+        cut(at = at, arguments = listOf(lambda), isTextRead = false)
+    }
+
     // A test of a line's start in an `||` chain: `l.first() == '*'`, `l.startsWith('-')`, from [start] to [end].
     private fun tested(start: Int, end: Int, subject: Pair<Int, Int>, value: Pair<Int, Int>) {
         val texts = valueOf(range = value)?.texts ?: return
@@ -294,7 +301,8 @@ internal class GrammarCopies(
 
     // `a in b`: what is looked for, and the collection (whole, so anchored) or text it is looked for in.
     private fun held(at: Int) {
-        val left = operands.before(at = at)
+        // An `in` that opens a line starts a `when` branch: it has no left operand (`in "abc" -> …`).
+        val left = operands.before(at = at).takeUnless { tokens[at].isLineStart }
         val right = operands.after(at = at)
         val isCollection = right?.let { valueOf(range = it)?.isCollection } == true
 
@@ -439,11 +447,11 @@ internal class GrammarCopies(
             textOf(at = it) == "val" &&
                 textOf(at = it + 1) == tokens[from].text &&
                 textOf(at = it + 2) == "=" &&
-                SourceValues.statementEnd(tokens = tokens, from = it + 3) <= from
+                SourceStatements.statementEnd(tokens = tokens, from = it + 3) <= from
         } ?: return false
 
         return isFirstChar(
-            range = declared + 3 to SourceValues.statementEnd(
+            range = declared + 3 to SourceStatements.statementEnd(
                 tokens = tokens,
                 from = declared + 3
             )
@@ -479,7 +487,7 @@ internal class GrammarCopies(
                 textOf(at = it) in DECLARATIONS
             }
             .filter {
-                at < SourceValues.statementEnd(tokens = tokens, from = it)
+                at < SourceStatements.statementEnd(tokens = tokens, from = it)
             }
 
         val declaration = spans.lastOrNull {
