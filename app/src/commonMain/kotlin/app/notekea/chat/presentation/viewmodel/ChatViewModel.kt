@@ -167,7 +167,7 @@ class ChatViewModel(
 
     init {
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
-            val entries = keeping.load { asking.newId() }
+            val entries = keeping.load()
             reduce { it.copy(entries = entries + it.entries) }
         }
 

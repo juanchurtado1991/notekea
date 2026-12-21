@@ -50,8 +50,11 @@ class ModelSetupTest {
         sharesMemoryWithGpu: Boolean = false
     ): ModelSetup = ModelSetup.of(
         model = medium,
-        hardware = Hardware(memoryGb = memoryGb, videoMemoryGb = videoMemoryGb),
-        sharesMemoryWithGpu = sharesMemoryWithGpu,
+        hardware = Hardware(
+            memoryGb = memoryGb,
+            videoMemoryGb = videoMemoryGb,
+            sharesMemoryWithGpu = sharesMemoryWithGpu
+        ),
         modelPath = "m.gguf",
         rerankerPath = "r.gguf"
     )

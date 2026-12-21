@@ -82,13 +82,7 @@ class CompactionOnceTest {
             host = host
         )
 
-        var id = 0L
-
-        host.state.value = ChatState(
-            entries = keeping.load {
-                ++id
-            }
-        )
+        host.state.value = ChatState(entries = keeping.load())
 
         launch { keeping.compactIfIdle() }
         runCurrent()

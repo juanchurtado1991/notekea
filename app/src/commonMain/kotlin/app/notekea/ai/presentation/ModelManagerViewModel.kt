@@ -153,7 +153,10 @@ class ModelManagerViewModel(
         reduce { it.copy(pendingDelete = null, hasChangeFailed = false) }
 
         launchGuarded(onError = ::onChangeError) {
-            deleteModel(size = size)
+            // Review 2026-12-11: deleting the last model during another size's download took the reranker, which
+            // that download had skipped as installed, and it finished without one.
+            val isInstalling = installer.session.value != null
+            deleteModel(size = size, keepsInstalledReranker = isInstalling)
             refreshInstalled()
         }
     }
