@@ -168,20 +168,21 @@ internal object PageCited {
             }
     }
 
-    // [text] from its first letter or digit to its last, a combining mark of a word with it (Devanagari's vowel signs),
-    // quotes, brackets, bullets, stars and emoji around it left out, but a sign a name ends with: `#` or `+` after a
-    // letter (`C#`, `C++`), `%` after a digit (`100%`).
+    // [text] from its first letter or digit to its last and the combining marks right after it (Devanagari's vowel
+    // signs), quotes, brackets, bullets, stars and emoji around it left out with their selectors, joiners and skin
+    // tones, but a sign a name ends with: `#` or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`).
     private fun titleOf(text: String): String {
         val first = text.indexOfFirst { it.isLetterOrDigit() }
         if (first < 0) return ""
 
-        val last = text.indexOfLast {
-            it.isLetterOrDigit() || it.category in COMBINING
-        }
-
+        val last = text.indexOfLast { it.isLetterOrDigit() }
         val signs = if (text[last].isDigit()) DIGIT_SIGNS else LETTER_SIGNS
 
-        val end = (last + 1..text.length).first {
+        val marked = (last + 1..text.length).first {
+            it == text.length || text[it].category !in COMBINING
+        }
+
+        val end = (marked..text.length).first {
             it == text.length || text[it] !in signs
         }
 
@@ -285,7 +286,8 @@ internal object PageCited {
     private const val LETTER_SIGNS = "#+"
     private const val DIGIT_SIGNS = "%"
 
-    // A word's combining marks (`\p{M}`): a vowel sign of Devanagari ends a word as its letters do.
+    // Combining marks (`\p{M}`): a word's right after its letters (Devanagari's vowel signs), not an emoji's
+    // variation selector (U+FE0F, U+FE0E), which follows a symbol.
     private val COMBINING = setOf(
         CharCategory.NON_SPACING_MARK,
         CharCategory.COMBINING_SPACING_MARK,
