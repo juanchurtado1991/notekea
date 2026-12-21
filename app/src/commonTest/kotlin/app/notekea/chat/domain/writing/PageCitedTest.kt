@@ -199,16 +199,24 @@ class PageCitedTest {
     // "Learning C" and cited a page about learning curves. The twelfth and thirteenth: a name's own sign is kept
     // (`C#`), a word's combining mark too (a Devanagari vowel sign, so "कहानी" is not "कहान" of "कहानियाँ"), and
     // every other mark at a title's ends is trimmed again: a bullet, a star, an emoji, CJK brackets, a note's number.
+    // The fourteenth: `+` and `%` are kept too (`C++`, `100%`), and an emoji's variation selector, joiner and skin
+    // tone are no word's marks: `❤️` and `👩🏽‍💻` are trimmed as `🌋` is.
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
             address = "https://books.example.org",
             text = "Learning curves of new tools. La quinta estación, de N. K. Jemisin. गोदान की कहानियाँ पढ़ें। " +
-                "한강의 소년이 온다 는 소설이다. 刘慈欣 三体 II 黑暗森林."
+                "한강의 소년이 온다 는 소설이다. 刘慈欣 三体 II 黑暗森林. Growth of 1000 cells."
         )
 
         val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
-        val apart = listOf("- Learning C#", "- गोदान की कहानी")
+
+        val apart = listOf(
+            "- Learning C#",
+            "- Learning C++",
+            "- Growth of 100%",
+            "- गोदान की कहानी"
+        )
 
         val cited = listOf(
             "- \"Learning curves.\"",
@@ -220,6 +228,11 @@ class PageCitedTest {
             "- → La quinta estación",
             "- La quinta estación¹",
             "- La quinta estación 🌋",
+            "- La quinta estación ❤️",
+            "- La quinta estación ✔️",
+            "- La quinta estación ⭐️",
+            "- La quinta estación ♥︎",
+            "- La quinta estación 👩🏽‍💻",
             "- 「소년이 온다」",
             "- 《三体 II》"
         )
