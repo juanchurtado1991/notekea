@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.view
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,6 +9,7 @@ import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryParse
 import app.notekea.query.domain.QueryProblem
+import app.notekea.query.presentation.model.QueryPreviewData
 import app.notekea.resources.Res
 import app.notekea.resources.query_chip_filter
 import app.notekea.resources.query_chip_folder

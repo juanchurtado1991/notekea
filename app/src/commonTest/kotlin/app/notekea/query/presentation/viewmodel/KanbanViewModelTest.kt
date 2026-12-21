@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.FakeAppDispatchers
@@ -24,9 +24,12 @@ import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.SaveQueryUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
-import app.notekea.query.presentation.QueryTestData.DUNE
-import app.notekea.query.presentation.QueryTestData.NOTES
-import app.notekea.query.presentation.QueryTestData.VAULT
+import app.notekea.query.presentation.model.QueryEffect
+import app.notekea.query.presentation.model.QueryIntent
+import app.notekea.query.presentation.model.QueryView
+import app.notekea.query.presentation.viewmodel.QueryTestData.DUNE
+import app.notekea.query.presentation.viewmodel.QueryTestData.NOTES
+import app.notekea.query.presentation.viewmodel.QueryTestData.VAULT
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch

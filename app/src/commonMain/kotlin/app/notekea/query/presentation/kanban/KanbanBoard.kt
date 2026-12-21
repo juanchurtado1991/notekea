@@ -1,4 +1,4 @@
-package app.notekea.query.presentation
+package app.notekea.query.presentation.kanban
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -53,6 +53,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.BoardCard
 import app.notekea.query.domain.BoardColumn
+import app.notekea.query.presentation.model.QueryIntent
 import app.notekea.resources.Res
 import app.notekea.resources.kanban_new_note
 import app.notekea.resources.tree_untitled_note
