@@ -71,7 +71,13 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
 
     @Test
     fun `a separator kept apart hides only its own pipe`() {
-        val listRead = GrammarCopy(line = 1, declaration = "checkedOf", matched = "- ", tokens = listOf("list"))
+        val listRead = GrammarCopy(
+            line = 1,
+            declaration = "checkedOf",
+            matched = "- ",
+            tokens = listOf("list")
+        )
+
         val pipeRead = listRead.copy(matched = "|", tokens = listOf("|"))
 
         assertEquals(
@@ -92,12 +98,10 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
         val why: String,
         val tokens: List<String>? = null
     ) {
-        fun isOf(
-            file: String,
-            copy: GrammarCopy
-        ): Boolean = file == this.file &&
-            copy.declaration == declaration &&
-            (tokens == null || copy.tokens == tokens)
+        fun isOf(file: String, copy: GrammarCopy): Boolean =
+            file == this.file &&
+                copy.declaration == declaration &&
+                (tokens == null || copy.tokens == tokens)
 
         override fun toString(): String = "$file.$declaration ($why)"
     }
