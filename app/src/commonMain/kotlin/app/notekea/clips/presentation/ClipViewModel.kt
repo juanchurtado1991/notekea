@@ -54,9 +54,6 @@ class ClipViewModel(
     }
     private var updating: Job? = null
 
-    // How deep the section being clipped follows its links, kept in its index for the updates to come.
-    private var levels = 1
-
     override fun handleIntent(intent: ClipIntent) {
         when (intent) {
             ClipIntent.OnOpen -> {
@@ -162,10 +159,9 @@ class ClipViewModel(
             val found = findSection(url = url, depth = levels)
 
             reduce { it.copy(step = null) }
-            this.levels = levels
 
             when (found) {
-                is Outcome.Success -> clipWhole(links = found.value)
+                is Outcome.Success -> clipWhole(links = found.value, levels = levels)
                 is Outcome.Failure -> reduce { it.copy(error = found.error) }
             }
         }
@@ -214,7 +210,10 @@ class ClipViewModel(
         reduce { it.copy(daysSinceUpdate = days) }
     }
 
-    private fun clipWhole(links: SectionLinks) {
+    // [levels]: how deep the section's links were followed, kept in its index for the updates to come. The code
+    // review of 2026-12-11: kept in the view model until a section was written, a deep clip that failed or was
+    // dismissed left its depth to the next ordinary one.
+    private fun clipWhole(links: SectionLinks, levels: Int = 1) {
         clipping = launchGuarded(onError = ::logError) {
             clipSection(url = url, links = links).collect { step ->
                 when (step) {
@@ -228,7 +227,11 @@ class ClipViewModel(
 
                     is SectionStep.Done -> {
                         val summary = state.value.sectionSummary
-                        written(done = step.copy(summary = summary))
+
+                        written(
+                            done = step.copy(summary = summary),
+                            levels = levels
+                        )
                     }
                 }
             }
@@ -240,7 +243,7 @@ class ClipViewModel(
         opened(path = path)
     }
 
-    private suspend fun written(done: SectionStep.Done) {
+    private suspend fun written(done: SectionStep.Done, levels: Int) {
         val path = webClipWriter.section(
             vaultPath = vaultPath,
             done = done,
@@ -248,7 +251,6 @@ class ClipViewModel(
             levels = levels
         )
 
-        levels = 1
         opened(path = path)
     }
 

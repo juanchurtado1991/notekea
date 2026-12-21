@@ -95,8 +95,8 @@ data class PassageSnippet(
 
         private const val MAX_KEYWORDS = 3
 
-        // A sentence ends at its marks followed by a space or the end: a dot inside "3.500" or "v2.1" cut it.
-        private val SENTENCE = Regex(pattern = ".+?(?:[.!?]+(?=\\s|$)|$)")
+        /** A sentence ends at its marks followed by a space or the end: a dot inside "3.500" or "v2.1" cut it. */
+        internal val SENTENCE = Regex(pattern = ".+?(?:[.!?]+(?=\\s|$)|$)")
         private val WORD = Regex(pattern = "\\p{L}{3,}")
     }
 }

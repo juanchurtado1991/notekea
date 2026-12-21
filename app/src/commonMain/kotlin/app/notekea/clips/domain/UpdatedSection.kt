@@ -28,11 +28,19 @@ internal class UpdatedSection(
             onPage = onPage
         )
 
-        val cleaned = cleaned(clips = clips.values.filterNotNull() + fresh)
+        val read = clips.values.filterNotNull() + fresh
+
+        // The code review of 2026-12-11: a section cleaned of the site's menus when clipped, with too few of its
+        // pages read now to clean them again, would rewrite each note with the menus. It waits for the next update.
+        val isUncleanable = WebClipSection.isCleanable(pages = section.notes.size) &&
+            !WebClipSection.isCleanable(pages = read.size)
+
+        val cleaned = cleaned(clips = read)
         var result = UpdateStep.Done()
 
         clips.forEach { (note, clip) ->
             val article = clip
+                ?.takeUnless { isUncleanable }
                 ?.let {
                     cleaned[it.url] ?: it
                 }
@@ -49,9 +57,12 @@ internal class UpdatedSection(
         return result.copy(
             originals = originals.toMap(),
             added = added(
-                clips = fresh.map {
-                    cleaned[it.url] ?: it
-                }
+                clips = fresh
+                    .takeUnless { isUncleanable }
+                    .orEmpty()
+                    .map {
+                        cleaned[it.url] ?: it
+                    }
             )
         )
     }

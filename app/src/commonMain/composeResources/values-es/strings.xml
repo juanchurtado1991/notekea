@@ -368,7 +368,7 @@
     <string name="settings_memory_cancel">Cancelar</string>
     <string name="settings_memory_forget_all">Olvidar todo…</string>
     <string name="settings_memory_forget_all_title">¿Olvidar todo lo que recuerda el chat?</string>
-    <string name="settings_memory_forget_all_message">notekea/Memory.md pasa a la papelera de la bóveda, donde aún puedes recuperarla.</string>
+    <string name="settings_memory_forget_all_message">notekea/Memory.md pasa a la papelera, donde aún puedes recuperarla.</string>
     <string name="settings_close">Cerrar</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_language">Idioma</string>
