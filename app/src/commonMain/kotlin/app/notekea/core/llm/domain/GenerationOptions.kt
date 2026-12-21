@@ -14,7 +14,7 @@ data class GenerationOptions(
         const val DEFAULT_MAX_TOKENS = 256
         const val DEFAULT_SEED = 42
 
-        // Low: answers from notes should say what the notes say (docs/spikes/2026-11-08-answer-quality.md).
+        // Low: answers from notes should say what the notes say (docs/history.md, "Answer quality spike").
         const val DEFAULT_TEMPERATURE = 0.2f
     }
 }

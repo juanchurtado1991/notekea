@@ -806,9 +806,9 @@ Settings (`ChatLoop.isOn`), and the setting's hint says so.
 ## Step 6, finished: one loop for every request — planned 2026-11-27
 
 The developer's decision (2026-11-27): the chat has one way of working, the loop, measured on the blind pool
-(`docs/gemma-plan.md`, "The modes measured": 59.0 / 79.4 / 84.7 % against Fast's 40.1 / 45.1 / 55.4 %). No modes, no
-menu, no setting, no second path; the loop gets every skill the app needs, built as part of it (a tool, a step of
-its end, a field of the turn), never as a special case beside it. On every model, the small one too: the reason it
+(`docs/history.md`, "Gemma plan", "The modes measured": 59.0 / 79.4 / 84.7 % against Fast's 40.1 / 45.1 / 55.4 %). No
+modes, no menu, no setting, no second path; the loop gets every skill the app needs, built as part of it (a tool, a step
+of its end, a field of the turn), never as a special case beside it. On every model, the small one too: the reason it
 was kept off the 2B (item 7) was Qwen's 2B; Gemma's E2B was measured on the loop.
 
 What only the old paths did, from the map of 2026-11-14 and the code as it stands, and where each goes in the loop:

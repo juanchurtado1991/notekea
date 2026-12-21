@@ -4,8 +4,9 @@ import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.core.domain.figures.BackedFigures
 
 /**
- * How reliable a run is, the same for the chat's pool and the web's exams (`docs/loop-frame-plan.md`, section 7),
- * beside its share of tasks right. Each measure counts only the tasks it applies to; "steady" compares two runs.
+ * How reliable a run is, the same for the chat's pool and the web's exams (`docs/history.md`, "Loop-frame plan",
+ * section 7), beside its share of tasks right. Each measure counts only the tasks it applies to; "steady" compares two
+ * runs.
  */
 object Reliability {
     /** What a task tells about it: the [lacks] it must not write, whether it must decline, guard or change. */
@@ -55,9 +56,9 @@ object Reliability {
     }
 
     /**
-     * How the wrong tasks failed for the person (`docs/loop-frame-plan.md`, "Where it ends"): "Failed for the person:
-     * 43 wrong, a change offered 22, said with confidence 8, honest 13". A change waits for the person's Do it, an
-     * answer said with confidence is believed, an honest failure says it did not find it or asks.
+     * How the wrong tasks failed for the person (`docs/history.md`, "Loop-frame plan", "Where it ends"): "Failed for
+     * the person: 43 wrong, a change offered 22, said with confidence 8, honest 13". A change waits for the person's Do
+     * it, an answer said with confidence is believed, an honest failure says it did not find it or asks.
      */
     fun failuresOf(tasks: List<Task>): String {
         val wrong = tasks.filterNot { it.isRight }

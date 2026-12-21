@@ -556,8 +556,8 @@ wording.
 
 ### 3.6 Deep thinking
 
-Taken out on 2026-11-26 (`docs/gemma-plan.md`): on Gemma three drafts and a vote were never better than one draft, and
-three times as slow. Case 3.6-01 went with it.
+Taken out on 2026-11-26 (`docs/history.md`, "Gemma plan"): on Gemma three drafts and a vote were never better than one
+draft, and three times as slow. Case 3.6-01 went with it.
 
 ### 3.8 Questions in plain words
 

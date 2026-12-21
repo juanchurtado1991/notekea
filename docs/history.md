@@ -366,3 +366,94 @@ and Duplicate, a new note's properties) is the current work and is in `docs/HAND
   The developer set the rule of no patches and asked for the foundations of `ROADMAP.md` post-MVP 16 instead: the
   task's frame, figures worked out by the app, and a topic read whole. They also asked for nine more blind exams,
   then a pool of 50, to measure against.
+
+## Finished plans and spikes, removed on 2026-12-21
+
+These documents described work that is done. Each one is summed up below; the other documents cite them by the
+names of these sections. The full text, with the sections and steps those citations name, is in git:
+`git show 072523280:<path>`.
+
+### Ghost and llama spike
+
+`docs/spikes/2026-10-23-ghost-llama.md`. Before M1, it checked the riskiest pieces of the stack on Linux: the
+desktop app, Ghost (JSON and YAML through KSP) and java-llama.cpp. Decisions: the Properties view (1.14) patches
+the raw frontmatter text and uses Ghost only to read typed values, since Ghost would drop unknown keys and re-quote
+strings; the chat engine builds prompts with `applyTemplate`; Windows ARM64 is not supported by java-llama.cpp;
+the desktop app runs with `--enable-native-access=ALL-UNNAMED`.
+
+### Embedding models spike
+
+`docs/spikes/2026-11-01-embedding-models.md`. It chose the bundled embedding model (2.2), which has to be
+multilingual. The developer chose `granite-embedding-107m-multilingual` Q8_0: the best results, the fastest and the
+smallest, Apache 2.0. bge-m3 was no better and an order of magnitude slower and larger. `TokenEstimate` counts one
+token per two characters, and at least two per word, so a chunk of at most 400 estimated tokens always fits the
+model's 512, whatever the model's tokenizer does.
+
+### Notes feature split spike
+
+`docs/spikes/2026-11-04-notes-feature-split.md`. Before M3, `notes` held 25.7k of the 41.5k lines of `commonMain`.
+It was split into features with packages guarded by Konsist, not Gradle modules, because a full compile took 20 s
+and modules would not have paid for themselves yet. Done on 2026-11-04 in one pull request.
+
+### LLM parallel spike
+
+`docs/spikes/2026-11-07-llm-parallel.md` (3.0, Linux only). It measured parallel slots, the GPU route, prompt time,
+memory, grammars, the reranker and picking actions, and chose the first defaults: Qwen3.5 2B, 4B and 9B as Small,
+Medium and Large, and bge-reranker-v2-m3. Slots by memory (1 on 8 GB, 2 on 16 GB, 4 with a GPU); 4,096 tokens a
+slot, since the pipeline uses about 2k; no mmap on the CPU; the Vulkan natives beside the CPU ones on Windows and
+Linux; a model's size checked against free memory before it loads. Gemma 4 later replaced Qwen (the Gemma plan).
+
+### Answer quality spike
+
+`docs/spikes/2026-11-08-answer-quality.md`. It graded the answers of the 3.0 defaults on 79 questions. Answering in
+one call over five reranked chunks, with numbered citations and NOT_FOUND, beat every extraction, filter, vote and
+judge tried. The reranker gate moved from −5 to −8, and a low temperature was kept so answers say what the notes
+say. Small got one answer in eight wrong, so on 8 GB it shows its sources first (decided with the developer).
+
+### Model tournament spike
+
+`docs/spikes/2026-11-08-model-tournament.md`. Eight open models on 504 questions, after 79 proved too few. Qwen3.5
+2B, 4B and 9B stayed the defaults. Grading is strict: the facts, the question's language and no pasted excerpt, so a
+model that pastes its chunks does not look good.
+
+### One editing mode spike
+
+`docs/spikes/2026-11-09-one-editing-mode.md`. It checked whether the editor's one text field could hide the
+Markdown marks of every line but the cursor's. It holds for the notes people write (50 ms per line change on the
+longest real note) and not for a 2,000-line note, where hiding the marks cost 1,380 ms per key against 6 ms in
+Edit. It also found that `isBasicTextFieldStyledTextEnabled` made adding styles cost time squared.
+
+### macOS redesign
+
+`docs/macos-redesign.md` (PR #142). The developer approved every pick of the macOS Human Interface Guidelines review
+on 2026-11-11: the macOS type scale with Inter, sidebar and chrome color roles, a source list, push buttons, a
+unified title bar on macOS, the note's page, the chat as a document, a compact alert and springs without bounce,
+plus the menu bar and an optional system accent. The window's close, minimize and maximize buttons stay the
+system's own on every platform. The rules that came from it are in `PLATFORM_GUIDELINES.md`.
+
+### Gemma plan
+
+`docs/gemma-plan.md`. On 2026-11-23 the developer chose Gemma 4 QAT as the one model family in place of Qwen3.5.
+The plan tuned the loop for it and kept the model's replies on disk (`ReplyCache`) so a round asks the model only
+where the code changed (section 7); `scripts/loop-eval/fastset.py` narrows a round to the tasks that can move. It
+measured the study cards with a judge in code and the developer's review of 40 cards (section 8). Section 9 took the
+blind pool to its targets on 2026-11-29 (`df91a9e7`): E2B 66.97 %, E4B 82.92 %, 12B 90.66 % against 65, 80 and
+90 %. It also measured the modes and dropped three drafts and a vote, never better than one draft on Gemma.
+
+### Loop-frame plan
+
+`docs/loop-frame-plan.md` (branch `refactor/loop-frame`, PR #153). The goal of 2026-11-30: a loop easy to
+understand and robust. Step 1 split the frame from the search and records its decisions (`FrameSnapshotChatModelTest`)
+so `FrameSnapshotTest` replays them in seconds with no model; step 2 added invariants the exams do not cover; then
+one explicit pipeline, pruning, names. Section 7 built the web research benchmark with its reliability
+(`Reliability`, "Failed for the person"). Where it ends (2026-12-04, `291fc571`): the 12B at 86.24 % on the sealed
+chat and 90.21 % on the pool, the web at 75.25 %, with no number moved down by the refactor. The PRs after it
+(reliability, cards by folder, suggestions, premium themes) were set there.
+
+### Premium themes
+
+`docs/premium-themes.md` (PR E). Six crafted themes, each in light and dark, replaced the ten beside the default
+(then Workspace Blue),
+approved by the developer on 2026-12-04. Each takes the mood of a reference app and none of its colors, names or
+branding. A theme that is gone gives the default; Forest kept its id. `ThemeColors` gained `onSelection` and
+`divider`, and `ColorThemeSchemesTest` checks every pair the app draws for contrast.
