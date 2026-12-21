@@ -129,7 +129,7 @@ internal class BlockReader(
 
     // Read on every key: only a line with the card's mark is copied to be read.
     private fun isCard(text: CharSequence, start: Int, end: Int): Boolean {
-        var isMarked = text.startsWith(prefix = SCHEDULE_START, startIndex = start)
+        var isMarked = text.startsWith(prefix = CardLine.SCHEDULE_OPEN, startIndex = start)
         var index = start
 
         while (!isMarked && index < end - 1) {
@@ -154,6 +154,5 @@ internal class BlockReader(
 
     private companion object {
         const val CARD_MARK = ':'
-        const val SCHEDULE_START = "<!--SR:"
     }
 }
