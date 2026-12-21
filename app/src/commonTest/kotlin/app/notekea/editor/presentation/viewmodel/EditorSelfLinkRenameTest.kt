@@ -58,8 +58,9 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
                 actual = store.texts[RENAMED]
             )
 
+            // The code review of 2026-12-11: the rename's link update is carried onto edits that do not touch it.
             assertEquals(
-                expected = "See [[Arepas]], mine.\n",
+                expected = "See [[Reina]], mine.\n",
                 actual = viewModel.buffer.text.toString()
             )
 
@@ -68,6 +69,32 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             assertEquals(
                 expected = false to "See [[Reina]], mine.\n",
                 actual = viewModel.state.value.hasConflict to store.texts[RENAMED]
+            )
+        }
+
+    // The code review of 2026-12-11: the buffer kept the old self-link, and the next autosave wrote it back.
+    @Test
+    fun `text typed while the rename runs keeps the rewritten link, and the save does not undo it`() =
+        runEditorTest {
+            open(path = AREPAS)
+
+            operations.onMove = { from, to ->
+                store
+                    .texts
+                    .remove(key = from)
+                    ?.let { store.texts[to] = it }
+
+                viewModel.buffer.edit {
+                    replace(start = length, end = length, text = "Typed meanwhile.\n")
+                }
+            }
+
+            rename()
+            typeAndSave(text = viewModel.buffer.text.toString())
+
+            assertEquals(
+                expected = "See [[Reina]].\nTyped meanwhile.\n",
+                actual = store.texts[RENAMED]
             )
         }
 

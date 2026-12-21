@@ -87,10 +87,16 @@ class EditorViewModel(
         keepUnsavedText = keepUnsavedText
     )
     private val properties = EditorProperties(host, saving, dates, propertyTools.preferences)
-    private val disk = EditorDisk(host, vaultPath, noteContentStore, observeNoteOnDisk, saving) {
-        autosaveJob?.cancel()
-    }
-    private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
+    private val disk = EditorDisk(
+        host,
+        vaultPath,
+        noteContentStore,
+        observeNoteOnDisk,
+        saving,
+        properties::hasPendingSource
+    ) { autosaveJob?.cancel() }
+    private val renaming =
+        EditorRenaming(host, vaultPath, renameAndUpdateLinks, saving, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host = host, textEdits = textEdits)
     private val pieces = EditorPieces(host, textEdits, videos)
@@ -250,7 +256,9 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnNoteMoved -> {
-                disk.moveTo(path = intent.path)
+                // After a save to the old path still running, whose failure would mark the note deleted at its new
+                // one and block every later save.
+                saving.runSave { disk.moveTo(path = intent.path) }
             }
 
             is EditorIntent.OnNoteRewritten -> {

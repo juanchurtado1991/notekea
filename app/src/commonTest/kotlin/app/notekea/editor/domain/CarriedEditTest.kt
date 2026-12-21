@@ -54,6 +54,19 @@ class CarriedEditTest {
         )
     }
 
+    @Test
+    fun `an offset stays before the changed part, moves with the text after it, and leaves it at its end`() {
+        val before = "See [[Arepas]] now"
+        val after = "See [[Reina]] now"
+
+        assertEquals(
+            expected = listOf(2, 14, 11),
+            actual = listOf(2, 15, 9).map {
+                CarriedEdit.offsetAfter(offset = it, before = before, after = after)
+            }
+        )
+    }
+
     private fun carried(base: String, theirs: String, mine: String): String? {
         val edit = CarriedEdit.of(base = base, theirs = theirs, mine = mine) ?: return null
 
