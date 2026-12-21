@@ -6,6 +6,7 @@ import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextTagFinder
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks.Companion.BYTE_ORDER_MARK
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
@@ -149,7 +150,6 @@ class OkioNoteMetadataReader(
         const val MAX_TEXT_CHARACTERS = 1024 * 1024
         private const val MAX_LINE_BYTES = 1024L * 1024
         private const val NEW_LINE = '\n'.code.toByte()
-        private const val BYTE_ORDER_MARK = "\uFEFF"
         private const val LINE_SEPARATOR = "\n"
     }
 }

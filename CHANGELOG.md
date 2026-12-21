@@ -127,7 +127,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     Work/Projects/Web); a value "none" the request writes is set.
   - Web clips: a site's root is never fetched as a ".md" page, sentences keep their dots, links with an anchor, a
     port or a colon in the path are pages, a section update with too few pages read leaves the section alone, and a
-    failed deeper clip no longer sets the next one's depth. A PDF changed on disk shows its new version.
+    failed deeper clip no longer sets the next one's depth. A PDF changed on disk closes its older copy when the
+    new one opens, which frees its memory and, on Windows, the file's lock.
 - Lines, links and tables are read by one grammar everywhere (code review 2026-12-20, X1–X3): the toolbar knows a
   list item or task inside a quote and keeps the quote when it changes it; a heading or list item written with a tab
   is one; a link whose address holds parentheses (`wiki/Dune_(novel)`) is one link in the editor, the reading view
