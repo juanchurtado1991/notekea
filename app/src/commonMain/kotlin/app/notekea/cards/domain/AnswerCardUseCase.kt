@@ -6,8 +6,8 @@ import app.notekea.core.notes.domain.NoteContentStore
 
 /**
  * Records how well [StudyCard] was remembered (4.6): its next date written in its note as the Spaced Repetition plugin
- * writes it. The card is looked for again by its question when its note changed since it was read; a card gone from
- * its note is only skipped.
+ * writes it. The card is looked for again by its question and answer when its note changed since it was read; a card
+ * gone from its note is only skipped.
  */
 class AnswerCardUseCase(private val noteContentStore: NoteContentStore) {
     suspend operator fun invoke(

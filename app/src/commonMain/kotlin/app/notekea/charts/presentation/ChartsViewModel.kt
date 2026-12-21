@@ -95,7 +95,7 @@ class ChartsViewModel(
             }
 
             is ChartsIntent.OnRenameNamed -> {
-                chartFiles.rename(name = intent.name)
+                chartFiles.rename(name = intent.name, saveFirst = editing::saveNow)
             }
 
             ChartsIntent.OnRenameDismiss -> {
