@@ -76,4 +76,15 @@ class FrontmatterMergeTest {
             )
         )
     }
+
+    // The code review of 2026-12-11: a note with a byte order mark and no frontmatter lost the mark.
+    @Test
+    fun `a note with a byte order mark and no frontmatter keeps the mark before the template's`() {
+        val template = "---\ntags: meeting\n---\n"
+
+        assertEquals(
+            expected = "\uFEFF$template",
+            actual = merge.merge(noteHeader = "\uFEFF", templateHeader = template)
+        )
+    }
 }

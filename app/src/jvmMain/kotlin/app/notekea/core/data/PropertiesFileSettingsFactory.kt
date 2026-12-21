@@ -33,7 +33,10 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         )
     }
 
-    private fun load(file: Path): Properties {
+    private fun load(file: Path): Properties = read(file = file) ?: Properties()
+
+    /** The settings in [file], empty when there is none, or null when it is there but could not be read. */
+    private fun read(file: Path): Properties? {
         val properties = Properties()
         if (!Files.exists(file)) return properties
 
@@ -41,8 +44,10 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
             Files.newInputStream(file).use { properties.load(it) }
         } catch (exception: IOException) {
             logger.w(throwable = exception) { UNREADABLE_MESSAGE }
+            return null
         } catch (exception: IllegalArgumentException) {
             logger.w(throwable = exception) { UNREADABLE_MESSAGE }
+            return null
         }
 
         return properties
@@ -66,8 +71,10 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         val temporaryFile = Files.createTempFile(file.parent, SETTINGS_FILE_NAME, TEMPORARY_SUFFIX)
 
         // Another Notekea running writes the same file: what this one changed since it last wrote goes over what
-        // is on disk now, never its whole memory, which would undo the other's settings.
-        val merged = load(file = file)
+        // is on disk now, never its whole memory, which would undo the other's settings. When the file cannot be read
+        // now (another Notekea replacing it on Windows), the settings this one last read or wrote stand for it:
+        // merged onto nothing, the save would keep only this one's changes and wipe every other setting.
+        val merged = read(file = file) ?: (written.clone() as Properties)
 
         // One picture of the settings for the whole save: a key another thread adds after its names were read
         // would be taken as written without having been.

@@ -104,4 +104,18 @@ class YamlValuesTest {
             actual = YamlValues.writtenItems(block = block)
         )
     }
+
+    // The code review of 2026-12-11: a backslash before a quote was taken for an escape in single quotes and after
+    // an escaped backslash, so the quote never closed and the comment stayed in the value.
+    @Test
+    fun `a comment after a value that ends in a backslash is cut`() {
+        assertEquals(
+            expected = listOf("'C:\\'", "\"C:\\\\\"", "\"say \\\"hi\\\" # not one\""),
+            actual = listOf(
+                "'C:\\' # home",
+                "\"C:\\\\\" # home",
+                "\"say \\\"hi\\\" # not one\" # one"
+            ).map { YamlValues.withoutComment(text = it) }
+        )
+    }
 }

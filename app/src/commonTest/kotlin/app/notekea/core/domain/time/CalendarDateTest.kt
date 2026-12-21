@@ -99,6 +99,26 @@ class CalendarDateTest {
         )
     }
 
+    // The code review of 2026-12-11: parts that were not numbers were dropped and a sign was read, so these were days.
+    @Test
+    fun `only three parts of digits joined by hyphens are a day`() {
+        val days = listOf("2026-11-22", "2026-1-5")
+        val texts = days + listOf("2026-11-22-", "2026--11-22", "+2026-1-5", "-5-1-1", "2026-11")
+
+        assertEquals(
+            expected = listOf(
+                CalendarDate(year = 2026, month = 11, day = 22),
+                CalendarDate(year = 2026, month = 1, day = 5),
+                null,
+                null,
+                null,
+                null,
+                null
+            ),
+            actual = texts.map { CalendarDate.ofIso(text = it) }
+        )
+    }
+
     private companion object {
         val EPOCH = CalendarDate(year = 1970, month = 1, day = 1)
     }
