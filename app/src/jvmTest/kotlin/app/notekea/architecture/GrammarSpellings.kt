@@ -294,22 +294,13 @@ internal object GrammarSpellings {
         "val p = l.trim('(', ')')",
         "val parts = l.split(\",\")",
         "fun Int.isOdd() = this % 2 == 1",
-        "val x = l.startsWith('a') || l.startsWith('b')",
-        // The tenth review: a pipe a file names as its separator (`SettingsSuggestionMarksStore`, `Suggestion`,
-        // `TallyTool`); since the twentieth only a `const` or top-level constant outside core, named a separator's
-        // or a delimiter's itself, plurals too, set to one literal with no template, and given alone.
-        "object Rows {\n    const val SEPARATOR = \"|\"\n    fun cells(line: String) = line.split(SEPARATOR)\n}",
-        "object Ids {\n    const val SEPARATOR = \"|\"\n    fun of(id: String) = id.split(SEPARATOR)\n}",
-        "object Rows {\n    const val DELIMITER = \"|\"\n    fun cells(line: String) = line.split(DELIMITER)\n}",
-        "object Rows {\n    const val FIELD_SEPARATOR = \"|\"\n    fun head(l: String) = l.substringBefore(FIELD_SEPARATOR)\n}",
-        "object Rows {\n    const val SEPARATORS = \"|\"\n    fun cells(line: String) = line.split(SEPARATORS)\n}",
-        "object Rows {\n    const val DELIMITERS = \"|\"\n    fun cells(line: String) = line.split(DELIMITERS)\n}"
+        "val x = l.startsWith('a') || l.startsWith('b')"
     )
 
     /**
-     * Since the eighteenth review a literal pipe given to a cut or a search, and a literal star or bracket given to a
-     * trim, are Markdown's whatever they are on: no name can tell a note's line from other text. The earlier reviews'
-     * must-nots below are flagged by design; code that splits its own value writes the separator as a named constant.
+     * Since the eighteenth review a pipe given to a cut or a search, and a star or bracket given to a trim, are
+     * Markdown's whatever they are on, and since the twenty-second whatever a constant is named: the earlier reviews'
+     * must-nots below are flagged by design, and a value's own pipe is kept apart by name ([MarkdownGrammarTest]).
      */
     val FLAGGED_BY_DESIGN = listOf(
         "val host = address.trim('[', ']')",
@@ -349,6 +340,13 @@ internal object GrammarSpellings {
         "val b = name().trim('*')",
         "val b = frameTitle.trimEnd('*', ' ')",
         "val c = File(\"x\").readLines().map { it.split('|') }",
-        "val p = Properties().apply { getProperty(\"ids\").split('|') }"
+        "val p = Properties().apply { getProperty(\"ids\").split('|') }",
+        // The tenth to twenty-first reviews trusted these by their name.
+        "object Rows {\n    const val SEPARATOR = \"|\"\n    fun cells(line: String) = line.split(SEPARATOR)\n}",
+        "object Ids {\n    const val SEPARATOR = \"|\"\n    fun of(id: String) = id.split(SEPARATOR)\n}",
+        "object Rows {\n    const val DELIMITER = \"|\"\n    fun cells(line: String) = line.split(DELIMITER)\n}",
+        "object Rows {\n    const val FIELD_SEPARATOR = \"|\"\n    fun head(l: String) = l.substringBefore(FIELD_SEPARATOR)\n}",
+        "object Rows {\n    const val SEPARATORS = \"|\"\n    fun cells(line: String) = line.split(SEPARATORS)\n}",
+        "object Rows {\n    const val DELIMITERS = \"|\"\n    fun cells(line: String) = line.split(DELIMITERS)\n}"
     )
 }

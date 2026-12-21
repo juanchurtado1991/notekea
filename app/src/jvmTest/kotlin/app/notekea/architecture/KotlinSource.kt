@@ -400,7 +400,7 @@ internal class KotlinSource(private val source: String) {
         private const val UNICODE_END = 6
         private val NAME = Regex(pattern = "[A-Za-z_][A-Za-z0-9_]*")
         private val SYMBOLS =
-            listOf("?.", "!!", "==", "!=", "->", "&&", "||", "::", "<=", ">=", "!in")
+            listOf("?.", "!!", "==", "!=", "->", "&&", "||", "::", "<=", ">=", "!in", "?:")
 
         private val ESCAPES = mapOf(
             't' to '\t',

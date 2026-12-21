@@ -153,9 +153,9 @@ internal class TokenOperands(private val values: SourceValues) {
     // Where the declaration at [declared] ends: past its getter on a line of its own too (`val String.x: Boolean⏎
     // get() = …`).
     private fun declarationEnd(declared: Int): Int {
-        val end = SourceStatements.statementEnd(tokens = tokens, from = declared)
+        val end = SourceValues.statementEnd(tokens = tokens, from = declared)
         val isGetter = textOf(at = declared) == "val" && textOf(at = end) == "get"
-        return if (isGetter) SourceStatements.statementEnd(tokens = tokens, from = end) else end
+        return if (isGetter) SourceValues.statementEnd(tokens = tokens, from = end) else end
     }
 
     private fun openersOf(): IntArray {
