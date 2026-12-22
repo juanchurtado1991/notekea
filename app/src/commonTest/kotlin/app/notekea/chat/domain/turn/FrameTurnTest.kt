@@ -138,7 +138,7 @@ class FrameTurnTest {
             true,
             engine.generated.any { call ->
                 call.any {
-                    "you had not read Home/Budget" in it.text
+                    "you have not read Home/Budget" in it.text
                 }
             }
         )

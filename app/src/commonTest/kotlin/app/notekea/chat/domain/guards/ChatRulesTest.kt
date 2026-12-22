@@ -197,7 +197,7 @@ class ChatRulesTest {
     }
 
     @Test
-    fun `the notes on the topic of those read are read by the loop, once`() = runTest {
+    fun `the notes on the topic of those read are told to be read, once`() = runTest {
         val plan = RelativePath("Care/Plan.md")
         val state = RulesOfApp.stateOf(TASK, tools, listOf(entry(plan.value)))
         state.turn.reads.add(RelativePath("People/Ana.md"))
@@ -206,8 +206,8 @@ class ChatRulesTest {
         val holds = List(2) { RulesOfApp.rules.heldOf(answer, state, AnswerTool()) }
 
         assertEquals(
-            listOf(listOf(ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to "Care/Plan"))), null),
-            holds.map { it?.reads }
+            listOf(true, null),
+            holds.map { it?.told?.contains("you have not read it. Read before you answer") }
         )
     }
 

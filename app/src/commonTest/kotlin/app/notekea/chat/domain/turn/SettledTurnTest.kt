@@ -80,20 +80,20 @@ class SettledTurnTest {
             calls = listOf(
                 """{"tool":"read","note":"People/Tomás Herrera"}""",
                 """{"tool":"answer","text":"8890-3317"}""",
+                """{"tool":"read","note":"People/Tomás Vargas"}""",
                 """{"tool":"answer","text":"8712-6650"}""",
                 """{"tool":"answer","text":"8712-6650"}"""
             )
         )
 
         assertEquals(
-            listOf(true, true, true),
+            listOf(true, true),
             listOf(
                 "The task means People/Tomás Vargas. Work on it" in prompts
                     .first()
                     .first()
                     .text,
-                "phone: 8712-6650" in prompts[2].last().text,
-                "you had not read it. It is read above: answer from it." in prompts[2].last().text
+                "you have not read it. Read it and answer from it." in prompts[2].last().text
             )
         )
     }
@@ -183,11 +183,8 @@ class SettledTurnTest {
         )
 
         assertEquals(
-            listOf(true, true),
-            listOf(
-                "68,000 USD in all." in prompts[2].last().text,
-                "you had not read Work/Budget 2026" in prompts[2].last().text
-            )
+            true,
+            "you have not read Work/Budget 2026" in prompts[2].last().text
         )
     }
 
@@ -195,63 +192,24 @@ class SettledTurnTest {
     // model was then told the note was read above.
     @Test
     fun `an unread note at the root is read by the loop, though others share its name`() = runTest {
-        val budgets = listOf("Budget 2026.md", "Work/Budget 2026.md").map { entry(it) }
-        store.texts[budgets[0].file.path] = "# Budget 2026\n\n9,600 USD in all."
-        store.texts[budgets[1].file.path] = "# Budget 2026\n\n68,000 USD in all."
+        val budgets = listOf("Budget.md", "Work/Budget.md").map { entry(it) }
+        store.texts[budgets[0].file.path] = "# Budget\n\n9,600 USD in all."
+        store.texts[budgets[1].file.path] = "# Budget\n\n68,000 USD in all."
 
         val prompts = promptsOf(
-            "which of my two budgets is larger, and by how much?",
+            "how much do I have at home?",
             budgets,
-            frame = TaskFrame(
-                budgets.map { FrameTarget(it.file.path) },
-                FrameCount.SEVERAL,
-                budgets.map { it.file.path }
-            ),
-            calls = listOf(
-                """{"tool":"read","note":"Work/Budget 2026"}""",
-                """{"tool":"answer","text":"There is no second budget."}""",
-                """{"tool":"answer","text":"The work one is larger."}"""
+            listOf(
+                """{"tool":"read","note":"Work/Budget"}""",
+                """{"tool":"answer","text":"The Budget at home says nothing."}""",
+                """{"tool":"answer","text":"You have 9,600 USD."}"""
             )
         )
 
-        assertEquals(
-            true,
-            "9,600 USD in all." in prompts[2].last().text
-        )
+        assertEquals(true, "9,600 USD in all." in prompts[2].last().text)
     }
 
-    // Every unread note was read at once: the oldest left the prompt while the model was told they were above.
-    @Test
-    fun `of many unread notes the loop reads those that fit, and names the rest as still unread`() = runTest {
-        val plans = (1..8).map { entry("Plans/Plan $it.md") }
-        plans.forEach {
-            store.texts[it.file.path] =
-                "# Plan\n\n" + "${it.file.path.nameWithoutExtension} says so. ".repeat(130)
-        }
-
-        val prompts = promptsOf(
-            "compare my eight plans",
-            plans,
-            frame = severalOf(plans),
-            calls = listOf(
-                """{"tool":"read","note":"Plans/Plan 1"}""",
-                """{"tool":"answer","text":"They differ."}""",
-                """{"tool":"answer","text":"They differ in all."}"""
-            )
-        )
-
-        val shown = prompts[2].last().text
-        val told = shown.substringAfter("(Not done: ")
-        val above = told.substringAfter("Only ").substringBefore(" fit above").split(", ")
-        val left = told.substringAfter("Read ").substringBefore(" too, still unread").split(", ")
-
-        assertEquals(
-            listOf(plans.drop(1).map { it.file.path.bare() }, above),
-            listOf(above + left, above.filter { "read \"${it.substringAfter('/')}\" (" in shown })
-        )
-    }
-
-    // A note with no text stayed unread however often it was read: the loop read it again.
+    // A note with no text stayed unread however often it was read.
     @Test
     fun `a note with no text, read once, is not one still to read`() = runTest {
         val plans = (1..2).map { entry("Plans/Plan $it.md") }
