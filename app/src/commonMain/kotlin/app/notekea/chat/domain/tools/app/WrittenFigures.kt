@@ -52,25 +52,25 @@ internal object WrittenFigures {
         val others = vault.filterNot { text -> words.all { it in text } }
 
         return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
-            listed + more + total + partOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others)
+            listed + more + total + partsOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others)
     }
 
-    // The lines a word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
-    // day's spending. The first word of the task some figure lines write and some do not.
-    private fun partOf(figures: List<Line>, asked: List<String>, others: List<String>): String {
-        val (word, picked) = asked
-            .asSequence()
-            .map { candidate -> candidate to figures.filter { it.writes(candidate) } }
-            .firstOrNull { (candidate, picked) ->
-                picked.isNotEmpty() && picked.size < figures.size && !isCommon(candidate, others)
-            } ?: return ""
+    // The lines each word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
+    // day's spending. Every word that some figure lines write and some do not: the first alone could be "total", with
+    // Kyoto's sum never told.
+    private fun partsOf(figures: List<Line>, asked: List<String>, others: List<String>): String = asked
+        .asSequence()
+        .map { word -> word to figures.filter { it.writes(word) } }
+        .filter { (word, picked) ->
+            picked.isNotEmpty() && picked.size < figures.size && !isCommon(word, others)
+        }.distinctBy { (_, picked) -> picked }
+        .take(MOST_PARTS)
+        .joinToString("") { (word, picked) ->
+            val rest = figures - picked.toSet()
 
-        val rest = figures - picked.toSet()
-
-        return "\nOf them, the ${picked.size} that write \"$word\" add up to " +
-            "${sumOf(picked)}, and the other ${rest.size} to ${sumOf(rest)}: count only those " +
-            "the task asks for."
-    }
+            "\nOf them, the ${picked.size} that write \"$word\" add up to ${sumOf(picked)}, and the other " +
+                "${rest.size} to ${sumOf(rest)}: count only those the task asks for."
+        }
 
     private fun isCommon(word: String, others: List<String>): Boolean =
         others.count { word in it } > maxOf(FEW_NOTES, others.size / COMMON_SHARE)
@@ -150,6 +150,7 @@ internal object WrittenFigures {
     private const val COMMON_SHARE = 4
     private const val FEW_NOTES = 3
     private const val MOST_LINES = 40
+    private const val MOST_PARTS = 4
     private const val LINE_CHARS = 160
     private const val NUMBER = "\\d[\\d.,]*\\d|\\d"
 }
