@@ -78,7 +78,8 @@ class EditorViewModel(
         saveNote,
         noteInfo,
         dates,
-        ::saveAgainSoon
+        ::saveAgainSoon,
+        ::forgetSavedDraft
     )
     private val unsaved = EditorUnsaved(
         host,
@@ -220,14 +221,15 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFlushRequest -> {
-                var isKept = true
+                // A failure on the way leaves it false, and closing asks; an editor already gone has nothing to ask.
+                var isKept = false
 
                 saving
                     .runSave {
                         saveNow()
                         keepWhatWasNotSaved()
                         isKept = unsaved.isAllKept()
-                    }.invokeOnCompletion { intent.done.complete(isKept) }
+                    }.invokeOnCompletion { gone -> intent.done.complete(isKept || gone != null) }
             }
 
             is EditorIntent.OnHandOver -> {
@@ -466,19 +468,26 @@ class EditorViewModel(
     private suspend fun keepWhatWasNotSaved() {
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return
-        val header = properties.headerWithPendingSource(document)
-        val isSaved = !saving.hasEdits() && header == document.header
-        if (isSaved) return unsaved.forget()
+        if (isSaved(document)) return unsaved.forget()
 
         unsaved.keep(
             path,
             document.copy(
-                header,
+                properties.headerWithPendingSource(document),
                 buffer.text.toString()
             ),
             saving.onDisk
         )
     }
+
+    // A draft left behind once its note is saved would come back over newer text after a crash.
+    private suspend fun forgetSavedDraft() {
+        val document = saving.opened ?: return
+        if (isSaved(document)) unsaved.forget()
+    }
+
+    private fun isSaved(document: NoteDocument): Boolean =
+        !saving.hasEdits() && properties.headerWithPendingSource(document) == document.header
 
     private suspend fun closeDeleted() {
         open(null)

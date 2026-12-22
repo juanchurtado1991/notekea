@@ -6,6 +6,7 @@ import app.notekea.core.notes.domain.RelativePath
 class FakeUnsavedDraftStore : UnsavedDraftStore {
     val drafts = mutableMapOf<RelativePath, UnsavedDraft>()
     var isFull = false
+    var onWrite: () -> Unit = {}
 
     override suspend fun read(vaultPath: String, note: RelativePath): UnsavedDraft? = drafts[note]
 
@@ -14,6 +15,7 @@ class FakeUnsavedDraftStore : UnsavedDraftStore {
         note: RelativePath,
         draft: UnsavedDraft
     ): Boolean {
+        onWrite()
         if (!isFull) drafts[note] = draft
         return !isFull
     }

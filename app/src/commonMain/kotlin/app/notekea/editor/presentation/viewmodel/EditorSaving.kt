@@ -21,7 +21,7 @@ import kotlinx.coroutines.sync.withLock
 /**
  * The open note as it is on disk, and the one way to write it: [opened] is the note as last read or written (header
  * kept apart), [onDisk] what its file holds, so a save never replaces an outside change. [onBehind] asks for another
- * save when the file may be behind the text.
+ * save when the file may be behind the text; [onSettled] follows every save, load and answer.
  */
 internal class EditorSaving(
     private val host: EditorHost,
@@ -29,7 +29,8 @@ internal class EditorSaving(
     private val saveNote: SaveNoteUseCase,
     private val noteInfo: EditorNoteInfo,
     private val dates: EditorDates,
-    val onBehind: () -> Unit
+    val onBehind: () -> Unit,
+    private val onSettled: suspend () -> Unit
 ) {
     var opened: NoteDocument? = null
         private set
@@ -43,11 +44,14 @@ internal class EditorSaving(
 
     /** Runs [action] alone: saves, loads and answers to a conflict never interleave. */
     fun runSave(action: suspend () -> Unit) = host.launch {
-        lock.withLock { action() }
+        alone(action)
     }
 
     /** Runs [action] alone from a coroutine already started. */
-    suspend fun alone(action: suspend () -> Unit) = lock.withLock { action() }
+    suspend fun alone(action: suspend () -> Unit) = lock.withLock {
+        action()
+        onSettled()
+    }
 
     fun hasEdits(): Boolean = host.buffer.text.toString() != opened?.body
 
