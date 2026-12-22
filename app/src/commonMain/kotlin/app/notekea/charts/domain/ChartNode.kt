@@ -16,4 +16,15 @@ data class ChartNode(
     val kind: ChartNodeKind = ChartNodeKind.TEXT,
     val color: String? = null,
     val kept: Map<String, String> = emptyMap()
-)
+) {
+    /** Drawn as [shape], in place of one another app gave it. */
+    fun reshaped(shape: ChartShape): ChartNode = copy(
+        shape = shape,
+        kept = if (kind == ChartNodeKind.TEXT) kept - SHAPE else kept
+    )
+
+    companion object {
+        /** The member a file writes a box's shape in. */
+        const val SHAPE = "shape"
+    }
+}

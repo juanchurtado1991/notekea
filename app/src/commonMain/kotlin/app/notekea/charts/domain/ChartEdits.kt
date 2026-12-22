@@ -45,7 +45,7 @@ object ChartEdits {
         }
 
         is ChartEdit.Reshape -> {
-            chart.changing(edit.ids) { it.copy(shape = edit.shape) }
+            chart.changing(edit.ids) { it.reshaped(edit.shape) }
         }
 
         is ChartEdit.Label -> {
