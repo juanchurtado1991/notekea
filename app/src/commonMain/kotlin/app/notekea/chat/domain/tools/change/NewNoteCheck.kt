@@ -82,7 +82,7 @@ internal object NewNoteCheck {
                 }
 
                 there == place || (there.name == place.name && isMeant)
-            }?.let { NewNoteClash.Taken(it) }
+            }?.let { if (it in checked.notes) NewNoteClash.OverSource(it) else NewNoteClash.Taken(it) }
     }
 
     // A frame of several or every means several notes; with no frame, nothing is held.
@@ -123,13 +123,19 @@ internal object NewNoteCheck {
                 "propose; for notes by topic, notes_from_text."
         }
 
-        // The words as they will read: "add a tip to pinch off…" is not appended as "Add a note to pinch off…".
+        // Never how to write in it: a new meeting note named as another one had its headings appended to that one.
         is NewNoteClash.Taken -> {
+            "$tool: not added. A note \"${clash.note.bare()}\" is already there. To change it, use " +
+                "${ChangeTools.append.name}, ${ChangeTools.addTask.name} or ${ChangeTools.setProperty.name} on it; " +
+                "for a new note, call $tool with another title."
+        }
+
+        // The words as they will read: "add a tip to pinch off…" is not appended as "Add a note to pinch off…".
+        is NewNoteClash.OverSource -> {
             "$tool: not added. \"${clash.note.bare()}\" is already there, and a new note cannot take its name. To " +
                 "add text to that note, call ${ChangeTools.append.name} with it and the words as they will read " +
-                "there, never what to do (${ChangeTools.addTask.name} for a task, ${ChangeTools.setProperty.name} " +
-                "for a property); to write it again, call ${ChangeTools.rewriteNote.name} with it and what to " +
-                "change; for a new note, call $tool with another title."
+                "there, never what to do; to write it again, call ${ChangeTools.rewriteNote.name} with it and what " +
+                "to change; for a new note, call $tool with another title."
         }
 
         is NewNoteClash.Second -> {

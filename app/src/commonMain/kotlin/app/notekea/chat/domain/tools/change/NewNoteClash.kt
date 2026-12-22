@@ -13,6 +13,9 @@ internal sealed interface NewNoteClash {
     /** The vault has [note] where it goes, or the note its name stands for in the turn. */
     data class Taken(val note: RelativePath) : NewNoteClash
 
+    /** It is written over [note], the one it is written from: that note is what changes. */
+    data class OverSource(val note: RelativePath) : NewNoteClash
+
     /** The proposal makes the new note [first], the task about one thing or none. */
     data class Second(val first: String) : NewNoteClash
 
