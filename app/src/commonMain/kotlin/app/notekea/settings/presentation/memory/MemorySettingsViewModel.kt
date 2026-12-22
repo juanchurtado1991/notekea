@@ -159,15 +159,12 @@ class MemorySettingsViewModel(
                 val after = change(before)
                 if (after == before) return@withLock
 
-                if (before.isEmpty()) {
+                val written = if (before.isEmpty()) {
                     noteFileOperations.createFolder(vault, MemoryNote.FOLDER)
+                    noteContentStore.write(vault, MemoryNote.PATH, after)
+                } else {
+                    noteContentStore.replace(vault, MemoryNote.PATH, before, after)
                 }
-
-                val written = noteContentStore.write(
-                    vault,
-                    MemoryNote.PATH,
-                    after
-                )
 
                 reduce { it.copy(hasFailed = written is Outcome.Failure) }
                 if (written is Outcome.Success) show(after)

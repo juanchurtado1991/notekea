@@ -59,6 +59,6 @@ class ApplyTemplateUseCase(
 
         val content = document.copy(result.header, body).toText()
 
-        return noteContentStore.write(vaultPath, note, content)
+        return noteContentStore.replace(vaultPath, note, text, content)
     }
 }

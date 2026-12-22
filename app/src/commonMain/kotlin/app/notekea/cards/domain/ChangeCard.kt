@@ -17,6 +17,7 @@ internal suspend fun changeCard(
     val text = noteContentStore.read(vaultPath, card.note) ?: return null
     val found = CardFormat.located(text, card) ?: return null
     val (content, changed) = change(text, found)
-    if (noteContentStore.write(vaultPath, card.note, content) is Outcome.Failure) return null
+    val written = noteContentStore.replace(vaultPath, card.note, text, content)
+    if (written is Outcome.Failure) return null
     return changed
 }

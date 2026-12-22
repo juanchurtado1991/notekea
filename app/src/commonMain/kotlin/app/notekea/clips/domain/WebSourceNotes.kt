@@ -32,15 +32,13 @@ class WebSourceNotes(
         path: RelativePath
     ): String? = noteContentStore.read(vaultPath, path)
 
-    internal suspend fun write(
+    /** [text] in place of [latest], as the note was read; false when it changed meanwhile. */
+    internal suspend fun replace(
         vaultPath: String,
         path: RelativePath,
+        latest: String,
         text: String
-    ): Boolean = noteContentStore.write(
-        vaultPath = vaultPath,
-        path = path,
-        content = text
-    ) is Outcome.Success
+    ): Boolean = noteContentStore.replace(vaultPath, path, latest, text) is Outcome.Success
 
     /** A new note at [path]; false, and nothing written, when something is there already. */
     internal suspend fun create(vaultPath: String, path: RelativePath, text: String): Boolean {
