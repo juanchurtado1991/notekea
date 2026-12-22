@@ -10,7 +10,8 @@ import kotlinx.coroutines.coroutineScope
 
 /**
  * The pages under a page's own path, before clipping: from the site's llms.txt first, then its sitemap.xml, then the
- * page's own links.
+ * page's own links. A page that says when it was published is an article of its own (a story, a post, an encyclopedia's
+ * entry): the pages beside it are others, not its section.
  */
 class FindSectionUseCase(
     private val fetcher: PageFetcher,
@@ -42,25 +43,18 @@ class FindSectionUseCase(
                 candidates = linked
             ).copy(canGoDeeper = true)
 
-        // A page with nothing under it that links hundreds beside it is an article of an encyclopedia or a shop's
-        // product: those are other subjects, not its section (Wikipedia's 395 pages). A docs
-        // site's flat folder (TypeScript's handbook) lists its pages the same way, deeper in the site and fewer.
-        val mostBeside = SectionLinks.mostBeside(ownLinks.prefix)
-        val isLoose = !ownLinks.isUnderPage && ownLinks.urls.size > mostBeside
+        // An index of the site that lists nothing under this page gives way to the page's own links that are.
+        val section = listed?.takeIf { it.isUnderPage || !ownLinks.isUnderPage } ?: ownLinks
 
-        val shown = if (isLoose) ownLinks.copy(urls = emptyList()) else ownLinks
+        val isArticle = PUBLISHED.any { it in page.html } ||
+            (section.isOtherSubjects && section.urls.size > MOST_SUBJECTS)
 
-        val fromLinks = shown.copy(
-            isIndex = isIndex(page.html, shown.urls.size)
+        val urls = section.urls.takeIf { section.isUnderPage || !isArticle }.orEmpty()
+
+        val found = section.copy(
+            urls = urls,
+            isIndex = section.canGoDeeper && isIndex(page.html, urls.size)
         )
-
-        // An index of the site counts when it lists pages under this page. WordPress's llms.txt lists the site's
-        // general pages, none of its documentation: the page's own links are its section then.
-        val found = when {
-            listed?.isUnderPage == true -> listed
-            fromLinks.isUnderPage && fromLinks.urls.isNotEmpty() -> fromLinks
-            else -> listed ?: fromLinks
-        }
 
         val levels = depth.coerceIn(1, SectionLinks.FULL_DEPTH)
 
@@ -212,6 +206,12 @@ class FindSectionUseCase(
         const val AT_ONCE = 4
         const val FEW_LINKS = 5
         const val WORDS_A_LINK = 60
+
+        // The same exception as [SectionLinks.isOtherSubjects]: more pages than a small manual keeps flat.
+        const val MOST_SUBJECTS = 60
+
+        // How a page states the day it was published, to search engines and to who shares it.
+        val PUBLISHED = listOf("\"datePublished\"", "article:published_time")
 
         val NOT_TEXT = Regex(
             "<(script|style|nav|header|footer|svg)\\b.*?</\\1>",

@@ -4,7 +4,7 @@ import app.notekea.core.domain.markdown.WebAddress
 
 /**
  * The pages a page has under its own path ([prefix]), as a documentation site's index does, from its llms.txt, its
- * sitemap or its links; at most [MAX_PAGES], [more] says how many were left out. A news page has none.
+ * sitemap or its links; at most [MAX_PAGES], [more] says how many were left out.
  */
 data class SectionLinks(
     val prefix: String,
@@ -23,7 +23,8 @@ data class SectionLinks(
 ) {
     /**
      * Whether the pages are only what the page links beside it in the site's first folder ("/wiki/"), the site's other
-     * subjects rather than a section; a site index listing them makes them one.
+     * subjects rather than a section; a site index listing them makes them one. An exception kept: an encyclopedia's
+     * article that does not say when it was published reads as a manual's page does, but for how deep its folder is.
      */
     val isOtherSubjects: Boolean
         get() {
@@ -89,7 +90,8 @@ data class SectionLinks(
             RegexOption.IGNORE_CASE
         )
 
-        // What a site's software serves beside its pages (WordPress's feeds and API): never a page to clip.
+        // Two exceptions kept, as a link does not say what it serves: a wiki's own pages ("Special:Random"), and what
+        // a site's software serves to programs (feeds, an API).
         private val NAMESPACE = Regex("(^|/)[A-Z][A-Za-z_]*:")
 
         private val MACHINE = Regex(
@@ -97,20 +99,8 @@ data class SectionLinks(
             RegexOption.IGNORE_CASE
         )
 
-        // "/2026/11/11/eeuu/": a news site's day, whose pages are other stories, not a section (CNN).
-        private val DATED = Regex("/\\d{4}/\\d{1,2}/")
-
-        // A news site's or a blog's folder, whose pages are other stories (WCK's /es/news/).
-        private val NEWS = Regex(
-            "/(news|noticias|noticia|blog|blogs|posts?|articles?|articulos?|stories|press|prensa)/",
-            RegexOption.IGNORE_CASE
-        )
-
         /** The deepest the links are followed, and the most pages a clip that goes deeper than one level takes. */
         const val MAX_DEPTH = 3
-
-        /** How many pages beside a page are still its section: fewer in a site's first folder ("/wiki/"). */
-        fun mostBeside(prefix: String): Int = if (isFirstFolder(prefix)) MOST_BESIDE_TOP else MOST_BESIDE
 
         // "https://x.org/wiki/": a site's first folder, or the site itself.
         private fun isFirstFolder(prefix: String): Boolean {
@@ -122,8 +112,6 @@ data class SectionLinks(
             return folders <= 1
         }
 
-        private const val MOST_BESIDE_TOP = 60
-        private const val MOST_BESIDE = 200
         const val MAX_DEEP_PAGES = 150
 
         // "The whole documentation": every level, and far more pages.
@@ -189,10 +177,6 @@ data class SectionLinks(
             val own = "$self/"
             val parent = self.substringBeforeLast(delimiter = '/') + "/"
             val folder = if (keys.any { it.startsWith(own) }) own else parent
-
-            val isNews = DATED.containsMatchIn(folder) || NEWS.containsMatchIn(folder)
-
-            if (isNews) return none(origin + folder)
 
             val isBeside = folder != own
 

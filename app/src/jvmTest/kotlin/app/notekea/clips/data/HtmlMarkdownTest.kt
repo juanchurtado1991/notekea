@@ -52,4 +52,41 @@ class HtmlMarkdownTest {
             article.value.paragraphs
         )
     }
+
+    // The words are in no list: a hidden part of a heading, a button, and links alone to this page or a copy of it.
+    @Test
+    fun `buttons and links to the page itself are left out in any language, a heading's and a list's links kept`() {
+        val page =
+            """
+            <html><head><title>Making screens</title></head><body><main>
+              <div><a href="/docs">Docs</a></div>
+              <ul><li><a href="/guides">Guides</a></li><li><a href="/reference">Reference</a></li></ul>
+              <h2>Layouts <span><x-actions hidden>Stay organized with collections</x-actions></span></h2>
+              <div><a href="#top">Nach oben</a></div>
+              <p>Compose lays out <a href="/rows">rows</a> and columns, as <a href="#rows">said here</a>.</p>
+              <p>${filler.repeat(6)}</p>
+              <div role="button">Kopieren</div>
+              <p><a href="https://github.com/x/site/edit/main/docs/layouts.md">Bearbeiten</a></p>
+              <h2><a href="#rows">Rows</a></h2>
+              <ul><li><a href="/rows">Rows</a></li></ul>
+              <p><a href="/docs/columns">Columns</a></p>
+            </main></body></html>
+            """.trimIndent()
+
+        val article = ReadabilityArticleExtractor().extract(
+            page = FetchedPage("https://x.com/docs/layouts", page)
+        ) as Outcome.Success
+
+        assertEquals(
+            listOf(
+                "### Layouts",
+                "Compose lays out [rows](https://x.com/rows) and columns, as said here.",
+                filler.repeat(6).trim(),
+                "### Rows",
+                "- [Rows](https://x.com/rows)",
+                "[Columns](https://x.com/docs/columns)"
+            ),
+            article.value.paragraphs
+        )
+    }
 }

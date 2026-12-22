@@ -107,15 +107,13 @@ class RobustClipTest {
     }
 
     @Test
-    fun `the links above an article and its buttons' words are left out, an index of links is kept`() {
+    fun `the links above an article are left out, an index of links is kept`() {
         val article = ArticleBlocks.cleaned(
             listOf(
                 "[Docs](https://x.com/docs)",
                 "- [Guides](https://x.com/guides)\n- [Reference](https://x.com/reference)",
-                "### Layouts Stay organized with collections Save and categorize content based on your preferences.",
-                "Back to top",
+                "### Layouts",
                 "Compose lays out [rows](https://x.com/rows) and columns.",
-                "[Edit](https://github.com/x/edit)",
                 "- [Rows](https://x.com/rows)"
             )
         )
