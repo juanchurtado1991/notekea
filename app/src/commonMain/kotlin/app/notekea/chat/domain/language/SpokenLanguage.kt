@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.language
 
 import app.notekea.chat.domain.ChatExchange
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
@@ -17,9 +18,8 @@ object SpokenLanguage {
 
     private val WORD = Regex("[\\p{L}']+")
 
-    // A word several languages share counts for each of them: only what one says and the others do not tells it.
-    // An exception to the rule against word lists: without them the model has to name the language in every request it
-    // reads, which changes the prompt of every turn.
+    // A word several languages share counts for each of them. An exception to the rule against word lists: without them
+    // the model has to name the language in every request it reads, which changes the prompt of every turn.
     private val COMMON = mapOf(
         ENGLISH to setOf(
             "the",
@@ -60,18 +60,7 @@ object SpokenLanguage {
             "was",
             "have",
             "much",
-            "many",
-            "today",
-            "yesterday",
-            "from",
-            "but",
-            "at",
-            "on",
-            "not",
-            "no",
-            "all",
-            "were",
-            "so"
+            "many"
         ),
         SPANISH to setOf(
             "que",
@@ -117,30 +106,7 @@ object SpokenLanguage {
             "crea",
             "abre",
             "cambia",
-            "pon",
-            "o",
-            "le",
-            "cosa",
-            "terminé",
-            "haz",
-            "hoy",
-            "ayer",
-            "ahora",
-            "donde",
-            "cuando",
-            "desde",
-            "hasta",
-            "sin",
-            "pero",
-            "muy",
-            "todo",
-            "al",
-            "su",
-            "sus",
-            "esto",
-            "eso",
-            "son",
-            "no"
+            "pon"
         ),
         FRENCH to setOf(
             "le",
@@ -169,34 +135,9 @@ object SpokenLanguage {
             "notes",
             "de",
             "la",
-            "un",
             "en",
-            "y",
-            "se",
-            "me",
-            "note",
-            "terminé",
-            "hier",
-            "quand",
-            "où",
-            "mais",
-            "sans",
-            "très",
-            "aussi",
-            "du",
-            "au",
-            "aux",
-            "il",
-            "elle",
-            "son",
-            "sont",
-            "quel",
-            "quelle",
-            "quelles",
-            "quels",
             "combien",
-            "ne",
-            "pas"
+            "terminé"
         ),
         PORTUGUESE to setOf(
             "o",
@@ -221,33 +162,7 @@ object SpokenLanguage {
             "em",
             "com",
             "para",
-            "que",
-            "de",
-            "por",
-            "se",
-            "me",
-            "este",
-            "esta",
-            "está",
-            "como",
-            "mas",
-            "nota",
-            "abre",
-            "hoje",
-            "ontem",
-            "agora",
-            "quando",
-            "onde",
-            "desde",
-            "até",
-            "sem",
-            "muito",
-            "todo",
-            "ao",
-            "seu",
-            "isto",
-            "isso",
-            "são"
+            "nota"
         ),
         GERMAN to setOf(
             "der",
@@ -267,27 +182,7 @@ object SpokenLanguage {
             "ein",
             "eine",
             "habe",
-            "notizen",
-            "in",
-            "des",
-            "es",
-            "da",
-            "um",
-            "heute",
-            "gestern",
-            "wann",
-            "wo",
-            "aber",
-            "ohne",
-            "auch",
-            "den",
-            "dem",
-            "von",
-            "zu",
-            "auf",
-            "sind",
-            "welche",
-            "kein"
+            "notizen"
         ),
         ITALIAN to setOf(
             "il",
@@ -307,36 +202,7 @@ object SpokenLanguage {
             "cosa",
             "note",
             "ho",
-            "scritto",
-            "la",
-            "un",
-            "mi",
-            "i",
-            "in",
-            "o",
-            "del",
-            "da",
-            "se",
-            "me",
-            "ma",
-            "qui",
-            "nota",
-            "oggi",
-            "ieri",
-            "quando",
-            "dove",
-            "senza",
-            "anche",
-            "di",
-            "al",
-            "dei",
-            "delle",
-            "suo",
-            "questo",
-            "quali",
-            "quanto",
-            "no",
-            "non"
+            "scritto"
         )
     )
 
@@ -358,6 +224,7 @@ object SpokenLanguage {
             "escribí",
             "hola",
             "gracias",
+            "terminé",
             "cambié",
             "leí",
             "libros",
@@ -429,7 +296,7 @@ object SpokenLanguage {
 
     fun of(text: String): String? {
         // The letters of an address ("com", "docs") are words of no language.
-        val lower = text.replace(MarkdownPatterns.WEB_ADDRESS, " ").lowercase()
+        val lower = text.replace(MarkdownPatterns.WEB_ADDRESS, StringPatterns.SPACE).lowercase()
         return askedIn(lower) ?: writtenIn(lower)
     }
 
@@ -460,41 +327,59 @@ object SpokenLanguage {
                 .substring(
                     startIndex = start?.range?.last?.plus(1) ?: 0,
                     endIndex = end?.range?.first ?: text.length
-                ).replace(match.value, " ")
+                ).replace(match.value, StringPatterns.SPACE)
 
             val isAbout = isQuestion && writtenIn(text = rest) != null
             language?.takeUnless { isAbout }
         }
 
+    // The language that says most, when it says something no other does: a word or a letter of its own. A text of words
+    // languages share is the first of them, unless they are few among others: those are of a language not known here.
     private fun writtenIn(text: String): String? {
         val words = WORD
             .findAll(input = text)
             .map { it.value }
             .toList()
 
-        val scores = COMMON.mapValues { (language, common) ->
-            val letters = LETTERS[language]?.findAll(input = text)?.count() ?: 0
-            val marks = MARKS[language]?.findAll(input = text)?.count() ?: 0
+        val scores = COMMON
+            .mapValues { (language, common) ->
+                val letters = LETTERS[language]?.findAll(input = text)?.count() ?: 0
+                val marks = marksOf(language, text)
 
-            val own = OWN[language].orEmpty()
+                val own = OWN[language].orEmpty()
 
-            words.count {
-                it in common
-            } + words.count {
-                it in own
-            } * OWN_WEIGHT + letters + marks * MARK_WEIGHT
+                words.count {
+                    it in common
+                } + words.count {
+                    it in own
+                } * OWN_WEIGHT + letters + marks * MARK_WEIGHT
+            }.filterValues { it >= MIN_SCORE }
+
+        val most = scores.values.maxOrNull() ?: return null
+
+        val told = scores.keys.firstOrNull { language ->
+            scores[language] == most && hasOwn(language, words, text)
         }
 
-        val best = scores.maxBy { it.value }
-        val isTied = scores.count { it.value == best.value } > 1
-
-        // A text the languages tie on is the first of them when it is mostly their words ("notas de Ana"); when they
-        // are few among others, it is of a language not known here.
-        val isMostlyTold = best.value * 2 >= words.size
-        val isClear = best.value >= MIN_SCORE && (!isTied || isMostlyTold)
-
-        return best.key.takeIf { isClear }
+        return told ?: scores
+            .entries
+            .first()
+            .takeIf { it.value * SHARED_AMONG >= words.size }
+            ?.key
     }
+
+    private fun hasOwn(language: String, words: List<String>, text: String): Boolean {
+        val others = COMMON.minus(language).values
+
+        val isWordOwn = words.any { word ->
+            val isAlone = word in COMMON.getValue(language) && others.none { word in it }
+            isAlone || word in OWN[language].orEmpty()
+        }
+
+        return isWordOwn || marksOf(language, text) > 0
+    }
+
+    private fun marksOf(language: String, text: String): Int = MARKS[language]?.findAll(input = text)?.count() ?: 0
 
     private val CLAUSE_END = Regex("[.!?¿¡:;\\n]")
     private const val QUESTION = "?"
@@ -502,4 +387,7 @@ object SpokenLanguage {
     private const val MARK_WEIGHT = 2
     private const val OWN_WEIGHT = 2
     private const val MIN_SCORE = 2
+
+    // Shared words tell a text when they are one in this many of its words, or more.
+    private const val SHARED_AMONG = 4
 }
