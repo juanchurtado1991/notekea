@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.language
 
 import app.notekea.chat.domain.ChatExchange
+import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
  * The language a person wrote in, named for the model ("Spanish"), so every reply is in it however the notes or the
@@ -16,6 +17,7 @@ object SpokenLanguage {
 
     private val WORD = Regex("[\\p{L}']+")
 
+    // A word several languages share counts for each of them: only what one says and the others do not tells it.
     private val COMMON = mapOf(
         ENGLISH to setOf(
             "the",
@@ -56,7 +58,18 @@ object SpokenLanguage {
             "was",
             "have",
             "much",
-            "many"
+            "many",
+            "today",
+            "yesterday",
+            "from",
+            "but",
+            "at",
+            "on",
+            "not",
+            "no",
+            "all",
+            "were",
+            "so"
         ),
         SPANISH to setOf(
             "que",
@@ -102,7 +115,30 @@ object SpokenLanguage {
             "crea",
             "abre",
             "cambia",
-            "pon"
+            "pon",
+            "o",
+            "le",
+            "cosa",
+            "terminé",
+            "haz",
+            "hoy",
+            "ayer",
+            "ahora",
+            "donde",
+            "cuando",
+            "desde",
+            "hasta",
+            "sin",
+            "pero",
+            "muy",
+            "todo",
+            "al",
+            "su",
+            "sus",
+            "esto",
+            "eso",
+            "son",
+            "no"
         ),
         FRENCH to setOf(
             "le",
@@ -128,7 +164,37 @@ object SpokenLanguage {
             "écrit",
             "ce",
             "c'est",
-            "notes"
+            "notes",
+            "de",
+            "la",
+            "un",
+            "en",
+            "y",
+            "se",
+            "me",
+            "note",
+            "terminé",
+            "hier",
+            "quand",
+            "où",
+            "mais",
+            "sans",
+            "très",
+            "aussi",
+            "du",
+            "au",
+            "aux",
+            "il",
+            "elle",
+            "son",
+            "sont",
+            "quel",
+            "quelle",
+            "quelles",
+            "quels",
+            "combien",
+            "ne",
+            "pas"
         ),
         PORTUGUESE to setOf(
             "o",
@@ -152,7 +218,34 @@ object SpokenLanguage {
             "notas",
             "em",
             "com",
-            "para"
+            "para",
+            "que",
+            "de",
+            "por",
+            "se",
+            "me",
+            "este",
+            "esta",
+            "está",
+            "como",
+            "mas",
+            "nota",
+            "abre",
+            "hoje",
+            "ontem",
+            "agora",
+            "quando",
+            "onde",
+            "desde",
+            "até",
+            "sem",
+            "muito",
+            "todo",
+            "ao",
+            "seu",
+            "isto",
+            "isso",
+            "são"
         ),
         GERMAN to setOf(
             "der",
@@ -172,7 +265,27 @@ object SpokenLanguage {
             "ein",
             "eine",
             "habe",
-            "notizen"
+            "notizen",
+            "in",
+            "des",
+            "es",
+            "da",
+            "um",
+            "heute",
+            "gestern",
+            "wann",
+            "wo",
+            "aber",
+            "ohne",
+            "auch",
+            "den",
+            "dem",
+            "von",
+            "zu",
+            "auf",
+            "sind",
+            "welche",
+            "kein"
         ),
         ITALIAN to setOf(
             "il",
@@ -192,7 +305,36 @@ object SpokenLanguage {
             "cosa",
             "note",
             "ho",
-            "scritto"
+            "scritto",
+            "la",
+            "un",
+            "mi",
+            "i",
+            "in",
+            "o",
+            "del",
+            "da",
+            "se",
+            "me",
+            "ma",
+            "qui",
+            "nota",
+            "oggi",
+            "ieri",
+            "quando",
+            "dove",
+            "senza",
+            "anche",
+            "di",
+            "al",
+            "dei",
+            "delle",
+            "suo",
+            "questo",
+            "quali",
+            "quanto",
+            "no",
+            "non"
         )
     )
 
@@ -214,7 +356,6 @@ object SpokenLanguage {
             "escribí",
             "hola",
             "gracias",
-            "terminé",
             "cambié",
             "leí",
             "libros",
@@ -250,9 +391,17 @@ object SpokenLanguage {
         )
     )
 
+    // Letters several of the languages write, each worth a common word, and then those of one alone.
+    private val LETTERS = mapOf(
+        SPANISH to Regex("[áíóú]"),
+        FRENCH to Regex("[çàèêôù]"),
+        PORTUGUESE to Regex("[áíóúçàêô]"),
+        ITALIAN to Regex("[àèìòù]")
+    )
+
     private val MARKS = mapOf(
         SPANISH to Regex("[¿¡ñ]"),
-        FRENCH to Regex("[çœàèêëîïôûù]"),
+        FRENCH to Regex("[œëîïû]"),
         PORTUGUESE to Regex("[ãõ]"),
         GERMAN to Regex("[äöüß]")
     )
@@ -277,7 +426,8 @@ object SpokenLanguage {
         .firstNotNullOfOrNull { of(it.question) }
 
     fun of(text: String): String? {
-        val lower = text.lowercase()
+        // The letters of an address ("com", "docs") are words of no language.
+        val lower = text.replace(MarkdownPatterns.WEB_ADDRESS, " ").lowercase()
         return askedIn(lower) ?: writtenIn(lower)
     }
 
@@ -321,6 +471,7 @@ object SpokenLanguage {
             .toList()
 
         val scores = COMMON.mapValues { (language, common) ->
+            val letters = LETTERS[language]?.findAll(input = text)?.count() ?: 0
             val marks = MARKS[language]?.findAll(input = text)?.count() ?: 0
 
             val own = OWN[language].orEmpty()
@@ -329,7 +480,7 @@ object SpokenLanguage {
                 it in common
             } + words.count {
                 it in own
-            } * OWN_WEIGHT + marks * MARK_WEIGHT
+            } * OWN_WEIGHT + letters + marks * MARK_WEIGHT
         }
 
         val best = scores.maxBy { it.value }

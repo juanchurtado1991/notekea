@@ -57,4 +57,22 @@ class ReplyLanguageTest {
             ).map { SpokenLanguage.of(it) }
         )
     }
+
+    // Words Spanish shares with others ("la", "de", "en") were counted for Spanish alone.
+    @Test
+    fun `words several languages share tell none of them`() {
+        assertEquals(
+            listOf("French", "French", "French", null, "Italian", "Portuguese", "Spanish", "Spanish"),
+            listOf(
+                "Quelles sont les recettes de la semaine ?",
+                "Résume la réunion de lundi avec Paul de la banque",
+                "Combien de pages de la thèse restent ?",
+                "Welke recepten heb ik met kip en rijst en wat kost de maaltijd?",
+                "quali sono le ricette della settimana",
+                "o que decidimos na reunião de segunda",
+                "que hay en la nota de Ana",
+                "crea una nota sobre Lisboa"
+            ).map { SpokenLanguage.of(it) }
+        )
+    }
 }
