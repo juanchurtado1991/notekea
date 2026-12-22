@@ -214,6 +214,22 @@ class OkioNoteFileOperationsTest {
     }
 
     @Test
+    fun `a folder that holds anything is kept, and an empty one is removed`() = runTest(testDispatcher) {
+        fakeFileSystem.createDirectory(vaultPath("Empty"))
+        fakeFileSystem.write(vaultPath("$IDEAS/Mine.md")) { writeUtf8("text") }
+
+        assertEquals(
+            listOf(true, false),
+            listOf("Empty", IDEAS).map { operations().deleteEmptyFolder(VAULT, path(it)) }
+        )
+
+        assertEquals(
+            listOf(false, true),
+            listOf("Empty", "$IDEAS/Mine.md").map { fakeFileSystem.exists(vaultPath(it)) }
+        )
+    }
+
+    @Test
     fun `anything on disk exists, hidden entries included`() = runTest(testDispatcher) {
         fakeFileSystem.writeNote(".obsidian/app.json")
 

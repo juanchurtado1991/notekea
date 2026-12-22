@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain.links
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Writes planned rewrites only if each note's text is still exactly what they were planned from; a note edited
@@ -10,22 +9,8 @@ import app.notekea.core.notes.domain.RelativePath
  */
 class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
     suspend operator fun invoke(vaultPath: String, rewrites: List<NoteRewrite>): LinkUpdateResult {
-        val updated = mutableListOf<RelativePath>()
-        val skipped = mutableListOf<RelativePath>()
-        val originals = mutableMapOf<RelativePath, String>()
-
-        rewrites.forEach { rewrite ->
-            val written = writeIfUnchanged(vaultPath, rewrite)
-
-            if (written is Outcome.Success) {
-                updated += rewrite.path
-                originals.getOrPut(rewrite.path) { rewrite.original }
-            } else {
-                skipped += rewrite.path
-            }
-        }
-
-        return LinkUpdateResult(updated, skipped, originals)
+        val (written, skipped) = rewrites.partition { writeIfUnchanged(vaultPath, it) is Outcome.Success }
+        return LinkUpdateResult(written.map { it.path }, skipped.map { it.path })
     }
 
     /**

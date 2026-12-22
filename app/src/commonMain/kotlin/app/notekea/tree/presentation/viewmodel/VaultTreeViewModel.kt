@@ -2,6 +2,7 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
@@ -29,7 +30,8 @@ import kotlin.time.TimeSource
 
 /**
  * Vault sidebar: the vault tree, kept up to date by the file watcher, and the actions on its entries; expanded folders
- * and sort are restored on open and saved on every change.
+ * and sort are restored on open and saved on every change. It lives as the vault is open, so the vault's note texts
+ * ([NoteTextCache]) follow its tree and are let go with it.
  */
 class VaultTreeViewModel(
     private val vaultPath: String,
@@ -44,6 +46,7 @@ class VaultTreeViewModel(
     updateLinksAfterRename: UpdateLinksAfterRenameUseCase,
     private val followLink: FollowLinkUseCase,
     private val treePreferencesStore: TreePreferencesStore,
+    private val noteTextCache: NoteTextCache,
     fileOpener: FileOpener,
     days: DailyNoteTools,
     bookmarkStore: BookmarkStore
@@ -116,7 +119,11 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnEntryRenamed -> {
-                renaming.onRenamedElsewhere(intent)
+                renaming.moved(intent.from, intent.to)
+            }
+
+            is VaultTreeIntent.OnFlushRequest -> {
+                renaming.afterLinks { intent.done.complete(Unit) }
             }
 
             is VaultTreeIntent.OnDeleteRequest -> {
@@ -400,6 +407,7 @@ class VaultTreeViewModel(
                     }
 
                     isFirstTree = false
+                    noteTextCache.keepOnly(vaultPath, outcome.value.notes.keys)
 
                     updateTree {
                         reduceTreeLoaded(
@@ -493,6 +501,11 @@ class VaultTreeViewModel(
         }
 
         dailyNotes.update()
+    }
+
+    override fun onCleared() {
+        noteTextCache.close(vaultPath)
+        super.onCleared()
     }
 
     companion object {

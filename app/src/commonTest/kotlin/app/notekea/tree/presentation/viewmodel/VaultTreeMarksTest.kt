@@ -152,8 +152,7 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(
             VaultTreeIntent.OnEntryRenamed(
                 path(WELCOME),
-                path("Hello.md"),
-                null
+                path("Hello.md")
             )
         )
 

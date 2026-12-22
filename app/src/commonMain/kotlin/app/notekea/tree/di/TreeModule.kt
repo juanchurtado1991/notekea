@@ -59,7 +59,8 @@ val treeModule = module {
             bookmarkStore = get(),
             updateLinksAfterRename = get(),
             followLink = get(),
-            treePreferencesStore = get()
+            treePreferencesStore = get(),
+            noteTextCache = get()
         )
     }
 
