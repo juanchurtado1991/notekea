@@ -66,6 +66,25 @@ class DirectoryWatcherFileWatcherTest {
         }
     }
 
+    // The folder walked was the link itself, a file to the walk: nothing was watched, and nothing said so.
+    @Test
+    fun `a vault opened through a link is watched as its folder is`() {
+        val link = vault.resolveSibling("${vault.fileName}-link")
+
+        // Windows makes links only for an administrator.
+        val isLinked = runCatching { Files.createSymbolicLink(link, vault) }.isSuccess
+        if (!isLinked) return
+
+        try {
+            watching(link) { changes ->
+                vault.resolve(SENTINEL).writeText(CONTENT)
+                awaitChange(changes) { isCreatedOrModified(it, SENTINEL) }
+            }
+        } finally {
+            link.deleteIfExists()
+        }
+    }
+
     @Test
     fun `hidden entries are not reported, files that are not notes are`() = watching { changes ->
         vault.resolve(OBSIDIAN).createDirectories()
@@ -143,11 +162,14 @@ class DirectoryWatcherFileWatcherTest {
         change == VaultChange.Created(RelativePath(path), false) ||
             change == VaultChange.Modified(RelativePath(path))
 
-    private fun watching(block: suspend CoroutineScope.(Channel<VaultChange>) -> Unit) = runBlocking {
+    private fun watching(
+        opened: Path = vault,
+        block: suspend CoroutineScope.(Channel<VaultChange>) -> Unit
+    ) = runBlocking {
         val changes = Channel<VaultChange>(Channel.UNLIMITED)
 
         val collection = launch(JvmAppDispatchers().io) {
-            watcher.watch(vaultPath = vault.toString()).collect { changes.send(it) }
+            watcher.watch(vaultPath = opened.toString()).collect { changes.send(it) }
         }
 
         val probe = startProbe()
