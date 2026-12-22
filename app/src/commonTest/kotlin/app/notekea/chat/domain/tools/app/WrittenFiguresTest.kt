@@ -82,27 +82,19 @@ class WrittenFiguresTest {
 
     // T5: every day's spending was added, also the days the task did not ask about.
     @Test
-    fun `only the lines that write a word, or whose heading does, are listed and added`() {
-        val counted = listOf("Tokyo", "Osaka").map {
-            WrittenFigures.of(
-                "spent",
-                "Japan journal",
-                listOf("Japan journal" to journal),
-                it
-            )
-        }
+    fun `the lines a word of the task picks out are added apart from the others`() {
+        val counted = WrittenFigures.of(
+            "spent",
+            "Japan journal",
+            listOf("Japan journal" to journal),
+            "how much did I spend in Tokyo?"
+        )
 
         assertEquals(
-            listOf(
-                "count: \"spent\" is written on 2 lines in Japan journal, only those with \"Tokyo\":",
-                "These 2 figures add up to 16200.",
-                "count: \"spent\" is written on 3 lines in Japan journal, none with \"Osaka\":",
-                "These 3 figures add up to 35800."
-            ),
-            counted.flatMap {
-                val lines = it.orEmpty().lines()
-                listOf(lines.first(), lines.last())
-            }
+            "Of them, the 2 that write \"tokyo\" add up to 16200, and the other 1 to 19600",
+            counted
+                ?.substringAfter("35800.\n")
+                ?.substringBefore(delimiter = ":")
         )
     }
 
@@ -143,12 +135,32 @@ class WrittenFiguresTest {
             "propína",
             "Viaje",
             listOf("Viaje" to notes),
-            "avion"
+            "propinas del avion"
         )
 
         assertEquals(
-            "These 2 figures add up to 50.",
-            counted?.substringAfterLast("\n")
+            true,
+            counted?.contains("Of them, the 2 that write \"avion\" add up to 50, and the other 1 to 10")
+        )
+    }
+
+    // No list of words says which are common: the vault does, in its own language.
+    @Test
+    fun `a word many other notes write too picks no lines, and one only these write does`() {
+        val notes = "## Nach Kyoto\nAusgaben: 10\n\n## Kyoto\nAusgaben: 20\n\n## Tokyo\nAusgaben: 5"
+        val vault = listOf(notes.lowercase()) + List(8) { "nach dem regen" } + "kyoto im herbst"
+
+        val counted = WrittenFigures.of(
+            "ausgaben",
+            "Reise",
+            listOf("Reise" to notes),
+            "Ausgaben nach Tagen in Kyoto?",
+            vault
+        )
+
+        assertEquals(
+            true,
+            counted?.contains("Of them, the 2 that write \"kyoto\" add up to 30, and the other 1 to 5")
         )
     }
 }

@@ -7,14 +7,14 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Note passages that match some words (the properties of the notes they name among them), and every note whose text
- * writes them all.
+ * Note passages that match some words, notes whose properties hold one, and every note whose text writes them all.
  */
 class SearchTool(
     private val passageSearch: PassageSearch,
@@ -44,10 +44,7 @@ class SearchTool(
 
         val lines = named(query = query, context = context) + shown.map {
             "- ${it.note.nameWithoutExtension}: ${it.text.take(n = PASSAGE_CHARS).replace('\n', ' ')}"
-        } + writing(
-            query,
-            context
-        )
+        } + propertiesMatching(query, context) + writing(query, context)
 
         if (lines.isEmpty()) return ToolResult("search \"$query\": nothing found.", true)
 
@@ -147,11 +144,25 @@ class SearchTool(
             MIN_WORD
         ).toSet()
 
+    // The index reads a note's text, not its frontmatter: notes whose properties hold a word of the query. One
+    // already among the passages is listed too, as its passage may not say them.
+    private fun propertiesMatching(query: String, context: ToolContext): List<String> {
+        val words = wordsOf(query)
+
+        return context
+            .looked
+            .map { it.file.path.nameWithoutExtension to NoteProperties.of(it) }
+            .filter { (_, properties) -> wordsOf(properties.joinToString("\n")).any { it in words } }
+            .take(n = PROPERTY_NOTES)
+            .map { (name, properties) -> "- $name (properties: ${properties.joinToString("; ")})" }
+    }
+
     companion object {
         const val NAME = "search"
         const val QUERY = "query"
         private const val PASSAGES = 4
         private const val MIN_WORD = 3
+        private const val PROPERTY_NOTES = 8
         private const val PASSAGE_CHARS = 400
         private const val WRITING_NOTES = 40
     }

@@ -31,7 +31,7 @@ object MemoryCheck {
     }
 
     private suspend fun unkeptOf(text: String, context: ToolContext): String? {
-        val (secret, guess) = context.fieldsFor(WordsQuestions.UNKEPT, text)?.values?.toList() ?: return null
+        val (secret, guess) = context.fieldsFor(WordsQuestions.UNKEPT, text)?.values?.toList() ?: return UNREAD
 
         return when {
             secret.isNotEmpty() -> "the memory never holds health, money or secrets of the person"
@@ -85,5 +85,6 @@ object MemoryCheck {
         return note ?: folder
     }
 
+    private const val UNREAD = "whether it holds something private could not be checked"
     private val SECRET = Regex("\\d[\\d -]{11,}\\d|\\b[A-Z]{2}\\d{2}[A-Z0-9]{10,}\\b")
 }

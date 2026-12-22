@@ -12,5 +12,9 @@ internal class Hold(
     val reads: List<ToolCall> = emptyList(),
     val isForGood: Boolean = false,
     val mustAsk: Boolean = false,
-    val worked: String? = null
-)
+    val worked: String? = null,
+    // Told in place of [told] when only the first of the [reads], so many, could be made.
+    private val toldShort: (made: Int) -> String = { told }
+) {
+    fun toldAfter(made: Int): String = if (made < reads.size) toldShort(made) else told
+}

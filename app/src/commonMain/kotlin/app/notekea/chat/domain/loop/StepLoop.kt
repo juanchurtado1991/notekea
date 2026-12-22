@@ -68,8 +68,8 @@ internal class StepLoop(
 
             when {
                 held != null -> {
-                    read(number, held.reads, state)
-                    if (notMade(call, ToolResult(held.told), state)) return unread(state)
+                    val made = readFitting(number, held.reads, state)
+                    if (notMade(call, ToolResult(held.toldAfter(made)), state)) return unread(state)
                 }
 
                 tool == null -> {}
@@ -137,6 +137,22 @@ internal class StepLoop(
         state: TurnState
     ) = calls.forEach { call ->
         state.tools[call.name]?.let { made(number, call, it, state, null) }
+    }
+
+    // Like [read], but only while the results stay shown together with the next one: how many of [calls] were made.
+    private suspend fun FlowCollector<AgentStep>.readFitting(
+        number: Int,
+        calls: List<ToolCall>,
+        state: TurnState
+    ): Int {
+        val before = state.found.size
+
+        return calls
+            .takeWhile { call ->
+                val hasRoom = state.budget.hasRoomAfter(Found.textsOf(state.found.drop(before)))
+                if (hasRoom) read(number, listOf(call), state)
+                hasRoom
+            }.size
     }
 
     // A call that reads or works: shown as a step, run once, and told when it is made again.
