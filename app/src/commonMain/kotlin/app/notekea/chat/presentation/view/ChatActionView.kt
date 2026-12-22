@@ -56,6 +56,7 @@ import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_not_written
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
+import app.notekea.resources.chat_problem_notes_unread
 import app.notekea.resources.chat_problem_nothing_to_read
 import app.notekea.resources.chat_problem_page
 import app.notekea.resources.chat_problem_query
@@ -270,6 +271,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.TextTooLong -> {
         replyString(Res.string.chat_problem_long, problem.words)
+    }
+
+    ActionProblem.NotesUnread -> {
+        replyString(Res.string.chat_problem_notes_unread)
     }
 
     is ActionProblem.Failed -> {
