@@ -61,6 +61,36 @@ class StudyViewModelTest : ViewModelTestBase() {
         )
     }
 
+    // The deck read before the second answer was written brought its card back, to be scheduled twice.
+    @Test
+    fun `a card answered while the deck is read again does not come back`() = runTest(testDispatcher) {
+        engine.readiness = Outcome.Failure(LlmError.NoModel)
+        val viewModel = started()
+
+        viewModel.onIntent(StudyIntent.OnReveal)
+        viewModel.onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD))
+        advanceUntilIdle()
+
+        // The text is read, and the answer comes before the reading ends.
+        var isAnswered = false
+
+        store.onRead = {
+            if (!isAnswered) {
+                isAnswered = true
+                viewModel.onIntent(StudyIntent.OnReveal)
+                viewModel.onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD))
+            }
+        }
+
+        viewModel.onIntent(StudyIntent.OnShownChange(true))
+        advanceUntilIdle()
+
+        assertEquals(
+            null to 2,
+            viewModel.state.value.current to viewModel.state.value.reviewed
+        )
+    }
+
     // The card left the sitting as reviewed though its note was never written, and nothing said so.
     @Test
     fun `an answer the note refuses brings its card back, not reviewed, and is said until the next`() =
