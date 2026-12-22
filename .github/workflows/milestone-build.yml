@@ -1,7 +1,7 @@
 name: Milestone build
 
 # A milestone's release candidate for its QA run: a tag `m<N>-rc<k>` (`m1-rc1`) packages Notekea and
-# Notekea QA on Windows, macOS and Linux and publishes them as a GitHub pre-release, with the testers' guides.
+# Notekea QA on Windows, macOS and Linux and publishes them as a GitHub pre-release.
 # The installers are not signed until ROADMAP.md 5.3. A pull request that changes this workflow builds the installers
 # without publishing them, so the workflow is checked before a tag needs it.
 on:
