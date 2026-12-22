@@ -268,6 +268,12 @@ the packaging workflow (`package.yml`), and the fakes and steps of the tests. `M
 one see `CHANGELOG.md`. The reply language stopped being "Spanish or not": it is a locale. A turn's task stopped being
 one string with markers split again in ten places: `TurnTask` holds its parts and writes the text the model reads.
 
+A third review (2026-12-22) read everything for bugs, leaks, patches and code that could be shorter, about 40 findings.
+Most of the bugs were a failure shown as done (undo, tags, study answers, charts) or typed text lost while a write was
+running; the leaks were pictures read whole and kept, a text cache for each feature and a sync that outlived its vault.
+The review of the chat before measuring found three rules of this very round that would have answered worse than main:
+the subtotal of a count, the notes found by their properties, and too many notes read at once. They went back.
+
 ### Answer quality
 
 `docs/history.md`, "Answer quality". What the chat's answers measured on the answer evaluation set (3.4), item by item
