@@ -44,6 +44,7 @@ import app.notekea.di.desktopModules
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.platformLogWriter
 import com.testbuddy.crash.Breadcrumbs
+import com.testbuddy.crash.CrashBuddy
 import com.testbuddy.crash.CrashNotice
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.delay
@@ -123,6 +124,7 @@ fun runNotekea(
                     GalleryWindow()
                 } else {
                     NotekeaWindow(
+                        crashBuddy,
                         isCrashTest,
                         windowOpening,
                         conventions
@@ -158,6 +160,7 @@ private fun ApplicationScope.GalleryWindow() {
  */
 @Composable
 private fun ApplicationScope.NotekeaWindow(
+    crashBuddy: CrashBuddy,
     isCrashTest: Boolean,
     opening: WindowOpening,
     conventions: PlatformConventions
@@ -172,7 +175,11 @@ private fun ApplicationScope.NotekeaWindow(
         size = opening.size
     )
 
-    val onClose = { quit.request(::exitApplication) }
+    val onClose = {
+        val hasFailed = crashBuddy.crash.value != null
+        if (hasFailed) host.closeGuard.stopAsking()
+        quit.request(::exitApplication)
+    }
 
     Window(
         onClose,
