@@ -36,9 +36,8 @@ internal object HtmlInline {
                 inner
             }
 
-            // A footnote's number, "[12]": it points into a page the note does not have.
-            tag == "sup" && FOOTNOTE.matches(text) -> {
-                ""
+            tag == "sup" -> {
+                if (isFootnote(element, text)) "" else raised(text) ?: inner
             }
 
             tag == "strong" || tag == "b" -> {
@@ -68,6 +67,16 @@ internal object HtmlInline {
         }
     }
 
+    // A footnote's number, "[12]" or a link into the page: it points into a page the note does not have.
+    private fun isFootnote(raised: Element, text: String): Boolean =
+        FOOTNOTE.matches(text) || raised.select("a").any { WebAddress.isFragmentOnly(it.attr("href")) }
+
+    // An exponent keeps its place, as "10⁶": written plain, "106" would be another number. Null for other text ("4th").
+    private fun raised(text: String): String? {
+        val marks = text.mapNotNull { SUPERSCRIPTS[it] }
+        return marks.takeIf { it.size == text.length }?.joinToString("")
+    }
+
     // A link to another page keeps its address, whole; one into this page, or of no address, only its words.
     private fun linkOf(link: Element, text: String): String {
         val address = link.absUrl("href")
@@ -94,5 +103,6 @@ internal object HtmlInline {
     }
 
     private val SPACE_BEFORE_MARK = Regex(" ([.,;:!?)])")
-    private val FOOTNOTE = Regex("\\[?[\\w ]{1,12}]?")
+    private val FOOTNOTE = Regex("\\[[\\w ]{1,12}]")
+    private val SUPERSCRIPTS = "0123456789+-−n".zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻ⁿ").toMap()
 }

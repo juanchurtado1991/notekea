@@ -255,9 +255,9 @@ class GraphViewModel(
 
     /** Draws the graph again, replacing any work still running; nothing with the tab closed. */
     private fun refresh() {
-        if (!isShown) return
         previewJob?.cancel()
         refreshJob?.cancel()
+        if (!isShown) return
 
         refreshJob = launchGuarded(::logUnexpectedError) {
             reduce { it.copy(graph == null) }

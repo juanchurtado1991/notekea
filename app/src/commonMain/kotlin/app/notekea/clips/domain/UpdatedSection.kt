@@ -1,6 +1,8 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * One section of web sources updated: its pages read again, cleaned together of what the site repeats, compared with
@@ -10,12 +12,9 @@ internal class UpdatedSection(
     private val section: SourceSection,
     private val notes: WebSourceNotes,
     private val vaultPath: String,
-    private val today: String
+    private val today: String,
+    private val onRewritten: (path: RelativePath) -> Unit = {}
 ) {
-    // Each rewritten note's text before, without which an editor that has the note open with unsaved edits puts the
-    // old page back on its next save.
-    private val originals = mutableMapOf<RelativePath, String>()
-
     suspend fun run(onPage: suspend (url: String) -> Unit): UpdateStep.Done {
         val clips = section.notes.associateWith { note ->
             onPage(note.source)
@@ -53,7 +52,6 @@ internal class UpdatedSection(
         }
 
         return result.copy(
-            originals = originals.toMap(),
             added = added(
                 fresh
                     .takeUnless { isUncleanable }
@@ -90,16 +88,16 @@ internal class UpdatedSection(
 
         if (isSame) return false
 
-        val isWritten = notes.write(
-            vaultPath,
-            note.path,
-            WebSourceNote.updated(latest, article, today)
-        )
+        val updated = WebSourceNote.updated(latest, article, today)
+        return rewrite(note.path, updated).takeIf { it }
+    }
 
-        if (!isWritten) return null
-        originals[note.path] = latest
-
-        return true
+    // Written and told as one, even when the update is stopped meanwhile: an editor that has the note open with unsaved
+    // edits would take it for another app's change.
+    private suspend fun rewrite(path: RelativePath, text: String): Boolean = withContext(NonCancellable) {
+        val isWritten = notes.write(vaultPath, path, text)
+        if (isWritten) onRewritten(path)
+        isWritten
     }
 
     // The pages the index links now that no note of the section came from. A link that only redirects to a page a
@@ -168,17 +166,11 @@ internal class UpdatedSection(
         }
 
         val links = written.map { (_, name) -> "${section.folder.name}/$name|$name" }
+        val latest = notes.read(vaultPath, index.path)
 
-        val latest = notes.read(
-            vaultPath,
-            index.path
-        ) ?: return written.map { it.first }
-
-        notes.write(
-            vaultPath,
-            index.path,
-            WebSourceNote.withPages(latest, links)
-        )
+        if (latest != null && links.isNotEmpty()) {
+            rewrite(index.path, WebSourceNote.withPages(latest, links))
+        }
 
         return written.map { it.first }
     }

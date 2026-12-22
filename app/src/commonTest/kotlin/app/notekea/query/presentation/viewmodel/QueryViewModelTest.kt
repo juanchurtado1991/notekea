@@ -291,8 +291,8 @@ internal class QueryViewModelTest : QueryViewModelTestBase() {
         collector.cancel()
 
         assertEquals(
-            listOf("---\nrating: 4\n---\nDune\n", BEFORE),
-            listOf(store.texts[DUNE], (effects.single() as NoteRewritten).original)
+            "---\nrating: 4\n---\nDune\n" to NoteRewritten(DUNE),
+            store.texts[DUNE] to effects.single()
         )
 
         assertEquals(

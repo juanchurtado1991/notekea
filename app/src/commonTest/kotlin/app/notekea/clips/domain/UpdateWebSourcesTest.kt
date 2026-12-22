@@ -88,11 +88,11 @@ class UpdateWebSourcesTest {
             "web sources/Docs.md",
             "https://x.com/docs",
             "Intro, as it was.",
-            "My own line.\n\n## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
+            "My own line.\n\n## Pages\n\n- [[docs/Axiom|Axiom]]\n\n"
         )
 
         note(
-            "web sources/Docs/Axiom.md",
+            "web sources/docs/Axiom.md",
             "https://x.com/docs/axiom",
             "Send traces to Axiom."
         )
@@ -109,26 +109,26 @@ class UpdateWebSourcesTest {
             "Not a web source."
         )
 
-        val before = textOf("web sources/Docs.md")
+        val rewritten = mutableListOf<RelativePath>()
 
         val steps = update(
             "/vault",
             RelativePath("web sources"),
             "2026-11-13"
-        ).toList()
+        ) { rewritten += it }.toList()
 
         val index = contents.texts.getValue(RelativePath("web sources/Docs.md"))
 
-        // The code review of 2026-11-22: the text before went untold, so an editor's unsaved edits undid it.
         assertEquals(
             listOf<Any?>(
                 UpdateStep.Done(
                     listOf(RelativePath("web sources/Docs.md")),
-                    mapOf(RelativePath(value = "web sources/Docs.md") to before),
-                    listOf(RelativePath("web sources/Docs/Datadog.md")),
+                    listOf(RelativePath("web sources/docs/Datadog.md")),
                     2,
                     0
                 ),
+                // The index's article first, then its list of pages.
+                listOf(RelativePath("web sources/Docs.md"), RelativePath("web sources/Docs.md")),
                 true,
                 true,
                 true,
@@ -137,11 +137,12 @@ class UpdateWebSourcesTest {
             ),
             listOf(
                 steps.last(),
+                rewritten,
                 "My own line." in index && "clipped: 2026-11-13" in index,
                 index.trimEnd().endsWith("$ORIGINAL\n\nIntro, rewritten this week."),
-                "- [[Docs/Axiom|Axiom]]\n- [[Docs/Datadog|Datadog]]" in index,
+                "- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]]" in index,
                 WebSourceNote.originalOf(
-                    textOf("web sources/Docs/Datadog.md")
+                    textOf("web sources/docs/Datadog.md")
                 ),
                 WebSourceNote.originalOf(textOf("Recipes/Arepas.md"))
             )
@@ -162,8 +163,6 @@ class UpdateWebSourcesTest {
             "Kept as it is."
         )
 
-        val before = textOf("web sources/Sleep.md")
-
         val sleep = update(
             "/vault",
             RelativePath("web sources/Sleep.md"),
@@ -181,10 +180,7 @@ class UpdateWebSourcesTest {
                 listOf(
                     UpdateStep.Reading(0, 1, "https://y.com/sleep")
                 ),
-                UpdateStep.Done(
-                    listOf(RelativePath("web sources/Sleep.md")),
-                    mapOf(RelativePath(value = "web sources/Sleep.md") to before)
-                ),
+                UpdateStep.Done(listOf(RelativePath("web sources/Sleep.md"))),
                 UpdateStep.Done(failed = 1),
                 "Kept as it is."
             ),
@@ -227,16 +223,16 @@ class UpdateWebSourcesTest {
             "web sources/Docs.md",
             "https://x.com/docs",
             "Intro, rewritten this week.",
-            "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
+            "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n"
         )
 
         note(
-            "web sources/Docs/Axiom.md",
+            "web sources/docs/Axiom.md",
             "https://x.com/docs/axiom",
             "Send traces to Axiom."
         )
 
-        val mine = RelativePath("web sources/Docs/Datadog.md")
+        val mine = RelativePath("web sources/docs/Datadog.md")
         contents.texts[mine] = "My own note on Datadog."
         scanner.addNote(NoteFile(mine, null, null))
 
@@ -249,7 +245,7 @@ class UpdateWebSourcesTest {
         assertEquals(
             listOf<Any>(
                 "My own note on Datadog.",
-                listOf(RelativePath("web sources/Docs/Datadog 2.md"))
+                listOf(RelativePath("web sources/docs/Datadog 2.md"))
             ),
             listOf(contents.texts.getValue(mine), done.added)
         )
@@ -262,11 +258,11 @@ class UpdateWebSourcesTest {
             "web sources/Docs.md",
             "https://x.com/docs",
             "Intro, rewritten this week.",
-            "## Pages\n\n- [[Docs/Axiom|Axiom]]\n- [[Docs/Datadog|Datadog]]\n\n"
+            "## Pages\n\n- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]]\n\n"
         )
 
         note(
-            "web sources/Docs/Axiom.md",
+            "web sources/docs/Axiom.md",
             "https://x.com/docs/axiom",
             "Send traces to Axiom."
         )
@@ -289,11 +285,11 @@ class UpdateWebSourcesTest {
             "web sources/Docs.md",
             "https://x.com/docs",
             "Intro, rewritten this week.",
-            "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
+            "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n"
         )
 
         note(
-            "web sources/Docs/Axiom.md",
+            "web sources/docs/Axiom.md",
             "https://x.com/docs/axiom",
             "Send traces to Axiom."
         )
@@ -343,12 +339,12 @@ class UpdateWebSourcesTest {
 
     @Test
     fun `new pages join the list above the original text, never a list inside the article`() {
-        val index = "# Docs\n\n## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n## Original text\n\n- [[not a page]]\n"
+        val index = "# Docs\n\n## Pages\n\n- [[docs/Axiom|Axiom]]\n\n## Original text\n\n- [[not a page]]\n"
 
         assertEquals(
-            "# Docs\n\n## Pages\n\n- [[Docs/Axiom|Axiom]]\n- [[Docs/Datadog|Datadog]]\n\n" +
+            "# Docs\n\n## Pages\n\n- [[docs/Axiom|Axiom]]\n- [[docs/Datadog|Datadog]]\n\n" +
                 "## Original text\n\n- [[not a page]]\n",
-            WebSourceNote.withPages(index, listOf("Docs/Datadog|Datadog"))
+            WebSourceNote.withPages(index, listOf("docs/Datadog|Datadog"))
         )
     }
 
@@ -359,12 +355,12 @@ class UpdateWebSourcesTest {
             "web sources/Docs.md",
             "https://x.com/docs",
             "Intro, rewritten this week.",
-            "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
+            "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n"
         )
 
-        note("web sources/Docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+        note("web sources/docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
 
-        val refused = RelativePath("web sources/Docs/Datadog.md")
+        val refused = RelativePath("web sources/docs/Datadog.md")
         contents.refused += refused
 
         val done = update("/vault", RelativePath("web sources"), "2026-11-13").toList().last() as UpdateStep.Done
@@ -384,10 +380,10 @@ class UpdateWebSourcesTest {
             "web sources/Docs.md",
             "https://x.com/docs",
             "Intro, rewritten this week.",
-            "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
+            "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n"
         )
 
-        note("web sources/Docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+        note("web sources/docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
 
         val search = WebSourceSearch(
             notes,
@@ -398,6 +394,35 @@ class UpdateWebSourcesTest {
         assertEquals(
             listOf("https://x.com/docs/integracion-datadog"),
             search.pages("/vault", "¿Cómo va la integración?").map { it.url }
+        )
+    }
+
+    // A section's folder is made in lowercase, and its pages were taken for new ones: "Docs.md" and "docs/Axiom.md".
+    @Test
+    fun `a section's index and its folder are one section, in whatever case the folder is`() = runTest {
+        val added = listOf("docs", "Docs").map { folder ->
+            contents.texts.clear()
+            scanner.files.clear()
+
+            note(
+                "web sources/Docs.md",
+                "https://x.com/docs",
+                "Intro, rewritten this week.",
+                "## Pages\n\n- [[$folder/Axiom|Axiom]]\n\n"
+            )
+
+            note("web sources/$folder/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+
+            val steps = update("/vault", RelativePath("web sources/$folder"), "2026-11-13").toList()
+            steps.last()
+        }
+
+        assertEquals(
+            listOf<UpdateStep>(
+                UpdateStep.Done(added = listOf(RelativePath("web sources/docs/Datadog.md")), unchanged = 2),
+                UpdateStep.Done(added = listOf(RelativePath("web sources/Docs/Datadog.md")), unchanged = 2)
+            ),
+            added
         )
     }
 

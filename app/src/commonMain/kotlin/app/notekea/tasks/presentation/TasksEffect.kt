@@ -9,9 +9,6 @@ sealed interface TasksEffect {
         val range: IntRange
     ) : TasksEffect
 
-    /** The note at [path] was written from [original], for the editors that have it open. */
-    data class NoteRewritten(
-        val path: RelativePath,
-        val original: String
-    ) : TasksEffect
+    /** The note at [path] was written, for the editors that have it open. */
+    data class NoteRewritten(val path: RelativePath) : TasksEffect
 }

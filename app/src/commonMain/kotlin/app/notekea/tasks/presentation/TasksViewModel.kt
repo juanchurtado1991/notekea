@@ -114,9 +114,7 @@ class TasksViewModel(
             if (rewrite == null) {
                 reduce { it.copy(isWriteFailed = true) }
             } else {
-                emit(
-                    TasksEffect.NoteRewritten(row.path, rewrite.original)
-                )
+                emit(TasksEffect.NoteRewritten(row.path))
 
                 notes = notes.map {
                     if (it.file.path == row.path) {

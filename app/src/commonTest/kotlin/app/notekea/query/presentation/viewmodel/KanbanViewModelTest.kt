@@ -1,6 +1,8 @@
 package app.notekea.query.presentation.viewmodel
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
@@ -9,6 +11,7 @@ import app.notekea.query.presentation.model.QueryEffect
 import app.notekea.query.presentation.model.QueryIntent
 import app.notekea.query.presentation.model.QueryView
 import app.notekea.query.presentation.viewmodel.QueryTestData.DUNE
+import app.notekea.query.presentation.viewmodel.QueryTestData.NOTES
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -60,6 +63,27 @@ internal class KanbanViewModelTest : QueryViewModelTestBase(PropertyPreferences(
                 columns()[1]
             )
         }
+
+    // The whole list was replaced by the column's value: "authors: [Ana, Luis]" became "authors: Eva".
+    @Test
+    fun `a card of a list moves by its first item, and keeps the others`() = runTest(testDispatcher) {
+        store.texts[DUNE] = "---\nauthors: [Ana, Luis, Eva]\n---\nDune\n"
+
+        val authors = NoteProperty("authors", PropertyValue.Items(listOf("Ana", "Luis", "Eva")))
+        val dune = NOTES.first()
+        val listed = dune.copy(metadata = dune.metadata.copy(properties = listOf(authors)))
+
+        viewModel.onIntent(QueryIntent.OnNotesChange(listOf(listed)))
+        viewModel.onIntent(QueryIntent.OnShownChange(true))
+        viewModel.onIntent(QueryIntent.OnGroupChange("authors"))
+        advanceUntilIdle()
+
+        viewModel.onIntent(QueryIntent.OnCardMove(DUNE, "Eva"))
+        advanceUntilIdle()
+
+        assertEquals("---\nauthors: [Eva, Luis]\n---\nDune\n", store.texts[DUNE])
+        assertEquals(listOf("Eva" to listOf("Dune")), columns())
+    }
 
     @Test
     fun `a filter shows the table, with every property the notes found have`() = runTest(testDispatcher) {

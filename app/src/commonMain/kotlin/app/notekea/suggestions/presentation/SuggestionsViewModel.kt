@@ -245,12 +245,7 @@ class SuggestionsViewModel(
         val entries = notes.associateBy { it.file.path }
         val written = linkMention(vaultPath, mentions.path, mentions.named, entries) ?: return
 
-        emit(
-            SuggestionsEffect.NoteRewritten(
-                written.path,
-                written.original
-            )
-        )
+        emit(SuggestionsEffect.NoteRewritten(written.path))
 
         done(mentions)
     }
@@ -266,7 +261,7 @@ class SuggestionsViewModel(
         val rewrites = moveTasksToToday(vaultPath, left) ?: return
 
         rewrites.forEach {
-            emit(SuggestionsEffect.NoteRewritten(it.path, it.original))
+            emit(SuggestionsEffect.NoteRewritten(it.path))
         }
 
         written = written - left

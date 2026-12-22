@@ -1,11 +1,13 @@
 package app.notekea.graph.presentation
 
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.effectsOf
 import app.notekea.graph.presentation.model.GraphDirection
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.graph.presentation.model.GraphScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,6 +60,29 @@ class GraphViewModelTest : GraphViewModelFixture() {
         )
 
         assertEquals(emptyList(), state.dots)
+    }
+
+    // A build still running when the tab closed ended later, and kept the notes as they were before.
+    @Test
+    fun `notes changed while the tab is closed show when it opens, whatever was being built`() = runGraphTest {
+        val added = RelativePath("Recipes/New.md")
+        store.texts[added] = "See [[Arepas]]."
+        send(GraphIntent.OnOpen(AREPAS))
+
+        val reading = CompletableDeferred<Unit>()
+        store.readGate = reading
+        send(GraphIntent.OnNotesChange(listOf(AREPAS, MENU, added).map { entry(it.value) }))
+        send(GraphIntent.OnShownChange(false))
+        send(GraphIntent.OnNotesChange(listOf(AREPAS, MENU).map { entry(it.value) }))
+        reading.complete(Unit)
+        send(GraphIntent.OnShownChange(true))
+
+        assertEquals(
+            setOf(AREPAS, MENU),
+            viewModel.state.value.dots
+                .map { it.path }
+                .toSet()
+        )
     }
 
     // Review: a selected note in a folder left out read as no note selected.

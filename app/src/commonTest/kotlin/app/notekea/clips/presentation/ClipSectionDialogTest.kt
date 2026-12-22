@@ -27,7 +27,9 @@ import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.preferences.domain.FakeWebUpdateLog
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.web.domain.PageProblem
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -56,8 +58,13 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         "https://x.com/docs/integrations/datadog" to ""
     )
 
+    // Each page is asked for through here, for a test to act while one is on its way.
+    private var onFetch: suspend (String) -> Unit = {}
+
     private val clip = ClipWebPageUseCase(
         { url ->
+            onFetch(url)
+
             Outcome.Success(
                 FetchedPage(
                     url,
@@ -78,6 +85,8 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         VAULT,
         clip,
         findSectionWith({ url ->
+            onFetch(url)
+
             if (isOffline) {
                 Outcome.Failure(PageProblem.OFFLINE)
             } else {
@@ -273,7 +282,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
     // The code review of 2026-11-22: the update named the notes it rewrote only, so unsaved edits undid it.
     @Test
-    fun `an update tells the editors the text each rewritten note had before`() = runTest(testDispatcher) {
+    fun `an update tells the editors each note it rewrote`() = runTest(testDispatcher) {
         val note = RelativePath("web sources/Axiom.md")
         val viewModel = viewModel()
         val effects = mutableListOf<ClipEffect>()
@@ -290,9 +299,57 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
         assertEquals(
             listOf<ClipEffect>(
-                ClipEffect.Rewritten(mapOf(note to CLIPPED))
+                ClipEffect.Rewritten(note)
             ),
             effects
+        )
+    }
+
+    // Only an update that ended told them: one stopped midway left its rewritten notes to be undone by unsaved edits.
+    @Test
+    fun `an update stopped midway tells the editors the notes it had rewritten`() = runTest(testDispatcher) {
+        val note = RelativePath("web sources/Axiom.md")
+        val next = RelativePath("web sources/Datadog.md")
+        val viewModel = viewModel()
+        val effects = mutableListOf<ClipEffect>()
+
+        val collector = launch {
+            viewModel.effects.collect { effects += it }
+        }
+
+        store.texts[note] = CLIPPED
+        store.texts[next] = CLIPPED.replace("axiom", "datadog")
+        listOf(note, next).forEach { scanner.addNote(NoteFile(it, null, null)) }
+        onFetch = { if ("datadog" in it) awaitCancellation() }
+
+        viewModel.onIntent(ClipIntent.OnUpdate(WebSourcesFolder.PATH))
+        advanceUntilIdle()
+        viewModel.onIntent(ClipIntent.OnUpdateDismiss)
+        advanceUntilIdle()
+        collector.cancel()
+
+        assertEquals(
+            listOf<ClipEffect>(ClipEffect.Rewritten(note)),
+            effects
+        )
+    }
+
+    // The address was read again at each step: edited meanwhile, the clip was of another page.
+    @Test
+    fun `the address edited while its page is fetched does not change what is clipped`() = runTest(testDispatcher) {
+        val fetched = CompletableDeferred<Unit>()
+        onFetch = { fetched.await() }
+        val viewModel = asked()
+
+        viewModel.onIntent(ClipIntent.OnUrlChange("https://x.com/other"))
+        fetched.complete(Unit)
+        advanceUntilIdle()
+        viewModel.onIntent(ClipIntent.OnClipPage)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(RelativePath("web sources/Introduction.md")),
+            store.texts.keys.toList()
         )
     }
 
