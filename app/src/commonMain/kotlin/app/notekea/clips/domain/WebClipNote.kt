@@ -1,7 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.StringPatterns
-import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.domain.files.TitleAsFileName
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.YouTubeLinks
@@ -14,7 +14,7 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 object WebClipNote {
     val FOLDER = WebSourcesFolder.PATH
     private const val MAX_NAME = 80
-    private val UNSAFE = ValidateFileNameUseCase.NOTE_NAME_BREAKERS
+    private const val UNTITLED = "Web page"
     const val ORIGINAL = WebSourcesFolder.ORIGINAL_HEADING
     const val CLIPPED = "clipped: "
     const val LEVELS = "levels: "
@@ -26,13 +26,8 @@ object WebClipNote {
     /** The note's path in [FOLDER], from the clip's title, made safe for a file name. */
     fun pathOf(title: String): RelativePath = FOLDER.child("${nameOf(title)}${RelativePath.MARKDOWN_EXTENSION}")
 
-    /** [title] as a file or folder name: no character a file system or a link refuses, at most [MAX_NAME] long. */
-    fun nameOf(title: String): String = title
-        .replace(UNSAFE, " ")
-        .replace(StringPatterns.WHITESPACE, " ")
-        .trim()
-        .take(n = MAX_NAME)
-        .ifEmpty { "Web page" }
+    /** [title] as a file or folder name ([TitleAsFileName]), at most [MAX_NAME] long. */
+    fun nameOf(title: String): String = TitleAsFileName.of(title, StringPatterns.SPACE, MAX_NAME).ifEmpty { UNTITLED }
 
     /** The note's text; [today] is the date it was clipped (YYYY-MM-DD); [before] goes above the original text. */
     fun textOf(
