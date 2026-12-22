@@ -4,9 +4,9 @@ import app.notekea.chat.domain.finish.AgentFinalAnswer
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.foundOf
 import app.notekea.core.llm.domain.FakeLlmEngine
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 /** The sums an answer writes out, done again only where they are sums, on every answer the chat gives. */
 class SumsCheckedTest {
@@ -81,6 +81,24 @@ class SumsCheckedTest {
         assertEquals(
             right + "20 + 25 = 45 min",
             (right + "20 + 25 = 50 min").map { SumsChecked.corrected(it) }
+        )
+    }
+
+    @Test
+    fun `a sum beside another figure of its sentence is done again`() {
+        assertEquals(
+            listOf(
+                "3 + 4 = 7 and 5 + 6 = 11",
+                "10 + 5 = 15 for 2 people",
+                "Tienes 12 + 5 = 17 en 2 notas",
+                "8 hrs 30 + 20 = 8 hrs 50"
+            ),
+            listOf(
+                "3 + 4 = 8 and 5 + 6 = 12",
+                "10 + 5 = 16 for 2 people",
+                "Tienes 12 + 5 = 18 en 2 notas",
+                "8 hrs 30 + 20 = 8 hrs 50"
+            ).map { SumsChecked.corrected(it) }
         )
     }
 }
