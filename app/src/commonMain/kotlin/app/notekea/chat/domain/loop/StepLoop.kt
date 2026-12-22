@@ -69,7 +69,9 @@ internal class StepLoop(
             when {
                 held != null -> {
                     read(number, held.reads, state)
-                    if (notMade(call, ToolResult(held.told), state)) return unread(state)
+                    val mustStop = notMade(call, ToolResult(held.told), state)
+                    state.found += held.given.map { Found(it, FoundOrigin.RESULT) }
+                    if (mustStop) return unread(state)
                 }
 
                 tool == null -> {}

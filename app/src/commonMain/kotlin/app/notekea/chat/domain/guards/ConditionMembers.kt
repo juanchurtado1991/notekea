@@ -5,6 +5,7 @@ import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.Told
@@ -29,12 +30,12 @@ internal class ConditionMembers(
     private val asking = FrameQuestions(llmEngine, modelJson)
 
     /** The model told when [call] changes notes other than those meeting the request, or answers without one. */
-    suspend fun heldOf(call: ToolCall, state: TurnState): String? {
+    suspend fun heldOf(call: ToolCall, state: TurnState): Hold? {
         val isEvery = state.frame?.count == FrameCount.EVERY
         if (!isEvery) return null
 
         return when (call.name) {
-            ProposeTool.NAME -> proposedOf(state)
+            ProposeTool.NAME -> proposedOf(state)?.let { Hold(it) }
             AnswerTool.NAME -> answeredOf(call, state)
             else -> null
         }
@@ -62,7 +63,7 @@ internal class ConditionMembers(
     // the October meetings" would read only the meetings that write "decisions". The notes of a folder where two or
     // more were read, unread or read and left out of the answer, are each marked, 24 at most; those that meet it are
     // named once.
-    private suspend fun answeredOf(call: ToolCall, state: TurnState): String? {
+    private suspend fun answeredOf(call: ToolCall, state: TurnState): Hold? {
         val read = state.turn.reads.read
             .toSet()
         val answer = call.text(AnswerTool.TEXT)
@@ -112,9 +113,11 @@ internal class ConditionMembers(
         if (meeting.isEmpty()) return null
         state.members += meeting
 
-        return answerHeldOf(
-            meeting - read,
-            meeting intersect read
+        return Hold(
+            answerHeldOf(
+                meeting - read,
+                meeting intersect read
+            )
         )
     }
 
@@ -125,7 +128,7 @@ internal class ConditionMembers(
         answer: String,
         read: Set<RelativePath>,
         state: TurnState
-    ): String? {
+    ): Hold? {
         val left = state.members.filterNot { isNamed(it, answer) }
         val isHeld = left.isNotEmpty() && state.told.add(Told.MEMBERS_LEFT_AGAIN)
         if (!isHeld) return null
@@ -140,27 +143,29 @@ internal class ConditionMembers(
             path in read
         }
 
-        return "(Not done: ${namesOf(left.toSet())} $meets the request too, read above, and $isNot still " +
-            "not in the answer. Answer from $it as well: what each writes of what the task asks.)" +
-            givenOf(unread, state)
+        return Hold(
+            "(Not done: ${namesOf(left.toSet())} $meets the request too, read above, and $isNot still " +
+                "not in the answer. Answer from $it as well: what each writes of what the task asks.)",
+            given = givenOf(unread, state)
+        )
     }
 
     // The unread notes' properties and text, each read for the model and counted as read.
-    private suspend fun givenOf(unread: List<RelativePath>, state: TurnState): String {
+    private suspend fun givenOf(unread: List<RelativePath>, state: TurnState): List<ToolResult> {
         val notes = state.turn.looked.filter { note ->
             note.file.path in unread
         }
 
-        if (notes.isEmpty()) return ""
+        if (notes.isEmpty()) return emptyList()
 
         val texts = vaultGuide.textsOf(state.turn.vaultPath, notes)
 
-        return notes.joinToString("") { note ->
+        return notes.map { note ->
             val path = note.file.path
             state.turn.reads.add(path)
             val lines = NoteProperties.of(note = note) + texts[path].orEmpty()
             val text = lines.joinToString(separator = "\n").take(GIVEN_LENGTH)
-            "\n\n${path.bare()}:\n$text"
+            ToolResult("${path.bare()}:\n$text", notes = listOf(path.bare()))
         }
     }
 
