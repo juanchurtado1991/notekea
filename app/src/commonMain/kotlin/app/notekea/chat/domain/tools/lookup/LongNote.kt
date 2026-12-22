@@ -43,36 +43,39 @@ internal object LongNote {
     }
 
     // The paragraphs that write the task's rarest words, in the note's order: a word every paragraph writes
-    // ("agreement" in a contract) tells none apart, so each word counts for less the more paragraphs write it.
+    // ("agreement" in a contract) tells none apart, so each word counts for less the more paragraphs write it. An
+    // accent the person left out is no matter ("garantia"), one they wrote is: "cuánto" is not "en cuanto".
     private fun writingOf(rest: String, task: String): List<String> {
-        val words = TextFolder
-            .words(task, MIN_WORD)
+        val words = TextFolder.WORD
+            .findAll(task.lowercase())
+            .map { it.value }
+            .filter { it.length >= MIN_WORD }
             .map { it.removeSuffix("s") }
             .distinct()
+            .toList()
 
         val paragraphs = rest
             .split(StringPatterns.PARAGRAPH_BREAK)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-        val folded = paragraphs.map { TextFolder.fold(it) }
+        val written = paragraphs.map { paragraph ->
+            val lowered = paragraph.lowercase()
+            val folded = TextFolder.fold(paragraph)
 
-        val weights = words.associateWith { word ->
-            folded
-                .count {
-                    word in it
-                }.takeIf { it > 0 }
-                ?.let {
-                    1.0 / it
-                }
-                ?: 0.0
+            words.filter {
+                it in lowered || it in folded
+            }
         }
 
-        val best = folded
-            .mapIndexed { index, paragraph ->
-                index to words.sumOf {
-                    if (it in paragraph) weights.getValue(it) else 0.0
-                }
+        val writers = written
+            .flatten()
+            .groupingBy { it }
+            .eachCount()
+
+        val best = written
+            .mapIndexed { index, words ->
+                index to words.sumOf { 1.0 / writers.getValue(it) }
             }.filter { it.second > 0.0 }
             .sortedByDescending { it.second }
             .take(n = PARAGRAPHS)

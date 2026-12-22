@@ -54,12 +54,15 @@ class LongNoteTest {
     }
 
     @Test
-    fun `a paragraph writes the task's word with or without its accents`() {
-        val rest = "La garantía cubre dos años.\n\nEl envío es gratis."
+    fun `an accent the task leaves out is no matter, and one it writes tells words apart`() {
+        val rest = "La garantía cubre dos años.\n\nEn cuanto llegue se avisa.\n\nEl envío es gratis."
 
         assertEquals(
-            true,
-            "- La garantía cubre dos años.\n" in LongNote.restOf(rest, "que dice la garantia?", 0)
+            listOf(true, false),
+            listOf(
+                "- La garantía cubre dos años.\n" in LongNote.restOf(rest, "que dice la garantia?", 0),
+                "- En cuanto llegue se avisa." in LongNote.restOf(rest, "¿cuánto cubre la garantía?", 0)
+            )
         )
     }
 }
