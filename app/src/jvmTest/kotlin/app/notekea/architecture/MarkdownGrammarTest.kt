@@ -195,6 +195,11 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 "a gitignore pattern's special characters"
             ),
             KeptApart(
+                "JGitExclude",
+                "MARKED",
+                "a gitignore comment's mark"
+            ),
+            KeptApart(
                 "HtmlMarkdown",
                 "LANGUAGE",
                 "an HTML code element's language class, c# too"

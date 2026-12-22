@@ -1,10 +1,14 @@
 package app.notekea.core.presentation.platform
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class WindowCloseGuardTest {
     private val guard = WindowCloseGuard()
 
@@ -12,9 +16,9 @@ class WindowCloseGuardTest {
     fun `closing runs every registered handler, the most recent first, and none once removed`() = runTest {
         val ran = mutableListOf<String>()
 
-        guard.register { ran += "tree" }
+        guard.register { ran.add("tree") }
 
-        val removeEditor = guard.register { ran += "editor" }
+        val removeEditor = guard.register { ran.add("editor") }
 
         guard.beforeClose()
         removeEditor()
@@ -29,9 +33,29 @@ class WindowCloseGuardTest {
     @Test
     fun `a stuck handler is given up after its timeout, so the window still closes`() = runTest {
         val ran = mutableListOf<String>()
-        guard.register { ran += "after" }
+        guard.register { ran.add("after") }
         guard.register { awaitCancellation() }
         guard.beforeClose()
         assertEquals(listOf("after"), ran)
+    }
+
+    @Test
+    fun `closing asks only when a handler could not keep its text, and does as answered`() = runTest {
+        var isKept = true
+        guard.register { isKept }
+        val withoutAsking = guard.mayClose()
+        isKept = false
+
+        val answered = listOf(false, true).map { answer ->
+            val closing = async { guard.mayClose() }
+            runCurrent()
+            guard.question?.complete(answer)
+            closing.await()
+        }
+
+        assertEquals(
+            Triple(true, listOf(false, true), null),
+            Triple(withoutAsking, answered, guard.question)
+        )
     }
 }

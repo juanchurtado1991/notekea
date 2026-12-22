@@ -42,28 +42,43 @@ class NotekeaLanguageTest {
 
     @Test
     fun `picking Spanish shows Spanish words at once and keeps what was remembered`() {
-        UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE) {
-                NotekeaAppLocals(
-                    environment(),
-                    Appearance(),
-                    { LanguageLabel() }
-                )
-            }.use { scene ->
-                clock.settle(scene)
-
-                runBlocking {
-                    store.update { it.copy(AppLanguage.SPANISH) }
-                }
-
-                clock.settle(scene)
+        render(AppPreferences(AppLanguage.ENGLISH)) { scene ->
+            runBlocking {
+                store.update { it.copy(AppLanguage.SPANISH) }
             }
+
+            clock.settle(scene)
         }
 
         assertEquals(
             listOf("Language", "Idioma", "1"),
             listOf(shown.first(), shown.last(), remembered.size.toString())
         )
+    }
+
+    @Test
+    fun `the first frame is already in the language kept`() {
+        val kept = AppPreferences(AppLanguage.SPANISH)
+        runBlocking { store.update { kept } }
+
+        render(kept)
+
+        assertEquals(setOf("Idioma"), shown.toSet())
+    }
+
+    private fun render(kept: AppPreferences, then: (ImageComposeScene) -> Unit = {}) {
+        UiThread.run {
+            ImageComposeScene(width = SIZE, height = SIZE) {
+                NotekeaAppLocals(
+                    environment(),
+                    Appearance(),
+                    kept
+                ) { LanguageLabel() }
+            }.use { scene ->
+                clock.settle(scene)
+                then(scene)
+            }
+        }
     }
 
     @Composable

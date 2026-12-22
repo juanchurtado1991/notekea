@@ -1,5 +1,10 @@
 package app.notekea.core.presentation.platform
 
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
@@ -7,17 +12,36 @@ import kotlin.time.Duration.Companion.seconds
  * Work that must finish before the window closes (the editor saving a note). Each handler gets [HANDLER_TIMEOUT], so a
  * stuck disk never keeps the app from closing. UI thread only.
  */
+@Stable
 class WindowCloseGuard {
-    private val handlers = mutableListOf<suspend () -> Unit>()
+    private val handlers = mutableListOf<suspend () -> Boolean>()
 
-    /** Runs every registered handler, the most recent first. */
-    suspend fun beforeClose() {
-        handlers.asReversed().toList().forEach { handler ->
-            withTimeoutOrNull(HANDLER_TIMEOUT) { handler() }
+    /** Waiting for whether to close and lose text no disk took ([WindowCloseQuestion]); null while nothing is asked. */
+    var question by mutableStateOf<CompletableDeferred<Boolean>?>(null)
+        private set
+
+    /** Runs every registered handler, the most recent first; false when one could not keep the person's text. */
+    suspend fun beforeClose(): Boolean = handlers
+        .asReversed()
+        .toList()
+        .map { handler -> withTimeoutOrNull(HANDLER_TIMEOUT) { handler() } ?: true }
+        .all { it }
+
+    /** [beforeClose], asking when text would be lost: whether to close. */
+    suspend fun mayClose(): Boolean {
+        if (beforeClose()) return true
+        val asked = CompletableDeferred<Boolean>()
+        question = asked
+
+        return try {
+            asked.await()
+        } finally {
+            question = null
         }
     }
 
-    fun register(handler: suspend () -> Unit): () -> Unit {
+    /** [handler] says whether it kept everything it holds. */
+    fun register(handler: suspend () -> Boolean): () -> Unit {
         handlers += handler
         return { handlers -= handler }
     }

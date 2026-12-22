@@ -18,9 +18,9 @@ class SystemQuit(private val quit: WindowQuit) {
         Runtime.getRuntime().addShutdownHook(Thread(quit::finishBeforeShutdown))
     }
 
-    /** The system asked to quit: it goes ahead once the guard is done. */
+    /** The system asked to quit: it goes ahead once the guard is done, unless the person keeps the window open. */
     fun onQuit(response: QuitResponse) {
-        quit.request(response::performQuit)
+        quit.request(response::performQuit, response::cancelQuit)
     }
 
     private fun isQuitHandlerSupported(): Boolean = Desktop.isDesktopSupported() &&

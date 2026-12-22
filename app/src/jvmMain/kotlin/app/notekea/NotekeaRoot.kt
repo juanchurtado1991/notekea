@@ -43,6 +43,7 @@ import app.notekea.core.presentation.platform.LocalVideoPlayer
 import app.notekea.core.presentation.platform.LocalWindowCloseGuard
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.UiZoom
+import app.notekea.core.presentation.platform.WindowCloseQuestion
 import app.notekea.core.presentation.platform.WindowCloseShortcuts
 import app.notekea.core.presentation.platform.WindowHost
 import app.notekea.core.presentation.platform.WindowsTitleBarTheme
@@ -72,13 +73,14 @@ private val LocalLanguage = staticCompositionLocalOf { AppLanguage.SYSTEM }
 fun NotekeaAppLocals(
     environment: AppEnvironment,
     initialAppearance: Appearance,
+    initialPreferences: AppPreferences,
     content: @Composable () -> Unit
 ) {
     val darkTheme = remember(environment) { environment.systemAppearance.observeDarkTheme() }
 
     val appearances = remember(environment) { environment.appearanceStore.observe() }
     val preferenceChanges = remember(environment) { environment.preferencesStore.observe() }
-    val preferences by preferenceChanges.collectAsState(AppPreferences())
+    val preferences by preferenceChanges.collectAsState(initialPreferences)
 
     val isSystemDark by darkTheme.collectAsState(null)
     val appearance by appearances.collectAsState(initialAppearance)
@@ -203,6 +205,8 @@ private fun WindowContent(host: WindowHost) {
                 )
             }
         )
+
+        WindowCloseQuestion(host.closeGuard)
 
         // The first-run welcome over everything, until it is finished or skipped (5.1).
         OnboardingHost()

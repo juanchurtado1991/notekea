@@ -28,6 +28,7 @@ import app.notekea.core.notes.domain.FileOpener
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
 import app.notekea.core.preferences.domain.AppLanguage
+import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.platform.AppEnvironment
 import app.notekea.core.presentation.platform.ShortcutDispatcher
@@ -146,7 +147,11 @@ class CaseApp(
     fun Content() {
         val environment = remember { koin.get<AppEnvironment>() }
 
-        NotekeaAppLocals(environment = environment, initialAppearance = Appearance()) {
+        NotekeaAppLocals(
+            environment = environment,
+            initialAppearance = Appearance(),
+            initialPreferences = AppPreferences()
+        ) {
             CompositionLocalProvider(
                 LocalViewModelStoreOwner provides viewModels,
                 LocalUriHandler provides uriHandler

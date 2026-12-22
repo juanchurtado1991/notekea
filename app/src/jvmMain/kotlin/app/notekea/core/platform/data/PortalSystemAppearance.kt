@@ -28,7 +28,7 @@ class PortalSystemAppearance(
         if (operatingSystem != OperatingSystem.LINUX) return flowOf(null)
 
         return callbackFlow {
-            val monitor = start(MONITOR_COMMAND)
+            val monitor = start(boundToApp(MONITOR_COMMAND))
 
             trySend(start(READ_COMMAND)?.let { read(it) })
 
@@ -41,7 +41,7 @@ class PortalSystemAppearance(
                 }
             }
 
-            awaitClose { monitor?.destroy() }
+            awaitClose { monitor?.outputStream?.close() }
         }.flowOn(dispatchers.io)
     }
 

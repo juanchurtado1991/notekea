@@ -25,6 +25,7 @@ class WindowQuitTest {
         closeGuard.register {
             delay(SAVE_MILLIS)
             steps += SAVED
+            true
         }
     }
 
@@ -60,15 +61,15 @@ class WindowQuitTest {
         val first = CompletableDeferred<Unit>()
         val second = CompletableDeferred<Unit>()
 
-        quit.request {
+        quit.request({
             steps += CLOSED
             first.complete(Unit)
-        }
+        })
 
-        quit.request {
+        quit.request({
             steps += QUIT
             second.complete(Unit)
-        }
+        })
 
         withTimeout(WAIT_MILLIS) { awaitAll(first, second) }
 
@@ -76,6 +77,46 @@ class WindowQuitTest {
             SAVED to setOf(CLOSED, QUIT),
             steps.first() to steps.drop(1).toSet()
         )
+    }
+
+    @Test
+    fun `text no disk took asks at every quit, and keeping the window open cancels the system's`() = runBlocking {
+        closeGuard.register { false }
+        val ended = CompletableDeferred<Unit>()
+
+        val response = object : QuitResponse {
+            override fun performQuit() {
+                steps += QUIT
+            }
+
+            override fun cancelQuit() {
+                steps += CANCELLED
+                ended.complete(Unit)
+            }
+        }
+
+        SystemQuit(quit).onQuit(response)
+        answer(false)
+        withTimeout(WAIT_MILLIS) { ended.await() }
+
+        val closed = CompletableDeferred<Unit>()
+
+        quit.request({
+            steps += CLOSED
+            closed.complete(Unit)
+        })
+
+        answer(true)
+        withTimeout(WAIT_MILLIS) { closed.await() }
+
+        assertEquals(
+            listOf(CANCELLED, CLOSED),
+            steps.toList()
+        )
+    }
+
+    private suspend fun answer(isClosing: Boolean) = withTimeout(WAIT_MILLIS) {
+        while (closeGuard.question?.complete(isClosing) != true) delay(1)
     }
 
     @Test

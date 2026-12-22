@@ -6,9 +6,15 @@ import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.db.NotekeaDatabase
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
+import app.notekea.graph.domain.BuildNoteGraphUseCase
+import app.notekea.search.domain.SearchNoteContentUseCase
 import app.notekea.tree.domain.Trash
 import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
 import app.notekea.vault.domain.RecentVaultsStore
@@ -19,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
@@ -121,6 +128,23 @@ class DesktopModulesTest {
             expected = false to true,
             actual = closedWhileOpen to embedder.isClosed
         )
+    }
+
+    // Every search, graph and panel kept a copy of its own of the whole vault.
+    @Test
+    fun `what reads the whole vault shares one copy of its texts`() = runTest {
+        val contents = FakeNoteContentStore()
+        val notes = listOf("Home.md", "Plan.md").map { entry(it) }
+        notes.forEach { contents.texts[it.file.path] = "Corn" }
+        koinApplication.modules(module { single<NoteContentStore> { contents } })
+        val koin = koinApplication.koin
+
+        koin.get<SearchNoteContentUseCase>()(VAULT_PATH, notes, "corn")
+        koin.get<BuildNoteGraphUseCase>()(VAULT_PATH, notes)
+        koin.get<FindLinkersUseCase>()(VAULT_PATH, notes, emptyList(), emptySet())
+        koin.get<SearchNoteContentUseCase>()(VAULT_PATH, notes, "corn")
+
+        assertEquals(notes.map { it.file.path }, contents.reads)
     }
 
     companion object {

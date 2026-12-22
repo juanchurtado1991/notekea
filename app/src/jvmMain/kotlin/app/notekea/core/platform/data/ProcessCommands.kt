@@ -15,18 +15,38 @@ import java.util.concurrent.TimeoutException
 private const val COMMAND_TIMEOUT_SECONDS = 10L
 private const val SUCCESS = 0
 
-fun runCommand(command: List<String>): Int? = try {
+// Long enough for an opener that fails to say so.
+private const val LAUNCH_SECONDS = 5L
+
+// Runs its arguments beside a `cat` that ends with the pipe the app holds, whatever ended the app, then ends them.
+private const val BOUND_SCRIPT = "\"$@\" & trap '' INT TERM HUP; cat > /dev/null; kill $!"
+private const val SHELL = "sh"
+private const val SHELL_SCRIPT = "-c"
+
+fun runCommand(command: List<String>): Int? = exitCodeOf(command, COMMAND_TIMEOUT_SECONDS) {
+    it.destroy()
+    null
+}
+
+/**
+ * [runCommand] for one that opens something for the person (xdg-open…): on some desktops it runs the viewer itself and
+ * ends with it, so one still running after a while has opened it and is left alone.
+ */
+fun launchCommand(command: List<String>): Int? = exitCodeOf(command, LAUNCH_SECONDS) { SUCCESS }
+
+/**
+ * [command], for Linux and macOS, ending when the standard input of its process closes: by hand, or by the system when
+ * the app ends in any way, killed too. Its process is ended that way and never destroyed.
+ */
+fun boundToApp(command: List<String>): List<String> = listOf(SHELL, SHELL_SCRIPT, BOUND_SCRIPT, SHELL) + command
+
+private fun exitCodeOf(command: List<String>, seconds: Long, onRunning: (Process) -> Int?): Int? = try {
     val process = ProcessBuilder(command)
         .redirectErrorStream(true)
         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
         .start()
 
-    if (process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-        process.exitValue()
-    } else {
-        process.destroy()
-        null
-    }
+    if (process.waitFor(seconds, TimeUnit.SECONDS)) process.exitValue() else onRunning(process)
 } catch (_: IOException) {
     null
 }
