@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.presentation.platform.BeforeWindowClose
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
@@ -38,6 +39,7 @@ import app.notekea.tree.presentation.tags.TagPickerEffect
 import app.notekea.tree.presentation.tags.TagPickerIntent
 import app.notekea.tree.presentation.tags.TagPickerViewModel
 import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
+import kotlinx.coroutines.CompletableDeferred
 import org.jetbrains.compose.resources.stringResource
 
 /** The workspace's window shortcuts, and the view models following each other's effects. */
@@ -121,6 +123,13 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
         }
     }
 
+    // Registered before the editors', so it runs after them: a title renamed as the window closes gets its links.
+    BeforeWindowClose {
+        val updated = CompletableDeferred<Unit>()
+        viewModel.onIntent(VaultTreeIntent.OnFlushRequest(updated))
+        updated.await()
+    }
+
     LaunchedEffect(state.tree, state.isLoading) {
         workspaceViewModel.onIntent(
             WorkspaceIntent.OnTreeChange(
@@ -187,19 +196,8 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
             }
         }
 
-        is VaultTreeEffect.LinksRewritten -> {
-            viewModels.editors.all.forEach { editor ->
-                val open = editor.state.value.notePath ?: return@forEach
-
-                if (open in effect.notes) {
-                    editor.onIntent(
-                        EditorIntent.OnNoteRewritten(
-                            open,
-                            effect.originals[open]
-                        )
-                    )
-                }
-            }
+        is VaultTreeEffect.NotesRewritten -> {
+            effect.notes.forEach(viewModels::noteRewritten)
         }
 
         is VaultTreeEffect.ChooseTemplate -> {

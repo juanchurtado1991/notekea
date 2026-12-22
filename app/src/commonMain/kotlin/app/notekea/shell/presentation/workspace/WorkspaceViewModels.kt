@@ -10,6 +10,7 @@ import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.graph.presentation.viewmodel.GraphViewModel
 import app.notekea.query.presentation.viewmodel.QueryViewModel
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
+import app.notekea.suggestions.presentation.SuggestionsViewModel
 import app.notekea.tasks.presentation.TasksViewModel
 import app.notekea.templates.presentation.TemplatePickerIntent
 import app.notekea.tree.presentation.tags.TagPickerIntent
@@ -21,6 +22,7 @@ internal class WorkspaceViewModels(
     val query: QueryViewModel,
     val tasks: TasksViewModel,
     val study: StudyViewModel,
+    val suggestions: SuggestionsViewModel,
     val tree: VaultTreeViewModel,
     val editors: PaneEditors,
     val onSwitcher: (QuickSwitcherIntent) -> Unit,
@@ -43,9 +45,9 @@ internal class WorkspaceViewModels(
         graph.onIntent(GraphIntent.OnRenamed(from, to))
     }
 
-    /** Every editor reads [path] again, which a tool rewrote from [original]. */
-    fun noteRewritten(path: RelativePath, original: String?) {
-        val rewritten = EditorIntent.OnNoteRewritten(path, original)
+    /** Every editor reads [path] again, which Notekea rewrote. */
+    fun noteRewritten(path: RelativePath) {
+        val rewritten = EditorIntent.OnNoteRewritten(path)
         editors.all.forEach { it.onIntent(rewritten) }
     }
 

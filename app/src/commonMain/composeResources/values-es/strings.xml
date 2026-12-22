@@ -535,7 +535,7 @@
     <string name="tree_new_note">Nueva nota</string>
     <string name="tree_new_note_from_template">Nueva nota desde plantilla</string>
     <string name="tree_notice_dismiss">OK</string>
-    <string name="tree_unsaved_in_memory">No se pudo guardar “%1$s”. Su texto sigue aquí: vuelve a la nota antes de cerrar Notekea.</string>
+    <string name="tree_unsaved_draft">No se pudo guardar “%1$s”. Su texto queda guardado aparte y vuelve cuando abras la nota de nuevo.</string>
     <string name="tree_unsaved_kept">No se pudo guardar “%1$s”, así que tu texto está en “%2$s”, a su lado.</string>
     <string name="tree_open_folder">Abrir o cerrar la carpeta</string>
     <string name="tree_rename">Renombrar</string>
@@ -1135,6 +1135,10 @@
     <string name="clip_with_section">Esta página y %1$d más</string>
     <string name="clip_section_progress">Recortando la página %1$d de %2$d…</string>
     <string name="clip_error_not_article">No se encontró un artículo en esta página: puede necesitar JavaScript o ser una portada o un archivo.</string>
+    <string name="close_unsaved_cancel">Dejar abierto</string>
+    <string name="close_unsaved_confirm">Cerrar y perderlo</string>
+    <string name="close_unsaved_message">Parte de tu texto no se pudo escribir en su nota ni en otro lugar de esta computadora. Cópialo en un lugar seguro, o libera espacio e inténtalo de nuevo.</string>
+    <string name="close_unsaved_title">¿Cerrar con texto sin guardar?</string>
     <string name="workspace_start_clip">Recortar una página web</string>
     <string name="study_title">Estudiar</string>
     <string name="study_deck_all">Todas</string>
@@ -1144,6 +1148,7 @@
     <string name="study_good">Bien</string>
     <string name="study_easy">Fácil</string>
     <string name="study_open_note">Abrir la nota</string>
+    <string name="study_failed">No se pudo escribir el último cambio en su nota, así que la tarjeta quedó como está ahí.</string>
     <string name="study_empty">Todavía no hay tarjetas de estudio. Pide al chat “crea tarjetas de estudio de esta nota” o escribe líneas Pregunta::Respuesta en una nota con la etiqueta #flashcards.</string>
     <string name="study_done">Listo por hoy: %1$d tarjetas repasadas.</string>
     <string name="study_next">Listo por hoy: %1$d tarjetas repasadas. La siguiente vuelve el %2$s.</string>
@@ -1244,7 +1249,7 @@
     <string name="chat_site_found">Estas páginas pueden tenerlo</string>
     <string name="chat_site_none">Ninguna página de %1$s que no hayas recortado parece responder esto.</string>
     <string name="chat_site_clip">Recortar y responder (%1$d)</string>
-    <string name="chat_problem_cannot_undo">Esto ya no se puede deshacer desde aquí: Notekea se cerró desde entonces, o una nota cambió. Las notas quedan como las dejó la acción.</string>
+    <string name="chat_problem_cannot_undo">No se pudo deshacer todo: Notekea se cerró desde entonces, una nota o carpeta cambió, o algo fue a la papelera. Lo que no se deshizo queda como lo dejó la acción.</string>
     <string name="rail_suggestions">Sugerencias</string>
     <string name="tab_suggestions">Sugerencias</string>
     <string name="suggestions_for_notes">Para tus notas</string>

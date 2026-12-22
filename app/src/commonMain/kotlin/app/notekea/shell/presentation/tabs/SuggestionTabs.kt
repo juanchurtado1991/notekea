@@ -1,15 +1,10 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkKind
-import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.core.presentation.platform.WindowDialogs
@@ -20,16 +15,12 @@ import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.follow.chatAsker
-import app.notekea.shell.presentation.vaultViewModelKey
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.suggestions.domain.Tip
 import app.notekea.suggestions.domain.TipTry
 import app.notekea.suggestions.presentation.SuggestionsEffect
 import app.notekea.suggestions.presentation.SuggestionsIntent
-import app.notekea.suggestions.presentation.SuggestionsState
-import app.notekea.suggestions.presentation.SuggestionsViewModel
-import app.notekea.suggestions.presentation.view.SuggestionsContent
 import app.notekea.suggestions.presentation.view.promptOf
 import app.notekea.templates.presentation.TemplatePickerIntent
 import app.notekea.templates.presentation.TemplateTarget
@@ -37,15 +28,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import app.notekea.tree.presentation.tags.TagPickerIntent
 import org.jetbrains.compose.resources.getString
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
-
-@Composable
-internal fun SuggestionsTab(vaultPath: String) {
-    val suggestions = suggestionsOf(vaultPath)
-    val state by suggestions.state.collectAsState()
-    SuggestionsContent(state, suggestions::onIntent)
-}
 
 /**
  * What the suggestions follow while the vault is open: its notes, looked at a moment after they change, and whether the
@@ -57,37 +39,27 @@ internal fun FollowSuggestions(
     viewModels: WorkspaceViewModels,
     state: VaultTreeState
 ) {
-    val suggestions = suggestionsOf(state.vaultPath)
-    val isShown = viewModels.isShown(Workspace.SUGGESTIONS)
     val dialogs = LocalWindowDialogs.current
+    val tree = state.tree
 
-    LaunchedEffect(suggestions, state.tree.notes, state.tree.attachments) {
-        val change = SuggestionsIntent.OnVaultChange(
-            state.tree.notes.values,
-            state.tree.attachments.keys
-        )
+    FollowTool(
+        viewModels.suggestions,
+        tree.notes to tree.attachments,
+        viewModels.isShown(Workspace.SUGGESTIONS),
+        { SuggestionsIntent.OnVaultChange(tree.notes.values, tree.attachments.keys) },
+        SuggestionsIntent::OnShownChange
+    ) { effect ->
+        when (effect) {
+            is SuggestionsEffect.TryTip -> {
+                tryTip(effect.tip, chat, viewModels, dialogs)
+            }
 
-        suggestions.onIntent(change)
-    }
+            is SuggestionsEffect.MakeCards -> {
+                askCards(effect.path, chat, viewModels)
+            }
 
-    LaunchedEffect(suggestions, isShown) {
-        suggestions.onIntent(SuggestionsIntent.OnShownChange(isShown))
-    }
-
-    LaunchedEffect(suggestions) {
-        suggestions.effects.collect { effect ->
-            when (effect) {
-                is SuggestionsEffect.TryTip -> {
-                    tryTip(effect.tip, chat, viewModels, dialogs)
-                }
-
-                is SuggestionsEffect.MakeCards -> {
-                    askCards(effect.path, chat, viewModels)
-                }
-
-                else -> {
-                    followed(effect, viewModels)
-                }
+            else -> {
+                followed(effect, viewModels)
             }
         }
     }
@@ -119,12 +91,11 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
         }
 
         is SuggestionsEffect.Compare -> {
-            workspace.onIntent(WorkspaceIntent.OnOpen(effect.path))
-            workspace.onIntent(WorkspaceIntent.OnOpenBeside(effect.other))
+            workspace.onIntent(WorkspaceIntent.OnCompare(effect.path, effect.other))
         }
 
         is SuggestionsEffect.NoteRewritten -> {
-            viewModels.noteRewritten(effect.path, effect.original)
+            viewModels.noteRewritten(effect.path)
         }
 
         is SuggestionsEffect.TryTip, is SuggestionsEffect.MakeCards -> {}
@@ -195,19 +166,5 @@ private suspend fun tryTip(
         }
 
         null -> {}
-    }
-}
-
-// The vault's suggestions, the window's own view model.
-@Composable
-private fun suggestionsOf(vaultPath: String): SuggestionsViewModel = koinViewModel(
-    key = vaultViewModelKey<SuggestionsViewModel>(vaultPath)
-) { parametersOf(vaultPath) }
-
-@Preview
-@Composable
-private fun SuggestionsTabPreview() {
-    NotekeaPreviewThemes {
-        SuggestionsContent(SuggestionsState(isLoading = false), {})
     }
 }

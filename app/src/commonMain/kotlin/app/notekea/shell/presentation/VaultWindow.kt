@@ -60,6 +60,7 @@ import app.notekea.shell.presentation.workspace.WorkspaceState
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
+import app.notekea.suggestions.presentation.SuggestionsViewModel
 import app.notekea.sync.presentation.SyncStatusViewModel
 import app.notekea.tasks.presentation.TasksViewModel
 import app.notekea.templates.presentation.TemplatePickerContent
@@ -170,6 +171,7 @@ private fun workspaceViewModels(
     val query: QueryViewModel = vaultViewModel(vaultPath)
     val tasks: TasksViewModel = vaultViewModel(vaultPath)
     val study: StudyViewModel = vaultViewModel(vaultPath)
+    val suggestions: SuggestionsViewModel = vaultViewModel(vaultPath)
     val workspace: WorkspaceViewModel = vaultViewModel(vaultPath)
     val editors: List<EditorViewModel> = List(Workspace.MAX_PANES) { vaultViewModel(vaultPath, it) }
 
@@ -180,6 +182,7 @@ private fun workspaceViewModels(
             query,
             tasks,
             study,
+            suggestions,
             tree,
             PaneEditors(workspace, editors),
             switcher::onIntent,

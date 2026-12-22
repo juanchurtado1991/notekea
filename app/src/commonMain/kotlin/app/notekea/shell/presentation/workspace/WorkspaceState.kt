@@ -10,7 +10,7 @@ import app.notekea.tree.presentation.filepreview.FilePreview
 
 /**
  * [workspace] is restored from the last run once [tree] has loaded ([isRestored]), without the tabs of files that are
- * gone. [covers] holds null for a card without a picture.
+ * gone. [previews] and [covers] hold the pictures on screen, a cover null for a card without one.
  */
 data class WorkspaceState(
     val workspace: Workspace = Workspace.EMPTY,
@@ -59,5 +59,3 @@ data class WorkspaceState(
         else -> if (path.isMarkdown) TabKind.NOTE else TabKind.MISSING
     }
 }
-
-// A `.canvas` file: a chart, shown in its editor.

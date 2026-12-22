@@ -51,11 +51,11 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
             viewModel.onIntent(WorkspaceIntent.OnSplitRight)
 
             viewModel.onIntent(
-                WorkspaceIntent.OnCoverRequest(AREPAS, COVER_SIZE)
+                WorkspaceIntent.OnCardShown(AREPAS, COVER_SIZE)
             )
 
             viewModel.onIntent(
-                WorkspaceIntent.OnCoverRequest(WELCOME, COVER_SIZE)
+                WorkspaceIntent.OnCardShown(WELCOME, COVER_SIZE)
             )
 
             advanceUntilIdle()
@@ -73,38 +73,79 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
         }
 
     @Test
-    fun `only the newest folder card pictures are kept`() = runTest(testDispatcher) {
-        val viewModel = started()
+    fun `a folder card keeps its picture while in view, however many are, and lets it go after`() =
+        runTest(testDispatcher) {
+            val viewModel = started()
+            val paths = (1..CARDS_IN_VIEW).map { RelativePath("Card $it.md") }
 
-        val paths = (0..WorkspaceViewModel.MAX_COVERS).map { RelativePath("Card $it.md") }
+            paths.forEach { viewModel.onIntent(WorkspaceIntent.OnCardShown(it, COVER_SIZE)) }
+            advanceUntilIdle()
+            val inView = viewModel.state.value.covers.keys
 
-        paths.forEach {
-            viewModel.onIntent(
-                WorkspaceIntent.OnCoverRequest(it, COVER_SIZE)
+            viewModel.onIntent(WorkspaceIntent.OnCardHidden(paths.first()))
+
+            assertEquals(
+                paths.toSet() to paths.drop(1).toSet(),
+                inView to viewModel.state.value.covers.keys
             )
         }
 
+    @Test
+    fun `a card in view gets its picture again when its file changes on disk`() = runTest(testDispatcher) {
+        attachmentStore.contents[PLATE] = "half written".encodeToByteArray()
+        val viewModel = started()
+
+        viewModel.onIntent(WorkspaceIntent.OnCardShown(PLATE, COVER_SIZE))
+        advanceUntilIdle()
+        val before = viewModel.state.value.covers[PLATE]
+
+        attachmentStore.contents[PLATE] = Base64.decode(PNG_BASE64)
+        val changed = tree.withAttachment(file(PLATE.value, 1_000))
+        viewModel.onIntent(WorkspaceIntent.OnTreeChange(changed, true))
         advanceUntilIdle()
 
         assertEquals(
-            paths.drop(1).toSet(),
-            viewModel.state.value.covers.keys
+            listOf(null, 1),
+            listOf(
+                before?.width,
+                viewModel.state.value.covers[PLATE]
+                    ?.width
+            )
         )
     }
 
     @Test
-    fun `a file's picture is let go once no tab holds the file`() = runTest(testDispatcher) {
+    fun `a file's picture is let go once its tab is not the one shown`() = runTest(testDispatcher) {
         attachmentStore.contents[PLATE] = Base64.decode(PNG_BASE64)
         val viewModel = started()
 
         viewModel.onIntent(WorkspaceIntent.OnOpen(PLATE))
         advanceUntilIdle()
         val read = viewModel.state.value.previews.keys
-        viewModel.onIntent(WorkspaceIntent.OnCloseActive)
+        viewModel.onIntent(WorkspaceIntent.OnOpen(WELCOME))
 
         assertEquals(
             setOf(PLATE) to emptySet(),
             read to viewModel.state.value.previews.keys
         )
+    }
+
+    @Test
+    fun `a picture still being read when its tab closes is not kept`() = runTest(testDispatcher) {
+        attachmentStore.contents[PLATE] = Base64.decode(PNG_BASE64)
+        val viewModel = started()
+
+        attachmentStore.gate.close()
+        viewModel.onIntent(WorkspaceIntent.OnOpen(PLATE))
+        runCurrent()
+        viewModel.onIntent(WorkspaceIntent.OnCloseActive)
+        attachmentStore.gate.open()
+        advanceUntilIdle()
+
+        assertEquals(emptySet(), viewModel.state.value.previews.keys)
+    }
+
+    private companion object {
+        const val CARDS_IN_VIEW = 61
     }
 }

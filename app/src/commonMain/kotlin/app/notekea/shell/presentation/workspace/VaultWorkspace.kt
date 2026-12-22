@@ -36,12 +36,10 @@ import app.notekea.shell.presentation.tabs.EmbeddedChart
 import app.notekea.shell.presentation.tabs.FileTab
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.shell.presentation.tabs.FollowQueryBlocks
-import app.notekea.shell.presentation.tabs.SuggestionsTab
 import app.notekea.shell.presentation.tabs.TabKind
-import app.notekea.shell.presentation.vaultViewModelKey
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.shell.presentation.workspace.sidepanel.WithSidePanel
-import app.notekea.suggestions.presentation.SuggestionsViewModel
+import app.notekea.suggestions.presentation.view.SuggestionsContent
 import app.notekea.tasks.presentation.TasksContent
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.TreeSort
@@ -53,8 +51,6 @@ import app.notekea.tree.presentation.view.EntryMenuArea
 import app.notekea.tree.presentation.view.SidebarRailActions
 import app.notekea.tree.presentation.view.VaultTreeContent
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 /**
  * The vault's sidebar beside the editor's tabs and panes, with the active pane's side panel on the right, the status
@@ -148,7 +144,7 @@ private fun WorkspaceBody(
             findNote,
             askSwitchVault,
             { dialogs.shown = it },
-            suggestionCountOf(state.vaultPath),
+            suggestionCountOf(viewModels),
             dueCardsOf(viewModels)
         ),
         modifier,
@@ -291,7 +287,12 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
         }
 
         TabKind.SUGGESTIONS -> {
-            SuggestionsTab(state.vaultPath)
+            SuggestionsContent(
+                context.viewModels.suggestions.state
+                    .collectAsState()
+                    .value,
+                context.viewModels.suggestions::onIntent
+            )
         }
 
         TabKind.MISSING -> {
@@ -313,7 +314,7 @@ private fun MissingTab() {
     }
 }
 
-/** A folder's grid: a card opens its folder, note or file in a tab, and asks for its picture as it comes into view. */
+/** A folder's grid: a card opens its folder, note or file in a tab, and shows its picture while in view. */
 @Composable
 private fun FolderTab(folder: RelativePath, context: PaneContext) {
     val tree = context.state.tree
@@ -327,11 +328,8 @@ private fun FolderTab(folder: RelativePath, context: PaneContext) {
         remember(tree, folder) { flattenTree(tree, emptySet(), TreeSort.NAME, folder) },
         context.workspaceState.covers,
         { workspace.onIntent(WorkspaceIntent.OnOpen(it)) },
-        { path, size ->
-            workspace.onIntent(
-                WorkspaceIntent.OnCoverRequest(path, size)
-            )
-        },
+        { path, size -> workspace.onIntent(WorkspaceIntent.OnCardShown(path, size)) },
+        { workspace.onIntent(WorkspaceIntent.OnCardHidden(it)) },
         { card, content ->
             EntryMenuArea(card, {
                 context.state
@@ -385,12 +383,8 @@ private fun VaultWorkspacePreview() {
 
 // How many suggestions the vault has: read where the rail's badge is drawn.
 @Composable
-private fun suggestionCountOf(vaultPath: String): () -> Int {
-    val suggestions: SuggestionsViewModel = koinViewModel(
-        key = vaultViewModelKey<SuggestionsViewModel>(vaultPath)
-    ) { parametersOf(vaultPath) }
-
-    val state = suggestions.state.collectAsState()
+private fun suggestionCountOf(viewModels: WorkspaceViewModels): () -> Int {
+    val state = viewModels.suggestions.state.collectAsState()
     return { state.value.suggestions.size }
 }
 

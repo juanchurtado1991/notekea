@@ -6,7 +6,6 @@ import app.notekea.core.notes.domain.RelativePath
 /** What one plan did, and how to take it back, newest last. */
 internal class ActionJournal {
     val created = mutableListOf<RelativePath>()
-    val createdFolders = mutableListOf<RelativePath>()
     val changed = mutableListOf<RelativePath>()
     val moved = mutableListOf<Pair<RelativePath, RelativePath>>()
     val trashed = mutableListOf<RelativePath>()
@@ -25,6 +24,7 @@ internal class ActionJournal {
         trashed.toList(),
         created.firstOrNull()
             ?: changed.lastOrNull { it.isChart }
-            ?: moved.lastOrNull()?.second?.takeIf { it.isMarkdown }
+            ?: moved.lastOrNull()?.second?.takeIf { it.isMarkdown },
+        undoSteps.isNotEmpty()
     )
 }
