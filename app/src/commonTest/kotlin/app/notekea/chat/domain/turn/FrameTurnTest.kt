@@ -1,22 +1,19 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -26,7 +23,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * The loop held to its frame, whatever the task's words: an open frame is asked, a settled one is not, and a task about
@@ -57,9 +53,9 @@ class FrameTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(CALLS) && "(Not" in messages.last().text -> then
-                asked.startsWith(CALLS) -> first
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) && "(Not" in messages.last().text -> then
+                asked.startsWith(LOOP_PROMPT) -> first
                 else -> "The total is 900."
             }
         }
@@ -167,8 +163,8 @@ class FrameTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: ANSWER
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: ANSWER
                 else -> "The total is 900."
             }
         }
@@ -221,7 +217,6 @@ class FrameTurnTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val ANSWER = """{"tool":"answer","text":"The total is 900."}"""
         const val ASK = """{"tool":"ask_user","question":"Which budget?","options":["Home/Budget","Work/Budget"]}"""
     }

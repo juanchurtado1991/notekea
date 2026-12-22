@@ -11,12 +11,10 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.TurnFrames
 import app.notekea.chat.domain.loop.LoopTools
-import app.notekea.chat.domain.loop.StepRecall
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.domain.writing.PageReader
 import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.core.domain.Outcome
@@ -24,6 +22,7 @@ import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 import app.notekea.search.eval.EvalVault
@@ -72,11 +71,6 @@ internal object LoopEval {
             GhostModelJson(),
             SqliteStepMemory().takeIf {
                 System.getProperty("notekea.stepmemory") != "off"
-            },
-            // -PstepMemory=fold shows only the last results whole, to measure folding again; it is off
-            // (docs/agent-loop.md, "A memory of the turn's steps").
-            StepRecall.WHOLE_LAST.takeIf {
-                System.getProperty("notekea.stepmemory") == "fold"
             },
             frames = framesOf(engine, passageSearch, vaultGuide, trace)
         )

@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.model
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -49,9 +50,6 @@ internal object CopiedWords {
 
     private fun spacedOf(text: String): String = TextFolder
         .fold(text = text)
-        .lowercase()
-        .replace(SPACES, " ")
+        .replace(StringPatterns.WHITESPACE, " ")
         .trim()
-
-    private val SPACES = Regex("\\s+")
 }

@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
@@ -42,12 +43,9 @@ internal object RewriteKept {
      * made a table loses its `[[Dune]]`).
      */
     fun restored(written: String, body: String): String {
-        val fences = FenceTracker()
-
         // A block id is its paragraph's, never one at the end; a line of code stays in its block.
-        val missing = body
-            .lines()
-            .filterNot { fences.read(it) }
+        val missing = MarkdownCode
+            .linesOutsideFences(body)
             .map { it.trim() }
             .filter { line ->
                 val left = MARK.replace(line, "")

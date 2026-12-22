@@ -1,19 +1,16 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -21,7 +18,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * Bugs of the loop's code, not the model's: two refused changes taking turns until the step limit, and a figure the
@@ -60,8 +56,8 @@ class LoopBugsTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(CALLS) -> calls(made++)
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                asked.startsWith(LOOP_PROMPT) -> calls(made++)
                 else -> "Nothing was changed."
             }
         }
@@ -114,12 +110,8 @@ class LoopBugsTest {
         val offered = engine
             .generated
             .indices
-            .filter {
-                engine.generated[it]
-                    .first()
-                    .text
-                    .startsWith(CALLS)
-            }.map { engine.options[it].jsonSchema.orEmpty() }
+            .filter { engine.generated[it].isLoopCall() }
+            .map { engine.options[it].jsonSchema.orEmpty() }
 
         assertEquals(
             true,
@@ -128,7 +120,6 @@ class LoopBugsTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val MOST_CALLS = 12
     }
 }

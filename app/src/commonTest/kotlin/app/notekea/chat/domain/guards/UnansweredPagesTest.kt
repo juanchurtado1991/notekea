@@ -8,10 +8,13 @@ import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
@@ -58,10 +61,10 @@ class UnansweredPagesTest {
             }
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"A marathon is long."}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"A marathon is long."}"""
                 asked.startsWith(ANSWERS) -> """{"holds":"${if (isRead) "all" else "nothing"}"}"""
                 else -> DISTANCE
             }
@@ -119,7 +122,6 @@ class UnansweredPagesTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val ANSWERS = "Say how much of what the task asks"
         const val CLUB = "https://runclub.example.org/news"
         const val RULES = "https://athletics.example.org/rules"

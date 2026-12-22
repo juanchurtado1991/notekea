@@ -8,6 +8,8 @@ import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.domain.FakeNoteScanner
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures
 import app.notekea.core.notes.domain.NoteTextCache
@@ -86,9 +88,11 @@ internal object AgentEvalSetup {
             SetPropertyUseCase(indexed.store, apply),
             AddTagUseCase(indexed.store, SetPropertyUseCase(indexed.store, apply)),
             cache,
-            JetBrainsMarkdownLinkFinder(),
+            FakeNoteScanner(),
+            FakeVaultSettingsReader(),
             calendar,
-            Clock.System
+            Clock.System,
+            JetBrainsMarkdownLinkFinder()
         )
 
         return object : ActionRunner by FakeActionRunner() {

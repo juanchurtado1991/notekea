@@ -27,12 +27,7 @@ object HelpPrompt {
     ): List<ChatMessage> {
         val guide = topics.joinToString("\n\n") { "## ${it.title}\n${it.text}" }
 
-        val earlier = history.flatMap {
-            listOf(
-                ChatMessage(ChatRole.USER, it.question),
-                ChatMessage(ChatRole.ASSISTANT, it.reply)
-            )
-        }
+        val earlier = history.flatMap { it.messages() }
 
         return listOf(
             ChatMessage(ChatRole.SYSTEM, "$INSTRUCTIONS\n\nGuide:\n$guide")

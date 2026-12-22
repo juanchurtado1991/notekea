@@ -48,12 +48,7 @@ object ConversePrompt {
         today: String? = null,
         working: String? = null
     ): List<ChatMessage> {
-        val earlier = history.flatMap {
-            listOf(
-                ChatMessage(ChatRole.USER, it.question),
-                ChatMessage(ChatRole.ASSISTANT, it.reply)
-            )
-        }
+        val earlier = history.flatMap { it.messages() }
 
         val about = note
             ?.let { (name, text) -> "Note \"$name\":\n${text.take(NOTE_CHARS)}\n\n" }

@@ -2,8 +2,8 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -39,16 +39,7 @@ class FolderWholeTest {
             )
         )
 
-        val call = ToolCall(
-            ChangeTools.move.name,
-            mapOf("notes" to moved, "target" to target)
-        )
-
-        return ChangeTools
-            .move
-            .run(call = call, context = context)
-            .forModel
-            .substringBefore(".")
+        return replyOf(ChangeTools.move, context, "notes" to moved, "target" to target).substringBefore(".")
     }
 
     @Test

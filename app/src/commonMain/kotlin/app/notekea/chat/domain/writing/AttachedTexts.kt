@@ -4,7 +4,9 @@ import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
+import app.notekea.core.notes.domain.links.percentDecoded
 
 /**
  * A note read with the documents it attaches (`![[contract.pdf]]`), so the chat works from what a pasted PDF says
@@ -13,7 +15,7 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
     /** [note]'s text and, under a heading each, the text of the documents among [notes] it attaches. */
     suspend fun of(vaultPath: String, note: NoteEntry, notes: Collection<NoteEntry>): ReadNote {
-        val whole = textOf(vaultPath, note)
+        val whole = noteTextCache.bodyOf(vaultPath, note).orEmpty()
 
         // A clipped page is read from the page's own text: the notes a model wrote about it above are no source
         // to answer or write from either.
@@ -31,7 +33,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
             }.distinct()
 
         val read = documents.map {
-            it.file.path.name to textOf(vaultPath, it)
+            it.file.path.name to noteTextCache.bodyOf(vaultPath, it).orEmpty()
         }
 
         val known = documents.mapTo(HashSet()) {
@@ -44,7 +46,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         val unread = targets
             .map { it.substringAfterLast('/') }
             .filter {
-                isDocument(it) && it.lowercase() !in known
+                DocumentFormat.of(RelativePath(it)) != null && it.lowercase() !in known
             } +
             read.filter { it.second.isBlank() }.map { it.first }
 
@@ -67,26 +69,16 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         )
     }
 
-    private suspend fun textOf(vaultPath: String, note: NoteEntry): String = noteTextCache
-        .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
-        ?.body
-        .orEmpty()
-
     // The files a note embeds or links, as written: `![[a.pdf]]`, `[[Folder/a.pdf|the contract]]`, `[x](a%20b.pdf)`.
     private fun targetsIn(body: String): List<String> {
         val wiki = MarkdownPatterns.notesLinkedIn(body)
 
-        val inline = MarkdownPatterns.destinationsIn(text = body).map {
-            it.replace("%20", " ")
-        }
+        val inline = MarkdownPatterns.destinationsIn(text = body).map(::percentDecoded)
 
         return (wiki + inline)
             .map { it.trim() }
             .filter { target ->
-                val extension = target.substringAfterLast(
-                    '.',
-                    ""
-                )
+                val extension = RelativePath.extensionOf(target)
 
                 extension.isNotEmpty() &&
                     extension.length <= MAX_EXTENSION &&
@@ -94,14 +86,6 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
                     !target.contains("://")
             }.distinct()
             .toList()
-    }
-
-    private fun isDocument(name: String): Boolean {
-        val extension = name.substringAfterLast('.').lowercase()
-
-        return DocumentFormat.entries.any {
-            extension in it.extensions
-        }
     }
 
     private fun isNamed(note: NoteEntry, target: String): Boolean {

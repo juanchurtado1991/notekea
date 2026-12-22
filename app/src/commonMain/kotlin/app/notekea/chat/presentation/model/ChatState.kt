@@ -1,12 +1,10 @@
 package app.notekea.chat.presentation.model
 
 import app.notekea.chat.domain.ChatScope
-import app.notekea.chat.domain.actions.NewNotePlace
 import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.core.llm.domain.ModelReadiness
-import app.notekea.core.llm.domain.ModelTier
-import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -19,7 +17,7 @@ data class ChatState(
     val question: String = "",
     val scope: ChatScope = ChatScope.VAULT,
     val model: ModelReadiness = ModelReadiness.CHECKING,
-    val tier: ModelTier? = null,
+    val tier: ModelSize? = null,
     val contextUsage: Float = 0f,
     val isCompacting: Boolean = false,
     val isIndexReady: Boolean = false,
@@ -37,10 +35,6 @@ data class ChatState(
     val isReading: Boolean = false,
     val attachProblem: AttachProblem? = null
 ) {
-    /** The state for a vault that holds [notes] and [folders]: the folders a new note can go to. */
-    fun holding(notes: Collection<NoteEntry>, folders: Collection<RelativePath>): ChatState =
-        copy(folders = NewNotePlace.foldersOf(notes, folders))
-
     val isAnswering: Boolean get() = entries.lastOrNull()?.isAnswering == true
 
     /** What the model is told of where the person is: the place added, or the selection, with where it was made. */

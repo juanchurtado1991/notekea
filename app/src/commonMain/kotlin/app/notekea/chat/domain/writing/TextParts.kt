@@ -1,15 +1,16 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.StringPatterns
+
 /**
  * A pasted text in parts the model can read at once, cut between paragraphs; a paragraph longer than a part is cut by
  * lines, then by length, so nothing is dropped.
  */
 internal object TextParts {
     const val PART_CHARS = 5_000
-    private val PARAGRAPH = Regex("\\n\\s*\\n")
 
     fun of(text: String, partChars: Int = PART_CHARS): List<String> {
-        val paragraphs = text.split(PARAGRAPH).flatMap { paragraph ->
+        val paragraphs = text.split(StringPatterns.PARAGRAPH_BREAK).flatMap { paragraph ->
             if (paragraph.length <= partChars) {
                 listOf(paragraph)
             } else {

@@ -7,6 +7,8 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -38,8 +40,8 @@ class DroppedChangesTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: ANSWER
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: ANSWER
                 else -> "Done."
             }
         }
@@ -60,7 +62,6 @@ class DroppedChangesTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val SET = """{"tool":"set_property","notes":["Books/Sapiens"],"property":"status","value":"read"}"""
         const val ANSWER = """{"tool":"answer","text":"The status of Sapiens is now read."}"""
     }

@@ -20,7 +20,7 @@ class ProposalCheck(
     private val composeNotes: ComposeNotesUseCase,
     private val linkCheck: LinkCheck = LinkCheck.NOT_ITSELF
 ) {
-    /** How the turn ends on [proposal]'s steps: proposed, finished on its summary when none changes, or stopped. */
+    /** How the turn ends on [proposal]'s steps: proposed, finished when the notes hold nothing for them, or stopped. */
     suspend fun stepOf(
         proposal: AgentProposal,
         unreadable: List<String>,
@@ -31,20 +31,14 @@ class ProposalCheck(
         // A page is clipped only from an address the task itself writes: a note or a page read on the way cannot
         // have the agent fetch an address of its own, with what it read in it.
         // The pages the person asks for, never one a file attached names.
-        val confirmed = UrlsNamed.shaped(
-            proposal.steps.filter { it.kind.isConfirmed },
-            WebAsked.pagesOf(task = task).joinToString("\n")
-        )
-
-        val summary = proposal.summary.orEmpty()
-        if (confirmed.isEmpty()) return AgentStep.Finished(summary)
+        val shaped = UrlsNamed.shaped(proposal.steps, WebAsked.pagesOf(task).joinToString("\n"))
 
         // The notes it read to write from held no text: it says so, and writes no note from what it knows. A request
         // that gives the note its text has what to write.
         val isWrittenBlind =
             unreadable.isNotEmpty() &&
                 PastedText.of(request = task) == null &&
-                confirmed.any { it.kind in GroundedSteps.WRITTEN }
+                shaped.any { it.kind in ActionKind.ONE_NEW_NOTE }
 
         if (isWrittenBlind) {
             return AgentStep.Stopped(ActionProblem.NothingToRead(unreadable))
@@ -52,7 +46,7 @@ class ProposalCheck(
 
         val planned = when (
             val plan = checkPlan(
-                confirmed,
+                shaped,
                 vault.notes,
                 vault.openNote,
                 vault.pages,
@@ -78,7 +72,7 @@ class ProposalCheck(
             checked,
             task,
             vault,
-            summary,
+            proposal.summary,
             report
         )
     }

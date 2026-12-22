@@ -44,13 +44,10 @@ internal object StepRecall {
 
     /** The prompt's results for the next step, the results it leaves hidden kept in [state]. */
     suspend fun shownOf(state: TurnState): FittedContext {
-        val fitted = state.budget.shown(Found.textsOf(state.found), state.dropped)
+        val fitted = state.budget.fit(Found.textsOf(state.found), state.dropped)
         state.drops += fitted.dropped
         state.hidden.clear()
         state.hidden += fitted.hidden
         return fitted
     }
-
-    /** The results shown whole when the model picks its next step, the longer ones before them folded. */
-    const val WHOLE_LAST = 3
 }

@@ -21,16 +21,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.chat.presentation.viewmodel.after
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,15 +46,7 @@ class ChatMemoryRingUiTest {
     }
 
     private fun ComposeUiTest.shown(): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard()
-        )
+        val viewModel = chatViewModel(engine)
 
         viewModel.onIntent(ChatIntent.OnIndexChange(true))
 

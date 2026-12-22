@@ -10,16 +10,8 @@ import app.notekea.chat.presentation.model.ChatEntry
  */
 internal object SavedAnswer {
     /** Whether [entry] is an answer from the notes, finished: no question back, no choice, no web page's answer. */
-    fun isSavable(entry: ChatEntry): Boolean {
-        val isAnswer = entry.outcome == TurnOutcome.ANSWERED && entry.answer.isNotBlank()
-        val isAsked = entry.askedBack != null || entry.options.isNotEmpty()
-        val isFromNotes = entry.sources.isNotEmpty() && entry.pages.isEmpty()
-
-        return isAnswer &&
-            !isAsked &&
-            isFromNotes &&
-            !entry.isAnswering
-    }
+    fun isSavable(entry: ChatEntry): Boolean =
+        isKeepable(entry) && entry.sources.isNotEmpty() && entry.pages.isEmpty()
 
     /**
      * Whether a typed message can ask to keep [entry] as a note: a finished answer with no question back nor choice; a

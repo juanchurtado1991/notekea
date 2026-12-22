@@ -7,6 +7,7 @@ import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -47,18 +48,13 @@ class ChangeLineToolTest {
         }
     )
 
-    private suspend fun said(context: ToolContext, line: String, text: String): String = tool
-        .run(
-            ToolCall(
-                tool.name,
-                mapOf(
-                    "note" to "2026-11-20",
-                    "line" to line,
-                    "text" to text
-                )
-            ),
-            context
-        ).forModel
+    private suspend fun said(context: ToolContext, line: String, text: String): String = replyOf(
+        tool,
+        context,
+        "note" to "2026-11-20",
+        "line" to line,
+        "text" to text
+    )
 
     private suspend fun proposed(context: ToolContext, line: String, text: String): List<String?> {
         val said = said(context, line, text)
@@ -250,18 +246,7 @@ class ChangeLineToolTest {
             "rating: 4" to "rating: 3",
             "# Sapiens" to "# Sapiens\nDate: 2026-10-28"
         ).map { (line, text) ->
-            tool
-                .run(
-                    call = ToolCall(
-                        tool.name,
-                        mapOf(
-                            "note" to "Sapiens",
-                            "line" to line,
-                            "text" to text
-                        )
-                    ),
-                    context = context
-                ).forModel
+            replyOf(tool, context, "note" to "Sapiens", "line" to line, "text" to text)
                 .substringAfter(delimiter = "not added. ")
                 .substringBefore(":")
         }

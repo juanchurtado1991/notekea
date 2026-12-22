@@ -8,28 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.llm.domain.ModelTier
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.resources.Res
-import app.notekea.resources.chat_model_compact
-import app.notekea.resources.chat_model_large
-import app.notekea.resources.chat_model_largest
-import app.notekea.resources.chat_model_standard
+import app.notekea.core.presentation.llm.nameResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The model in use under the question field ("Compact"). */
 @Composable
-internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
-    val name = when (tier) {
-        ModelTier.COMPACT -> Res.string.chat_model_compact
-        ModelTier.STANDARD -> Res.string.chat_model_standard
-        ModelTier.LARGE -> Res.string.chat_model_large
-        ModelTier.LARGEST -> Res.string.chat_model_largest
-    }
-
+internal fun ChatModelLabel(tier: ModelSize, modifier: Modifier = Modifier) {
     Text(
-        stringResource(name),
+        stringResource(tier.nameResource),
         modifier.padding(NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -43,7 +32,7 @@ internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
 private fun ChatModelLabelPreview() {
     NotekeaPreviewThemes {
         Box(Modifier.padding(NotekeaDimensions.SpacingS)) {
-            ChatModelLabel(ModelTier.STANDARD)
+            ChatModelLabel(ModelSize.STANDARD)
         }
     }
 }

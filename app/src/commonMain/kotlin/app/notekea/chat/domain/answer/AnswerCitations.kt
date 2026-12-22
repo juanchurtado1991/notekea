@@ -40,8 +40,7 @@ object AnswerCitations {
             ),
             order.mapIndexed { index, excerpt ->
                 read[excerpt - 1].copy(index + 1)
-            },
-            read
+            }
         )
     }
 

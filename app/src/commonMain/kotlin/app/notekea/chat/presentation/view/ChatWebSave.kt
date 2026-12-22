@@ -14,18 +14,13 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_web_save_ask
-import app.notekea.resources.chat_web_save_ask_es
 import app.notekea.resources.chat_web_save_new
-import app.notekea.resources.chat_web_save_new_es
 import app.notekea.resources.chat_web_save_new_request
-import app.notekea.resources.chat_web_save_new_request_es
 import app.notekea.resources.chat_web_save_no
-import app.notekea.resources.chat_web_save_no_es
-import org.jetbrains.compose.resources.StringResource
 
 /**
  * Under an answer read from the web, an offer to keep it: a new note, asked with the pages read so they are read again
- * and cited, or No. Each answer closes the offer ([onClose]).
+ * and cited ([onSave]), or No ([onClose]).
  */
 @Composable
 internal fun ChatWebSave(
@@ -37,12 +32,6 @@ internal fun ChatWebSave(
     val addresses = pages.joinToString(" ") { it.address }
     val asNew = replyString(Res.string.chat_web_save_new_request, question, addresses)
 
-    // Kept: the request is sent and the offer answered.
-    fun keep(request: String) {
-        onSave(request)
-        onClose()
-    }
-
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         NotekeaMutedText(
             replyString(Res.string.chat_web_save_ask),
@@ -52,7 +41,7 @@ internal fun ChatWebSave(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             NotekeaButton(
                 replyString(Res.string.chat_web_save_new),
-                { keep(asNew) },
+                { onSave(asNew) },
                 style = NotekeaButtonStyle.SECONDARY
             )
 
@@ -64,14 +53,6 @@ internal fun ChatWebSave(
         }
     }
 }
-
-/** The offer's words in Spanish, for a chat that replies in it ([replyString]). */
-internal val WEB_SAVE_SPANISH: Map<StringResource, StringResource> = mapOf(
-    Res.string.chat_web_save_ask to Res.string.chat_web_save_ask_es,
-    Res.string.chat_web_save_new to Res.string.chat_web_save_new_es,
-    Res.string.chat_web_save_no to Res.string.chat_web_save_no_es,
-    Res.string.chat_web_save_new_request to Res.string.chat_web_save_new_request_es
-)
 
 @Preview
 @Composable

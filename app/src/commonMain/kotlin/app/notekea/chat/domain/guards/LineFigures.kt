@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.core.domain.figures.FigureValues
+import app.notekea.core.domain.time.CalendarDate
 
 /**
  * The sums and differences of two figures written on one line: 180 left of a row that says 300 planned and 120 spent
@@ -21,7 +22,7 @@ internal object LineFigures {
     }
 
     private fun ofLine(line: String): List<Double> {
-        val figures = FigureValues.allIn(line.replace(DAY, " "))
+        val figures = FigureValues.allIn(line.replace(CalendarDate.ISO_DAY, " "))
         if (figures.size !in MOST) return emptyList()
 
         return figures.indices.flatMap { at ->
@@ -35,9 +36,6 @@ internal object LineFigures {
     }
 
     private const val READ = "read \""
-
-    // A day's year, month and day are no figures to add up.
-    private val DAY = Regex("\\d{4}-\\d{2}-\\d{2}")
 
     // A long line holds enough figures to back any other by chance.
     private val MOST = 2..4

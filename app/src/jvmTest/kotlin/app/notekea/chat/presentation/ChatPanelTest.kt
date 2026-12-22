@@ -23,7 +23,7 @@ import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelReadiness
-import app.notekea.core.llm.domain.ModelTier
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -123,7 +123,7 @@ class ChatPanelTest {
     @Test
     fun `the model in use shows at the field's bottom`() = runComposeUiTest {
         show(
-            ChatPreviewData.state.copy(tier = ModelTier.STANDARD),
+            ChatPreviewData.state.copy(tier = ModelSize.STANDARD),
             mutableListOf()
         )
 

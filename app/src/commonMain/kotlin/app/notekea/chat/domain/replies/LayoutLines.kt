@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.replies
 
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
@@ -15,9 +16,7 @@ internal class LayoutLines(notes: Collection<NoteEntry>) {
         .map { (_, folder) -> folder }
         .distinct()
         .sortedByDescending { it.length }
-        .map { folder ->
-            Regex("(?<![\\p{L}\\p{N}])${Regex.escape(folder)}(?![\\p{L}\\p{N}])")
-        }
+        .map { WholeWord.of(it) }
 
     fun kept(text: String): String {
         val seen = HashSet<String>()
@@ -108,7 +107,6 @@ internal class LayoutLines(notes: Collection<NoteEntry>) {
     // "/" between two folders is a word of its own.
     private fun plainOf(text: String): String = TextFolder
         .fold(text = text)
-        .lowercase()
         .replace(oldValue = INSIDE, newValue = " $INSIDE ")
         .split(NOT_WORD)
         .filter { it.isNotEmpty() }

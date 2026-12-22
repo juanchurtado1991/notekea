@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.ChatRole
 
 /** The question of which pages a request to clip one asks for, and the shape of its reply. */
 internal object ClipPrompt {
@@ -40,15 +39,5 @@ internal object ClipPrompt {
             """{"pages":"linked","every":true,"levels":0,"site":true}"""
     )
 
-    fun of(said: String): List<ChatMessage> {
-        val shown = EXAMPLES.flatMap { (request, reply) ->
-            listOf(askedOf(request), ChatMessage(ChatRole.ASSISTANT, reply))
-        }
-
-        return listOf(
-            ChatMessage(ChatRole.SYSTEM, SYSTEM)
-        ) + shown + askedOf(said)
-    }
-
-    private fun askedOf(said: String) = ChatMessage(ChatRole.USER, "Request: $said")
+    fun of(said: String): List<ChatMessage> = ExamplesPrompt.of(SYSTEM, EXAMPLES, said)
 }

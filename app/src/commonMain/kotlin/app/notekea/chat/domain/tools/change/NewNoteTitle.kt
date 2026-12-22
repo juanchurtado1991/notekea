@@ -2,7 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.NewNotePlace
+import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -12,14 +12,13 @@ import app.notekea.core.notes.domain.RelativePath
  * file name, so no later step would find the note.
  */
 internal object NewNoteTitle {
-    private val TITLED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
     private const val SEPARATOR = '/'
 
     fun placed(step: PlannedStep, notes: Collection<NoteEntry>): PlannedStep {
         if (step.kind == ActionKind.RENAME) return renamed(step, notes)
 
         val title = step[ActionField.TITLE]?.trim(SEPARATOR).orEmpty()
-        val isPath = step.kind in TITLED && SEPARATOR in title
+        val isPath = step.kind in ActionKind.ONE_NEW_NOTE && SEPARATOR in title
         if (!isPath) return step
 
         val folder = title.substringBeforeLast(SEPARATOR).trim()
@@ -30,9 +29,7 @@ internal object NewNoteTitle {
         val isFolder = if (said != null) {
             said.endsWith(folder, true)
         } else {
-            NewNotePlace.foldersOf(notes = notes).any {
-                it.value.equals(folder, true)
-            }
+            NamedFolders.holding(folder, notes).isNotEmpty()
         }
 
         if (!isFolder) return step

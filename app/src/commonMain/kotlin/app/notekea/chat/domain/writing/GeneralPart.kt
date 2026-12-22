@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.writing
 
-import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.chat.domain.language.NoteHeadings
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.notes.domain.TextFolder
 
@@ -58,16 +58,5 @@ internal object GeneralPart {
     private const val PLURAL_LETTERS = 2
 
     /** [general] under its heading, in the language of [request], to follow the part from the notes. */
-    fun headed(general: String, request: String): String {
-        val heading = HEADINGS[SpokenLanguage.of(request)] ?: HEADING
-        return "\n\n## $heading\n\n$general"
-    }
-
-    private const val HEADING = "Not from your notes"
-
-    private val HEADINGS = mapOf(
-        "Spanish" to "No viene de tus notas",
-        "French" to "Ne vient pas de vos notes",
-        "Portuguese" to "Não vem das suas notas"
-    )
+    fun headed(general: String, request: String): String = "\n\n## ${NoteHeadings.notFromNotes(request)}\n\n$general"
 }

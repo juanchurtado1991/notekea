@@ -29,6 +29,13 @@ internal fun ChatEntry.after(step: AnswerStep): ChatEntry = when (step) {
     }
 }
 
+/** The entry over, on [outcome]; what it said is set beside. */
+internal fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
+    step = ChatStep.DONE,
+    progress = null,
+    outcome = outcome
+)
+
 /**
  * The entry after [change], remembering the step it left when it moved on to another, so the chat lists what was done
  * with a check and what is going on under it.

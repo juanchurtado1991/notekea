@@ -53,17 +53,17 @@ internal object RequestCover {
 
         val names = FrameWords
             .namesOf(text = chosen.entry.line)
-            .filter { isIn(it, asked) }
+            .filter { FrameWords.holds(asked, it) }
 
         val covers = all
             .filter { written ->
                 written == chosen || names.all {
-                    isIn(it, written.words)
+                    FrameWords.holds(written.words, it)
                 }
             }.distinctBy {
                 it.note to it.entry.line
             }.associateWith { written ->
-                asked.count { isIn(it, written.words) }
+                asked.count { FrameWords.holds(written.words, it) }
             }
 
         val cover = covers.getValue(chosen)
@@ -140,10 +140,6 @@ internal object RequestCover {
                 FrameWords.of(text = whole) + FrameWords.codesOf(whole)
             )
         }
-
-    private fun isIn(word: String, words: Set<String>): Boolean = words.any {
-        FrameWords.isSame(it, word)
-    }
 
     private const val MOST = 12
     private const val MORE = 4

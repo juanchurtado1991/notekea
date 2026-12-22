@@ -12,9 +12,7 @@ import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import kotlinx.coroutines.async
@@ -87,7 +85,7 @@ internal class NotesWriter(
 
         // Its pages linked by their own address before it is checked: a retyped one is no figure to write again.
         val first = PageLinks.kept(
-            written(messages, maxTokens),
+            WrittenReply.of(llmEngine, messages, maxTokens),
             step.pages
         )
 
@@ -128,7 +126,7 @@ internal class NotesWriter(
         sources: List<Pair<String, String>>
     ): String {
         val again = PageLinks.kept(
-            written(messages, maxTokens),
+            WrittenReply.of(llmEngine, messages, maxTokens),
             pages
         )
 
@@ -197,7 +195,7 @@ internal class NotesWriter(
             // Its properties are what it says too, as the read tool shows them: a book's author may be only in its
             // frontmatter.
             // A note that says nothing itself is still one with nothing to read, whatever its properties.
-            val properties = NoteProperties.of(note = note).joinToString("") { "$it\n" }
+            val properties = NoteProperties.linesOf(note)
             val said = if (text.text.isBlank()) text else text.copy(properties + text.text)
             path.nameWithoutExtension to said
         }
@@ -363,7 +361,8 @@ internal class NotesWriter(
             .map { (name, parts) ->
                 async {
                     val digests = parts.map { part ->
-                        written(
+                        WrittenReply.of(
+                            llmEngine,
                             WritePrompt.digest(request, name, part),
                             digestTokens
                         )
@@ -374,18 +373,7 @@ internal class NotesWriter(
             }.awaitAll()
     }
 
-    private suspend fun written(messages: List<ChatMessage>, maxTokens: Int): String {
-        val text = ReplyText.of(
-            llmEngine,
-            messages,
-            GenerationOptions(maxTokens, TEMPERATURE)
-        )
-
-        return text.trim()
-    }
-
     private companion object {
-        const val TEMPERATURE = 0.3f
         const val TOKENS_PER_WORD = 3
         const val LINKS_TOKENS = 200
         const val DIGEST_TOKENS = 220

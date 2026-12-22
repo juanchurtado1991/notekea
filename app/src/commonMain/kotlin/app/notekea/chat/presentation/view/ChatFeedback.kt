@@ -18,25 +18,15 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
 import app.notekea.resources.chat_answer_save
-import app.notekea.resources.chat_answer_save_es
 import app.notekea.resources.chat_answer_save_request
-import app.notekea.resources.chat_answer_save_request_es
 import app.notekea.resources.chat_feedback_bad
-import app.notekea.resources.chat_feedback_bad_es
 import app.notekea.resources.chat_feedback_expected
-import app.notekea.resources.chat_feedback_expected_es
 import app.notekea.resources.chat_feedback_good
-import app.notekea.resources.chat_feedback_good_es
 import app.notekea.resources.chat_feedback_no_change
-import app.notekea.resources.chat_feedback_no_change_es
 import app.notekea.resources.chat_feedback_not_understood
-import app.notekea.resources.chat_feedback_not_understood_es
 import app.notekea.resources.chat_feedback_noted
-import app.notekea.resources.chat_feedback_noted_es
 import app.notekea.resources.chat_feedback_other
-import app.notekea.resources.chat_feedback_other_es
 import app.notekea.resources.chat_feedback_wrong_note
-import app.notekea.resources.chat_feedback_wrong_note_es
 import org.jetbrains.compose.resources.StringResource
 
 /** The thumbs under a finished turn; a thumbs down asks once, skippably, what was expected, and thanks the person. */
@@ -108,20 +98,6 @@ private fun labelOf(expected: FeedbackExpected): StringResource = when (expected
     FeedbackExpected.NOT_UNDERSTOOD -> Res.string.chat_feedback_not_understood
     FeedbackExpected.OTHER -> Res.string.chat_feedback_other
 }
-
-/** The thumbs' words in Spanish, for a chat that replies in it ([replyString]). */
-internal val FEEDBACK_SPANISH: Map<StringResource, StringResource> = mapOf(
-    Res.string.chat_feedback_good to Res.string.chat_feedback_good_es,
-    Res.string.chat_feedback_bad to Res.string.chat_feedback_bad_es,
-    Res.string.chat_feedback_expected to Res.string.chat_feedback_expected_es,
-    Res.string.chat_feedback_no_change to Res.string.chat_feedback_no_change_es,
-    Res.string.chat_feedback_wrong_note to Res.string.chat_feedback_wrong_note_es,
-    Res.string.chat_feedback_not_understood to Res.string.chat_feedback_not_understood_es,
-    Res.string.chat_feedback_other to Res.string.chat_feedback_other_es,
-    Res.string.chat_feedback_noted to Res.string.chat_feedback_noted_es,
-    Res.string.chat_answer_save to Res.string.chat_answer_save_es,
-    Res.string.chat_answer_save_request to Res.string.chat_answer_save_request_es
-)
 
 @Preview
 @Composable

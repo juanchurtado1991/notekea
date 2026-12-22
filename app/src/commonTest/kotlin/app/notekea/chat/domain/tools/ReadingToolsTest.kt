@@ -69,14 +69,7 @@ class ReadingToolsTest {
     private suspend fun said(
         tool: ChatTool,
         vararg arguments: Pair<String, String>
-    ): String = tool
-        .run(
-            ToolCall(
-                tool.name,
-                arguments.toMap()
-            ),
-            context
-        ).forModel
+    ): String = replyOf(tool, context, *arguments)
 
     @Test
     fun `an outline gives a note's headings, nested, with the words each part holds`() = runTest {
@@ -295,6 +288,30 @@ class ReadingToolsTest {
         assertEquals(
             listOf(true, false),
             listOf(keys[0] == keys[1], keys[0] == keys[2])
+        )
+    }
+
+    // The list took a top folder with every other of its name, where counting took it alone (2026-12-21).
+    @Test
+    fun `a folder is listed by the last names of its path, and the one at the whole path alone`() = runTest {
+        val list = ListTool(FakeActionRunner())
+
+        val nested = ToolContext(
+            VAULT,
+            listOf("Work/Projects/Web/Site.md", "Archive/Old.md", "2025/Archive/Older.md").map { entry(it) },
+            "what is there?",
+            null
+        )
+
+        assertEquals(
+            listOf(
+                "list, 1 notes in \"Projects/Web\":\nWork/Projects/Web/Site",
+                "list, 1 notes in \"Archive\":\nArchive/Old"
+            ),
+            listOf(
+                replyOf(list, nested, "folder" to "Projects/Web"),
+                replyOf(list, nested, "folder" to "Archive")
+            )
         )
     }
 

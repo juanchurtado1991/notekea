@@ -12,12 +12,15 @@ import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
@@ -59,8 +62,8 @@ class PageSourcesTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("web")
                 }
 
                 ReadingReply.ASKED in asked -> {
@@ -75,7 +78,7 @@ class PageSourcesTest {
                     writtenFrom(messages.last().text)
                 }
 
-                !asked.startsWith(CALLS) -> {
+                !asked.startsWith(LOOP_PROMPT) -> {
                     DONE
                 }
 
@@ -249,7 +252,6 @@ class PageSourcesTest {
         .let { "${it[1]} ${it[0]}" }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val WRITER = "You write the body of a Markdown note"
         const val DONE = "Done from what was found."
         const val PAGE = "https://example.org/2019/dulce-de-leche"

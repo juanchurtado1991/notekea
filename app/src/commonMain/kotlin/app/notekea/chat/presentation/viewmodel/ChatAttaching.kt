@@ -17,7 +17,7 @@ import kotlinx.coroutines.Job
 internal class ChatAttaching(
     private val host: ChatHost,
     private val onAsk: (request: String) -> Unit,
-    private val documentReader: DocumentReader?
+    private val documentReader: DocumentReader
 ) {
     private var reading: Job? = null
 
@@ -49,15 +49,14 @@ internal class ChatAttaching(
 
     // A new drop takes the place of the last, even of one still being read.
     private fun drop(paths: List<String>) {
-        val reader = documentReader ?: return
         taken()
         host.reduce { it.copy(isDropping = false, isReading = true) }
-        reading = host.launch { take(paths, reader) }
+        reading = host.launch { take(paths) }
     }
 
     // The first file of a kind Notekea reads, read whole from its own folder; only one goes with a message, and the
     // others are neither said nor tried, even when it fails.
-    private suspend fun take(paths: List<String>, reader: DocumentReader) {
+    private suspend fun take(paths: List<String>) {
         val files = paths
             .map { RelativePath(it.replace("\\", "/")) }
             .filter { path ->
@@ -69,7 +68,7 @@ internal class ChatAttaching(
         val name = RelativePath(file.name)
         val format = formatOf(file)
 
-        val attached = when (val read = readOrNull { reader.read(folder, name, format) }) {
+        val attached = when (val read = readOrNull { documentReader.read(folder, name, format) }) {
             is Outcome.Success -> AttachedFile.of(file.name, read.value.text)
             is Outcome.Failure, null -> null
         }

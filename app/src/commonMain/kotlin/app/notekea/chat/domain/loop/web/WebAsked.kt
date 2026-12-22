@@ -3,6 +3,7 @@ package app.notekea.chat.domain.loop.web
 import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.writing.PastedText
+import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /** What a request asks of the web by what it writes: the pages whose address it writes. */
 internal object WebAsked {
@@ -13,9 +14,6 @@ internal object WebAsked {
     fun isOfferTaken(task: String): Boolean = OFFERS.any { task.startsWith(it) }
 
     private val OFFERS = listOf("Search the web: ", "Busca en internet: ")
-
-    // A page's address, whose words are the page's and not the request's.
-    private val ADDRESS = Regex("https?://\\S+")
 
     /**
      * The pages [task] asks for: the addresses in the person's own words, and the sources they ticked, listed alone
@@ -45,11 +43,9 @@ internal object WebAsked {
      * note" names "Lisbon trip". The words of a page's address are not the request's.
      */
     fun names(title: String, task: String): Boolean {
-        val said = FrameWords.of(task.replace(ADDRESS, " "))
+        val said = FrameWords.of(task.replace(MarkdownPatterns.WEB_ADDRESS, " "))
 
-        return FrameWords.of(text = title).any { own ->
-            said.any { FrameWords.isSame(it, own) }
-        }
+        return FrameWords.of(text = title).any { FrameWords.holds(said, it) }
     }
 
     /**

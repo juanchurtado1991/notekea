@@ -1,22 +1,20 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -28,7 +26,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /** A turn told which note its task means, and held back when it goes against it. */
 class SettledTurnTest {
@@ -50,7 +47,7 @@ class SettledTurnTest {
         ),
         frame?.let {
             FrameSource { _, _, _, _, _, _, _ -> it }
-        }
+        } ?: FrameSource.NONE
     )
 
     private val herrera = RelativePath("People/Tomás Herrera.md")
@@ -191,6 +188,22 @@ class SettledTurnTest {
         )
     }
 
+    // The review of 2026-12-21: written as links, the two were taken for notes to read first.
+    @Test
+    fun `which of two notes of one name is asked at once, however the options are written`() = runTest {
+        val goals = listOf("Home/Goals 2027.md", "Work/Goals 2027.md").map { entry(it) }
+
+        val prompts = promptsOf(
+            "add run a marathon to my goals",
+            goals,
+            listOf(
+                """{"tool":"ask_user","question":"Which?","options":["[[Home/Goals 2027]]","[[Work/Goals 2027]]"]}"""
+            )
+        )
+
+        assertEquals(1, prompts.size)
+    }
+
     private suspend fun promptsOf(
         task: String,
         notes: List<NoteEntry>,
@@ -203,8 +216,8 @@ class SettledTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> ROUTE
-                asked.startsWith(CALLS) -> left.removeFirst()
+                asked.startsWith(ROUTER_PROMPT) -> ROUTE
+                asked.startsWith(LOOP_PROMPT) -> left.removeFirst()
                 else -> "The answer."
             }
         }
@@ -220,11 +233,10 @@ class SettledTurnTest {
             null
         ).toList()
 
-        return engine.generated.filter { it.first().text.startsWith(CALLS) }
+        return engine.generated.filter { it.isLoopCall() }
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
-        const val ROUTE = """{"work":"ask","skill":"none"}"""
+        val ROUTE = RouteReply.of("ask")
     }
 }

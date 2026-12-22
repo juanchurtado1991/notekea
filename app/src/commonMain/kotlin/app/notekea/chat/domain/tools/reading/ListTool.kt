@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.reading
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
@@ -12,7 +13,6 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.lookup.FoundRows
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What is in a folder or under a tag, the untagged notes ([NO_TAG]), or the notes changed last when neither is given,
@@ -48,18 +48,17 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
             )
         }
 
-        val notes = context.looked.filter { it.file.path.isMarkdown }
+        val notes = context.lookedNotes
         val asked = call.text(name = FOLDER).trim('/')
+        val folders = NamedFolders.holding(asked, notes)
 
         // "Tags/idea", "#idea", or a folder no note is in that is a tag: the 9B listed "Tags/idea" three times.
         val named = MarkdownSyntax.tagNameOf(written = asked).substringAfter("Tags/")
         val isTagged = notes.any { it.hasTag(named) }
 
-        val isFolder = notes.any { isIn(it.file.path, asked) }
-
         val isTag =
             asked.isNotEmpty() &&
-                !isFolder &&
+                folders.isEmpty() &&
                 isTagged
 
         val folder = if (isTag) "" else asked
@@ -68,7 +67,9 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
 
         val (where, found) = when {
             folder.isNotEmpty() -> {
-                "in \"$folder\"" to notes.filter { isIn(it.file.path, folder) }
+                "in \"$folder\"" to notes.filter { note ->
+                    folders.any { note.file.path.isWithin(it) }
+                }
             }
 
             tag.isNotEmpty() -> {
@@ -127,21 +128,6 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         .filter { it.file.modifiedAt != null }
         .sortedByDescending { it.file.modifiedAt }
         .take(RECENT)
-
-    // A folder is named by its path or by its last name alone, whatever its case.
-    private fun isIn(note: RelativePath, folder: String): Boolean {
-        val parent = note
-            .value
-            .substringBeforeLast('/', "")
-            .lowercase()
-
-        val wanted = folder.lowercase()
-
-        return parent == wanted ||
-            parent.startsWith("$wanted/") ||
-            parent.endsWith("/$wanted") ||
-            "/$wanted/" in "/$parent/"
-    }
 
     companion object {
         const val NAME = "list"

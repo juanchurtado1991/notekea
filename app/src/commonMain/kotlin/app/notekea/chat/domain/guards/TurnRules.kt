@@ -18,8 +18,8 @@ internal class TurnRules(
     private val reads: List<ReadsFirst> = emptyList()
 ) {
     init {
-        val clash = RuleClash.of(rules)
-        require(clash.isEmpty()) { clash.joinToString("\n") }
+        // Told once by its name, the second of two that share it would never be told.
+        require(rules.distinctBy { it.name }.size == rules.size)
     }
 
     /** The read the loop makes itself in place of [call], the first of [reads] that holds it; else null. */
@@ -72,7 +72,7 @@ internal class TurnRules(
         left: ToolRegistry
     ): Boolean {
         val isSaid = rule.times == Times.ONCE && rule.name in state.told
-        val isGivingWay = rule.against == Against.YIELDS && isAsked(move, state)
+        val isGivingWay = rule.yields && isAsked(move, state)
         val isPossible = rule.asks?.let { canMake(it, state, left) } ?: true
 
         return !isSaid &&

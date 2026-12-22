@@ -4,7 +4,6 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.skill.Skill
-import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -16,8 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * How a turn starts: the router's schema with a skill named with a quote, the vault's own web sources trusted, and a
- * turn that writes framed as a change.
+ * How a turn starts: the router's schema with a skill named with a quote, the country a search is made in, and a turn
+ * that writes framed as a change.
  */
 class TurnStartTest {
     private val engine = FakeLlmEngine()
@@ -56,7 +55,7 @@ class TurnStartTest {
 
     @Test
     fun `the work the router chose stands, whatever words the request uses`() = runTest {
-        engine.reply = { """{"work":"ask","skill":"none"}""" }
+        engine.reply = { RouteReply.of("ask") }
 
         val router = TurnRouter(engine, GhostModelJson())
 
@@ -82,7 +81,7 @@ class TurnStartTest {
         ).map { (work, web) ->
             engine.reply = { messages ->
                 val isWorkAsked = "work, one of" in messages.first().text
-                val routed = """{"work":"$work","skill":"none"}"""
+                val routed = RouteReply.of(work)
                 if (isWorkAsked) routed else """{"web":"$web","changes":[],"person":"no"}"""
             }
 
@@ -112,7 +111,7 @@ class TurnStartTest {
         val routes = listOf("web", "ask", "write").map { work ->
             engine.reply = { messages ->
                 val isWorkAsked = "work, one of" in messages.first().text
-                val routed = """{"work":"$work","skill":"none"}"""
+                val routed = RouteReply.of(work)
                 if (isWorkAsked) routed else """{"web":"yes","person":"yes"}"""
             }
 
@@ -134,24 +133,6 @@ class TurnStartTest {
         )
     }
 
-    @Test
-    fun `the vault's own web sources are trusted`() {
-        val turn = TurnSetup.contextOf(
-            "how is compost made?",
-            VAULT,
-            emptyList(),
-            "2026-11-17",
-            emptyList(),
-            null,
-            sources = listOf("fao.org")
-        )
-
-        assertEquals(
-            SourceTrust.Trust.TRUSTED,
-            turn.trust.of("www.fao.org")
-        )
-    }
-
     // The web's exams of 2026-12-02: a retired teacher "from Bristol, England" who lives in Lisbon.
     @Test
     fun `the country is the task's, else where the memory says the person lives, before one it names in passing`() {
@@ -162,17 +143,7 @@ class TurnStartTest {
 
         val tasks = listOf("where can I buy a kettle?", "where can I buy a kettle in Spain?")
 
-        val countries = tasks.map { task ->
-            TurnSetup
-                .contextOf(
-                    task,
-                    VAULT,
-                    emptyList(),
-                    "2026-12-03",
-                    remembered,
-                    null
-                ).country
-        }
+        val countries = tasks.map { TurnSetup.countryOf(it, remembered) }
 
         assertEquals(
             listOf("PT", "ES"),

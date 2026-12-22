@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -30,14 +30,12 @@ class CountFolderTest {
         null
     )
 
-    private suspend fun said(where: String): String = count
-        .run(
-            ToolCall(
-                CountTool.NAME,
-                mapOf(CountTool.WHAT to "notes", CountTool.WHERE to where)
-            ),
-            context
-        ).forModel
+    private suspend fun said(where: String): String = replyOf(
+        count,
+        context,
+        CountTool.WHAT to "notes",
+        CountTool.WHERE to where
+    )
 
     @Test
     fun `a folder name two folders share is asked, a folder's path counts that folder alone`() = runTest {

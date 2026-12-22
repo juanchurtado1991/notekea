@@ -4,6 +4,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -48,12 +49,7 @@ class ImpossibleChangeTest {
         lastNotes: List<String> = emptyList(),
         asked: Set<AskedChange> = emptySet(),
         template: String = ""
-    ): String = tool
-        .run(
-            call = ToolCall(tool.name, arguments),
-            context = contextOf(task, lastNotes, asked, template)
-        ).forModel
-        .substringBefore(".")
+    ): String = replyOf(tool, contextOf(task, lastNotes, asked, template), arguments).substringBefore(".")
 
     @Test
     fun `a note where one is, and a task no open task reads like, are refused before the card`() = runTest {
@@ -108,12 +104,7 @@ class ImpossibleChangeTest {
 
     @Test
     fun `a task no open task reads like is answered with the note's open tasks`() = runTest {
-        val answer = ChangeTools
-            .completeTask
-            .run(
-                ToolCall("complete_task", task("Go to the gym")),
-                contextOf("mark go to the gym as done")
-            ).forModel
+        val answer = replyOf(ChangeTools.completeTask, contextOf("mark go to the gym as done"), task("Go to the gym"))
 
         assertEquals(
             true,

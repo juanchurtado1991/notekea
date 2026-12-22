@@ -5,7 +5,9 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
@@ -69,8 +71,8 @@ internal class EvalTrace(private val engine: LlmEngine) {
     private fun taskOf(prompt: String): String? = (TASK.find(prompt) ?: REQUEST.find(prompt))?.groupValues?.get(1)
 
     private fun roleOf(system: String): TracedCall.Role = when {
-        system.startsWith(ROUTER) -> TracedCall.Role.ROUTE
-        system.startsWith(LOOP) -> TracedCall.Role.STEP
+        system.startsWith(ROUTER_PROMPT) -> TracedCall.Role.ROUTE
+        system.startsWith(LOOP_PROMPT) -> TracedCall.Role.STEP
         system in FRAME_PROMPTS -> TracedCall.Role.FRAME
         else -> TracedCall.Role.OTHER
     }
@@ -88,8 +90,6 @@ internal class EvalTrace(private val engine: LlmEngine) {
             FramePrompts.MARK_ENTRIES,
             FramePrompts.SEVERAL
         )
-        const val ROUTER = "You say how a request"
-        const val LOOP = "You work on a task"
     }
 }
 

@@ -1,24 +1,20 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.sources.ClippedPage
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.writing.PageProgress
-import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ModelReadiness
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,8 +49,8 @@ class ChatTurnFailureTest : ViewModelTestBase() {
                 val asked = messages.first().text
 
                 when {
-                    asked.startsWith(ROUTER) -> ASK
-                    asked.startsWith(CALLS) -> NOT_FOUND_CALL
+                    asked.startsWith(ROUTER_PROMPT) -> ASK
+                    asked.startsWith(LOOP_PROMPT) -> NOT_FOUND_CALL
                     else -> "NOT_FOUND"
                 }
             }
@@ -75,8 +71,8 @@ class ChatTurnFailureTest : ViewModelTestBase() {
                 val asked = messages.first().text
 
                 when {
-                    asked.startsWith(ROUTER) -> ASK
-                    asked.startsWith(CALLS) -> NOT_FOUND_CALL
+                    asked.startsWith(ROUTER_PROMPT) -> ASK
+                    asked.startsWith(LOOP_PROMPT) -> NOT_FOUND_CALL
                     else -> "NOT_FOUND"
                 }
             }
@@ -105,30 +101,14 @@ class ChatTurnFailureTest : ViewModelTestBase() {
         }
 
     private fun TestScope.asked(question: String): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            history,
-            FakeTextClipboard(),
-            sourceSites = sites
-        )
-
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        val viewModel = ready(chatViewModel(engine, history = history, sourceSites = sites))
+        ask(viewModel, question)
 
         return viewModel
     }
 
     private companion object {
-        const val ROUTER = "You say how a request"
-        const val CALLS = "You work on a task in the person's notes"
-        const val ASK = """{"work":"ask","skill":"none"}"""
+        val ASK = RouteReply.of("ask")
         const val NOT_FOUND_CALL = """{"tool":"answer","text":"NOT_FOUND"}"""
         const val UNREADABLE = "The vault's folder could not be read"
     }

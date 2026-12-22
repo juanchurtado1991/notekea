@@ -12,8 +12,12 @@ import app.notekea.chat.presentation.model.ChatIntent
  * and answers the offer to keep what the web said.
  */
 internal object EntryFeedback {
-    /** [intent], when it is the thumbs or what was expected, put on its entry by [update] and [keep]t at once. */
-    fun on(intent: ChatIntent, update: (Long, (ChatEntry) -> ChatEntry) -> Unit, keep: () -> Unit) {
+    /** [intent] put on its entry by [update] and [keep]t at once. */
+    fun on(
+        intent: ChatIntent.FeedbackIntent,
+        update: (Long, (ChatEntry) -> ChatEntry) -> Unit,
+        keep: () -> Unit
+    ) {
         when (intent) {
             is ChatIntent.OnFeedback -> {
                 update(intent.id) { rated(it, intent.isGood) }
@@ -25,10 +29,6 @@ internal object EntryFeedback {
 
             is ChatIntent.OnWebSaveClose -> {
                 update(intent.id) { it.copy(isSaveOffered = false) }
-            }
-
-            else -> {
-                return
             }
         }
 

@@ -2,7 +2,6 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
-import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,12 +10,6 @@ import kotlin.test.assertEquals
  * Méndez]] in the memory).
  */
 class FrameMemoryTest {
-    private fun candidate(path: String) = FrameCandidates.Candidate(
-        RelativePath(path),
-        "",
-        emptyList()
-    )
-
     private fun line(text: String) = MemoryLine(
         MemorySection.PEOPLE,
         text,

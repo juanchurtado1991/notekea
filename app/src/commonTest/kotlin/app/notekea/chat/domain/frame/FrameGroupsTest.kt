@@ -9,12 +9,6 @@ import kotlin.test.assertEquals
  * about what a task means.
  */
 class FrameGroupsTest {
-    private fun candidate(path: String) = FrameCandidates.Candidate(
-        RelativePath(path),
-        "",
-        emptyList()
-    )
-
     private val castro = candidate("People/Laura Castro.md")
     private val mendez = candidate("People/Laura Méndez.md")
     private val contacts = candidate("Personal/Contactos.md")

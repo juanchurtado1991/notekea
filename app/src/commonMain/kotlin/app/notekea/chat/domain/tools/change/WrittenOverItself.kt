@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A new note titled as the note it is written from, or as another note the person did not name: that note written
@@ -63,7 +64,7 @@ internal object WrittenOverItself {
             "do; to write it again, call ${ChangeTools.rewriteNote.name} with it and what to change."
     }
 
-    private fun pathOf(written: String): String = written.removeSuffix(".md").lowercase()
+    private fun pathOf(written: String): String = written.removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
 
     private const val WARNED = "written over itself"
     private const val NAMESAKE = "named as another note"

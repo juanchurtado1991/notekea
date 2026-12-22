@@ -4,6 +4,7 @@ import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.Job
@@ -54,23 +55,44 @@ internal class ChatAsking(
         }
     }
 
-    /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */
-    fun askAfter(from: ChatEntry, request: String, message: String = request) {
-        // A button of an older turn clicked while one is answering starts no second turn beside it.
-        if (host.state.value.isAnswering) return
-        askAgainOf(from, request, message)
+    /** What a button under an answer asks: the person's words, or the button's, stay the message shown. */
+    fun follow(intent: ChatIntent.FollowIntent) {
+        val from = host.state.value.entryOf(intent.id) ?: return
+
+        when (intent) {
+            is ChatIntent.OnFollowUp -> {
+                askAfter(from, from.taskAnswered(intent.text), intent.text)
+            }
+
+            is ChatIntent.OnWebSave -> {
+                host.update(from.id) { it.copy(isSaveOffered = false) }
+                askAfter(from, from.taskAnswered(intent.request), intent.request)
+            }
+
+            is ChatIntent.OnAnswerSave -> {
+                askAfter(from, SavedAnswer.requestOf(intent.request, from), intent.request)
+            }
+
+            is ChatIntent.OnSectionChoose -> {
+                val section = from.sectionAsked ?: return
+                val request = SectionRequest.of(section, intent.isWhole, intent.isEvery, intent.depth)
+                askAfter(from, request, from.question)
+            }
+
+            is ChatIntent.OnOfferedClick -> {
+                val request = from.offered ?: return
+                // Left in the field for the person to finish its "…".
+                if (UNFINISHED in request) return host.reduce { it.copy(question = request) }
+                askAfter(from, request)
+            }
+        }
     }
 
     // A clip that reached no page clips its pages again; any other failed turn is asked again in its place.
     fun retry(id: Long) {
-        val failed = entryOf(id) ?: return
+        val failed = host.state.value.entryOf(id) ?: return
 
-        if (host.state.value.isAnswering) return
-
-        if (failed.error == ChatError.Clip) {
-            siteSearch.clip(id)?.let { work.track(it) }
-            return
-        }
+        if (failed.error == ChatError.Clip) return work.track(siteSearch.clip(id))
 
         host.reduce { current ->
             current.copy(
@@ -78,7 +100,7 @@ internal class ChatAsking(
             )
         }
 
-        askAgainOf(failed, failed.task, failed.question)
+        askAfter(failed, failed.task, failed.question)
     }
 
     // [reply] goes with the file dropped on the chat under its text, the file then taken off; with no file, a reply
@@ -95,7 +117,7 @@ internal class ChatAsking(
         attaching.taken()
 
         if (askedBack != null) {
-            return askAgainOf(
+            return askAfter(
                 askedBack,
                 askedBack.taskAnswered(reply),
                 reply
@@ -113,16 +135,18 @@ internal class ChatAsking(
         )
     }
 
-    // [task] asked of the note or folder [entry] was asked of, though another note is open now; a turn of an earlier
-    // session no longer knows its note, and is asked of the whole vault.
-    private fun askAgainOf(entry: ChatEntry, task: String, message: String = task) {
-        val isPlaceKnown = entry.scope == ChatScope.VAULT || entry.place != null
+    /**
+     * [task] asked of the note or folder [from] was asked of, though another note is open now; a turn of an earlier
+     * session no longer knows its note, and is asked of the whole vault. [message] is what it shows.
+     */
+    fun askAfter(from: ChatEntry, task: String, message: String = task) {
+        val isPlaceKnown = from.scope == ChatScope.VAULT || from.place != null
 
         ask(
             message,
-            if (isPlaceKnown) entry.scope else ChatScope.VAULT,
-            entry.scopeName.takeIf { isPlaceKnown },
-            entry.place,
+            if (isPlaceKnown) from.scope else ChatScope.VAULT,
+            from.scopeName.takeIf { isPlaceKnown },
+            from.place,
             task
         )
     }
@@ -158,7 +182,7 @@ internal class ChatAsking(
         val turn = launchTurn({ failed(id, it) }) {
             keeping.compactIfIdle()
             answering.answer(entry, task)
-            onEnded(entryOf(id))
+            onEnded(host.state.value.entryOf(id))
             siteSearch.offer(id)
             keeping.save()
         }
@@ -170,7 +194,9 @@ internal class ChatAsking(
     // with Retry; after it ended, the failure is the work's after it, and the turn stays as it ended. Kept either
     // way, so the history does not hold it as still answering.
     private fun failed(id: Long, throwable: Throwable) {
-        val isAnswering = entryOf(id = id)?.isAnswering == true
+        val isAnswering = host.state.value
+            .entryOf(id = id)
+            ?.isAnswering == true
         val message = if (isAnswering) UNEXPECTED_ERROR_MESSAGE else AFTER_TURN_FAILED_MESSAGE
         log(throwable, message)
 
@@ -181,11 +207,10 @@ internal class ChatAsking(
         keeping.save()
     }
 
-    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries
-        .firstOrNull { it.id == id }
-
     companion object {
         const val UNEXPECTED_ERROR_MESSAGE = "The chat failed unexpectedly"
+
+        private const val UNFINISHED = "…"
 
         private const val AFTER_TURN_FAILED_MESSAGE =
             "The chat's work after a turn (offering the sites, writing the history) failed"

@@ -6,9 +6,12 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -29,11 +32,11 @@ class SecondNewNoteTest {
 
         engine.reply = { messages ->
             when {
-                messages.first().text.startsWith("You say how a request") -> {
+                messages.first().text.startsWith(ROUTER_PROMPT) -> {
                     ROUTE
                 }
 
-                messages.first().text.startsWith(CALLS) -> {
+                messages.isLoopCall() -> {
                     queue.removeFirstOrNull() ?: PROPOSE
                 }
 
@@ -96,8 +99,7 @@ class SecondNewNoteTest {
         """{"tool":"create_note","title":"$title","template":"Templates/Meeting"}"""
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
-        const val ROUTE = """{"work":"organize","skill":"none"}"""
+        val ROUTE = RouteReply.of("organize")
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
     }
 }

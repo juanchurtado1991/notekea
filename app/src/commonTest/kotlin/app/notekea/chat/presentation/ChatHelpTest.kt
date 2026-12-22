@@ -2,18 +2,14 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.replies.HelpGuide
-import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,7 +38,7 @@ class ChatHelpTest : ViewModelTestBase() {
     fun setUp() {
         engine.reply = { messages ->
             when {
-                messages.isPrompt("You say how a request") -> route
+                messages.isPrompt(ROUTER_PROMPT) -> route
 
                 messages.isPrompt(
                     "You are the assistant of Notekea, a notes app that runs on the user's " +
@@ -58,37 +54,10 @@ class ChatHelpTest : ViewModelTestBase() {
 
     private fun List<ChatMessage>.isPrompt(start: String): Boolean = first().text.startsWith(start)
 
-    private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
-        return viewModel.state.value.entries
-            .last()
-    }
-
-    private fun TestScope.started(): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            runner,
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            guide
-        )
-
-        viewModel.onIntent(
-            ChatIntent.OnNotesChange(
-                listOf(entry("Recipes/Arepas.md"), entry("Travel/Lisbon trip.md"))
-            )
-        )
-
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-
-        return viewModel
-    }
+    private fun TestScope.started(): ChatViewModel = ready(
+        chatViewModel(engine, runner = runner, guide = guide),
+        listOf(entry("Recipes/Arepas.md"), entry("Travel/Lisbon trip.md"))
+    )
 
     @Test
     fun `how to create a note is explained with this system's shortcut, offered, and never done`() =
@@ -96,9 +65,9 @@ class ChatHelpTest : ViewModelTestBase() {
             val viewModel = started()
 
             // Help is the chat's own reply: nothing is proposed.
-            route = """{"work":"help","skill":"none"}"""
+            route = RouteReply.of("help")
 
-            val entry = asked(viewModel, "¿cómo creo una nota nueva?")
+            val entry = ask(viewModel, "¿cómo creo una nota nueva?")
 
             val helpPrompt = engine.generated
                 .last()
@@ -122,9 +91,9 @@ class ChatHelpTest : ViewModelTestBase() {
     @Test
     fun `what is in the notes is told from the vault's folders and names`() = runTest(testDispatcher) {
         val viewModel = started()
-        route = """{"work":"overview","skill":"none"}"""
+        route = RouteReply.of("overview")
 
-        val entry = asked(viewModel, "explicame que hay en las notas")
+        val entry = ask(viewModel, "explicame que hay en las notas")
 
         val vault = engine.generated
             .last()
@@ -140,13 +109,13 @@ class ChatHelpTest : ViewModelTestBase() {
     @Test
     fun `in Spanish says the last reply again from the chat so far`() = runTest(testDispatcher) {
         val viewModel = started()
-        route = """{"work":"overview","skill":"none"}"""
+        route = RouteReply.of("overview")
 
-        asked(viewModel, "what is in my notes?")
+        ask(viewModel, "what is in my notes?")
 
-        route = """{"work":"talk","skill":"none"}"""
+        route = RouteReply.of("talk")
 
-        val again = asked(viewModel, "en español")
+        val again = ask(viewModel, "en español")
 
         val talk = engine.generated.last()
 
@@ -163,9 +132,9 @@ class ChatHelpTest : ViewModelTestBase() {
     @Test
     fun `a request that follows an answer is asked though it holds an ellipsis`() = runTest(testDispatcher) {
         val viewModel = started()
-        route = """{"work":"talk","skill":"none"}"""
+        route = RouteReply.of("talk")
 
-        asked(viewModel, "hola")
+        ask(viewModel, "hola")
 
         viewModel.onIntent(
             ChatIntent.OnFollowUp(

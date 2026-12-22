@@ -2,7 +2,7 @@ package app.notekea.chat.eval.web
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.AgentEvalCase
 import app.notekea.chat.eval.AgentEvalReport
 import app.notekea.chat.eval.AgentEvalSetup

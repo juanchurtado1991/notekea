@@ -127,4 +127,22 @@ class VaultGuideTest {
             listOf(skill.description, skill.work, skill.tools)
         )
     }
+
+    // The tools a chart's turn is not given, and what it may append, were lost with the app's skill.
+    @Test
+    fun `a vault's skill that replaces one of the app's keeps its limits`() = runTest {
+        val chart = RelativePath("Notekea/Skills/Flowchart.md")
+        store.texts[chart] = "Charts my way\nFew steps."
+
+        val skill = guide
+            .skillsOf(vaultPath = VAULT, notes = listOf(entry(chart.value)))
+            .first { it.name == "flowchart" }
+
+        assertEquals(
+            BuiltInSkills.all
+                .first { it.name == "flowchart" }
+                .copy(description = "Charts my way", instructions = "Few steps."),
+            skill
+        )
+    }
 }

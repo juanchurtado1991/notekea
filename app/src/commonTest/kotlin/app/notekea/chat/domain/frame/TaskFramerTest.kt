@@ -2,7 +2,6 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,17 +29,6 @@ class TaskFramerTest {
     private val worded = "the budget for the kitchen servers"
     private val wordedOne = """{"count":"one","words":"$worded","thing":"note"}"""
 
-    private fun candidate(
-        path: String,
-        entries: List<String> = emptyList(),
-        words: Set<String> = emptySet()
-    ) = FrameCandidates.Candidate(
-        RelativePath(path),
-        "",
-        entries,
-        words = words
-    )
-
     // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
         task: String,
@@ -48,17 +36,7 @@ class TaskFramerTest {
         replies: Map<String, String>,
         isChange: Boolean = true,
         today: String? = null
-    ): TaskFrame? {
-        engine.reply = { messages -> replies[messages.first().text].orEmpty() }
-
-        return framer.frameOf(
-            task,
-            candidates,
-            emptyList(),
-            isChange,
-            today
-        )
-    }
+    ): TaskFrame? = framer.framed(engine, task, candidates, replies, isChange, today)
 
     private val one = """{"count":"one","words":"the budget","thing":"note"}"""
     private val appointment = """{"count":"one","words":"the appointment","thing":"item"}"""

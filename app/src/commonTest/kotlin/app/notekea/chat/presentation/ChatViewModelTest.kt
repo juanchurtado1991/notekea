@@ -5,6 +5,7 @@ import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatIntent
@@ -12,10 +13,12 @@ import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmModelInfo
 import app.notekea.core.llm.domain.ModelReadiness
-import app.notekea.core.llm.domain.ModelTier
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
@@ -23,7 +26,7 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.index.NoteChunk
+import app.notekea.core.notes.domain.putBody
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -62,9 +65,7 @@ class ChatViewModelTest : ViewModelTestBase() {
 
         val viewModel = started()
 
-        viewModel.onIntent(ChatIntent.OnQuestionChange("What goes in the dough?"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        ask(viewModel, "What goes in the dough?")
 
         val entry = viewModel.state.value.entries
             .single()
@@ -98,10 +99,8 @@ class ChatViewModelTest : ViewModelTestBase() {
 
         val viewModel = started()
 
-        viewModel.onIntent(ChatIntent.OnQuestionChange("What goes in the dough?"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
-        viewModel.onIntent(ChatIntent.OnCopyChat)
+        ask(viewModel, "What goes in the dough?")
+        send(viewModel, ChatIntent.OnCopyChat)
 
         val copied = clipboard.copied.single()
 
@@ -136,12 +135,12 @@ class ChatViewModelTest : ViewModelTestBase() {
             viewModel.effects.first()
         )
 
-        engine.readiness = Outcome.Success(LlmModelInfo(ModelTier.COMPACT))
+        engine.readiness = Outcome.Success(LlmModelInfo(ModelSize.COMPACT))
         viewModel.onIntent(ChatIntent.OnShown)
         advanceUntilIdle()
 
         assertEquals(
-            ModelReadiness.READY to ModelTier.COMPACT,
+            ModelReadiness.READY to ModelSize.COMPACT,
             viewModel.state.value.model to viewModel.state.value.tier
         )
     }
@@ -162,9 +161,7 @@ class ChatViewModelTest : ViewModelTestBase() {
 
         viewModel.onIntent(ChatIntent.OnActiveNoteChange(BEANS))
         viewModel.onIntent(ChatIntent.OnScopeSelect(ChatScope.NOTE))
-        viewModel.onIntent(ChatIntent.OnQuestionChange("flour beans"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        ask(viewModel, "flour beans")
 
         val entry = viewModel.state.value.entries
             .single()
@@ -198,9 +195,7 @@ class ChatViewModelTest : ViewModelTestBase() {
         val viewModel = started()
         engine.failure = LlmError.EngineFailed
 
-        viewModel.onIntent(ChatIntent.OnQuestionChange("Flour?"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        ask(viewModel, "Flour?")
 
         val failed = viewModel.state.value.entries
             .single()
@@ -213,7 +208,7 @@ class ChatViewModelTest : ViewModelTestBase() {
         engine.failure = null
 
         engine.reply = { messages ->
-            val isRoute = messages.first().text.startsWith(ROUTER)
+            val isRoute = messages.first().text.startsWith(ROUTER_PROMPT)
             if (isRoute) TALK else "Corn flour [1]."
         }
 
@@ -267,17 +262,15 @@ class ChatViewModelTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(ROUTER) -> WRITE
-                asked.startsWith(CALLS) -> calls.removeFirst()
+                asked.startsWith(ROUTER_PROMPT) -> WRITE
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirst()
                 else -> "A short note."
             }
         }
 
         val viewModel = started()
 
-        viewModel.onIntent(ChatIntent.OnQuestionChange("create a note Groceries"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        ask(viewModel, "create a note Groceries")
 
         val proposed = viewModel.state.value.entries
             .last()
@@ -331,46 +324,27 @@ class ChatViewModelTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(ROUTER) -> ASK
-                asked.startsWith(CALLS) -> calls.removeFirst()
+                asked.startsWith(ROUTER_PROMPT) -> ASK
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirst()
                 else -> answer
             }
         }
     }
 
-    private fun TestScope.started(): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            store,
-            index,
-            embedder,
-            runner,
-            history,
-            clipboard
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-
-        return viewModel
-    }
+    private fun TestScope.started(): ChatViewModel =
+        ready(chatViewModel(engine, store, index, embedder, runner, history, clipboard), notes)
 
     private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
         notes += entry(path.value)
-        val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, 8)
-        val vector = (embedder.embed(texts = listOf(body)) as Outcome.Success).value.single()
-        index.put(VAULT, path, listOf(chunk), listOf(vector))
+        index.putBody(embedder, path, body)
     }
 
     private companion object {
-        const val ROUTER = "You say how a request"
-        const val CALLS = "You work on a task in the person's notes"
-        const val TALK = """{"work":"talk","skill":"none"}"""
-        const val ASK = """{"work":"ask","skill":"none"}"""
+        val TALK = RouteReply.of("talk")
+        val ASK = RouteReply.of("ask")
         const val DOUGH = "The Arepas note says corn flour and warm water [1]."
-        const val WRITE = """{"work":"write","skill":"none"}"""
+        val WRITE = RouteReply.of("write")
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""
         const val PROPOSE = """{"tool":"propose","summary":"A note Groceries."}"""
         val AREPAS = RelativePath("Recipes/Arepas.md")

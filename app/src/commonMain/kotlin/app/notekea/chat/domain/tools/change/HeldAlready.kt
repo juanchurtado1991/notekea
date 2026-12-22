@@ -30,18 +30,18 @@ internal object HeldAlready {
 
     private fun isIn(note: NoteEntry, step: ActionStep): Boolean = when (step.kind) {
         ActionKind.SET_PROPERTY -> {
-            val written = foldedOf("${step.property?.trim()}: ${step.value?.trim()}")
+            val written = TextFolder.fold("${step.property?.trim()}: ${step.value?.trim()}")
 
             NoteProperties.of(note = note).any {
-                foldedOf(text = it) == written
+                TextFolder.fold(it) == written
             }
         }
 
         ActionKind.ADD_TAG -> {
-            val tag = foldedOf(MarkdownSyntax.tagNameOf(step.tag.orEmpty().trim()))
+            val tag = TextFolder.fold(MarkdownSyntax.tagNameOf(step.tag.orEmpty().trim()))
 
             note.metadata.tags.any {
-                foldedOf(text = it) == tag
+                TextFolder.fold(it) == tag
             }
         }
 
@@ -49,8 +49,6 @@ internal object HeldAlready {
             false
         }
     }
-
-    private fun foldedOf(text: String): String = TextFolder.fold(text).lowercase()
 
     private val HOLDING = setOf(ActionKind.SET_PROPERTY, ActionKind.ADD_TAG, ActionKind.REWRITE_NOTE)
 }

@@ -12,7 +12,8 @@ data class TurnRoute(
     val skill: Skill?,
     val isWeb: Boolean = false,
     val withheld: Set<String> = emptySet(),
-    val isPrivate: Boolean = false,
     val asked: Asked? = null,
     val aboutPerson: Boolean? = null
-)
+) {
+    val isPrivate: Boolean get() = aboutPerson == true
+}

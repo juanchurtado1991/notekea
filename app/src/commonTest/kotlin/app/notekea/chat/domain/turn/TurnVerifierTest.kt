@@ -1,18 +1,11 @@
 package app.notekea.chat.domain.turn
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -21,8 +14,9 @@ import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.REVIEW_PROMPT
+import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -36,7 +30,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * The loop's checks before a turn ends: a task that can mean several notes is asked back, and each note of a change to
@@ -49,7 +42,6 @@ class TurnVerifierTest {
 
     private val lease = RelativePath("Home/Lease.md")
     private val instructions = RelativePath("Notekea/Notekea.md")
-    private val office = RelativePath("Work/Lease.md")
     private val notes = listOf(lease, instructions).map { entry(it.value) }
 
     private val runTurn = loopTurn(
@@ -92,27 +84,6 @@ class TurnVerifierTest {
         "Laura"
     )
 
-    private fun script(
-        vararg calls: String,
-        work: String = "ask",
-        skill: String = "none",
-        marks: String = ""
-    ) {
-        val left = ArrayDeque(calls.toList())
-        val route = """{"work":"$work","skill":"$skill"}"""
-
-        engine.reply = { messages ->
-            val asked = messages.first().text
-
-            when {
-                asked.startsWith("You say how a request") -> route
-                asked.startsWith(CALLS) -> left.removeFirst()
-                asked.startsWith(REVIEW) -> marks
-                else -> "The rent is **11,400 euros** a year."
-            }
-        }
-    }
-
     private suspend fun run(
         task: String = "how much is the rent a year?",
         notes: List<NoteEntry> = this.notes
@@ -124,73 +95,6 @@ class TurnVerifierTest {
         null
     ).toList()
 
-    // The loop's first call, after the router's.
-    private fun firstCall(): String = engine
-        .generated
-        .first { it.first().text.startsWith(CALLS) }
-        .first()
-        .text
-
-    private fun callPrompts(): List<String> = engine
-        .generated
-        .filter { it.first().text.startsWith(CALLS) }
-        .map { it.last().text }
-
-    @Test
-    fun `it calls a tool, sees what it gave back, and ends on an answer written from what it found`() = runTest {
-        store.texts[lease] = "# Lease\n\n## Rent\nThe rent is 950 euros a month."
-        store.texts[instructions] = "Answer in one sentence."
-
-        script(
-            """{"tool":"read","note":"Lease","section":"Rent"}""",
-            """{"tool":"calculate","expression":"950 * 12"}""",
-            """{"tool":"answer","text":"11,400 euros a year."}"""
-        )
-
-        val steps = run()
-
-        assertEquals(
-            listOf(
-                listOf("read Home/Lease › Rent", "calculate 950 * 12"),
-                AgentStep.Finished("The rent is **11,400 euros** a year."),
-                true,
-                true,
-                true
-            ),
-            listOf(
-                steps.filterIsInstance<AgentStep.Moving>().map { "${it.move} ${it.target}" },
-                steps.last(),
-                "950 euros a month" in callPrompts()[1],
-                "calculate: 950 * 12 = 11400" in callPrompts()[2],
-                "Answer in one sentence." in firstCall()
-            )
-        )
-    }
-
-    @Test
-    fun `an unknown tool and a call cut short are told to the model, which goes on`() = runTest {
-        store.texts[lease] = "The rent is 950 euros a month."
-
-        script(
-            """{"tool":"search_web","query":"rent"}""",
-            """{"tool":"read","note":"Lea""",
-            """{"tool":"read","note":"Lease"}""",
-            """{"tool":"answer","text":"950 euros a month."}"""
-        )
-
-        val steps = run()
-
-        assertEquals(
-            listOf(true, true, true, 4),
-            listOf(
-                steps.last() is AgentStep.Finished,
-                "No tool \"search_web\"" in callPrompts()[1],
-                LoopPrompt.UNREAD in callPrompts()[2],
-                callPrompts().size
-            )
-        )
-    }
-
     @Test
     fun `an answer about one of two people the task does not tell apart is held, and only a question may follow`() =
         runTest {
@@ -200,7 +104,7 @@ class TurnVerifierTest {
 
             frames += bothLauras
 
-            script(
+            engine.scriptTurn(
                 """{"tool":"answer","text":"Laura's phone is 8701-9032."}""",
                 """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
             )
@@ -216,7 +120,7 @@ class TurnVerifierTest {
                 listOf(true, false, true),
                 listOf(
                     "the task means one of 2 notes and does not say which: People/Laura Castro; People/Laura Méndez" in
-                        callPrompts()[1],
+                        engine.loopTasks()[1],
                     "\"answer\"" in schema,
                     steps.last() is AgentStep.Asked
                 )
@@ -241,7 +145,7 @@ class TurnVerifierTest {
         )
 
         suspend fun ended(change: String): AgentStep {
-            script(
+            engine.scriptTurn(
                 change,
                 """{"tool":"propose","summary":"$SUMMARY"}""",
                 """{"tool":"ask_user","question":"Which entry?","options":["Email","Madrid"]}""",
@@ -270,7 +174,7 @@ class TurnVerifierTest {
     fun `a question between notes shows each as the frame offered it`() = runTest {
         frames += bothLauras.copy(labels = mapOf(lauras[0] to "People/Laura Castro (Book club)"))
 
-        script(
+        engine.scriptTurn(
             """{"tool":"ask_user","question":"Which Laura?","options":["People/Laura Castro","People/Laura Méndez"]}"""
         )
 
@@ -302,7 +206,7 @@ class TurnVerifierTest {
 
                 val ask = """{"tool":"ask_user","question":"Which one?","options":["School/Martina","School/Pau"]}"""
 
-                script(
+                engine.scriptTurn(
                     ask,
                     ask,
                     ask,
@@ -310,14 +214,14 @@ class TurnVerifierTest {
                     work = "organize"
                 )
 
-                val before = callPrompts().size
+                val before = engine.loopTasks().size
 
                 run(
                     "add a task to my kid's note",
                     notes + kids.map { entry(it.value) }
                 )
 
-                return callPrompts().drop(n = before).any {
+                return engine.loopTasks().drop(n = before).any {
                     "Not asked yet" in it
                 }
             }
@@ -341,7 +245,7 @@ class TurnVerifierTest {
             """{"tool":"calculate","expression":"$it + 1"}"""
         }
 
-        script(
+        engine.scriptTurn(
             *sums.toTypedArray(),
             """{"tool":"answer","text":"Laura's phone is 8701-9032."}""",
             """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
@@ -384,7 +288,7 @@ class TurnVerifierTest {
 
     // The card of a change to both books, each marked as [marks] says.
     private suspend fun cardWith(marks: String): AgentStep.Proposed {
-        script(
+        engine.scriptTurn(
             """{"tool":"add_tag","notes":["Dune","Sapiens"],"tag":"later"}""",
             """{"tool":"propose","summary":"$SUMMARY"}""",
             work = "organize",
@@ -413,7 +317,7 @@ class TurnVerifierTest {
 
         val shown = engine
             .generated
-            .single { it.first().text.startsWith(REVIEW) }
+            .single { it.first().text.startsWith(REVIEW_PROMPT) }
             .last()
             .text
 
@@ -449,7 +353,5 @@ class TurnVerifierTest {
 
     private companion object {
         const val SUMMARY = "Tags the books."
-        const val CALLS = "You work on a task in the person's notes"
-        const val REVIEW = "A person's request changes notes"
     }
 }

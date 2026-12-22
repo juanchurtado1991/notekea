@@ -14,7 +14,6 @@ enum class ActionField(val written: String) {
     VALUE("value"),
     TARGET("target"),
     DUE("due"),
-    PERIOD("period"),
     PANEL("panel"),
     THEME("theme"),
     REQUEST("request"),

@@ -3,7 +3,8 @@ package app.notekea.chat.domain.tools.lookup
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.tasks.CrossedTask
+import app.notekea.core.notes.domain.tasks.CrossedTasks
 
 /**
  * Tells the model where a list's box and the yes-or-no property of the note it links disagree, with both sides; whether
@@ -15,62 +16,22 @@ internal object TicksApart {
         // A change works on what it was asked: told of another place, it would change that one too.
         if (context.routed != WorkKind.ASK) return ""
 
-        val apart = apartIn(notes = context.looked)
+        val apart = CrossedTasks
+            .of(context.looked)
             .filter {
                 it.list == note || it.named == note
             }.take(MOST)
 
         if (apart.isEmpty()) return ""
 
-        return apart.joinToString(prefix = START, separator = "; ", postfix = END) { it.written() }
+        return apart.joinToString(prefix = START, separator = "; ", postfix = END) { written(it) }
     }
 
-    // A box is about a note when its whole line is that note's name, as a link reads; a name two notes share is none's.
-    private fun apartIn(notes: Collection<NoteEntry>): List<Apart> {
-        val byName = notes
-            .filter {
-                checkedOf(note = it) != null
-            }.groupBy {
-                it.file.path.nameWithoutExtension
-                    .lowercase()
-            }.mapNotNull { (name, sharing) ->
-                sharing.singleOrNull()?.let {
-                    name to it
-                }
-            }.toMap()
+    private fun written(crossed: CrossedTask): String {
+        val box = if (crossed.isDone) "ticked" else "not ticked"
 
-        return notes.flatMap { list ->
-            list.metadata.tasks.mapNotNull { task ->
-                byName[task.text.trim().lowercase()]
-                    ?.takeIf {
-                        checkedOf(note = it)?.second != task.isDone
-                    }?.let { Apart(list, it, task.isDone) }
-            }
-        }
-    }
-
-    // The one yes-or-no property of [note]; with two, nothing tells which one a box is about.
-    private fun checkedOf(note: NoteEntry): Pair<String, Boolean>? = note
-        .metadata
-        .properties
-        .mapNotNull { property ->
-            (property.value as? PropertyValue.Checkbox)?.let {
-                property.key to it.isChecked
-            }
-        }.singleOrNull()
-
-    private class Apart(
-        val list: NoteEntry,
-        val named: NoteEntry,
-        val isTicked: Boolean
-    ) {
-        fun written(): String {
-            val box = if (isTicked) "ticked" else "not ticked"
-            val property = checkedOf(named)?.let { (key, isChecked) -> "$key: $isChecked" }
-
-            return "${named.file.path.nameWithoutExtension} is $box in ${list.file.path.bare()}, its own note " +
-                "says $property"
-        }
+        return "${crossed.named.file.path.nameWithoutExtension} is $box in ${crossed.list.file.path.bare()}, its own " +
+            "note says ${crossed.property}: ${crossed.isChecked}"
     }
 
     private const val START = "\n(Two places say opposite things: "

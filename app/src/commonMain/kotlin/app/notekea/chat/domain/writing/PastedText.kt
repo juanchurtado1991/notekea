@@ -15,6 +15,9 @@ object PastedText {
     /** Where an answer of the chat the person asks to keep is written after their request, to be kept as written. */
     const val KEPT = "\n\nThe answer to keep:\n"
 
+    /** The last message of [task], without the requests it goes on with. */
+    fun newestOf(task: String): String = task.substringAfterLast(GOES_ON)
+
     /** The text [request] gives its note, or null when it gives none. */
     fun of(request: String): String? = request
         .replace(oldValue = KEPT, newValue = "\n")

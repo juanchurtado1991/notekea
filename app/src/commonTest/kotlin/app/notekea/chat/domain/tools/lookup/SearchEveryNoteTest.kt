@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.chat.domain.answer.PassageSearch
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -41,19 +41,16 @@ class SearchEveryNoteTest {
         store.texts[days[2]] = "Planted beans in the garden."
         store.texts[days[3]] = "Read a book."
 
-        val said = search
-            .run(
-                ToolCall(
-                    SearchTool.NAME,
-                    mapOf(SearchTool.QUERY to "garden")
-                ),
-                ToolContext(
-                    VAULT,
-                    days.map { entry(it.value) },
-                    "tag the journal notes that mention the garden with garden-days",
-                    null
-                )
-            ).forModel
+        val said = replyOf(
+            search,
+            ToolContext(
+                VAULT,
+                days.map { entry(it.value) },
+                "tag the journal notes that mention the garden with garden-days",
+                null
+            ),
+            SearchTool.QUERY to "garden"
+        )
 
         assertTrue(
             "Every note that writes \"garden\" (2): Journal/2026-10-20, Journal/2026-10-22" in said,
@@ -68,20 +65,17 @@ class SearchEveryNoteTest {
         val chart = RelativePath("Ecosistema Qwen y Study Cards.canvas")
         store.texts[days[0]] = "Watered the Garden after work."
 
-        val said = search
-            .run(
-                ToolCall(
-                    SearchTool.NAME,
-                    mapOf(SearchTool.QUERY to "study cards")
-                ),
-                ToolContext(
-                    VAULT,
-                    days.map { entry(it.value) },
-                    "conecta el grafico Ecosistema Qwen y Study Cards con la nota de Qwen 4",
-                    null,
-                    charts = setOf(chart)
-                )
-            ).forModel
+        val said = replyOf(
+            search,
+            ToolContext(
+                VAULT,
+                days.map { entry(it.value) },
+                "conecta el grafico Ecosistema Qwen y Study Cards con la nota de Qwen 4",
+                null,
+                charts = setOf(chart)
+            ),
+            SearchTool.QUERY to "study cards"
+        )
 
         assertEquals(
             "search \"study cards\":\nNamed so: Ecosistema Qwen y Study Cards (a chart)",
@@ -95,19 +89,16 @@ class SearchEveryNoteTest {
         store.texts[days[0]] = "Watered the Garden after work."
         store.texts[days[1]] = "A quiet day at the office."
 
-        val said = search
-            .run(
-                ToolCall(
-                    SearchTool.NAME,
-                    mapOf(SearchTool.QUERY to "¿\"garden\" (work)?")
-                ),
-                ToolContext(
-                    VAULT,
-                    days.take(n = 2).map { entry(it.value) },
-                    "which notes mention the garden and work?",
-                    null
-                )
-            ).forModel
+        val said = replyOf(
+            search,
+            ToolContext(
+                VAULT,
+                days.take(n = 2).map { entry(it.value) },
+                "which notes mention the garden and work?",
+                null
+            ),
+            SearchTool.QUERY to "¿\"garden\" (work)?"
+        )
 
         assertTrue(
             "Every note that writes \"garden work\" (1): Journal/2026-10-20" in said,
@@ -121,19 +112,16 @@ class SearchEveryNoteTest {
         store.texts[days[0]] = "Fed the cat at the Café."
         store.texts[days[1]] = "A new category for the cafe."
 
-        val said = search
-            .run(
-                ToolCall(
-                    SearchTool.NAME,
-                    mapOf(SearchTool.QUERY to "cat cafe")
-                ),
-                ToolContext(
-                    VAULT,
-                    days.take(n = 2).map { entry(it.value) },
-                    "every note that writes cat and cafe",
-                    null
-                )
-            ).forModel
+        val said = replyOf(
+            search,
+            ToolContext(
+                VAULT,
+                days.take(n = 2).map { entry(it.value) },
+                "every note that writes cat and cafe",
+                null
+            ),
+            SearchTool.QUERY to "cat cafe"
+        )
 
         assertTrue(
             "Every note that writes \"cat cafe\" (1): Journal/2026-10-20\n" in "$said\n",
@@ -149,19 +137,16 @@ class SearchEveryNoteTest {
         store.texts[days[2]] = "Nothing to pay."
 
         val found = listOf("invoice", "invoices").map { query ->
-            search
-                .run(
-                    ToolCall(
-                        SearchTool.NAME,
-                        mapOf(SearchTool.QUERY to query)
-                    ),
-                    ToolContext(
-                        VAULT,
-                        days.take(n = 3).map { entry(it.value) },
-                        "which notes mention an invoice?",
-                        null
-                    )
-                ).forModel
+            replyOf(
+                search,
+                ToolContext(
+                    VAULT,
+                    days.take(n = 3).map { entry(it.value) },
+                    "which notes mention an invoice?",
+                    null
+                ),
+                SearchTool.QUERY to query
+            )
         }
 
         val named = "(2): Journal/2026-10-20, Journal/2026-10-21"
@@ -183,19 +168,16 @@ class SearchEveryNoteTest {
         store.texts[days[3]] = "Dos reuniones y una reunion."
 
         val said = listOf("meeting notes", "reuniones").map { query ->
-            search
-                .run(
-                    ToolCall(
-                        SearchTool.NAME,
-                        mapOf(SearchTool.QUERY to query)
-                    ),
-                    ToolContext(
-                        VAULT,
-                        days.map { entry(it.value) },
-                        "which notes are about meetings?",
-                        null
-                    )
-                ).forModel
+            replyOf(
+                search,
+                ToolContext(
+                    VAULT,
+                    days.map { entry(it.value) },
+                    "which notes are about meetings?",
+                    null
+                ),
+                SearchTool.QUERY to query
+            )
         }
 
         assertEquals(

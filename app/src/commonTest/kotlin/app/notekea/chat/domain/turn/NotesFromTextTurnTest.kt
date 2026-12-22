@@ -7,6 +7,8 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -44,16 +46,10 @@ class NotesFromTextTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"write","skill":"none"}"""
-
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("write")
                 asked.startsWith("You split a text into notes") -> NOTES
-
-                asked.startsWith(
-                    CALLS
-                ) && calls++ == 0 -> """{"tool":"notes_from_text","folder":"Garden"}"""
-
-                asked.startsWith(CALLS) -> """{"tool":"propose","summary":"Two notes in Garden."}"""
-
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> """{"tool":"notes_from_text","folder":"Garden"}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"propose","summary":"Two notes in Garden."}"""
                 else -> ""
             }
         }
@@ -79,8 +75,6 @@ class NotesFromTextTurnTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
-
         const val PASTED = "Tomatoes want six hours of sun and deep watering twice a week.\n\n" +
             "Compost needs greens and browns in equal parts, turned every two weeks."
 

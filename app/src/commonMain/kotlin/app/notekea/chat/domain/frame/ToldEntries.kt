@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.time.CalendarDate
 
@@ -82,13 +83,12 @@ internal object ToldEntries {
         val open = entries.filterNot(::isTicked)
         if (open.size == 1 && !isDoneMarked) return open
 
-        val day = today?.let { DAY.find(it) } ?: return entries
-        val (year, month, date) = day.destructured
+        val day = today?.let { CalendarDate.ISO_DAY.find(it) }?.value ?: return entries
 
         val isNew = TIME.containsMatchIn(task) ||
             DatePhrases.of(
                 phrase = task,
-                today = CalendarDate(year.toInt(), month.toInt(), date.toInt())
+                today = CalendarDate.ofIso(day)
             ) != null
 
         val coming = entries.filter { entry ->
@@ -97,7 +97,7 @@ internal object ToldEntries {
                 .map { it.value }
                 .toList()
 
-            dates.isEmpty() || dates.any { it >= day.value }
+            dates.isEmpty() || dates.any { it >= day }
         }
 
         return if (isNew && coming.size == 1) coming else entries
@@ -111,11 +111,10 @@ internal object ToldEntries {
     }
 
     private val ISO = Regex("\\b\\d{4}-(\\d{2})-\\d{2}\\b")
-    private val DAY = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
 
     // A time of day, on a 24-hour or a 12-hour clock: "17:00", "5pm", "10 a.m.".
     private val TIME = Regex(
-        "(?<![\\p{L}\\p{N}])\\d{1,2}(?::\\d{2})?\\s?[ap]\\.?m\\.?(?!\\p{L})|\\b\\d{1,2}:\\d{2}\\b",
+        "${WholeWord.START}\\d{1,2}(?::\\d{2})?\\s?[ap]\\.?m\\.?(?!\\p{L})|\\b\\d{1,2}:\\d{2}\\b",
         RegexOption.IGNORE_CASE
     )
 

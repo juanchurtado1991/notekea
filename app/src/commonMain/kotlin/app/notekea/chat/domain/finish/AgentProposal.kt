@@ -2,8 +2,8 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.PlannedStep
 
-/** How an agent's turn ends: the changes it proposes as [steps], or, when nothing is to change, its [summary]. */
+/** The changes a turn proposes, and the line that tells of them on their card. */
 data class AgentProposal(
-    val summary: String? = null,
-    val steps: List<PlannedStep> = emptyList()
+    val steps: List<PlannedStep>,
+    val summary: String = ""
 )

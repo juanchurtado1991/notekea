@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
@@ -18,17 +18,12 @@ class DaysToolTest {
         CalendarDate(2026, 11, 11)
     )
 
-    private suspend fun said(from: String, to: String): String = DaysTool()
-        .run(
-            ToolCall(
-                DaysTool.NAME,
-                mapOf(
-                    "from" to from,
-                    "to" to to
-                )
-            ),
-            context
-        ).forModel
+    private suspend fun said(from: String, to: String): String = replyOf(
+        DaysTool(),
+        context,
+        "from" to from,
+        "to" to to
+    )
 
     // Dev, 2026-11-25: "days until the ledger cutover" was answered "the notes do not hold today's date".
     @Test

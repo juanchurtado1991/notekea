@@ -1,20 +1,14 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,31 +16,16 @@ import kotlin.test.assertEquals
 /** Cards study the note whole: an entry left open holds back no cards, and still holds back a changed line. */
 class UnsettledEndTest {
     private fun stateOf(step: PlannedStep): TurnState {
-        val state = TurnState(
+        val state = RulesOfApp.stateOf(
             TASK,
-            ActionContext("2026-12-13"),
-            "",
-            ToolRegistry(listOf(ProposeTool())),
-            TurnSetup.contextOf(
-                TASK,
-                VAULT,
-                emptyList(),
-                "2026-12-13",
-                emptyList(),
-                null
-            ),
-            ContextBudget(
-                FakeLlmEngine(),
-                TOKENS,
-                "",
-                0
-            ),
+            listOf(ProposeTool()),
             frame = TaskFrame(
                 listOf(FrameTarget(ARE_PAS, INGREDIENTS)),
                 FrameCount.ONE,
                 listOf(ARE_PAS)
             ),
-            kind = WorkKind.WRITE
+            kind = WorkKind.WRITE,
+            today = "2026-12-13"
         )
 
         state.turn.work.change(step)
@@ -79,7 +58,6 @@ class UnsettledEndTest {
     private companion object {
         const val TASK = "hazme tarjetas de estudio de la receta de arepas"
         const val NOTE = "Recipes/Arepas"
-        const val TOKENS = 4_096
         val ARE_PAS = RelativePath("Recipes/Arepas.md")
         val INGREDIENTS = listOf("2 cups of pre-cooked corn flour", "2½ cups of warm water", "1 teaspoon of salt")
     }

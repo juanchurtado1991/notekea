@@ -23,17 +23,20 @@ internal object MadeCalls {
     ) {
         val key = state.tools.keyOf(call, state.turn)
 
+        // A name several notes share, asked again, counts as made again, or the same append to "Ideas" is made over
+        // and over. Not made: called once more as the path of the one at the root, it is a new call.
+        if (shared != null) {
+            val isAgain = !state.told.add("$NOT_MADE$key")
+            if (isAgain) state.repeated += key
+            state.found += sharedOf(call, target, shared, isAgain)
+            return
+        }
+
         // A change another one took the place of is not in the proposal: made again it goes back in, once, or two of
         // them would take turns: three books appended, then two, then the three again would leave two.
         val isBack = key in state.replaced && state.told.add("$BACK$key")
         val isNew = state.made.add(key) || isBack
         if (!isNew) state.repeated += key
-
-        // A shared name asked again counts as made again, or the same append to "Ideas" is made over and over.
-        if (shared != null) {
-            state.found += sharedOf(call, target, shared, isNew)
-            return
-        }
 
         // A change asked again is in the proposal already: the next one, or the end, is what is left.
         val isChange = tool.effect == ToolEffect.PROPOSES
@@ -115,11 +118,11 @@ internal object MadeCalls {
         call: ToolCall,
         target: String,
         shared: String,
-        isNew: Boolean
-    ): Found = if (isNew) {
-        Found(shared, FoundOrigin.SHARED)
-    } else {
+        isAgain: Boolean
+    ): Found = if (isAgain) {
         Found("(${call.name} $target $AGAIN $shared", FoundOrigin.MADE_AGAIN)
+    } else {
+        Found(shared, FoundOrigin.SHARED)
     }
 
     // A read made again whose result is kept aside is shown it whole again; any other call made again is told so.

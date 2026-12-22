@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.lookup
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -31,19 +31,16 @@ class LongNoteTest {
             "The Client owns the data. The Provider returns it within 15 days of the end.\n\n" +
             "## 10. Notices\n\nNotices are sent by post."
 
-        val said = read
-            .run(
-                ToolCall(
-                    ReadTool.NAME,
-                    mapOf(ReadTool.NOTE to "Service agreement")
-                ),
-                ToolContext(
-                    VAULT,
-                    listOf(entry(path.value)),
-                    "who owns the data in the service agreement?",
-                    null
-                )
-            ).forModel
+        val said = replyOf(
+            read,
+            ToolContext(
+                VAULT,
+                listOf(entry(path.value)),
+                "who owns the data in the service agreement?",
+                null
+            ),
+            ReadTool.NOTE to "Service agreement"
+        )
 
         assertEquals(
             listOf(true, true, false),
@@ -52,6 +49,16 @@ class LongNoteTest {
                 "- The Client owns the data. The Provider returns it within 15 days of the end." in said,
                 "- Notices are sent by post." in said
             )
+        )
+    }
+
+    @Test
+    fun `a paragraph writes the task's word with or without its accents`() {
+        val rest = "La garantía cubre dos años.\n\nEl envío es gratis."
+
+        assertEquals(
+            true,
+            "- La garantía cubre dos años.\n" in LongNote.restOf(rest, "que dice la garantia?", 0)
         )
     }
 }

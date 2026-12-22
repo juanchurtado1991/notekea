@@ -2,6 +2,7 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.TableRow
+import app.notekea.core.notes.domain.RelativePath
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -16,7 +17,7 @@ internal object TableSums {
      */
     fun of(text: String, note: String, found: List<String>): String? {
         val row = text.lines().firstNotNullOfOrNull { TableRow.cellsOf(it) } ?: return null
-        val name = note.substringAfterLast(delimiter = '/').removeSuffix(".md")
+        val name = RelativePath(note).nameWithoutExtension
         val read = "read \"$name\""
 
         val table = found

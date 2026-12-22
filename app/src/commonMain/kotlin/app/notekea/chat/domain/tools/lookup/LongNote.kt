@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.chat.domain.tools.reading.TextOutline
+import app.notekea.core.domain.StringPatterns
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * What a long note holds after the part a read shows: its headings and the paragraphs that write the task's words, so
@@ -43,21 +45,20 @@ internal object LongNote {
     // The paragraphs that write the task's rarest words, in the note's order: a word every paragraph writes
     // ("agreement" in a contract) tells none apart, so each word counts for less the more paragraphs write it.
     private fun writingOf(rest: String, task: String): List<String> {
-        val words = NOT_WORD
-            .split(input = task.lowercase())
-            .filter { it.length >= MIN_WORD }
+        val words = TextFolder
+            .words(task, MIN_WORD)
             .map { it.removeSuffix("s") }
             .distinct()
 
         val paragraphs = rest
-            .split(BLANK_LINE)
+            .split(StringPatterns.PARAGRAPH_BREAK)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-        val lowered = paragraphs.map { it.lowercase() }
+        val folded = paragraphs.map { TextFolder.fold(it) }
 
         val weights = words.associateWith { word ->
-            lowered
+            folded
                 .count {
                     word in it
                 }.takeIf { it > 0 }
@@ -67,7 +68,7 @@ internal object LongNote {
                 ?: 0.0
         }
 
-        val best = lowered
+        val best = folded
             .mapIndexed { index, paragraph ->
                 index to words.sumOf {
                     if (it in paragraph) weights.getValue(it) else 0.0
@@ -92,6 +93,4 @@ internal object LongNote {
     private const val PARAGRAPH_CHARS = 700
     private const val CHARS = 2_000
     private const val MIN_WORD = 4
-    private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
-    private val BLANK_LINE = Regex("\\n\\s*\\n")
 }

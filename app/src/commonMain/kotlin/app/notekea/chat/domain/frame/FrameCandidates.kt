@@ -68,9 +68,7 @@ internal object FrameCandidates {
         val named = FrameWords.of(candidate.path.nameWithoutExtension)
 
         // Personal/Mantenimiento and Taller/Mantenimiento tell no one which is the van's.
-        val says = FrameWords.of(text = title).any { word ->
-            named.none { FrameWords.isSame(it, word) }
-        }
+        val says = FrameWords.of(text = title).any { !FrameWords.holds(named, it) }
 
         return if (says) "$path ($title)" else path
     }
@@ -108,9 +106,7 @@ internal object FrameCandidates {
         val named = markdown.filter { path ->
             val title = path.bare()
 
-            FrameWords.of(text = title).any { word ->
-                words.any { FrameWords.isSame(it, word) }
-            }
+            FrameWords.of(text = title).any { FrameWords.holds(words, it) }
         }
 
         // The notes a name the task writes names come first: in "add to Callum's note … office hours", note and
@@ -122,9 +118,7 @@ internal object FrameCandidates {
             }
 
         val (byName, byWord) = named.partition { path ->
-            FrameWords.of(text = path.nameWithoutExtension).any { word ->
-                names.any { FrameWords.isSame(it, word) }
-            }
+            FrameWords.of(text = path.nameWithoutExtension).any { FrameWords.holds(names, it) }
         }
 
         val picked = (first + byName + byWord + found)
@@ -219,9 +213,7 @@ internal object FrameCandidates {
     private fun touches(
         line: String,
         words: Set<String>
-    ): Boolean = FrameWords.of(text = line).any { word ->
-        words.any { FrameWords.isSame(it, word) }
-    }
+    ): Boolean = FrameWords.of(text = line).any { FrameWords.holds(words, it) }
 
     private const val MOST = 10
     private const val NAMESAKES = 4

@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -23,21 +23,18 @@ class TallyScopeTest {
 
     private val tally = TallyTool(NoteTextCache(store))
 
-    private suspend fun said(items: String, how: String = "sum"): String = tally
-        .run(
-            call = ToolCall(
-                TallyTool.NAME,
-                mapOf("how" to how, "items" to items)
-            ),
-            context = ToolContext(
-                VAULT,
-                listOf(home, trip).map { entry(it.value) },
-                "how much did the house cost?",
-                home,
-                scope = setOf(home)
-            )
-        ).forModel
-        .substringBefore(".")
+    private suspend fun said(items: String, how: String = "sum"): String = replyOf(
+        tally,
+        ToolContext(
+            VAULT,
+            listOf(home, trip).map { entry(it.value) },
+            "how much did the house cost?",
+            home,
+            scope = setOf(home)
+        ),
+        "how" to how,
+        "items" to items
+    ).substringBefore(".")
 
     @Test
     fun `a figure written only outside the notes the question is asked of is refused`() = runTest {
@@ -52,19 +49,17 @@ class TallyScopeTest {
     fun `a difference is of two figures, more are told to be worked out as one expression`() = runTest {
         assertEquals(
             true,
-            "(a + b) - (c + d)" in tally
-                .run(
-                    ToolCall(
-                        TallyTool.NAME,
-                        mapOf("how" to "difference", "items" to "120 | Plumber\n45 | Lunch\n45 | Lunch")
-                    ),
-                    ToolContext(
-                        VAULT,
-                        emptyList(),
-                        "how much is left?",
-                        null
-                    )
-                ).forModel
+            "(a + b) - (c + d)" in replyOf(
+                tally,
+                ToolContext(
+                    VAULT,
+                    emptyList(),
+                    "how much is left?",
+                    null
+                ),
+                "how" to "difference",
+                "items" to "120 | Plumber\n45 | Lunch\n45 | Lunch"
+            )
         )
     }
 }

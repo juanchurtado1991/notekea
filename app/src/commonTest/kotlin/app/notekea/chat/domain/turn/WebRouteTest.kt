@@ -14,6 +14,9 @@ import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -87,8 +90,8 @@ class WebRouteTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"$work","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of(work)
                 }
 
                 asked == WordsQuestions.BUYING.system -> {
@@ -105,7 +108,7 @@ class WebRouteTest {
                     }
                 }
 
-                asked.startsWith(CALLS) -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     left.removeFirstOrNull() ?: ANSWER
                 }
 
@@ -126,11 +129,6 @@ class WebRouteTest {
             null
         ).toList()
     }
-
-    private fun callPrompts(): List<String> = engine
-        .generated
-        .filter { it.first().text.startsWith(CALLS) }
-        .map { it.last().text }
 
     // The Costa Rica bug: told to ask where the person lives, the question was held as "never searched".
     @Test
@@ -192,7 +190,7 @@ class WebRouteTest {
             listOf(false, false),
             listOf(
                 WebSearchTool.NAME in schema,
-                callPrompts().any {
+                engine.loopTasks().any {
                     "nothing was searched" in it
                 }
             )
@@ -200,7 +198,6 @@ class WebRouteTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val ANSWER = """{"tool":"answer","text":"Done."}"""
     }
 }

@@ -2,7 +2,6 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
-import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
@@ -11,19 +10,13 @@ import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.presentation.model.AgentMoveLine
-import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,29 +52,7 @@ class ChatReopenedTest : ViewModelTestBase() {
         null
     )
 
-    private fun TestScope.started(): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            history,
-            FakeTextClipboard()
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(emptyList()))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-
-        return viewModel
-    }
-
-    private fun TestScope.ask(viewModel: ChatViewModel, question: String) {
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
-    }
+    private fun TestScope.started(): ChatViewModel = ready(chatViewModel(engine, history = history), emptyList())
 
     @Test
     fun `a chat opened again shows what it looked up and how its proposal ended, and keeps them`() =

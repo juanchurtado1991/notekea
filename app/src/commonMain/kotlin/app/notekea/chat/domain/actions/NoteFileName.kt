@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.actions
 
 import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A note's title as its file's name: the characters no system allows in one are left out. One rule for the plan's
@@ -16,16 +17,18 @@ object NoteFileName {
         .trim()
         .ifEmpty { UNTITLED }
 
+    /** Where a new note of [title] is written in [folder], the vault's root when there is none. */
+    fun pathIn(title: String?, folder: RelativePath?): RelativePath =
+        (folder ?: RelativePath.ROOT).child(of(title) + RelativePath.MARKDOWN_EXTENSION)
+
+    /** The index note of [folder], named as it. */
+    fun indexIn(folder: RelativePath): RelativePath = folder.child(folder.name + RelativePath.MARKDOWN_EXTENSION)
+
     /**
      * The name a rename to [title] gives, as a new note's is made, without the ".md" the rename adds itself: "Ideas.md"
      * is not "Ideas.md.md", and a name the writer refuses fails before Do it.
      */
     fun renamed(title: String): String {
-        val trimmed = title.trim()
-        val isMarkdown = trimmed.endsWith(MARKDOWN, true)
-        val name = if (isMarkdown) trimmed.dropLast(MARKDOWN.length) else trimmed
-        return of(name)
+        return of(RelativePath.withoutMarkdownExtension(title.trim()))
     }
-
-    private const val MARKDOWN = ".md"
 }

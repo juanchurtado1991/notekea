@@ -7,6 +7,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -37,12 +38,7 @@ class UnaskedChangeTest {
         tool: ChangeTool,
         context: ToolContext,
         arguments: Map<String, String>
-    ): String = tool
-        .run(
-            call = ToolCall(tool.name, arguments),
-            context = context
-        ).forModel
-        .substringBefore(".")
+    ): String = replyOf(tool, context, arguments).substringBefore(".")
 
     @Test
     fun `a task is not added where the task asks to tag, each time it is tried, and is where it asks for one`() =

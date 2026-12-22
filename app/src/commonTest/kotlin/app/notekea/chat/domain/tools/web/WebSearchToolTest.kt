@@ -4,7 +4,6 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.web.domain.WebResult
@@ -51,12 +50,10 @@ class WebSearchToolTest {
             assertEquals(
                 listOf(
                     listOf("tomato greenhouse watering" to "CO"),
-                    ToolOrigin.UNTRUSTED,
                     true
                 ),
                 listOf(
                     sent,
-                    result.origin,
                     "fao.org" in result.forModel
                 )
             )

@@ -22,7 +22,6 @@ data class ActionStep(
     val value: String? = null,
     val tag: String? = null,
     val due: String? = null,
-    val period: String? = null,
     val panel: String? = null,
     val theme: String? = null,
     val request: String? = null,

@@ -7,9 +7,12 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
@@ -19,7 +22,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 /** The app's own rules, and a turn to ask them of. */
 internal object RulesOfApp {
     private const val TODAY = "2026-12-16"
-    private const val TOKENS = 4_096
 
     private val guide = VaultGuide(NoteTextCache(FakeNoteContentStore()))
 
@@ -35,28 +37,31 @@ internal object RulesOfApp {
         notes: List<NoteEntry> = emptyList(),
         frame: TaskFrame? = null,
         isWeb: Boolean = false,
-        words: WordsReader? = null
+        words: WordsReader? = null,
+        kind: WorkKind? = null,
+        today: String = TODAY,
+        tokens: Int = 4_096
     ): TurnState = TurnState(
-        task,
-        ActionContext(TODAY),
+        ActionContext(today),
         "",
         ToolRegistry(tools),
-        TurnSetup.contextOf(
-            task,
+        ToolContext(
             VAULT,
             notes,
-            TODAY,
-            emptyList(),
+            task,
             null,
+            CalendarDate.ofIso(today),
+            TurnSetup.countryOf(task, emptyList()),
+            frame = frame,
+            routed = kind,
             words = words
         ),
         ContextBudget(
             FakeLlmEngine(),
-            TOKENS,
+            tokens,
             "",
             0
         ),
-        frame = frame,
         isWeb = isWeb
     )
 }

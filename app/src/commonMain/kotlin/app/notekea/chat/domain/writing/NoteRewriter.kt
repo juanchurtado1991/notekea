@@ -36,8 +36,7 @@ internal class NoteRewriter(
         if (note == null) throw ComposeProblem(ActionProblem.UnknownNote(name))
 
         val body = noteTextCache
-            .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
-            ?.body
+            .bodyOf(vaultPath, note)
             ?.takeIf { it.isNotBlank() }
             ?: throw ComposeProblem(ActionProblem.NothingToRead(listOf(name)))
 

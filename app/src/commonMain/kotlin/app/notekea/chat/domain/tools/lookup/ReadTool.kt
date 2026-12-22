@@ -11,7 +11,6 @@ import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.chat.domain.writing.ReadNote
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A note's text with that of its attached documents; what a turn reads is what a note it writes is written from. A note
@@ -35,8 +34,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     // A note read is listed by its path in the vault ("Read Recipes/Arepas"), however the model named it.
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
-        val named = call.text(NOTE)
-
         // A section is another read: the same note read by two of its sections is not a call made twice.
         val section = call
             .text(name = SECTION)
@@ -44,7 +41,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ?.let { " › $it" }
             .orEmpty()
 
-        return (context.pathOf(named) ?: named) + section
+        return context.shownName(call.text(NOTE)) + section
     }
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
@@ -67,10 +64,10 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             return sectionOf(read.text, section, shown)
         }
 
-        val properties = NoteProperties.of(note = note).joinToString("") { "$it\n" }
+        val properties = NoteProperties.linesOf(note)
 
         // Counted here, not by the model, which counts "how many words does Arepas have?" differently each time.
-        val words = WORDS.findAll(read.text).count()
+        val words = TextOutline.wordsIn(read.text)
 
         val more = if (read.text.length > NOTE_CHARS) {
             "\n(Its first $NOTE_CHARS of ${read.text.length} characters. A write_from_notes step that names " +
@@ -164,7 +161,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         const val NOTE = "note"
         const val SECTION = "section"
         private const val SECTION_CHARS = 6_000
-        private val WORDS = Regex("[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*")
         private const val NO_TEXT = "nothing found: this note holds no text to work from."
         private const val NOTE_CHARS = 2_500
     }

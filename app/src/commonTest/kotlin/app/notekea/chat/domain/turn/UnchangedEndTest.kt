@@ -1,17 +1,14 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -20,7 +17,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /** A turn that added no change never says it made one. */
 class UnchangedEndTest {
@@ -49,8 +45,8 @@ class UnchangedEndTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(CALLS) -> PROPOSE
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                asked.startsWith(LOOP_PROMPT) -> PROPOSE
                 else -> SAID
             }
         }
@@ -74,7 +70,6 @@ class UnchangedEndTest {
 
     private companion object {
         const val SAID = "I could not change the rating."
-        const val CALLS = "You work on a task in the person's notes"
         const val PROPOSE = """{"tool":"propose","summary":"Lowered the rating of Sapiens to 3."}"""
     }
 }

@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.context
 
+import app.notekea.core.domain.StringPatterns
+
 /**
  * A step's result cut into the parts [StepMemory] keeps: its first line (what was called, on what) and then its
  * paragraphs, joined up to [MOST_CHARS] and a longer one cut there. The same result always gives the same parts.
@@ -12,7 +14,7 @@ object StepChunks {
         val paragraphs = lines
             .drop(n = 1)
             .joinToString(separator = "\n")
-            .split(PARAGRAPH)
+            .split(StringPatterns.PARAGRAPH_BREAK)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .flatMap { it.chunked(MOST_CHARS) }
@@ -34,7 +36,6 @@ object StepChunks {
         .orEmpty()
         .take(MOST_HEADING)
 
-    private val PARAGRAPH = Regex("\\n\\s*\\n")
     private const val MOST_CHARS = 700
     private const val MOST_HEADING = 120
 }

@@ -14,7 +14,7 @@ import app.notekea.core.notes.domain.RelativePath
 internal object NewNoteFolder {
     /** [step] placed, when it creates a note and names no folder; as it is otherwise. */
     fun placed(step: PlannedStep, context: ToolContext): PlannedStep {
-        val isUnplaced = step.kind in NOTES && step[ActionField.FOLDER] == null
+        val isUnplaced = step.kind in ActionKind.NEW_NOTES && step[ActionField.FOLDER] == null
         if (!isUnplaced) return step
 
         val folder = context.newNotes
@@ -77,6 +77,4 @@ internal object NewNoteFolder {
     private fun hasTag(note: NoteEntry, tag: String): Boolean = note.allTags.any {
         it.equals(tag, true)
     }
-
-    private val NOTES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
 }

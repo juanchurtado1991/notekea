@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.language.SpokenLanguage
-import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -22,11 +22,9 @@ internal object KeptSentences {
         if (isTranslated) return emptyList()
 
         val kept = wordsOf(written).toSet()
-        val fences = FenceTracker()
 
-        return body
-            .lines()
-            .filterNot { fences.read(it) }
+        return MarkdownCode
+            .linesOutsideFences(body)
             .flatMap { it.split(SENTENCE_END) }
             .map { it.trim() }
             .filter { sentence ->

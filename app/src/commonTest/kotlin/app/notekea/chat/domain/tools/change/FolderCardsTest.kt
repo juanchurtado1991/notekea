@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -13,17 +13,16 @@ import kotlin.test.assertEquals
 class FolderCardsTest {
     private val notes = listOf(entry("Desserts/Flan.md"), entry("Recipes/Arepas.md"))
 
-    private suspend fun said(task: String, arguments: Map<String, String>): String = ChangeTools
-        .makeCards
-        .run(
-            ToolCall(ChangeTools.makeCards.name, arguments),
-            ToolContext(
-                VAULT,
-                notes,
-                task,
-                RelativePath("Recipes/Arepas.md")
-            )
-        ).forModel
+    private suspend fun said(task: String, arguments: Map<String, String>): String = replyOf(
+        ChangeTools.makeCards,
+        ToolContext(
+            VAULT,
+            notes,
+            task,
+            RelativePath("Recipes/Arepas.md")
+        ),
+        arguments
+    )
 
     @Test
     fun `a folder the task does not write is asked about, never the open note's cards`() = runTest {

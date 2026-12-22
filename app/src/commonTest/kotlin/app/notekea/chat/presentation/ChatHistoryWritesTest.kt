@@ -1,20 +1,15 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatHistoryStore
-import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.conversation.Conversation
-import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.core.embedding.domain.FakeTextEmbedder
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,7 +19,7 @@ import kotlin.test.assertEquals
 class ChatHistoryWritesTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine().apply {
         reply = { messages ->
-            if (messages.first().text.startsWith(ROUTER)) TALK else "Hola."
+            if (messages.first().text.startsWith(ROUTER_PROMPT)) TALK else "Hola."
         }
     }
 
@@ -70,26 +65,12 @@ class ChatHistoryWritesTest : ViewModelTestBase() {
     }
 
     private fun TestScope.asked() {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            history,
-            FakeTextClipboard()
-        )
-
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        viewModel.onIntent(ChatIntent.OnQuestionChange("hola"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        val viewModel = ready(chatViewModel(engine, history = history))
+        ask(viewModel, "hola")
     }
 
     private companion object {
-        const val ROUTER = "You say how a request"
-        const val TALK = """{"work":"talk","skill":"none"}"""
+        val TALK = RouteReply.of("talk")
         const val SLOW_MILLIS = 1_000L
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.sources.FoundSource
@@ -21,6 +20,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
@@ -62,11 +62,7 @@ internal fun ChatFoundSources(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Text(
-                replyString(Res.string.chat_sources_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(replyString(Res.string.chat_sources_hint))
 
             sources.forEach { source ->
                 SourceRow(
@@ -85,11 +81,9 @@ internal fun ChatFoundSources(
                 val omittedLine = replyString(Res.string.chat_sources_omitted, omitted)
                 val left = if (omitted > 0) omittedLine else ""
 
-                Text(
+                NotekeaMutedText(
                     left,
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Modifier.weight(1f)
                 )
 
                 NotekeaButton(
@@ -128,12 +122,9 @@ private fun SourceRow(
                 replyString(Res.string.chat_sources_new, source.result.domain)
             }
 
-            Text(
+            NotekeaMutedText(
                 site,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 1
             )
         }
 

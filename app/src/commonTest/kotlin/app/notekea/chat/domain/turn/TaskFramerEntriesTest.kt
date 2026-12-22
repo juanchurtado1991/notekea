@@ -5,6 +5,8 @@ import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
+import app.notekea.chat.domain.frame.candidate
+import app.notekea.chat.domain.frame.framed
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -17,32 +19,12 @@ class TaskFramerEntriesTest {
 
     private val framer = TaskFramer(engine, GhostModelJson())
 
-    private fun candidate(
-        path: String,
-        entries: List<String>,
-        headings: Map<String, String> = emptyMap()
-    ) = FrameCandidates.Candidate(
-        RelativePath(path),
-        "",
-        entries,
-        headings = headings
-    )
-
     // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>
-    ): TaskFrame? {
-        engine.reply = { messages -> replies[messages.first().text].orEmpty() }
-
-        return framer.frameOf(
-            task,
-            candidates,
-            emptyList(),
-            true
-        )
-    }
+    ): TaskFrame? = framer.framed(engine, task, candidates, replies)
 
     // The 12B's blind pool, seed 10, 2026-11-29: "pasa la cita al miércoles que viene" was settled on the one cita
     // the model marked, of three, though the task writes no word of it beyond the note's name.

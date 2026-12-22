@@ -7,10 +7,10 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -51,17 +51,13 @@ class NewNoteOfTargetTest {
         context: ToolContext,
         notes: String,
         tool: ChangeTool = ChangeTools.writeNote
-    ): String {
-        val call = ToolCall(
-            tool.name,
-            mapOf("title" to "Budget Summary", "notes" to notes, "text" to "the totals")
-        )
-
-        return tool
-            .run(call = call, context = context)
-            .forModel
-            .substringBefore(".")
-    }
+    ): String = replyOf(
+        tool,
+        context,
+        "title" to "Budget Summary",
+        "notes" to notes,
+        "text" to "the totals"
+    ).substringBefore(".")
 
     // Held-out 2 again (2026-12-16): the frame meant no note, and the total asked of the table was a note of its own.
     @Test

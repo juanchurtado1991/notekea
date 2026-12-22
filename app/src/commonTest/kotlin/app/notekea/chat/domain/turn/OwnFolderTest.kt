@@ -6,6 +6,9 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -39,8 +42,8 @@ class OwnFolderTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                !asked.startsWith(CALLS) -> "no"
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                !asked.startsWith(LOOP_PROMPT) -> "no"
                 calls++ == 0 -> """{"tool":"read","note":"Notekea/Memory"}"""
                 else -> """{"tool":"answer","text":"Done."}"""
             }
@@ -56,7 +59,7 @@ class OwnFolderTest {
 
         val read = engine
             .generated
-            .filter { it.first().text.startsWith(CALLS) }[1]
+            .filter { it.isLoopCall() }[1]
             .last()
             .text
 
@@ -64,9 +67,5 @@ class OwnFolderTest {
             false,
             "ghost.dev" in read
         )
-    }
-
-    private companion object {
-        const val CALLS = "You work on a task in the person's notes"
     }
 }

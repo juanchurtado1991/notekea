@@ -23,8 +23,10 @@ import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
+import app.notekea.shell.data.ChatRunnerFixture
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
+import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.tasks.domain.ListTasksUseCase
 import app.notekea.tasks.domain.SetTaskDoneUseCase
 import app.notekea.tree.data.VaultFolderTrash
@@ -77,11 +79,15 @@ internal object ProbeRunner {
                 SetPropertyUseCase(store, apply),
                 AddTagUseCase(store, SetPropertyUseCase(store, apply)),
                 cache,
-                JetBrainsMarkdownLinkFinder(),
+                scanner,
+                settings,
                 calendar,
-                Clock.System
+                Clock.System,
+                JetBrainsMarkdownLinkFinder()
             ),
-            FakeAppearanceStore()
+            FakeAppearanceStore(),
+            ChatRunnerFixture.noDefaults(),
+            ChatVaultChanges()
         )
     }
 }

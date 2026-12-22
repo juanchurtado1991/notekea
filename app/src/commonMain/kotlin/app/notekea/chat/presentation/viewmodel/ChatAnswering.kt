@@ -2,6 +2,7 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.loop.web.WebAsked
+import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 
@@ -12,6 +13,7 @@ import app.notekea.chat.presentation.model.ChatEntry
 internal class ChatAnswering(
     private val keeping: ChatKeeping,
     private val agent: ChatAgent,
+    private val router: TurnRouter,
     private val replies: ChatReplies,
     private val host: ChatHost
 ) {
@@ -26,25 +28,19 @@ internal class ChatAnswering(
         // Stopped or failed as much as ended, a turn that made no card of its own leaves the card it replaced
         // waiting, as it was: left Replaced, it would have no Do it and be kept as cancelled.
         try {
-            val reply = agent.takeOver(
-                id,
+            val request = AgentRequest(
+                entry,
                 asked,
-                entry.question,
-                host.notes,
                 history,
                 keeping.lastNotesBefore(id),
                 keeping.lastPropertiesBefore(id),
+                if (asked != task) stepsBefore(id, ActionStatus.DONE) else emptyList(),
+                if (replaced != null) stepsBefore(id, ActionStatus.REPLACED) else emptyList(),
                 openNote,
-                notesOf(entry.scope, host.notes, openNote),
-                stepsBefore(id = id, status = ActionStatus.DONE)
-                    .takeIf {
-                        asked != task
-                    }.orEmpty(),
-                replaced
-                    ?.let {
-                        stepsBefore(id, ActionStatus.REPLACED)
-                    }.orEmpty()
+                notesOf(entry.scope, host.notes, openNote)
             )
+
+            val reply = agent.takeOver(request)
 
             if (reply != null) {
                 val steps = replies.stepsFor(
@@ -63,8 +59,8 @@ internal class ChatAnswering(
 
     // The card [replaced] waiting again when the turn of entry [id] made none to take its place; the history kept so.
     private fun restoreUncarded(id: Long, replaced: Long) {
-        val made = host.state.value.entries
-            .firstOrNull { it.id == id }
+        val made = host.state.value
+            .entryOf(id)
             ?.action
         if (made?.status == ActionStatus.PROPOSED) return
         val isRestored = markOf(replaced, ActionStatus.REPLACED, ActionStatus.PROPOSED)
@@ -84,7 +80,7 @@ internal class ChatAnswering(
 
         val asked = searchedOf(task, earlier)
             ?: savedOf(task, earlier)
-            ?: agent.requestOf(task, going?.task)
+            ?: router.requestOf(task, going?.task)
 
         if (asked != task) host.update(entry.id) { it.copy(task = asked) }
         return asked
@@ -102,14 +98,14 @@ internal class ChatAnswering(
     // for the web, yet taken as the offer's answer: else the notes are searched again.
     private suspend fun searchedOf(task: String, earlier: ChatEntry?): String? {
         val offering = earlier?.takeIf { it.canSearchWeb } ?: return null
-        val isTaken = agent.isSearchTaken(task, offering.task)
+        val isTaken = router.isSearchTaken(task, offering.task)
         return WebAsked.offerOf(question = offering.task).takeIf { isTaken }
     }
 
     // The request Save as note words for [earlier]'s answer, when [task] asks to keep it; else null.
     private suspend fun savedOf(task: String, earlier: ChatEntry?): String? {
         val kept = earlier?.takeIf { SavedAnswer.isKeepable(it) } ?: return null
-        val isAsked = agent.isSaveAsked(task, kept.answer)
+        val isAsked = router.isSaveAsked(task, kept.answer)
         return SavedAnswer.requestOf(request = task, entry = kept).takeIf { isAsked }
     }
 

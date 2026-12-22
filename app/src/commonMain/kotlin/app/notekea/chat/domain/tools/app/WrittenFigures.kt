@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.app
 
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * Every line that writes a word, with its figure, and their total, gathered by the app so the model neither finds nor
@@ -15,11 +16,7 @@ internal object WrittenFigures {
         texts: List<Pair<String, String>>,
         task: String = ""
     ): String? {
-        val words = word
-            .lowercase()
-            .split(NOT_WORD)
-            .filter { it.length >= MIN_WORD }
-
+        val words = TextFolder.words(word, MIN_WORD)
         if (words.isEmpty()) return null
 
         val lines = texts.flatMap { (note, text) ->
@@ -56,21 +53,16 @@ internal object WrittenFigures {
     // The lines a word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
     // day's spending (T5, 211.5 for 210). The first word of the task some figure lines write and some do not.
     private fun partOf(figures: List<Line>, task: String, words: List<String>): String {
-        val asked = task
-            .lowercase()
-            .split(NOT_WORD)
-            .filter {
-                it.length >= MIN_TASK_WORD &&
-                    it !in words &&
-                    it !in COMMON
-            }
+        val asked = TextFolder
+            .words(task, MIN_TASK_WORD)
+            .filter { it !in words && it !in COMMON }
 
         val (word, picked) = asked
             .asSequence()
             .map { candidate ->
                 candidate to figures.filter {
-                    val under = it.heading?.lowercase().orEmpty()
-                    candidate in it.text.lowercase() || candidate in under
+                    val under = TextFolder.fold(it.heading.orEmpty())
+                    candidate in TextFolder.fold(it.text) || candidate in under
                 }
             }.firstOrNull { (_, picked) ->
                 picked.isNotEmpty() && picked.size < figures.size
@@ -102,7 +94,7 @@ internal object WrittenFigures {
             }.drop(1)
 
         return text.lines().mapIndexedNotNull { index, line ->
-            val folded = line.lowercase()
+            val folded = TextFolder.fold(line)
 
             val isWritten = !LineMarks.of(line).isHeading && words.all {
                 it in folded
@@ -155,9 +147,7 @@ internal object WrittenFigures {
     private const val LINE_CHARS = 160
     private const val NUMBER = "\\d[\\d.,]*\\d|\\d"
 
-    private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
-
-    // Words of a question that pick out no lines: "how much did I spend in total".
+    // Words of a question, folded, that pick out no lines: "how much did I spend in total".
     private val COMMON = setOf(
         "what",
         "much",
@@ -182,11 +172,8 @@ internal object WrittenFigures {
         "spend",
         "spent",
         "points",
-        "cuánto",
         "cuanto",
-        "cuántos",
         "cuantos",
-        "cuántas",
         "cuantas",
         "suma",
         "nota",
@@ -194,7 +181,6 @@ internal object WrittenFigures {
         "todo",
         "todos",
         "todas",
-        "gasté",
         "gaste",
         "tengo",
         "para",

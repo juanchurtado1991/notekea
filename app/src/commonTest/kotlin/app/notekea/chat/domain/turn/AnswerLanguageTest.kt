@@ -6,6 +6,8 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -39,10 +41,10 @@ class AnswerLanguageTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
                 asked.startsWith("Say how much of what the task asks") -> """{"holds":"all"}"""
                 asked.startsWith(WRITE) -> "Sí, está en GitHub."
-                !asked.startsWith(CALLS) -> "no"
+                !asked.startsWith(LOOP_PROMPT) -> "no"
                 calls++ == 0 -> """{"tool":"read","note":"Ghost"}"""
                 else -> """{"tool":"answer","text":"Sí."}"""
             }
@@ -66,7 +68,6 @@ class AnswerLanguageTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val WRITE = "Write the answer to the task"
     }
 }

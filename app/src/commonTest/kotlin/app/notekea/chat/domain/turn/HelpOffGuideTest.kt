@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -39,7 +40,7 @@ class HelpOffGuideTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
+                asked.startsWith(ROUTER_PROMPT) -> {
                     """{"work":"help"}"""
                 }
 

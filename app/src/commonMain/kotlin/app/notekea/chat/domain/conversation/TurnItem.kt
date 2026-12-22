@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.conversation
 
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.chat.domain.writing.ReadPage
 
 /**
@@ -14,12 +13,6 @@ sealed interface TurnItem {
         val name: String,
         val target: String,
         val isChange: Boolean = false
-    ) : TurnItem
-
-    /** What a tool gave back, as the model read it, and whether it is the person's notes or untrusted text. */
-    data class Result(
-        val text: String,
-        val origin: ToolOrigin
     ) : TurnItem
 
     /** What the chat said, with the passages its `[n]` cite and the web [pages] it read, apart. */

@@ -6,7 +6,6 @@ import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
-import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.TurnWeb
 import app.notekea.chat.domain.writing.PageReader
@@ -60,8 +59,7 @@ class FetchTool(
         val shown = shownOf(read.text, further)
 
         return ToolResult(
-            "fetch \"$url\" ($DATA):\n$shown\n$END",
-            ToolOrigin.UNTRUSTED
+            "fetch \"$url\" ($DATA):\n$shown\n$END"
         )
     }
 

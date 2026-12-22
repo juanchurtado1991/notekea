@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.writing
 
-import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.chat.domain.language.NoteHeadings
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
@@ -33,8 +33,7 @@ internal object PageSources {
         val body = text.trimEnd()
         if (isSourcesLast(body)) return "$body\n$lines"
 
-        val heading = HEADINGS[SpokenLanguage.of(request)] ?: HEADING
-        return "$body\n\n## $heading\n$lines"
+        return "$body\n\n## ${NoteHeadings.sources(request)}\n$lines"
     }
 
     // Whether the text ends with a list of its sources, whatever its heading says in whatever language: under its last
@@ -73,21 +72,8 @@ internal object PageSources {
             }.replace(regex = BRACKETS, replacement = "")
             .take(MOST_TITLE)
 
-        return title.ifBlank {
-            page
-                .address
-                .substringAfter(delimiter = "://")
-                .substringBefore('/')
-        }
+        return title.ifBlank { page.host }
     }
-
-    private const val HEADING = "Sources"
-
-    private val HEADINGS = mapOf(
-        "Spanish" to "Fuentes",
-        "French" to "Sources",
-        "Portuguese" to "Fontes"
-    )
 
     // A site's name as an address writes it: "rome2rio.com", "www.cp.pt".
     private val SITE = Regex(

@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolResult
@@ -22,10 +23,15 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         noneKept: String? = null,
         leftOut: ((List<FoundRow>) -> String)? = null
     ): ToolResult {
+        val isBrokenLinks = step.kind == ActionKind.LIST_BROKEN_LINKS
+
+        // A link is broken by what the whole vault has: from a folder alone, every link out of it would be.
+        val notes = if (isBrokenLinks) context.notes else context.looked
+
         val found = when (
-            val result = actionRunner.find(context.vaultPath, step, context.looked)
+            val result = actionRunner.find(context.vaultPath, step, notes)
         ) {
-            is Outcome.Success -> result.value
+            is Outcome.Success -> if (isBrokenLinks) lookedOf(result.value, context) else result.value
             is Outcome.Failure -> return ToolResult(failedOf(step, result.error))
         }
 
@@ -80,6 +86,11 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         return ToolResult(
             "$lead${step.kind.written} ${step.request.orEmpty()}:\n$lines$more$outside"
         )
+    }
+
+    private fun lookedOf(found: FoundNotes, context: ToolContext): FoundNotes {
+        val looked = context.looked.mapTo(HashSet()) { it.file.path }
+        return found.copy(rows = found.rows.filter { it.note in looked })
     }
 
     // Why it found nothing, and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"

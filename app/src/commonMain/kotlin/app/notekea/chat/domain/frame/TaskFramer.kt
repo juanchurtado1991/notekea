@@ -251,13 +251,11 @@ class TaskFramer(
     private fun isPropertyOf(task: String, meant: FrameCandidates.Candidate): Boolean {
         val said = FrameWords.of(task)
 
-        val keys = said.filter { word ->
-            meant.properties.any { FrameWords.isSame(it, word) }
-        }
+        val keys = said.filter { FrameWords.holds(meant.properties, it) }
 
         val isNamed = (said - keys.toSet()).any { word ->
             val writing = meant.entries.count { entry ->
-                FrameWords.of(text = entry).any { FrameWords.isSame(it, word) }
+                FrameWords.holds(FrameWords.of(entry), word)
             }
 
             writing in 1 until meant.entries.size

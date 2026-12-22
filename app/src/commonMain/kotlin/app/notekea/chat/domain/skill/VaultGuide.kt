@@ -23,7 +23,9 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
                 .equals(note.value, true)
         } ?: return null
 
-        return textsOf(vaultPath = vaultPath, notes = listOf(entry))[entry.file.path]
+        return noteTextCache
+            .bodyOf(vaultPath, entry)
+            ?.trim()
             ?.take(n = INSTRUCTIONS_CHARS)
             ?.takeIf { it.isNotBlank() }
     }
@@ -35,26 +37,18 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
                 .equals(MEMORY.value, true)
         } ?: return emptyList()
 
-        val text = textsOf(vaultPath = vaultPath, notes = listOf(entry))[entry.file.path].orEmpty()
-
-        return MemoryNote.linesOf(text)
+        return MemoryNote.linesOf(noteTextCache.bodyOf(vaultPath, entry).orEmpty())
     }
 
     /**
-     * The app's skills plus the notes of [folder], each a skill named as its note and described by its first line; a
-     * same-named one replaces the app's.
+     * The app's skills plus the notes of [SKILLS_FOLDER], each a skill named as its note and described by its first
+     * line; a same-named one replaces the app's.
      */
-    suspend fun skillsOf(
-        vaultPath: String,
-        notes: Collection<NoteEntry>,
-        folder: String = SKILLS_FOLDER
-    ): List<Skill> {
-        val prefix = "${folder.trim('/').lowercase()}/"
-
+    suspend fun skillsOf(vaultPath: String, notes: Collection<NoteEntry>): List<Skill> {
         val own = notes
             .filter { note ->
                 val path = note.file.path
-                path.isMarkdown && path.value.lowercase().startsWith(prefix)
+                path.isMarkdown && path.value.lowercase().startsWith("$SKILLS_FOLDER/")
             }.take(MAX_SKILLS)
 
         val written = textsOf(vaultPath = vaultPath, notes = own).mapNotNull { (path, text) ->
@@ -68,11 +62,10 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         } + written.sortedBy { it.name }
     }
 
-    // One that replaces an app's skill keeps its work, its tools and whether it answers: written in the vault, study
-    // cards would offer make_cards to every writing turn again.
+    // One that replaces an app's skill changes only its words: its work, its tools and its limits stay the app's.
     private fun kept(skill: Skill): Skill {
         val app = BuiltInSkills.all.firstOrNull { it.name == skill.name } ?: return skill
-        return skill.copy(work = app.work, tools = app.tools, isAnswer = app.isAnswer)
+        return app.copy(description = skill.description, instructions = skill.instructions)
     }
 
     private fun skillOf(name: String, text: String): Skill? {
@@ -110,7 +103,8 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         /** Default place of the vault's instructions note, in Notekea's own folder. */
         val INSTRUCTIONS = RelativePath("notekea/Notekea.md")
         val MEMORY = MemoryNote.PATH
-        const val SKILLS_FOLDER = "notekea/skills"
+
+        private const val SKILLS_FOLDER = "notekea/skills"
 
         // Always in the prompt, so short: about 500 tokens of instructions, 300 of a skill.
         private const val INSTRUCTIONS_CHARS = 2_000

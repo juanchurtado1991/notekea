@@ -9,11 +9,12 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
- * [ActionRunner] that keeps what it was asked: the finds [asked], the steps [ran], the plans [undone], the [themes]
- * set.
+ * [ActionRunner] that keeps what it was asked: the finds [asked] and the notes [searched], the steps [ran], the plans
+ * [undone], the [themes] set.
  */
 class FakeActionRunner : ActionRunner {
     val asked = mutableListOf<ActionStep>()
+    val searched = mutableListOf<Collection<NoteEntry>>()
     val ran = mutableListOf<List<ActionStep>>()
     val undone = mutableListOf<DonePlan>()
     val themes = mutableListOf<String>()
@@ -29,6 +30,7 @@ class FakeActionRunner : ActionRunner {
         notes: Collection<NoteEntry>
     ): Outcome<FoundNotes, ActionProblem> {
         asked += step
+        searched += notes
         return problem?.let { Outcome.Failure(it) } ?: Outcome.Success(found)
     }
 

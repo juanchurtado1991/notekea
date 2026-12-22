@@ -1,9 +1,6 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
@@ -11,7 +8,6 @@ import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
@@ -19,9 +15,11 @@ import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -31,7 +29,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * Bugs of the loop's code, each driven through a turn: questions the loop itself asked for held back, a folder the task
@@ -93,8 +90,8 @@ class BugHuntTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> ROUTE
-                asked.startsWith(CALLS) -> left.removeFirstOrNull() ?: ANSWER
+                asked.startsWith(ROUTER_PROMPT) -> ROUTE
+                asked.startsWith(LOOP_PROMPT) -> left.removeFirstOrNull() ?: ANSWER
                 asked == WordsQuestions.CONTACT.system -> """{"contact":"teléfono"}"""
                 else -> WRITTEN
             }
@@ -111,11 +108,6 @@ class BugHuntTurnTest {
             null
         ).toList()
     }
-
-    private fun callPrompts(): List<String> = engine
-        .generated
-        .filter { it.first().text.startsWith(CALLS) }
-        .map { it.last().text }
 
     private fun callSchemas(): List<String> = engine
         .options
@@ -162,7 +154,7 @@ class BugHuntTurnTest {
         assertEquals(
             true,
             "The task means Work/Budget 2026: call again with that whole path" in
-                callPrompts()[1]
+                engine.loopTasks()[1]
         )
     }
 
@@ -204,7 +196,7 @@ class BugHuntTurnTest {
             listOf(true, false),
             listOf(
                 steps.last() is AgentStep.Asked,
-                callPrompts().any {
+                engine.loopTasks().any {
                     "(Not asked" in it
                 }
             )
@@ -272,15 +264,14 @@ class BugHuntTurnTest {
         assertEquals(
             listOf(true, emptyList<String>()),
             listOf(
-                "a person's phone, address or email is never looked up" in callPrompts()[1],
+                "a person's phone, address or email is never looked up" in engine.loopTasks()[1],
                 searched
             )
         )
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
-        const val ROUTE = """{"work":"ask","skill":"none"}"""
+        val ROUTE = RouteReply.of("ask")
         const val ANSWER = """{"tool":"answer","text":"Done."}"""
         const val WRITTEN = "The answer."
         const val TAGGING = "\"const\":\"add_tag\""

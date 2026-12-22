@@ -138,4 +138,18 @@ enum class ActionKind(
 
     /** Whether a step of this kind changes the vault, so the plan waits for the card's Do it. */
     val isConfirmed: Boolean get() = isWriting || isOrganizing
+
+    companion object {
+        /** The steps that write one new note. */
+        val ONE_NEW_NOTE = setOf(CREATE_NOTE, WRITE_FROM_NOTES)
+
+        /** Those of [ONE_NEW_NOTE] and the notes made from a text. */
+        val NEW_NOTES = ONE_NEW_NOTE + NOTES_FROM_TEXT
+
+        /** Those of [ONE_NEW_NOTE] and a chart. */
+        val ONE_NEW_FILE = ONE_NEW_NOTE + CREATE_CHART
+
+        /** Those of [NEW_NOTES] and a chart. */
+        val NEW_FILES = NEW_NOTES + CREATE_CHART
+    }
 }

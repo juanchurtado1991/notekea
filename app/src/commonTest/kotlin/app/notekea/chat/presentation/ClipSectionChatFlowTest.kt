@@ -1,26 +1,23 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.writing.NoteDraft
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.domain.Outcome
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -39,8 +36,8 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("web")
                 }
 
                 ReadingReply.ASKED in asked -> {
@@ -48,7 +45,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                 }
 
                 // Each turn clips the page, then proposes the clip.
-                asked.startsWith("You work on a task in the person's notes") -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     if (calls++ % 2 == 0) CLIP else PROPOSE
                 }
 
@@ -115,23 +112,8 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
 
     @Test
     fun `a pasted page is asked about, and This page and 2 more proposes them all`() = runTest(testDispatcher) {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            clipper = clipper
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Home.md"))))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        viewModel.onIntent(ChatIntent.OnQuestionChange("clip $URL"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        val viewModel = ready(chatViewModel(engine, clipper = clipper), listOf(entry("Home.md")))
+        ask(viewModel, "clip $URL")
 
         val asked = viewModel.state.value.entries
             .last()
@@ -265,23 +247,8 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
 
     // A chat that was asked to clip the page, and asks back about its links.
     private fun TestScope.asked(question: String = "clip $URL"): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            clipper = clipper
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Home.md"))))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        val viewModel = ready(chatViewModel(engine, clipper = clipper), listOf(entry("Home.md")))
+        ask(viewModel, question)
 
         return viewModel
     }

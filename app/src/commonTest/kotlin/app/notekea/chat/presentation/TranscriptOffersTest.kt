@@ -12,14 +12,17 @@ import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.ChatTranscript
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** The transcript names the buttons left under an answer. */
 class TranscriptOffersTest {
+    private val transcript = ChatTranscript(ResourceReplyLines())
+
     @Test
-    fun `the transcript names the buttons left under an answer`() {
+    fun `the transcript names the buttons left under an answer`() = runTest {
         val entry = ChatEntry(
             1,
             "look up online what the 4 rules in Deep Work are",
@@ -34,16 +37,16 @@ class TranscriptOffersTest {
             isSaveOffered = true
         )
 
-        val transcript = ChatTranscript.of(ChatState(listOf(entry)))
+        val written = transcript.of(ChatState(listOf(entry)))
 
         val offered = "Offered: search the web; keep what the web said as a note"
-        assertTrue(offered in transcript)
+        assertTrue(offered in written)
     }
 
     // Held-out 10, 2026-12-12: a not found turn read as one that said nothing, though the chat shows its line, in
     // the reply's language.
     @Test
-    fun `the transcript writes the line the chat shows for a turn not found, in its language`() {
+    fun `the transcript writes the line the chat shows for a turn not found, in its language`() = runTest {
         val questions = listOf("a q hora abre el castillo de sintra?", "when does the castle in Sintra open?")
 
         val shown = questions.map { question ->
@@ -60,7 +63,7 @@ class TranscriptOffersTest {
                 canSearchWeb = true
             )
 
-            ChatTranscript
+            transcript
                 .of(state = ChatState(listOf(entry)))
                 .lines()
                 .single { it.startsWith("Shown:") }
@@ -77,7 +80,7 @@ class TranscriptOffersTest {
 
     // Holdout web 6, 2026-12-12: the chat says it does not search for a private person, and the report says so too.
     @Test
-    fun `the transcript writes the line the chat shows for a private person not searched`() {
+    fun `the transcript writes the line the chat shows for a private person not searched`() = runTest {
         val entry = ChatEntry(
             1,
             "find my neighbour's phone number online",
@@ -91,16 +94,16 @@ class TranscriptOffersTest {
             isPersonWithheld = true
         )
 
-        val transcript = ChatTranscript.of(ChatState(listOf(entry)))
+        val written = transcript.of(ChatState(listOf(entry)))
 
         val shown = "Shown: I don't look up private people on the web."
-        assertTrue(shown in transcript)
+        assertTrue(shown in written)
     }
 
     // Suite3 16 (batch 17f, 2026-12-12): the cards an action proposed were cut at 200 characters, so a report showed
     // two of them and no one could tell whether the rest were right.
     @Test
-    fun `the transcript writes an action's text whole`() {
+    fun `the transcript writes an action's text whole`() = runTest {
         val cards = (1..12).joinToString("\n") { "Question $it?::Answer $it" }
 
         val entry = ChatEntry(
@@ -119,13 +122,13 @@ class TranscriptOffersTest {
             )
         )
 
-        val transcript = ChatTranscript.of(ChatState(listOf(entry)))
-        assertTrue("\n    Question 12?::Answer 12" in transcript)
+        val written = transcript.of(ChatState(listOf(entry)))
+        assertTrue("\n    Question 12?::Answer 12" in written)
     }
 
     // A fresh batch, 2026-12-13: a note written from notes showed as "writes Focus.md", its text nowhere.
     @Test
-    fun `the transcript writes a new note's text whole`() {
+    fun `the transcript writes a new note's text whole`() = runTest {
         val draft = NoteDraft(
             RelativePath("Focus.md"),
             "# Focus\n\nMeetings fragment deep work."
@@ -149,8 +152,8 @@ class TranscriptOffersTest {
             )
         )
 
-        val transcript = ChatTranscript.of(ChatState(listOf(entry)))
-        val written = "writes Focus.md:\n    # Focus\n    \n    Meetings fragment deep work."
-        assertTrue(written in transcript)
+        val written = transcript.of(ChatState(listOf(entry)))
+        val note = "writes Focus.md:\n    # Focus\n    \n    Meetings fragment deep work."
+        assertTrue(note in written)
     }
 }

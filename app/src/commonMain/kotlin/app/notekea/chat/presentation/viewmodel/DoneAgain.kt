@@ -11,18 +11,17 @@ internal object DoneAgain {
     fun of(step: AgentStep, done: List<ActionStep>): AgentStep {
         if (step !is AgentStep.Proposed || done.isEmpty()) return step
 
-        val left = step.steps.filterNot { proposed ->
-            done.any { it.isSame(proposed) }
-        }
+        val made = done.map { asAsked(it) }
+        val left = step.steps.filterNot { asAsked(it) in made }
 
         return if (left.isEmpty()) step else step.copy(left)
     }
 
-    private fun ActionStep.isSame(other: ActionStep): Boolean =
-        kind == other.kind &&
-            notes == other.notes &&
-            target == other.target &&
-            folder == other.folder &&
-            title == other.title &&
-            text == other.text
+    // The step without what was written for its card; a composed step's line is its file as it was then.
+    private fun asAsked(step: ActionStep): ActionStep = step.copy(
+        line = step.line.takeUnless { step.kind.isComposed },
+        pages = emptyList(),
+        content = emptyList(),
+        dropped = emptyList()
+    )
 }

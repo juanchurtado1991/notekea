@@ -5,8 +5,9 @@ import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
+import app.notekea.chat.domain.frame.candidate
+import app.notekea.chat.domain.frame.framed
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,31 +18,12 @@ class TaskFramerNamesTest {
 
     private val framer = TaskFramer(engine, GhostModelJson())
 
-    private fun candidate(
-        path: String,
-        words: Set<String> = emptySet()
-    ) = FrameCandidates.Candidate(
-        RelativePath(path),
-        "",
-        emptyList(),
-        words = words
-    )
-
     // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>
-    ): TaskFrame? {
-        engine.reply = { messages -> replies[messages.first().text].orEmpty() }
-
-        return framer.frameOf(
-            task,
-            candidates,
-            emptyList(),
-            true
-        )
-    }
+    ): TaskFrame? = framer.framed(engine, task, candidates, replies)
 
     // The code review of 2026-12-01: the names of a thing to add were folded and read again as common words, so
     // "Tom" and "IBM" told nothing apart and the frame asked which Tom.
@@ -49,12 +31,12 @@ class TaskFramerNamesTest {
     fun `a name of three letters tells a thing to add apart`() = runTest {
         val weber = candidate(
             "People/Tom Weber.md",
-            setOf("tom", "ibm")
+            words = setOf("tom", "ibm")
         )
 
         val hale = candidate(
             "People/Tom Hale.md",
-            setOf("tom", "acme")
+            words = setOf("tom", "acme")
         )
 
         val frame = frameOf(

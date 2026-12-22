@@ -3,16 +3,11 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
-import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.CompletableDeferred
@@ -47,18 +42,7 @@ class ChatHistoryLoadTest : ViewModelTestBase() {
         val engine = FakeLlmEngine()
         engine.reply = { "Hello again." }
 
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            slowHistory,
-            FakeTextClipboard()
-        )
-
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
+        val viewModel = ready(chatViewModel(engine, history = slowHistory))
         viewModel.onIntent(ChatIntent.OnQuestionChange("hello"))
         viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()

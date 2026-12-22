@@ -1,9 +1,8 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatIntent
@@ -13,12 +12,11 @@ import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.Outcome
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmModelInfo
-import app.notekea.core.logging.domain.FakeTextClipboard
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
@@ -52,8 +50,8 @@ class ChatLoopTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> route
-                asked.startsWith("You work on a task in the person's notes") -> call
+                asked.startsWith(ROUTER_PROMPT) -> route
+                asked.startsWith(LOOP_PROMPT) -> call
                 else -> "Hello."
             }
         }
@@ -61,25 +59,10 @@ class ChatLoopTest : ViewModelTestBase() {
 
     private fun TestScope.asked(
         request: String = "open the budget",
-        documentReader: DocumentReader? = null
+        documentReader: DocumentReader = NoDocuments
     ): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            store,
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            documentReader = documentReader
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        viewModel.onIntent(ChatIntent.OnQuestionChange(request))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        val viewModel = ready(chatViewModel(engine, store, documentReader = documentReader), notes)
+        ask(viewModel, request)
 
         return viewModel
     }
@@ -153,9 +136,7 @@ class ChatLoopTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = asked()
 
-            viewModel.onIntent(ChatIntent.OnQuestionChange("the one at home"))
-            viewModel.onIntent(ChatIntent.OnSend)
-            advanceUntilIdle()
+            ask(viewModel, "the one at home")
 
             val typed = viewModel.state.value.entries
                 .last()
@@ -186,10 +167,8 @@ class ChatLoopTest : ViewModelTestBase() {
         val viewModel = asked()
         val older = viewModel.state.value.entries
             .last()
-        route = """{"work":"talk","skill":"none"}"""
-        viewModel.onIntent(ChatIntent.OnQuestionChange("hello"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        route = RouteReply.of("talk")
+        ask(viewModel, "hello")
 
         route = ROUTE
 
@@ -209,7 +188,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
     @Test
     fun `a greeting the loop hands to the chat's own talk`() = runTest(testDispatcher) {
-        route = """{"work":"talk","skill":"none"}"""
+        route = RouteReply.of("talk")
 
         val viewModel = asked("hello there")
 
@@ -224,7 +203,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
     @Test
     fun `a note asked to be opened is shown at once, with no card to confirm`() = runTest(testDispatcher) {
-        route = """{"work":"app","skill":"none"}"""
+        route = RouteReply.of("app")
         call = """{"tool":"open_note","note":"Home/Budget 2026"}"""
 
         val viewModel = asked()
@@ -257,7 +236,7 @@ class ChatLoopTest : ViewModelTestBase() {
     }
 
     private companion object {
-        const val ROUTE = """{"work":"ask","skill":"none"}"""
+        val ROUTE = RouteReply.of("ask")
         const val ASK =
             """{"tool":"ask_user","question":"Which budget?","options":["Home/Budget 2026","Work/Budget 2026"]}"""
     }

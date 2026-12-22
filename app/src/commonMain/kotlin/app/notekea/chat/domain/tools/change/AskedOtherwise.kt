@@ -92,7 +92,7 @@ internal object AskedOtherwise {
     // its reading may have left it out. Words no one could read hold nothing back.
     private suspend fun isSaid(kind: ActionKind, context: ToolContext): Boolean {
         val question = ChangeQuestions.of(kind) ?: return false
-        val newest = context.task.substringAfterLast(PastedText.GOES_ON)
+        val newest = PastedText.newestOf(context.task)
 
         return context.wordsFor(
             question = question,

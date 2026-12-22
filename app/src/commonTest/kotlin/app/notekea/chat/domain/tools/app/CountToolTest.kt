@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.app
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -50,14 +50,7 @@ class CountToolTest {
         null
     )
 
-    private suspend fun said(what: String): String = count
-        .run(
-            ToolCall(
-                CountTool.NAME,
-                mapOf(CountTool.WHAT to what)
-            ),
-            context
-        ).forModel
+    private suspend fun said(what: String): String = replyOf(count, context, CountTool.WHAT to what)
 
     // "completed tasks" counted every task, done or not: the count of tasks says how many of them are each.
     @Test

@@ -11,7 +11,6 @@ import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.writing.CardMaker
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.NoteDraft
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.chat.domain.writing.WebPageClipper
@@ -23,6 +22,7 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

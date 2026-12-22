@@ -6,6 +6,7 @@ import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -48,8 +49,8 @@ class NearNotesTest {
         engine.reply = { messages ->
             val asked = messages.first().text
 
-            if (asked.startsWith("You say how a request")) {
-                """{"work":"ask","skill":"none"}"""
+            if (asked.startsWith(ROUTER_PROMPT)) {
+                RouteReply.of("ask")
             } else {
                 "Done."
             }

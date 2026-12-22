@@ -20,10 +20,7 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
     override val arguments = listOf(ToolArgument(NOTE))
     override val effect = ToolEffect.READS
 
-    override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
-        val named = call.text(NOTE)
-        return context.pathOf(named) ?: named
-    }
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = context.shownName(call.text(NOTE))
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(NOTE)

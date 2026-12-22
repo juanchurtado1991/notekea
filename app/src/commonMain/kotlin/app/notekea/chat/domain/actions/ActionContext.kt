@@ -43,7 +43,7 @@ data class ActionContext(
         val (lastCharts, lastOnes) =
             lastNotes.partition { it.endsWith(ChartFile.EXTENSION) }
 
-        val chartNames = lastCharts.map { it.removeSuffix(ChartFile.EXTENSION) }
+        val chartNames = lastCharts.map(ChartFile::withoutExtension)
 
         return listOfNotNull(
             "Today: $today",
@@ -56,7 +56,7 @@ data class ActionContext(
             listed(CHARTS, chartNames),
             listed(
                 VAULT_CHARTS,
-                charts.map { it.removeSuffix(ChartFile.EXTENSION) }
+                charts.map(ChartFile::withoutExtension)
             ),
             "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
             listed("Folders", folders),
@@ -86,11 +86,8 @@ data class ActionContext(
 
         /** Every folder of [paths] up to the vault's root: Projects holds only Projects/Garden, yet may be named. */
         fun foldersOf(paths: List<RelativePath>): List<String> = paths
-            .flatMap { path ->
-                generateSequence(seed = path.parent) { it.parent }
-                    .takeWhile { !it.isRoot }
-                    .map { it.value }
-            }.distinct()
+            .flatMap { path -> path.ancestors.map { it.value } }
+            .distinct()
             .sorted()
     }
 }

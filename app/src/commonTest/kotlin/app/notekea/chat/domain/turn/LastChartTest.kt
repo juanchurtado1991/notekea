@@ -6,6 +6,8 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -35,8 +37,8 @@ class LastChartTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"write","skill":"none"}"""
-                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("write")
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> ""
             }
         }
@@ -63,7 +65,6 @@ class LastChartTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val APPEND = """{"tool":"append","note":"Cómo preparar Arepas","text":"Servir con queso"}"""
         const val PROPOSE = """{"tool":"propose","summary":"Paso agregado."}"""
     }

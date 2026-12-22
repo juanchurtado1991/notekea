@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -17,16 +17,12 @@ class AppendedAgainTest {
         null
     )
 
-    private suspend fun appended(note: String, text: String): String = ChangeTools
-        .append
-        .run(
-            call = ToolCall(
-                ChangeTools.append.name,
-                mapOf("note" to note, "text" to text)
-            ),
-            context = context
-        ).forModel
-        .substringBefore(delimiter = ",")
+    private suspend fun appended(note: String, text: String): String = replyOf(
+        ChangeTools.append,
+        context,
+        "note" to note,
+        "text" to text
+    ).substringBefore(delimiter = ",")
         .substringBefore(".")
 
     @Test

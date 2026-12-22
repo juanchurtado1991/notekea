@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.answer.Answer
 import app.notekea.chat.domain.answer.PropertyPassages
 import app.notekea.chat.domain.answer.SumsChecked
 import app.notekea.chat.domain.language.SpokenLanguage

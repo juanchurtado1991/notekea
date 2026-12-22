@@ -106,22 +106,18 @@ internal class OtherTargets(
     // two, is no such name.
     private fun isWhollyNamed(target: RelativePath, alike: List<NoteEntry>, task: String): Boolean {
         val written = FrameWords.of(text = task) + FrameWords.shortOf(task)
-        val name = namedWords(target)
+        val name = wordsOf(target)
         if (name.size < 2) return false
 
-        val isWritten = name.all { word ->
-            written.any { FrameWords.isSame(it, word) }
-        }
+        val isWritten = name.all { FrameWords.holds(written, it) }
 
         val isShared = alike
             .map { it.file.path }
             .filter { it != target }
-            .any { other -> namedWords(path = other).containsAll(name) }
+            .any { other -> wordsOf(other).containsAll(name) }
 
         return isWritten && !isShared
     }
-
-    private fun namedWords(path: RelativePath): Set<String> = FrameWords.of(path.nameWithoutExtension)
 
     // The one note the changes act on; null when they act on several, or write a new one.
     private fun targetOf(state: TurnState): RelativePath? {
@@ -140,9 +136,7 @@ internal class OtherTargets(
     private fun alikeOf(target: RelativePath, state: TurnState): List<NoteEntry> {
         val words = FrameWords.of(state.task)
 
-        val shared = wordsOf(target).filter { word ->
-            words.any { FrameWords.isSame(it, word) }
-        }
+        val shared = wordsOf(target).filter { FrameWords.holds(words, it) }
 
         if (shared.isEmpty()) return emptyList()
 
@@ -153,9 +147,7 @@ internal class OtherTargets(
             .filter { entry ->
                 val own = wordsOf(entry.file.path)
 
-                shared.all { word ->
-                    own.any { FrameWords.isSame(it, word) }
-                }
+                shared.all { FrameWords.holds(own, it) }
             }
     }
 

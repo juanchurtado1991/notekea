@@ -7,13 +7,18 @@ import app.notekea.chat.domain.ChatExchange
  * plan's rewording of the request are written; null when a message is too short or mixed to tell.
  */
 object SpokenLanguage {
+    private const val ENGLISH = "English"
+    private const val SPANISH = "Spanish"
+    private const val FRENCH = "French"
+    private const val PORTUGUESE = "Portuguese"
+    private const val GERMAN = "German"
+    private const val ITALIAN = "Italian"
+
     private val WORD = Regex("[\\p{L}']+")
 
     private val COMMON = mapOf(
-        "English" to setOf(
+        ENGLISH to setOf(
             "the",
-            "thanks",
-            "hello",
             "what",
             "my",
             "is",
@@ -53,9 +58,8 @@ object SpokenLanguage {
             "much",
             "many"
         ),
-        "Spanish" to setOf(
+        SPANISH to setOf(
             "que",
-            "qué",
             "de",
             "la",
             "el",
@@ -76,16 +80,9 @@ object SpokenLanguage {
             "notas",
             "nota",
             "tareas",
-            "cuál",
-            "cuáles",
             "cuanto",
-            "cuánto",
-            "cuántos",
             "cuantos",
-            "cómo",
             "como",
-            "dónde",
-            "quién",
             "quien",
             "y",
             "del",
@@ -97,36 +94,17 @@ object SpokenLanguage {
             "decime",
             "dime",
             "escribe",
-            "escribí",
-            "hola",
-            "gracias",
             "sobre",
             "tengo",
             "en",
             "más",
             "mas",
-            "terminé",
-            "cambié",
-            "leí",
-            "libros",
-            "recetas",
-            "reuniones",
-            "proyectos",
-            "necesito",
-            "quiero",
             "crea",
-            "créame",
-            "borra",
-            "añade",
-            "agrega",
             "abre",
-            "muestra",
-            "cuándo",
-            "mueve",
             "cambia",
             "pon"
         ),
-        "French" to setOf(
+        FRENCH to setOf(
             "le",
             "les",
             "des",
@@ -150,11 +128,9 @@ object SpokenLanguage {
             "écrit",
             "ce",
             "c'est",
-            "bonjour",
-            "merci",
             "notes"
         ),
-        "Portuguese" to setOf(
+        PORTUGUESE to setOf(
             "o",
             "os",
             "as",
@@ -170,9 +146,6 @@ object SpokenLanguage {
             "meu",
             "minha",
             "sobre",
-            "obrigado",
-            "obrigada",
-            "olá",
             "quais",
             "qual",
             "escrevi",
@@ -181,7 +154,7 @@ object SpokenLanguage {
             "com",
             "para"
         ),
-        "German" to setOf(
+        GERMAN to setOf(
             "der",
             "die",
             "das",
@@ -199,11 +172,9 @@ object SpokenLanguage {
             "ein",
             "eine",
             "habe",
-            "notizen",
-            "danke",
-            "hallo"
+            "notizen"
         ),
-        "Italian" to setOf(
+        ITALIAN to setOf(
             "il",
             "lo",
             "gli",
@@ -219,73 +190,81 @@ object SpokenLanguage {
             "per",
             "con",
             "cosa",
-            "ciao",
-            "grazie",
             "note",
             "ho",
             "scritto"
         )
     )
 
-    // A word only one language says, enough alone: "gracias!", "merci".
-    private val OWN = setOf(
-        "cuántos",
-        "cuántas",
-        "cuánto",
-        "cuánta",
-        "qué",
-        "cuál",
-        "cuáles",
-        "dónde",
-        "quién",
-        "cómo",
-        "terminé",
-        "escribí",
-        "cambié",
-        "leí",
-        "libros",
-        "recetas",
-        "reuniones",
-        "proyectos",
-        "necesito",
-        "quiero",
-        "créame",
-        "borra",
-        "añade",
-        "agrega",
-        "muestra",
-        "cuándo",
-        "mueve",
-        "gracias",
-        "hola",
-        "thanks",
-        "hello",
-        "merci",
-        "bonjour",
-        "obrigado",
-        "obrigada",
-        "olá",
-        "danke",
-        "hallo",
-        "grazie",
-        "ciao"
+    // Words only one language says, each worth two: enough alone ("gracias!", "merci").
+    private val OWN = mapOf(
+        ENGLISH to setOf(
+            "thanks",
+            "hello"
+        ),
+        SPANISH to setOf(
+            "qué",
+            "cuál",
+            "cuáles",
+            "cuánto",
+            "cuántos",
+            "cómo",
+            "dónde",
+            "quién",
+            "escribí",
+            "hola",
+            "gracias",
+            "terminé",
+            "cambié",
+            "leí",
+            "libros",
+            "recetas",
+            "reuniones",
+            "proyectos",
+            "necesito",
+            "quiero",
+            "créame",
+            "borra",
+            "añade",
+            "agrega",
+            "muestra",
+            "cuándo",
+            "mueve"
+        ),
+        FRENCH to setOf(
+            "bonjour",
+            "merci"
+        ),
+        PORTUGUESE to setOf(
+            "obrigado",
+            "obrigada",
+            "olá"
+        ),
+        GERMAN to setOf(
+            "danke",
+            "hallo"
+        ),
+        ITALIAN to setOf(
+            "ciao",
+            "grazie"
+        )
     )
 
     private val MARKS = mapOf(
-        "Spanish" to Regex("[¿¡ñ]"),
-        "French" to Regex("[çœàèêëîïôûù]"),
-        "Portuguese" to Regex("[ãõ]"),
-        "German" to Regex("[äöüß]")
+        SPANISH to Regex("[¿¡ñ]"),
+        FRENCH to Regex("[çœàèêëîïôûù]"),
+        PORTUGUESE to Regex("[ãõ]"),
+        GERMAN to Regex("[äöüß]")
     )
 
     // A language asked for by name ("in Spanish please", "en inglés") wins over the one the message is written in.
     private val ASKED = mapOf(
-        "Spanish" to listOf("spanish", "español", "espanol", "castellano", "espagnol", "spanisch"),
-        "English" to listOf("english", "inglés", "ingles", "anglais", "englisch"),
-        "French" to listOf("french", "francés", "frances", "français", "francais", "französisch"),
-        "Portuguese" to listOf("portuguese", "portugués", "portugues", "português", "portugais"),
-        "German" to listOf("german", "alemán", "aleman", "deutsch", "allemand"),
-        "Italian" to listOf("italian", "italiano", "italien")
+        SPANISH to listOf("spanish", "español", "espanol", "castellano", "espagnol", "spanisch"),
+        ENGLISH to listOf("english", "inglés", "ingles", "anglais", "englisch"),
+        FRENCH to listOf("french", "francés", "frances", "français", "francais", "französisch"),
+        PORTUGUESE to listOf("portuguese", "portugués", "portugues", "português", "portugais"),
+        GERMAN to listOf("german", "alemán", "aleman", "deutsch", "allemand"),
+        ITALIAN to listOf("italian", "italiano", "italien")
     )
     private val ASKING = Regex("\\b(in|en|em|auf|na)\\s+(\\p{L}+)")
 
@@ -344,11 +323,13 @@ object SpokenLanguage {
         val scores = COMMON.mapValues { (language, common) ->
             val marks = MARKS[language]?.findAll(input = text)?.count() ?: 0
 
+            val own = OWN[language].orEmpty()
+
             words.count {
                 it in common
             } + words.count {
-                it in OWN && it in common
-            } + marks * MARK_WEIGHT
+                it in own
+            } * OWN_WEIGHT + marks * MARK_WEIGHT
         }
 
         val best = scores.maxBy { it.value }
@@ -361,5 +342,6 @@ object SpokenLanguage {
     private const val QUESTION = "?"
     private const val OPENING_QUESTION = "¿"
     private const val MARK_WEIGHT = 2
+    private const val OWN_WEIGHT = 2
     private const val MIN_SCORE = 2
 }

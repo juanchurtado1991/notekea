@@ -12,13 +12,10 @@ internal class FrameShown(
     /** The notes with their first line and the lines that write the task's words, or the one note's entries. */
     val text: String = if (entries.isEmpty()) notesText() else entriesText()
 
-    fun schema(): String {
-        val ids = if (entries.isEmpty()) {
-            idsOf(NOTE_ID, notes.size)
-        } else {
-            idsOf(ENTRY_ID, entries.size)
-        }
+    // What is shown to pick from: the notes, or the one note's entries.
+    private val ids = if (entries.isEmpty()) idsOf(NOTE_ID, notes.size) else idsOf(ENTRY_ID, entries.size)
 
+    fun schema(): String {
         val all = (ids + extra.map { "\"$it\"" }).joinToString(",")
 
         return "{\"type\":\"object\",\"properties\":{\"$PICK\":{\"enum\":[$all]}},\"required\":[\"$PICK\"]}"
@@ -26,12 +23,6 @@ internal class FrameShown(
 
     /** One "yes" or "no" for every id shown, each required. */
     fun marksSchema(): String {
-        val ids = if (entries.isEmpty()) {
-            idsOf(NOTE_ID, notes.size)
-        } else {
-            idsOf(ENTRY_ID, entries.size)
-        }
-
         val mark = "{\"enum\":[\"${FramePrompts.YES}\",\"${FramePrompts.NO}\"]}"
         val properties = ids.joinToString(",") { "$it:$mark" }
 

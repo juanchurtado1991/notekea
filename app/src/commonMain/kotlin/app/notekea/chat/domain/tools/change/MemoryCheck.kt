@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemoryNote
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -42,18 +44,13 @@ object MemoryCheck {
     fun isFromPerson(line: String, said: String): Boolean {
         val spoken = TextFolder.words(said).toSet()
 
-        val own = TextFolder.words(
+        val own = MemoryLines.tellingWordsOf(
             line
                 .replace(regex = MarkdownPatterns.INLINE_CODE, replacement = " ")
                 .replace(MarkdownPatterns.WIKI_LINK, " ")
         )
 
-        return own
-            .filter {
-                it.length >= MIN_WORD && it !in GLUE
-            }.all {
-                it in spoken
-            }
+        return own.all { it in spoken }
     }
 
     // The first link or folder of the line that the vault does not have.
@@ -62,16 +59,11 @@ object MemoryCheck {
         notes: Collection<String>,
         folders: Collection<String>
     ): String? {
-        val titles = notes.map { it.substringAfterLast('/').lowercase() }
-
-        val paths = notes.map { it.lowercase() }
-
         val note = MarkdownPatterns
             .notesLinkedIn(text = text)
-            .map { it.removeSuffix(".md") }
+            .map { it.removeSuffix(RelativePath.MARKDOWN_EXTENSION) }
             .firstOrNull { link ->
-                val wanted = link.lowercase()
-                if ('/' in wanted) wanted !in paths else wanted !in titles
+                notes.none { MemoryLines.isLinkTo(link, it) }
             }
 
         val known = folders.map { it.trim('/').lowercase() }
@@ -88,39 +80,6 @@ object MemoryCheck {
 
         return note ?: folder
     }
-
-    private const val MIN_WORD = 3
-
-    // A line's own glue, in the memory's headings' language and the person's: never a fact they must have said.
-    private val GLUE = setOf(
-        "the",
-        "and",
-        "are",
-        "for",
-        "goes",
-        "into",
-        "with",
-        "means",
-        "folder",
-        "note",
-        "notes",
-        "trusted",
-        "not",
-        "los",
-        "las",
-        "van",
-        "son",
-        "una",
-        "uno",
-        "para",
-        "con",
-        "del",
-        "que",
-        "nota",
-        "notas",
-        "carpeta",
-        "confio"
-    )
 
     private val SECRET = Regex("\\d[\\d -]{11,}\\d|\\b[A-Z]{2}\\d{2}[A-Z0-9]{10,}\\b")
 

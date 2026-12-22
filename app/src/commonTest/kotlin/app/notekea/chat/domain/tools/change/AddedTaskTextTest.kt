@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -21,16 +21,7 @@ class AddedTaskTextTest {
             reading = Asked("", setOf(asked))
         )
 
-        return ChangeTools
-            .addTask
-            .run(
-                call = ToolCall(
-                    ChangeTools.addTask.name,
-                    mapOf("note" to "Finances", "text" to text)
-                ),
-                context = context
-            ).forModel
-            .substringBefore(".")
+        return replyOf(ChangeTools.addTask, context, "note" to "Finances", "text" to text).substringBefore(".")
     }
 
     @Test

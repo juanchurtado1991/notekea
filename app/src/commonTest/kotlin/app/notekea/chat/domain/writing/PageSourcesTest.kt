@@ -51,7 +51,7 @@ class PageSourcesTest {
         assertEquals(
             listOf(
                 "$written\n- [Palacio da Pena: horarios]($sintra)\n- [Lisboa a Sintra en tren]($train)",
-                "Hi.\n\n## Fontes\n- [www.rome2rio.com]($train)"
+                "Hi.\n\n## Fontes\n- [rome2rio.com]($train)"
             ),
             listOf(
                 listed(written, pages, "haz una nota de Sintra"),
@@ -105,8 +105,8 @@ class PageSourcesTest {
 
         assertEquals(
             listOf(
-                "$listing\n- [www.rome2rio.com]($train)",
-                "$prose\n\n## Sources\n- [www.rome2rio.com]($train)"
+                "$listing\n- [rome2rio.com]($train)",
+                "$prose\n\n## Sources\n- [rome2rio.com]($train)"
             ),
             listOf(
                 listed(listing, untitled, "write a note on Sintra"),
@@ -117,4 +117,11 @@ class PageSourcesTest {
 
     private fun listed(text: String, pages: List<ReadPage>, request: String): String =
         PageSources.listed(text, pages, request)
+
+    @Test
+    fun `a page without a title is listed by its site`() {
+        val listed = PageSources.listed("Abre a las 9:30.", listOf(ReadPage(sintra, "")), "¿A qué hora abre?")
+
+        assertEquals(true, listed.endsWith("- [sintra-portugal.com]($sintra)"))
+    }
 }

@@ -9,5 +9,8 @@ enum class Writes {
     NEW_NOTE,
 
     /** Something added to a note there is, or changed in it. */
-    IN_A_NOTE
+    IN_A_NOTE;
+
+    /** Whether what is asked for ends in a note. */
+    val isInNote: Boolean get() = this != NOTHING
 }

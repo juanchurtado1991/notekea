@@ -12,16 +12,13 @@ import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.PageProblem
 
 /**
  * Writes the text a step will add before its card is shown, so the person confirms the real text: a new note's body, a
@@ -65,7 +62,7 @@ class ComposeNotesUseCase(
 
         // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
         ActionKind.REWRITE_NOTE -> {
-            rewritten(step, vaultPath, notes)
+            written { rewriter.of(step, vaultPath, notes) }
         }
 
         ActionKind.APPEND_TEXT -> {
@@ -75,8 +72,17 @@ class ComposeNotesUseCase(
         }
 
         else -> {
-            composed(step, request, vaultPath, notes)
+            written { composed(step, request, vaultPath, notes) }
         }
+    }
+
+    // What [write] makes of a step, or why it could not: the model failed, or there was nothing to write.
+    private suspend fun written(write: suspend () -> ActionStep): Outcome<ActionStep, ActionProblem> = try {
+        Outcome.Success(write())
+    } catch (exception: LlmException) {
+        Outcome.Failure(ActionProblem.Failed(ChatError.Model(exception.error)))
+    } catch (problem: ComposeProblem) {
+        Outcome.Failure(problem.problem)
     }
 
     private suspend fun composed(
@@ -84,7 +90,7 @@ class ComposeNotesUseCase(
         request: String,
         vaultPath: String,
         notes: Collection<NoteEntry>
-    ): Outcome<ActionStep, ActionProblem> = try {
+    ): ActionStep {
         val drafted = when (step.kind) {
             ActionKind.CREATE_NOTE -> {
                 newNote(step, request)
@@ -115,16 +121,10 @@ class ComposeNotesUseCase(
             content.map { it.copy(text = cleaned(it.text, known)) }
         }
 
-        Outcome.Success(
-            step.copy(
-                pages = step.pages.map { it.named() },
-                content = written
-            )
+        return step.copy(
+            pages = step.pages.map { it.named() },
+            content = written
         )
-    } catch (exception: LlmException) {
-        Outcome.Failure(ActionProblem.Failed(ChatError.Model(exception.error)))
-    } catch (problem: ComposeProblem) {
-        Outcome.Failure(problem.problem)
     }
 
     private suspend fun listed(
@@ -140,8 +140,7 @@ class ComposeNotesUseCase(
         } ?: return step
 
         val body = noteTextCache
-            .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
-            ?.body
+            .bodyOf(vaultPath, note)
             .orEmpty()
 
         // The lines the turn adds before it count: two steps added to a numbered list are its 3 and its 4.
@@ -152,18 +151,6 @@ class ComposeNotesUseCase(
 
         val whole = (listOf(body) + added).joinToString("\n")
         return step.copy(text = ListedLine.of(text, whole))
-    }
-
-    private suspend fun rewritten(
-        step: ActionStep,
-        vaultPath: String,
-        notes: Collection<NoteEntry>
-    ): Outcome<ActionStep, ActionProblem> = try {
-        Outcome.Success(rewriter.of(step, vaultPath, notes))
-    } catch (exception: LlmException) {
-        Outcome.Failure(ActionProblem.Failed(ChatError.Model(exception.error)))
-    } catch (problem: ComposeProblem) {
-        Outcome.Failure(problem.problem)
     }
 
     private fun problem(problem: ActionProblem): Outcome<ActionStep, ActionProblem> = Outcome.Failure(problem)
@@ -316,7 +303,7 @@ class ComposeNotesUseCase(
 
         if (pasted != null) {
             val draft = NoteDraft(
-                pathOf(title, step.folder),
+                NoteFileName.pathIn(title, step.folder),
                 "# $title\n\n$pasted\n"
             )
 
@@ -325,13 +312,14 @@ class ComposeNotesUseCase(
 
         if (what == null) return Drafted(emptyList())
 
-        val body = written(
+        val body = WrittenReply.of(
+            llmEngine,
             WritePrompt.fromRequest(request, what),
             FREE_TOKENS
         )
 
         val draft = NoteDraft(
-            pathOf(folder = step.folder, title = title),
+            NoteFileName.pathIn(title, step.folder),
             "# $title\n\n$body\n"
         )
 
@@ -363,7 +351,7 @@ class ComposeNotesUseCase(
         val title = step.title.orEmpty()
 
         val draft = NoteDraft(
-            pathOf(folder = step.newNoteFolder, title = title),
+            NoteFileName.pathIn(title, step.newNoteFolder),
             "# $title\n\n$body\n"
         )
 
@@ -398,16 +386,6 @@ class ComposeNotesUseCase(
         return marks.headingLevel == 1 && marks.blockStart == 0
     }
 
-    private suspend fun written(messages: List<ChatMessage>, maxTokens: Int): String {
-        val text = ReplyText.of(
-            llmEngine,
-            messages,
-            GenerationOptions(maxTokens, TEMPERATURE)
-        )
-
-        return text.trim()
-    }
-
     // The body [write] gives, or, when the notes it is written from hold nothing to read (an untitled note left
     // empty), the text the request gives the note, which is then the person's own (true).
     private suspend fun unreadOr(
@@ -427,12 +405,7 @@ class ComposeNotesUseCase(
         val isKept: Boolean = false
     )
 
-    private fun pathOf(title: String, folder: RelativePath?): RelativePath =
-        (folder ?: RelativePath.ROOT).child(NoteFileName.of(title = title) + MARKDOWN)
-
     private companion object {
-        const val MARKDOWN = ".md"
-        const val TEMPERATURE = 0.3f
         const val FREE_TOKENS = 600
     }
 }

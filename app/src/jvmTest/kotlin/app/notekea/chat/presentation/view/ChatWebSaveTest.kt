@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ChatWebSaveTest {
     @Test
-    fun `a new note is asked with the pages read, and New note and No both close the offer`() {
+    fun `a new note is asked with the pages read, and No closes the offer`() {
         val asked = mutableListOf<String>()
         var closed = 0
 
@@ -39,7 +39,7 @@ class ChatWebSaveTest {
             listOf<Any>(
                 "Write a new note with what these pages say about tomatoes in pots, citing each: " +
                     "https://example.org/tomatoes",
-                2
+                1
             ),
             asked + closed
         )

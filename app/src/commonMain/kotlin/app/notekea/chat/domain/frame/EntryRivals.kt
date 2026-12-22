@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.time.CalendarDate
 
 /**
  * The entries of a note the task's own words cannot tell from the one marked: each writes every task word that
@@ -114,7 +115,7 @@ internal object EntryRivals {
         return if (isDated) others else emptyList()
     }
 
-    private val DATE = Regex("\\b\\d{4}-\\d{2}-\\d{2}\\b")
+    private val DATE = Regex("\\b${CalendarDate.ISO_PATTERN}\\b")
 
     // The first word of [line], past its marks (a list's, a task's box, a table's pipe), folded.
     private fun leadOf(line: String): String? = LEAD
@@ -130,9 +131,8 @@ internal object EntryRivals {
         val named = FrameWords.of(note)
 
         return allWordsOf(text = task)
-            .filterNot { word ->
-                named.any { FrameWords.isSame(it, word) }
-            }.toSet()
+            .filterNot { FrameWords.holds(named, it) }
+            .toSet()
     }
 
     // The words of [text], its initials and its words joined by hyphens too.
@@ -144,8 +144,6 @@ internal object EntryRivals {
     private fun writtenOf(words: Set<String>, entry: String, heading: String = ""): Set<String> {
         val written = allWordsOf(text = entry) + FrameWords.of(heading)
 
-        return words.filterTo(mutableSetOf()) { word ->
-            written.any { FrameWords.isSame(it, word) }
-        }
+        return words.filterTo(mutableSetOf()) { FrameWords.holds(written, it) }
     }
 }

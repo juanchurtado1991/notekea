@@ -6,7 +6,6 @@ import app.notekea.chat.domain.actions.ActionField.FOLDER
 import app.notekea.chat.domain.actions.ActionField.NOTE
 import app.notekea.chat.domain.actions.ActionField.NOTES
 import app.notekea.chat.domain.actions.ActionField.PANEL
-import app.notekea.chat.domain.actions.ActionField.PERIOD
 import app.notekea.chat.domain.actions.ActionField.PROPERTY
 import app.notekea.chat.domain.actions.ActionField.REQUEST
 import app.notekea.chat.domain.actions.ActionField.TAG
@@ -68,9 +67,8 @@ internal object EvalTools {
         ),
         EvalTool(
             ActionKind.SHOW_TASKS,
-            "Show tasks. folder, tag and period (overdue, today, this week, later, no date, " +
-                "done) are optional.",
-            listOf(FOLDER, TAG, PERIOD)
+            "Show tasks. folder and tag are optional.",
+            listOf(FOLDER, TAG)
         ),
         EvalTool(ActionKind.LIST_UNTAGGED, "List the notes without tags."),
         EvalTool(

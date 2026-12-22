@@ -11,9 +11,12 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -52,10 +55,10 @@ class OtherTargetsTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
                 asked.startsWith(MARK) -> marks
-                asked.startsWith(CALLS) && "(Not proposed" in messages.last().text -> ASK
-                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith(LOOP_PROMPT) && "(Not proposed" in messages.last().text -> ASK
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> "Done."
             }
         }
@@ -225,7 +228,6 @@ class OtherTargetsTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val MARK = "A request made to a notes app is about one"
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
         const val ASK = """{"tool":"ask_user","question":"Which one?","options":["One","Another"]}"""

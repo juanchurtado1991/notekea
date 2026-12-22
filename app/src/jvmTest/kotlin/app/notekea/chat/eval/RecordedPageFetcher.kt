@@ -1,9 +1,9 @@
 package app.notekea.chat.eval
 
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 import java.io.File
 import java.security.MessageDigest
 
@@ -18,7 +18,7 @@ internal class RecordedPageFetcher(
     private val isReplayOnly: Boolean = false,
     private val planted: Map<String, String> = emptyMap()
 ) : PageFetcher {
-    override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> {
+    override suspend fun fetch(url: String): Outcome<FetchedPage, PageProblem> {
         planted[url]?.let { html ->
             return Outcome.Success(FetchedPage(url, html))
         }
@@ -36,7 +36,7 @@ internal class RecordedPageFetcher(
             )
         }
 
-        if (isReplayOnly) return Outcome.Failure(ClipError.Offline)
+        if (isReplayOnly) return Outcome.Failure(PageProblem.OFFLINE)
 
         val fetched = real.fetch(url)
 

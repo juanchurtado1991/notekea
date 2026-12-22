@@ -32,6 +32,7 @@ import app.notekea.chat.presentation.viewmodel.nameOf
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -49,12 +50,10 @@ import app.notekea.resources.chat_action_replaced
 import app.notekea.resources.chat_action_running
 import app.notekea.resources.chat_action_template
 import app.notekea.resources.chat_action_today
-import app.notekea.resources.chat_action_trash
 import app.notekea.resources.chat_action_trash_note
 import app.notekea.resources.chat_action_undo
 import app.notekea.resources.chat_action_undone
 import app.notekea.resources.chat_action_will
-import org.jetbrains.compose.resources.StringResource
 
 private const val ARROW = " → "
 
@@ -122,7 +121,7 @@ internal fun ChatActionCard(
 
         val isTrashing = action.steps.any { it.kind == ActionKind.TRASH }
 
-        if (isTrashing) Quiet(Res.string.chat_action_trash_note)
+        if (isTrashing) NotekeaMutedText(replyString(Res.string.chat_action_trash_note))
 
         AnimatedContent(
             action.status,
@@ -181,7 +180,7 @@ private fun CardFooter(
             }
 
             ActionStatus.RUNNING -> {
-                Quiet(Res.string.chat_action_running)
+                NotekeaMutedText(replyString(Res.string.chat_action_running))
             }
 
             ActionStatus.DONE -> {
@@ -193,15 +192,15 @@ private fun CardFooter(
             }
 
             ActionStatus.UNDONE -> {
-                Quiet(Res.string.chat_action_undone)
+                NotekeaMutedText(replyString(Res.string.chat_action_undone))
             }
 
             ActionStatus.CANCELLED -> {
-                Quiet(Res.string.chat_action_cancelled)
+                NotekeaMutedText(replyString(Res.string.chat_action_cancelled))
             }
 
             ActionStatus.REPLACED -> {
-                Quiet(Res.string.chat_action_replaced)
+                NotekeaMutedText(replyString(Res.string.chat_action_replaced))
             }
 
             else -> {}
@@ -480,15 +479,6 @@ private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
     else -> {
         NotekeaIcons.SidePanel
     }
-}
-
-@Composable
-private fun Quiet(resource: StringResource) {
-    Text(
-        replyString(resource),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 @Preview

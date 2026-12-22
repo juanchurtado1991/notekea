@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.actions
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
@@ -19,10 +21,9 @@ sealed interface TaskMatch {
     data object None : TaskMatch
 
     companion object {
-        private val DATE = Regex("[📅⏳🛫✅➕]\\s*\\d{4}-\\d{2}-\\d{2}")
+        private val DATE = Regex("[📅⏳🛫✅➕]\\s*${CalendarDate.ISO_PATTERN}")
         private val BLOCK_ID = Regex("\\s\\^[\\w-]+\\s*$")
         private val MARKS = InlineMarks.dropped(true)
-        private val SPACES = Regex("\\s+")
 
         fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
             val open = tasks.filterNot { it.isDone }
@@ -142,7 +143,7 @@ sealed interface TaskMatch {
             .replace(regex = BLOCK_ID, replacement = "")
             .let(MarkdownPatterns::withLinksShown)
             .replace(regex = MARKS, replacement = "")
-            .replace(SPACES, " ")
+            .replace(StringPatterns.WHITESPACE, " ")
             .trim()
             .lowercase()
     }

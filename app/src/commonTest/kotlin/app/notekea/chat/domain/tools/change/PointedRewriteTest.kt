@@ -3,8 +3,8 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -41,15 +41,7 @@ class PointedRewriteTest {
             lastNotes = lastNotes
         )
 
-        told += ChangeTools
-            .rewriteNote
-            .run(
-                ToolCall(
-                    ChangeTools.rewriteNote.name,
-                    mapOf("note" to note, "text" to "a table of its points")
-                ),
-                context
-            ).forModel
+        told += replyOf(ChangeTools.rewriteNote, context, "note" to note, "text" to "a table of its points")
 
         return context.work.changes.size
     }

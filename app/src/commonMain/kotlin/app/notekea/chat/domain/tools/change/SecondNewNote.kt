@@ -19,14 +19,14 @@ internal object SecondNewNote {
     ): String? {
         // A frame of several or every means several notes; with no frame, nothing is held.
         val isOne = context.frame?.isSeveral == false
-        val isNewNote = earlier == null && step.kind in NOTES
+        val isNewNote = earlier == null && step.kind in ActionKind.ONE_NEW_NOTE
         if (!isOne || !isNewNote) return null
 
         val first = context
             .work
             .changes
             .firstOrNull { change ->
-                change.kind in NOTES
+                change.kind in ActionKind.ONE_NEW_NOTE
             }?.get(ActionField.TITLE)
             ?: return null
 
@@ -36,6 +36,5 @@ internal object SecondNewNote {
             "$tool with its title \"$first\"; if the task asks for another note too, call $tool again."
     }
 
-    private val NOTES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
     private const val WARNED = "second new note"
 }

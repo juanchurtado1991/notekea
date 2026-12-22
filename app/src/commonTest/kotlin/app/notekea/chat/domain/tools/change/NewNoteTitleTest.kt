@@ -41,6 +41,18 @@ class NewNoteTitleTest {
     }
 
     @Test
+    fun `a title written with the end of a folder's path is the title in that folder`() {
+        assertEquals(
+            listOf<String?>("Ideas", "Projects/Web"),
+            NewNoteTitle
+                .placed(
+                    PlannedStep(ActionKind.CREATE_NOTE, mapOf(ActionField.TITLE to "Projects/Web/Ideas")),
+                    listOf(entry("Work/Projects/Web/Site.md"))
+                ).let { listOf(it[ActionField.TITLE], it[ActionField.FOLDER]) }
+        )
+    }
+
+    @Test
     fun `a title whose first part is no folder, another folder asked for, and a change of no title stay as written`() {
         assertEquals(
             listOf(

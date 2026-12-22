@@ -12,6 +12,9 @@ import app.notekea.chat.domain.tools.work.HandTool
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -60,11 +63,11 @@ class KeptChangesTest {
                     ReadingReply.of(changes = listOfNotNull(asked).toTypedArray())
                 }
 
-                prompt.startsWith("You say how a request") -> {
-                    """{"work":"organize","skill":"none"}"""
+                prompt.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("organize")
                 }
 
-                prompt.startsWith(CALLS) -> {
+                prompt.startsWith(LOOP_PROMPT) -> {
                     left.removeFirstOrNull() ?: PROPOSE
                 }
 
@@ -143,7 +146,7 @@ class KeptChangesTest {
 
             return engine
                 .generated
-                .last { it.first().text.startsWith(CALLS) }
+                .last { it.isLoopCall() }
                 .last()
                 .text
                 .contains("the card this one replaces also holds")
@@ -230,7 +233,6 @@ class KeptChangesTest {
         """{"tool":"set_property","notes":["Books/Sapiens"],"property":"$property","value":"$value"}"""
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val FINISHED = "finished"
         const val RATING = "rating"
         const val PROPOSE = """{"tool":"propose","summary":"The changes."}"""
