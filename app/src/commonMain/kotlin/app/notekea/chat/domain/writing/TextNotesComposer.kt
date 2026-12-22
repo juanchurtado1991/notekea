@@ -36,7 +36,7 @@ internal class TextNotesComposer(
 
             made += notesOf(part, request, titles)
                 ?: halvesOf(part, request, titles)
-                ?: throw ComposeProblem(noText)
+                ?: throw ComposeProblem(ActionProblem.NotesUnread)
         }
 
         if (made.isEmpty()) throw ComposeProblem(noText)

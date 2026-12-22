@@ -962,6 +962,7 @@
     <string name="chat_problem_query">Your notes have no property “%1$s”. Try with one of the vault's properties.</string>
     <string name="chat_problem_query_failed">I could not turn that into a search of your notes' properties.</string>
     <string name="chat_problem_long">The text has %1$d words, more than I can turn into notes at once. Paste it in parts.</string>
+    <string name="chat_problem_notes_unread">I could not turn a part of the text into notes, so I made none rather than leave it out. Paste it in shorter parts.</string>
     <string name="chat_problem_failed">The AI model stopped before it was done. Nothing was changed.</string>
     <string name="query_describe">Describe what you want, like books I rated 4 or more…</string>
     <string name="query_describe_fill">Fill the rules</string>

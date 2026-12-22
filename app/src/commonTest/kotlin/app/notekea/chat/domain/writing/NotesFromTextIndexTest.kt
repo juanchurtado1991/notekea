@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.data.GhostTextNotesReader
-import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
@@ -97,10 +96,7 @@ class NotesFromTextIndexTest {
             if (part.startsWith("a")) noteOf("Sun", "Six hours.") else "{"
         }
 
-        assertEquals(
-            ActionProblem.Missing(ActionKind.NOTES_FROM_TEXT, ActionField.TEXT),
-            writtenOf(LONG)
-        )
+        assertEquals(ActionProblem.NotesUnread, writtenOf(LONG))
     }
 
     private companion object {

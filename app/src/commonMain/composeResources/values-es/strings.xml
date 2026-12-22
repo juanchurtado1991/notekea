@@ -962,6 +962,7 @@
     <string name="chat_problem_query">Tus notas no tienen la propiedad “%1$s”. Prueba con una de las propiedades del vault.</string>
     <string name="chat_problem_query_failed">No pude convertir eso en una búsqueda por las propiedades de tus notas.</string>
     <string name="chat_problem_long">El texto tiene %1$d palabras, más de las que puedo convertir en notas de una vez. Pégalo por partes.</string>
+    <string name="chat_problem_notes_unread">No pude convertir en notas una parte del texto, así que no hice ninguna en vez de dejarla fuera. Pégalo en partes más cortas.</string>
     <string name="chat_problem_failed">El modelo de IA se detuvo antes de terminar. No se cambió nada.</string>
     <string name="query_describe">Describe lo que quieres, como libros que califiqué con 4 o más…</string>
     <string name="query_describe_fill">Llenar las reglas</string>
