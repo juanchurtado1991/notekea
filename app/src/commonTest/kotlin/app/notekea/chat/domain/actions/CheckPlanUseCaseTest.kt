@@ -304,4 +304,27 @@ class CheckPlanUseCaseTest {
             listOf(moved, part, made, shown)
         )
     }
+
+    @Test
+    fun `a document renamed keeps its extension, written in the new name or not`() {
+        val titles = listOf("Contract", "Contract.pdf", "v2.0 Contract").map { title ->
+            val checked = check(
+                listOf(
+                    PlannedStep(
+                        ActionKind.RENAME,
+                        mapOf(ActionField.NOTE to "Papers/scan.pdf", ActionField.TITLE to title)
+                    )
+                ),
+                listOf(entry("Papers/scan.pdf")),
+                null
+            )
+
+            (checked as Outcome.Success).value.single().title
+        }
+
+        assertEquals(
+            listOf("Contract.pdf", "Contract.pdf", "v2.0 Contract.pdf"),
+            titles
+        )
+    }
 }
