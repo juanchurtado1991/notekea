@@ -53,7 +53,9 @@ internal object TurnItemMappers {
                         change.title,
                         change.start,
                         change.notes.map { it.value },
-                        change.property
+                        change.property,
+                        change.pages,
+                        change.isGiven
                     )
                 }
             )
@@ -104,7 +106,9 @@ internal object TurnItemMappers {
             dto.notes.map { RelativePath(it) },
             dto.start,
             dto.title,
-            dto.property
+            dto.property,
+            dto.pages,
+            dto.isGiven
         )
     }
 }

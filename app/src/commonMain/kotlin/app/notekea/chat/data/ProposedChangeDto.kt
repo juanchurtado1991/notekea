@@ -9,5 +9,7 @@ data class ProposedChangeDto(
     val title: String? = null,
     val start: String = "",
     val notes: List<String> = emptyList(),
-    val property: String? = null
+    val property: String? = null,
+    val pages: List<String> = emptyList(),
+    val isGiven: Boolean = false
 )
