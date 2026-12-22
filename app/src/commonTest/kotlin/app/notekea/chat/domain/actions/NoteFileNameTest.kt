@@ -16,4 +16,20 @@ class NoteFileNameTest {
             listOf(NoteFileName.of(title), WebClipNote.nameOf(title))
         )
     }
+
+    // A clip titled ".NET" was a hidden note, and a section's folder "acme inc." lost its dot on Windows.
+    @Test
+    fun `a title's dots and spaces at its ends are left out, also where it is cut`() {
+        val cut = "a".repeat(79) + " long title"
+
+        assertEquals(
+            listOf("NET (and .NET Core)", "Acme Inc", "a".repeat(79), "Web page"),
+            listOf(".NET (and .NET Core)", "Acme Inc. ", cut, "...").map { WebClipNote.nameOf(it) }
+        )
+
+        assertEquals(
+            listOf("NET", "Acme Inc", "Untitled"),
+            listOf(".NET", "Acme Inc.", "...").map { NoteFileName.of(it) }
+        )
+    }
 }
