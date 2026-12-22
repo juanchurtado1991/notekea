@@ -145,14 +145,13 @@ internal class UpdatedSection(
         if (clips.isEmpty()) return emptyList()
         val taken = section.names.toMutableSet()
 
-        // A page the index lists whose note is gone was deleted by the person: it is not clipped back at every
-        // update.
+        // A page the index lists whose note is gone was deleted by the person: it is not clipped back at every update.
+        // Its name is made as a new page's is, which an index written before may not have done.
         val deleted = WebSourceNote
             .pagesOf(text = index.text)
-            .map { it.lowercase() }
-            .filter {
-                it !in section.names
-            }.toSet()
+            .filter { it.lowercase() !in section.names }
+            .map { WebClipNote.nameOf(it).lowercase() }
+            .toSet()
 
         val written = clips.mapNotNull { clip ->
             val wanted = WebClipNote.nameOf(clip.title)
