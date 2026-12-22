@@ -1,8 +1,11 @@
 package app.notekea.charts.presentation.view
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import app.notekea.charts.domain.ChartGeometry
+import app.notekea.charts.domain.ChartNode
+import app.notekea.core.domain.Point
 
 /** How the canvas shows on screen: its point at the screen's [offset], drawn [scale] times its size. */
 internal data class ChartView(
@@ -14,7 +17,13 @@ internal data class ChartView(
         offset.y + y * scale
     )
 
-    fun canvasOf(screen: Offset): ChartGeometry.Point = ChartGeometry.Point(
+    /** Where [node]'s frame is on screen. */
+    fun rectOf(node: ChartNode): Rect = Rect(
+        screenOf(node.x.toFloat(), node.y.toFloat()),
+        Size(node.width * scale, node.height * scale)
+    )
+
+    fun canvasOf(screen: Offset): Point = Point(
         (screen.x - offset.x) / scale,
         (screen.y - offset.y) / scale
     )

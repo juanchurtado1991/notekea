@@ -3,11 +3,12 @@ package app.notekea.search.presentation.switcher
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,6 +19,8 @@ import kotlin.test.assertEquals
  * with a multithreaded access error in whichever test runs next ([UiThread]).
  */
 class QuickSwitcherContentTest {
+    // A few frames, so the field takes focus and the list scrolls to the selection.
+    private val clock = SceneClock()
     private val intents = mutableListOf<QuickSwitcherIntent>()
     private val state = mutableStateOf(QuickSwitcherPreviewData.notes())
 
@@ -25,17 +28,11 @@ class QuickSwitcherContentTest {
     fun `clicking a result opens it and clicking outside the palette closes it`() {
         UiThread.run {
             palette(height = WINDOW_HEIGHT).use { scene ->
-                settle(scene)
+                clock.settle(scene)
 
-                click(
-                    scene,
-                    Offset(ROW_X, SECOND_ROW_Y)
-                )
+                scene.click(Offset(ROW_X, SECOND_ROW_Y)) { clock.render(scene) }
 
-                click(
-                    scene,
-                    Offset(OUTSIDE_X, OUTSIDE_Y)
-                )
+                scene.click(Offset(OUTSIDE_X, OUTSIDE_Y)) { clock.render(scene) }
             }
         }
 
@@ -65,12 +62,9 @@ class QuickSwitcherContentTest {
 
         UiThread.run {
             palette(height = SHORT_WINDOW_HEIGHT).use { scene ->
-                settle(scene)
+                clock.settle(scene)
 
-                click(
-                    scene,
-                    Offset(ROW_X, SHORT_WINDOW_LAST_ROW_Y)
-                )
+                scene.click(Offset(ROW_X, SHORT_WINDOW_LAST_ROW_Y)) { clock.render(scene) }
             }
         }
 
@@ -97,9 +91,9 @@ class QuickSwitcherContentTest {
 
         UiThread.run {
             palette(height = WINDOW_HEIGHT).use { scene ->
-                states.forEachIndexed { index, next ->
+                states.forEach { next ->
                     state.value = next
-                    scene.render(index * FRAME_NANOS)
+                    clock.render(scene)
                 }
             }
         }
@@ -120,26 +114,13 @@ class QuickSwitcherContentTest {
         }
     }
 
-    /** A few frames so the field takes focus and the list scrolls to the selection. */
-    private fun settle(scene: ImageComposeScene) {
-        repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
-    }
-
-    private fun click(scene: ImageComposeScene, at: Offset) {
-        scene.sendPointerEvent(PointerEventType.Press, at)
-        scene.sendPointerEvent(PointerEventType.Release, at)
-        scene.render(SETTLE_FRAMES * FRAME_NANOS)
-    }
-
     companion object {
         private const val DENSITY = 1.5f
-        private const val FRAME_NANOS = 16_000_000L
         private const val LONG_LIST = 10
         private const val OUTSIDE_X = 1_000f
         private const val OUTSIDE_Y = 700f
         private const val ROW_X = 500f
         private const val SECOND_ROW_Y = 360f
-        private const val SETTLE_FRAMES = 4
         private const val SHORT_WINDOW_HEIGHT = 420
         private const val SHORT_WINDOW_LAST_ROW_Y = 380f
         private const val WINDOW_HEIGHT = 780

@@ -29,14 +29,12 @@ class SaveQueryUseCase(
 
         val document = NoteDocument.fromText(original)
         val block = blockOf(query)
-        if (block.trimEnd() in document.body) return QuerySave.AlreadyThere
-        val written = document.body.trimEnd()
-        val gap = if (written.isEmpty()) StringPatterns.EMPTY else StringPatterns.BLANK_LINE
+        if (block in document.body) return QuerySave.AlreadyThere
 
         val rewrite = NoteRewrite(
             path,
             original,
-            document.copy(body = written + gap + block).toText()
+            document.withAppended(block).toText()
         )
 
         val saved = applyLinkUpdates.ifUnchanged(vaultPath, rewrite)
@@ -49,5 +47,5 @@ class SaveQueryUseCase(
         queryYaml.write(query),
         MarkdownSyntax.FENCE
     ).filter { it.isNotEmpty() }
-        .joinToString(StringPatterns.NEW_LINE, postfix = StringPatterns.NEW_LINE)
+        .joinToString(StringPatterns.NEW_LINE)
 }

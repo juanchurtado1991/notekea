@@ -8,6 +8,13 @@ data class GraphEdge(
     val second: RelativePath,
     val isRelated: Boolean = false
 ) {
+    /** The end that is not [path]; null when the edge does not reach it. */
+    fun other(path: RelativePath): RelativePath? = when (path) {
+        first -> second
+        second -> first
+        else -> null
+    }
+
     companion object {
         fun between(
             one: RelativePath,

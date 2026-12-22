@@ -3,13 +3,10 @@ package app.notekea.charts.presentation.view
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.charts.presentation.ChartDeletion
-import app.notekea.charts.presentation.chartName
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.platform.domain.stacksAlertButtons
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.resources.Res
 import app.notekea.resources.chart_delete_confirm
 import app.notekea.resources.chart_delete_message
@@ -23,11 +20,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ChartDeleteDialog(
     deletion: ChartDeletion,
-    platformConventions: PlatformConventions,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val name = deletion.path.chartName
+    val name = ChartFile.nameOf(deletion.path)
     val trashed = stringResource(Res.string.chart_delete_message, name)
     val count = deletion.usedBy.size
 
@@ -43,11 +39,9 @@ fun ChartDeleteDialog(
         message,
         stringResource(Res.string.chart_delete_confirm),
         stringResource(Res.string.chart_name_cancel),
-        platformConventions.dialogButtonOrder,
         onConfirm,
         onDismiss,
-        isDestructive = true,
-        isStacked = platformConventions.stacksAlertButtons
+        isDestructive = true
     )
 }
 
@@ -60,7 +54,6 @@ private fun ChartDeleteDialogPreview() {
                 RelativePath("Shop/Orders.canvas"),
                 listOf(RelativePath("Shop.md"), RelativePath("Plan.md"))
             ),
-            PreviewPlatformConventions.linux,
             {},
             {}
         )

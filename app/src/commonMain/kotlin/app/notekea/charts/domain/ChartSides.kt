@@ -1,39 +1,40 @@
 package app.notekea.charts.domain
 
+import app.notekea.core.domain.Point
 import kotlin.math.max
 import kotlin.math.sqrt
 
 /** The four points of a box an arrow is drawn from, and the box a dragged arrow's end is drawn to, as by a magnet. */
 object ChartSides {
     /** The middle of [side] of [node]. */
-    fun pointOf(node: ChartNode, side: ChartSide): ChartGeometry.Point {
+    fun pointOf(node: ChartNode, side: ChartSide): Point {
         val middleX = node.x + node.width / 2f
         val middleY = node.y + node.height / 2f
 
         return when (side) {
             ChartSide.TOP -> {
-                ChartGeometry.Point(
+                Point(
                     middleX,
                     node.y.toFloat()
                 )
             }
 
             ChartSide.RIGHT -> {
-                ChartGeometry.Point(
+                Point(
                     (node.x + node.width).toFloat(),
                     middleY
                 )
             }
 
             ChartSide.BOTTOM -> {
-                ChartGeometry.Point(
+                Point(
                     middleX,
                     (node.y + node.height).toFloat()
                 )
             }
 
             ChartSide.LEFT -> {
-                ChartGeometry.Point(
+                Point(
                     node.x.toFloat(),
                     middleY
                 )

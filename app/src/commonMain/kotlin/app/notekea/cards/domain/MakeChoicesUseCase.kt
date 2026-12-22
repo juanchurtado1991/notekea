@@ -3,6 +3,7 @@ package app.notekea.cards.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.core.notes.domain.TextFolder
 import kotlin.random.Random
 
 /**
@@ -26,7 +27,7 @@ class MakeChoicesUseCase(
 
                 wrong += written.filter { option ->
                     ChoiceShape.isAlike(option, right) &&
-                        (wrong + right).none { keyOf(text = it) == keyOf(option) }
+                        (wrong + right).none { TextFolder.lettersAndDigits(it) == TextFolder.lettersAndDigits(option) }
                 }
             }
         }
@@ -59,11 +60,8 @@ class MakeChoicesUseCase(
             .orEmpty()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .distinctBy { keyOf(it) }
+            .distinctBy { TextFolder.lettersAndDigits(it) }
     }
-
-    // Two answers are the same when only their case, spaces or punctuation differ.
-    private fun keyOf(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
     private companion object {
         const val MAX_TOKENS = 200

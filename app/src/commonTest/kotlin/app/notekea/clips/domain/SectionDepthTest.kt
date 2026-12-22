@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,11 +27,11 @@ class SectionDepthTest {
             Outcome.Success(
                 FetchedPage(url, it)
             )
-        } ?: Outcome.Failure(ClipError.Refused(404))
+        } ?: Outcome.Failure(PageProblem.REFUSED)
     }
 
     private suspend fun found(depth: Int): SectionLinks {
-        val found = FindSectionUseCase(fetcher = fetcher)(
+        val found = findSectionWith(fetcher)(
             "https://x.com/develop",
             depth
         )
@@ -61,7 +62,7 @@ class SectionDepthTest {
     // takes, so a clip of two levels asked for three pages took all five.
     @Test
     fun `a deep clip takes as many pages as it is asked, and reads no level more once it has them`() = runTest {
-        val found = FindSectionUseCase(fetcher = fetcher)(
+        val found = findSectionWith(fetcher)(
             "https://x.com/develop",
             3,
             3
@@ -79,7 +80,7 @@ class SectionDepthTest {
     fun `how many pages there are so far is told as each level is read, and one level reads no page twice`() = runTest {
         val counts = mutableListOf<Int>()
 
-        FindSectionUseCase(fetcher = fetcher)(
+        findSectionWith(fetcher)(
             "https://x.com/develop",
             2,
             onFound = { counts += it }
@@ -131,10 +132,10 @@ class SectionDepthTest {
                     Outcome.Success(
                         FetchedPage(url, it)
                     )
-                } ?: Outcome.Failure(ClipError.Refused(404))
+                } ?: Outcome.Failure(PageProblem.REFUSED)
             }
 
-            val find = FindSectionUseCase(fetcher)
+            val find = findSectionWith(fetcher)
             val one = find(url = "https://w.org/documentation/") as Outcome.Success
 
             val two = find(url = "https://w.org/documentation/", depth = 2) as Outcome.Success

@@ -1,5 +1,7 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.LineEnds
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -18,9 +20,6 @@ object WebSourceNote {
     private val LEVELS = Regex("^levels:\\s*(\\d)\\s*$", RegexOption.MULTILINE)
 
     private val CLIPPED = Regex("^clipped:.*$", RegexOption.MULTILINE)
-
-    private const val CRLF = "\r\n"
-    private const val LF = "\n"
 
     // A page that lost two thirds of a real article is more likely a wall or a "not found" than a new version.
     private const val GONE_SHARE = 3
@@ -45,10 +44,7 @@ object WebSourceNote {
     fun originalOf(text: String): String {
         val heading = originalIn(text) ?: return ""
 
-        return text
-            .substring(startIndex = heading.last + 1)
-            .replace(CRLF, LF)
-            .trim()
+        return LineEnds.withEnds(text.substring(heading.last + 1), StringPatterns.NEW_LINE).trim()
     }
 
     /** Whether [article], read again, says what the note at [text] already keeps. */
@@ -72,14 +68,14 @@ object WebSourceNote {
      * wrote above it stays as it is, and the note keeps its own line endings.
      */
     fun updated(text: String, article: String, today: String): String {
-        val ending = if (CRLF in text) CRLF else LF
+        val ending = LineEnds.of(text)
 
         val head = headOf(text = text).replaceFirst(
             CLIPPED,
             WebClipNote.CLIPPED + today
         )
 
-        val body = article.trim().replace(LF, ending)
+        val body = LineEnds.withEnds(article.trim(), ending)
 
         return head + WebClipNote.ORIGINAL + ending + ending + body + ending
     }
@@ -92,7 +88,7 @@ object WebSourceNote {
         if (links.isEmpty()) return text
         val head = headOf(text)
         val rest = text.removePrefix(head)
-        val ending = if (CRLF in text) CRLF else LF
+        val ending = LineEnds.of(text)
 
         val added = links.map {
             val link = MarkdownSyntax.WIKI_LINK_OPEN + it + MarkdownSyntax.WIKI_LINK_CLOSE

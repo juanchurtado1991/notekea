@@ -4,6 +4,7 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.TableRow
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
@@ -93,8 +94,7 @@ internal class StudiedText private constructor(
             val (name, value) = match.destructured
             val isShown = name.lowercase().startsWith("cssclass")
             // Obsidian writes a property's links quoted, and a list of them in brackets.
-            val unlinked = MarkdownPatterns.LINK.replace(value, "")
-            val said = CardPatterns.ADDRESS.replace(unlinked, "")
+            val said = CardPatterns.saidOf(value)
             val isLinkAlone = LIST_MARKS.matches(said)
             val isFlag = CardPatterns.isFlag(value)
             val isTime = TIME.containsMatchIn(value)
@@ -170,7 +170,7 @@ internal class StudiedText private constructor(
         // A word that says something: two letters or more, not a piece of a code ("A1", "x2").
         private val WORD = Regex("(?<![\\p{L}\\p{N}])\\p{L}{2,}(?![\\p{L}\\p{N}])")
         private val NUMBER = Regex("\\d{1,4}(?:[.,]\\d+)?")
-        private val TIME = Regex("\\d{4}-\\d{2}-\\d{2}|\\d{1,2}:\\d{2}")
+        private val TIME = Regex("${CalendarDate.ISO_PATTERN}|\\d{1,2}:\\d{2}")
         private val LIST_MARKS = Regex("[\\s\"',\\[\\]]*")
         private val TASKS = TaskFinder()
         private val SENTENCE_END = Regex("(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
@@ -187,6 +187,6 @@ internal class StudiedText private constructor(
 
         // A date where a line's text starts, past its marks (LineMarks) and what emphasises or links it:
         // "- 2026-11-02 — ice: $370", "| 02/11/2026 | water | $57 |", "- **2026-11-02**: …", "- [[2026-11-02]] …".
-        private val DATED = Regex("^[*_\\[]*(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4})(?!\\d)")
+        private val DATED = Regex("^[*_\\[]*(?:${CalendarDate.ISO_PATTERN}|\\d{1,2}/\\d{1,2}/\\d{2,4})(?!\\d)")
     }
 }

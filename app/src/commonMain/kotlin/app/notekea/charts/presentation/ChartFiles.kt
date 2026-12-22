@@ -186,7 +186,7 @@ internal class ChartFiles(
         host.launchLogged(CREATE_FAILED) {
             val open = host.state.value.open[intent.path]
             val chart = open ?: host.read(intent.path) ?: return@launchLogged
-            val name = intent.path.chartName + " " + intent.suffix
+            val name = ChartFile.nameOf(intent.path) + " " + intent.suffix
 
             val created = createUnderFreeName(
                 files,

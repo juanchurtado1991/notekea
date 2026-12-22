@@ -1,8 +1,8 @@
 package app.notekea.clips.domain
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.web.domain.WebHost
 
@@ -11,7 +11,7 @@ import app.notekea.core.web.domain.WebHost
  * the person picks clipped into their sections. Never the web at large.
  */
 class WebSourceSearch(
-    private val update: UpdateWebSourcesUseCase,
+    private val notes: WebSourceNotes,
     private val findSection: FindSectionUseCase,
     private val textEmbedder: TextEmbedder
 ) {
@@ -56,12 +56,7 @@ class WebSourceSearch(
             .flatMap { (index, chosen) ->
                 val section = sections[index] ?: return@flatMap emptyList()
 
-                UpdatedSection(
-                    section = section,
-                    tools = update,
-                    vaultPath = vaultPath,
-                    today = today
-                ).add(
+                UpdatedSection(section, notes, vaultPath, today).add(
                     chosen.map { it.url },
                     onPage
                 )
@@ -69,7 +64,7 @@ class WebSourceSearch(
     }
 
     // The sections clipped with their pages, the largest first: a page clipped alone has no site to look in.
-    private suspend fun sectionsOf(vaultPath: String): List<SourceSection> = update
+    private suspend fun sectionsOf(vaultPath: String): List<SourceSection> = notes
         .sectionsOf(vaultPath = vaultPath, target = WebSourcesFolder.PATH)
         .filter { section ->
             val index = section.index
@@ -108,20 +103,10 @@ class WebSourceSearch(
         question: String,
         candidates: List<FoundSourcePage>
     ): List<FoundSourcePage> {
-        val texts = listOf(question) + candidates.map { it.about }
-        val vectors = textEmbedder.embed(texts).valueOrNull()
+        val alike = scoresOf(textEmbedder, question, candidates.map { it.about })
+        val scores = alike ?: candidates.map { shared(question, it.about) }
 
-        val scores = if (vectors == null) {
-            candidates.map { shared(question, it.about) }
-        } else {
-            val asked = vectors.first()
-
-            vectors.drop(n = 1).map { vector ->
-                asked.indices.sumOf { (asked[it] * vector[it]).toDouble() }
-            }
-        }
-
-        val least = if (vectors == null) 1.0 else LEAST_ALIKE
+        val least = if (alike == null) 1.0 else LEAST_ALIKE
         val best = scores.maxOrNull() ?: return emptyList()
         if (best < least) return emptyList()
 
@@ -134,20 +119,10 @@ class WebSourceSearch(
             .map { it.first }
     }
 
-    private fun shared(question: String, about: String): Double {
-        val words = about
-            .lowercase()
-            .split(WORD)
-            .filter { it.length > SHORT_WORD }
-            .toSet()
+    private fun shared(question: String, about: String): Double =
+        (wordsOf(question) intersect wordsOf(about)).size.toDouble()
 
-        return question
-            .lowercase()
-            .split(WORD)
-            .count {
-                it in words
-            }.toDouble()
-    }
+    private fun wordsOf(text: String): Set<String> = TextFolder.words(text, LEAST_LETTERS).toSet()
 
     companion object {
         const val MOST = 5
@@ -155,7 +130,6 @@ class WebSourceSearch(
         private const val MOST_WEIGHED = 400
         private const val LEAST_ALIKE = 0.3
         private const val NEAR_BEST = 0.15
-        private const val SHORT_WORD = 3
-        private val WORD = Regex("[^\\p{L}\\p{N}]+")
+        private const val LEAST_LETTERS = 4
     }
 }

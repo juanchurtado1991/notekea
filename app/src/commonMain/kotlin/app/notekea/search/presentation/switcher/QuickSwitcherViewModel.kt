@@ -4,6 +4,7 @@ import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionMoved
 import app.notekea.search.domain.SearchNoteContentUseCase
 import app.notekea.search.domain.SearchNotesUseCase
 import app.notekea.search.domain.SearchPassagesUseCase
@@ -65,16 +66,9 @@ class QuickSwitcherViewModel(
                 clickRow(intent.path)
             }
 
-            QuickSwitcherIntent.OnSelectNext -> {
-                reduce { reduceSelectionMove(it, 1) }
-            }
-
-            QuickSwitcherIntent.OnSelectPrevious -> {
+            is QuickSwitcherIntent.OnSelectionMove -> {
                 reduce {
-                    reduceSelectionMove(
-                        it,
-                        -1
-                    )
+                    it.copy(selectedIndex = paletteSelectionMoved(it.selectedIndex, intent.step, it.rows.size))
                 }
             }
         }

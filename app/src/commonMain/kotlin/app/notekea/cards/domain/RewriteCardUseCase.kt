@@ -3,6 +3,7 @@ package app.notekea.cards.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A hard card written anew from its note's sentence: the model writes other wordings ([RewritePrompt]), and the first
@@ -27,7 +28,7 @@ class RewriteCardUseCase(
             TEMPERATURE
         ) ?: return null
 
-        val old = keyOf(card.question)
+        val old = TextFolder.lettersAndDigits(card.question)
 
         // Checked and written as the model wrote it, as a new card is; told from the old one, named or not.
         return reader
@@ -38,7 +39,7 @@ class RewriteCardUseCase(
                 it.question.isNotBlank() && it.answer.isNotBlank()
             }.filter {
                 val named = NamedCard.of(it, card.note).question
-                keyOf(text = it.question) != old && keyOf(text = named) != old
+                TextFolder.lettersAndDigits(it.question) != old && TextFolder.lettersAndDigits(named) != old
             }.firstOrNull {
                 checks.isFigured(it) &&
                     checks.isSourced(it) &&
@@ -46,9 +47,6 @@ class RewriteCardUseCase(
                     checks.isBacked(it)
             }
     }
-
-    // Two questions are the same when only their case, spaces or punctuation differ.
-    private fun keyOf(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
     private companion object {
         const val MAX_TOKENS = 400

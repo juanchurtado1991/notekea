@@ -1,6 +1,7 @@
 package app.notekea.charts.presentation
 
 import app.notekea.charts.domain.Chart
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 
@@ -29,7 +30,7 @@ data class ChartsState(
             paths
         } else {
             paths.filter {
-                it.chartName.contains(
+                ChartFile.nameOf(it).contains(
                     find.trim(),
                     true
                 )

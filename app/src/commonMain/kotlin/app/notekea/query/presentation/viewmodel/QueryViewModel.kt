@@ -214,35 +214,14 @@ class QueryViewModel(
                 change(true) { translated.query.copy(columns = it.columns) }
             }
 
-            reduce { it.copy(isDescribing = false, notice = noticeOf(translated)) }
+            val failure = translated as? QueryTranslation.Failure
+            reduce { it.copy(isDescribing = false, notice = failure?.let(QueryNotice::NotTranslated)) }
         }
     }
 
     private fun describeFailed(throwable: Throwable) {
         logger.e(throwable) { UNEXPECTED_ERROR }
-        reduce { it.copy(isDescribing = false, notice = QueryNotice.NotUnderstood) }
-    }
-
-    private fun noticeOf(translated: QueryTranslation): QueryNotice? = when (translated) {
-        is QueryTranslation.Query -> {
-            null
-        }
-
-        is QueryTranslation.UnknownProperty -> {
-            QueryNotice.UnknownProperty(translated.property, translated.suggestions)
-        }
-
-        is QueryTranslation.UnknownFolder -> {
-            QueryNotice.UnknownFolder(translated.folder, translated.suggestions)
-        }
-
-        QueryTranslation.NoModel -> {
-            QueryNotice.NoModel
-        }
-
-        QueryTranslation.Failed -> {
-            QueryNotice.NotUnderstood
-        }
+        reduce { it.copy(isDescribing = false, notice = QueryNotice.NotTranslated(QueryTranslation.Failed)) }
     }
 
     /** The columns with [column] toggled; choosing the first keeps the ones the table shows until now. */
@@ -327,7 +306,7 @@ class QueryViewModel(
             }
         ).keys.map { it.name }
 
-        return runQuery(query.copy(columns = (query.properties + keys).distinct()), notes)
+        return runQuery.withColumns(result, (query.properties + keys).distinct(), notes)
     }
 
     // A cell changes its note, whose row shows the new value at once.
@@ -419,10 +398,7 @@ class QueryViewModel(
 
     private fun withProperty(entry: NoteEntry, property: NoteProperty): NoteEntry {
         val properties = entry.metadata.properties
-
-        val written = properties.firstOrNull {
-            it.key.equals(property.key, true)
-        }
+        val written = entry.metadata.propertyNamed(property.key)
 
         val changed = if (written != null) {
             properties.map {

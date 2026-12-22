@@ -37,13 +37,7 @@ class NoteMentionsViewModel(
             is NoteMentionsIntent.OnNoteChange -> {
                 if (intent.note == state.value.note) return
 
-                reduce {
-                    NoteMentionsState(
-                        intent.note,
-                        isLoading = intent.note != null
-                    )
-                }
-
+                reduce { NoteMentionsState(intent.note) }
                 find(NOTE_DELAY)
             }
 
@@ -57,7 +51,7 @@ class NoteMentionsViewModel(
             }
 
             NoteMentionsIntent.OnRetry -> {
-                reduce { it.copy(isLoading = true, searchFailed = false) }
+                reduce { it.copy(searchFailed = false) }
                 find(Duration.ZERO)
             }
         }
@@ -82,24 +76,16 @@ class NoteMentionsViewModel(
                 }
             }
 
-            reduce { it.copy(mentions = mentions, isLoading = false, searchFailed = false) }
+            reduce { it.copy(mentions = mentions, searchFailed = false) }
         }
     }
 
     private fun link(mention: NoteMention) {
-        val entry = state.value.note?.let {
-            notes[it]
-        } ?: return
+        val note = state.value.note?.takeIf { it in notes } ?: return
 
         launchLogged(UNEXPECTED_ERROR_MESSAGE) {
-            val isLinked = linkMention(
-                vaultPath,
-                mention,
-                entry,
-                notes.keys
-            )
-
-            reduce { it.copy(linkFailed = if (isLinked) null else mention.source) }
+            val linked = linkMention(vaultPath, mention.source, mapOf(note to mention.range), notes)
+            reduce { it.copy(linkFailed = if (linked == null) mention.source else null) }
 
             find(Duration.ZERO)
         }
@@ -107,7 +93,7 @@ class NoteMentionsViewModel(
 
     private fun onSearchFailed(throwable: Throwable) {
         logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
-        reduce { it.copy(isLoading = false, searchFailed = true) }
+        reduce { it.copy(searchFailed = true) }
     }
 
     private companion object {

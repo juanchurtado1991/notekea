@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,13 +41,14 @@ import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.platform.domain.ShortcutKey
 import app.notekea.core.platform.domain.ShortcutModifier
 import app.notekea.core.presentation.TestTags
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.resources.Res
 import app.notekea.resources.chart_hint
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A chart's editor, Lucidchart-like: the canvas ([ChartCanvas]) with its keys ([ChartKeys]), and floating over it the
@@ -168,11 +168,9 @@ private fun ChartBar(
 
 @Composable
 private fun ChartHint(modifier: Modifier = Modifier) {
-    Text(
+    NotekeaMutedText(
         stringResource(Res.string.chart_hint),
-        modifier.padding(NotekeaDimensions.SpacingS),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        modifier.padding(NotekeaDimensions.SpacingS)
     )
 }
 
@@ -229,7 +227,7 @@ private fun dragged(
 
 private fun add(
     shape: ChartShape,
-    at: app.notekea.charts.domain.ChartGeometry.Point,
+    at: app.notekea.core.domain.Point,
     onEdit: (ChartEdit) -> Unit
 ) = onEdit(
     ChartEdit.Add(

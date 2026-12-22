@@ -1,5 +1,6 @@
 package app.notekea.graph.domain
 
+import app.notekea.core.domain.Point
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -81,7 +82,7 @@ class NoteGraphTest {
         val points = GraphLayout().rings(around, depths)
 
         assertEquals(
-            GraphPoint(0f, 0f),
+            Point(0f, 0f),
             points[A]
         )
 
@@ -132,10 +133,10 @@ class NoteGraphTest {
         assertEquals(2_000, spread.size)
     }
 
-    private fun distance(point: GraphPoint): Float = point.x * point.x + point.y * point.y
+    private fun distance(point: Point): Float = point.x * point.x + point.y * point.y
 
     private fun gap(
-        points: Map<RelativePath, GraphPoint>,
+        points: Map<RelativePath, Point>,
         one: RelativePath,
         other: RelativePath
     ): Float {
@@ -143,7 +144,7 @@ class NoteGraphTest {
         val second = points.getValue(other)
 
         return distance(
-            GraphPoint(
+            Point(
                 first.x - second.x,
                 first.y - second.y
             )

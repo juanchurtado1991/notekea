@@ -81,15 +81,9 @@ private fun DrawScope.drawBox(
     measurer: TextMeasurer,
     isChosen: Boolean
 ) {
-    val topLeft = view.screenOf(
-        node.x.toFloat(),
-        node.y.toFloat()
-    )
-
-    val size = Size(
-        node.width * view.scale,
-        node.height * view.scale
-    )
+    val frame = view.rectOf(node)
+    val topLeft = frame.topLeft
+    val size = frame.size
 
     drawOutline(node, topLeft, size, paint, isChosen)
 
@@ -109,15 +103,9 @@ private fun DrawScope.drawGroup(
     paint: ChartPaint,
     measurer: TextMeasurer
 ) {
-    val topLeft = view.screenOf(
-        node.x.toFloat(),
-        node.y.toFloat()
-    )
-
-    val size = Size(
-        node.width * view.scale,
-        node.height * view.scale
-    )
+    val frame = view.rectOf(node)
+    val topLeft = frame.topLeft
+    val size = frame.size
 
     // Its colour, as Obsidian shows it, lighter than its boxes'.
     val tint = CanvasColors.of(node.color)?.copy(alpha = GROUP_TINT)

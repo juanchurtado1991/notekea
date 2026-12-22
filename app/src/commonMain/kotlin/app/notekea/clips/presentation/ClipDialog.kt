@@ -3,30 +3,27 @@ package app.notekea.clips.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.ClipStep
 import app.notekea.clips.domain.SectionLinks
-import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaDialogButtons
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusProgress
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.resources.Res
 import app.notekea.resources.clip_cancel
 import app.notekea.resources.clip_checking
@@ -61,7 +58,7 @@ private val DEEPER = listOf(2, 3)
  * against the article), and why it failed in plain words; Cancel stops it.
  */
 @Composable
-fun ClipDialog(state: ClipState, buttonOrder: DialogButtonOrder, onIntent: (ClipIntent) -> Unit) {
+fun ClipDialog(state: ClipDialogState, onIntent: (ClipIntent) -> Unit) {
     if (!state.isOpen) return
 
     val clip: @Composable () -> Unit = {
@@ -108,7 +105,6 @@ fun ClipDialog(state: ClipState, buttonOrder: DialogButtonOrder, onIntent: (Clip
             }
 
         NotekeaDialogButtons(
-            buttonOrder,
             listOfNotNull(
                 {
                     NotekeaButton(
@@ -129,10 +125,9 @@ fun ClipDialog(state: ClipState, buttonOrder: DialogButtonOrder, onIntent: (Clip
 private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (ClipIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         summary?.let {
-            Text(
+            NotekeaMutedText(
                 it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyMedium
             )
         }
 
@@ -142,11 +137,7 @@ private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (Cl
         )
 
         if (links.more > 0) {
-            Text(
-                stringResource(resource = Res.string.clip_section_more, links.more),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(stringResource(resource = Res.string.clip_section_more, links.more))
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
@@ -192,15 +183,15 @@ private fun progressOf(step: ClipStep?): String? = when (step) {
 }
 
 @Composable
-private fun messageOf(error: ClipError): String {
+private fun messageOf(error: PageProblem): String {
     val resource = when (error) {
-        ClipError.BadAddress -> Res.string.clip_error_address
-        ClipError.LocalAddress -> Res.string.clip_error_local
-        ClipError.Offline -> Res.string.clip_error_offline
-        ClipError.TooSlow -> Res.string.clip_error_slow
-        ClipError.TooLarge -> Res.string.clip_error_large
-        is ClipError.Refused -> Res.string.clip_error_refused
-        ClipError.NotArticle -> Res.string.clip_error_not_article
+        PageProblem.BAD_ADDRESS -> Res.string.clip_error_address
+        PageProblem.LOCAL_ADDRESS -> Res.string.clip_error_local
+        PageProblem.OFFLINE -> Res.string.clip_error_offline
+        PageProblem.TOO_SLOW -> Res.string.clip_error_slow
+        PageProblem.TOO_LARGE -> Res.string.clip_error_large
+        PageProblem.REFUSED -> Res.string.clip_error_refused
+        PageProblem.NOT_ARTICLE -> Res.string.clip_error_not_article
     }
 
     return stringResource(resource)
@@ -211,12 +202,11 @@ private fun messageOf(error: ClipError): String {
 private fun ClipDialogPreview() {
     NotekeaPreviewThemes {
         ClipDialog(
-            ClipState(
+            ClipDialogState(
                 true,
                 "https://example.com/sleep",
                 ClipStep.Checking
             ),
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
             {}
         )
     }

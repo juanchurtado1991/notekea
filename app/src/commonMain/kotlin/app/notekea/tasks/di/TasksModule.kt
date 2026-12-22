@@ -1,5 +1,6 @@
 package app.notekea.tasks.di
 
+import app.notekea.core.domain.time.days
 import app.notekea.tasks.domain.ListTasksUseCase
 import app.notekea.tasks.domain.SetTaskDoneUseCase
 import app.notekea.tasks.presentation.TasksViewModel
@@ -16,8 +17,7 @@ val tasksModule = module {
             vaultPath = parameters.get(),
             listTasks = get(),
             setTaskDone = get(),
-            clock = get(),
-            localCalendar = get(),
+            days = days(clock = get(), localCalendar = get()),
             dispatchers = get()
         )
     }

@@ -1,9 +1,7 @@
 package app.notekea.suggestions.domain
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.llm.domain.LlmModelInfo
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.suggestions.domain.SuggestionFixtures.lookOf
@@ -35,20 +33,17 @@ class ModelLooksTest {
     fun `nothing is asked until asked, then a line once, kept and told when the model says yes`() = runTest {
         engine.reply = { "Yes" }
 
-        val before = looks.of(
-            look = look,
-            kinds = kinds
-        ) to looks.hasQuestions(look, kinds)
+        val before = looks.of(look, kinds)
 
         looks.ask(look, kinds) {}
         looks.ask(look, kinds) {}
 
-        val told = looks.of(look = look, kinds = kinds).map {
+        val told = looks.of(look, kinds).suggestions.map {
             (it as Suggestion.Contradiction).words
         }
 
         assertEquals(
-            listOf<Any>(emptyList<Suggestion>() to true, listOf(RENT), 1),
+            listOf<Any>(ModelLooks.Said(emptyList(), true), listOf(RENT), 1),
             listOf(before, told, engine.generated.size)
         )
     }
@@ -60,8 +55,21 @@ class ModelLooksTest {
 
         assertEquals(
             listOf<Any>(ModelLook.FAILED, true),
-            listOf(failed, looks.hasQuestions(look, kinds))
+            listOf(failed, looks.of(look, kinds).hasQuestions)
         )
+    }
+
+    // The words were split without folding accents: a line without them was not taken for the same thing.
+    @Test
+    fun `a line is on the same thing whatever its accents`() {
+        val texts = mapOf(
+            "Dinero.md" to "La pensión de [[Piso]] más línea: 40 euros.",
+            "Piso.md" to "Pension y linea, 45 al mes."
+        )
+
+        val lines = FactLines(JetBrainsMarkdownLinkFinder()).of(lookOf(texts))
+
+        assertEquals(listOf("Pension y linea, 45 al mes."), lines.map { it.excerpt })
     }
 
     private companion object {

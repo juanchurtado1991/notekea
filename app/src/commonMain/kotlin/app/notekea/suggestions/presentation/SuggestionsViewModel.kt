@@ -2,17 +2,15 @@ package app.notekea.suggestions.presentation
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
-import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
-import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.ModelLook
 import app.notekea.suggestions.domain.ModelLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
@@ -25,10 +23,11 @@ import app.notekea.suggestions.domain.VaultLook
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.time.Clock
 
 /**
  * A vault's Suggestions tab: findings looked for again shortly after the notes change, minus those dismissed or
@@ -38,14 +37,13 @@ class SuggestionsViewModel(
     private val vaultPath: String,
     private val findSuggestions: FindSuggestionsUseCase,
     private val moveTasksToToday: MoveTasksToTodayUseCase,
-    private val linkMentions: LinkMentionsUseCase,
+    private val linkMention: LinkMentionUseCase,
     private val modelLooks: ModelLooks,
     private val marksStore: SuggestionMarksStore,
     private val preferencesStore: SuggestionPreferencesStore,
     private val noteTextCache: NoteTextCache,
     private val vaultSettingsReader: VaultSettingsReader,
-    private val clock: Clock,
-    private val localCalendar: LocalCalendar,
+    private val days: Flow<CalendarDate>,
     private val dispatchers: AppDispatchers,
     steps: Flow<String>
 ) : BaseViewModel<SuggestionsState, SuggestionsIntent, SuggestionsEffect>(
@@ -60,7 +58,6 @@ class SuggestionsViewModel(
     private var asking: Job? = null
     private var lastLook: VaultLook? = null
     private var written: List<Suggestion> = emptyList()
-    private var midnight: Job? = null
     private val marking = Mutex()
     private var notes: Collection<NoteEntry> = emptyList()
     private var attachments: Collection<RelativePath> = emptyList()
@@ -74,7 +71,13 @@ class SuggestionsViewModel(
             steps.collect { learn(it) }
         }
 
-        followMidnight()
+        // A new day: what is left, coming or waited for changes, and so may the tip.
+        launchLogged(LOOK_FAILED) {
+            days.drop(1).collect {
+                preferencesChanged(preferences)
+                if (notes.isNotEmpty()) vaultChanged(again())
+            }
+        }
     }
 
     override fun handleIntent(intent: SuggestionsIntent) {
@@ -135,7 +138,7 @@ class SuggestionsViewModel(
         notes,
         noteTextCache.textsOf(vaultPath, notes),
         attachments,
-        today(),
+        days.first(),
         vaultSettingsReader.dailyNotesOrDefault(vaultPath),
         vaultSettingsReader.templates(vaultPath)?.folder
     )
@@ -144,15 +147,10 @@ class SuggestionsViewModel(
     private suspend fun withModel(look: VaultLook) {
         val kinds = preferences.kinds
 
-        val (said, hasQuestions) = withContext(dispatchers.default) {
-            modelLooks.of(
-                look = look,
-                kinds = kinds
-            ) to modelLooks.hasQuestions(look, kinds)
-        }
+        val said = withContext(dispatchers.default) { modelLooks.of(look, kinds) }
 
-        found = written + said
-        reduce { it.copy(hasModelQuestions = hasQuestions) }
+        found = written + said.suggestions
+        reduce { it.copy(hasModelQuestions = said.hasQuestions) }
     }
 
     // Asked by the person, apart from the looks: a change of the notes does not stop it, and the code's cards
@@ -182,24 +180,10 @@ class SuggestionsViewModel(
 
     private fun again() = SuggestionsIntent.OnVaultChange(notes, attachments)
 
-    // A new day: what is left, coming or waited for changes, and so may the tip. A clock that stood still is a test's.
-    private fun followMidnight() {
-        midnight?.cancel()
-        val now = clock.now()
-
-        midnight = launchLogged(LOOK_FAILED) {
-            delay(localCalendar.momentOf(now).untilNextMidnight)
-            if (clock.now() <= now) return@launchLogged
-            preferencesChanged(preferences)
-            if (notes.isNotEmpty()) vaultChanged(again())
-            followMidnight()
-        }
-    }
-
     // What shows: the found less the marked.
     private suspend fun shown() = marking.withLock {
         val current = marksOf()
-        val today = today()
+        val today = days.first()
         val shows = found.filter { current.shows(it, today) }
 
         reduce {
@@ -258,11 +242,8 @@ class SuggestionsViewModel(
     }
 
     private suspend fun link(mentions: Suggestion.Mentions) {
-        val written = linkMentions(
-            vaultPath,
-            mentions,
-            notes
-        ) ?: return
+        val entries = notes.associateBy { it.file.path }
+        val written = linkMention(vaultPath, mentions.path, mentions.named, entries) ?: return
 
         emit(
             SuggestionsEffect.NoteRewritten(
@@ -293,7 +274,7 @@ class SuggestionsViewModel(
         shown()
     }
 
-    private fun mark(change: (SuggestionMarks) -> SuggestionMarks) {
+    private fun mark(change: suspend (SuggestionMarks) -> SuggestionMarks) {
         launchLogged(MARK_FAILED) {
             marking.withLock { save(change(marksOf())) }
             shown()
@@ -301,7 +282,7 @@ class SuggestionsViewModel(
     }
 
     private suspend fun save(marks: SuggestionMarks) {
-        val kept = marks.pruned(today())
+        val kept = marks.pruned(days.first())
         this.marks = kept
         marksStore.write(vaultPath, kept)
     }
@@ -309,7 +290,8 @@ class SuggestionsViewModel(
     private suspend fun preferencesChanged(changed: SuggestionPreferences) {
         val isLookedForAgain = changed.kinds != preferences.kinds
         preferences = changed
-        val tip = NextTip.of(preferences = changed, today = today()).takeIf { changed.showsTips }
+        val day = days.first()
+        val tip = NextTip.of(changed, day).takeIf { changed.showsTips }
 
         val learnt = Tip.entries.count {
             it.name in changed.learnt
@@ -318,7 +300,6 @@ class SuggestionsViewModel(
         reduce { it.copy(tip = tip, learnt = learnt, showsTips = changed.showsTips) }
         if (isLookedForAgain && notes.isNotEmpty()) vaultChanged(again())
         if (tip == null || tip.name == changed.tip) return
-        val day = today()
 
         preferencesStore.update { kept ->
             if (kept.tip == tip.name) {
@@ -349,12 +330,7 @@ class SuggestionsViewModel(
         .suggestions
         .firstOrNull { it.id == id }
 
-    private fun today(): CalendarDate = CalendarDate.today(
-        localCalendar,
-        clock
-    )
-
-    private fun snoozeEnd(): CalendarDate = today().plusDays(SNOOZE_DAYS)
+    private suspend fun snoozeEnd(): CalendarDate = days.first().plusDays(SNOOZE_DAYS)
 
     companion object {
         const val LOOK_DELAY_MILLIS = 800L

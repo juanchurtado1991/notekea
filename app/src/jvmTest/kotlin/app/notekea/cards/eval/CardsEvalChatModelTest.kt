@@ -2,7 +2,7 @@ package app.notekea.cards.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.cards.data.GhostCardsReader
 import app.notekea.cards.data.GhostChoicesReader
 import app.notekea.cards.domain.CardVerdict

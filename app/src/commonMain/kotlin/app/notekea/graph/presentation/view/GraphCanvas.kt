@@ -45,9 +45,9 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.GraphPalette
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.motionTween
+import app.notekea.graph.domain.GraphEdge
 import app.notekea.graph.presentation.model.GraphDot
 import app.notekea.graph.presentation.model.GraphIntent
-import app.notekea.graph.presentation.model.GraphLine
 import app.notekea.graph.presentation.model.GraphPreviewData
 import app.notekea.graph.presentation.model.GraphScope
 import app.notekea.graph.presentation.model.GraphState
@@ -326,7 +326,7 @@ internal fun folderColor(folder: String, folders: List<String>, root: Color): Co
     .takeIf { it >= 0 }
     ?.let { GraphPalette.colorAt(it) } ?: root
 
-private fun neighborhoodOf(path: RelativePath, lines: List<GraphLine>): Set<RelativePath> = lines
+private fun neighborhoodOf(path: RelativePath, lines: List<GraphEdge>): Set<RelativePath> = lines
     .filter {
         it.first == path || it.second == path
     }.flatMapTo(hashSetOf(path)) { listOf(it.first, it.second) }

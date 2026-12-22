@@ -25,8 +25,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
-import app.notekea.charts.presentation.chartName
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -83,7 +84,7 @@ internal fun ChartCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                path.chartName,
+                ChartFile.nameOf(path),
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.onSurface,
@@ -96,22 +97,11 @@ internal fun ChartCard(
 
         chart?.let {
             val boxes = it.nodes.size
-            Muted(pluralStringResource(Res.plurals.charts_boxes, boxes, boxes))
+            NotekeaMutedText(pluralStringResource(Res.plurals.charts_boxes, boxes, boxes), maxLines = 1)
         }
 
-        Muted(used)
+        NotekeaMutedText(used, maxLines = 1)
     }
-}
-
-@Composable
-private fun Muted(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
 }
 
 @Composable
@@ -134,7 +124,7 @@ private fun CardPicture(path: RelativePath, chart: Chart?) {
     ) {
         when {
             chart == null -> {
-                Muted(stringResource(Res.string.charts_unreadable))
+                NotekeaMutedText(stringResource(Res.string.charts_unreadable), maxLines = 1)
             }
 
             chart.nodes.isEmpty() -> {
@@ -148,14 +138,14 @@ private fun CardPicture(path: RelativePath, chart: Chart?) {
                         tint = colors.onSurfaceVariant
                     )
 
-                    Muted(stringResource(Res.string.charts_empty_chart))
+                    NotekeaMutedText(stringResource(Res.string.charts_empty_chart), maxLines = 1)
                 }
             }
 
             else -> {
                 ChartPicture(
                     chart,
-                    path.chartName,
+                    ChartFile.nameOf(path),
                     Modifier.fillMaxSize().padding(NotekeaDimensions.SpacingM)
                 )
             }
