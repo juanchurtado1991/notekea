@@ -405,7 +405,9 @@ class EditorViewModel(
     }
 
     private suspend fun open(path: RelativePath?, isRetry: Boolean = false) {
-        if (path == state.value.notePath && !isRetry) return
+        // The note held from before may be another by now: deleted, and a new one made with its name.
+        if (path == state.value.notePath && !isRetry) return disk.onTouched()
+
         files.forgetFiles()
         saveNow()
         keepWhatWasNotSaved()
