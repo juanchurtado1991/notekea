@@ -1,16 +1,16 @@
 package app.notekea.autotest
 
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 
 /**
  * The web, in a case: a documentation site of [PAGES] pages at [ADDRESS] answered from memory, so clipping a section
  * needs no network; every other address goes to the [real] fetcher, which refuses this computer's addresses.
  */
 class StandInDocsSite(private val real: PageFetcher) : PageFetcher {
-    override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> {
+    override suspend fun fetch(url: String): Outcome<FetchedPage, PageProblem> {
         if (!url.startsWith(ORIGIN)) return real.fetch(url)
         val name = url.removePrefix("$ORIGIN/guide/")
 
@@ -33,7 +33,7 @@ class StandInDocsSite(private val real: PageFetcher) : PageFetcher {
                 ""
             )
 
-            else -> return Outcome.Failure(ClipError.Refused(NOT_FOUND))
+            else -> return Outcome.Failure(PageProblem.REFUSED)
         }
 
         return Outcome.Success(
@@ -57,7 +57,6 @@ class StandInDocsSite(private val real: PageFetcher) : PageFetcher {
         const val VIDEO_ADDRESS = "$ORIGIN/guide/$WATCH"
         const val VIDEO_ID = "dQw4w9WgXcQ"
         const val VIDEO_TITLE = "Making arepas"
-        private const val NOT_FOUND = 404
         private val PAGE = Regex("page-\\d+")
 
         private const val PROSE = "Each step is written out with what it does and why it matters, so a reader " +

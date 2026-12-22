@@ -29,7 +29,6 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.rightClick
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.withKeysDown
 import androidx.compose.ui.text.TextLayoutResult
 import java.nio.file.Files
@@ -47,7 +46,7 @@ public class CaseScope internal constructor(
     public val ui: ComposeUiTest,
     public val folders: CaseFolders,
     public val system: HostSystem,
-    private val waitMillis: Long,
+    public val waitMillis: Long,
     private val onStep: (String) -> Unit = {}
 ) {
     /** Says what the case does now, in a person's words, as the verbs do. */
@@ -101,11 +100,7 @@ public class CaseScope internal constructor(
 
         if (isOutOfSight) scrollLists(drawn, true)
 
-        val nodes = ui.onAllNodes(drawn)
-
-        val node = List(size = nodes.fetchSemanticsNodes().size) {
-            nodes[it]
-        }.sortedByDescending { it.isShown() }.firstOrNull {
+        val node = ui.nodes(drawn).sortedByDescending { it.isShown() }.firstOrNull {
             layoutOf(node = it.fetchSemanticsNode()) != null
         } ?: throw CaseFailure("\"$words\" is not in a text that can be clicked")
 
@@ -289,15 +284,9 @@ public class CaseScope internal constructor(
         if (appeared) throw CaseFailure("expected \"$text\" to stay away, it appeared")
     }
 
-    private fun isTextShown(text: String, substring: Boolean): Boolean {
-        val nodes = ui.onAllNodes(
-            hasText(text, substring)
-        )
-
-        val count = nodes.fetchSemanticsNodes().size
-
-        // A node can leave between counting and looking at it: gone counts as not shown.
-        return (0 until count).any { nodes[it].isShown() }
+    // A node can leave between counting and looking at it: gone counts as not shown.
+    private fun isTextShown(text: String, substring: Boolean): Boolean = ui.nodes(hasText(text, substring)).any {
+        it.isShown()
     }
 
     /** The file at [path] in the case's data folder (`"Personal Notes/Welcome.md"`), to read or change. */
@@ -340,8 +329,17 @@ public class CaseScope internal constructor(
     }
 
     private fun expect(matcher: SemanticsMatcher, failure: String) {
+        waitFor(failure) { ui.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Waits up to [timeoutMillis] for [condition], failing the case with [failure] when it never holds. */
+    public fun waitFor(
+        failure: String,
+        timeoutMillis: Long = waitMillis,
+        condition: () -> Boolean
+    ) {
         try {
-            ui.waitUntilAtLeastOneExists(matcher, waitMillis)
+            ui.waitUntil(timeoutMillis = timeoutMillis, condition = condition)
         } catch (exception: ComposeTimeoutException) {
             throw CaseFailure(message = failure).apply { initCause(exception) }
         }
@@ -373,15 +371,8 @@ public class CaseScope internal constructor(
         performClick()
     }
 
-    private fun firstShown(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-        val nodes = ui.onAllNodes(matcher)
-        val count = nodes.fetchSemanticsNodes().size
-
-        return (0 until count)
-            .map {
-                nodes[it]
-            }.firstOrNull { it.isShown() } ?: nodes.onFirst()
-    }
+    private fun firstShown(matcher: SemanticsMatcher): SemanticsNodeInteraction =
+        ui.nodes(matcher).firstOrNull { it.isShown() } ?: ui.onAllNodes(matcher).onFirst()
 
     private fun holdsInTime(
         timeoutMillis: Long = waitMillis,

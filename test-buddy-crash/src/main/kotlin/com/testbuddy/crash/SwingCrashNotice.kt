@@ -36,7 +36,7 @@ internal class SwingCrashNotice(private val config: CrashConfig) {
 
             when (options.getOrNull(choice)) {
                 texts.copy -> {
-                    CrashActions.copy(crash.text)
+                    copyToClipboard(crash.text)
                 }
 
                 texts.report -> {

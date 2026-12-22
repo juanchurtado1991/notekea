@@ -6,12 +6,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasContentDescription
 import app.notekea.autotest.cursorToNoteStart
+import app.notekea.autotest.top
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
-import com.testbuddy.isShown
+import com.testbuddy.shownNodes
 import java.nio.file.Files
 
 private const val TASKS_NOTE = "Tasks and callouts"
@@ -135,7 +136,7 @@ private fun CaseScope.awaitTasks(expected: List<Boolean>, pick: (List<Boolean>) 
     }
 
     try {
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             pick(drawn()) == expected
         }
     } catch (exception: ComposeTimeoutException) {
@@ -151,13 +152,9 @@ private fun CaseScope.taskBoxes() = ui
 
 private fun CaseScope.clickFirstTaskBox() {
     val boxes = ui.onAllNodes(hasContentDescription("Task"))
-    ui.waitUntil(timeoutMillis = 10_000) { boxes.fetchSemanticsNodes().isNotEmpty() }
-    val count = boxes.fetchSemanticsNodes().size
-
-    val shown = (0 until count)
-        .map {
-            boxes[it]
-        }.filter { it.isShown() }
-
-    shown.minBy { it.fetchSemanticsNode().boundsInRoot.top }.clickWhenStill()
+    ui.waitUntil(timeoutMillis = waitMillis) { boxes.fetchSemanticsNodes().isNotEmpty() }
+    ui
+        .shownNodes(hasContentDescription("Task"))
+        .minBy { it.top() }
+        .clickWhenStill()
 }

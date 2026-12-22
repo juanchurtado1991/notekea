@@ -21,11 +21,7 @@ class QaLanguageTest {
         val first = languageIn(folder)
 
         runBlocking {
-            val store = storeIn(folder)
-
-            store.save(
-                store.observe().first().copy(AppLanguage.ENGLISH)
-            )
+            storeIn(folder).update { it.copy(AppLanguage.ENGLISH) }
         }
 
         QaLanguage.startInSpanishOnce(folder)

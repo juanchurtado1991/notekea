@@ -1,8 +1,6 @@
 package com.testbuddy.crash
 
 import java.awt.Desktop
-import java.awt.Toolkit
-import java.awt.datatransfer.StringSelection
 import java.io.IOException
 import java.net.URI
 
@@ -12,13 +10,9 @@ import java.net.URI
  * leaves the computer if the person pastes and submits it.
  */
 internal object CrashActions {
-    fun copy(text: String) {
-        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
-    }
-
     /** Copies [text] and opens [url], through the desktop API or `xdg-open` where it is missing (some Linux). */
     fun report(text: String, url: String) {
-        copy(text)
+        copyToClipboard(text)
 
         val canBrowse = Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)
 

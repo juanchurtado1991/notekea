@@ -8,11 +8,11 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import app.notekea.autotest.clickInTree
+import app.notekea.autotest.editableText
 import app.notekea.autotest.expectNoSidePanel
 import app.notekea.autotest.expectNotInTree
 import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.noteText
-import app.notekea.autotest.openNote
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import com.testbuddy.CaseFailure
@@ -73,7 +73,7 @@ private fun SuiteBuilder.statusBar() {
     ) {
         openPlaygroundNote(TASKS, TASKS_TEXT)
         val field = noteText(TASKS_TEXT)
-        val text = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        val text = field.editableText()
         field.clickWhenStill()
         field.performTextInputSelection(TextRange(text.indexOf(TASKS_TEXT)))
         listOf("Editor", TASKS, "8:7", "236 words").forEach { expectText(it) }
@@ -140,7 +140,7 @@ private fun CaseScope.expectCursorShown() {
     }
 
     val holds = runCatching {
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             ui.onAllNodes(cursor).fetchSemanticsNodes().isNotEmpty()
         }
     }.isSuccess

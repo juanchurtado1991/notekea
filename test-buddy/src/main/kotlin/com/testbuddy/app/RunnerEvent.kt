@@ -1,8 +1,6 @@
 package com.testbuddy.app
 
 import com.testbuddy.CaseResult
-import java.nio.file.Path
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * What the automatic run in its own process tells the manager, one line each on its output: a case starts, it takes a
@@ -21,7 +19,7 @@ internal sealed class RunnerEvent {
     fun line(): String = PREFIX + when (this) {
         is Started -> listOf(STARTED, id)
         is Step -> listOf(STEP, text)
-        is Ended -> resultFields(result)
+        is Ended -> listOf(ENDED) + CaseResultFields.of(result)
         Done -> listOf(DONE)
     }.joinToString(SEPARATOR) { LineEscape.escape(it) }
 
@@ -39,70 +37,9 @@ internal sealed class RunnerEvent {
             return when (fields.firstOrNull()) {
                 STARTED -> fields.getOrNull(1)?.let { Started(it) }
                 STEP -> fields.getOrNull(1)?.let { Step(it) }
-                ENDED -> parseResult(fields.drop(1))?.let { Ended(it) }
+                ENDED -> CaseResultFields.parse(fields.drop(1))?.let { Ended(it) }
                 DONE -> Done
                 else -> null
-            }
-        }
-
-        private fun resultFields(result: CaseResult): List<String> = when (result) {
-            is CaseResult.Passed -> {
-                listOf(
-                    ENDED,
-                    result.id,
-                    PASSED,
-                    result.duration.inWholeMilliseconds.toString()
-                )
-            }
-
-            is CaseResult.Skipped -> {
-                listOf(ENDED, result.id, SKIPPED)
-            }
-
-            is CaseResult.Failed -> {
-                listOf(
-                    ENDED,
-                    result.id,
-                    FAILED,
-                    result.duration.inWholeMilliseconds.toString(),
-                    result.message,
-                    result.screenshot?.toString().orEmpty()
-                ) + result.steps
-            }
-        }
-
-        private fun parseResult(fields: List<String>): CaseResult? {
-            val id = fields.firstOrNull() ?: return null
-
-            val duration = fields.getOrNull(2)?.toLongOrNull()?.milliseconds
-
-            return when (fields.getOrNull(1)) {
-                PASSED -> {
-                    duration?.let { CaseResult.Passed(id, it) }
-                }
-
-                SKIPPED -> {
-                    CaseResult.Skipped(id)
-                }
-
-                FAILED -> {
-                    duration?.let {
-                        CaseResult.Failed(
-                            id,
-                            fields.getOrElse(3) { "" },
-                            it,
-                            fields
-                                .getOrNull(4)
-                                ?.takeIf(String::isNotBlank)
-                                ?.let(Path::of),
-                            fields.drop(5)
-                        )
-                    }
-                }
-
-                else -> {
-                    null
-                }
             }
         }
 
@@ -111,8 +48,5 @@ internal sealed class RunnerEvent {
         private const val STEP = "step"
         private const val ENDED = "ended"
         private const val DONE = "done"
-        private const val PASSED = "passed"
-        private const val FAILED = "failed"
-        private const val SKIPPED = "skipped"
     }
 }

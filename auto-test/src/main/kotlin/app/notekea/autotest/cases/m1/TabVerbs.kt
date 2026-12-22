@@ -11,12 +11,14 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import app.notekea.autotest.clickInTree
+import app.notekea.autotest.left
 import app.notekea.autotest.pressInWindow
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.HostSystem
 import com.testbuddy.ShortcutModifier.Mod
-import com.testbuddy.isShown
+import com.testbuddy.nodes
+import com.testbuddy.shownNodes
 
 private const val TAB_STRIP_BOTTOM = 40f
 private const val DRAG_STEPS = 12
@@ -25,7 +27,7 @@ private const val DRAG_STEPS = 12
 internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
     var found: SemanticsNodeInteraction? = null
 
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         found = tabsShowing(name).firstOrNull()
         found != null
     }
@@ -35,20 +37,15 @@ internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
 
 /** The tabs showing [name], from left to right. */
 internal fun CaseScope.tabsShowing(name: String): List<SemanticsNodeInteraction> {
-    val nodes = ui.onAllNodes(hasText(name))
-    val count = nodes.fetchSemanticsNodes().size
-
-    return (0 until count)
-        .map {
-            nodes[it]
-        }.filter {
-            it.isShown() && it.fetchSemanticsNode().boundsInRoot.bottom < TAB_STRIP_BOTTOM
-        }.sortedBy { it.fetchSemanticsNode().boundsInRoot.left }
+    return ui
+        .shownNodes(hasText(name))
+        .filter { it.fetchSemanticsNode().boundsInRoot.bottom < TAB_STRIP_BOTTOM }
+        .sortedBy { it.left() }
 }
 
 /** Fails unless the tabs [names] are in that order from left to right. */
 internal fun CaseScope.expectTabOrder(names: List<String>) {
-    val lefts = names.map { tab(it).fetchSemanticsNode().boundsInRoot.left }
+    val lefts = names.map { tab(it).left() }
 
     if (lefts != lefts.sorted()) {
         throw CaseFailure("expected the tabs ${names.joinToString()} in that order")
@@ -56,7 +53,7 @@ internal fun CaseScope.expectTabOrder(names: List<String>) {
 }
 
 internal fun CaseScope.expectNoTab(name: String) {
-    ui.waitUntil(timeoutMillis = 10_000) { tabsShowing(name).isEmpty() }
+    ui.waitUntil(timeoutMillis = waitMillis) { tabsShowing(name).isEmpty() }
 }
 
 internal fun CaseScope.middleClick(node: SemanticsNodeInteraction) {
@@ -84,17 +81,12 @@ internal fun CaseScope.closeTabWithX(name: String) {
     tab(name = name).performMouseInput { moveTo(center) }
 
     val closes = ui.onAllNodes(hasContentDescription("Close tab"))
-    ui.waitUntil(timeoutMillis = 10_000) { closes.fetchSemanticsNodes().isNotEmpty() }
+    ui.waitUntil(timeoutMillis = waitMillis) { closes.fetchSemanticsNodes().isNotEmpty() }
     val tabBounds = tab(name).fetchSemanticsNode().boundsInRoot
-    val count = closes.fetchSemanticsNodes().size
-
-    val close = (0 until count)
-        .map {
-            closes[it]
-        }.minBy {
-            val bounds = it.fetchSemanticsNode().boundsInRoot
-            kotlin.math.abs(bounds.left - tabBounds.right)
-        }
+    val close = ui.nodes(hasContentDescription("Close tab")).minBy {
+        val bounds = it.fetchSemanticsNode().boundsInRoot
+        kotlin.math.abs(bounds.left - tabBounds.right)
+    }
 
     close.performMouseInput { this.click() }
 }

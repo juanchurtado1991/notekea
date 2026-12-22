@@ -6,6 +6,7 @@ import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
+import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
@@ -23,16 +24,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         "5.2-06",
         "Update web sources every week, in Settings, updates a clipped note when the vault opens again"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace("intro", "page-4")
-
-        Files.createDirectories(file("$PLAYGROUND/web sources"))
-
-        Files.writeString(
-            file(NOTE),
-            "---\nsource: \"$page\"\nclipped: 2026-10-01\n---\n\n# Page 4\n\n## Original text\n\nAs it was.\n"
-        )
-
-        openPlayground()
+        openPlaygroundWithClippedPage()
 
         pressInWindow(Mod + Key.Comma)
         expectText("Update on their own")
@@ -50,16 +42,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         "5.2-07",
         "Update now, in Settings, updates the web sources at once and says when they were last updated"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace("intro", "page-4")
-
-        Files.createDirectories(file("$PLAYGROUND/web sources"))
-
-        Files.writeString(
-            file(NOTE),
-            "---\nsource: \"$page\"\nclipped: 2026-10-01\n---\n\n# Page 4\n\n## Original text\n\nAs it was.\n"
-        )
-
-        openPlayground()
+        openPlaygroundWithClippedPage()
 
         pressInWindow(Mod + Key.Comma)
         expectText("Web sources")
@@ -89,4 +72,17 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         clickIcon(ASK_PAGES)
         expectSwitchOff(ASK_PAGES)
     }
+}
+
+/** Writes a note clipped from the stand-in site's page 4 as it was before it changed, then opens the Playground. */
+private fun CaseScope.openPlaygroundWithClippedPage() {
+    val page = StandInDocsSite.ADDRESS.replace("intro", "page-4")
+    Files.createDirectories(file("$PLAYGROUND/web sources"))
+
+    Files.writeString(
+        file(NOTE),
+        "---\nsource: \"$page\"\nclipped: 2026-10-01\n---\n\n# Page 4\n\n## Original text\n\nAs it was.\n"
+    )
+
+    openPlayground()
 }

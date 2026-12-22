@@ -1,10 +1,10 @@
 package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextReplacement
+import app.notekea.autotest.editableText
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
 import app.notekea.autotest.relaunch
@@ -173,8 +173,7 @@ private fun SuiteBuilder.propertiesSource() {
         click("Show source")
         expectText("# Properties for the smoke test", true)
         val source = sourceField("page: 12")
-        val yaml = source.fetchSemanticsNode().config[SemanticsProperties.EditableText]
-        source.performTextReplacement(yaml.text.replace("page: 12", "page: 13"))
+        source.performTextReplacement(source.editableText().replace("page: 12", "page: 13"))
         expectFile(PRACTICE_FILE, containing = "  page: 13\n")
         noteText(PRACTICE_TEXT).clickWhenStill()
         clickIcon("Show properties")
@@ -196,11 +195,10 @@ private fun SuiteBuilder.brokenProperties() {
         expectText("not valid YAML (line 2)", true)
 
         val source = sourceField(BROKEN_LINE)
-        val yaml = source.fetchSemanticsNode().config[SemanticsProperties.EditableText]
 
         source.performTextReplacement(
-            yaml
-                .text
+            source
+                .editableText()
                 .lines()
                 .filterNot { it == BROKEN_LINE }
                 .joinToString("\n")

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import app.notekea.autotest.cursorToNoteStart
 import app.notekea.autotest.expectOrderOnScreen
+import app.notekea.autotest.hasLabel
 import app.notekea.autotest.waitForResult
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
@@ -127,7 +128,7 @@ private fun SuiteBuilder.listButtons() {
             hasContentDescription(value = "Task") and hasStateDescription("not checked")
         )
 
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             tasks.fetchSemanticsNodes().size == 3
         }
 
@@ -223,11 +224,6 @@ private fun CaseScope.isTagPickerOpen(): Boolean = ui
     .fetchSemanticsNodes()
     .isNotEmpty()
 
-internal fun CaseScope.hasLabel(label: String): Boolean = ui
-    .onAllNodes(hasContentDescription(label))
-    .fetchSemanticsNodes()
-    .isNotEmpty()
-
 internal fun CaseScope.expectLabel(label: String) {
-    ui.waitUntil(timeoutMillis = 10_000) { hasLabel(label) }
+    ui.waitUntil(timeoutMillis = waitMillis) { hasLabel(label) }
 }

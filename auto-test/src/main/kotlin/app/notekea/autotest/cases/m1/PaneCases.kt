@@ -7,10 +7,11 @@ import androidx.compose.ui.test.hasText
 import app.notekea.autotest.SmokeScenarios
 import app.notekea.autotest.clickInOutline
 import app.notekea.autotest.clickInTree
-import app.notekea.autotest.noteText
+import app.notekea.autotest.left
 import app.notekea.autotest.openNote
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
+import app.notekea.autotest.top
 import app.notekea.autotest.typeAtEnd
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -18,7 +19,7 @@ import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
-import com.testbuddy.isShown
+import com.testbuddy.shownNodes
 
 private const val WELCOME_TEXT = "This is a sample vault"
 private const val SHARED_NOTE = "Shared note"
@@ -93,10 +94,10 @@ private fun SuiteBuilder.placeKept() {
     automated("1.11-09", "A tab shows the same part of its note when it comes back") {
         openPlaygroundNote("Outline practice", "Arepas guide")
         clickInOutline("Serving")
-        expectOnScreen(OUTLINE_MIDDLE)
+        expectShown(OUTLINE_MIDDLE, hasText(OUTLINE_MIDDLE, true))
         clickInTree(WELCOME)
         tab("Outline practice").clickWhenStill()
-        expectOnScreen(OUTLINE_MIDDLE)
+        expectShown(OUTLINE_MIDDLE, hasText(OUTLINE_MIDDLE, true))
     }
 }
 
@@ -272,28 +273,9 @@ private fun CaseScope.openTwoNotes() {
 /** The card of a folder's grid showing [name]: of the elements showing it, the one furthest right. */
 private fun CaseScope.card(name: String): SemanticsNodeInteraction {
     expectText(name)
-    val nodes = ui.onAllNodes(hasText(name))
-    val count = nodes.fetchSemanticsNodes().size
-
-    return (0 until count)
-        .map {
-            nodes[it]
-        }.filter { it.isShown() }
-        .maxBy { it.fetchSemanticsNode().boundsInRoot.left }
-}
-
-private fun SemanticsNodeInteraction.top(): Float = fetchSemanticsNode().boundsInRoot.top
-
-private fun CaseScope.expectOnScreen(text: String) {
-    ui.waitUntil(timeoutMillis = 10_000) {
-        val nodes = ui.onAllNodes(
-            hasText(text, true)
-        )
-
-        val count = nodes.fetchSemanticsNodes().size
-
-        (0 until count).any { nodes[it].isShown() }
-    }
+    return ui
+        .shownNodes(hasText(name))
+        .maxBy { it.left() }
 }
 
 private const val DROP_MARGIN = 8f
