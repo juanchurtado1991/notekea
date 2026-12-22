@@ -17,7 +17,8 @@ internal object HtmlInline {
         .replace(SPACE_BEFORE_MARK, "$1")
         .trim()
 
-    private fun written(node: Node): String {
+    /** [node]'s text with the spaces at its ends, which part it from what is beside it in its line. */
+    fun written(node: Node): String {
         if (node is TextNode) return node.text()
         val element = node as? Element ?: return ""
         if (HtmlMarkdown.isLeftOut(element)) return ""

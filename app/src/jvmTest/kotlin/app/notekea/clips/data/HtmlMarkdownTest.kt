@@ -104,4 +104,21 @@ class HtmlMarkdownTest {
             texts
         )
     }
+
+    // Each run of text lost the spaces at its ends, so an item's words were glued and its bold never closed.
+    @Test
+    fun `the words of an item's parts keep the spaces between them`() {
+        val items = listOf(
+            "<li><b>Name: </b>value</li>",
+            "<li><span>Hello </span><span>world</span></li>",
+            "<li>See<a href='https://x.com/rows'> rows </a>first</li>"
+        )
+
+        val list = Jsoup.parseBodyFragment("<ul>${items.joinToString("")}</ul>").body()
+
+        assertEquals(
+            listOf("- **Name:** value\n- Hello world\n- See [rows](https://x.com/rows) first"),
+            HtmlMarkdown.blocksOf(list)
+        )
+    }
 }
