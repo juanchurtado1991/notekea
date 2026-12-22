@@ -1,5 +1,7 @@
 package app.notekea.clips.data
 
+import app.notekea.core.domain.LineEnds
+import app.notekea.core.domain.StringPatterns
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import java.io.ByteArrayOutputStream
@@ -35,7 +37,8 @@ internal object PageBody {
         val content = bytes.toByteArray()
         val charset = declaredCharset ?: sniffed(content) ?: Charsets.UTF_8
 
-        return String(content, charset)
+        // One line ending, as a note's text is compared: Windows' would make every update of the page a change.
+        return LineEnds.withEnds(String(content, charset), StringPatterns.NEW_LINE)
     }
 
     // The charset a page names in its first bytes: `<meta charset="iso-8859-1">` or the http-equiv Content-Type, which
