@@ -535,7 +535,7 @@
     <string name="tree_new_note">New note</string>
     <string name="tree_new_note_from_template">New note from template</string>
     <string name="tree_notice_dismiss">OK</string>
-    <string name="tree_unsaved_in_memory">“%1$s” could not be saved. Its text stays here: go back to the note before closing Notekea.</string>
+    <string name="tree_unsaved_draft">“%1$s” could not be saved. Its text is kept, and comes back when you open the note again.</string>
     <string name="tree_unsaved_kept">“%1$s” could not be saved, so your text is in “%2$s”, beside it.</string>
     <string name="tree_open_folder">Open or close folder</string>
     <string name="tree_rename">Rename</string>
@@ -1135,6 +1135,10 @@
     <string name="clip_with_section">This page and %1$d more</string>
     <string name="clip_section_progress">Clipping page %1$d of %2$d…</string>
     <string name="clip_error_not_article">No article was found in this page: it may need JavaScript, or be a home page or a file.</string>
+    <string name="close_unsaved_cancel">Keep open</string>
+    <string name="close_unsaved_confirm">Close and lose it</string>
+    <string name="close_unsaved_message">Some of your text could not be written to its note or anywhere else on this computer. Copy it somewhere safe, or free some space and try again.</string>
+    <string name="close_unsaved_title">Close with unsaved text?</string>
     <string name="workspace_start_clip">Clip a web page</string>
     <string name="study_title">Study</string>
     <string name="study_deck_all">All</string>
@@ -1144,6 +1148,7 @@
     <string name="study_good">Good</string>
     <string name="study_easy">Easy</string>
     <string name="study_open_note">Open the note</string>
+    <string name="study_failed">The last change could not be written in its note, so the card was left as it is there.</string>
     <string name="study_empty">No study cards yet. Ask the chat “make study cards from this note”, or write Question::Answer lines in a note tagged #flashcards.</string>
     <string name="study_done">All done for today: %1$d cards reviewed.</string>
     <string name="study_next">All done for today: %1$d cards reviewed. The next one comes back on %2$s.</string>
@@ -1244,7 +1249,7 @@
     <string name="chat_site_found">These pages may have it</string>
     <string name="chat_site_none">No page of %1$s that you have not clipped looks like it answers this.</string>
     <string name="chat_site_clip">Clip and answer (%1$d)</string>
-    <string name="chat_problem_cannot_undo">This can no longer be undone from here: Notekea was closed since, or a note changed. The notes are as the action left them.</string>
+    <string name="chat_problem_cannot_undo">Not all of this could be undone: Notekea was closed since, a note or a folder changed, or it went to the trash. What was not taken back is as the action left it.</string>
     <string name="rail_suggestions">Suggestions</string>
     <string name="tab_suggestions">Suggestions</string>
     <string name="suggestions_for_notes">For your notes</string>

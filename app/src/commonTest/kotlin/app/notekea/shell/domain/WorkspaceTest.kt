@@ -48,6 +48,28 @@ class WorkspaceTest {
     }
 
     @Test
+    fun `comparing shows both notes, whether one pane holds them, each has one or neither is open`() {
+        val together = Workspace.EMPTY.open(arepas).open(welcome)
+        val rightPane = together
+            .open(today)
+            .openBeside(plate)
+            .move(arepas, 1, 0)
+            .move(welcome, 1, 0)
+        val apart = Workspace.EMPTY.open(arepas).openBeside(welcome)
+
+        assertEquals(
+            List(4) { setOf(arepas, welcome) },
+            listOf(together, rightPane, apart, Workspace.EMPTY).map { workspace ->
+                workspace
+                    .compare(arepas, welcome)
+                    .panes
+                    .map { it.activePath }
+                    .toSet()
+            }
+        )
+    }
+
+    @Test
     fun `opening adds a tab after the active one and shows it, an open file goes to its tab, a background one waits`() {
         val opened = Workspace.EMPTY
             .open(path = arepas)

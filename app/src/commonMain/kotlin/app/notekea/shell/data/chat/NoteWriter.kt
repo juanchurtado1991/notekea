@@ -91,7 +91,9 @@ internal class NoteWriter(
 
         // The folders above it too, from the top: a new folder typed "Frogs/Tadpoles" is made with Frogs.
         // A folder not made fails the step, which said done with no folder (code review 2026-12-11).
-        val failed = createMissingFolders(noteFileOperations, vaultPath, folder) { journal.createdFolders += it }
+        val failed = createMissingFolders(noteFileOperations, vaultPath, folder) { made ->
+            journal.undoSteps += { vault -> noteFileOperations.deleteEmptyFolder(vault, made) }
+        }
 
         val isMade = failed == null && noteFileOperations.exists(vaultPath, folder)
         return if (isMade) Outcome.Success(Unit) else Outcome.Failure(unmade)
@@ -121,15 +123,18 @@ internal class NoteWriter(
 
     /**
      * Keeps [path], just made with [text], for Undo, which trashes it only while it holds what it was made with: a note
-     * the person changed since is theirs, and stays.
+     * the person changed since is theirs, and stays, not undone.
      */
     fun recordMade(path: RelativePath, text: String) {
         journal.created += path
         journal.madeTexts[path] = text
 
         journal.undoSteps += { vault ->
-            val isAsMade = noteContentStore.read(vault, path) == journal.madeTexts[path]
-            !isAsMade || trash.moveToTrash(vault, path) is Outcome.Success
+            when (noteContentStore.read(vault, path)) {
+                null -> !noteFileOperations.exists(vault, path)
+                journal.madeTexts[path] -> trash.moveToTrash(vault, path) is Outcome.Success
+                else -> false
+            }
         }
     }
 
@@ -289,7 +294,7 @@ internal class NoteWriter(
 
     // A note that cannot be read fails the plan: a tag on a note moved away was written nowhere, and said done (A6).
     // A property not written fails it as every other write does: the note changed meanwhile, or the disk refused
-    // (code review 2026-12-11); a tag gives no answer for that, as it gives none for a tag the note already had.
+    // (code review 2026-12-11); a tag the note already had writes nothing.
     suspend fun setProperty(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.notes.forEach { path ->
             val name = path.nameWithoutExtension
@@ -301,7 +306,7 @@ internal class NoteWriter(
 
             val written = finder.setProperty(vaultPath, step, path)
 
-            val done = written?.let { recorded(it, name) }
+            val done = recorded(written, name)
             if (done is Outcome.Failure) return done
         }
 
@@ -322,11 +327,11 @@ internal class NoteWriter(
 
     /** A write's result as the plan's: what was written kept for Undo, or why the note [name] was not. */
     private fun recorded(
-        written: Outcome<NoteRewrite, RewriteProblem>,
+        written: Outcome<NoteRewrite?, RewriteProblem>,
         name: String
     ): Outcome<Unit, ActionProblem> = when (written) {
         is Outcome.Success -> {
-            record(written.value)
+            written.value?.let { record(it) }
             Outcome.Success(Unit)
         }
 

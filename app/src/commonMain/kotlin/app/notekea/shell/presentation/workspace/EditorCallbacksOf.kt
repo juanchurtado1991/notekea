@@ -3,7 +3,6 @@ package app.notekea.shell.presentation.workspace
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.editor.presentation.EditorCallbacks
-import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
 import app.notekea.search.presentation.switcher.QuickSwitcherPurpose
@@ -26,20 +25,8 @@ internal fun editorCallbacksOf(
     val tree = viewModels.tree
     val workspace = viewModels.workspace
 
-    fun onRenamed(effect: EditorEffect.Renamed) {
-        tree.onIntent(
-            VaultTreeIntent.OnEntryRenamed(
-                effect.from,
-                effect.to,
-                effect.links
-            )
-        )
-
-        viewModels.entryRenamed(effect.from, effect.to)
-    }
-
     return EditorCallbacks(
-        { onRenamed(it) },
+        { tree.onIntent(VaultTreeIntent.OnEntryRenamed(it.from, it.to)) },
         { workspace.onIntent(WorkspaceIntent.OnDeleted(path)) },
         {
             tree.onIntent(

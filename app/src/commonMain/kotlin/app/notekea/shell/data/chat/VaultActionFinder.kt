@@ -218,20 +218,20 @@ class VaultActionFinder(
     }
 
     /**
-     * Sets the step's property and returns what was written or why nothing was; or adds its tag and returns what was
-     * written, or null when the note already had it.
+     * Sets the step's property or adds its tag, and returns what was written, null when the note already had the tag,
+     * or why nothing was.
      */
     suspend fun setProperty(
         vaultPath: String,
         step: ActionStep,
         path: RelativePath
-    ): Outcome<NoteRewrite, RewriteProblem>? {
+    ): Outcome<NoteRewrite?, RewriteProblem> {
         if (step.kind == ActionKind.ADD_TAG) {
             return addTag(
                 vaultPath,
                 path,
                 step.tag.orEmpty()
-            )?.let { Outcome.Success(it) }
+            )
         }
 
         val property = NoteProperty(

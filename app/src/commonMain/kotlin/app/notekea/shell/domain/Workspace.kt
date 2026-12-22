@@ -142,6 +142,14 @@ data class Workspace(
             ).copy(activePane = other)
     }
 
+    /** Shows [path] and [other] side by side, [other] moved to the other pane when one pane holds both. */
+    fun compare(path: RelativePath, other: RelativePath): Workspace {
+        val opened = open(path)
+        val pane = opened.activePane
+        val isTogether = opened.find(other)?.first == pane
+        return if (isTogether) opened.move(other, MAX_PANES - 1 - pane, 0) else opened.openBeside(other)
+    }
+
     /**
      * Split right: the active tab moves to a new pane on the right, which becomes active. With two panes, or no tab,
      * nothing changes.

@@ -31,8 +31,25 @@ internal fun FollowGraph(
 
     val isShown = viewModels.isShown(Workspace.GRAPH)
 
-    LaunchedEffect(graph, state.tree.notes) {
-        graph.onIntent(GraphIntent.OnNotesChange(state.tree.notes.values))
+    FollowTool(
+        graph,
+        state.tree.notes,
+        isShown,
+        { GraphIntent.OnNotesChange(state.tree.notes.values) },
+        GraphIntent::OnShownChange
+    ) { effect ->
+        when (effect) {
+            is GraphEffect.OpenNote -> {
+                viewModels.openNote(
+                    effect.path,
+                    EditorIntent.OnFocusRequest(effect.path)
+                )
+            }
+
+            is GraphEffect.NoteRewritten -> {
+                viewModels.noteRewritten(effect.path)
+            }
+        }
     }
 
     LaunchedEffect(graph, index.isReady) {
@@ -40,25 +57,7 @@ internal fun FollowGraph(
     }
 
     LaunchedEffect(graph, isShown) {
-        graph.onIntent(GraphIntent.OnShownChange(isShown))
         if (isShown && graph.state.value.hasNoNote) openAroundNote(viewModels)
-    }
-
-    LaunchedEffect(graph) {
-        graph.effects.collect { effect ->
-            when (effect) {
-                is GraphEffect.OpenNote -> {
-                    viewModels.openNote(
-                        effect.path,
-                        EditorIntent.OnFocusRequest(effect.path)
-                    )
-                }
-
-                is GraphEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(effect.path, effect.original)
-                }
-            }
-        }
     }
 
     WindowShortcut(state.platformConventions.graphShortcut) {
