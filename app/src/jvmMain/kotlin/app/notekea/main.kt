@@ -26,6 +26,7 @@ import app.notekea.core.presentation.designsystem.gallery.DesignSystemGallery
 import app.notekea.core.presentation.designsystem.theme.NotekeaBrand
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.platform.AppEnvironment
+import app.notekea.core.presentation.platform.AppLocale
 import app.notekea.core.presentation.platform.FollowWindowBounds
 import app.notekea.core.presentation.platform.LocalAwtWindow
 import app.notekea.core.presentation.platform.LocalTitleBarSpace
@@ -49,7 +50,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
 import org.koin.core.module.Module
 
 private const val SCREEN_MENU_BAR = "apple.laf.useScreenMenuBar"
@@ -87,6 +87,12 @@ fun runNotekea(
     val koin = startKoin { modules(modules) }.koin
     ModelsAtExit.install(koin)
 
+    val environment = koin.get<AppEnvironment>()
+
+    // Read before the first window and the crash notice's words, so both are in the language picked from the start.
+    val keptPreferences = runBlocking { environment.preferencesStore.observe().first() }
+    AppLocale.apply(keptPreferences.language)
+
     val crashBuddy = crashBuddyOf(koin, APP_ID)
 
     crashBuddy.installThreadHandler()
@@ -100,7 +106,6 @@ fun runNotekea(
         CRASH_TEST_ON
 
     val conventions = koin.get<PlatformConventions>()
-    val environment = koin.get<AppEnvironment>()
 
     // Read before the first window, so it never opens in the default theme first.
     val keptAppearance = runBlocking { environment.appearanceStore.observe().first() }
@@ -110,7 +115,7 @@ fun runNotekea(
     )
 
     application {
-        NotekeaAppLocals(environment, keptAppearance) {
+        NotekeaAppLocals(environment, keptAppearance, keptPreferences) {
             CompositionLocalProvider(
                 LocalWindowExceptionHandlerFactory provides crashBuddy.windowExceptionHandlers()
             ) {
@@ -135,8 +140,6 @@ fun runNotekea(
             }
         }
     }
-
-    stopKoin()
 }
 
 @Composable

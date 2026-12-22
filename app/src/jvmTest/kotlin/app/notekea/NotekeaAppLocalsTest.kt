@@ -12,6 +12,7 @@ import app.notekea.core.platform.domain.FakeSystemEnvironment
 import app.notekea.core.platform.domain.SystemAccent
 import app.notekea.core.platform.domain.SystemAppearance
 import app.notekea.core.platform.domain.SystemMotion
+import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
@@ -84,6 +85,7 @@ class NotekeaAppLocalsTest {
                 NotekeaAppLocals(
                     environment,
                     Appearance(),
+                    AppPreferences(),
                     content
                 )
             }.use { scene ->
