@@ -36,6 +36,10 @@ internal class ChatChangeReporter(
         )
     }
 
+    suspend fun rewritten(vaultPath: String, path: RelativePath) {
+        changes.report(ChatVaultChange.Rewritten(vaultPath, path))
+    }
+
     suspend fun trashed(vaultPath: String, path: RelativePath) {
         bookmarks(vaultPath) { it.deleted(path) }
         changes.report(ChatVaultChange.Trashed(vaultPath, path))

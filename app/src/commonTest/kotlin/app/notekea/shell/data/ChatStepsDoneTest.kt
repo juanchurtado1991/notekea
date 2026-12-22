@@ -172,6 +172,25 @@ class ChatStepsDoneTest {
     }
 
     @Test
+    fun `the window is told of a note the chat rewrote, and again when Undo takes it back`() = runTest {
+        val seen = mutableListOf<String>()
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            fixture.changes.changes.collect { seen += described(it) }
+        }
+
+        store.texts[HOME] = "# Home\n"
+        val done = fixture.run(notes, appended("Buy corn"))
+        val told = seen.toList()
+        fixture.undo(done)
+
+        assertEquals(
+            listOf("rewritten Home.md") to listOf("rewritten Home.md", "rewritten Home.md"),
+            told to seen
+        )
+    }
+
+    @Test
     fun `a folder not made fails, its parents are made first, and a name taken says so`() = runTest {
         fixture.run(notes, folder("Projects/2026"))
         val nested = fixture.operations.existing.toSet()
@@ -215,6 +234,7 @@ class ChatStepsDoneTest {
 
     private fun described(change: ChatVaultChange): String = when (change) {
         is ChatVaultChange.Moved -> "moved ${change.from.value} ${change.to.value}"
+        is ChatVaultChange.Rewritten -> "rewritten ${change.path.value}"
         is ChatVaultChange.Trashed -> "trashed ${change.path.value}"
         is ChatVaultChange.BookmarksChanged -> "bookmarks"
     }
