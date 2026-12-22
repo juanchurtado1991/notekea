@@ -454,9 +454,9 @@ a turn shows the steps it made and a line for how its proposal ended, where it u
 vault" and forgot a proposal cancelled or undone; the summary survives too, where a new session started without it.
 
 **What waits for step 5.** The screen's `ChatEntry` is still what a turn under way is built in, and the
-conversation is made from it when it is kept (`EntryTurns`); a chat opened again is projected from the
+conversation is made from it when it is kept (`ChatEntry.toTurn`); a chat opened again is projected from the
 conversation. The loop of step 5 writes its items straight into the conversation, results included (today's
-paths keep no result, only the call), and saves at every item; `EntryTurns.turnOf` goes with the old paths in
+paths keep no result, only the call), and saves at every item; `ChatEntry.toTurn` goes with the old paths in
 step 6.
 
 **Tests.** `FileChatHistoryStoreTest` (items, proposal and summary read back as written; a version 1 file read),
@@ -918,8 +918,8 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   notes that share one of its tags. The ones that write a word of the task are added to the turn (`TurnReads.related`),
   and `read` tells the model they are about the same topic. A tag on more than 25 notes says nothing about the topic,
   so such a tag is ignored.
-- **`TopicUnread`.** An answer given while any of those notes is unread is held back once, and the model is told to
-  read them, above all before saying the notes do not hold something.
+- **`MustRead.topicOf`.** An answer given while any of those notes is unread is held back, and the loop reads them
+  itself, above all before the model says the notes do not hold something.
 
 Both are found by the note's own links and tags and by the task's words. No list says what a topic is.
 

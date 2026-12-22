@@ -7,7 +7,8 @@ checks. Decided with the developer the same day: foundations, not patches (`AGEN
 
 The loop scored about 88 % on the 259 tasks it was tuned on, but 62 % (4B) and 74 % (9B) on a vault written blind
 (`docs/eval.md`, "Fresh vault"). Much of the gap came from checks that read the task's words with lists and regular
-expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `MemoryChoice` and `SeveralUnread`.
+expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `MemoryChoice` and an unread-notes check, all
+gone since but `SharedNames`.
 
 - Each check was written against a failure the developer had seen ("the budget", "Laura's phone", "both of my Goals
   2027 notes").
@@ -63,10 +64,10 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    | Frame | What the loop does |
    |---|---|
    | Open: one meant, several fit | An end that does not ask is held, and the next call may only ask, with the frame's options (`UnsettledEnd`) |
-   | Settled: one meant, one fits | A question is held once (`TurnChecks`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`); never when the note meant is the model's own pick, which neither the words, the memory nor its marks settled (`TaskFrame.isGuessed`), which the prompt still names. A second new note under another title is held once, the first named (`SecondNewNote`) |
-   | Several | An answer with one of them unread is held once (`SeveralUnread`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
+   | Settled: one meant, one fits | A question is held once (`NeedlessEnd`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`); never when the note meant is the model's own pick, which neither the words, the memory nor its marks settled (`TaskFrame.isGuessed`), which the prompt still names. A second new note under another title is held once, the first named (`NewNoteCheck`) |
+   | Several | An answer with one of them unread is held, and the loop reads them (`MustRead.severalOf`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
    | Every | Never asked which |
-   | None | A second new note under another title is held once, the first named (`SecondNewNote`), as for one |
+   | None | A second new note under another title is held once, the first named (`NewNoteCheck`), as for one |
    | No frame | Nothing is held back for it |
 
    **Only rivals are left open** (`FrameGroups.rivalsOf`, 2026-11-25): the notes left open are those of one folder or
@@ -74,7 +75,7 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    its method, share a word and are no choice: the model picks the one the task is about, as with no set. On dev and
    three samples of the pool, every set this closes had been asked wrongly, on both models.
 
-   **A question is not asked back** (`TurnChecks`, 2026-11-25): when the task is a question and the frame leaves
+   **A question is not asked back** (`NeedlessEnd`, 2026-11-25): when the task is a question and the frame leaves
    nothing open, a question the model asks on its own is held every time, and `ask_user` is no longer offered. It
    answers with what it found, and says what the notes do not hold. Asked back so, the E4B was right 0 times of 33.
 

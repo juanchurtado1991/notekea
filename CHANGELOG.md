@@ -109,6 +109,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat's button to search the web searches in every language of the app, not only by its English or Spanish label.
+- A model whose file the system does not let go (in use, on Windows) no longer closes the app when its download is
+  cancelled, and deleting it says the change failed.
 - The suggestion of a task done in one note and open in another shows again.
 - Custom statuses and properties stay in the editor when another note opens.
 - A duplicated note, or one made while updating web sources, is not left empty when its text cannot be written.
