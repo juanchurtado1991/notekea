@@ -1,21 +1,27 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.flow.first
 
 /**
  * Deletes a chat model's files, installed or partial; the reranker goes with the last chat model. A cancelled
- * installation [keepsInstalledReranker], so trying again does not download it twice.
+ * installation [keepsInstalledReranker], so trying again does not download it twice. A model whose
+ * file cannot be deleted stays as it was.
  */
 class DeleteModelUseCase(
     private val storage: ModelStorage,
     private val activeModelStore: ActiveModelStore,
     private val catalogSource: ModelCatalogSource
 ) {
-    suspend operator fun invoke(size: ModelSize, keepsInstalledReranker: Boolean = false) {
+    suspend operator fun invoke(
+        size: ModelSize,
+        keepsInstalledReranker: Boolean = false
+    ): Outcome<Unit, ModelError> {
         val catalog = catalogSource.load()
 
-        catalog.modelOf(size)?.let { storage.delete(it.file) }
+        val deleted = catalog.modelOf(size)?.let { storage.delete(it.file) }
+        if (deleted is Outcome.Failure) return deleted
 
         if (activeModelStore.observe().first() == size) activeModelStore.save(null)
 
@@ -23,6 +29,6 @@ class DeleteModelUseCase(
         val isFinished = storage.isInstalled(catalog.reranker)
         val isKept = isFinished && (keepsInstalledReranker || isServing)
 
-        if (!isKept) storage.delete(catalog.reranker)
+        return if (isKept) Outcome.Success(Unit) else storage.delete(catalog.reranker)
     }
 }

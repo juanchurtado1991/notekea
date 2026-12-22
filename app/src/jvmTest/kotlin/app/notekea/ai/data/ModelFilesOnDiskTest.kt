@@ -52,6 +52,16 @@ class ModelFilesOnDiskTest {
         root.deleteRecursively()
     }
 
+    // A folder with a file in it stands for a file the system keeps, as one in use on Windows.
+    @Test
+    fun `a file the disk does not delete is a failure, never thrown`() = runBlocking {
+        val kept = folder.installed(file)
+        Files.createDirectories(kept)
+        Files.createFile(kept.resolve("in-use"))
+
+        assertEquals(Outcome.Failure(ModelError.Storage), storage.delete(file))
+    }
+
     @Test
     fun `a whole download is checked and installed under its own name`() = runBlocking {
         val finished = downloader.download(file, 0).last()

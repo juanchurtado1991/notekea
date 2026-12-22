@@ -7,14 +7,16 @@ import kotlinx.coroutines.withContext
 
 /**
  * [ModelStorage] in memory: [partial] holds the downloaded bytes of each file and [installed] the verified ones;
- * [corrupted] files fail their checksum, as a damaged download does, and are deleted; [isBroken] makes reading the
- * free space fail, as a folder that cannot be written does, once [diskWait] ends: the disk does not hear a cancellation.
+ * [corrupted] files fail their checksum, as a damaged download does, and are deleted; [locked] ones cannot be deleted;
+ * [isBroken] makes reading the free space fail, as a folder that cannot be written does, once [diskWait] ends: the disk
+ * does not hear a cancellation.
  */
 class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage {
     val partial = mutableMapOf<String, Long>()
     val installed = mutableSetOf<String>()
     val corrupted = mutableSetOf<String>()
     val deleted = mutableListOf<String>()
+    val locked = mutableSetOf<String>()
     var isBroken = false
     var diskWait: Job? = null
 
@@ -38,9 +40,11 @@ class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage 
         return Outcome.Success(Unit)
     }
 
-    override suspend fun delete(file: ModelFile) {
+    override suspend fun delete(file: ModelFile): Outcome<Unit, ModelError> {
+        if (file.fileName in locked) return Outcome.Failure(ModelError.Storage)
         deleted += file.fileName
         installed -= file.fileName
         partial.remove(file.fileName)
+        return Outcome.Success(Unit)
     }
 }
