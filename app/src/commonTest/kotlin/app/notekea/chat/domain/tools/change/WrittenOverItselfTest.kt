@@ -112,6 +112,25 @@ class WrittenOverItselfTest {
         )
     }
 
+    // Told how to write in the other note, the model added the new note's headings to it, which nobody asked.
+    @Test
+    fun `a new note named as another one is told to take another title, never how to write in that one`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            listOf(entry("Meetings/Vendor call.md")),
+            TurnTask("make a note in Meetings for my call with Marta"),
+            null
+        )
+
+        val call = ToolCall(ChangeTools.createNote.name, mapOf("title" to "Vendor call", "folder" to "Meetings"))
+        val reply = ChangeTools.createNote.run(call, context).forModel
+
+        assertEquals(
+            listOf(true, false),
+            listOf("call create_note with another title" in reply, "as they will read" in reply)
+        )
+    }
+
     // Added the second time, the card failed at Do it, as a new note cannot take the place of one there.
     @Test
     fun `a note where its own source is stays refused when written again, its source named with its folder or not`() =
