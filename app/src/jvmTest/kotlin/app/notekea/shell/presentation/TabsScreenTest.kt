@@ -72,6 +72,19 @@ class TabsScreenTest {
     }
 
     @Test
+    fun `the middle button closes a tab though the hand moves as it clicks, not when it is let go elsewhere`() {
+        val intents = scene(single) { scene ->
+            click(scene, IDEAS_TAB, PointerButton.Tertiary, IDEAS_TAB + Offset(2f, 1f))
+            click(scene, AREPAS_TAB, PointerButton.Tertiary, LEFT_PANE)
+        }
+
+        assertEquals(
+            listOf<WorkspaceIntent>(WorkspaceIntent.OnTabClose(0, 2)),
+            intents.filterIsInstance<WorkspaceIntent.OnTabClose>()
+        )
+    }
+
+    @Test
     fun `a click in the other pane gives it the keyboard, and a tab dragged there or to a single pane's edge moves`() {
         val split = scene(single.splitRight()) { scene ->
             click(scene, LEFT_PANE)
@@ -156,7 +169,8 @@ class TabsScreenTest {
     private fun click(
         scene: ImageComposeScene,
         position: Offset,
-        button: PointerButton = PointerButton.Primary
+        button: PointerButton = PointerButton.Primary,
+        release: Offset = position
     ) {
         val pressed = PointerButtons(
             button == PointerButton.Primary,
@@ -175,9 +189,13 @@ class TabsScreenTest {
 
         clock.settle(scene)
 
+        if (release != position) {
+            scene.sendPointerEvent(PointerEventType.Move, release, buttons = pressed)
+        }
+
         scene.sendPointerEvent(
             PointerEventType.Release,
-            position,
+            release,
             buttons = PointerButtons(),
             button = button
         )
