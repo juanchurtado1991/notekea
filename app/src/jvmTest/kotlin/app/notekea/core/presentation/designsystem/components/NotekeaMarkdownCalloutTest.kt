@@ -3,6 +3,9 @@ package app.notekea.core.presentation.designsystem.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,7 +32,7 @@ class NotekeaMarkdownCalloutTest {
         val frames = mutableListOf<String>()
 
         UiThread.run {
-            markdownScene(content = FOLDED_CALLOUT, height = SMALL_HEIGHT).use { scene ->
+            markdownScene(content = { FOLDED_CALLOUT }, height = SMALL_HEIGHT).use { scene ->
                 settle(scene)
                 frames += image(scene)
 
@@ -75,18 +78,40 @@ class NotekeaMarkdownCalloutTest {
     }
 
     @Test
+    fun `a folded callout whose fold mark is taken out shows its body`() {
+        var content by mutableStateOf(FOLDED_CALLOUT)
+        val frames = mutableListOf<String>()
+
+        UiThread.run {
+            markdownScene({ content }, SMALL_HEIGHT).use { scene ->
+                settle(scene)
+                content = OPEN_CALLOUT
+                settle(scene)
+                frames += image(scene)
+            }
+
+            markdownScene({ OPEN_CALLOUT }, SMALL_HEIGHT).use { scene ->
+                settle(scene)
+                frames += image(scene)
+            }
+        }
+
+        assertEquals(frames[1], frames[0])
+    }
+
+    @Test
     fun `the smoke note with every callout type, alias and nesting level renders`() {
         val note = File(SMOKE_NOTE).readText()
 
         UiThread.run {
             markdownScene(
-                content = note,
+                content = { note },
                 height = TALL_HEIGHT
             ).use { scene -> settle(scene) }
         }
     }
 
-    private fun markdownScene(content: String, height: Int): ImageComposeScene = ImageComposeScene(
+    private fun markdownScene(content: () -> String, height: Int): ImageComposeScene = ImageComposeScene(
         WIDTH,
         height,
         Density(DENSITY)
@@ -94,7 +119,7 @@ class NotekeaMarkdownCalloutTest {
         NotekeaTheme(false) {
             Surface {
                 Box(Modifier.padding(PADDING_DP.dp)) {
-                    NotekeaMarkdown(content)
+                    NotekeaMarkdown(content())
                 }
             }
         }
@@ -120,6 +145,7 @@ class NotekeaMarkdownCalloutTest {
         private const val DENSITY = 1.25f
         private const val NANOS_PER_MILLI = 1_000_000L
         private const val FOLDED_CALLOUT = "> [!faq]- A folded question\n> The hidden answer.\n"
+        private const val OPEN_CALLOUT = "> [!faq] A folded question\n> The hidden answer.\n"
         private const val FRAME_NANOS = 16_000_000L
         private const val PADDING_DP = 24
         private const val PARSE_PAUSE_MILLIS = 40L
