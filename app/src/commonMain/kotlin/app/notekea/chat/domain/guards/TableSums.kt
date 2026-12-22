@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.tools.lookup.ReadTool
+import app.notekea.chat.domain.turn.Found
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.RelativePath
@@ -15,15 +17,14 @@ internal object TableSums {
      * "sums of the columns of the table read: Planned 7050; Spent 760" for [text]'s row added to [note], from the last
      * read of that note; a total row already under the table is not summed again. Null with no such table.
      */
-    fun of(text: String, note: String, found: List<String>): String? {
+    fun of(text: String, note: String, found: List<Found>): String? {
         val row = text.lines().firstNotNullOfOrNull { TableRow.cellsOf(it) } ?: return null
         val name = RelativePath(note).nameWithoutExtension
-        val read = "read \"$name\""
 
         val table = found
             .asReversed()
-            .filter { it.startsWith(read) }
-            .firstNotNullOfOrNull { tableIn(it, row.size) }
+            .filter { it.isOf(ReadTool.NAME) && name in it.result.notes }
+            .firstNotNullOfOrNull { tableIn(it.text, row.size) }
             ?: return null
 
         val (header, all) = table

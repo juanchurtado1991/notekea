@@ -2,6 +2,8 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
 
@@ -12,7 +14,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object SharedNames {
     /** What the model is told when [call] names a note by a bare name several notes share; else null. */
-    fun of(call: ToolCall, state: TurnState): String? {
+    fun of(call: ToolCall, state: TurnState): ToolResult? {
         val named = listOf(call.text(NOTE)) + call.list(NOTES)
 
         return named
@@ -21,7 +23,8 @@ internal object SharedNames {
                 val paths = state.turn.sharing(name)
                 val meant = meantOf(paths, state.frame)
                 val isHeld = paths.isNotEmpty() && !isChosen(name, meant.ifEmpty { paths }, state)
-                if (isHeld) toldOf(name, paths, meant, state.frame) else null
+                val told = toldOf(name, paths, meant, state.frame)
+                if (isHeld) ToolResult(told, isAsking = meant.size > 1) else null
             }
     }
 
@@ -37,7 +40,7 @@ internal object SharedNames {
     private fun isChosen(name: String, offered: List<String>, state: TurnState): Boolean {
         val path = name.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
         val named = offered.firstOrNull { it.equals(path, true) } ?: return false
-        return offered.size == 1 || !state.told.add("$OFFERED$named")
+        return offered.size == 1 || !state.told.add(Told.PATH_OFFERED, named)
     }
 
     private fun toldOf(name: String, paths: List<String>, meant: List<String>, frame: TaskFrame?): String {
@@ -64,7 +67,6 @@ internal object SharedNames {
         }
     }
 
-    private const val OFFERED = "offered "
     private const val NOTE = "note"
     private const val NOTES = "notes"
 }

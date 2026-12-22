@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.app
 
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
@@ -20,7 +21,7 @@ class ShowToolTest {
 
         assertEquals(
             Outcome.Failure(
-                "(open_note: not shown, no note is named \"Nowhere\". Correct it and call open_note again.)"
+                ToolResult("(open_note: not shown, no note is named \"Nowhere\". Correct it and call open_note again.)")
             ),
             shown
         )

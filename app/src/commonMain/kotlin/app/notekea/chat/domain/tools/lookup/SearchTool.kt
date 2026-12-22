@@ -49,9 +49,12 @@ class SearchTool(
             context
         )
 
-        if (lines.isEmpty()) return ToolResult("search \"$query\": nothing found.")
+        if (lines.isEmpty()) return ToolResult("search \"$query\": nothing found.", true)
 
-        return ToolResult("search \"$query\":\n" + lines.joinToString("\n"))
+        return ToolResult(
+            "search \"$query\":\n" + lines.joinToString("\n"),
+            notes = shown.map { it.note.nameWithoutExtension }
+        )
     }
 
     // The passages are the best few: a task about every note that mentions a word needs them all, by name (the

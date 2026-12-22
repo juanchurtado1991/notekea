@@ -5,10 +5,11 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.core.domain.time.CalendarDate
 
-/** A turn's work: the changes it adds to its proposal, and the warnings it was given once. */
+/** A turn's work: the changes it adds to its proposal, and what it was [told] once. */
 class TurnWork {
+    val told = ToldOnce()
+
     private val proposed = mutableListOf<PlannedStep>()
-    private val warned = mutableSetOf<String>()
     private val dated = mutableMapOf<String, CalendarDate>()
 
     /** The days the date tool read this turn, by the phrase it was given. */
@@ -20,9 +21,6 @@ class TurnWork {
 
     /** The changes the turn has added to its proposal, in order: what the card shows when it ends on `propose`. */
     val changes: List<PlannedStep> get() = proposed.toList()
-
-    /** Whether the turn is warned [about] something for the first time: a warning is given once. */
-    fun warn(about: String): Boolean = warned.add(about)
 
     fun change(step: PlannedStep) {
         proposed += step

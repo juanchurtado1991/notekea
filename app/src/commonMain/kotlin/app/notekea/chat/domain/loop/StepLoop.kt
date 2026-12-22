@@ -1,16 +1,16 @@
 package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.finish.TurnEnd
+import app.notekea.chat.domain.guards.MustRead
 import app.notekea.chat.domain.guards.SharedNames
 import app.notekea.chat.domain.guards.TurnRules
-import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.loop.MadeCalls.notMade
-import app.notekea.chat.domain.loop.web.ReadAhead
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.ShowTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
@@ -46,10 +46,7 @@ internal class StepLoop(
             if (clock.now() > deadline) break
             val isEnding = state.mustEnd || number == RunTurnUseCase.MAX_STEPS
 
-            // What the loop reads itself before the model's next call ([ReadAhead]), each made as the model's own.
-            ReadAhead.callsOf(state = state).forEach { call ->
-                state.tools[call.name]?.let { made(number, call, it, state) }
-            }
+            read(number, MustRead.ahead(state), state)
 
             val call = callOf(
                 state,
@@ -66,24 +63,35 @@ internal class StepLoop(
             val isStopped = state.mustStop && tool?.effect != ToolEffect.ENDS
             if (isStopped) return unread(state)
 
-            // A conclusion from search results alone: the loop reads the note first, and the model works it out again.
-            val held = heldOf(number, call, state, tool)
+            val next = if (number + 1 >= RunTurnUseCase.MAX_STEPS) state.tools.ending() else state.tools
+            val held = rules.heldOf(call, state, tool, next)
 
             when {
-                held != null -> if (notMade(call, held, state)) return unread(state)
-
-                tool == null -> Unit
-
-                tool is HandTool -> return cardOr(AgentStep.Replied(tool.kind), state)
-
-                tool is ShowTool -> when (val show = tool.shown(call, state.turn)) {
-                    is Outcome.Success -> return cardOr(AgentStep.Shown(show.value), state)
-                    is Outcome.Failure -> if (notMade(call, show.error, state)) return unread(state)
+                held != null -> {
+                    read(number, held.reads, state)
+                    if (notMade(call, ToolResult(held.told), state)) return unread(state)
                 }
 
-                tool.effect == ToolEffect.ENDS -> return ended(call, tool, state)
+                tool == null -> {}
 
-                else -> made(number, call, tool, state)
+                tool is HandTool -> {
+                    return cardOr(AgentStep.Replied(tool.kind), state)
+                }
+
+                tool is ShowTool -> {
+                    when (val show = tool.shown(call, state.turn)) {
+                        is Outcome.Success -> return cardOr(AgentStep.Shown(show.value), state)
+                        is Outcome.Failure -> if (notMade(call, show.error, state)) return unread(state)
+                    }
+                }
+
+                tool.effect == ToolEffect.ENDS -> {
+                    return ended(call, tool, state)
+                }
+
+                else -> {
+                    made(number, call, tool, state, SharedNames.of(call, state))
+                }
             }
 
             // New sources found on the web wait for the person, unless this turn already says which to read.
@@ -99,8 +107,7 @@ internal class StepLoop(
         }
 
         // Held on the last step for the question it must ask: one call more, which may only ask it.
-        val mustAsk = UnsettledEnd.mustAsk(state)
-        val asked = if (mustAsk) callOf(state, 1, true) else null
+        val asked = if (state.mustAsk) callOf(state, 1, true) else null
 
         val asking = asked?.let {
             state.tools[it.name]
@@ -122,23 +129,14 @@ internal class StepLoop(
     // The turn ended on what it has: the changes it added on their card, else an answer from what it found.
     private suspend fun FlowCollector<AgentStep>.unread(state: TurnState) = emit(turnEnd.unread(state) { emit(it) })
 
-    // What the model is told instead of its call being made, else null: a hold the loop answers by reading first
-    // has that read made, as the model's own call.
-    private suspend fun FlowCollector<AgentStep>.heldOf(
+    // The reads the loop makes itself, each as the model's own call. Each names its note by its whole path, so a name
+    // that notes share is not asked about.
+    private suspend fun FlowCollector<AgentStep>.read(
         number: Int,
-        call: ToolCall,
-        state: TurnState,
-        tool: ChatTool?
-    ): String? {
-        val first = rules.readFirstOf(call, state)
-
-        if (first != null) {
-            made(number, first.call, first.tool, state)
-            return first.told
-        }
-
-        val next = if (number + 1 >= RunTurnUseCase.MAX_STEPS) state.tools.ending() else state.tools
-        return rules.heldOf(call, state, tool, next)
+        calls: List<ToolCall>,
+        state: TurnState
+    ) = calls.forEach { call ->
+        state.tools[call.name]?.let { made(number, call, it, state, null) }
     }
 
     // A call that reads or works: shown as a step, run once, and told when it is made again.
@@ -146,14 +144,13 @@ internal class StepLoop(
         number: Int,
         call: ToolCall,
         tool: ChatTool,
-        state: TurnState
+        state: TurnState,
+        shared: ToolResult?
     ) {
         val target = tool.targetOf(call, state.turn)
 
         // Another call is made: a tool withheld for its refusal is offered again.
         state.withheld.clear()
-
-        val shared = SharedNames.of(call, state)
 
         emit(
             AgentStep.Moving(

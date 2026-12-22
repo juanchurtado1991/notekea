@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.tools.lookup.ReadTool
+import app.notekea.chat.domain.turn.Found
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.time.CalendarDate
 
@@ -12,10 +14,11 @@ internal object LineFigures {
      * Every sum and difference of two figures of one line of [found], a note read; none of a sum the app did, whose
      * line "210 * 5 = 1050" would give 840, a wrong total.
      */
-    fun workedOut(found: String): List<Double> {
-        if (!found.startsWith(READ)) return emptyList()
+    fun workedOut(found: Found): List<Double> {
+        if (!found.isOf(ReadTool.NAME)) return emptyList()
 
         return found
+            .text
             .lines()
             .drop(n = 1)
             .flatMap { ofLine(it) }
@@ -34,8 +37,6 @@ internal object LineFigures {
                 }
         }
     }
-
-    private const val READ = "read \""
 
     // A long line holds enough figures to back any other by chance.
     private val MOST = 2..4
