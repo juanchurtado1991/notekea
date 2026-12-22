@@ -13,15 +13,13 @@ import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.settings.domain.NoteTrash
-import app.notekea.settings.presentation.FieldSaves
 import kotlin.time.Clock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
  * Settings → Chat memory for the vault at [vaultPath]: read from `Notekea/Memory.md` and written back to it, so the
- * note stays what is kept and this page only shows it. A field is saved a moment after it is typed; Forget everything
- * moves the note to the trash.
+ * note stays what is kept and this page only shows it. Forget everything moves the note to the trash.
  */
 class MemorySettingsViewModel(
     private val noteContentStore: NoteContentStore,
@@ -36,11 +34,8 @@ class MemorySettingsViewModel(
         MemorySettingsState(vaultPath != null)
     ) {
 
-    private val saves = FieldSaves<MemoryField>()
-
-    // The code review of 2026-12-11: a field's save and a Forget each read, change and write the whole note; taken
-    // one at a time, neither writes over the other's change.
-    private val writing = Mutex()
+    // Each change reads and writes the whole note, and shows what it left: taken one at a time, none is lost.
+    private val using = Mutex()
 
     init {
         launchGuarded(::logError) {
@@ -71,8 +66,8 @@ class MemorySettingsViewModel(
                 changePreferences { it.copy(asksBeforePages = !it.asksBeforePages) }
             }
 
-            is MemorySettingsIntent.OnFieldChange -> {
-                changeField(intent.field, intent.value)
+            is MemorySettingsIntent.OnFieldCommit -> {
+                commit(intent.field, intent.value)
             }
 
             is MemorySettingsIntent.OnForget -> {
@@ -90,6 +85,12 @@ class MemorySettingsViewModel(
             MemorySettingsIntent.OnForgetAllConfirm -> {
                 launchGuarded(::logError) { forgetAll() }
             }
+
+            is MemorySettingsIntent.OnFlushRequest -> {
+                launchGuarded(::logError) {
+                    using.withLock { intent.done.complete(Unit) }
+                }
+            }
         }
     }
 
@@ -100,112 +101,88 @@ class MemorySettingsViewModel(
     private suspend fun load() {
         val vault = vaultPath ?: return
 
-        val keptFields = saves.keptSinceNow()
-        val note = noteContentStore.read(vault, MemoryNote.PATH).orEmpty()
-
         val folders = noteScanner
             .scan(vault)
             .valueOrNull()
             ?.folders
             .orEmpty()
+            .map { it.value }
+            .sorted()
 
-        val read = MemoryField.entries.associateWith {
-            MemoryEdit.fieldOf(note, it.section, it.prefix)
+        reduce { it.copy(folders = folders) }
+        using.withLock { show(noteContentStore.read(vault, MemoryNote.PATH)) }
+    }
+
+    private fun show(note: String?) {
+        val text = note.orEmpty()
+
+        val fields = MemoryField.entries.associateWith {
+            MemoryEdit.fieldOf(text, it.section, it.prefix)
         }
 
-        val learnt = MemoryNote.linesOf(text = note).filterNot { line ->
+        val learnt = MemoryNote.linesOf(text = text).filterNot { line ->
             MemoryField.entries.any {
                 line.section == it.section && line.text.startsWith(it.prefix)
             }
         }
 
-        // A field waiting to be saved, or typed in while the load ran, keeps what the person typed.
-        reduce {
-            val kept = keptFields()
-
-            it.copy(
-                fields = read.mapValues { (field, value) ->
-                    if (field in kept) it.valueOf(field) else value
-                },
-                lines = learnt,
-                folders = folders.map { folder -> folder.value }.sorted()
-            )
-        }
+        reduce { it.copy(fields = fields, lines = learnt) }
     }
 
-    private fun changeField(field: MemoryField, value: String) {
-        reduce {
-            it.copy(
-                fields = it.fields + (field to value),
-                hasFailed = false
+    private fun commit(field: MemoryField, value: String) {
+        edit { note ->
+            MemoryEdit.withField(
+                note,
+                field.section,
+                field.prefix,
+                value,
+                originOf()
             )
-        }
-
-        saves.schedule(field, { launchGuarded(::logError, it) }) {
-            write { note ->
-                MemoryEdit.withField(
-                    note,
-                    field.section,
-                    field.prefix,
-                    value,
-                    originOf()
-                )
-            }
-        }
-    }
-
-    private fun edit(change: (String) -> String) {
-        launchGuarded(::logError) {
-            write(change)
-            load()
         }
     }
 
     // The memory's note read, changed and written whole; made when missing, with its folder.
-    private suspend fun write(change: (String) -> String) {
-        writing.withLock { writeUnlocked(change) }
-    }
-
-    private suspend fun writeUnlocked(change: (String) -> String) {
+    private fun edit(change: (String) -> String) {
         val vault = vaultPath ?: return
 
-        val before = noteContentStore.read(vault, MemoryNote.PATH)
+        launchGuarded(::logError) {
+            using.withLock {
+                val before = noteContentStore.read(vault, MemoryNote.PATH)
+                val after = change(before.orEmpty())
+                if (after == before.orEmpty()) return@withLock
 
-        val after = change(before.orEmpty())
-        if (after == before.orEmpty()) return
+                if (before == null) {
+                    noteFileOperations.createFolder(vault, MemoryNote.FOLDER)
+                }
 
-        if (before == null) {
-            noteFileOperations.createFolder(vault, MemoryNote.FOLDER)
+                val written = noteContentStore.write(
+                    vault,
+                    MemoryNote.PATH,
+                    after
+                )
+
+                reduce { it.copy(hasFailed = written is Outcome.Failure) }
+                if (written is Outcome.Success) show(after)
+            }
         }
-
-        val written = noteContentStore.write(
-            vault,
-            MemoryNote.PATH,
-            after
-        )
-
-        if (written is Outcome.Failure) reduce { it.copy(hasFailed = true) }
     }
 
-    // The code review of 2026-12-11: a bare move to `.trash/Memory <date>.md` failed when the vault had no `.trash`
-    // folder, or the day's name was taken; the trash makes the folder and picks a free name. A field still waiting
-    // to be saved is dropped, so it does not write the note back.
+    // Through the trash, which makes its folder and picks a free name.
     private suspend fun forgetAll() {
         val vault = vaultPath ?: return
-        saves.cancelAll()
 
-        val isTrashed = writing.withLock {
-            noteTrash.moveToTrash(vault, MemoryNote.PATH)
+        using.withLock {
+            val isTrashed = noteTrash.moveToTrash(vault, MemoryNote.PATH)
+
+            reduce {
+                it.copy(
+                    isForgetting = false,
+                    hasFailed = !isTrashed
+                )
+            }
+
+            show(noteContentStore.read(vault, MemoryNote.PATH))
         }
-
-        reduce {
-            it.copy(
-                isForgetting = false,
-                hasFailed = !isTrashed
-            )
-        }
-
-        load()
     }
 
     // When and how a field was written, kept as its line's hidden comment: "2026-11-15, settings".

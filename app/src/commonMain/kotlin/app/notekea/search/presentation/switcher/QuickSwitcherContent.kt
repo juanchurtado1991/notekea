@@ -1,7 +1,9 @@
 package app.notekea.search.presentation.switcher
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,11 +17,11 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegment
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegmentedControl
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPalette
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteItem
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteList
-import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTab
-import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabRow
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
@@ -46,7 +48,7 @@ private const val PREVIEW_WIDTH_DP = 760
 private const val RESULTS_MAX_HEIGHT_DP = 440
 
 /**
- * The quick switcher palette while [QuickSwitcherState.isOpen]: tabs for names and content (Tab switches), the search
+ * The quick switcher palette while [QuickSwitcherState.isOpen]: names or content (Tab switches), the search
  * field and the results, the selected one kept in view. A running content search keeps the previous results, with a
  * small indicator.
  */
@@ -134,36 +136,24 @@ private fun ModeTabs(
     isSearching: Boolean,
     onIntent: (QuickSwitcherIntent) -> Unit
 ) {
-    val switchTo = { target: QuickSwitcherMode ->
-        if (target != mode) onIntent(QuickSwitcherIntent.OnModeSwitch)
-    }
-
-    Box {
-        NotekeaTabRow(
+    Row(
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.SpaceBetween,
+        Alignment.CenterVertically
+    ) {
+        NotekeaSegmentedControl(
+            listOf(
+                NotekeaSegment(stringResource(Res.string.switcher_mode_notes)),
+                NotekeaSegment(stringResource(Res.string.switcher_mode_content))
+            ),
             mode.ordinal,
-            Modifier.fillMaxWidth()
-        ) {
-            NotekeaTab(
-                stringResource(Res.string.switcher_mode_notes),
-                mode == QuickSwitcherMode.NOTES,
-                { switchTo(QuickSwitcherMode.NOTES) }
-            )
-
-            NotekeaTab(
-                stringResource(Res.string.switcher_mode_content),
-                mode == QuickSwitcherMode.CONTENT,
-                { switchTo(QuickSwitcherMode.CONTENT) }
-            )
-        }
+            {
+                if (it != mode.ordinal) onIntent(QuickSwitcherIntent.OnModeSwitch)
+            }
+        )
 
         if (isSearching) {
-            NotekeaProgressIndicator(
-                stringResource(Res.string.switcher_searching),
-                Modifier
-                    .align(
-                        alignment = Alignment.CenterEnd
-                    ).padding(end = NotekeaDimensions.SpacingM)
-            )
+            NotekeaProgressIndicator(stringResource(Res.string.switcher_searching))
         }
     }
 }

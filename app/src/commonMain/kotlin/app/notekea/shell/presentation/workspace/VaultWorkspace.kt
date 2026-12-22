@@ -43,7 +43,8 @@ import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.shell.presentation.workspace.sidepanel.WithSidePanel
 import app.notekea.suggestions.presentation.SuggestionsViewModel
 import app.notekea.tasks.presentation.TasksContent
-import app.notekea.tree.domain.FolderCards
+import app.notekea.tree.domain.FlattenTreeUseCase
+import app.notekea.tree.domain.TreeSort
 import app.notekea.tree.presentation.filepreview.PreviewNoteContent
 import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
@@ -51,7 +52,6 @@ import app.notekea.tree.presentation.model.VaultTreeState
 import app.notekea.tree.presentation.view.EntryMenuArea
 import app.notekea.tree.presentation.view.SidebarRailActions
 import app.notekea.tree.presentation.view.VaultTreeContent
-import app.notekea.tree.presentation.view.asTreeRow
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -319,12 +319,12 @@ private fun FolderTab(folder: RelativePath, context: PaneContext) {
     val tree = context.state.tree
     val workspace = context.viewModels.workspace
 
-    val folderCards = remember { FolderCards(NaturalNameComparator()) }
+    val flattenTree = remember { FlattenTreeUseCase(NaturalNameComparator()) }
 
     FolderGrid(
         folder,
         remember(tree, folder) { tree.fileCountIn(folder) },
-        remember(tree, folder) { folderCards.of(folder, tree) },
+        remember(tree, folder) { flattenTree(tree, emptySet(), TreeSort.NAME, folder) },
         context.workspaceState.covers,
         { workspace.onIntent(WorkspaceIntent.OnOpen(it)) },
         { path, size ->
@@ -333,7 +333,7 @@ private fun FolderTab(folder: RelativePath, context: PaneContext) {
             )
         },
         { card, content ->
-            EntryMenuArea(card.asTreeRow(), {
+            EntryMenuArea(card, {
                 context.state
             }, context.viewModels.tree::onIntent, content = content)
         }

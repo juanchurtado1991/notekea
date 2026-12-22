@@ -61,7 +61,8 @@ fun SettingsDialog(
 ) {
     val help by viewModels.help.state.collectAsState()
 
-    var section by remember { mutableStateOf(initialSection) }
+    // macOS's menus stay reachable over the dialog, and can ask for another section.
+    var section by remember(initialSection) { mutableStateOf(initialSection) }
     val spotlight = help.spotlight
 
     DisposableEffect(viewModels.help) {

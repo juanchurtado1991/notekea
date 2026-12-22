@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaGridCard
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
@@ -34,7 +35,8 @@ import app.notekea.resources.Res
 import app.notekea.resources.folder_empty_message
 import app.notekea.resources.folder_empty_title
 import app.notekea.resources.note_panel_folder_notes
-import app.notekea.tree.domain.FolderCard
+import app.notekea.tree.domain.TreeRow
+import app.notekea.tree.presentation.filepreview.fileIconOf
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -52,11 +54,11 @@ private const val PREVIEW_WIDTH_DP = 720
 fun FolderGrid(
     folder: RelativePath,
     fileCount: Int,
-    cards: List<FolderCard>,
+    cards: List<TreeRow>,
     covers: Map<RelativePath, ImageBitmap?>,
     onOpen: (RelativePath) -> Unit,
     onCoverNeeded: (RelativePath, IntSize) -> Unit,
-    cardMenu: @Composable (FolderCard, @Composable () -> Unit) -> Unit,
+    cardMenu: @Composable (TreeRow, @Composable () -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -100,11 +102,11 @@ fun FolderGrid(
 
 @Composable
 private fun Cards(
-    cards: List<FolderCard>,
+    cards: List<TreeRow>,
     covers: Map<RelativePath, ImageBitmap?>,
     onOpen: (RelativePath) -> Unit,
     onCoverNeeded: (RelativePath, IntSize) -> Unit,
-    cardMenu: @Composable (FolderCard, @Composable () -> Unit) -> Unit
+    cardMenu: @Composable (TreeRow, @Composable () -> Unit) -> Unit
 ) {
     // The largest a card is drawn, in pixels: below twice the narrowest card, or the grid would fit another column.
     val coverSize = with(LocalDensity.current) {
@@ -124,18 +126,20 @@ private fun Cards(
             cards,
             { it.path.value }
         ) { card ->
-            val hasCover = card.kind == FolderCard.Kind.NOTE || card.kind == FolderCard.Kind.IMAGE
+            val hasCover = when (card) {
+                is TreeRow.Folder -> false
+                is TreeRow.Note -> true
+                is TreeRow.File -> AttachmentKind.of(card.path.name) == AttachmentKind.IMAGE
+            }
 
             if (hasCover) {
                 LaunchedEffect(card.path) { onCoverNeeded(card.path, coverSize) }
             }
 
-            val isNote = card.kind == FolderCard.Kind.NOTE
-
             cardMenu(card) {
                 NotekeaGridCard(
-                    if (isNote) card.path.nameWithoutExtension else card.path.name,
-                    iconOf(card.kind),
+                    card.shownName,
+                    iconOf(card),
                     { onOpen(card.path) },
                     image = covers[card.path]
                 )
@@ -144,11 +148,10 @@ private fun Cards(
     }
 }
 
-private fun iconOf(kind: FolderCard.Kind): ImageVector = when (kind) {
-    FolderCard.Kind.FOLDER -> NotekeaIcons.Folder
-    FolderCard.Kind.NOTE -> NotekeaIcons.Note
-    FolderCard.Kind.IMAGE -> NotekeaIcons.ImageFile
-    FolderCard.Kind.FILE -> NotekeaIcons.OtherFile
+private fun iconOf(card: TreeRow): ImageVector = when (card) {
+    is TreeRow.Folder -> NotekeaIcons.Folder
+    is TreeRow.Note -> NotekeaIcons.Note
+    is TreeRow.File -> fileIconOf(card.path)
 }
 
 @Preview
@@ -161,15 +164,11 @@ private fun FolderGridPreview() {
             FolderGrid(
                 RelativePath("Recipes"),
                 3,
-                listOf("Recipes/Breakfast", "Recipes/Arepas.md", "Recipes/Menu.pdf").map {
-                    val kind = when {
-                        it.endsWith(".md") -> FolderCard.Kind.NOTE
-                        it.endsWith(".pdf") -> FolderCard.Kind.FILE
-                        else -> FolderCard.Kind.FOLDER
-                    }
-
-                    FolderCard(RelativePath(it), kind)
-                },
+                listOf(
+                    TreeRow.Folder(RelativePath("Recipes/Breakfast"), 0, 1, false),
+                    TreeRow.Note(RelativePath("Recipes/Arepas.md"), 0, null),
+                    TreeRow.File(RelativePath("Recipes/Menu.pdf"), 0, null)
+                ),
                 emptyMap(),
                 {},
                 { _, _ -> },

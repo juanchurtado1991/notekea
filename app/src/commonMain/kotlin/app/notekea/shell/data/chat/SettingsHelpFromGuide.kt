@@ -41,8 +41,8 @@ class SettingsHelpFromGuide(
     }
 
     private fun stepOf(step: AnswerStep): SettingsHelpStep? = when (step) {
-        is AnswerStep.Writing -> SettingsHelpStep.Writing(step.text)
-        is AnswerStep.Done -> SettingsHelpStep.Done(step.answer.text)
+        is AnswerStep.Writing -> SettingsHelpStep.Reply(step.text)
+        is AnswerStep.Done -> SettingsHelpStep.Reply(step.answer.text)
         is AnswerStep.Failed -> SettingsHelpStep.Failed(errorOf(step.error))
         else -> null
     }

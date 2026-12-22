@@ -1,6 +1,7 @@
 package app.notekea.settings.presentation.memory
 
 import app.notekea.core.memory.domain.MemoryField
+import kotlinx.coroutines.CompletableDeferred
 
 sealed interface MemorySettingsIntent {
     /** The page shows: the memory is read again, as the chat or the person may have changed it. */
@@ -11,7 +12,8 @@ sealed interface MemorySettingsIntent {
     /** Ask before reading the pages a search found, or read them when the web was asked for. */
     data object OnPagesAskToggle : MemorySettingsIntent
 
-    data class OnFieldChange(
+    /** A field left, or chosen, with [value] in it. */
+    data class OnFieldCommit(
         val field: MemoryField,
         val value: String
     ) : MemorySettingsIntent
@@ -24,4 +26,7 @@ sealed interface MemorySettingsIntent {
     data object OnForgetAllConfirm : MemorySettingsIntent
 
     data object OnForgetAllCancel : MemorySettingsIntent
+
+    /** The window is closing: [done] completes once the changes before it are written. */
+    data class OnFlushRequest(val done: CompletableDeferred<Unit>) : MemorySettingsIntent
 }

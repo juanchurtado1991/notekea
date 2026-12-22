@@ -21,7 +21,7 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
     @Test
     fun `closing Settings leaves nothing to show when it opens again`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
-            { _, _, _ -> flowOf(SettingsHelpStep.Done("Mode is in Appearance.")) },
+            { _, _, _ -> flowOf(SettingsHelpStep.Reply("Mode is in Appearance.")) },
             FakeModelReadinessSource()
         )
 
@@ -37,20 +37,16 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a reply's words show a setting only in the section open`() = runTest(testDispatcher) {
+    fun `a reply's words show no setting`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
             { _, _, _ ->
-                flowOf(SettingsHelpStep.Done("Claro, el tamaño Medium va bien en esta computadora."))
+                flowOf(SettingsHelpStep.Reply("Claro, el tamaño recomendado va bien en esta computadora."))
             },
             FakeModelReadinessSource()
         )
 
         ask(viewModel, "¿qué elijo?", SettingsTopic.AI_MODEL)
-        val shown = viewModel.state.value.spotlight
-            ?.place
-
-        val isInSection = shown == null || shown.topic == SettingsTopic.AI_MODEL
-        assertEquals(true, isInSection)
+        assertEquals(null, viewModel.state.value.spotlight)
     }
 
     @Test

@@ -1,10 +1,11 @@
 package app.notekea.core.presentation.platform
 
-/** The dialogs that open over the whole window; [AI_MODEL] and [PROPERTIES] open Settings at those sections. */
+/** What opens Settings over the whole window: [SETTINGS] at its first section, the others at their own. */
 enum class WindowDialog {
-    ABOUT,
     SETTINGS,
     AI_MODEL,
     SYNC,
-    PROPERTIES
+    PROPERTIES,
+    SHORTCUTS,
+    ABOUT
 }
