@@ -46,9 +46,12 @@ data class CalendarDate(
             }
         }
 
-    /** `2026-11-22`. */
+    /** `2026-11-22`, as dates are stored. */
     val iso: String
-        get() = "$year-${month.twoDigits()}-${day.twoDigits()}"
+        get() {
+            val paddedYear = year.toString().padStart(YEAR_DIGITS, StringPatterns.ZERO_CHAR)
+            return "$paddedYear-${month.twoDigits()}-${day.twoDigits()}"
+        }
 
     // Built directly for the days every month has, the cheap case comparisons and sorting go through.
     private val localDate: LocalDate
@@ -76,7 +79,18 @@ data class CalendarDate(
     companion object {
         const val MONTHS = 12
         const val DAYS_IN_WEEK = 7
+
+        /** `YYYY-MM-DD` as a regular expression, to build longer ones with. */
+        const val ISO_PATTERN = "\\d{4}-\\d{2}-\\d{2}"
+
+        /** A `YYYY-MM-DD` day anywhere in a text. */
+        val ISO_DAY = Regex(ISO_PATTERN)
+
+        /** A `YYYY-MM-DD` day that is no part of a longer run of digits and hyphens. */
+        val ISO_DAY_ALONE = Regex("(?<![\\d-])$ISO_PATTERN(?![\\d-])")
+
         private const val DATE_PARTS = 3
+        private const val YEAR_DIGITS = 4
         private const val DAYS_IN_EVERY_MONTH = 28
         private const val FEBRUARY = 2
         private const val FEBRUARY_LEAP_DAYS = 29
@@ -87,12 +101,13 @@ data class CalendarDate(
         private const val WEEKS_IN_LONG_YEAR = 53
         private const val WEEKS_IN_YEAR = 52
 
-        fun today(
-            localCalendar: LocalCalendar,
-            clock: Clock
-        ): CalendarDate = localCalendar.momentOf(clock.now()).date
+        /** The day it is now by [clock], in [calendar]'s zone. */
+        fun today(calendar: LocalCalendar, clock: Clock): CalendarDate = calendar.momentOf(clock.now()).date
 
-        /** Null when [text] is no `YYYY-MM-DD` day. */
+        /** Only a day written in full, as [iso] writes it (`2026-01-05`); null for anything else. */
+        fun ofExactIso(text: String): CalendarDate? = if (ISO_DAY.matches(text)) ofIso(text) else null
+
+        /** Null when [text] is no `YYYY-MM-DD` day; also reads parts not padded (`2026-1-5`). */
         fun ofIso(text: String): CalendarDate? {
             // Every part is digits alone: dropping the ones that were not would read "2026--11-22" and "2026-11-22-"
             // as days, and a sign "+2026-1-5" as one.

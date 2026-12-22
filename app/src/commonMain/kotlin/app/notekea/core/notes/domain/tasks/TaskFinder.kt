@@ -1,10 +1,8 @@
 package app.notekea.core.notes.domain.tasks
 
-import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.forEachLineOutsideCode
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
-import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**

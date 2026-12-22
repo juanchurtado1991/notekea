@@ -15,6 +15,9 @@ data class NoteMetadata(
     val properties: List<NoteProperty> = emptyList(),
     val tasks: List<NoteTask> = emptyList()
 ) {
+    /** The property named [key], whatever its case. */
+    fun propertyNamed(key: String): NoteProperty? = properties.firstOrNull { it.key.equals(key, true) }
+
     companion object {
         val NONE = NoteMetadata(emptyList(), emptyList(), null)
     }

@@ -25,14 +25,18 @@ object NoteParts {
         if (text.length <= max) return listOf(text)
 
         val pieces = blocksOf(text = text).flatMap { block ->
-            if (block.length <= max) listOf(block) else linesOf(block, max)
+            if (block.length <= max) {
+                listOf(block)
+            } else {
+                packed(block.lines().flatMap { it.chunked(max) }, max, LINE)
+            }
         }
 
         return packed(pieces, max)
     }
 
-    // The paragraphs of [text], a code block whole with its blank lines.
-    private fun blocksOf(text: String): List<String> {
+    /** The paragraphs of [text], a code block whole with its blank lines. */
+    fun blocksOf(text: String): List<String> {
         val fences = FenceTracker()
         val blocks = mutableListOf<String>()
         var block = mutableListOf<String>()
@@ -48,25 +52,17 @@ object NoteParts {
         return blocks
     }
 
-    // A block too long, in runs of whole lines of [max] characters at most, each joined by its line breaks.
-    private fun linesOf(block: String, max: Int): List<String> = block
-        .lines()
-        .flatMap { it.chunked(max) }
-        .fold(emptyList()) { runs, line ->
-            val last = runs.lastOrNull()
-            val isFitting = last != null && last.length + 1 + line.length <= max
-            if (isFitting) runs.dropLast(n = 1) + (last + "\n" + line) else runs + line
-        }
-
-    // Consecutive [pieces] joined while they fit in [max].
+    // Consecutive [pieces] joined by [separator] while they fit in [max]: paragraphs, or a too long block's lines.
     private fun packed(
         pieces: List<String>,
-        max: Int
+        max: Int,
+        separator: String = PARAGRAPH
     ): List<String> = pieces.fold(emptyList()) { parts, piece ->
         val last = parts.lastOrNull()
-        val isFitting = last != null && last.length + PARAGRAPH.length + piece.length <= max
-        if (isFitting) parts.dropLast(n = 1) + (last + PARAGRAPH + piece) else parts + piece
+        val isFitting = last != null && last.length + separator.length + piece.length <= max
+        if (isFitting) parts.dropLast(n = 1) + (last + separator + piece) else parts + piece
     }
 
     private const val PARAGRAPH = "\n\n"
+    private const val LINE = "\n"
 }

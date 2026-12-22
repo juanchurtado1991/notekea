@@ -2,10 +2,9 @@ package app.notekea.core.notes.data
 
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.ForwardingFileSystem
@@ -27,7 +26,7 @@ class OkioNoteFileOperationsTest {
 
     // Audit: a path with `..` wrote outside the vault, Okio taking `\\` for a separator as well.
     @Test
-    fun `nothing is created or moved out of the vault`() = runOperationsTest {
+    fun `nothing is created or moved out of the vault`() = runTest(testDispatcher) {
         val note = path("$IDEAS/Note.md")
 
         operations().createFile(VAULT, note)
@@ -51,7 +50,7 @@ class OkioNoteFileOperationsTest {
     }
 
     @Test
-    fun `an empty note and an empty folder are created where they were asked`() = runOperationsTest {
+    fun `an empty note and an empty folder are created where they were asked`() = runTest(testDispatcher) {
         val outcomes = listOf(
             operations().createFile(
                 VAULT,
@@ -79,8 +78,8 @@ class OkioNoteFileOperationsTest {
     }
 
     @Test
-    fun `creating never overwrites and needs an existing parent folder`() = runOperationsTest {
-        writeNote("$IDEAS/Taken.md")
+    fun `creating never overwrites and needs an existing parent folder`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("$IDEAS/Taken.md")
 
         assertEquals(
             listOf(
@@ -102,7 +101,7 @@ class OkioNoteFileOperationsTest {
     }
 
     @Test
-    fun `a disk that refuses the change fails the operation`() = runOperationsTest {
+    fun `a disk that refuses the change fails the operation`() = runTest(testDispatcher) {
         val operations = operations(refusing())
 
         assertEquals(
@@ -118,8 +117,8 @@ class OkioNoteFileOperationsTest {
     }
 
     @Test
-    fun `a folder moves with everything inside it`() = runOperationsTest {
-        writeNote("$IDEAS/Reading list.md")
+    fun `a folder moves with everything inside it`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("$IDEAS/Reading list.md")
 
         val outcome = operations().move(
             VAULT,
@@ -140,9 +139,9 @@ class OkioNoteFileOperationsTest {
 
     @Test
     fun `moving fails for a missing source, a name in use or a refusing disk, but allows a case change`() =
-        runOperationsTest {
-            writeNote("$IDEAS/a.md")
-            writeNote("$IDEAS/b.md")
+        runTest(testDispatcher) {
+            fakeFileSystem.writeNote("$IDEAS/a.md")
+            fakeFileSystem.writeNote("$IDEAS/b.md")
 
             assertEquals(
                 listOf(
@@ -177,7 +176,7 @@ class OkioNoteFileOperationsTest {
         }
 
     @Test
-    fun `a case change never replaces another note on a disk where both names exist`() = runOperationsTest {
+    fun `a case change never replaces another note on a disk where both names exist`() = runTest(testDispatcher) {
         fakeFileSystem.write(vaultPath("$IDEAS/foo.md")) { writeUtf8("lower") }
         fakeFileSystem.write(vaultPath("$IDEAS/Foo.md")) { writeUtf8("upper") }
 
@@ -197,7 +196,7 @@ class OkioNoteFileOperationsTest {
     }
 
     @Test
-    fun `only an empty file is removed`() = runOperationsTest {
+    fun `only an empty file is removed`() = runTest(testDispatcher) {
         fakeFileSystem
             .write(vaultPath("$IDEAS/Full.md")) { writeUtf8("text") }
 
@@ -215,8 +214,8 @@ class OkioNoteFileOperationsTest {
     }
 
     @Test
-    fun `anything on disk exists, hidden entries included`() = runOperationsTest {
-        writeNote(".obsidian/app.json")
+    fun `anything on disk exists, hidden entries included`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote(".obsidian/app.json")
 
         assertEquals(
             listOf(true, true, true, false),
@@ -231,26 +230,12 @@ class OkioNoteFileOperationsTest {
         FakeAppDispatchers(testDispatcher)
     )
 
-    private fun path(value: String): RelativePath = RelativePath(value)
-
     private fun refusing(): FileSystem = object : ForwardingFileSystem(fakeFileSystem) {
         override fun atomicMove(source: Path, target: Path) = throw IOException(DENIED)
 
         override fun createDirectory(dir: Path, mustCreate: Boolean) = throw IOException(DENIED)
 
         override fun sink(file: Path, mustCreate: Boolean): Sink = throw IOException(DENIED)
-    }
-
-    private fun runOperationsTest(block: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) { block() }
-
-    private fun vaultPath(path: String): Path = VAULT.toPath() / path
-
-    private fun writeNote(path: String) {
-        val file = vaultPath(path)
-        file.parent?.let { fakeFileSystem.createDirectories(it) }
-        fakeFileSystem.write(file) { writeUtf8(CONTENT) }
     }
 
     companion object {

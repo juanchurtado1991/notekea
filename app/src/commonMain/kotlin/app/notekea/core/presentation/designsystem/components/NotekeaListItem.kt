@@ -27,7 +27,6 @@ private const val PREVIEW_LOCATE = "Locate…"
 private const val PREVIEW_MISSING = "Folder not found"
 private const val PREVIEW_LONG_TITLE = "A very long note title that does not fit in the list and gets ellipsized"
 private const val PREVIEW_MEETING = "Meeting with Ana"
-private const val PREVIEW_PRICING = "Pricing ideas"
 private const val PREVIEW_WIDTH_DP = 360
 
 /**
@@ -40,7 +39,6 @@ fun NotekeaListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
-    selected: Boolean = false,
     enabled: Boolean = true,
     onClickLabel: String? = null,
     trailingContent: (@Composable () -> Unit)? = null
@@ -53,8 +51,8 @@ fun NotekeaListItem(
             MaterialTheme.shapes.small
         ),
         MaterialTheme.shapes.small,
-        if (selected) colors.primaryContainer else colors.surface,
-        if (selected) colors.onPrimaryContainer else colors.onSurface
+        colors.surface,
+        colors.onSurface
     ) {
         Row(
             Modifier
@@ -119,13 +117,6 @@ private fun ListItemTexts(
 private fun NotekeaListItemPreview() {
     NotekeaPreviewThemes {
         Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
-            NotekeaListItem(
-                PREVIEW_PRICING,
-                {},
-                supportingText = PREVIEW_FOLDER,
-                selected = true
-            )
-
             NotekeaListItem(PREVIEW_MEETING, {}, supportingText = PREVIEW_FOLDER)
 
             NotekeaListItem(PREVIEW_LONG_TITLE, {})

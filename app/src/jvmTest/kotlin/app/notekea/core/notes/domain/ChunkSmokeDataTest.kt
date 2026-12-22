@@ -3,7 +3,6 @@ package app.notekea.core.notes.domain
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.ChunkSize
 import app.notekea.core.notes.domain.index.NoteChunk
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -20,7 +19,7 @@ class ChunkSmokeDataTest {
 
     @Test
     fun `every smoke-data note is chunked into exact parts of its body that keep all its text and its headings`() {
-        val problems = notes(folder = SMOKE_DATA).flatMap { file ->
+        val problems = smokeNotes().flatMap { file ->
             val body = NoteDocument.fromText(file.readText()).body
 
             problemsOf(
@@ -37,7 +36,7 @@ class ChunkSmokeDataTest {
 
     @Test
     fun `the Ghost Serializer vault is chunked in well under a second`() {
-        val notes = notes(folder = GHOST_VAULT).map { it.readText() }
+        val notes = smokeNotes("vaults/Ghost Serializer").map { it.readText() }
 
         notes.forEach { chunkNote(NOTE, it) }
 
@@ -90,22 +89,8 @@ class ChunkSmokeDataTest {
         }?.let { listOf("the text at $it is in no chunk") }
         .orEmpty()
 
-    private fun notes(folder: String): List<File> = File(folder)
-        .walkTopDown()
-        .filter {
-            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
-        }.filterNot { file ->
-            file
-                .path
-                .split(File.separator)
-                .any { it.startsWith(SCRATCH) }
-        }.toList()
-
     private companion object {
         val NOTE = RelativePath("Note.md")
-        const val SMOKE_DATA = "../smoke-data"
-        const val GHOST_VAULT = "../smoke-data/vaults/Ghost Serializer"
-        const val SCRATCH = "scratch"
 
         // Generous for the slowest CI runner: it takes a few tens of milliseconds on a laptop.
         private const val TIMED_RUNS = 3

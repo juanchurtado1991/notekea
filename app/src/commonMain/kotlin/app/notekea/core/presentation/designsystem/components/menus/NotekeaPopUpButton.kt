@@ -15,14 +15,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,17 +43,9 @@ fun NotekeaPopUpButton(
     label: String,
     modifier: Modifier = Modifier
 ) {
-    val menuState = remember { NotekeaContextMenuState() }
     val colors = MaterialTheme.colorScheme
 
-    val belowButton = with(LocalDensity.current) {
-        Offset(
-            0f,
-            NotekeaDimensions.PushButtonHeight.toPx()
-        )
-    }
-
-    NotekeaContextMenuArea(listOf(choices), modifier, menuState) {
+    NotekeaMenuBelow(listOf(choices), NotekeaDimensions.PushButtonHeight, modifier) { open ->
         val shape = RoundedCornerShape(NotekeaDimensions.PushButtonRadius)
 
         Surface(
@@ -67,7 +56,7 @@ fun NotekeaPopUpButton(
                 .clickable(
                     onClickLabel = label,
                     role = Role.DropdownList,
-                    onClick = { menuState.open(belowButton) }
+                    onClick = open
                 ).pointerHoverIcon(PointerIcon.Hand),
             shape,
             colors.surface,

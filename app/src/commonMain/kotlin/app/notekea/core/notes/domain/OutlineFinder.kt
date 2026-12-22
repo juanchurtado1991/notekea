@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.forEachLine
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -16,13 +17,8 @@ class OutlineFinder {
         val headings = mutableListOf<OutlineHeading>()
         val openLevels = ArrayDeque<Int>()
         val fences = FenceTracker()
-        var lineStart = 0
 
-        while (lineStart <= text.length) {
-            val newline = text.indexOf(StringPatterns.NEW_LINE_CHAR, lineStart)
-
-            val lineEnd = if (newline < 0) text.length else newline
-
+        text.forEachLine { lineStart, lineEnd ->
             val line = text
                 .substring(
                     startIndex = lineStart,
@@ -36,9 +32,6 @@ class OutlineFinder {
                     openLevels
                 )?.let { headings += it }
             }
-
-            if (newline < 0) break
-            lineStart = newline + 1
         }
 
         return headings

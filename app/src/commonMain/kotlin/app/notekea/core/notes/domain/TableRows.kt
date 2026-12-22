@@ -1,6 +1,5 @@
 package app.notekea.core.notes.domain
 
-import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.TableRow

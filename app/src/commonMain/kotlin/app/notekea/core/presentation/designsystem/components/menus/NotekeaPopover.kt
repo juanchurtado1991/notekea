@@ -1,21 +1,14 @@
 package app.notekea.core.presentation.designsystem.components.menus
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
@@ -28,28 +21,11 @@ private const val PREVIEW_TEXT = "Details"
  */
 @Composable
 fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val gap = with(LocalDensity.current) { NotekeaDimensions.SpacingXs.roundToPx() }
-
-    Popup(
-        remember(gap) { DropdownPositionProvider(gap) },
-        onDismiss,
-        PopupProperties(true)
-    ) {
-        Surface(
-            Modifier.width(WIDTH_DP.dp),
-            MaterialTheme.shapes.medium,
-            MaterialTheme.colorScheme.surface,
-            border = BorderStroke(
-                NotekeaDimensions.BorderWidth,
-                MaterialTheme.colorScheme.outline
-            ),
-            shadowElevation = NotekeaDimensions.SpacingS
-        ) {
-            Column(
-                Modifier.padding(NotekeaDimensions.SpacingL),
-                content = content
-            )
-        }
+    NotekeaPopupCard(onDismiss, Modifier.width(WIDTH_DP.dp)) {
+        Column(
+            Modifier.padding(NotekeaDimensions.SpacingL),
+            content = content
+        )
     }
 }
 

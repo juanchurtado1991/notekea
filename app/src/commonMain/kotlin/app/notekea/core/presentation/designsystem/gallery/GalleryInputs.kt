@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,8 +93,6 @@ private fun PageInputsSamples() {
 internal fun InputsSection() {
     var query by remember { mutableStateOf("") }
 
-    var selectedNote by remember { mutableIntStateOf(0) }
-
     PageInputsSamples()
 
     NotekeaTextField(
@@ -107,16 +104,14 @@ internal fun InputsSection() {
     NotekeaCard {
         NotekeaListItem(
             NOTE_PRICING,
-            { selectedNote = 0 },
-            supportingText = NOTE_FOLDER_PROJECTS,
-            selected = selectedNote == 0
+            {},
+            supportingText = NOTE_FOLDER_PROJECTS
         )
 
         NotekeaListItem(
             NOTE_MEETING,
-            { selectedNote = 1 },
+            {},
             supportingText = NOTE_FOLDER_JOURNAL,
-            selected = selectedNote == 1,
             trailingContent = {
                 Text(NOTE_EDITED, style = MaterialTheme.typography.bodySmall)
             }

@@ -8,15 +8,8 @@ import app.notekea.core.preferences.domain.LineWidth
 import app.notekea.core.preferences.domain.WebUpdateEvery
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
-/** `app.*` keys; read on the first [observe] and then held, so every window sees each [save] at once. */
+/** `app.*` keys; read on the first [observe] and then held, so every window sees each [update] at once. */
 class SettingsAppPreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
@@ -25,7 +18,7 @@ class SettingsAppPreferencesStore(
 
     override fun observe(): Flow<AppPreferences> = held.observe()
 
-    override suspend fun save(preferences: AppPreferences) = held.save(preferences)
+    override suspend fun update(change: (AppPreferences) -> AppPreferences) = held.update(change)
 
     private fun write(preferences: AppPreferences) {
         settings.putString(LANGUAGE_KEY, preferences.language.id)

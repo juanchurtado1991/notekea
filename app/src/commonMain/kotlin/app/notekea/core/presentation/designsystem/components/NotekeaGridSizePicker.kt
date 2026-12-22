@@ -26,13 +26,14 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val CELL_DP = 18
 private const val CELL_GAP_DP = 4
+private const val INITIAL_COLUMNS = 3
+private const val INITIAL_ROWS = 2
 private const val PREVIEW_COLUMNS = 8
 private const val PREVIEW_ROWS = 6
 private const val SELECTED_ALPHA = 0.25f
 
 /**
- * Picks a table size on a [columns] × [rows] grid, filling cells from the top left to the one under the pointer; starts
- * on [initialColumns] × [initialRows].
+ * Picks a table size on a [columns] × [rows] grid, filling cells from the top left to the one under the pointer.
  */
 @Composable
 fun NotekeaGridSizePicker(
@@ -40,11 +41,9 @@ fun NotekeaGridSizePicker(
     rows: Int,
     label: @Composable (columns: Int, rows: Int) -> String,
     onPick: (columns: Int, rows: Int) -> Unit,
-    modifier: Modifier = Modifier,
-    initialColumns: Int = 3,
-    initialRows: Int = 2
+    modifier: Modifier = Modifier
 ) {
-    var size by remember { mutableStateOf(initialColumns to initialRows) }
+    var size by remember { mutableStateOf(INITIAL_COLUMNS to INITIAL_ROWS) }
 
     val step = with(LocalDensity.current) { (CELL_DP + CELL_GAP_DP).dp.toPx() }
 

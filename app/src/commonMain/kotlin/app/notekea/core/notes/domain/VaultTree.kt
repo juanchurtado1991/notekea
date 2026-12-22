@@ -143,21 +143,15 @@ data class VaultTree(
         }
     )
 
-    private fun ancestorsAndSelf(path: RelativePath): Set<RelativePath> = generateSequence(
-        seed = path
-    ) { it.parent }.filterNot { it.isRoot }.toSet()
+    private fun ancestorsAndSelf(path: RelativePath): Set<RelativePath> =
+        (sequenceOf(path).filterNot { it.isRoot } + path.ancestors).toSet()
 
     companion object {
         val EMPTY = VaultTree(emptySet(), emptyMap())
 
         /** Built in one pass, without empty folders. */
         fun fromNotes(notes: List<NoteEntry>): VaultTree {
-            val folders = notes.flatMap { note ->
-                generateSequence(seed = note.file.path.parent) { it.parent }
-                    .takeWhile {
-                        !it.isRoot
-                    }.toList()
-            }
+            val folders = notes.flatMap { it.file.path.ancestors }
 
             return VaultTree(
                 folders.toSet(),

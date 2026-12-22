@@ -31,7 +31,6 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-private const val DISABLED_ALPHA = 0.38f
 private const val MARKED_ALPHA = 0.14f
 private const val PREVIEW_NEW_FOLDER = "New folder"
 private const val PREVIEW_NEW_NOTE = "New note"
@@ -91,7 +90,7 @@ fun NotekeaIconButton(
         ) {
             val color = if (isColored) colors.primary else tint ?: colors.onSurfaceVariant
 
-            val iconTint = if (enabled) color else color.copy(DISABLED_ALPHA)
+            val iconTint = if (enabled) color else color.copy(StateAlphas.DISABLED)
 
             Icon(
                 icon,

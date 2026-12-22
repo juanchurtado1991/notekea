@@ -21,10 +21,7 @@ enum class DocumentFormat(
 
     companion object {
         fun of(path: RelativePath): DocumentFormat? {
-            val extension = path
-                .name
-                .substringAfterLast('.', "")
-                .lowercase()
+            val extension = path.extension.lowercase()
 
             return entries.firstOrNull {
                 extension in it.extensions

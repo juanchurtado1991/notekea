@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.TemplateSettings
-import app.notekea.core.notes.domain.templates.Templates
 
 /** Obsidian's vault settings that Notekea follows. */
 interface VaultSettingsReader {

@@ -5,14 +5,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import app.notekea.core.appearance.domain.ColorTheme
-import app.notekea.core.presentation.designsystem.theme.palette.HarborPalette
 import app.notekea.core.presentation.designsystem.theme.palette.ThemeColorSets
 import app.notekea.core.presentation.designsystem.theme.palette.ThemeColors
 
-/**
- * The light and dark color schemes of every [ColorTheme]: [ColorTheme.HARBOR] uses [HarborSchemes] as is, the others
- * are built from their [ThemeColors].
- */
+/** The light and dark color schemes of every [ColorTheme], built from its [ThemeColors]. */
 object ColorThemeSchemes {
     private val schemes: Map<Pair<ColorTheme, Boolean>, ColorScheme> by lazy {
         ColorTheme
@@ -29,28 +25,20 @@ object ColorThemeSchemes {
         darkTheme: Boolean
     ): ColorScheme = schemes.getValue(theme to darkTheme)
 
-    private fun build(theme: ColorTheme, darkTheme: Boolean): ColorScheme = when {
-        theme == ColorTheme.HARBOR -> {
-            HarborSchemes.forTheme(darkTheme)
-        }
-
-        darkTheme -> {
-            schemeOf(
-                darkColorScheme(),
-                ThemeColorSets.dark.getValue(theme),
-                HarborPalette.ErrorDark,
-                HarborPalette.OnColorDark
-            )
-        }
-
-        else -> {
-            schemeOf(
-                lightColorScheme(),
-                ThemeColorSets.light.getValue(theme),
-                HarborPalette.ErrorLight,
-                HarborPalette.OnColorLight
-            )
-        }
+    private fun build(theme: ColorTheme, darkTheme: Boolean): ColorScheme = if (darkTheme) {
+        schemeOf(
+            darkColorScheme(),
+            ThemeColorSets.dark.getValue(theme),
+            ThemeColorSets.ErrorDark,
+            ThemeColorSets.OnErrorDark
+        )
+    } else {
+        schemeOf(
+            lightColorScheme(),
+            ThemeColorSets.light.getValue(theme),
+            ThemeColorSets.ErrorLight,
+            ThemeColorSets.OnErrorLight
+        )
     }
 
     private fun schemeOf(
@@ -75,7 +63,7 @@ object ColorThemeSchemes {
             surfaceContainerHighest = raised,
             scrim = Color.Black,
             tertiary = accent,
-            onTertiary = onLead,
+            onTertiary = onAccent,
             background = page,
             onBackground = ink,
             surface = surface,

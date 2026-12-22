@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain.frontmatter
 
 /** Which names a property can have: YAML keys the form writes without quotes. */
 object PropertyKeys {
-    private const val TAGS = "tags"
     private val VALID = Regex("[\\p{L}\\p{N}_][\\p{L}\\p{N} _.-]*")
 
     /**
@@ -18,5 +17,5 @@ object PropertyKeys {
             (key == renaming || key !in existing)
 
     /** The tags property, shown as `#` tags like those in the text. */
-    fun isTags(key: String): Boolean = key.lowercase() == TAGS
+    fun isTags(key: String): Boolean = key.lowercase() == KnownProperty.TAGS.key
 }

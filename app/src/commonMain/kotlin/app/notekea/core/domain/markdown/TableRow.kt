@@ -68,6 +68,13 @@ object TableRow {
         TableAlignment.of(delimiterCell = it) != null
     } == true
 
+    /** [cells] as a row: `| Rent | 870 |`. */
+    fun written(cells: List<String>): String = cells.joinToString(
+        MarkdownSyntax.TABLE_CELL_SEPARATOR,
+        MarkdownSyntax.TABLE_ROW_START,
+        MarkdownSyntax.TABLE_ROW_END
+    )
+
     /** Trimmed; null when [line] is not a row. */
     fun cellsOf(
         line: String,

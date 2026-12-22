@@ -104,7 +104,7 @@ class MarkdownPatternsTest {
             MarkdownPatterns.WEB_LINK
                 .findAll(input = text)
                 .map {
-                    val text = it.groupValues[MarkdownPatterns.WEB_TEXT_GROUP]
+                    val text = it.groupValues[1]
                     text to it.groupValues[MarkdownPatterns.WEB_ADDRESS_GROUP]
                 }.toList()
         )

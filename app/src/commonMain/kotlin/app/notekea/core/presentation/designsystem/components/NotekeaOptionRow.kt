@@ -1,15 +1,12 @@
 package app.notekea.core.presentation.designsystem.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -19,11 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,7 +24,6 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val TINT_ALPHA = 0.10f
-private const val HOVER_ALPHA = 0.05f
 private const val PREVIEW_WIDTH_DP = 380
 
 /** One of a few ways to go on; the [isSuggested] one takes the theme's color. The whole row is the button. */
@@ -46,35 +38,23 @@ fun NotekeaOptionRow(
     isSuggested: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.small
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
 
     val fill = when {
         isSuggested -> colors.primary.copy(TINT_ALPHA)
-        isHovered -> colors.onSurface.copy(HOVER_ALPHA)
+        isHovered -> colors.onSurface.copy(StateAlphas.HOVER)
         else -> Color.Transparent
     }
 
     Row(
         modifier
-            .fillMaxWidth()
-            .clip(shape = shape)
-            .background(color = fill)
-            .border(
-                width = NotekeaDimensions.BorderWidth,
-                color = if (isSuggested) colors.primary else colors.outlineVariant,
-                shape = shape
-            ).focusBorder(color = colors.primary, shape = shape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClick = onClick
-            ).pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(
-                NotekeaDimensions.SpacingM,
-                NotekeaDimensions.SpacingS
+            .optionRowFrame(
+                fill,
+                if (isSuggested) colors.primary else colors.outlineVariant,
+                interaction,
+                true,
+                onClick
             ),
         Arrangement.spacedBy(NotekeaDimensions.SpacingM),
         Alignment.CenterVertically

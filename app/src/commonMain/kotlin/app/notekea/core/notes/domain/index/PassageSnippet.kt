@@ -45,6 +45,12 @@ data class PassageSnippet(
             )
         }
 
+        /** The lowercase words of [text] a snippet is looked for by: letters alone, three or more. */
+        fun wordsOf(text: String): Set<String> = WORD
+            .findAll(text.lowercase())
+            .map { it.value }
+            .toSet()
+
         /** A `# comment` in a code block is no heading. */
         private fun withoutHeadings(lines: List<String>): List<String> {
             val fences = FenceTracker()

@@ -36,9 +36,7 @@ class SettingsAppearanceStoreTest {
 
             assertEquals(ColorTheme.SKY, firstRun.theme)
 
-            store().save(
-                Appearance(ColorTheme.FOREST, ThemeMode.DARK)
-            )
+            store().update { Appearance(ColorTheme.FOREST, ThemeMode.DARK) }
 
             assertEquals(
                 listOf(
@@ -54,7 +52,7 @@ class SettingsAppearanceStoreTest {
         testDispatcher
     ) {
         val firstRun = store().observe().first()
-        store().save(Appearance(reduceMotion = true))
+        store().update { it.copy(reduceMotion = true) }
 
         assertEquals(
             listOf(false, true),
@@ -96,7 +94,7 @@ class SettingsAppearanceStoreTest {
 
         advanceUntilIdle()
 
-        store.save(Appearance(ColorTheme.PAPER))
+        store.update { it.copy(ColorTheme.PAPER) }
         advanceUntilIdle()
         following.join()
 
@@ -117,12 +115,12 @@ class SettingsAppearanceStoreTest {
 
         // The first save comes from a dispatcher of its own, held between its steps.
         launch(elsewhere) {
-            store.save(Appearance(ColorTheme.FOREST))
+            store.update { it.copy(ColorTheme.FOREST) }
         }
 
         elsewhere.runHeld()
 
-        launch { store.save(Appearance(ColorTheme.PAPER)) }
+        launch { store.update { it.copy(ColorTheme.PAPER) } }
 
         advanceUntilIdle()
         elsewhere.runHeld()

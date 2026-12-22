@@ -31,7 +31,7 @@ class FrontmatterMerge {
                         blocks += listOfNotNull(added, notes)
                     }
 
-                    added.key?.lowercase() in LIST_KEYS -> {
+                    added.key?.lowercase() in YamlValues.LIST_KEYS -> {
                         blocks[index] = withItems(
                             blocks[index],
                             added
@@ -89,6 +89,5 @@ class FrontmatterMerge {
 
     companion object {
         private const val ITEM_PREFIX = "  - "
-        private val LIST_KEYS = setOf("tags", "aliases", "cssclasses")
     }
 }
