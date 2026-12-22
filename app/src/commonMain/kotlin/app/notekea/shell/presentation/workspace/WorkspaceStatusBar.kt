@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.charts.presentation.chartName
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusBar
@@ -22,7 +21,6 @@ import app.notekea.core.presentation.platform.LocalUiZoom
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.resources.Res
-import app.notekea.resources.charts_title
 import app.notekea.resources.editor_saved
 import app.notekea.resources.editor_unsaved
 import app.notekea.resources.status_cursor
@@ -32,11 +30,6 @@ import app.notekea.resources.status_reveal
 import app.notekea.resources.status_words
 import app.notekea.resources.status_zoom
 import app.notekea.resources.status_zoom_tooltip
-import app.notekea.resources.tab_graph
-import app.notekea.resources.tab_kanban
-import app.notekea.resources.tab_study
-import app.notekea.resources.tab_suggestions
-import app.notekea.resources.tab_tasks
 import app.notekea.shell.presentation.tabs.TabKind
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -89,8 +82,7 @@ internal fun WorkspaceStatusBar(
 private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativePath) -> Unit) {
     val reveal = stringResource(Res.string.status_reveal)
 
-    generateSequence(seed = path.parent) { it.parent }
-        .filterNot { it.isRoot }
+    path.ancestors
         .toList()
         .asReversed()
         .forEach {
@@ -105,35 +97,11 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
 
     Chevron()
 
-    val icon = when (kind) {
-        TabKind.NOTE -> NotekeaIcons.Note
-        TabKind.FOLDER -> NotekeaIcons.Folder
-        TabKind.GRAPH -> NotekeaIcons.Graph
-        TabKind.QUERY -> NotekeaIcons.Kanban
-        TabKind.TASKS -> NotekeaIcons.Tasks
-        TabKind.STUDY -> NotekeaIcons.Study
-        TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart
-        TabKind.SUGGESTIONS -> NotekeaIcons.Suggestions
-        else -> NotekeaIcons.OtherFile
-    }
-
-    val text = when (kind) {
-        TabKind.NOTE -> path.nameWithoutExtension
-        TabKind.GRAPH -> stringResource(Res.string.tab_graph)
-        TabKind.QUERY -> stringResource(Res.string.tab_kanban)
-        TabKind.TASKS -> stringResource(Res.string.tab_tasks)
-        TabKind.STUDY -> stringResource(Res.string.tab_study)
-        TabKind.CHARTS -> stringResource(Res.string.charts_title)
-        TabKind.SUGGESTIONS -> stringResource(Res.string.tab_suggestions)
-        TabKind.CHART -> path.chartName
-        else -> path.name
-    }
-
     NotekeaStatusLabel(
         tooltip = reveal,
         onClick = { onReveal(path) },
-        text = text,
-        icon = icon
+        text = tabLabelOf(path, kind),
+        icon = tabIconOf(path, kind)
     )
 }
 

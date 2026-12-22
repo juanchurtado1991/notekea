@@ -48,7 +48,11 @@ class WorkspaceViewModel(
         // resize and mode waiting for good.
         launchGuarded(::showUnexpectedError) {
             try {
-                val panel = tools.getSidePanel()
+                // As wide as it may be: a width stored by an older version can be out of bounds.
+                val panel = tools.editorPreferencesStore.sidePanel().let {
+                    it.copy(SidePanelPreferences.clampWidth(it.widthDp))
+                }
+
                 reduce { it.copy(sidePanel = panel) }
             } finally {
                 panelRestored.complete(Unit)
@@ -144,7 +148,7 @@ class WorkspaceViewModel(
             }
 
             is WorkspaceIntent.OnSidePanelResize -> {
-                updateSidePanel { it.copy(intent.widthDp) }
+                updateSidePanel { it.copy(SidePanelPreferences.clampWidth(intent.widthDp)) }
             }
 
             // The outline is at the note's edge: the panel stays as it is.
@@ -317,7 +321,7 @@ class WorkspaceViewModel(
         launchGuarded(::showUnexpectedError) {
             panelRestored.await()
             if (!isRestored) reduce { it.copy(sidePanel = change(it.sidePanel)) }
-            savingPanel.withLock { tools.saveSidePanel(state.value.sidePanel) }
+            savingPanel.withLock { tools.editorPreferencesStore.setSidePanel(state.value.sidePanel) }
         }
     }
 

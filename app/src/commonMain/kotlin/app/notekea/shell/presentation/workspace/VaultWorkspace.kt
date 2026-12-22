@@ -12,8 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.cards.presentation.StudyContent
-import app.notekea.core.documents.domain.DocumentFormat
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
@@ -22,7 +20,6 @@ import app.notekea.core.presentation.platform.LocalChartPicture
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.editor.presentation.EditorScreen
 import app.notekea.editor.presentation.model.SaveStatus
-import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.GraphContent
@@ -47,8 +44,6 @@ import app.notekea.shell.presentation.workspace.sidepanel.WithSidePanel
 import app.notekea.suggestions.presentation.SuggestionsViewModel
 import app.notekea.tasks.presentation.TasksContent
 import app.notekea.tree.domain.FolderCards
-import app.notekea.tree.presentation.filepreview.FileDetails
-import app.notekea.tree.presentation.filepreview.FilePreview
 import app.notekea.tree.presentation.filepreview.PreviewNoteContent
 import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
@@ -71,7 +66,6 @@ internal fun VaultWorkspace(
     workspaceState: WorkspaceState,
     vaultName: String,
     viewModels: WorkspaceViewModels,
-    panes: List<EditorPaneTools>,
     sidePanel: SidePanelHost,
     onSwitchVault: () -> Unit,
     footer: NoteFooter? = null,
@@ -85,7 +79,7 @@ internal fun VaultWorkspace(
             state,
             workspaceState,
             vaultName,
-            PaneContext(state, workspaceState, viewModels, panes, sidePanel, footer),
+            PaneContext(state, workspaceState, viewModels, sidePanel, footer),
             onSwitchVault,
             Modifier.weight(1f)
         )
@@ -103,7 +97,7 @@ private fun ActiveStatusBar(
     viewModels: WorkspaceViewModels,
     searchIndex: @Composable () -> Unit
 ) {
-    val activeEditor = viewModels.editors[workspaceState.workspace.activePane]
+    val activeEditor = viewModels.editors.all[workspaceState.workspace.activePane]
     val editorState by activeEditor.state.collectAsState()
     val path = workspaceState.workspace.activePath
 
@@ -140,11 +134,7 @@ private fun WorkspaceBody(
 
     val dialogs = LocalWindowDialogs.current
 
-    val askSwitchVault = switchVaultAsked(
-        vaultName,
-        state.platformConventions,
-        onSwitchVault
-    )
+    val askSwitchVault = switchVaultAsked(vaultName, onSwitchVault)
 
     val isPanelShown = if (sidePanel.isOverlay) sidePanel.isOverlayOpen else workspaceState.sidePanel.isVisible
 
@@ -185,7 +175,7 @@ private fun PaneArea(state: VaultTreeState, context: PaneContext, onFindNote: ()
         state.platformConventions,
         viewModels.workspace::onIntent,
         startActionsOf(viewModels, onFindNote),
-        unsavedPathsOf(viewModels.editors)
+        unsavedPathsOf(viewModels.editors.all)
     ) { pane, path, kind -> PaneContent(pane, path, kind, context) }
 }
 
@@ -362,7 +352,7 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
 
     EditorScreen(
         path,
-        context.viewModels.editors[pane],
+        context.viewModels.editors.all[pane],
         state.platformConventions,
         editorCallbacksOf(
             context.viewModels,
@@ -370,7 +360,7 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
             path,
             { dialogs.shown = it }
         ),
-        context.panes[pane],
+        context.viewModels.editors.tools[pane],
         context.sidePanel.outline,
         { context.sidePanel.isOverlayOpen = false },
         isActive = context.workspaceState.workspace.activePane == pane,

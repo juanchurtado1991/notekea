@@ -6,12 +6,10 @@ import androidx.compose.runtime.getValue
 import app.notekea.cards.presentation.StudyViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.viewmodel.EditorViewModel
+import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.graph.presentation.viewmodel.GraphViewModel
 import app.notekea.query.presentation.viewmodel.QueryViewModel
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
-import app.notekea.shell.domain.Workspace
-import app.notekea.shell.presentation.tabs.DocumentFocus
 import app.notekea.tasks.presentation.TasksViewModel
 import app.notekea.templates.presentation.TemplatePickerIntent
 import app.notekea.tree.presentation.tags.TagPickerIntent
@@ -24,26 +22,31 @@ internal class WorkspaceViewModels(
     val tasks: TasksViewModel,
     val study: StudyViewModel,
     val tree: VaultTreeViewModel,
-    val workspace: WorkspaceViewModel,
-    val editors: List<EditorViewModel>,
+    val editors: PaneEditors,
     val onSwitcher: (QuickSwitcherIntent) -> Unit,
     val onTagPicker: (TagPickerIntent) -> Unit,
     val onTemplatePicker: (TemplatePickerIntent) -> Unit,
-    val documentFocus: DocumentFocus = DocumentFocus(),
-    val onClipRequest: () -> Unit = {}
+    val onClipRequest: () -> Unit
 ) {
+    val workspace: WorkspaceViewModel get() = editors.workspace
+
     /** Opens [path] in a tab and sends [intent] to the editor of the pane that shows it. */
     fun openNote(path: RelativePath, intent: EditorIntent) {
         workspace.onIntent(WorkspaceIntent.OnOpen(path))
-        val pane = workspace.state.value.workspace
-            .paneOpening(path)
-        editors[pane].onIntent(intent)
+        editors.of(path).onIntent(intent)
+    }
+
+    /** The tabs and the graph follow the entry at [from] to its new name or place, [to]. */
+    fun entryRenamed(from: RelativePath, to: RelativePath) {
+        workspace.onIntent(WorkspaceIntent.OnRenamed(from, to))
+        // The graph follows its note to its new name rather than losing its center (the bug hunt, G6).
+        graph.onIntent(GraphIntent.OnRenamed(from, to))
     }
 
     /** Every editor reads [path] again, which a tool rewrote from [original]. */
     fun noteRewritten(path: RelativePath, original: String?) {
         val rewritten = EditorIntent.OnNoteRewritten(path, original)
-        editors.forEach { it.onIntent(rewritten) }
+        editors.all.forEach { it.onIntent(rewritten) }
     }
 
     /** Whether a pane shows the tab of the tool at [tool] in front. */

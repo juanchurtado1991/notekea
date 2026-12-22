@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.editor.presentation.EditorCallbacks
 import app.notekea.editor.presentation.model.EditorEffect
-import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
 import app.notekea.search.presentation.switcher.QuickSwitcherPurpose
@@ -36,13 +35,7 @@ internal fun editorCallbacksOf(
             )
         )
 
-        workspace.onIntent(
-            WorkspaceIntent.OnRenamed(effect.from, effect.to)
-        )
-
-        viewModels.graph.onIntent(
-            GraphIntent.OnRenamed(effect.from, effect.to)
-        )
+        viewModels.entryRenamed(effect.from, effect.to)
     }
 
     return EditorCallbacks(
@@ -93,8 +86,8 @@ internal fun editorCallbacksOf(
         onBeforeOpen = {
             saveInOtherEditors(
                 it,
-                viewModels.editors[pane],
-                viewModels.editors
+                viewModels.editors.all[pane],
+                viewModels.editors.all
             )
         }
     )

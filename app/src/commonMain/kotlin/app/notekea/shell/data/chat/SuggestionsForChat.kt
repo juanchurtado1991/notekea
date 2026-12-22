@@ -2,16 +2,13 @@ package app.notekea.shell.data.chat
 
 import app.notekea.chat.domain.replies.VaultFindings
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteText
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
-import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.core.notes.domain.tasks.NoteTask
-import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.tasks.CrossedTasks
 import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.Suggestion
@@ -59,47 +56,11 @@ class SuggestionsForChat(
 
     // A task that is only a link to a note, checked unlike that note's one checkbox property: told by the code, as
     // the 12B asked to find such disagreements made one up between two notes that agree (fresh 25, batch 20i).
-    private fun crossedOf(look: VaultLook): List<String> {
-        val byName = look.written.associateBy {
-            it.file.path.nameWithoutExtension
-                .lowercase()
-        }
-
-        return look.written.flatMap { note ->
-            note.metadata.tasks.mapNotNull { task ->
-                linkedOf(task, byName)?.let {
-                    crossedLine(note, task, it)
-                }
-            }
-        }
-    }
-
-    // The note a task names alone, as `[[Deep Work]]`.
-    private fun linkedOf(task: NoteTask, byName: Map<String, NoteEntry>): NoteEntry? {
-        val match = MarkdownPatterns.WIKI_LINK.matchEntire(task.text.trim()) ?: return null
-        if (match.groupValues[MarkdownPatterns.EMBED_GROUP].isNotEmpty()) return null
-
-        val name = MarkdownPatterns
-            .notesLinkedIn(match.value)
-            .firstOrNull()
-            ?.lowercase() ?: return null
-
-        return byName[name]
-    }
-
-    private fun crossedLine(list: NoteEntry, task: NoteTask, linked: NoteEntry): String? {
-        val boxes = linked.metadata.properties.filter {
-            it.value is PropertyValue.Checkbox
-        }
-
-        val box = boxes.singleOrNull() ?: return null
-        val isChecked = (box.value as PropertyValue.Checkbox).isChecked
-        if (isChecked == task.isDone) return null
-
-        val state = if (task.isDone) "checked" else "unchecked"
-        val listName = list.file.path.nameWithoutExtension
-        val name = linked.file.path.nameWithoutExtension
-        return "Task [[$name]] $state in $listName, while $name has ${box.key}: $isChecked"
+    private fun crossedOf(look: VaultLook): List<String> = CrossedTasks.of(look.written).map { crossed ->
+        val state = if (crossed.isDone) "checked" else "unchecked"
+        val listName = crossed.list.file.path.nameWithoutExtension
+        val name = crossed.named.file.path.nameWithoutExtension
+        "Task [[$name]] $state in $listName, while $name has ${crossed.property}: ${crossed.isChecked}"
     }
 
     // The open tasks whose date has passed, the oldest first.

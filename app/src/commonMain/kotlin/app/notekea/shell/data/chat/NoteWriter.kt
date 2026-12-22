@@ -14,9 +14,9 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.RewriteProblem
@@ -33,23 +33,19 @@ internal class NoteWriter(
     private val finder: VaultActionFinder,
     private val vaultPath: String,
     val journal: ActionJournal,
-    private val notes: Collection<NoteEntry>,
-    private val defaults: NewNoteDefaults? = null
+    private val defaults: NewNoteDefaults
 ) {
     suspend fun createNote(step: ActionStep): Outcome<Unit, ActionProblem> {
         val draft = step.content.firstOrNull()
 
-        val path = draft?.path ?: (step.folder ?: RelativePath.ROOT).child(
-            NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
-        )
+        val path = draft?.path ?: NoteFileName.pathIn(step.title, step.folder)
+
+        val titled = "# ${step.title}\n"
 
         // Made empty for a template, which brings its own title: "# Meeting with Ana" came twice (the user suite).
-        val text = draft?.text ?: if (step.template != null) "" else "# ${step.title}\n"
+        val text = draft?.text ?: if (step.template != null) "" else titled
 
-        val created = create(
-            path,
-            defaults?.on(text) ?: text
-        )
+        val created = create(path, defaults.on(text))
 
         if (created is Outcome.Failure) return created
 
@@ -64,11 +60,7 @@ internal class NoteWriter(
 
         // A template that could not be read leaves the note its title, never empty (review of #214).
         if (applied is Outcome.Failure) {
-            noteContentStore.write(
-                vaultPath,
-                path,
-                "# ${step.title}\n"
-            )
+            noteContentStore.write(vaultPath, path, titled)
         }
 
         // Undo compares with the text the template made, or a note made from one stayed after Undo (A11).
@@ -84,7 +76,7 @@ internal class NoteWriter(
             // A note the chat writes starts with the properties every new note has, as one made by hand; a chart
             // is no note.
             val isNote = draft.path.isMarkdown
-            val text = if (isNote) defaults?.on(draft.text) ?: draft.text else draft.text
+            val text = if (isNote) defaults.on(draft.text) else draft.text
             val created = create(draft.path, text)
             if (created is Outcome.Failure) return created
         }
@@ -98,20 +90,11 @@ internal class NoteWriter(
         if (!folder.isInside) return Outcome.Failure(unmade)
 
         // The folders above it too, from the top: a new folder typed "Frogs/Tadpoles" is made with Frogs.
-        val missing = generateSequence(seed = folder) { it.parent }
-            .filterNot { it.isRoot }
-            .toList()
-            .asReversed()
-            .filterNot { noteFileOperations.exists(vaultPath, it) }
-
         // A folder not made fails the step, which said done with no folder (code review 2026-12-11).
-        missing.forEach {
-            val made = noteFileOperations.createFolder(vaultPath, it)
-            if (made is Outcome.Failure) return Outcome.Failure(unmade)
-            journal.createdFolders += it
-        }
+        val failed = createMissingFolders(noteFileOperations, vaultPath, folder) { journal.createdFolders += it }
 
-        return Outcome.Success(Unit)
+        val isMade = failed == null && noteFileOperations.exists(vaultPath, folder)
+        return if (isMade) Outcome.Success(Unit) else Outcome.Failure(unmade)
     }
 
     private suspend fun create(path: RelativePath, text: String): Outcome<Unit, ActionProblem> {
@@ -131,20 +114,23 @@ internal class NoteWriter(
         val unwritable = ActionProblem.UnknownFolder(path.value)
         if (written is Outcome.Failure) return Outcome.Failure(unwritable)
 
+        recordMade(path, text)
+
+        return Outcome.Success(Unit)
+    }
+
+    /**
+     * Keeps [path], just made with [text], for Undo, which trashes it only while it holds what it was made with: a note
+     * the person changed since is theirs, and stays.
+     */
+    fun recordMade(path: RelativePath, text: String) {
         journal.created += path
         journal.madeTexts[path] = text
 
-        // Taken back only as it was written: a note the person changed since is theirs, and stays.
         journal.undoSteps += { vault ->
-            val now = noteContentStore.read(vault, path)
-
-            if (now == journal.madeTexts[path]) {
-                val trashed = trash.moveToTrash(vault, path)
-                if (trashed is Outcome.Failure) throw UndoFailed()
-            }
+            val isAsMade = noteContentStore.read(vault, path) == journal.madeTexts[path]
+            !isAsMade || trash.moveToTrash(vault, path) is Outcome.Success
         }
-
-        return Outcome.Success(Unit)
     }
 
     /** Adds [text] to each of [notes] where [placed] puts it: as a paragraph at the end, unless told otherwise. */
@@ -293,8 +279,7 @@ internal class NoteWriter(
         val before = step.line
         val name = draft
             ?.path
-            ?.name
-            ?.removeSuffix(ChartFile.EXTENSION)
+            ?.let(ChartFile::nameOf)
             .orEmpty()
         val unknown = Outcome.Failure(ActionProblem.UnknownNote(name))
         if (draft == null || before == null) return unknown
@@ -314,12 +299,7 @@ internal class NoteWriter(
                 path
             ) ?: return Outcome.Failure(ActionProblem.UnknownNote(name))
 
-            val written = finder.setProperty(
-                vaultPath,
-                step,
-                path,
-                notes
-            )
+            val written = finder.setProperty(vaultPath, step, path)
 
             val done = written?.let { recorded(it, name) }
             if (done is Outcome.Failure) return done
@@ -368,12 +348,7 @@ internal class NoteWriter(
         journal.changed += rewrite.path
 
         journal.undoSteps += { vault ->
-            val written = applyLinkUpdates.ifUnchanged(
-                vault,
-                rewrite.reversed()
-            )
-
-            if (written == null) throw UndoFailed()
+            applyLinkUpdates.ifUnchanged(vault, rewrite.reversed()) != null
         }
     }
 }

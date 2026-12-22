@@ -2,15 +2,13 @@ package app.notekea.shell.presentation
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getAllSemanticsNodes
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.presentation.texts
 import app.notekea.editor.domain.NoteStats
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.noteinfo.NoteInfo
@@ -76,15 +74,7 @@ class WorkspaceStatusBarScreenTest {
             }.use { scene ->
                 scene.render(0L)
 
-                texts = scene
-                    .semanticsOwners
-                    .flatMap { it.getAllSemanticsNodes(false) }
-                    .mapNotNull { node ->
-                        node
-                            .config
-                            .getOrNull(SemanticsProperties.Text)
-                            ?.joinToString { it.text }
-                    }
+                texts = scene.texts()
             }
         }
 

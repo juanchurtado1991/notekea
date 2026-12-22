@@ -62,8 +62,7 @@ class OnboardingViewModel(
         reduce { it.copy(false) }
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
-            val saved = store.observe().first()
-            store.save(saved.copy(hasSeenWelcome = true))
+            store.update { it.copy(hasSeenWelcome = true) }
         }
     }
 

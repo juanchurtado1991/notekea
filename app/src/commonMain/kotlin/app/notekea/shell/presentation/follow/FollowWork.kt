@@ -72,7 +72,7 @@ internal fun workContextOf(
     val name = if (isView) {
         ""
     } else {
-        path?.bare()?.removeSuffix(ChartFile.EXTENSION).orEmpty()
+        path?.let { ChartFile.withoutExtension(it.bare()) }.orEmpty()
     }
 
     val heading = outline.lastOrNull { it.offset <= cursor }?.text

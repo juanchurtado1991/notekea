@@ -7,13 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
-import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.resources.Res
 import app.notekea.resources.tree_untitled_note
 import app.notekea.search.presentation.switcher.QuickSwitcherEffect
@@ -114,7 +112,7 @@ internal fun FollowWorkspace(
 private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
     val viewModel = viewModels.tree
     val workspaceViewModel = viewModels.workspace
-    val editors = viewModels.editors
+    val editors = viewModels.editors.all
     val workspaceState by workspaceViewModel.state.collectAsState()
 
     LaunchedEffect(viewModel, workspaceViewModel) {
@@ -127,7 +125,7 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
         workspaceViewModel.onIntent(
             WorkspaceIntent.OnTreeChange(
                 state.tree,
-                !state.isLoading && state.loadError == null
+                state.isLoaded
             )
         )
     }
@@ -174,16 +172,9 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
         }
 
         is VaultTreeEffect.EntryRenamed -> {
-            workspace.onIntent(
-                WorkspaceIntent.OnRenamed(effect.from, effect.to)
-            )
+            viewModels.entryRenamed(effect.from, effect.to)
 
-            // The graph follows its note to its new name rather than losing its center (the bug hunt, G6).
-            viewModels.graph.onIntent(
-                GraphIntent.OnRenamed(effect.from, effect.to)
-            )
-
-            viewModels.editors.forEach { editor ->
+            viewModels.editors.all.forEach { editor ->
                 val open = editor.state.value.notePath ?: return@forEach
 
                 if (open.isWithin(effect.from)) {
@@ -197,7 +188,7 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
         }
 
         is VaultTreeEffect.LinksRewritten -> {
-            viewModels.editors.forEach { editor ->
+            viewModels.editors.all.forEach { editor ->
                 val open = editor.state.value.notePath ?: return@forEach
 
                 if (open in effect.notes) {
@@ -235,14 +226,13 @@ internal fun FollowQuickSwitcher(
     }
 
     val currentNotes by rememberUpdatedState(notes)
-    val currentEditors by rememberUpdatedState(editors)
 
-    LaunchedEffect(switcher, tree) {
+    LaunchedEffect(switcher, tree, editors) {
         switcher.effects.collect { effect ->
             followSwitcherEffect(
                 effect,
                 { tree.onIntent(VaultTreeIntent.OnRevealNote(it)) },
-                currentEditors,
+                editors,
                 currentNotes.keys
             )
         }
@@ -275,14 +265,7 @@ internal fun followSwitcherEffect(
         }
 
         is QuickSwitcherEffect.LinkNote -> {
-            val target = LinkResolver(notePaths = notes).wikiTarget(effect.path)
-
-            val link = FormatAction.NoteLink(
-                target,
-                effect.path,
-                editors.active.state.value.notePath
-            )
-
+            val link = noteLinkTo(effect.path, notes, editors)
             editors.active.onIntent(EditorIntent.OnNotePicked(link))
         }
 

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.shell.presentation.follow.SyncConflictsOf
 import app.notekea.sync.domain.FakeVaultSync
@@ -35,10 +34,7 @@ class SyncConflictsScreenTest {
 
         setContent {
             NotekeaTheme(false) {
-                SyncConflictsOf(
-                    viewModel,
-                    PreviewPlatformConventions.linux
-                )
+                SyncConflictsOf(viewModel)
             }
         }
 

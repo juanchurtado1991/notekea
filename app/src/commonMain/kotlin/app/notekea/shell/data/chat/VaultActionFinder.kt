@@ -10,14 +10,16 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
+import app.notekea.core.notes.domain.links.BrokenLinks
 import app.notekea.core.notes.domain.links.LinkFinder
-import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.RewriteProblem
 import app.notekea.core.notes.domain.tasks.NoteTask
@@ -50,10 +52,14 @@ class VaultActionFinder(
     private val setPropertyUseCase: SetPropertyUseCase,
     private val addTag: AddTagUseCase,
     private val noteTextCache: NoteTextCache,
-    private val linkFinder: LinkFinder,
+    private val noteScanner: NoteScanner,
+    private val vaultSettingsReader: VaultSettingsReader,
     private val localCalendar: LocalCalendar,
-    private val clock: Clock
+    private val clock: Clock,
+    linkFinder: LinkFinder
 ) {
+    private val brokenLinks = BrokenLinks(linkFinder)
+
     suspend fun find(
         vaultPath: String,
         step: ActionStep,
@@ -68,9 +74,7 @@ class VaultActionFinder(
             }
 
             ActionKind.SHOW_TASKS -> {
-                Outcome.Success(
-                    tasks(step, notes)
-                )
+                Outcome.Success(tasks(notes))
             }
 
             ActionKind.LIST_UNTAGGED -> {
@@ -96,7 +100,7 @@ class VaultActionFinder(
         val catalog = buildCatalog(notes)
 
         val query = when (
-            val translated = translateQuery(request, catalog, today().iso)
+            val translated = translateQuery(request, catalog, CalendarDate.today(localCalendar, clock).iso)
         ) {
             is QueryTranslation.Query -> {
                 translated.query
@@ -164,36 +168,13 @@ class VaultActionFinder(
             .take(MOST_NEARBY)
     }
 
-    private fun tasks(step: ActionStep, notes: Collection<NoteEntry>): FoundNotes {
-        // A period of no name here is no period: its tasks were every open task, shown under that name (T14).
-        val named = step.period?.lowercase()?.takeIf {
-            it in PERIODS
-        }
-
-        val period = PERIODS[named]
-
-        val view = TaskView(
-            TaskGrouping.DATE,
-            step.folder?.value,
-            step.tag,
-            period == TaskWhen.DONE
-        )
-
-        val rows = listTasks(
-            view = view,
-            notes = notes.filter {
-                step.notes.isEmpty() || it.file.path in step.notes
-            },
-            today = today()
-        ).groups
+    private fun tasks(notes: Collection<NoteEntry>): FoundNotes {
+        val rows = listTasks(TaskView(TaskGrouping.DATE), notes, CalendarDate.today(localCalendar, clock))
+            .groups
             .flatMap { it.rows }
-            .filter {
-                period == null || it.due == period
-            }
 
         return FoundNotes(
             isTasks = true,
-            period = named,
             rows = rows.map {
                 FoundRow(
                     it.path,
@@ -210,30 +191,30 @@ class VaultActionFinder(
 
     private fun untagged(notes: Collection<NoteEntry>): FoundNotes = FoundNotes(
         rows = notes
-            .filter {
-                it.metadata.tags.isEmpty() && it.metadata.textTags.isEmpty()
-            }.sortedBy {
+            .filter { it.allTags.isEmpty() }
+            .sortedBy {
                 it.file.path.value
                     .lowercase()
             }.map { FoundRow(it.file.path) }
     )
 
+    // The links the suggestions offer to make a note for.
     private suspend fun brokenLinks(vaultPath: String, notes: Collection<NoteEntry>): FoundNotes {
-        val resolver = LinkResolver(notes.map { it.file.path })
+        val broken = brokenLinks.of(
+            notes,
+            noteScanner
+                .scan(vaultPath)
+                .valueOrNull()
+                ?.attachments
+                .orEmpty()
+                .map { it.path },
+            noteTextCache.textsOf(vaultPath, notes),
+            CalendarDate.today(localCalendar, clock),
+            vaultSettingsReader.dailyNotesOrDefault(vaultPath),
+            vaultSettingsReader.templates(vaultPath)?.folder
+        )
 
-        val texts = noteTextCache.textsOf(vaultPath, notes)
-
-        val rows = notes.flatMap { note ->
-            val text = texts[note.file.path]?.body.orEmpty()
-
-            linkFinder
-                .find(markdown = text)
-                .filter {
-                    resolver.resolve(link = it, source = note.file.path) == null
-                }.map { FoundRow(note.file.path, listOf(it.target)) }
-        }
-
-        return FoundNotes(rows = rows)
+        return FoundNotes(rows = broken.map { FoundRow(it.source, listOf(it.target)) })
     }
 
     /**
@@ -243,8 +224,7 @@ class VaultActionFinder(
     suspend fun setProperty(
         vaultPath: String,
         step: ActionStep,
-        path: RelativePath,
-        notes: Collection<NoteEntry>
+        path: RelativePath
     ): Outcome<NoteRewrite, RewriteProblem>? {
         if (step.kind == ActionKind.ADD_TAG) {
             return addTag(
@@ -293,16 +273,7 @@ class VaultActionFinder(
     private fun valueOf(text: String): PropertyValue {
         val trimmed = text.trim()
 
-        val date = ISO_DATE
-            .matchEntire(trimmed)
-            ?.destructured
-            ?.let { (year, month, day) ->
-                CalendarDate(
-                    year = year.toInt(),
-                    month = month.toInt(),
-                    day = day.toInt()
-                ).takeIf { it.isValid }
-            }
+        val date = CalendarDate.ofExactIso(trimmed)
 
         return when {
             trimmed.equals("true", true) -> PropertyValue.Checkbox(true)
@@ -313,20 +284,11 @@ class VaultActionFinder(
         }
     }
 
-    private fun cellOf(property: NoteProperty?): String = when (val value = property?.value) {
-        null -> ""
-        is PropertyValue.Text -> value.text
-        is PropertyValue.Number -> value.text
-        is PropertyValue.Checkbox -> value.isChecked.toString()
-        is PropertyValue.Date -> value.date.iso
-        is PropertyValue.Items -> value.items.joinToString()
-        is PropertyValue.Other -> value.source
-    }
-
-    private fun today(): CalendarDate = CalendarDate.today(
-        localCalendar,
-        clock
-    )
+    private fun cellOf(property: NoteProperty?): String = property
+        ?.value
+        ?.texts
+        .orEmpty()
+        .joinToString()
 
     private companion object {
         const val MOST_NEARBY = 12
@@ -334,23 +296,5 @@ class VaultActionFinder(
         // Written bare only as a plain decimal: "08001", "+34600111222", "1e5" or "NaN" stay text, as a YAML reader
         // drops the zero or the plus, or reads another number (A8).
         val PLAIN_NUMBER = Regex("-?(0|[1-9]\\d*)(\\.\\d+)?")
-        val ISO_DATE = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
-        val PERIODS = mapOf(
-            "overdue" to TaskWhen.OVERDUE,
-            "today" to TaskWhen.TODAY,
-            "this week" to TaskWhen.THIS_WEEK,
-            "later" to TaskWhen.LATER,
-            "no date" to TaskWhen.NO_DATE,
-            "done" to TaskWhen.DONE,
-            // As a small model may leave them, in the request's Spanish.
-            "vencidas" to TaskWhen.OVERDUE,
-            "atrasadas" to TaskWhen.OVERDUE,
-            "hoy" to TaskWhen.TODAY,
-            "esta semana" to TaskWhen.THIS_WEEK,
-            "después" to TaskWhen.LATER,
-            "sin fecha" to TaskWhen.NO_DATE,
-            "hechas" to TaskWhen.DONE,
-            "terminadas" to TaskWhen.DONE
-        )
     }
 }

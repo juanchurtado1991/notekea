@@ -1,10 +1,11 @@
 package app.notekea.shell.presentation.workspace
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.charts.presentation.chartName
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.platform.domain.PlatformConventions
@@ -65,8 +66,8 @@ internal fun PaneTabs(
         pane.tabs.map { path ->
             NotekeaTabStripItem(
                 path.value,
-                labelOf(path, state),
-                iconOf(path, state),
+                tabLabelOf(path, state.kindOf(path)),
+                tabIconOf(path, state.kindOf(path)),
                 iconTint = fileTintOf(path = path).takeIf {
                     state.kindOf(path = path) == TabKind.FILE
                 },
@@ -203,11 +204,12 @@ private fun tabMenu(
     }
 }
 
+/** A tab's name, as its tab and the status bar show it; null [kind] for a path not known yet. */
 @Composable
-private fun labelOf(
+internal fun tabLabelOf(
     path: RelativePath,
-    state: WorkspaceState
-): String = when (state.kindOf(path)) {
+    kind: TabKind?
+): String = when (kind) {
     TabKind.NOTE -> path.nameWithoutExtension
     TabKind.GRAPH -> stringResource(Res.string.tab_graph)
     TabKind.QUERY -> stringResource(Res.string.tab_kanban)
@@ -215,14 +217,14 @@ private fun labelOf(
     TabKind.STUDY -> stringResource(Res.string.tab_study)
     TabKind.CHARTS -> stringResource(Res.string.charts_title)
     TabKind.SUGGESTIONS -> stringResource(Res.string.tab_suggestions)
-    TabKind.CHART -> path.chartName
+    TabKind.CHART -> ChartFile.nameOf(path)
     else -> path.name
 }
 
-private fun iconOf(
+internal fun tabIconOf(
     path: RelativePath,
-    state: WorkspaceState
-): ImageVector = when (state.kindOf(path)) {
+    kind: TabKind?
+): ImageVector = when (kind) {
     TabKind.NOTE -> NotekeaIcons.Note
     TabKind.FOLDER -> NotekeaIcons.Folder
     TabKind.GRAPH -> NotekeaIcons.Graph
@@ -233,6 +235,13 @@ private fun iconOf(
     TabKind.SUGGESTIONS -> NotekeaIcons.Suggestions
     TabKind.MISSING -> NotekeaIcons.MissingFile
     TabKind.FILE -> fileIconOf(path)
+    null -> NotekeaIcons.OtherFile
+}
+
+@Preview
+@Composable
+private fun tabLabelOfPreview() {
+    NotekeaPreviewThemes { Text(tabLabelOf(RelativePath("Recipes/Arepas.md"), TabKind.NOTE)) }
 }
 
 @Preview

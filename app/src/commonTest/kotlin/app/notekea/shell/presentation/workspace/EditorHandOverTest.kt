@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 class EditorHandOverTest : EditorViewModelTestBase() {
     @Test
     fun `the other pane opens the note with the last keystrokes, and saves it without a false conflict`() =
-        runEditorTest {
+        runViewModelTest(::viewModel) {
             val destination = fixture.create()
 
             try {
@@ -53,7 +53,7 @@ class EditorHandOverTest : EditorViewModelTestBase() {
 
     @Test
     fun `an editor that saved first and moved on is not waited for, and one on another note stays out of it`() =
-        runEditorTest {
+        runViewModelTest(::viewModel) {
             val destination = fixture.create()
 
             try {

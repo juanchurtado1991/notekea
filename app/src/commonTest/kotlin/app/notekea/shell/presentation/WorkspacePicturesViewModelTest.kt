@@ -16,8 +16,6 @@ import app.notekea.editor.domain.FakeEditorPreferencesStore
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.domain.GetNoteCoverUseCase
-import app.notekea.shell.domain.GetSidePanelUseCase
-import app.notekea.shell.domain.SaveSidePanelUseCase
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
@@ -26,7 +24,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -43,7 +40,7 @@ import kotlin.test.assertEquals
 class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
     @Test
     fun `a file tab's picture is read, an unreadable one says so, and a folder card gets its note's first image`() =
-        runWorkspaceTest {
+        runTest(testDispatcher) {
             attachmentStore.contents[PLATE] = Base64.decode(PNG_BASE64)
             attachmentStore.contents[BROKEN] = "not a picture".encodeToByteArray()
             contents.texts[AREPAS] = "Intro\n![[plate.png]]"
@@ -76,7 +73,7 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
         }
 
     @Test
-    fun `only the newest folder card pictures are kept`() = runWorkspaceTest {
+    fun `only the newest folder card pictures are kept`() = runTest(testDispatcher) {
         val viewModel = started()
 
         val paths = (0..WorkspaceViewModel.MAX_COVERS).map { RelativePath("Card $it.md") }
@@ -96,7 +93,7 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
     }
 
     @Test
-    fun `a file's picture is let go once no tab holds the file`() = runWorkspaceTest {
+    fun `a file's picture is let go once no tab holds the file`() = runTest(testDispatcher) {
         attachmentStore.contents[PLATE] = Base64.decode(PNG_BASE64)
         val viewModel = started()
 

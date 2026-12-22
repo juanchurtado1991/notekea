@@ -8,7 +8,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.ai.presentation.ModelDownloadViewModel
 import app.notekea.clips.presentation.WebUpdateStatus
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
@@ -56,7 +55,7 @@ internal fun VaultStatusOf(
 ) {
     LocalVaultClips.current?.let {
         val clips by it.state.collectAsState()
-        WebUpdateStatus(clips, it::onIntent)
+        WebUpdateStatus(clips.update, it::onIntent)
     }
 
     SyncStatusOf(sync)
@@ -65,7 +64,7 @@ internal fun VaultStatusOf(
 
 /** Over the workspace while notes changed in two places: the banner, and the side-by-side review of one. */
 @Composable
-internal fun SyncConflictsOf(sync: SyncStatusViewModel, platformConventions: PlatformConventions) {
+internal fun SyncConflictsOf(sync: SyncStatusViewModel) {
     val state by sync.state.collectAsState()
 
     ConflictBanner(
@@ -96,7 +95,6 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel, platformConventions: Pla
     state.review?.let { review ->
         ConflictDialog(
             review,
-            platformConventions.dialogButtonOrder,
             { sync.onIntent(SyncStatusIntent.OnChoose(it)) },
             { sync.onIntent(SyncStatusIntent.OnReviewDismiss) }
         )

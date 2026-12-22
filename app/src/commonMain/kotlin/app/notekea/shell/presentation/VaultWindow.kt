@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,12 +26,10 @@ import app.notekea.connections.presentation.RelatedNotesViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NoteLooks
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.presentation.viewmodel.GraphViewModel
@@ -92,103 +89,103 @@ fun VaultWindow(
     vaultName: String,
     onSwitchVault: () -> Unit,
     modifier: Modifier = Modifier,
-    onActiveTabChange: (String?) -> Unit = {},
-    viewModel: VaultTreeViewModel = vaultViewModel(vaultPath),
-    workspaceViewModel: WorkspaceViewModel = vaultViewModel(vaultPath),
-    editorViewModels: List<EditorViewModel> =
-        List(Workspace.MAX_PANES) { vaultViewModel(vaultPath, it) },
-    switcherViewModel: QuickSwitcherViewModel = vaultViewModel(vaultPath),
-    tagPickerViewModel: TagPickerViewModel = vaultViewModel(vaultPath),
-    templatePickerViewModel: TemplatePickerViewModel = vaultViewModel(vaultPath),
-    graphViewModel: GraphViewModel = vaultViewModel(vaultPath),
-    queryViewModel: QueryViewModel = vaultViewModel(vaultPath),
-    tasksViewModel: TasksViewModel = vaultViewModel(vaultPath),
-    studyViewModel: StudyViewModel = vaultViewModel(vaultPath),
-    searchIndexViewModel: SearchIndexViewModel = vaultViewModel(vaultPath),
-    relatedViewModel: RelatedNotesViewModel = vaultViewModel(vaultPath),
-    mentionsViewModel: NoteMentionsViewModel = vaultViewModel(vaultPath),
-    chatViewModel: ChatViewModel = vaultViewModel(vaultPath),
-    modelDownloadViewModel: ModelDownloadViewModel = vaultViewModel(vaultPath),
-    syncViewModel: SyncStatusViewModel = vaultViewModel(vaultPath),
-    clipViewModel: ClipViewModel = vaultViewModel(vaultPath),
-    panes: List<EditorPaneTools> = remember(vaultPath) {
-        List(Workspace.MAX_PANES) { EditorPaneTools() }
-    }
+    onActiveTabChange: (String?) -> Unit = {}
 ) {
-    val state by viewModel.state.collectAsState()
-    val workspaceState by workspaceViewModel.state.collectAsState()
+    val tree: VaultTreeViewModel = vaultViewModel(vaultPath)
+    val switcher: QuickSwitcherViewModel = vaultViewModel(vaultPath)
+    val tagPicker: TagPickerViewModel = vaultViewModel(vaultPath)
+    val templatePicker: TemplatePickerViewModel = vaultViewModel(vaultPath)
+    val searchIndex: SearchIndexViewModel = vaultViewModel(vaultPath)
+    val related: RelatedNotesViewModel = vaultViewModel(vaultPath)
+    val mentions: NoteMentionsViewModel = vaultViewModel(vaultPath)
+    val chat: ChatViewModel = vaultViewModel(vaultPath)
+    val modelDownload: ModelDownloadViewModel = vaultViewModel(vaultPath)
+    val sync: SyncStatusViewModel = vaultViewModel(vaultPath)
+    val clip: ClipViewModel = vaultViewModel(vaultPath)
+    val viewModels = workspaceViewModels(vaultPath, tree, switcher, tagPicker, templatePicker, clip)
 
-    val editors = remember(workspaceViewModel, editorViewModels, panes) {
-        PaneEditors(workspaceViewModel, editorViewModels, panes)
-    }
-
-    val sidePanel = remember(workspaceViewModel, chatViewModel) {
-        chatSidePanel(workspaceViewModel, chatViewModel)
-    }
-
-    val footer = rememberFooter(workspaceViewModel, relatedViewModel, mentionsViewModel, editors, state)
-
-    val viewModels = WorkspaceViewModels(
-        graphViewModel,
-        queryViewModel,
-        tasksViewModel,
-        studyViewModel,
-        viewModel,
-        workspaceViewModel,
-        editorViewModels,
-        switcherViewModel::onIntent,
-        tagPickerViewModel::onIntent,
-        templatePickerViewModel::onIntent,
-        editors.documents,
-        { clipViewModel.onIntent(ClipIntent.OnOpen) }
-    )
+    val state by tree.state.collectAsState()
+    val workspaceState by viewModels.workspace.state.collectAsState()
+    val sidePanel = remember(viewModels, chat) { chatSidePanel(viewModels.workspace, chat) }
+    val footer = rememberFooter(related, mentions, viewModels.editors, state)
 
     FollowVault(
         state,
         workspaceState,
         viewModels,
         sidePanel,
-        searchIndexViewModel,
+        searchIndex,
         onActiveTabChange
     )
 
-    FollowAssistants(chatViewModel, clipViewModel, state, viewModels, editors, searchIndexViewModel)
+    FollowAssistants(chat, clip, state, viewModels, searchIndex)
 
     Box(modifier) {
-        WithVaultLocals(rememberNoteLooks(state), clipViewModel, chatViewModel, viewModels) {
+        WithVaultLocals(rememberNoteLooks(state), clip, chat, viewModels) {
             VaultWorkspace(
                 state,
                 workspaceState,
                 vaultName,
                 viewModels,
-                panes,
                 sidePanel,
                 onSwitchVault,
                 footer,
-                {
-                    VaultStatusOf(syncViewModel, searchIndexViewModel, modelDownloadViewModel)
-                },
-                { SyncConflictsOf(syncViewModel, state.platformConventions) }
+                { VaultStatusOf(sync, searchIndex, modelDownload) },
+                { SyncConflictsOf(sync) }
             )
         }
 
         IndexFollower(
             state,
             viewModels,
-            searchIndexViewModel,
-            relatedViewModel,
-            mentionsViewModel,
-            switcherViewModel
+            searchIndex,
+            related,
+            mentions,
+            switcher
         )
 
         Pickers(
             state,
             workspaceState,
-            viewModel,
-            editors,
-            switcherViewModel,
-            tagPickerViewModel,
-            templatePickerViewModel
+            tree,
+            viewModels.editors,
+            switcher,
+            tagPicker,
+            templatePicker
+        )
+    }
+}
+
+/** The view models the workspace's tabs share, the same ones while the vault is open. */
+@Composable
+private fun workspaceViewModels(
+    vaultPath: String,
+    tree: VaultTreeViewModel,
+    switcher: QuickSwitcherViewModel,
+    tagPicker: TagPickerViewModel,
+    templatePicker: TemplatePickerViewModel,
+    clip: ClipViewModel
+): WorkspaceViewModels {
+    val graph: GraphViewModel = vaultViewModel(vaultPath)
+    val query: QueryViewModel = vaultViewModel(vaultPath)
+    val tasks: TasksViewModel = vaultViewModel(vaultPath)
+    val study: StudyViewModel = vaultViewModel(vaultPath)
+    val workspace: WorkspaceViewModel = vaultViewModel(vaultPath)
+    val editors: List<EditorViewModel> = List(Workspace.MAX_PANES) { vaultViewModel(vaultPath, it) }
+
+    // The vault's store makes and clears them all together, so one of them stands for the rest.
+    return remember(workspace) {
+        WorkspaceViewModels(
+            graph,
+            query,
+            tasks,
+            study,
+            tree,
+            PaneEditors(workspace, editors),
+            switcher::onIntent,
+            tagPicker::onIntent,
+            templatePicker::onIntent,
+            { clip.onIntent(ClipIntent.OnOpen) }
         )
     }
 }
@@ -229,7 +226,6 @@ private fun FollowActiveTab(name: String?, onChange: (String?) -> Unit) {
 /** The active note's connections at its foot ([connectionsFooter]). */
 @Composable
 private fun rememberFooter(
-    workspace: WorkspaceViewModel,
     related: RelatedNotesViewModel,
     mentions: NoteMentionsViewModel,
     editors: PaneEditors,
@@ -240,8 +236,8 @@ private fun rememberFooter(
     // Read in the footer's items, so a change lays out the note's list again, not the workspace.
     val states = related.state.collectAsState() to mentions.state.collectAsState()
 
-    return remember(workspace, related, mentions, editors) {
-        connectionsFooter(workspace, related, mentions, states, editors) { currentNotes }
+    return remember(related, mentions, editors) {
+        connectionsFooter(related, mentions, states, editors) { currentNotes }
     }
 }
 
@@ -262,16 +258,14 @@ private fun BoxScope.IndexFollower(
 
     val tabs by viewModels.workspace.state.collectAsState()
 
-    val isIndexReady = !state.isRunning && state.readyNotes != null
-
-    LaunchedEffect(switcher, isIndexReady) {
-        switcher.onIntent(QuickSwitcherIntent.OnIndexChange(isIndexReady))
+    LaunchedEffect(switcher, state.isReady) {
+        switcher.onIntent(QuickSwitcherIntent.OnIndexChange(state.isReady))
     }
 
     FollowConnections(
         tree,
-        viewModels.editors[tabs.workspace.activePane],
-        isIndexReady,
+        viewModels.editors.all[tabs.workspace.activePane],
+        state.isReady,
         related,
         mentions
     )
@@ -280,10 +274,8 @@ private fun BoxScope.IndexFollower(
         // Notes and documents (4.5): both are searched, related and answered from.
         val notes = tree.tree.readable.map { it.file }
 
-        val isLoaded = !tree.isLoading && tree.loadError == null
-
         viewModel.onIntent(
-            SearchIndexIntent.OnNotesChange(notes, isLoaded)
+            SearchIndexIntent.OnNotesChange(notes, tree.isLoaded)
         )
     }
 

@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.ai.presentation.ModelManagerIntent
 import app.notekea.ai.presentation.ModelManagerViewModel
 import app.notekea.core.presentation.designsystem.components.NotekeaDialog
@@ -20,6 +20,7 @@ import app.notekea.core.presentation.formatBytes
 import app.notekea.resources.Res
 import app.notekea.resources.welcome_new_vault_default_name
 import app.notekea.shell.presentation.follow.LocalWindowLoading
+import app.notekea.vault.presentation.welcome.NewVaultForm
 import app.notekea.vault.presentation.welcome.WelcomeIntent
 import app.notekea.vault.presentation.welcome.WelcomeViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -79,7 +80,7 @@ private fun OnboardingSteps(
     }
 
     // The new vault form was cancelled: the sheet comes back instead of staying out of the way for good.
-    val hasForm = welcomeState.newVaultForm != null
+    val hasForm = welcomeState.panel is NewVaultForm
 
     LaunchedEffect(hasForm) {
         if (!hasForm && openedVault == null) onIntent(OnboardingIntent.OnWaitEnd)

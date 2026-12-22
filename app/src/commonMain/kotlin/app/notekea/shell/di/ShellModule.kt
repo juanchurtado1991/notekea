@@ -25,8 +25,6 @@ import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
 import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.shell.domain.GetNoteCoverUseCase
-import app.notekea.shell.domain.GetSidePanelUseCase
-import app.notekea.shell.domain.SaveSidePanelUseCase
 import app.notekea.shell.domain.WorkspaceStore
 import app.notekea.shell.presentation.onboarding.OnboardingViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceTools
@@ -49,8 +47,6 @@ val shellModule = module {
 
     factoryOf(::GetNoteCoverUseCase)
     factoryOf(::WorkspaceTools)
-    factoryOf(::GetSidePanelUseCase)
-    factoryOf(::SaveSidePanelUseCase)
     factoryOf(::VaultActionFinder)
 
     // Sync commits after a pause in the vault's changes, which the tree's watcher sees.

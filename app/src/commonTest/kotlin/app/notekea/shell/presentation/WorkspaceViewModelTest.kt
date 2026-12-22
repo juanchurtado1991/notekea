@@ -17,8 +17,6 @@ import app.notekea.editor.domain.FakeEditorPreferencesStore
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.FakeWorkspaceStore
 import app.notekea.shell.domain.GetNoteCoverUseCase
-import app.notekea.shell.domain.GetSidePanelUseCase
-import app.notekea.shell.domain.SaveSidePanelUseCase
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceEffect
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
@@ -27,7 +25,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -42,7 +39,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
     @Test
-    fun `tabs that cannot be kept tell the window`() = runWorkspaceTest {
+    fun `tabs that cannot be kept tell the window`() = runTest(testDispatcher) {
         val viewModel = started()
         workspaces.failure = IllegalStateException("bug")
 
@@ -55,70 +52,72 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
     }
 
     @Test
-    fun `a tab opens at once while the disk is still busy, and is saved when the disk answers`() = runWorkspaceTest {
-        val viewModel = started()
-        val onDisk = workspaces.workspaces[VAULT]
-        workspaces.gate.close()
+    fun `a tab opens at once while the disk is still busy, and is saved when the disk answers`() =
+        runTest(testDispatcher) {
+            val viewModel = started()
+            val onDisk = workspaces.workspaces[VAULT]
+            workspaces.gate.close()
 
-        viewModel.onIntent(WorkspaceIntent.OnOpen(AREPAS))
-        advanceUntilIdle()
+            viewModel.onIntent(WorkspaceIntent.OnOpen(AREPAS))
+            advanceUntilIdle()
 
-        assertEquals(
-            listOf(AREPAS),
-            viewModel.state.value.workspace.panes
-                .flatMap { it.tabs }
-        )
+            assertEquals(
+                listOf(AREPAS),
+                viewModel.state.value.workspace.panes
+                    .flatMap { it.tabs }
+            )
 
-        assertEquals(onDisk, workspaces.workspaces[VAULT])
+            assertEquals(onDisk, workspaces.workspaces[VAULT])
 
-        workspaces.gate.open()
-        advanceUntilIdle()
+            workspaces.gate.open()
+            advanceUntilIdle()
 
-        assertEquals(viewModel.state.value.workspace, workspaces.workspaces[VAULT])
-    }
-
-    @Test
-    fun `opened entries get tabs, the second pane comes and goes, and every change is saved`() = runWorkspaceTest {
-        val viewModel = started()
-
-        listOf(AREPAS, WELCOME, PLATE).forEach {
-            viewModel.onIntent(WorkspaceIntent.OnOpen(it))
+            assertEquals(viewModel.state.value.workspace, workspaces.workspaces[VAULT])
         }
 
-        viewModel.onIntent(WorkspaceIntent.OnSplitRight)
-        val split = viewModel.state.value.workspace
+    @Test
+    fun `opened entries get tabs, the second pane comes and goes, and every change is saved`() =
+        runTest(testDispatcher) {
+            val viewModel = started()
 
-        viewModel.onIntent(
-            WorkspaceIntent.OnTabClose(1, 0)
-        )
+            listOf(AREPAS, WELCOME, PLATE).forEach {
+                viewModel.onIntent(WorkspaceIntent.OnOpen(it))
+            }
 
-        advanceUntilIdle()
+            viewModel.onIntent(WorkspaceIntent.OnSplitRight)
+            val split = viewModel.state.value.workspace
 
-        assertEquals(
-            Triple(
-                listOf(listOf(AREPAS, WELCOME), listOf(PLATE)),
-                Workspace(
-                    listOf(
-                        EditorPane(
-                            listOf(AREPAS, WELCOME),
-                            1
-                        )
-                    ),
-                    0
-                ),
-                viewModel.state.value.workspace
-            ),
-            Triple(
-                split.panes.map { it.tabs },
-                viewModel.state.value.workspace,
-                workspaces.workspaces[VAULT]
+            viewModel.onIntent(
+                WorkspaceIntent.OnTabClose(1, 0)
             )
-        )
-    }
+
+            advanceUntilIdle()
+
+            assertEquals(
+                Triple(
+                    listOf(listOf(AREPAS, WELCOME), listOf(PLATE)),
+                    Workspace(
+                        listOf(
+                            EditorPane(
+                                listOf(AREPAS, WELCOME),
+                                1
+                            )
+                        ),
+                        0
+                    ),
+                    viewModel.state.value.workspace
+                ),
+                Triple(
+                    split.panes.map { it.tabs },
+                    viewModel.state.value.workspace,
+                    workspaces.workspaces[VAULT]
+                )
+            )
+        }
 
     @Test
     fun `the cache alone does not restore the tabs, so a note deleted while Notekea was closed stays closed`() =
-        runWorkspaceTest {
+        runTest(testDispatcher) {
             // The 1.11-10 Auto-Test case: the cache still lists the note deleted while the app was closed.
             workspaces.workspaces[VAULT] = Workspace.EMPTY.open(path = AREPAS).open(GONE)
             val viewModel = started(false)
@@ -149,7 +148,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
 
     @Test
     fun `the last run's tabs come back once the files are known, without those of files that are gone`() =
-        runWorkspaceTest {
+        runTest(testDispatcher) {
             workspaces.workspaces[VAULT] = Workspace.EMPTY
                 .open(path = AREPAS)
                 .open(path = GONE)
@@ -182,7 +181,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
 
     @Test
     fun `renames move tabs, deletions close them, and shortcuts cycle, jump and close the active one`() =
-        runWorkspaceTest {
+        runTest(testDispatcher) {
             val viewModel = started()
 
             listOf(AREPAS, WELCOME, PLATE).forEach {
@@ -213,7 +212,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
 
     @Test
     fun `the side panel is shown at first and hides, and the outline shortcut focuses the outline, leaving it hidden`() =
-        runWorkspaceTest {
+        runTest(testDispatcher) {
             val viewModel = started()
             val effects = effectsOf(viewModel)
             val first = viewModel.state.value.sidePanel
@@ -237,7 +236,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
         }
 
     @Test
-    fun `the chat shortcut shows the hidden panel and gives the chat's field the keyboard`() = runWorkspaceTest {
+    fun `the chat shortcut shows the hidden panel and gives the chat's field the keyboard`() = runTest(testDispatcher) {
         val viewModel = started()
         val effects = effectsOf(viewModel)
         viewModel.onIntent(WorkspaceIntent.OnSidePanelToggle)
@@ -254,7 +253,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
     }
 
     @Test
-    fun `a slow save of the panel never lands after a newer one`() = runWorkspaceTest {
+    fun `a slow save of the panel never lands after a newer one`() = runTest(testDispatcher) {
         val viewModel = started()
         preferences.sidePanelSaveMillis += listOf(SLOW_SAVE_MILLIS, 0L)
         viewModel.onIntent(WorkspaceIntent.OnSidePanelResize(300))
@@ -265,7 +264,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
     }
 
     @Test
-    fun `a slow save of the tabs never lands after a newer one`() = runWorkspaceTest {
+    fun `a slow save of the tabs never lands after a newer one`() = runTest(testDispatcher) {
         val viewModel = started()
         workspaces.writeMillis += listOf(SLOW_SAVE_MILLIS, 0L)
 

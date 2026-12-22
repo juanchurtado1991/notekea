@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaGridCard
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -65,14 +66,13 @@ fun FolderGrid(
         Column(Modifier.padding(NotekeaDimensions.SpacingXl)) {
             Text(folder.name, style = MaterialTheme.typography.headlineSmall)
 
-            Text(
+            NotekeaMutedText(
                 pluralStringResource(
                     Res.plurals.note_panel_folder_notes,
                     fileCount,
                     fileCount
                 ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyMedium
             )
 
             if (cards.isEmpty()) {

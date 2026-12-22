@@ -10,7 +10,9 @@ internal class ActionJournal {
     val changed = mutableListOf<RelativePath>()
     val moved = mutableListOf<Pair<RelativePath, RelativePath>>()
     val trashed = mutableListOf<RelativePath>()
-    val undoSteps = mutableListOf<suspend (vaultPath: String) -> Unit>()
+
+    /** Each takes back one change, and says whether it could. */
+    val undoSteps = mutableListOf<suspend (vaultPath: String) -> Boolean>()
 
     /** The text each note the plan made had when made: Undo trashes it only while it still has that text. */
     val madeTexts = mutableMapOf<RelativePath, String>()

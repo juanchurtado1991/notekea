@@ -6,117 +6,25 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.DonePlan
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.core.appearance.domain.ColorTheme
-import app.notekea.core.appearance.domain.FakeAppearanceStore
-import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.files.ValidateFileNameUseCase
-import app.notekea.core.domain.time.FakeLocalCalendar
-import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeNoteFileOperations
-import app.notekea.core.notes.domain.FakeNoteScanner
-import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures.entry
-import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.RenameEntryUseCase
-import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
-import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
-import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
-import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
-import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
-import app.notekea.core.notes.domain.templates.FillTemplateUseCase
-import app.notekea.query.data.GhostQueryJsonReader
-import app.notekea.query.domain.BuildQueryCatalogUseCase
-import app.notekea.query.domain.QueryYaml
-import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.TranslateQueryUseCase
-import app.notekea.shell.data.chat.VaultActionFinder
-import app.notekea.shell.data.chat.VaultActionRunner
-import app.notekea.tasks.domain.ListTasksUseCase
-import app.notekea.tasks.domain.SetTaskDoneUseCase
-import app.notekea.tree.domain.ApplyTemplateUseCase
-import app.notekea.tree.domain.FakeBookmarkStore
-import app.notekea.tree.domain.FakeTrash
-import app.notekea.tree.domain.MoveEntryUseCase
-import app.notekea.tree.domain.OpenDailyNoteUseCase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Instant
 
 /** The chat's actions carried out on fakes of the vault: each change written as planned and taken back by Undo. */
 class VaultActionRunnerTest {
-    private val store = FakeNoteContentStore()
-    private val operations = FakeNoteFileOperations()
-    private val trash = FakeTrash()
-    private val bookmarks = FakeBookmarkStore()
-    private val appearance = FakeAppearanceStore()
-    private val settings = FakeVaultSettingsReader()
-    private val calendar = FakeLocalCalendar()
-    private val clock = FakeClock(Instant.parse("2026-11-10T09:00:00Z"))
-    private val apply = ApplyLinkUpdatesUseCase(store)
+    private val vault = ChatRunnerFixture()
+    private val store = vault.store
+    private val operations = vault.operations
+    private val trash = vault.trash
+    private val appearance = vault.appearance
+    private val runner = vault.runner
     private val notes = listOf(entry(DUNE.value), entry(HOME.value))
 
-    private val runner = VaultActionRunner(
-        store,
-        operations,
-        FakeNoteScanner(),
-        RenameEntryUseCase(
-            operations,
-            ValidateFileNameUseCase()
-        ),
-        UpdateLinksAfterRenameUseCase(
-            PlanLinkUpdatesUseCase(
-                store,
-                JetBrainsMarkdownLinkFinder()
-            ),
-            apply
-        ),
-        MoveEntryUseCase(operations),
-        apply,
-        ApplyTemplateUseCase(
-            FillTemplateUseCase(settings, store, calendar, clock),
-            store
-        ),
-        OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
-        bookmarks,
-        trash,
-        VaultActionFinder(
-            TranslateQueryUseCase(
-                FakeLlmEngine(),
-                GhostQueryJsonReader()
-            ),
-            BuildQueryCatalogUseCase(),
-            RunQueryUseCase(),
-            QueryYaml(),
-            ListTasksUseCase(),
-            SetTaskDoneUseCase(store, apply),
-            SetPropertyUseCase(
-                store,
-                apply
-            ),
-            AddTagUseCase(
-                store,
-                SetPropertyUseCase(store, apply)
-            ),
-            NoteTextCache(store),
-            JetBrainsMarkdownLinkFinder(),
-            calendar,
-            clock
-        ),
-        appearance
-    )
-
-    private suspend fun run(vararg steps: ActionStep): DonePlan = (
-        runner.run(
-            vaultPath = VAULT,
-            steps = steps.toList(),
-            notes = notes
-        ) as Outcome.Success
-    ).value
+    private suspend fun run(vararg steps: ActionStep): DonePlan = (vault.run(notes, *steps) as Outcome.Success).value
 
     @Test
     fun `a written note, an added line and a property are done, then Undo takes them all back`() = runTest {

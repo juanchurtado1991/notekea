@@ -3,6 +3,7 @@ package app.notekea.shell.presentation
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,7 +12,7 @@ import kotlin.test.assertEquals
 class WorkspaceSidePanelRestoreTest : WorkspaceViewModelTestBase() {
     @Test
     fun `a side panel that could not be restored still hides, and the tabs are restored without it`() =
-        runWorkspaceTest {
+        runTest(testDispatcher) {
             preferences.isSidePanelUnreadable = true
             val viewModel = started()
 

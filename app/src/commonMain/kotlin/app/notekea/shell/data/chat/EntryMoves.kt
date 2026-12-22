@@ -33,7 +33,7 @@ internal class EntryMoves(
         step: ActionStep,
         journal: ActionJournal
     ): Outcome<Unit, ActionProblem> {
-        val from = step.folder ?: step.notes.singleOrNull() ?: return Outcome.Success(Unit)
+        val from = step.renamed ?: return Outcome.Success(Unit)
         val newName = step.title.orEmpty()
 
         // Renamed with its links as the editor's title renames ([RenameAndUpdateLinksUseCase]); its own name again
@@ -73,7 +73,7 @@ internal class EntryMoves(
         val made = if (folder.isRoot) null else writer.createFolder(folder)
         if (made is Outcome.Failure) return made
 
-        listOfNotNull(step.folder).ifEmpty { step.notes }.forEach { from ->
+        step.entries.forEach { from ->
             val moved = moved(
                 vaultPath,
                 from,
@@ -130,13 +130,13 @@ internal class EntryMoves(
         else -> ActionProblem.UnknownNote(from.value)
     }
 
-    // A move back that fails is a step of Undo not done, and counted as one.
-    private suspend fun movedBack(vaultPath: String, from: RelativePath, to: RelativePath) {
+    private suspend fun movedBack(vaultPath: String, from: RelativePath, to: RelativePath): Boolean {
         val before = listingOf(vaultPath)
         val moved = noteFileOperations.move(vaultPath, from, to)
-        if (moved is Outcome.Failure) throw UndoFailed()
+        if (moved is Outcome.Failure) return false
         val links = updateLinks(vaultPath, before, from, to)
         reporter.moved(vaultPath, from, to, links)
+        return true
     }
 
     // A note the trash refuses fails the plan, as it was said trashed (A11). The trash cannot be taken back, so
@@ -146,7 +146,7 @@ internal class EntryMoves(
         step: ActionStep,
         journal: ActionJournal
     ): Outcome<Unit, ActionProblem> {
-        val paths = listOfNotNull(step.folder).ifEmpty { step.notes }
+        val paths = step.entries
 
         val missing = paths.firstOrNull { path ->
             !noteFileOperations.exists(vaultPath, path)
