@@ -17,6 +17,7 @@ import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.presentation.drag
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceContent
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
@@ -185,43 +186,14 @@ class TabsScreenTest {
     }
 
     private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
-        val pressed = PointerButtons(true)
-
-        scene.sendPointerEvent(PointerEventType.Move, from)
-
-        scene.sendPointerEvent(
-            PointerEventType.Press,
-            from,
-            buttons = pressed,
-            button = PointerButton.Primary
-        )
-
-        (1..DRAG_STEPS).forEach { step ->
-            val position = from + (to - from) * (step.toFloat() / DRAG_STEPS)
-
-            scene.sendPointerEvent(
-                PointerEventType.Move,
-                position,
-                buttons = pressed
-            )
-
-            clock.settle(scene)
-        }
-
-        scene.sendPointerEvent(
-            PointerEventType.Release,
-            to,
-            buttons = PointerButtons(),
-            button = PointerButton.Primary
-        )
+        scene.drag(from, to, DRAG_STEPS) { clock.settle(scene) }
 
         // A tab let go on its row glides into its place before it moves there.
-        repeat(GLIDE_SETTLES) { clock.settle(scene) }
+        clock.settle(scene)
     }
 
     companion object {
         private const val DRAG_STEPS = 10
-        private const val GLIDE_SETTLES = 2
         private const val HEIGHT = 400
         private const val WIDTH = 900
         private val AREPAS_CLOSE = Offset(91f, 17f)

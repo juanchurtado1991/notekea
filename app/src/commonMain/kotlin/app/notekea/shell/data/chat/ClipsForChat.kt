@@ -1,13 +1,11 @@
 package app.notekea.shell.data.chat
 
 import app.notekea.chat.domain.writing.NoteDraft
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.chat.domain.writing.PageReader
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.clips.domain.ArticleExtractor
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipStep
 import app.notekea.clips.domain.ClipWebPageUseCase
@@ -21,6 +19,7 @@ import app.notekea.clips.domain.WebClipSection
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.web.domain.PageProblem
 import kotlin.time.Clock
 
 /** The chat's [WebPageClipper] and [PageReader]: pages clipped, or only read. */
@@ -39,12 +38,12 @@ class ClipsForChat(
     override suspend fun read(url: String): Outcome<String, PageProblem> {
         val page = when (val fetched = fetcher.fetch(url)) {
             is Outcome.Success -> fetched.value
-            is Outcome.Failure -> return Outcome.Failure(problemOf(fetched.error))
+            is Outcome.Failure -> return Outcome.Failure(fetched.error)
         }
 
         return when (val article = extractor.extract(page)) {
             is Outcome.Success -> Outcome.Success("${article.value.title}\n\n${article.value.text}")
-            is Outcome.Failure -> Outcome.Failure(problemOf(article.error))
+            is Outcome.Failure -> Outcome.Failure(article.error)
         }
     }
 
@@ -57,13 +56,13 @@ class ClipsForChat(
                 Outcome.Success(
                     NoteDraft(
                         WebClipNote.pathOf(step.clip.title),
-                        WebClipNote.textOf(step.clip, today())
+                        WebClipNote.textOf(step.clip, CalendarDate.today(localCalendar, clock).iso)
                     )
                 )
             }
 
             is ClipStep.Failed -> {
-                Outcome.Failure(problemOf(step.error))
+                Outcome.Failure(step.error)
             }
 
             else -> {
@@ -96,7 +95,7 @@ class ClipsForChat(
         }
 
         is Outcome.Failure -> {
-            Outcome.Failure(problemOf(found.error))
+            Outcome.Failure(found.error)
         }
     }
 
@@ -107,7 +106,7 @@ class ClipsForChat(
         url: String,
         depth: Int,
         onProgress: suspend (PageProgress) -> Unit
-    ): Outcome<SectionLinks, ClipError> {
+    ): Outcome<SectionLinks, PageProblem> {
         scanned
             ?.takeIf {
                 it.first == url && it.second == depth
@@ -164,7 +163,7 @@ class ClipsForChat(
         }
 
         is Outcome.Failure -> {
-            Outcome.Failure(problemOf(found.error))
+            Outcome.Failure(found.error)
         }
     }
 
@@ -180,7 +179,7 @@ class ClipsForChat(
 
         val links = when (found) {
             is Outcome.Success -> if (isEvery) found.value.everyPage() else found.value
-            is Outcome.Failure -> return Outcome.Failure(problemOf(found.error))
+            is Outcome.Failure -> return Outcome.Failure(found.error)
         }
 
         var last: SectionStep? = null
@@ -206,36 +205,20 @@ class ClipsForChat(
                     WebClipSection
                         .notesOf(
                             done = step.copy(summary = describeSection(links)),
-                            today = today(),
+                            today = CalendarDate.today(localCalendar, clock).iso,
                             levels = depth
                         ).map { (path, text) -> NoteDraft(path, text) }
                 )
             }
 
             is SectionStep.Failed -> {
-                Outcome.Failure(problemOf(step.error))
+                Outcome.Failure(step.error)
             }
 
             else -> {
                 Outcome.Failure(PageProblem.REFUSED)
             }
         }
-    }
-
-    private fun today(): String = CalendarDate
-        .today(
-            localCalendar,
-            clock
-        ).iso
-
-    private fun problemOf(error: ClipError): PageProblem = when (error) {
-        ClipError.BadAddress -> PageProblem.BAD_ADDRESS
-        ClipError.LocalAddress -> PageProblem.LOCAL_ADDRESS
-        ClipError.Offline -> PageProblem.OFFLINE
-        ClipError.TooSlow -> PageProblem.TOO_SLOW
-        ClipError.TooLarge -> PageProblem.TOO_LARGE
-        is ClipError.Refused -> PageProblem.REFUSED
-        ClipError.NotArticle -> PageProblem.NOT_ARTICLE
     }
 
     private companion object {

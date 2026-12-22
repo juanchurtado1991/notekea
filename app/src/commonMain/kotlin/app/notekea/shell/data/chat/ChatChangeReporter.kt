@@ -61,6 +61,7 @@ internal class ChatChangeReporter(
 
         journal.undoSteps += { path ->
             bookmarks(path) { Bookmarks(it.paths - added) }
+            true
         }
 
         return Outcome.Success(Unit)

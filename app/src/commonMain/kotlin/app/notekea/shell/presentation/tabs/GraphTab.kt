@@ -28,7 +28,6 @@ internal fun FollowGraph(
 ) {
     val graph = viewModels.graph
     val index by searchIndex.state.collectAsState()
-    val isIndexReady = !index.isRunning && index.readyNotes != null
 
     val isShown = viewModels.isShown(Workspace.GRAPH)
 
@@ -36,8 +35,8 @@ internal fun FollowGraph(
         graph.onIntent(GraphIntent.OnNotesChange(state.tree.notes.values))
     }
 
-    LaunchedEffect(graph, isIndexReady) {
-        graph.onIntent(GraphIntent.OnIndexChange(isIndexReady))
+    LaunchedEffect(graph, index.isReady) {
+        graph.onIntent(GraphIntent.OnIndexChange(index.isReady))
     }
 
     LaunchedEffect(graph, isShown) {

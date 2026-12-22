@@ -2,8 +2,6 @@ package app.notekea.shell.presentation.follow
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import app.notekea.shell.domain.ChatVaultChange
 import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
@@ -17,14 +15,11 @@ import org.koin.compose.koinInject
 internal fun FollowChatVaultChanges(vaultPath: String, viewModels: WorkspaceViewModels) {
     val changes = koinInject<ChatVaultChanges>()
 
-    // The window's view models are built again on each change of the tabs: the latest ones follow.
-    val current by rememberUpdatedState(viewModels)
-
-    LaunchedEffect(changes, vaultPath) {
+    LaunchedEffect(changes, vaultPath, viewModels) {
         changes
             .changes
             .filter { it.vaultPath == vaultPath }
-            .collect { followChatVaultChange(it, current) }
+            .collect { followChatVaultChange(it, viewModels) }
     }
 }
 

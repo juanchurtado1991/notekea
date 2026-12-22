@@ -3,7 +3,6 @@ package app.notekea.shell.presentation.tabs
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,7 +16,6 @@ import app.notekea.charts.presentation.ChartsEffect
 import app.notekea.charts.presentation.ChartsIntent
 import app.notekea.charts.presentation.ChartsState
 import app.notekea.charts.presentation.ChartsViewModel
-import app.notekea.charts.presentation.chartName
 import app.notekea.charts.presentation.view.ChartCardActions
 import app.notekea.charts.presentation.view.ChartDeleteDialog
 import app.notekea.charts.presentation.view.ChartEditor
@@ -25,9 +23,11 @@ import app.notekea.charts.presentation.view.ChartEditorActions
 import app.notekea.charts.presentation.view.ChartPicture
 import app.notekea.charts.presentation.view.ChartSamples
 import app.notekea.charts.presentation.view.ChartsContent
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.presentation.ChartNameDialog
 import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
@@ -71,7 +71,7 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
             {},
             { charts.onIntent(ChartsIntent.OnRenameDismiss) },
             state.nameError,
-            it.chartName
+            ChartFile.nameOf(it)
         )
     }
 
@@ -89,7 +89,6 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
     state.deleting?.let {
         ChartDeleteDialog(
             it,
-            platformConventions,
             { charts.onIntent(ChartsIntent.OnDeleteConfirm) },
             { charts.onIntent(ChartsIntent.OnDeleteDismiss) }
         )
@@ -125,7 +124,7 @@ private fun ChartPane(path: RelativePath, vaultPath: String) {
     val actions = remember(charts, path) { actionsOf(charts, path) }
 
     chart?.let {
-        ChartEditor(it, actions, path.chartName)
+        ChartEditor(it, actions, ChartFile.nameOf(path))
         return
     }
 
@@ -134,10 +133,9 @@ private fun ChartPane(path: RelativePath, vaultPath: String) {
         Alignment.Center
     ) {
         if (isUnreadable) {
-            Text(
+            NotekeaMutedText(
                 stringResource(Res.string.charts_unreadable),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyMedium
             )
         } else {
             NotekeaProgressIndicator(stringResource(Res.string.charts_loading))
@@ -181,7 +179,7 @@ internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modi
         chart?.let {
             ChartPicture(
                 it,
-                path.chartName,
+                ChartFile.nameOf(path),
                 Modifier.fillMaxSize()
             )
         }
@@ -223,10 +221,8 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
 
                 // Already checked in the Charts tab: the tree renames it at once, and the links to it follow.
                 is ChartsEffect.Rename -> {
-                    val tree = viewModels.tree
-                    tree.onIntent(VaultTreeIntent.OnRenameRequest(effect.path))
-                    tree.onIntent(VaultTreeIntent.OnRenameTextChange(effect.name))
-                    tree.onIntent(VaultTreeIntent.OnRenameConfirm)
+                    val rename = VaultTreeIntent.OnRename(effect.path, effect.name)
+                    viewModels.tree.onIntent(rename)
                 }
 
                 is ChartsEffect.Reveal -> {
@@ -236,9 +232,8 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
 
                 // Already confirmed in the Charts tab: the tree trashes it at once, as its own Delete does.
                 is ChartsEffect.MoveToTrash -> {
-                    val request = VaultTreeIntent.OnDeleteRequest(effect.path)
-                    viewModels.tree.onIntent(request)
-                    viewModels.tree.onIntent(VaultTreeIntent.OnDeleteConfirm)
+                    val delete = VaultTreeIntent.OnDelete(effect.path)
+                    viewModels.tree.onIntent(delete)
                 }
             }
         }

@@ -38,14 +38,13 @@ internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): 
  * active editor's cursor.
  */
 internal fun connectionsFooter(
-    workspace: WorkspaceViewModel,
     related: RelatedNotesViewModel,
     mentions: NoteMentionsViewModel,
     states: Pair<State<RelatedNotesState>, State<NoteMentionsState>>,
     editors: PaneEditors,
     notes: () -> Set<RelativePath>
 ): NoteFooter {
-    val actions = connectionActions(workspace, editors, notes)
+    val actions = connectionActions(editors, notes)
     val (relatedState, mentionsState) = states
 
     return NoteFooter { page ->
@@ -62,10 +61,11 @@ internal fun connectionsFooter(
 
 /** What Connections' rows do on the tabs and the [editors]. */
 internal fun connectionActions(
-    workspace: WorkspaceViewModel,
     editors: PaneEditors,
     notes: () -> Set<RelativePath>
 ): ConnectionActions {
+    val workspace = editors.workspace
+
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
         workspace.onIntent(WorkspaceIntent.OnOpen(path))
 
@@ -84,15 +84,7 @@ internal fun connectionActions(
     }
 
     fun insertLink(path: RelativePath) {
-        val target = LinkResolver(notePaths = notes()).wikiTarget(path)
-
-        val link = FormatAction.NoteLink(
-            target,
-            path,
-            editors.active.state.value.notePath
-        )
-
-        editors.active.onIntent(EditorIntent.OnFormat(link))
+        editors.active.onIntent(EditorIntent.OnFormat(noteLinkTo(path, notes(), editors)))
     }
 
     return ConnectionActions(
@@ -103,6 +95,17 @@ internal fun connectionActions(
         { path, range -> reveal(path, range, true) }
     )
 }
+
+/** A link to [path] from the active editor's note, written as the vault's [notes] resolve it. */
+internal fun noteLinkTo(
+    path: RelativePath,
+    notes: Collection<RelativePath>,
+    editors: PaneEditors
+): FormatAction.NoteLink = FormatAction.NoteLink(
+    LinkResolver(notePaths = notes).wikiTarget(path),
+    path,
+    editors.active.state.value.notePath
+)
 
 /**
  * Connections follow the vault: Related the active [editor]'s note, its edits and the index's runs; Linked and Unlinked

@@ -1,84 +1,38 @@
 package app.notekea.shell.presentation
 
 import androidx.compose.ui.unit.IntSize
-import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVaultSettingsReader
-import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
-import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
-import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
+import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.editor.domain.FakeEditorPreferencesStore
-import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.FakeWorkspaceStore
-import app.notekea.shell.domain.GetNoteCoverUseCase
-import app.notekea.shell.domain.GetSidePanelUseCase
-import app.notekea.shell.domain.SaveSidePanelUseCase
-import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
-import app.notekea.shell.presentation.workspace.WorkspaceTools
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import kotlin.io.encoding.Base64
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
-abstract class WorkspaceViewModelTestBase {
-    protected val testDispatcher = StandardTestDispatcher()
+abstract class WorkspaceViewModelTestBase : ViewModelTestBase() {
     protected val workspaces = FakeWorkspaceStore()
     protected val preferences = FakeEditorPreferencesStore()
     protected val contents = FakeNoteContentStore()
     protected val attachmentStore = FakeAttachmentStore()
 
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(testDispatcher)
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    protected val tree = listOf(AREPAS, WELCOME)
-        .fold(initial = VaultTree.EMPTY) { tree, path ->
-            tree.withNote(
-                NoteEntry(file(path.value), NoteMetadata.NONE)
-            )
-        }.withAttachment(file = file(PLATE.value))
+    protected val tree = treeOf(listOf(AREPAS, WELCOME))
+        .withAttachment(file(PLATE.value))
         .withAttachment(file(BROKEN.value))
 
     protected fun TestScope.started(isLoaded: Boolean = true): WorkspaceViewModel {
-        val viewModel = WorkspaceViewModel(
-            VAULT,
-            WorkspaceTools(
-                workspaces,
-                GetSidePanelUseCase(preferences),
-                SaveSidePanelUseCase(preferences),
-                GetNoteCoverUseCase(
-                    contents,
-                    FakeVaultSettingsReader()
-                ),
-                attachmentStore,
-                FakeAppDispatchers(testDispatcher)
-            )
+        val viewModel = workspaceViewModel(
+            testDispatcher,
+            workspaces,
+            preferences,
+            contents,
+            attachmentStore
         )
 
         if (isLoaded) {
@@ -92,10 +46,6 @@ abstract class WorkspaceViewModelTestBase {
 
         return viewModel
     }
-
-    protected fun runWorkspaceTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) { body() }
 
     protected companion object {
         const val SLOW_SAVE_MILLIS = 1_000L

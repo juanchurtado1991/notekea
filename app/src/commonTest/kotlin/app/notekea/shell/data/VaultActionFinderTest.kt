@@ -5,12 +5,18 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeNoteScanner
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -19,13 +25,20 @@ import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
+import app.notekea.core.notes.domain.links.wikiPath
 import app.notekea.core.notes.domain.tasks.NoteTask
+import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.templates.TemplateSettings
+import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.query.data.GhostQueryJsonReader
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.shell.data.chat.VaultActionFinder
+import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import app.notekea.suggestions.domain.Suggestion
+import app.notekea.suggestions.domain.VaultLook
 import app.notekea.tasks.domain.ListTasksUseCase
 import app.notekea.tasks.domain.SetTaskDoneUseCase
 import kotlinx.coroutines.test.runTest
@@ -40,6 +53,7 @@ class VaultActionFinderTest {
     private val apply = ApplyLinkUpdatesUseCase(store)
     private val setProperty = SetPropertyUseCase(store, apply)
     private val home = RelativePath("Home.md")
+    private val scanner = FakeNoteScanner()
 
     private val finder = VaultActionFinder(
         TranslateQueryUseCase(engine, GhostQueryJsonReader()),
@@ -51,9 +65,11 @@ class VaultActionFinderTest {
         setProperty,
         AddTagUseCase(store, setProperty),
         NoteTextCache(store),
-        JetBrainsMarkdownLinkFinder(),
+        scanner,
+        FakeVaultSettingsReader(templates = TemplateSettings.DEFAULT),
         FakeLocalCalendar(),
-        FakeClock(Instant.parse("2026-11-17T09:00:00Z"))
+        FakeClock(Instant.parse("2026-11-17T09:00:00Z")),
+        JetBrainsMarkdownLinkFinder()
     )
 
     @Test
@@ -120,14 +136,12 @@ class VaultActionFinderTest {
     @Test
     fun `a second tag on a note keeps the first, read from the note and not from the index`() = runTest {
         store.texts[home] = "---\ntags: [x]\n---\n# Home\n"
-        val notes = listOf(entry(home.value))
 
         listOf("a", "b", "A").forEach { tag ->
             finder.setProperty(
                 VAULT,
                 ActionStep(ActionKind.ADD_TAG, listOf(home), tag = tag),
-                home,
-                notes
+                home
             )
         }
 
@@ -255,8 +269,7 @@ class VaultActionFinderTest {
                     property = "code",
                     value = value
                 ),
-                home,
-                emptyList()
+                home
             )
 
             store.texts[home].orEmpty().lines()[1]
@@ -273,16 +286,63 @@ class VaultActionFinderTest {
         )
     }
 
-    // T14: "tomorrow" is no period here, and its tasks were every open task, shown as tomorrow's.
+    // Both the chat and the suggestions told of broken links, each by its own rule, and their counts differed.
     @Test
-    fun `a period of no name here is no period`() = runTest {
-        val found = finder.find(
-            vaultPath = VAULT,
-            step = ActionStep(ActionKind.SHOW_TASKS, period = "tomorrow"),
-            notes = emptyList()
-        ) as Outcome.Success
+    fun `the broken links are the suggestions', and making their notes mends them all`() = runTest {
+        store.texts[home] = "[[Hogao]] [[hogao|again]] [soup](Recipes/Soup.md) [[Ideas]] [[#Steps]] [[pic.png]] " +
+            "[[LICENSE]] [[Release 1.2]] [[Dr. Ruiz]] [[Rent.pdf]] " +
+            "[web](https://a.b/Page) [[2026-12-24]] [day](journal/2026-12-25.md) [arepas](Recipes/Arepas.md)"
 
-        assertEquals(null, found.value.period)
+        store.texts[RelativePath("Recipes/Arepas.md")] =
+            "[sauce](Hogao%20rojo.md) [home](../Home.md) [v2](<Soup v1.2.md>)"
+
+        scanner.addAttachment(file("LICENSE"))
+        store.texts[RelativePath("Templates/Daily.md")] = "[[Nobody]]"
+        store.texts[RelativePath("Work/Ideas.md")] = ""
+        store.texts[RelativePath("House/Ideas.md")] = ""
+
+        val notes = store.texts.keys.map { entry(it.value) }
+
+        val look = VaultLook(
+            notes,
+            NoteTextCache(store).textsOf(VAULT, notes),
+            scanner.attachments.keys,
+            CalendarDate(2026, 11, 17),
+            DailyNoteSettings.DEFAULT,
+            TemplateSettings.DEFAULT.folder
+        )
+
+        val suggested = FindSuggestionsUseCase(
+            JetBrainsMarkdownLinkFinder(),
+            JetBrainsMarkdownMentionFinder()
+        )(look, setOf(SuggestionKind.BROKEN_LINKS)).map { it.path.value to (it as Suggestion.BrokenLink).target }
+
+        val listed = brokenIn(notes)
+
+        val made = listed.map { (source, target) ->
+            val path = wikiPath(target, RelativePath(source))?.value
+            entry(path + RelativePath.MARKDOWN_EXTENSION)
+        }
+
+        assertEquals(
+            listOf(
+                "Home.md" to "Hogao",
+                "Home.md" to "Recipes/Soup",
+                "Home.md" to "Release 1.2",
+                "Home.md" to "Dr. Ruiz",
+                "Recipes/Arepas.md" to "Recipes/Hogao rojo",
+                "Recipes/Arepas.md" to "Recipes/Soup v1.2"
+            ),
+            listed
+        )
+
+        assertEquals(listed, suggested)
+        assertEquals(emptyList(), brokenIn(notes + made))
+    }
+
+    private suspend fun brokenIn(notes: List<NoteEntry>): List<Pair<String, String>> {
+        val found = finder.find(VAULT, ActionStep(ActionKind.LIST_BROKEN_LINKS), notes) as Outcome.Success
+        return found.value.rows.map { it.note.value to it.cells.single() }
     }
 
     private fun task(

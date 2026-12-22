@@ -32,9 +32,9 @@ import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import app.notekea.tree.domain.Trash
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -58,9 +58,10 @@ class VaultActionRunner(
     private val trash: Trash,
     private val finder: VaultActionFinder,
     private val appearanceStore: AppearanceStore,
-    private val newNoteDefaults: NewNoteDefaults? = null,
-    vaultChanges: ChatVaultChanges = ChatVaultChanges()
+    private val newNoteDefaults: NewNoteDefaults,
+    vaultChanges: ChatVaultChanges
 ) : ActionRunner {
+    private val logger = Logger.withTag(LOG_TAG)
     private val lock = Mutex()
 
     private val reporter = ChatChangeReporter(bookmarkStore, vaultChanges)
@@ -108,7 +109,6 @@ class VaultActionRunner(
             finder,
             vaultPath,
             journal,
-            notes,
             newNoteDefaults
         )
 
@@ -156,14 +156,7 @@ class VaultActionRunner(
         val colors = ColorTheme.named(theme)
         if (mode == null && colors == null) return false
 
-        val appearance = appearanceStore.observe().first()
-
-        appearanceStore.save(
-            appearance.copy(
-                mode = mode ?: appearance.mode,
-                theme = colors ?: appearance.theme
-            )
-        )
+        appearanceStore.update { it.copy(mode = mode ?: it.mode, theme = colors ?: it.theme) }
 
         return true
     }
@@ -177,27 +170,24 @@ class VaultActionRunner(
         val journal = journals.remove(done.id)
             ?: return@withLock Outcome.Failure(ActionProblem.CannotUndo)
 
-        val failed = takenBack(journal, vaultPath)
-
         val cannot = Outcome.Failure(ActionProblem.CannotUndo)
-        if (failed == 0) Outcome.Success(Unit) else cannot
+        if (takenBack(journal, vaultPath)) Outcome.Success(Unit) else cannot
     }
 
-    // Each step of the journal undone, newest first, one that fails never stopping the rest; how many failed.
-    private suspend fun takenBack(journal: ActionJournal, vaultPath: String): Int {
-        var failed = 0
-
-        journal.undoSteps.asReversed().forEach { step ->
+    // Each step of the journal undone, newest first, one that fails never stopping the rest; whether all were.
+    private suspend fun takenBack(journal: ActionJournal, vaultPath: String): Boolean {
+        val undone = journal.undoSteps.asReversed().map { step ->
             try {
                 step(vaultPath)
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                failed++
+            } catch (unexpected: Exception) {
+                logger.e(unexpected) { UNDO_BROKE_MESSAGE }
+                false
             }
         }
 
-        return failed
+        return undone.all { it }
     }
 
     private suspend fun runStep(
@@ -234,7 +224,7 @@ class VaultActionRunner(
 
         ActionKind.APPEND_TEXT -> {
             writer.append(
-                notesOrToday(vaultPath, step, writer.journal),
+                notesOrToday(vaultPath, step, writer),
                 step.text.orEmpty()
             )
         }
@@ -242,7 +232,7 @@ class VaultActionRunner(
         ActionKind.ADD_TASK -> {
             // After the note's last task, where its list is: at the end, it would go under the last section.
             writer.append(
-                notesOrToday(vaultPath, step, writer.journal),
+                notesOrToday(vaultPath, step, writer),
                 taskLine(step),
                 TaskInserted::of
             )
@@ -303,7 +293,7 @@ class VaultActionRunner(
     private suspend fun notesOrToday(
         vaultPath: String,
         step: ActionStep,
-        journal: ActionJournal
+        writer: NoteWriter
     ): List<RelativePath> {
         if (step.notes.isNotEmpty()) return step.notes
 
@@ -312,18 +302,10 @@ class VaultActionRunner(
         // A daily note the step had to make goes with Undo too, only while it holds what it was made with: the
         // person may have written in it since (A3).
         if (today.isNew) {
-            val made = noteContentStore.read(vaultPath, today.path).orEmpty()
-
-            journal.created += today.path
-
-            journal.undoSteps += { vault ->
-                val now = noteContentStore.read(vault, today.path).orEmpty()
-
-                if (now == made) {
-                    val trashed = trash.moveToTrash(vault, today.path)
-                    if (trashed is Outcome.Failure) throw UndoFailed()
-                }
-            }
+            writer.recordMade(
+                today.path,
+                noteContentStore.read(vaultPath, today.path).orEmpty()
+            )
         }
 
         return listOf(today.path)
@@ -334,15 +316,10 @@ class VaultActionRunner(
     private fun taskLine(step: ActionStep): String {
         val due = step
             .due
-            ?.let { DATE.find(it)?.destructured }
-            ?.let { (year, month, day) ->
-                CalendarDate(
-                    year = year.toInt(),
-                    month = month.toInt(),
-                    day = day.toInt()
-                ).takeIf { it.isValid }
-                    ?.let { " 📅 $year-$month-$day" }
-            }.orEmpty()
+            ?.let { CalendarDate.ISO_DAY.find(it)?.value }
+            ?.let { CalendarDate.ofIso(it) }
+            ?.let { " 📅 ${it.iso}" }
+            .orEmpty()
 
         val text = step
             .text
@@ -392,8 +369,9 @@ class VaultActionRunner(
     }
 
     private companion object {
+        const val LOG_TAG = "VaultActionRunner"
+        const val UNDO_BROKE_MESSAGE = "A step of the chat's Undo broke"
         const val MAX_UNDOABLE = 20
-        val DATE = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
         val LINE_BREAKS = Regex("\\s*\\r?\\n\\s*")
         const val EMPTY_BOX = "[]"
     }

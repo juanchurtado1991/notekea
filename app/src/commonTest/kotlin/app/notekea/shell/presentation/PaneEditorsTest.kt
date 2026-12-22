@@ -2,18 +2,10 @@ package app.notekea.shell.presentation
 
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.viewModelScope
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.FakeAttachmentStore
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVaultSettingsReader
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
-import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.editor.domain.FakeEditorPreferencesStore
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
@@ -21,15 +13,11 @@ import app.notekea.editor.presentation.viewmodel.EditorViewModels
 import app.notekea.search.presentation.switcher.QuickSwitcherEffect
 import app.notekea.shell.domain.EditorPane
 import app.notekea.shell.domain.FakeWorkspaceStore
-import app.notekea.shell.domain.GetNoteCoverUseCase
-import app.notekea.shell.domain.GetSidePanelUseCase
-import app.notekea.shell.domain.SaveSidePanelUseCase
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.follow.connectionActions
 import app.notekea.shell.presentation.follow.followSwitcherEffect
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
-import app.notekea.shell.presentation.workspace.WorkspaceTools
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -63,10 +51,7 @@ class PaneEditorsTest : ViewModelTestBase() {
     fun `a mention opened in the other pane is selected there`() = runPanesTest { workspace ->
         val focused = collectFocus(editors[1])
 
-        val actions = connectionActions(
-            workspace,
-            panes(workspace)
-        ) { setOf(AREPAS, WELCOME) }
+        val actions = connectionActions(panes(workspace)) { setOf(AREPAS, WELCOME) }
 
         actions.onReveal(WELCOME, 2..5)
         runCurrent()
@@ -153,35 +138,8 @@ class PaneEditorsTest : ViewModelTestBase() {
     }
 
     private fun TestScope.workspace(): WorkspaceViewModel {
-        val preferences = FakeEditorPreferencesStore()
-        val contents = FakeNoteContentStore()
-
-        val viewModel = WorkspaceViewModel(
-            VAULT,
-            WorkspaceTools(
-                workspaces,
-                GetSidePanelUseCase(preferences),
-                SaveSidePanelUseCase(preferences),
-                GetNoteCoverUseCase(
-                    contents,
-                    FakeVaultSettingsReader()
-                ),
-                FakeAttachmentStore(),
-                FakeAppDispatchers(testDispatcher)
-            )
-        )
-
-        val tree = listOf(AREPAS, WELCOME)
-            .fold(VaultTree.EMPTY) { tree, path ->
-                tree.withNote(
-                    NoteEntry(file(path.value), NoteMetadata.NONE)
-                )
-            }
-
-        viewModel.onIntent(
-            WorkspaceIntent.OnTreeChange(tree, true)
-        )
-
+        val viewModel = workspaceViewModel(testDispatcher, workspaces)
+        viewModel.onIntent(WorkspaceIntent.OnTreeChange(treeOf(listOf(AREPAS, WELCOME)), true))
         runCurrent()
 
         return viewModel

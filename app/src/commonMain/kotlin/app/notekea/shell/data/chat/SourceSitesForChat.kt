@@ -56,7 +56,7 @@ class SourceSitesForChat(
                     RelativePath(it.section)
                 )
             },
-            today(),
+            CalendarDate.today(localCalendar, clock).iso,
             { told(it) }
         )
 
@@ -66,10 +66,4 @@ class SourceSitesForChat(
                 ?.let { ClippedPage(path, it) }
         }
     }
-
-    private fun today(): String = CalendarDate
-        .today(
-            localCalendar,
-            clock
-        ).iso
 }
