@@ -41,6 +41,14 @@ data class FrontmatterBlocks(
 
         val continuation: List<String>
             get() = lines.drop(1)
+
+        /** Its inline list (`[a, b]`) on one line, whether written on one or over several; null for another value. */
+        val inlineList: String?
+            get() = (listOf(inlineValue) + continuation.filterNot { YamlValues.isComment(it) })
+                .map { YamlValues.withoutComment(it.trim()) }
+                .filter { it.isNotEmpty() }
+                .joinToString(StringPatterns.SPACE)
+                .takeIf { it.startsWith(YamlValues.INLINE_OPEN) && it.endsWith(YamlValues.INLINE_CLOSE) }
     }
 
     companion object {

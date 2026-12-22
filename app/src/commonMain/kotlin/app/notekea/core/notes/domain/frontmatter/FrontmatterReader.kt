@@ -77,8 +77,13 @@ class FrontmatterReader {
     private fun yamlOf(block: FrontmatterBlocks.Block): YamlNode? {
         val inline = block.inlineValue
         val continuation = block.continuation.filter { isValueLine(it) }
+        val list = block.inlineList
 
         return when {
+            list != null -> {
+                YamlNode.Items(YamlValues.inlineItems(list))
+            }
+
             inline in YamlValues.BLOCK_SCALARS -> {
                 val separator = if (inline.startsWith(LITERAL_MARK)) NL else SPACE
                 YamlNode.Text(continuation.joinToString(separator) { it.trim() })
@@ -89,9 +94,7 @@ class FrontmatterReader {
             }
 
             inline.startsWith(YamlValues.INLINE_OPEN) -> {
-                YamlNode.Items(items = YamlValues.inlineItems(inline)).takeIf {
-                    inline.endsWith(YamlValues.INLINE_CLOSE)
-                }
+                null
             }
 
             else -> {
@@ -148,8 +151,13 @@ class FrontmatterReader {
         val continuation = block.continuation.filter { isValueLine(it) }
 
         val isList = block.key?.lowercase() in YamlValues.LIST_KEYS
+        val list = block.inlineList
 
         return when {
+            list != null -> {
+                PropertyValue.Items(YamlValues.inlineItems(list))
+            }
+
             continuation.isNotEmpty() -> {
                 continuationValue(block, inline, continuation)
             }
@@ -158,11 +166,6 @@ class FrontmatterReader {
                 PropertyValue.Other(
                     block.lines.joinToString(NL)
                 )
-            }
-
-            inline.startsWith(YamlValues.INLINE_OPEN) &&
-                inline.endsWith(YamlValues.INLINE_CLOSE) -> {
-                PropertyValue.Items(YamlValues.inlineItems(inline))
             }
 
             isList -> {

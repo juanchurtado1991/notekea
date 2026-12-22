@@ -339,6 +339,7 @@ internal class NoteWriter(
             val problem = when (written.error) {
                 RewriteProblem.Changed -> ActionProblem.NoteChanged(name)
                 RewriteProblem.NotWritten -> ActionProblem.NotWritten(name)
+                RewriteProblem.Unreadable -> ActionProblem.TagsUnreadable(name)
             }
 
             Outcome.Failure(problem)
