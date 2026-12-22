@@ -15,8 +15,8 @@ class UnderHeadingsTest {
         val before = "## Budget\n| Item | Cost |\n| - | - |\n| Rent | 870 |\n---\n\n## Other\nx"
 
         assertEquals(
-            expected = "## Budget\n| Item | Cost |\n| - | - |\n| Rent | 870 |\n---\n- new\n\n## Other\nx",
-            actual = placed(before = before, added = "## Budget\n- new")
+            "## Budget\n| Item | Cost |\n| - | - |\n| Rent | 870 |\n---\n- new\n\n## Other\nx",
+            placed(before, "## Budget\n- new")
         )
     }
 
@@ -34,9 +34,9 @@ class UnderHeadingsTest {
         )
 
         assertEquals(
-            expected = afters.map { "# Tasks\n$it- new\n\nNotes\n=====\nnote body" },
-            actual = afters.map {
-                placed(before = "# Tasks\n${it}Notes\n=====\nnote body", added = "# Tasks\n- new")
+            afters.map { "# Tasks\n$it- new\n\nNotes\n=====\nnote body" },
+            afters.map {
+                placed("# Tasks\n${it}Notes\n=====\nnote body", "# Tasks\n- new")
             }
         )
     }
@@ -48,9 +48,9 @@ class UnderHeadingsTest {
         val afters = listOf("> # H\n", "- a\n  ```\n  x\n  ```\n")
 
         assertEquals(
-            expected = afters.map { "## Tasks\n$it- new\n\ntext\n=====\nbody" },
-            actual = afters.map {
-                placed(before = "## Tasks\n${it}text\n=====\nbody", added = "## Tasks\n- new")
+            afters.map { "## Tasks\n$it- new\n\ntext\n=====\nbody" },
+            afters.map {
+                placed("## Tasks\n${it}text\n=====\nbody", "## Tasks\n- new")
             }
         )
     }
@@ -66,11 +66,11 @@ class UnderHeadingsTest {
         )
 
         assertEquals(
-            expected = tables.map { "$it---\n- new\n\n## Other\nx" },
-            actual = tables.map {
+            tables.map { "$it---\n- new\n\n## Other\nx" },
+            tables.map {
                 placed(
-                    before = "$it---\n\n## Other\nx",
-                    added = it.lineSequence().first() + "\n- new"
+                    "$it---\n\n## Other\nx",
+                    it.lineSequence().first() + "\n- new"
                 )
             }
         )
@@ -80,18 +80,18 @@ class UnderHeadingsTest {
     // walks a table since the thirteenth (the base's reading): 5000 rows place at once.
     @Test
     fun `a long table is read once, not once per row`() {
-        val rows = (1..LONG_TABLE).joinToString(separator = "") { "| [[Item $it]] | $it |\n" }
+        val rows = (1..LONG_TABLE).joinToString("") { "| [[Item $it]] | $it |\n" }
         val before = "## Budget\n| a | b |\n| - | - |\n$rows---\n\n## Next\nx"
         val mark = TimeSource.Monotonic.markNow()
-        val text = placed(before = before, added = "## Budget\n- new")
-        assertTrue(actual = "$rows---\n- new\n" in text)
-        assertTrue(actual = mark.elapsedNow() < LONG_TABLE_TIME)
+        val text = placed(before, "## Budget\n- new")
+        assertTrue("$rows---\n- new\n" in text)
+        assertTrue(mark.elapsedNow() < LONG_TABLE_TIME)
     }
 
     // The base's reading (a76cab840), the sub-cases of tests the thirteenth review deleted that hold as CommonMark
     // and GFM read them: dashes under a table or a list's lazy row are a rule, a title after indented code starts
-    // below the code. Left out, the base's bug of a title of several lines and of indented code over dashes
-    // (docs/code-review-2026-12-20.md, fourteenth review), and a quote's lazy line, a limit of the base.
+    // below the code. Left out, the base's bug of a title of several lines and of indented code over dashes,
+    // and a quote's lazy line, a limit of the base.
     @Test
     fun `the base's reading, a rule under a table or a lazy row ends no section, a title after code starts below it`() {
         val rules = listOf(
@@ -105,18 +105,18 @@ class UnderHeadingsTest {
         )
 
         assertEquals(
-            expected = rules.map { "## Plan\n$it\n- new\n" } +
+            rules.map { "## Plan\n$it\n- new\n" } +
                 titles.map { (above, title) -> "## Plan\n$above- new\n\n$title" },
-            actual = rules.map { placed(before = "## Plan\n$it", added = "## Plan\n- new") } +
+            rules.map { placed("## Plan\n$it", "## Plan\n- new") } +
                 titles.map { (above, title) ->
-                    placed(before = "## Plan\n$above$title", added = "## Plan\n- new")
+                    placed("## Plan\n$above$title", "## Plan\n- new")
                 }
         )
     }
 
     private fun placed(before: String, added: String): String = UnderHeadings.placed(
-        before = before,
-        added = added
+        before,
+        added
     ) { text, written -> "$text\n$written" }
 
     private companion object {

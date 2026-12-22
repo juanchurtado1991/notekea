@@ -12,13 +12,13 @@ data class WordsQuestion(
     val system: String =
         "You read what $about asks for, in whatever language it is written. Reply with JSON. Every field is the " +
             "message's own words, copied exactly as written and never translated, or \"\" when no words of it say " +
-            "that.\n\n" + fields.joinToString(separator = "\n") { (name, meaning) -> "$name: $meaning" }
+            "that.\n\n" + fields.joinToString("\n") { (name, meaning) -> "$name: $meaning" }
 
     val schema: String = "{\"type\":\"object\",\"properties\":{" +
-        fields.joinToString(separator = ",") { (name, _) ->
+        fields.joinToString(",") { (name, _) ->
             "\"$name\":{\"type\":\"string\",\"maxLength\":$MOST_CHARS}"
         } +
-        "},\"required\":[" + fields.joinToString(separator = ",") { (name, _) -> "\"$name\"" } + "]}"
+        "},\"required\":[" + fields.joinToString(",") { (name, _) -> "\"$name\"" } + "]}"
 
     companion object {
         /** The longest words copied. */

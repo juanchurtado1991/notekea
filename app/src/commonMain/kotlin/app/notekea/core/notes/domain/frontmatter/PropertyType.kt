@@ -7,13 +7,15 @@ import app.notekea.core.domain.time.CalendarDate
  * read and edited, no longer made, and tags are a known property.
  */
 enum class PropertyType {
-    TEXT, NUMBER, DATE;
+    TEXT,
+    NUMBER,
+    DATE;
 
     /** The value a new property of this type starts with; a date starts on [today]. */
     fun emptyValue(today: CalendarDate): PropertyValue = when (this) {
-        TEXT -> PropertyValue.Text(text = "")
-        NUMBER -> PropertyValue.Number(text = ZERO)
-        DATE -> PropertyValue.Date(date = today)
+        TEXT -> PropertyValue.Text("")
+        NUMBER -> PropertyValue.Number(ZERO)
+        DATE -> PropertyValue.Date(today)
     }
 
     private companion object {

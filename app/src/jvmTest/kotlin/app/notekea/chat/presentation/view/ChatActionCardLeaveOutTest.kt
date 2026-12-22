@@ -22,33 +22,33 @@ import kotlin.test.Test
 class ChatActionCardLeaveOutTest {
     @Test
     fun `unchecking changes counts them out of Do it`() = runComposeUiTest {
-        var action by mutableStateOf(value = ChatPreviewData.proposed)
+        var action by mutableStateOf(ChatPreviewData.proposed)
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatActionCard(
-                    action = action,
-                    onConfirm = {},
-                    onCancel = {},
-                    onUndo = {},
-                    onToggle = { action = toggled(action = action, step = it) }
+                    action,
+                    {},
+                    {},
+                    {},
+                    onToggle = { action = toggled(action, it) }
                 )
             }
         }
 
-        onNodeWithText(text = "Do it").assertExists()
+        onNodeWithText("Do it").assertExists()
 
-        clickBox(index = 1)
-        onNodeWithText(text = "Do 1 of 2").assertExists()
+        clickBox(1)
+        onNodeWithText("Do 1 of 2").assertExists()
 
-        clickBox(index = 0)
-        onNodeWithText(text = "Do 0 of 2").assertIsNotEnabled()
+        clickBox(0)
+        onNodeWithText("Do 0 of 2").assertIsNotEnabled()
     }
 
     private fun ComposeUiTest.clickBox(index: Int) {
         val box = SemanticsMatcher.expectValue(
-            key = SemanticsProperties.Role,
-            expectedValue = Role.Checkbox
+            SemanticsProperties.Role,
+            Role.Checkbox
         )
 
         onAllNodes(matcher = box)[index].performClick()

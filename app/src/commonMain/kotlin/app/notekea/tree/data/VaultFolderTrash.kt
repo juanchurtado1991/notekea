@@ -24,45 +24,44 @@ class VaultFolderTrash(
     override suspend fun moveToTrash(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<TrashLocation, NotesError> = withContext(context = dispatchers.io) {
+    ): Outcome<TrashLocation, NotesError> = withContext(dispatchers.io) {
         val source = vaultPath.toPath() / path.value
 
         if (fileSystem.metadataOrNull(path = source) == null) {
-            return@withContext Outcome.Failure(error = NotesError.EntryMissing(path = path.value))
+            return@withContext Outcome.Failure(NotesError.EntryMissing(path.value))
         }
 
         try {
             val trashFolder = vaultPath.toPath() / TRASH_FOLDER
-            fileSystem.createDirectories(dir = trashFolder)
+            fileSystem.createDirectories(trashFolder)
 
             fileSystem.atomicMove(
-                source = source,
-                target = freeTarget(trashFolder = trashFolder, path = path)
+                source,
+                freeTarget(trashFolder, path)
             )
 
-            Outcome.Success(value = TrashLocation.VAULT_TRASH_FOLDER)
+            Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER)
         } catch (_: IOException) {
-            Outcome.Failure(error = NotesError.OperationFailed(path = path.value))
+            Outcome.Failure(NotesError.OperationFailed(path.value))
         }
     }
 
     private fun freeTarget(trashFolder: Path, path: RelativePath): Path {
-        val extension = path.name.removePrefix(prefix = path.nameWithoutExtension)
+        val extension = path.name.removePrefix(path.nameWithoutExtension)
 
         return generateSequence(seed = FIRST_SUFFIX) {
             it + 1
-        }
-            .map { number ->
-                val name = if (number == FIRST_SUFFIX) {
-                    path.name
-                } else {
-                    path.nameWithoutExtension + StringPatterns.SPACE + number + extension
-                }
-
-                trashFolder / name
-            }.first {
-                fileSystem.metadataOrNull(path = it) == null
+        }.map { number ->
+            val name = if (number == FIRST_SUFFIX) {
+                path.name
+            } else {
+                path.nameWithoutExtension + StringPatterns.SPACE + number + extension
             }
+
+            trashFolder / name
+        }.first {
+            fileSystem.metadataOrNull(path = it) == null
+        }
     }
 
     companion object {

@@ -18,14 +18,13 @@ class StandInTextEmbedder : TextEmbedder {
 
     override val maxTokens: Int = MAX_WORDS
 
-    override suspend fun embed(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> =
-        Outcome.Success(
-            value = texts.map { vectorOf(text = it) }
-        )
+    override suspend fun embed(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> = Outcome.Success(
+        texts.map { vectorOf(it) }
+    )
 
     private suspend fun vectorOf(text: String): FloatArray {
         yield()
-        val vector = FloatArray(size = DIMENSIONS)
+        val vector = FloatArray(DIMENSIONS)
 
         WORD.findAll(input = text.lowercase()).forEach { word ->
             vector[(word.value.hashCode() and Int.MAX_VALUE) % DIMENSIONS] += 1f
@@ -33,7 +32,7 @@ class StandInTextEmbedder : TextEmbedder {
 
         val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat().takeIf { it > 0f } ?: 1f
 
-        return FloatArray(size = DIMENSIONS) {
+        return FloatArray(DIMENSIONS) {
             vector[it] / length
         }
     }
@@ -42,6 +41,6 @@ class StandInTextEmbedder : TextEmbedder {
         const val MODEL_ID = "auto-test-stand-in"
         const val DIMENSIONS = 64
         const val MAX_WORDS = 510
-        val WORD = Regex(pattern = "\\p{L}+|\\d+")
+        val WORD = Regex("\\p{L}+|\\d+")
     }
 }

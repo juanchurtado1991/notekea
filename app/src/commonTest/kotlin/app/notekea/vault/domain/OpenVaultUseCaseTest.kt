@@ -9,85 +9,86 @@ class OpenVaultUseCaseTest {
     private val fixture = VaultFixture()
 
     @Test
-    fun `an available folder opens with its note count and becomes the most recent vault`() =
-        runTest {
-            fixture.addFolder(path = VaultFixture.NOTES)
-            fixture.store.recentVaults = listOf(fixture.recent(path = VaultFixture.WORK))
+    fun `an available folder opens with its note count and becomes the most recent vault`() = runTest {
+        fixture.addFolder(VaultFixture.NOTES)
+        fixture.store.recentVaults = listOf(fixture.recent(VaultFixture.WORK))
 
-            val outcome = fixture.openVault(path = VaultFixture.NOTES)
+        val outcome = fixture.openVault(VaultFixture.NOTES)
 
-            assertEquals(
-                expected = Outcome.Success(value = Vault.fromPath(path = VaultFixture.NOTES)),
-                actual = outcome
-            )
+        assertEquals(
+            Outcome.Success(Vault.fromPath(VaultFixture.NOTES)),
+            outcome
+        )
 
-            assertEquals(
-                expected = listOf(VaultFixture.NOTES, VaultFixture.WORK),
-                actual = fixture.store.recentVaults.map { it.path }
-            )
-        }
+        assertEquals(
+            listOf(VaultFixture.NOTES, VaultFixture.WORK),
+            fixture.store.recentVaults.map { it.path }
+        )
+    }
 
     @Test
     fun `reopening a vault moves it to the top without duplicating it`() = runTest {
-        fixture.addFolder(path = VaultFixture.NOTES)
+        fixture.addFolder(VaultFixture.NOTES)
 
         fixture.store.recentVaults =
             listOf(
-                fixture.recent(path = VaultFixture.WORK),
-                fixture.recent(path = VaultFixture.NOTES)
+                fixture.recent(VaultFixture.WORK),
+                fixture.recent(VaultFixture.NOTES)
             )
 
-        fixture.openVault(path = VaultFixture.NOTES)
+        fixture.openVault(VaultFixture.NOTES)
 
         assertEquals(
-            expected = listOf(VaultFixture.NOTES, VaultFixture.WORK),
-            actual = fixture.store.recentVaults.map { it.path }
+            listOf(VaultFixture.NOTES, VaultFixture.WORK),
+            fixture.store.recentVaults.map { it.path }
         )
     }
 
     @Test
     fun `the recent list keeps only the most recent vaults`() = runTest {
-        fixture.addFolder(path = VaultFixture.NOTES)
+        fixture.addFolder(VaultFixture.NOTES)
 
         fixture.store.recentVaults =
-            (1..OpenVaultUseCase.MAX_RECENT_VAULTS).map { fixture.recent(path = OLD_PREFIX + it) }
+            (1..OpenVaultUseCase.MAX_RECENT_VAULTS).map { fixture.recent(OLD_PREFIX + it) }
 
-        fixture.openVault(path = VaultFixture.NOTES)
+        fixture.openVault(VaultFixture.NOTES)
 
         assertEquals(
-            expected = OpenVaultUseCase.MAX_RECENT_VAULTS,
-            actual = fixture.store.recentVaults.size
+            OpenVaultUseCase.MAX_RECENT_VAULTS,
+            fixture.store.recentVaults.size
         )
 
         assertEquals(
-            expected = VaultFixture.NOTES,
-            actual = fixture.store.recentVaults.first().path
+            VaultFixture.NOTES,
+            fixture.store.recentVaults
+                .first()
+                .path
         )
     }
 
     @Test
     fun `a missing folder fails and is not remembered`() = runTest {
-        val outcome = fixture.openVault(path = VaultFixture.ARCHIVE)
+        val outcome = fixture.openVault(VaultFixture.ARCHIVE)
 
         assertEquals(
-            expected = Outcome.Failure(
-                error = VaultError.FolderMissing(path = VaultFixture.ARCHIVE)
+            Outcome.Failure(
+                VaultError.FolderMissing(VaultFixture.ARCHIVE)
             ),
-            actual = outcome
+            outcome
         )
 
-        assertEquals(expected = emptyList(), actual = fixture.store.recentVaults)
+        assertEquals(emptyList(), fixture.store.recentVaults)
     }
 
     @Test
     fun `an unreadable folder fails with a permission error`() = runTest {
-        fixture.addFolder(path = VaultFixture.NOTES, access = FolderAccess.NOT_READABLE)
+        fixture.addFolder(VaultFixture.NOTES, FolderAccess.NOT_READABLE)
 
         assertEquals(
-            expected = Outcome.Failure(
-                error = VaultError.PermissionDenied(path = VaultFixture.NOTES)
+            Outcome.Failure(
+                VaultError.PermissionDenied(VaultFixture.NOTES)
             ),
-            actual = fixture.openVault(path = VaultFixture.NOTES)
+            fixture.openVault(VaultFixture.NOTES)
         )
     }
 

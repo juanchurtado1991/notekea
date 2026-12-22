@@ -35,23 +35,23 @@ internal fun KnownPropertyCard(
     modifier: Modifier = Modifier
 ) {
     PropertyCard(
-        icon = PropertyLabels.iconOf(property = property),
-        name = stringResource(resource = PropertyLabels.labelOf(property = property)),
-        kind = stringResource(resource = kindOf(property = property)),
-        isOn = property in preferences.newNote,
-        onToggle = { onIntent(PropertySettingsIntent.OnNewNoteToggle(property = property)) },
-        modifier = modifier
+        PropertyLabels.iconOf(property),
+        stringResource(PropertyLabels.labelOf(property)),
+        stringResource(kindOf(property)),
+        property in preferences.newNote,
+        { onIntent(PropertySettingsIntent.OnNewNoteToggle(property)) },
+        modifier
     ) {
         when (property) {
             KnownProperty.CREATED, KnownProperty.DUE -> CreationDay()
 
             KnownProperty.TAGS -> StartField(
-                value = preferences.tags.joinToString(separator = TAG_SEPARATOR),
-                placeholder = stringResource(resource = Res.string.settings_properties_tags_none),
-                onCommit = { onIntent(PropertySettingsIntent.OnTagsChange(text = it)) }
+                preferences.tags.joinToString(TAG_SEPARATOR),
+                stringResource(Res.string.settings_properties_tags_none),
+                { onIntent(PropertySettingsIntent.OnTagsChange(it)) }
             )
 
-            KnownProperty.STATUS -> StartStatusPill(preferences = preferences, onIntent = onIntent)
+            KnownProperty.STATUS -> StartStatusPill(preferences, onIntent)
         }
     }
 }
@@ -67,27 +67,27 @@ internal fun CustomPropertyCard(
     val removeLabel = stringResource(resource = Res.string.settings_properties_custom_remove, name)
 
     PropertyCard(
-        icon = PropertyLabels.iconOf(type = property.type),
-        name = name,
-        kind = stringResource(
+        PropertyLabels.iconOf(property.type),
+        name,
+        stringResource(
             resource = Res.string.settings_properties_yours,
-            stringResource(resource = PropertyLabels.labelOf(type = property.type))
+            stringResource(PropertyLabels.labelOf(property.type))
         ),
-        isOn = property.start != null,
-        onToggle = { onIntent(PropertySettingsIntent.OnCustomToggle(name = name)) },
-        modifier = modifier,
-        onRemove = removeLabel to { onIntent(PropertySettingsIntent.OnCustomRemove(name = name)) }
+        property.start != null,
+        { onIntent(PropertySettingsIntent.OnCustomToggle(name)) },
+        modifier,
+        removeLabel to { onIntent(PropertySettingsIntent.OnCustomRemove(name)) }
     ) {
         if (property.type == PropertyType.DATE) {
             CreationDay()
         } else {
             StartField(
-                value = property.start.orEmpty(),
-                placeholder = stringResource(resource = Res.string.properties_empty),
-                onCommit = {
-                    onIntent(PropertySettingsIntent.OnCustomStart(name = name, text = it))
+                property.start.orEmpty(),
+                stringResource(Res.string.properties_empty),
+                {
+                    onIntent(PropertySettingsIntent.OnCustomStart(name, it))
                 },
-                isValid = {
+                {
                     property.type != PropertyType.NUMBER ||
                         it.isBlank() ||
                         it.toDoubleOrNull() != null
@@ -100,7 +100,7 @@ internal fun CustomPropertyCard(
 @Composable
 private fun CreationDay() {
     Text(
-        text = stringResource(resource = Res.string.settings_properties_creation_day),
+        stringResource(Res.string.settings_properties_creation_day),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -114,18 +114,18 @@ private fun StartField(
     isValid: (String) -> Boolean = { true }
 ) {
     NotekeaPropertyField(
-        value = value,
-        onCommit = onCommit,
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = placeholder,
+        value,
+        onCommit,
+        Modifier.fillMaxWidth(),
+        placeholder,
         isValid = isValid
     )
 }
 
 private fun kindOf(property: KnownProperty): StringResource = when (property) {
-    KnownProperty.CREATED, KnownProperty.DUE -> PropertyLabels.labelOf(type = PropertyType.DATE)
+    KnownProperty.CREATED, KnownProperty.DUE -> PropertyLabels.labelOf(PropertyType.DATE)
     KnownProperty.TAGS -> Res.string.settings_properties_kind_list
-    KnownProperty.STATUS -> PropertyLabels.labelOf(property = KnownProperty.STATUS)
+    KnownProperty.STATUS -> PropertyLabels.labelOf(KnownProperty.STATUS)
 }
 
 @Preview
@@ -134,7 +134,7 @@ private fun KnownPropertyCardPreview() {
     NotekeaPreviewThemes {
         Column {
             KnownProperty.entries.forEach {
-                KnownPropertyCard(property = it, preferences = PropertyPreferences(), onIntent = {})
+                KnownPropertyCard(it, PropertyPreferences(), {})
             }
         }
     }
@@ -145,8 +145,8 @@ private fun KnownPropertyCardPreview() {
 private fun CustomPropertyCardPreview() {
     NotekeaPreviewThemes {
         CustomPropertyCard(
-            property = CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan"),
-            onIntent = {}
+            CustomProperty("assignee", PropertyType.TEXT, "Juan"),
+            {}
         )
     }
 }

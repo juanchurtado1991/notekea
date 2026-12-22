@@ -19,13 +19,12 @@ internal fun SuiteBuilder.attachmentManualCases() {
 }
 
 private fun SuiteBuilder.pictureSizes() {
-    manual(id = "1.8-01", reason = ManualReason.EYES) {
+    manual("1.8-01", ManualReason.EYES) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Imágenes al tamaño correcto, archivos como fichas")
-        steps(text = "$OPEN_IMAGES\n3. Desplázate por la nota sin hacer clic en su texto.")
+        title("Imágenes al tamaño correcto, archivos como fichas")
+        steps("$OPEN_IMAGES\n3. Desplázate por la nota sin hacer clic en su texto.")
 
         expected(
-            text =
             "El plato naranja y azul se ve tres veces: a su propio tamaño (480 de ancho, o " +
                 "el ancho de la nota si es más estrecha), a 200 de ancho, y una vez más desde el " +
                 "enlace Markdown. Weekly menu.pdf es una tarjeta con la imagen de su primera " +
@@ -37,19 +36,17 @@ private fun SuiteBuilder.pictureSizes() {
 }
 
 private fun SuiteBuilder.dropFiles() {
-    manual(id = "1.8-06", reason = ManualReason.SYSTEM) {
+    manual("1.8-06", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Soltar imágenes desde el administrador de archivos")
+        title("Soltar imágenes desde el administrador de archivos")
 
         steps(
-            text =
             "$OPEN_IMAGES\n3. En tu administrador de archivos, abre la carpeta Outside files " +
                 "de la carpeta Test data y arrastra Found plate.png a la nota.\n4. Luego " +
                 "arrastra Arepas plate.png desde la carpeta de adjuntos de la bóveda a la nota."
         )
 
         expected(
-            text =
             "La primera se copia como \"Found plate 1.png\" (el nombre ya existía) y se ve " +
                 "con su ancho, ![[Found plate 1.png|320]]. La segunda ya está en la bóveda, así " +
                 "que se muestra como ![[Arepas plate.png|400]] sin copiarla. Cambiar uno de los " +
@@ -59,12 +56,11 @@ private fun SuiteBuilder.dropFiles() {
 }
 
 private fun SuiteBuilder.pasteScreenshot() {
-    manual(id = "1.8-07", reason = ManualReason.SYSTEM) {
+    manual("1.8-07", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Pegar una captura de pantalla")
+        title("Pegar una captura de pantalla")
 
         steps(
-            text =
             "$OPEN_IMAGES\n3. Haz una captura al portapapeles: Win+Shift+S en Windows, " +
                 "Ctrl+Shift+Cmd+4 en macOS, la herramienta de capturas de tu escritorio en Linux " +
                 "(copiar al portapapeles).\n4. Haz clic en una línea vacía de la nota y pulsa " +
@@ -73,7 +69,6 @@ private fun SuiteBuilder.pasteScreenshot() {
         )
 
         expected(
-            text =
             "Aparece una línea ![[Pasted image <fecha y hora>.png|400]] con la captura " +
                 "debajo, y el archivo está en la carpeta de adjuntos. La palabra copiada se pega " +
                 "como texto simple."
@@ -82,12 +77,11 @@ private fun SuiteBuilder.pasteScreenshot() {
 }
 
 private fun SuiteBuilder.obsidianAttachmentFolder() {
-    manual(id = "1.8-08", reason = ManualReason.SYSTEM) {
+    manual("1.8-08", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Las imágenes pegadas siguen el ajuste de adjuntos de Obsidian")
+        title("Las imágenes pegadas siguen el ajuste de adjuntos de Obsidian")
 
         steps(
-            text =
             "$OPEN_IMAGES\n3. Cierra Notekea. En la carpeta Playground Vault, abre la " +
                 "carpeta oculta .obsidian (en macOS pulsa Cmd+Shift+. en el Finder para verla) y " +
                 "abre app.json con un editor de texto.\n4. Agrega \"attachmentFolderPath\": " +
@@ -97,7 +91,6 @@ private fun SuiteBuilder.obsidianAttachmentFolder() {
         )
 
         expected(
-            text =
             "La imagen pegada se guarda junto a la nota, en la carpeta Editor, como lo haría " +
                 "Obsidian."
         )
@@ -105,18 +98,16 @@ private fun SuiteBuilder.obsidianAttachmentFolder() {
 }
 
 private fun SuiteBuilder.sameInObsidian() {
-    manual(id = "1.8-09", reason = ManualReason.SYSTEM) {
+    manual("1.8-09", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Las mismas imágenes en Obsidian")
+        title("Las mismas imágenes en Obsidian")
 
         steps(
-            text =
             "Si Obsidian no está instalado, pulsa Saltar este caso.\n$OPEN_IMAGES\n3. Abre " +
                 "la Playground Vault en Obsidian y mira Editor › Images and files."
         )
 
         expected(
-            text =
             "El texto no cambió y todas las imágenes, los PDF y la captura pegada se ven " +
                 "como en Notekea. Solo Lost photo.png ya no está, reemplazada por Found " +
                 "plate.png."
@@ -125,12 +116,11 @@ private fun SuiteBuilder.sameInObsidian() {
 }
 
 private fun SuiteBuilder.pictureInTable() {
-    manual(id = "1.8-10", reason = ManualReason.SYSTEM) {
+    manual("1.8-10", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Una imagen dentro de una tabla")
+        title("Una imagen dentro de una tabla")
 
         steps(
-            text =
             "$OPEN_IMAGES\n3. Desplázate hasta la tabla del final.\n4. Haz clic en Fuente " +
                 "(</>) en la barra de herramientas, agrega una fila | Cachapa |  | debajo de la " +
                 "tabla, pon el cursor en su celda Photo vacía y elige Más (⋯) › Imagen o " +
@@ -138,7 +128,6 @@ private fun SuiteBuilder.pictureInTable() {
         )
 
         expected(
-            text =
             "El plato se ve de 80 de ancho dentro de su celda, no el texto \"80\". La imagen " +
                 "nueva se escribe dentro de la celda con su ancho y la barra vertical escapada, " +
                 "la fila conserva sus dos columnas, y un segundo clic en Fuente muestra el plato " +
@@ -148,12 +137,11 @@ private fun SuiteBuilder.pictureInTable() {
 }
 
 private fun SuiteBuilder.waylandClipboard() {
-    manual(id = "1.8-11", reason = ManualReason.SYSTEM) {
+    manual("1.8-11", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Pegar imágenes en Linux con Wayland")
+        title("Pegar imágenes en Linux con Wayland")
 
         steps(
-            text =
             "Solo en un escritorio Linux con Wayland (GNOME, KDE, COSMIC). En Windows y " +
                 "macOS pulsa Saltar este caso.\n$OPEN_IMAGES\n3. Si wl-clipboard está instalado " +
                 "(wl-paste --version responde), desinstálalo para este caso, copia una captura y " +
@@ -162,7 +150,6 @@ private fun SuiteBuilder.waylandClipboard() {
         )
 
         expected(
-            text =
             "Sin wl-clipboard, en menos de un segundo un aviso dice cómo instalarlo y no se " +
                 "pega nada. Con él, la captura se pega al instante. En GNOME, anota en una nota " +
                 "si se pegó."
@@ -171,19 +158,17 @@ private fun SuiteBuilder.waylandClipboard() {
 }
 
 private fun SuiteBuilder.dropNote() {
-    manual(id = "1.8-14", reason = ManualReason.SYSTEM) {
+    manual("1.8-14", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
-        title(text = "Soltar una nota desde el administrador de archivos")
+        title("Soltar una nota desde el administrador de archivos")
 
         steps(
-            text =
             "$OPEN_IMAGES\n3. En tu administrador de archivos, arrastra cualquier nota .md " +
                 "(por ejemplo Welcome.md de la bóveda Personal Notes en la carpeta Test data) a " +
                 "la nota."
         )
 
         expected(
-            text =
             "La nota se copia en la carpeta de adjuntos, se inserta en una línea propia y su " +
                 "texto se ve en un marco."
         )

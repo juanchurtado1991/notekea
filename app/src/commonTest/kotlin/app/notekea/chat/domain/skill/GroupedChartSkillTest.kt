@@ -20,8 +20,8 @@ class GroupedChartSkillTest {
         )
 
         assertEquals(
-            expected = rules,
-            actual = rules.filter { rule ->
+            rules,
+            rules.filter { rule ->
                 rule in skill.instructions
             }
         )

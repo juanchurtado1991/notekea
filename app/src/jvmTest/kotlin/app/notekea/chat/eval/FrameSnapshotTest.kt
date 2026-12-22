@@ -26,7 +26,7 @@ class FrameSnapshotTest {
     @Test
     fun `every recorded frame decides as it did`() = runBlocking {
         val replayed = FrameSnapshots.readAll().map { vault ->
-            vault to replayedOf(vault = vault)
+            vault to replayedOf(vault)
         }
 
         val changes = replayed.flatMap { (_, frames) ->
@@ -45,9 +45,9 @@ class FrameSnapshotTest {
         }
 
         assertEquals(
-            expected = emptyList(),
-            actual = changes,
-            message = "${changes.size} frames changed; if meant, record them again (FrameSnapshotChatModelTest)"
+            emptyList(),
+            changes,
+            "${changes.size} frames changed; if meant, record them again (FrameSnapshotChatModelTest)"
         )
     }
 
@@ -59,7 +59,7 @@ class FrameSnapshotTest {
             val metadata = if (path.isMarkdown) reader.read(folder.path, path) else null
 
             NoteFixtures.entry(
-                path = path.value,
+                path.value,
                 metadata = metadata ?: NoteMetadata.NONE
             )
         }
@@ -69,12 +69,12 @@ class FrameSnapshotTest {
             .filter { it.isMarkdown }
             .associateWith { path ->
                 val file = File(folder, path.value)
-                if (file.isFile) NoteDocument.fromText(text = file.readText()).body.trim() else ""
+                if (file.isFile) NoteDocument.fromText(file.readText()).body.trim() else ""
             }
 
         return vault.records.map { record ->
-            val replies = ReplayedReplies(replies = record.replies)
-            val framer = TaskFramer(llmEngine = replies, modelJson = GhostModelJson())
+            val replies = ReplayedReplies(record.replies)
+            val framer = TaskFramer(replies, GhostModelJson())
 
             val frame = FrameInputs.frameOf(framer, record.inputs, notes) { shown ->
                 val paths = shown.map { it.file.path }.toSet()
@@ -84,7 +84,7 @@ class FrameSnapshotTest {
                 }
             }
 
-            val decision = FrameSnapshots.decisionOf(frame = frame)
+            val decision = FrameSnapshots.decisionOf(frame)
             val task = "${vault.name} | ${record.inputs.task}"
 
             val change = when {
@@ -94,8 +94,8 @@ class FrameSnapshotTest {
             }
 
             Replayed(
-                record = record.copy(decision = decision),
-                change = change
+                record.copy(decision = decision),
+                change
             )
         }
     }

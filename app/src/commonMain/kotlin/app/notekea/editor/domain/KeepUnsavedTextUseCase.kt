@@ -20,13 +20,13 @@ class KeepUnsavedTextUseCase(
         note: RelativePath,
         text: String
     ): Outcome<RelativePath, NotesError> = createUnderFreeName(
-        noteFileOperations = noteFileOperations,
-        vaultPath = vaultPath,
-        folder = note.folder,
-        baseName = note.nameWithoutExtension + SUFFIX,
-        extension = RelativePath.MARKDOWN_EXTENSION
+        noteFileOperations,
+        vaultPath,
+        note.folder,
+        note.nameWithoutExtension + SUFFIX,
+        RelativePath.MARKDOWN_EXTENSION
     ) { path ->
-        when (val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)) {
+        when (val created = noteFileOperations.createFile(vaultPath, path)) {
             is Outcome.Failure -> {
                 created
             }
@@ -34,7 +34,7 @@ class KeepUnsavedTextUseCase(
             is Outcome.Success -> {
                 noteContentStore.write(vaultPath = vaultPath, path = path, content = text).also {
                     if (it is Outcome.Failure) {
-                        noteFileOperations.deleteEmptyFile(vaultPath = vaultPath, path = path)
+                        noteFileOperations.deleteEmptyFile(vaultPath, path)
                     }
                 }
             }

@@ -27,10 +27,10 @@ class NotMadeCallsTest {
     private val engine = FakeLlmEngine()
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = NoteTextCache(contentStore = FakeNoteContentStore()),
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        NoteTextCache(FakeNoteContentStore()),
+        Toolsets(
+            mapOf(
                 WorkKind.ASK to listOf(ShowTools.of { false }.first(), AnswerTool())
             )
         )
@@ -42,76 +42,75 @@ class NotMadeCallsTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"open_note","note":"Nowhere"}"""
+                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith(CALLS) -> """{"tool":"open_note","note":"Nowhere"}"""
                 else -> ""
             }
         }
 
         runTurn(
-            task = "open my note Nowhere",
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Recipes/Arepas.md")),
-            context = ActionContext(today = "2026-12-19", notes = listOf("Recipes/Arepas")),
-            openNote = null
+            "open my note Nowhere",
+            VAULT,
+            listOf(entry("Recipes/Arepas.md")),
+            ActionContext("2026-12-19", notes = listOf("Recipes/Arepas")),
+            null
         ).toList()
 
-        val calls = engine.generated.count { it.first().text.startsWith(prefix = CALLS) }
+        val calls = engine.generated.count { it.first().text.startsWith(CALLS) }
 
         assertEquals(
-            expected = true,
-            actual = calls <= MOST_CALLS,
-            message = "$calls calls"
+            true,
+            calls <= MOST_CALLS,
+            "$calls calls"
         )
     }
 
     @Test
-    fun `holds that each tell something new are progress, the same call told the same again is not`() =
-        runTest {
-            val state = TurnState(
-                task = "what do my notes say",
-                context = ActionContext(today = "2026-12-19"),
-                system = "",
-                tools = ToolRegistry(tools = listOf(AnswerTool())),
-                turn = TurnSetup.contextOf(
-                    task = "what do my notes say",
-                    vaultPath = VAULT,
-                    notes = emptyList(),
-                    today = "2026-12-19",
-                    remembered = emptyList(),
-                    openNote = null
-                ),
-                budget = ContextBudget(
-                    llmEngine = FakeLlmEngine(),
-                    tokens = 8_000,
-                    fixed = "",
-                    replyTokens = 0
-                )
+    fun `holds that each tell something new are progress, the same call told the same again is not`() = runTest {
+        val state = TurnState(
+            "what do my notes say",
+            ActionContext("2026-12-19"),
+            "",
+            ToolRegistry(listOf(AnswerTool())),
+            TurnSetup.contextOf(
+                "what do my notes say",
+                VAULT,
+                emptyList(),
+                "2026-12-19",
+                emptyList(),
+                null
+            ),
+            ContextBudget(
+                FakeLlmEngine(),
+                8_000,
+                "",
+                0
+            )
+        )
+
+        (1..8).forEach {
+            val answer = ToolCall(
+                AnswerTool.NAME,
+                mapOf(AnswerTool.TEXT to "answer $it")
             )
 
-            (1..8).forEach {
-                val answer = ToolCall(
-                    name = AnswerTool.NAME,
-                    arguments = mapOf(AnswerTool.TEXT to "answer $it")
-                )
-
-                MadeCalls.notMade(call = answer, told = "(read note $it first)", state = state)
-            }
-
-            val progressed = state.repeated.size
-
-            val same = ToolCall(
-                name = AnswerTool.NAME,
-                arguments = mapOf(AnswerTool.TEXT to "answer 1")
-            )
-
-            MadeCalls.notMade(call = same, told = "(read note 1 first)", state = state)
-
-            assertEquals(
-                expected = listOf(0, 1),
-                actual = listOf(progressed, state.repeated.size)
-            )
+            MadeCalls.notMade(answer, "(read note $it first)", state)
         }
+
+        val progressed = state.repeated.size
+
+        val same = ToolCall(
+            AnswerTool.NAME,
+            mapOf(AnswerTool.TEXT to "answer 1")
+        )
+
+        MadeCalls.notMade(same, "(read note 1 first)", state)
+
+        assertEquals(
+            listOf(0, 1),
+            listOf(progressed, state.repeated.size)
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

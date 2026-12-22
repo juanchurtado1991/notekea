@@ -38,7 +38,7 @@ internal class EditorSaving(
 
     private val frontmatterReader = FrontmatterReader()
     private val lock = Mutex()
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
     /** Runs [action] alone: saves, loads and answers to a conflict never interleave. */
     fun runSave(action: suspend () -> Unit) = host.launch {
@@ -61,8 +61,8 @@ internal class EditorSaving(
         expectedOnDisk: String? = onDisk
     ) {
         when (val outcome = saveNote(vaultPath, path, document, expectedOnDisk)) {
-            is Outcome.Success -> onWritten(document = document, written = outcome.value)
-            is Outcome.Failure -> reduceFailure(error = outcome.error)
+            is Outcome.Success -> onWritten(document, outcome.value)
+            is Outcome.Failure -> reduceFailure(outcome.error)
         }
     }
 
@@ -87,7 +87,7 @@ internal class EditorSaving(
         onDisk = written
 
         if (isSplitMoved && isCurrent) {
-            replaceBuffer(body = reread.body, isNewNote = false)
+            replaceBuffer(reread.body, false)
         }
 
         host.reduce {
@@ -109,15 +109,15 @@ internal class EditorSaving(
     fun rebase(document: NoteDocument) {
         opened = document
         onDisk = document.toText()
-        host.reduce { describeFile(state = it, document = document) }
+        host.reduce { describeFile(it, document) }
     }
 
     /** Shows [document] as the saved state of the note, with a fresh undo history; a new note starts at the top. */
     @OptIn(ExperimentalFoundationApi::class)
     fun show(document: NoteDocument, isNewNote: Boolean) {
-        rebase(document = document)
+        rebase(document)
         noteInfo.readTimes()
-        replaceBuffer(body = document.body, isNewNote = isNewNote)
+        replaceBuffer(document.body, isNewNote)
         // An undo across a reload would bring back the text from before the file changed, and the next autosave
         // would write it over that change with no conflict, as the file holds what the save expects.
         host.buffer.undoState.clearHistory()
@@ -139,15 +139,15 @@ internal class EditorSaving(
             0
         } else {
             CarriedEdit.offsetAfter(
-                offset = buffer.selection.start,
-                before = buffer.text.toString(),
-                after = body
+                buffer.selection.start,
+                buffer.text.toString(),
+                body
             )
         }
 
         buffer.edit {
-            replace(start = 0, end = length, text = body)
-            placeCursorBeforeCharAt(index = cursor)
+            replace(0, length, body)
+            placeCursorBeforeCharAt(cursor)
         }
 
         if (isNewNote) buffer.undoState.clearHistory()
@@ -155,8 +155,8 @@ internal class EditorSaving(
 
     /** What [state] says about the file of [document]: its properties, where its text starts, today. */
     private fun describeFile(state: EditorState, document: NoteDocument): EditorState = state.copy(
-        properties = frontmatterReader.read(header = document.header),
-        propertiesSource = PropertyEditing.sourceOf(header = document.header),
+        properties = frontmatterReader.read(document.header),
+        propertiesSource = PropertyEditing.sourceOf(document.header),
         bodyStartLine = document.header.count { it == NEW_LINE_CHAR },
         today = dates.today()
     )

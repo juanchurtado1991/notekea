@@ -19,8 +19,8 @@ class FindLinkersUseCase(
         targets: Set<RelativePath>
     ): Map<RelativePath, List<RelativePath>> {
         val resolver = LinkResolver(
-            notePaths = notes.map { it.file.path },
-            attachmentPaths = attachments
+            notes.map { it.file.path },
+            attachments
         )
 
         val pairs = noteTextCache
@@ -28,19 +28,18 @@ class FindLinkersUseCase(
             .flatMap { (source, text) ->
                 linkFinder
                     .findWithAttachments(markdown = text.body)
-                    .mapNotNull { resolver.closest(link = it, source = source) }
+                    .mapNotNull { resolver.closest(it, source) }
                     .filter {
                         it in targets
-                    }
-                    .distinct()
+                    }.distinct()
                     .map {
                         it to source
                     }
             }
 
         val grouped = pairs.groupBy(
-            keySelector = { it.first },
-            valueTransform = { it.second }
+            { it.first },
+            { it.second }
         )
 
         return grouped.mapValues { (_, sources) ->

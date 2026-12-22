@@ -9,22 +9,22 @@ import kotlin.test.assertEquals
 /** Whether a page's site is trusted (`docs/agent-web.md`, "The pieces"). */
 class SourceTrustTest {
     private fun line(text: String) = MemoryLine(
-        section = MemorySection.SOURCES,
-        text = text,
-        origin = null
+        MemorySection.SOURCES,
+        text,
+        null
     )
 
     private val trust = SourceTrust(
-        sources = listOf("www.lanacion.com.ar"),
-        memory = listOf(line("Trusted: fao.org, *.edu"), line("Not trusted: blogdetomates.com"))
+        listOf("www.lanacion.com.ar"),
+        listOf(line("Trusted: fao.org, *.edu"), line("Not trusted: blogdetomates.com"))
     )
 
     @Test
     fun `the vault's sources and the memory's trusted domains are trusted, by subdomain and suffix too`() {
         assertEquals(
-            expected = List(size = 4) { SourceTrust.Trust.TRUSTED },
-            actual = listOf("lanacion.com.ar", "www.fao.org", "news.fao.org", "mit.edu").map {
-                trust.of(domain = it)
+            List(4) { SourceTrust.Trust.TRUSTED },
+            listOf("lanacion.com.ar", "www.fao.org", "news.fao.org", "mit.edu").map {
+                trust.of(it)
             }
         )
     }
@@ -32,13 +32,13 @@ class SourceTrustTest {
     @Test
     fun `a domain the memory does not trust is not trusted, and one it does not name is new`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 SourceTrust.Trust.NOT_TRUSTED,
                 SourceTrust.Trust.NEW,
                 SourceTrust.Trust.NEW
             ),
-            actual = listOf("blogdetomates.com", "blogverde.com", "notfao.org").map {
-                trust.of(domain = it)
+            listOf("blogdetomates.com", "blogverde.com", "notfao.org").map {
+                trust.of(it)
             }
         )
     }
@@ -53,16 +53,16 @@ class SourceTrustTest {
             "https://evil.com\\.fao.org",
             "https://www.fao.org@evil.com/page",
             "https://user:pass@www.FAO.org:443/tomato"
-        ).map { WebResult(title = "", url = it, snippet = "").domain }
+        ).map { WebResult("", it, "").domain }
 
         assertEquals(
-            expected = listOf<Any>(
+            listOf<Any>(
                 listOf("evil.com", "evil.com", "evil.com", "evil.com", "fao.org"),
                 SourceTrust.Trust.NEW
             ),
-            actual = listOf(
+            listOf(
                 domains,
-                trust.of(domain = "evil.com?x=.fao.org")
+                trust.of("evil.com?x=.fao.org")
             )
         )
     }

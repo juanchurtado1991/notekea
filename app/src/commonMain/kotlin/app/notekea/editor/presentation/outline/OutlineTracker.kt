@@ -15,13 +15,13 @@ import kotlinx.coroutines.channels.Channel
 @Stable
 class OutlineTracker {
     /** The index of the heading the view is in, or [NONE] above the first heading. */
-    var current by mutableIntStateOf(value = NONE)
+    var current by mutableIntStateOf(NONE)
 
-    private val requests = Channel<OutlineHeading>(capacity = Channel.CONFLATED)
+    private val requests = Channel<OutlineHeading>(Channel.CONFLATED)
 
     /** Asks the editor to scroll so [heading] sits at the top of its view. */
     fun reveal(heading: OutlineHeading) {
-        requests.trySend(element = heading)
+        requests.trySend(heading)
     }
 
     /** Runs [scroll] for every heading asked for, until the editor leaves the screen. */

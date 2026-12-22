@@ -42,44 +42,42 @@ internal object RequestCover {
         texts: Map<RelativePath, String>,
         alike: List<RelativePath>
     ): Cover? {
-        val asked = FrameWords.of(text = task) + FrameWords.codesOf(text = task)
+        val asked = FrameWords.of(text = task) + FrameWords.codesOf(task)
 
-        val all = texts.flatMap { (note, text) -> writtenOf(note = note, text = text) }
+        val all = texts.flatMap { (note, text) -> writtenOf(note, text) }
 
         val chosen = chosenOf(
-            line = line.trim(),
-            entries = all.filter { it.note == target }
+            line.trim(),
+            all.filter { it.note == target }
         ) ?: return null
 
         val names = FrameWords
             .namesOf(text = chosen.entry.line)
-            .filter { isIn(word = it, words = asked) }
+            .filter { isIn(it, asked) }
 
         val covers = all
             .filter { written ->
                 written == chosen || names.all {
-                    isIn(word = it, words = written.words)
+                    isIn(it, written.words)
                 }
-            }
-            .distinctBy {
+            }.distinctBy {
                 it.note to it.entry.line
-            }
-            .associateWith { written ->
-                asked.count { isIn(word = it, words = written.words) }
+            }.associateWith { written ->
+                asked.count { isIn(it, written.words) }
             }
 
-        val cover = covers.getValue(key = chosen)
+        val cover = covers.getValue(chosen)
         val best = covers.values.max()
 
         // Others cover more than the line chosen: they are what the request is about, and the line is not.
         if (best > cover) {
             return Cover(
-                chosen = chosen,
-                entries = covers
+                chosen,
+                covers
                     .filterValues { it == best }
                     .keys
-                    .take(n = MOST),
-                isBetter = true
+                    .take(MOST),
+                true
             )
         }
 
@@ -89,20 +87,19 @@ internal object RequestCover {
                 written.note != target &&
                     written.note in alike &&
                     count == cover
-            }
-            .keys
-            .take(n = MORE)
+            }.keys
+            .take(MORE)
 
         val beside = besideOf(
-            chosen = chosen,
-            entries = covers.keys,
-            most = MOST - others.size
+            chosen,
+            covers.keys,
+            MOST - others.size
         )
 
         return Cover(
-            chosen = chosen,
-            entries = beside + others,
-            isBetter = false
+            chosen,
+            beside + others,
+            false
         )
     }
 
@@ -125,11 +122,11 @@ internal object RequestCover {
 
         val first = (own.indexOf(element = chosen) - most / 2)
             .coerceAtMost(maximumValue = own.size - most)
-            .coerceAtLeast(minimumValue = 0)
+            .coerceAtLeast(0)
 
         return own
             .drop(n = first)
-            .take(n = most)
+            .take(most)
     }
 
     private fun writtenOf(note: RelativePath, text: String): List<Written> = NoteEntries
@@ -138,14 +135,14 @@ internal object RequestCover {
             val whole = "${entry.line} ${entry.heading} ${note.nameWithoutExtension}"
 
             Written(
-                note = note,
-                entry = entry,
-                words = FrameWords.of(text = whole) + FrameWords.codesOf(text = whole)
+                note,
+                entry,
+                FrameWords.of(text = whole) + FrameWords.codesOf(whole)
             )
         }
 
     private fun isIn(word: String, words: Set<String>): Boolean = words.any {
-        FrameWords.isSame(one = it, other = word)
+        FrameWords.isSame(it, word)
     }
 
     private const val MOST = 12

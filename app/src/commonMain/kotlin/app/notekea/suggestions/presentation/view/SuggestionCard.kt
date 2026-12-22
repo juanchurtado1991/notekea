@@ -68,55 +68,55 @@ internal fun SuggestionCard(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val words = wordsOf(suggestion = suggestion)
+    val words = wordsOf(suggestion)
 
-    NotekeaCard(modifier = modifier.fillMaxWidth()) {
+    NotekeaCard(modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(all = NotekeaDimensions.SpacingS),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            Modifier.fillMaxSize().padding(NotekeaDimensions.SpacingS),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = words.icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                    tint = MaterialTheme.colorScheme.primary
+                    words.icon,
+                    null,
+                    Modifier.size(NotekeaDimensions.IconSize),
+                    MaterialTheme.colorScheme.primary
                 )
 
                 Text(
-                    text = words.title,
-                    modifier = Modifier
+                    words.title,
+                    Modifier
                         .weight(weight = 1f)
                         .padding(start = NotekeaDimensions.SpacingS),
                     style = MaterialTheme.typography.titleSmall
                 )
 
                 NotekeaIconButton(
-                    icon = NotekeaIcons.Close,
-                    label = stringResource(resource = Res.string.suggestions_dismiss),
-                    onClick = onDismiss
+                    NotekeaIcons.Close,
+                    stringResource(Res.string.suggestions_dismiss),
+                    onDismiss
                 )
             }
 
             // The words take the room the card has, so the buttons sit at the bottom of every card of a row.
             Text(
-                text = words.detail,
-                modifier = Modifier.weight(weight = 1f),
+                words.detail,
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 overflow = TextOverflow.Ellipsis
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
                 NotekeaButton(
-                    text = words.action,
-                    onClick = onAct,
+                    words.action,
+                    onAct,
                     style = NotekeaButtonStyle.SECONDARY
                 )
 
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.suggestions_not_now),
-                    onClick = onSnooze,
+                    stringResource(Res.string.suggestions_not_now),
+                    onSnooze,
                     style = NotekeaButtonStyle.TEXT
                 )
             }
@@ -134,98 +134,97 @@ private fun wordsOf(suggestion: Suggestion): SuggestionWords {
 
     return when (suggestion) {
         is Suggestion.TasksLeft -> SuggestionWords(
-            icon = NotekeaIcons.Tasks,
-            title = stringResource(
+            NotekeaIcons.Tasks,
+            stringResource(
                 resource = Res.string.suggestions_tasks_title,
-                readableDate(date = suggestion.date, withYear = false)
+                readableDate(suggestion.date, false)
             ),
-            detail = tasksOf(suggestion = suggestion) + "\n" + where,
-            action = stringResource(resource = Res.string.suggestions_tasks_action)
+            tasksOf(suggestion = suggestion) + "\n" + where,
+            stringResource(Res.string.suggestions_tasks_action)
         )
 
         is Suggestion.DateComing -> SuggestionWords(
-            icon = NotekeaIcons.Calendar,
-            title = stringResource(
+            NotekeaIcons.Calendar,
+            stringResource(
                 resource = Res.string.suggestions_date_title,
-                readableDate(date = suggestion.date)
+                readableDate(suggestion.date)
             ),
-            detail = suggestion.words + "\n" + where,
-            action = stringResource(resource = Res.string.suggestions_date_action)
+            suggestion.words + "\n" + where,
+            stringResource(Res.string.suggestions_date_action)
         )
 
         is Suggestion.BrokenLink -> SuggestionWords(
-            icon = NotekeaIcons.NoteLink,
-            title = stringResource(resource = Res.string.suggestions_link_title, suggestion.target),
-            detail = where,
-            action = stringResource(resource = Res.string.suggestions_link_action)
+            NotekeaIcons.NoteLink,
+            stringResource(resource = Res.string.suggestions_link_title, suggestion.target),
+            where,
+            stringResource(Res.string.suggestions_link_action)
         )
 
         is Suggestion.Mentions -> SuggestionWords(
-            icon = NotekeaIcons.NoteLink,
-            title = stringResource(resource = Res.string.suggestions_mentions_title),
-            detail = namesOf(targets = suggestion.targets) + "\n" + where,
-            action = stringResource(resource = Res.string.suggestions_mentions_action)
+            NotekeaIcons.NoteLink,
+            stringResource(Res.string.suggestions_mentions_title),
+            namesOf(targets = suggestion.targets) + "\n" + where,
+            stringResource(Res.string.suggestions_mentions_action)
         )
 
         is Suggestion.Contradiction -> SuggestionWords(
-            icon = NotekeaIcons.CalloutWarning,
-            title = stringResource(
+            NotekeaIcons.CalloutWarning,
+            stringResource(
                 resource = Res.string.suggestions_fact_title,
                 suggestion.target.nameWithoutExtension
             ),
-            detail = suggestion.words + "\n" + where,
-            action = stringResource(resource = Res.string.suggestions_fact_action)
+            suggestion.words + "\n" + where,
+            stringResource(Res.string.suggestions_fact_action)
         )
 
-        is Suggestion.NoCards -> wordsOfNoCards(suggestion = suggestion)
+        is Suggestion.NoCards -> wordsOfNoCards(suggestion)
 
-        is Suggestion.Folder -> wordsOfFolder(suggestion = suggestion)
+        is Suggestion.Folder -> wordsOfFolder(suggestion)
 
-        is Suggestion.Duplicate -> wordsOfDuplicate(suggestion = suggestion)
+        is Suggestion.Duplicate -> wordsOfDuplicate(suggestion)
     }
 }
 
 @Composable
 private fun wordsOfNoCards(suggestion: Suggestion.NoCards) = SuggestionWords(
-    icon = NotekeaIcons.Study,
-    title = stringResource(resource = Res.string.suggestions_cards_title),
-    detail = stringResource(
+    NotekeaIcons.Study,
+    stringResource(Res.string.suggestions_cards_title),
+    stringResource(
         resource = Res.string.suggestions_cards_body,
         suggestion.path.nameWithoutExtension,
         suggestion.folder.value
     ),
-    action = stringResource(resource = Res.string.suggestions_cards_action)
+    stringResource(Res.string.suggestions_cards_action)
 )
 
 @Composable
 private fun wordsOfFolder(suggestion: Suggestion.Folder) = SuggestionWords(
-    icon = NotekeaIcons.Folder,
-    title = stringResource(
+    NotekeaIcons.Folder,
+    stringResource(
         resource = Res.string.suggestions_folder_title,
         suggestion.folder.value
     ),
-    detail = stringResource(
+    stringResource(
         resource = Res.string.suggestions_folder_body,
         suggestion.path.nameWithoutExtension,
         suggestion.folder.value
     ),
-    action = stringResource(resource = Res.string.suggestions_folder_action)
+    stringResource(Res.string.suggestions_folder_action)
 )
 
 @Composable
 private fun wordsOfDuplicate(suggestion: Suggestion.Duplicate) = SuggestionWords(
-    icon = NotekeaIcons.Duplicate,
-    title = stringResource(resource = Res.string.suggestions_copy_title),
-    detail = stringResource(
+    NotekeaIcons.Duplicate,
+    stringResource(Res.string.suggestions_copy_title),
+    stringResource(
         resource = Res.string.suggestions_copy_body,
         suggestion.path.bare(),
         suggestion.copy.bare()
     ),
-    action = stringResource(resource = Res.string.suggestions_copy_action)
+    stringResource(Res.string.suggestions_copy_action)
 )
 
-private fun namesOf(targets: List<RelativePath>): String =
-    targets.joinToString(separator = ", ") { it.nameWithoutExtension }
+private fun namesOf(targets: List<RelativePath>): String = targets.joinToString(", ") { it.nameWithoutExtension }
 
 // The first task, and how many more.
 @Composable
@@ -239,36 +238,36 @@ private fun tasksOf(suggestion: Suggestion.TasksLeft): String {
 @Preview
 @Composable
 private fun SuggestionCardPreview() {
-    val path = RelativePath(value = "Recipes/Arepas.md")
+    val path = RelativePath("Recipes/Arepas.md")
 
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             SuggestionCard(
-                suggestion = Suggestion.BrokenLink(
-                    path = path,
-                    line = 12,
-                    target = "Hogao",
-                    place = 0..5
+                Suggestion.BrokenLink(
+                    path,
+                    12,
+                    "Hogao",
+                    0..5
                 ),
-                onAct = {},
-                onSnooze = {},
-                onDismiss = {}
+                {},
+                {},
+                {}
             )
 
             SuggestionCard(
-                suggestion = Suggestion.DateComing(
-                    path = path,
-                    line = 3,
-                    words = "The contract ends 2026-12-01",
-                    date = CalendarDate.ofIso(text = PREVIEW_DATE) ?: return@Column,
-                    place = 0..10
+                Suggestion.DateComing(
+                    path,
+                    3,
+                    "The contract ends 2026-12-01",
+                    CalendarDate.ofIso(PREVIEW_DATE) ?: return@Column,
+                    0..10
                 ),
-                onAct = {},
-                onSnooze = {},
-                onDismiss = {}
+                {},
+                {},
+                {}
             )
 
-            Spacer(modifier = Modifier.size(size = NotekeaDimensions.SpacingS))
+            Spacer(Modifier.size(NotekeaDimensions.SpacingS))
         }
     }
 }

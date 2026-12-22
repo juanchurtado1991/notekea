@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** [ModelInstaller] that only records what it was asked; tests set [current] to the session they need. */
 class FakeModelInstaller : ModelInstaller {
-    val current = MutableStateFlow<InstallSession?>(value = null)
+    val current = MutableStateFlow<InstallSession?>(null)
     val started = mutableListOf<ModelSize>()
     var pauses = 0
     var cancels = 0

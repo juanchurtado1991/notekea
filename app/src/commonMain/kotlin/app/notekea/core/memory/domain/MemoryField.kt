@@ -8,8 +8,8 @@ enum class MemoryField(
     val section: MemorySection,
     val prefix: String
 ) {
-    COUNTRY(section = MemorySection.ABOUT, prefix = "I live in "),
-    CURRENCY(section = MemorySection.ANSWERS, prefix = "Money in "),
-    LANGUAGE(section = MemorySection.ANSWERS, prefix = "Answer in "),
-    NEW_NOTES(section = MemorySection.PLACES, prefix = "New notes go in the folder ")
+    COUNTRY(MemorySection.ABOUT, "I live in "),
+    CURRENCY(MemorySection.ANSWERS, "Money in "),
+    LANGUAGE(MemorySection.ANSWERS, "Answer in "),
+    NEW_NOTES(MemorySection.PLACES, "New notes go in the folder ")
 }

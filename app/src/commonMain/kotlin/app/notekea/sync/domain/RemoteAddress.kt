@@ -11,8 +11,8 @@ data class RemoteAddress(
 ) {
     companion object {
         private val WITH_SECRET = Regex(
-            pattern = "^(https?://)([^@/\\s]+)@(.+)$",
-            option = RegexOption.IGNORE_CASE
+            "^(https?://)([^@/\\s]+)@(.+)$",
+            RegexOption.IGNORE_CASE
         )
 
         // HTTPS for a real remote; a local one (file:) for trying sync with a folder on this computer.
@@ -20,23 +20,23 @@ data class RemoteAddress(
 
         /** Whether [url] is the address of a remote Notekea can reach. */
         fun isAddress(url: String): Boolean = PREFIXES.any {
-            url.trim().startsWith(prefix = it, ignoreCase = true)
+            url.trim().startsWith(it, true)
         }
 
         fun of(written: String): RemoteAddress {
             val trimmed = written.trim()
 
-            val match = WITH_SECRET.matchEntire(input = trimmed) ?: return RemoteAddress(
-                url = trimmed,
-                secret = null
+            val match = WITH_SECRET.matchEntire(trimmed) ?: return RemoteAddress(
+                trimmed,
+                null
             )
 
             val (scheme, user, rest) = match.destructured
 
             return RemoteAddress(
-                url = scheme + rest,
+                scheme + rest,
                 // "user:token" keeps the token; a token alone is written as the user.
-                secret = user.substringAfter(delimiter = ':').takeIf { it.isNotBlank() }
+                user.substringAfter(delimiter = ':').takeIf { it.isNotBlank() }
             )
         }
     }

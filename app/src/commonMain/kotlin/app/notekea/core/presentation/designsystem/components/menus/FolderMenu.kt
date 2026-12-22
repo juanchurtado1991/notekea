@@ -13,9 +13,9 @@ fun folderMenuOf(
     folder: String?
 ): List<NotekeaMenuItem> = (listOf("") + folders.filter { it.isNotEmpty() }).map { path ->
     NotekeaMenuItem(
-        label = path.ifEmpty { root },
-        onClick = { onChoose(path) },
-        icon = NotekeaIcons.Folder,
+        path.ifEmpty { root },
+        { onChoose(path) },
+        NotekeaIcons.Folder,
         isChecked = path == folder
     )
 }

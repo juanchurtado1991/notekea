@@ -15,35 +15,33 @@ class PlanIndexUseCase {
     ): IndexPlan {
         val held = indexed.associateBy { it.file.path }
 
-        val read = notes.filter { file ->
-            val note = held[file.path]
+        val read = notes
+            .filter { file ->
+                val note = held[file.path]
 
-            note == null ||
-                note.version != version ||
-                !isSameFile(indexed = note.file, current = file)
-        }.sortedBy { it.path.value }
+                note == null ||
+                    note.version != version ||
+                    !isSameFile(note.file, file)
+            }.sortedBy { it.path.value }
 
-        val present = notes.mapTo(destination = HashSet()) { it.path }
-        val toRead = read.mapTo(destination = HashSet()) { it.path }
+        val present = notes.mapTo(HashSet()) { it.path }
+        val toRead = read.mapTo(HashSet()) { it.path }
 
         return IndexPlan(
-            read = read,
-            remove = held
+            read,
+            held
                 .keys
                 .filterNot {
                     it in present
-                }
-                .sortedBy { it.value },
-            unchanged = notes.size - read.size,
-            skipped = held
+                }.sortedBy { it.value },
+            notes.size - read.size,
+            held
                 .values
                 .filter {
                     it.file.path in present && it.file.path !in toRead
-                }
-                .mapNotNull { note ->
-                    note.skipReason?.let { SkippedNote(path = note.file.path, reason = it) }
-                }
-                .sortedBy { it.path.value }
+                }.mapNotNull { note ->
+                    note.skipReason?.let { SkippedNote(note.file.path, it) }
+                }.sortedBy { it.path.value }
         )
     }
 

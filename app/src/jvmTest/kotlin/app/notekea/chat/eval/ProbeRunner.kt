@@ -47,28 +47,27 @@ internal object ProbeRunner {
     ): VaultActionRunner {
         val operations = OkioNoteFileOperations(fileSystem, dispatchers)
         val settings = ObsidianVaultSettingsReader(fileSystem, dispatchers)
-        val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
+        val apply = ApplyLinkUpdatesUseCase(store)
         val calendar = JvmLocalCalendar()
         val clock = Clock.System
 
-        val template =
-            ApplyTemplateUseCase(FillTemplateUseCase(settings, store, calendar, clock), store)
+        val template = ApplyTemplateUseCase(FillTemplateUseCase(settings, store, calendar, clock), store)
 
         val links = PlanLinkUpdatesUseCase(store, JetBrainsMarkdownLinkFinder())
 
         return VaultActionRunner(
-            noteContentStore = store,
-            noteFileOperations = operations,
-            noteScanner = scanner,
-            renameEntry = RenameEntryUseCase(operations, ValidateFileNameUseCase()),
-            updateLinksAfterRename = UpdateLinksAfterRenameUseCase(links, apply),
-            moveEntry = MoveEntryUseCase(operations),
-            applyLinkUpdates = apply,
-            applyTemplate = template,
-            openDailyNote = OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
-            bookmarkStore = FakeBookmarkStore(),
-            trash = VaultFolderTrash(fileSystem, dispatchers),
-            finder = VaultActionFinder(
+            store,
+            operations,
+            scanner,
+            RenameEntryUseCase(operations, ValidateFileNameUseCase()),
+            UpdateLinksAfterRenameUseCase(links, apply),
+            MoveEntryUseCase(operations),
+            apply,
+            template,
+            OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
+            FakeBookmarkStore(),
+            VaultFolderTrash(fileSystem, dispatchers),
+            VaultActionFinder(
                 TranslateQueryUseCase(engine, GhostQueryJsonReader()),
                 BuildQueryCatalogUseCase(),
                 RunQueryUseCase(),
@@ -82,7 +81,7 @@ internal object ProbeRunner {
                 calendar,
                 Clock.System
             ),
-            appearanceStore = FakeAppearanceStore()
+            FakeAppearanceStore()
         )
     }
 }

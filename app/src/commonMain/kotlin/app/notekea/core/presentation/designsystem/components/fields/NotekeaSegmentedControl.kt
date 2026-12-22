@@ -42,14 +42,14 @@ fun NotekeaSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.selectableGroup().segmentTrack(colors = MaterialTheme.colorScheme),
-        horizontalArrangement = Arrangement.spacedBy(space = SEGMENT_GAP_DP.dp)
+        modifier.selectableGroup().segmentTrack(MaterialTheme.colorScheme),
+        Arrangement.spacedBy(SEGMENT_GAP_DP.dp)
     ) {
         segments.forEachIndexed { index, segment ->
             Segment(
-                segment = segment,
-                isSelected = index == selectedIndex,
-                onClick = { onSelect(index) }
+                segment,
+                index == selectedIndex,
+                { onSelect(index) }
             )
         }
     }
@@ -60,34 +60,34 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier
+        Modifier
             .segmentThumb(isSelected = isSelected, colors = colors)
             .clickable(role = Role.Tab, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .semantics { selected = isSelected }
             .padding(
-                horizontal = NotekeaDimensions.SpacingS,
-                vertical = SEGMENT_VERTICAL_PADDING_DP.dp
+                NotekeaDimensions.SpacingS,
+                SEGMENT_VERTICAL_PADDING_DP.dp
             ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         segment.icon?.let {
             Icon(
-                imageVector = it,
-                contentDescription = null,
-                modifier = Modifier.size(size = SEGMENT_ICON_DP.dp),
-                tint = segmentInk(isSelected = isSelected, colors = colors)
+                it,
+                null,
+                Modifier.size(SEGMENT_ICON_DP.dp),
+                segmentInk(isSelected, colors)
             )
         }
 
         Text(
-            text = segment.label,
+            segment.label,
             style = MaterialTheme
                 .typography
                 .labelMedium
                 .copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
-            color = segmentInk(isSelected = isSelected, colors = colors)
+            color = segmentInk(isSelected, colors)
         )
     }
 }
@@ -97,12 +97,12 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
 private fun NotekeaSegmentedControlPreview() {
     NotekeaPreviewThemes {
         NotekeaSegmentedControl(
-            segments = listOf(
+            listOf(
                 NotekeaSegment(icon = NotekeaIcons.Inspector, label = PREVIEW_INSPECTOR),
                 NotekeaSegment(icon = NotekeaIcons.Chat, label = PREVIEW_CHAT)
             ),
-            selectedIndex = 0,
-            onSelect = {}
+            0,
+            {}
         )
     }
 }

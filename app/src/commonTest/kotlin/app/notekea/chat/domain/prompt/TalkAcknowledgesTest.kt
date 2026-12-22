@@ -11,14 +11,14 @@ class TalkAcknowledgesTest {
     @Test
     fun `a thanks or a no to an offer is acknowledged in a few words`() {
         val talk = ConversePrompt.messages(
-            message = "no thanks, just wanted to know",
-            history = emptyList(),
-            note = null
+            "no thanks, just wanted to know",
+            emptyList(),
+            null
         )
 
         assertEquals(
-            expected = true,
-            actual = "only a thanks, a no to what you offered, or a goodbye" in talk.first().text
+            true,
+            "only a thanks, a no to what you offered, or a goodbye" in talk.first().text
         )
     }
 }

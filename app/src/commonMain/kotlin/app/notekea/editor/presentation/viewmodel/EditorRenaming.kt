@@ -26,9 +26,9 @@ internal class EditorRenaming(
 
         when (
             val outcome = renameAndUpdateLinks(
-                vaultPath = vaultPath,
-                path = from,
-                newName = name
+                vaultPath,
+                from,
+                name
             )
         ) {
             is Outcome.Failure -> {
@@ -39,19 +39,19 @@ internal class EditorRenaming(
                 val renamed = outcome.value
                 disk.stop()
 
-                host.reduce { it.copy(notePath = renamed.path, titleError = null) }
+                host.reduce { it.copy(renamed.path, titleError = null) }
 
                 if (renamed.path in renamed.links?.updated.orEmpty()) {
-                    disk.followRewrite(path = renamed.path, original = original)
+                    disk.followRewrite(renamed.path, original)
                 }
 
-                disk.watch(path = renamed.path)
+                disk.watch(renamed.path)
 
                 host.emit(
-                    effect = EditorEffect.Renamed(
-                        from = from,
-                        to = renamed.path,
-                        links = renamed.links
+                    EditorEffect.Renamed(
+                        from,
+                        renamed.path,
+                        renamed.links
                     )
                 )
             }

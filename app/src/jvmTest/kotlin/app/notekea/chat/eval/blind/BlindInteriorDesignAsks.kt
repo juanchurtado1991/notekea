@@ -6,82 +6,82 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindInteriorDesignAsks {
     val all = listOf(
         ask(
-            task = "add a line for a £600 rug to the budget",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Hampstead", "Islington", "Clapham")
+            "add a line for a £600 rug to the budget",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Hampstead", "Islington", "Clapham")
         ),
         ask(
-            task = "move my meeting with ravi to 15:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("10:30", "11:00", "10:00")
+            "move my meeting with ravi to 15:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("10:30", "11:00", "10:00")
         ),
         ask(
-            task = "add a task to chase Patel about the unpaid invoice",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Ravi", "Meera")
+            "add a task to chase Patel about the unpaid invoice",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Ravi", "Meera")
         ),
         ask(
-            task = "move dan's clapham slot to 2026-11-27",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Whelan", "Okafor")
+            "move dan's clapham slot to 2026-11-27",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Whelan", "Okafor")
         ),
         ask(
-            task = "change the due date of the fenwick order for hampstead to 2026-12-01",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Orbit", "Arc")
+            "change the due date of the fenwick order for hampstead to 2026-12-01",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Orbit", "Arc")
         ),
         ask(
-            task = "mark the pending linden order as delivered",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Oat", "Fern", "Teal")
+            "mark the pending linden order as delivered",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Oat", "Fern", "Teal")
         ),
         ask(
-            task = "set dan's day rate to £340",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Okafor", "Whelan")
+            "set dan's day rate to £340",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Okafor", "Whelan")
         ),
         ask(
-            task = "add 3 m of piping cord from linden to the orders note",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Hampstead", "Islington", "Clapham")
+            "add 3 m of piping cord from linden to the orders note",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Hampstead", "Islington", "Clapham")
         ),
         answer(
-            task = "how much have I invoiced Ravi Patel this year?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much have I invoiced Ravi Patel this year?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("5930")
         ),
         answer(
-            task = "when's dan whelan coming to the islington flat?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("wardrobe")
+            "when's dan whelan coming to the islington flat?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("wardrobe")
         ),
         change(
-            task = "move both pending fenwick orders on hampstead to 2026-12-01",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Orbit", "wall lights", "2026-12-01")
+            "move both pending fenwick orders on hampstead to 2026-12-01",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Orbit", "wall lights", "2026-12-01")
         ),
         change(
-            task = "add a task to the islington budget: review the contractor overspend",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Islington", "contractor overspend")
+            "add a task to the islington budget: review the contractor overspend",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Islington", "contractor overspend")
         ),
         change(
-            task = "move my 2026-11-28 meeting with ravi to 15:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("15:00", "Hampstead")
+            "move my 2026-11-28 meeting with ravi to 15:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("15:00", "Hampstead")
         )
     )
 }

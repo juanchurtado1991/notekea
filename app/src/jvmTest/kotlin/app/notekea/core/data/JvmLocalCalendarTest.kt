@@ -11,38 +11,38 @@ import kotlin.time.Instant
 class JvmLocalCalendarTest {
     @Test
     fun `an instant near midnight UTC falls on the day of each time zone`() {
-        val instant = Instant.parse(input = "2026-10-26T23:30:00Z")
+        val instant = Instant.parse("2026-10-26T23:30:00Z")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 LocalMoment(
-                    date = CalendarDate(year = 2026, month = 10, day = 26),
-                    hour = 23,
-                    minute = 30
+                    CalendarDate(2026, 10, 26),
+                    23,
+                    30
                 ),
                 LocalMoment(
-                    date = CalendarDate(year = 2026, month = 10, day = 27),
-                    hour = 8,
-                    minute = 30
+                    CalendarDate(2026, 10, 27),
+                    8,
+                    30
                 ),
                 LocalMoment(
-                    date = CalendarDate(year = 2026, month = 10, day = 26),
-                    hour = 16,
-                    minute = 30
+                    CalendarDate(2026, 10, 26),
+                    16,
+                    30
                 ),
                 LocalMoment(
-                    date = CalendarDate(year = 2026, month = 10, day = 27),
-                    hour = 0,
-                    minute = 30
+                    CalendarDate(2026, 10, 27),
+                    0,
+                    30
                 )
             ),
-            actual = listOf(
+            listOf(
                 "UTC",
                 "Asia/Tokyo",
                 "America/Los_Angeles",
                 "Europe/Madrid"
             ).map { zone ->
-                JvmLocalCalendar(zone = { ZoneId.of(zone) }).momentOf(instant = instant)
+                JvmLocalCalendar(zone = { ZoneId.of(zone) }).momentOf(instant)
             }
         )
     }
@@ -50,15 +50,15 @@ class JvmLocalCalendarTest {
     @Test
     fun `the zone is read at every call, so a change of the system's zone is seen at once`() {
         var zone = ZoneId.of("UTC")
-        val calendar = JvmLocalCalendar(zone = { zone })
-        val instant = Instant.parse(input = "2026-10-26T23:30:00Z")
+        val calendar = JvmLocalCalendar({ zone })
+        val instant = Instant.parse("2026-10-26T23:30:00Z")
 
-        val before = calendar.momentOf(instant = instant).date
+        val before = calendar.momentOf(instant).date
         zone = ZoneId.of("Asia/Tokyo")
 
         assertEquals(
-            expected = listOf(26, 27).map { CalendarDate(year = 2026, month = 10, day = it) },
-            actual = listOf(before, calendar.momentOf(instant = instant).date)
+            listOf(26, 27).map { CalendarDate(2026, 10, it) },
+            listOf(before, calendar.momentOf(instant).date)
         )
     }
 }

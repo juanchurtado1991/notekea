@@ -16,23 +16,24 @@ import app.notekea.core.domain.figures.FigureValues
 
 /**
  * An answer, or a text added to a note, giving a figure (two digits or more) that no tool gave and the task does not
- * write, a sum the model did itself or made up (`docs/agent-figures.md`): held back once, to work it out or leave it.
+ * write, a sum the model did itself or made up (`docs/agent-loop.md`, "Figures and topics"): held back once, to work it
+ * out or leave it.
  */
 internal object AnswerFigures {
     fun heldOf(call: ToolCall, state: TurnState): String? {
         // A total row must match what its columns sum: never 2950 and 360 under columns that sum 7050 and 760.
         val (what, text) = when (call.name) {
             AnswerTool.NAME -> {
-                "the answer" to call.text(name = AnswerTool.TEXT)
+                "the answer" to call.text(AnswerTool.TEXT)
             }
 
             // A question answered beside the changes is an answer.
             ProposeTool.NAME -> {
-                "the answer" to call.text(name = ProposeTool.ANSWER)
+                "the answer" to call.text(ProposeTool.ANSWER)
             }
 
             ChangeTools.append.name -> {
-                "the text added" to call.text(name = ActionField.TEXT.written)
+                "the text added" to call.text(ActionField.TEXT.written)
             }
 
             else -> {
@@ -40,19 +41,19 @@ internal object AnswerFigures {
             }
         }
 
-        val unbacked = unbackedOf(text = text, state = state)
+        val unbacked = unbackedOf(text, state)
 
         // A figure written into a note is held twice, as held once a model adds the same wrong total again. So is an
         // answer when a tool worked a figure out. With nothing worked out it is held once, then said as the model has
         // it.
         val isWritten = call.name == ChangeTools.append.name
-        val worked = workedOutOf(state = state)
+        val worked = workedOutOf(state)
         val isTwice = isWritten || worked.isNotEmpty()
 
         val isHeld = unbacked.isNotEmpty() && (
-            state.told.add(element = "$TOLD ${call.name}") ||
-                (isTwice && state.told.add(element = "$TOLD ${call.name} again"))
-            )
+            state.told.add("$TOLD ${call.name}") ||
+                (isTwice && state.told.add("$TOLD ${call.name} again"))
+        )
 
         if (!isHeld) return null
 
@@ -60,11 +61,10 @@ internal object AnswerFigures {
         val sums = TableSums
             .of(
                 text = text,
-                note = call.text(name = ActionField.NOTE.written),
-                found = Found.textsOf(entries = state.found)
-            )
-            .takeIf { isWritten }
-            ?.also { state.found += Found(text = it, origin = FoundOrigin.WORKED) }
+                note = call.text(ActionField.NOTE.written),
+                found = Found.textsOf(state.found)
+            ).takeIf { isWritten }
+            ?.also { state.found += Found(it, FoundOrigin.WORKED) }
 
         val given = sums?.let { " The app worked out the $it." }.orEmpty()
 
@@ -74,12 +74,12 @@ internal object AnswerFigures {
             .orEmpty()
 
         return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given$told " +
-            "${putRightOf(state = state)})"
+            "${putRightOf(state)})"
     }
 
     // Only with the tools the next call may be: organizing and the web have none that works a figure out.
     private fun putRightOf(state: TurnState): String {
-        val left = OfferedTools.leftOf(state = state)
+        val left = OfferedTools.leftOf(state)
 
         val working = WORKING.filter {
             left[it] != null
@@ -87,7 +87,7 @@ internal object AnswerFigures {
 
         if (working.isEmpty()) return "Give only the figures the lines you read write, or leave it out."
 
-        return "Work each figure out with ${working.joinToString(separator = " or ")} from the lines you read, or " +
+        return "Work each figure out with ${working.joinToString(" or ")} from the lines you read, or " +
             "leave it out."
     }
 
@@ -98,36 +98,35 @@ internal object AnswerFigures {
      * gives none, as a conclusion held twice may still end on a figure of its own.
      */
     fun workedFor(conclusion: String, state: TurnState): String? {
-        val worked = workedOutOf(state = state)
+        val worked = workedOutOf(state)
 
-        val isMadeUp =
-            worked.isNotEmpty() && unbackedOf(text = conclusion, state = state).isNotEmpty()
+        val isMadeUp = worked.isNotEmpty() && unbackedOf(conclusion, state).isNotEmpty()
 
         if (!isMadeUp) return null
 
         // A whole expression worked out says it alone: a tally that added what was spent to what was planned went
         // into the answer beside it.
         return worked
-            .filter { it.startsWith(prefix = CALCULATED) }
+            .filter { it.startsWith(CALCULATED) }
             .ifEmpty { worked }
-            .joinToString(separator = "; ")
+            .joinToString("; ")
     }
 
     /** Whether a tool worked a figure out this turn. */
-    fun isWorked(state: TurnState): Boolean = workedOutOf(state = state).isNotEmpty()
+    fun isWorked(state: TurnState): Boolean = workedOutOf(state).isNotEmpty()
 
     // The figures of [text] that nothing found, nor the task, the memory or today, writes.
     private fun unbackedOf(text: String, state: TurnState): List<String> {
         // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
         val said = state.memory.map { it.text } + state.context.today
-        val results = resultsOf(state = state)
+        val results = resultsOf(state)
 
-        val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) } +
-            results.flatMap { LineFigures.workedOut(found = it) }
+        val backed = (results + state.task + said).flatMap { FigureValues.allIn(it) } +
+            results.flatMap { LineFigures.workedOut(it) }
 
         // What was worked out may be said rounded, and a share as a percentage: 0.6667 as "67 %".
         val worked = workedOutOf(state = state)
-            .mapNotNull { FigureValues.allIn(text = it).lastOrNull() }
+            .mapNotNull { FigureValues.allIn(it).lastOrNull() }
             .flatMap {
                 listOfNotNull(it, (it * PERCENT).takeIf { share -> share <= MOST_SHARE })
             }
@@ -136,13 +135,11 @@ internal object AnswerFigures {
             .writtenIn(text = text)
             .filter { written ->
                 written.count { it.isDigit() } >= MIN_DIGITS
-            }
-            .filter { written ->
-                val value = FigureValues.valueOf(written = written) ?: return@filter false
-                val isBacked = backed.any { FigureValues.isSame(one = it, other = value) }
-                !isBacked && worked.none { FigureValues.isRounded(value = it, written = written) }
-            }
-            .distinct()
+            }.filter { written ->
+                val value = FigureValues.valueOf(written) ?: return@filter false
+                val isBacked = backed.any { FigureValues.isSame(it, value) }
+                !isBacked && worked.none { FigureValues.isRounded(it, written) }
+            }.distinct()
     }
 
     // The loop's own notes, in brackets, back none: a hold saying "the text added says 2950, 360" would back the same
@@ -156,15 +153,14 @@ internal object AnswerFigures {
     private fun workedOutOf(state: TurnState): List<String> = resultsOf(state = state)
         .map { it.lineSequence().first() }
         .filter { line ->
-            val isSum = WORKED.containsMatchIn(input = line)
-            isSum && FigureValues.allIn(text = line).isNotEmpty()
-        }
-        .distinct()
-        .takeLast(n = MOST_WORKED)
+            val isSum = WORKED.containsMatchIn(line)
+            isSum && FigureValues.allIn(line).isNotEmpty()
+        }.distinct()
+        .takeLast(MOST_WORKED)
 
     // "tally: not worked out, …" gave no figure.
     private const val CALCULATED = "calculate: "
-    private val WORKED = Regex(pattern = "^($CALCULATED.* = |tally \\p{L}+ of )")
+    private val WORKED = Regex("^($CALCULATED.* = |tally \\p{L}+ of )")
     private const val MOST_WORKED = 4
     private const val MIN_DIGITS = 2
     private const val PERCENT = 100

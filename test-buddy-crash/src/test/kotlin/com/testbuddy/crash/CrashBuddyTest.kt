@@ -11,15 +11,15 @@ class CrashBuddyTest {
     private val fallbackShown = mutableListOf<CrashReport>()
     private var isStoreBroken = false
     private val crashBuddy = CrashBuddy(
-        config = CrashConfig(
-            appName = "Sample",
-            version = "1.0",
-            reportFolder = Path.of("/tmp/never")
+        CrashConfig(
+            "Sample",
+            "1.0",
+            Path.of("/tmp/never")
         ),
         record = { error, thread ->
             if (isStoreBroken) error("disk full")
             reports += "$thread: ${error.message}"
-            CrashReport(text = "report of ${error.message}", path = "/reports/crash.txt")
+            CrashReport("report of ${error.message}", "/reports/crash.txt")
         },
         fallback = {
             fallbackShown += it
@@ -36,7 +36,7 @@ class CrashBuddyTest {
 
     @Test
     fun `a window crash is kept and published, and the window closes only when the notice is closed`() {
-        crashWindow(window = MAIN_WINDOW)
+        crashWindow(MAIN_WINDOW)
         val beforeClosing = events.toList()
         crashBuddy.close()
         crashBuddy.close()
@@ -47,15 +47,15 @@ class CrashBuddyTest {
 
     @Test
     fun `the failed window failing again on every frame changes nothing`() {
-        repeat(times = 3) { crashWindow(window = MAIN_WINDOW) }
+        repeat(3) { crashWindow(MAIN_WINDOW) }
         assertEquals(emptyList<String>() to 1, events.toList() to reports.size)
     }
 
     @Test
     fun `when the notice itself fails, the swing fallback says the same and the app closes`() {
-        crashWindow(window = MAIN_WINDOW)
-        crashWindow(window = NOTICE_WINDOW)
-        crashWindow(window = NOTICE_WINDOW)
+        crashWindow(MAIN_WINDOW)
+        crashWindow(NOTICE_WINDOW)
+        crashWindow(NOTICE_WINDOW)
 
         assertEquals(
             listOf(FALLBACK, CLOSE) to crashBuddy.crash.value,
@@ -65,9 +65,9 @@ class CrashBuddyTest {
 
     @Test
     fun `once the notice shows, another window failing never brings the swing notice too`() {
-        crashWindow(window = MAIN_WINDOW)
+        crashWindow(MAIN_WINDOW)
         crashBuddy.onNoticeShown()
-        crashWindow(window = NOTICE_WINDOW)
+        crashWindow(NOTICE_WINDOW)
         assertEquals(emptyList<String>(), events.toList())
     }
 
@@ -90,7 +90,7 @@ class CrashBuddyTest {
     fun `a report that cannot be kept is still published, so it can be copied`() {
         isStoreBroken = true
 
-        crashWindow(window = MAIN_WINDOW)
+        crashWindow(MAIN_WINDOW)
 
         assertEquals(
             null to true,
@@ -102,9 +102,9 @@ class CrashBuddyTest {
 
     private fun crashWindow(window: String) {
         crashBuddy.onWindowCrash(
-            error = IllegalStateException("Layout failed"),
-            threadName = "AWT",
-            window = window
+            IllegalStateException("Layout failed"),
+            "AWT",
+            window
         ) { events += CLOSE }
     }
 

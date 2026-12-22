@@ -16,7 +16,7 @@ class RangeFileServer(private val body: ByteArray) : AutoCloseable {
     val ranges = mutableListOf<String?>()
     private val server = HttpServer.create(InetSocketAddress(LOOPBACK, 0), 0).apply {
         createContext(PATH) { exchange ->
-            exchange.use { answer(exchange = it) }
+            exchange.use { answer(it) }
         }
 
         start()
@@ -40,14 +40,14 @@ class RangeFileServer(private val body: ByteArray) : AutoCloseable {
             ?.toInt()
             ?: 0
 
-        val bytes = body.copyOfRange(fromIndex = from, toIndex = body.size)
+        val bytes = body.copyOfRange(from, body.size)
 
         exchange.sendResponseHeaders(if (from > 0) PARTIAL else OK, bytes.size.toLong())
 
         exchange.responseBody.write(
             bytes,
             0,
-            cutAfter?.coerceAtMost(maximumValue = bytes.size) ?: bytes.size
+            cutAfter?.coerceAtMost(bytes.size) ?: bytes.size
         )
     }
 

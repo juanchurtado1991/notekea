@@ -37,10 +37,10 @@ private const val MARK_DP = 12
 @Composable
 internal fun TaskHeader(text: String, isDone: Boolean, isOpen: Boolean, onToggle: () -> Unit) {
     val said = if (isOpen) Res.string.chat_goal_steps_shown else Res.string.chat_goal_steps_hidden
-    val state = replyString(resource = said)
+    val state = replyString(said)
 
     Row(
-        modifier = Modifier
+        Modifier
             .clip(shape = MaterialTheme.shapes.small)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .clickable(role = Role.Button, onClick = onToggle)
@@ -54,14 +54,14 @@ internal fun TaskHeader(text: String, isDone: Boolean, isOpen: Boolean, onToggle
 
                 if (isOpen) collapse(action = toggled) else expand(action = toggled)
             },
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
-        TaskMark(isDone = isDone)
+        TaskMark(isDone)
 
         Text(
-            text = text,
-            modifier = Modifier.weight(weight = 1f, fill = false),
+            text,
+            Modifier.weight(1f, false),
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -69,10 +69,10 @@ internal fun TaskHeader(text: String, isDone: Boolean, isOpen: Boolean, onToggle
         )
 
         Icon(
-            imageVector = if (isOpen) NotekeaIcons.Collapse else NotekeaIcons.Expand,
-            contentDescription = null,
-            modifier = Modifier.size(size = MARK_DP.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            if (isOpen) NotekeaIcons.Collapse else NotekeaIcons.Expand,
+            null,
+            Modifier.size(MARK_DP.dp),
+            MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -84,14 +84,14 @@ internal fun TaskLine(text: String, times: Int = 1, isDone: Boolean = true) {
     val color = if (isDone) colors.onSurfaceVariant else colors.onSurface
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TaskMark(isDone = isDone)
+        TaskMark(isDone)
 
         Text(
-            text = text,
-            modifier = Modifier.weight(weight = 1f, fill = false),
+            text,
+            Modifier.weight(1f, false),
             style = MaterialTheme.typography.bodySmall,
             color = color,
             maxLines = 1,
@@ -99,7 +99,7 @@ internal fun TaskLine(text: String, times: Int = 1, isDone: Boolean = true) {
         )
 
         if (times > 1) {
-            Text(text = "×$times", style = MaterialTheme.typography.bodySmall, color = color)
+            Text("×$times", style = MaterialTheme.typography.bodySmall, color = color)
         }
     }
 }
@@ -107,17 +107,17 @@ internal fun TaskLine(text: String, times: Int = 1, isDone: Boolean = true) {
 @Composable
 private fun TaskMark(isDone: Boolean) {
     Box(
-        modifier = Modifier.size(size = MARK_DP.dp),
-        contentAlignment = Alignment.Center
+        Modifier.size(MARK_DP.dp),
+        Alignment.Center
     ) {
         if (isDone) {
             Icon(
-                imageVector = NotekeaIcons.Checked,
-                contentDescription = null,
+                NotekeaIcons.Checked,
+                null,
                 tint = MaterialTheme.colorScheme.primary
             )
         } else {
-            NotekeaStatusRing(fraction = null)
+            NotekeaStatusRing(null)
         }
     }
 }
@@ -127,10 +127,10 @@ private fun TaskMark(isDone: Boolean) {
 private fun TaskHeaderPreview() {
     NotekeaPreviewThemes {
         TaskHeader(
-            text = "Look in your notes · Steps: 3",
-            isDone = true,
-            isOpen = false,
-            onToggle = {}
+            "Look in your notes · Steps: 3",
+            true,
+            false,
+            {}
         )
     }
 }
@@ -138,5 +138,5 @@ private fun TaskHeaderPreview() {
 @Preview
 @Composable
 private fun TaskLinePreview() {
-    NotekeaPreviewThemes { TaskLine(text = "Read Atomic Habits", times = 3) }
+    NotekeaPreviewThemes { TaskLine("Read Atomic Habits", 3) }
 }

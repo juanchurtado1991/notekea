@@ -19,19 +19,19 @@ fun ImageBitmap.scaledToCover(width: Int, height: Int): ImageBitmap {
     if (scale >= 1f) return this
 
     val size = IntSize(
-        width = (this.width * scale).roundToInt().coerceAtLeast(minimumValue = 1),
-        height = (this.height * scale).roundToInt().coerceAtLeast(minimumValue = 1)
+        (this.width * scale).roundToInt().coerceAtLeast(1),
+        (this.height * scale).roundToInt().coerceAtLeast(1)
     )
 
-    val scaled = ImageBitmap(width = size.width, height = size.height)
+    val scaled = ImageBitmap(size.width, size.height)
 
     Canvas(image = scaled).drawImageRect(
-        image = this,
-        srcOffset = IntOffset.Zero,
-        srcSize = IntSize(width = this.width, height = this.height),
-        dstOffset = IntOffset.Zero,
-        dstSize = size,
-        paint = Paint().apply { filterQuality = FilterQuality.High }
+        this,
+        IntOffset.Zero,
+        IntSize(this.width, this.height),
+        IntOffset.Zero,
+        size,
+        Paint().apply { filterQuality = FilterQuality.High }
     )
 
     return scaled

@@ -47,37 +47,37 @@ import kotlin.test.assertEquals
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PaneEditorsTest : ViewModelTestBase() {
-    private val fixture = EditorViewModels(dispatcher = testDispatcher)
+    private val fixture = EditorViewModels(testDispatcher)
     private val workspaces = FakeWorkspaceStore()
     private val editors by lazy {
-        List(size = Workspace.MAX_PANES) { fixture.create() }
+        List(Workspace.MAX_PANES) { fixture.create() }
     }
 
     @BeforeTest
     fun setUp() {
         listOf(AREPAS, WELCOME).forEach { fixture.store.texts[it] = TEXT }
-        listOf(AREPAS, WELCOME).forEach { fixture.scanner.addNote(file = file(path = it.value)) }
+        listOf(AREPAS, WELCOME).forEach { fixture.scanner.addNote(file(it.value)) }
     }
 
     @Test
     fun `a mention opened in the other pane is selected there`() = runPanesTest { workspace ->
-        val focused = collectFocus(editor = editors[1])
+        val focused = collectFocus(editors[1])
 
         val actions = connectionActions(
-            workspace = workspace,
-            editors = panes(workspace)
+            workspace,
+            panes(workspace)
         ) { setOf(AREPAS, WELCOME) }
 
         actions.onReveal(WELCOME, 2..5)
         runCurrent()
 
         assertEquals(
-            expected = Triple(
+            Triple(
                 1,
-                TextRange(start = 2, end = 6),
+                TextRange(2, 6),
                 1
             ),
-            actual = Triple(
+            Triple(
                 workspace.state.value.workspace.activePane,
                 editors[1].buffer.selection,
                 focused.size
@@ -86,33 +86,32 @@ class PaneEditorsTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a note chosen in the palette takes the keyboard in the pane that shows it`() =
-        runPanesTest { workspace ->
-            val focused = collectFocus(editor = editors[1])
+    fun `a note chosen in the palette takes the keyboard in the pane that shows it`() = runPanesTest { workspace ->
+        val focused = collectFocus(editors[1])
 
-            followSwitcherEffect(
-                effect = QuickSwitcherEffect.OpenNote(path = WELCOME),
-                onReveal = {},
-                editors = panes(workspace),
-                notes = setOf(AREPAS, WELCOME)
-            )
+        followSwitcherEffect(
+            QuickSwitcherEffect.OpenNote(WELCOME),
+            {},
+            panes(workspace),
+            setOf(AREPAS, WELCOME)
+        )
 
-            runCurrent()
+        runCurrent()
 
-            assertEquals(expected = 1, actual = focused.size)
-        }
+        assertEquals(1, focused.size)
+    }
 
     @Test
     fun `a new note goes to the active pane`() = runPanesTest { workspace ->
         assertEquals(
-            expected = editors[0],
-            actual = panes(workspace).of(path = NEW)
+            editors[0],
+            panes(workspace).of(NEW)
         )
     }
 
     private fun panes(workspace: WorkspaceViewModel) = PaneEditors(
-        workspace = workspace,
-        editors = editors
+        workspace,
+        editors
     )
 
     private fun TestScope.collectFocus(editor: EditorViewModel): List<EditorEffect> {
@@ -131,19 +130,19 @@ class PaneEditorsTest : ViewModelTestBase() {
 
     /** Two panes, [AREPAS] in the active one and [WELCOME] in the other, each open in its editor. */
     private fun runPanesTest(body: suspend TestScope.(WorkspaceViewModel) -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         workspaces.workspaces[VAULT] = Workspace(
-            panes = listOf(
-                EditorPane(tabs = listOf(AREPAS), active = 0),
-                EditorPane(tabs = listOf(WELCOME), active = 0)
+            listOf(
+                EditorPane(listOf(AREPAS), 0),
+                EditorPane(listOf(WELCOME), 0)
             ),
-            activePane = 0
+            0
         )
 
         val workspace = workspace()
-        editors[0].onIntent(intent = EditorIntent.OnOpen(path = AREPAS))
-        editors[1].onIntent(intent = EditorIntent.OnOpen(path = WELCOME))
+        editors[0].onIntent(EditorIntent.OnOpen(AREPAS))
+        editors[1].onIntent(EditorIntent.OnOpen(WELCOME))
         runCurrent()
 
         try {
@@ -158,29 +157,29 @@ class PaneEditorsTest : ViewModelTestBase() {
         val contents = FakeNoteContentStore()
 
         val viewModel = WorkspaceViewModel(
-            vaultPath = VAULT,
-            tools = WorkspaceTools(
-                workspaceStore = workspaces,
-                getSidePanel = GetSidePanelUseCase(editorPreferencesStore = preferences),
-                saveSidePanel = SaveSidePanelUseCase(editorPreferencesStore = preferences),
-                getNoteCover = GetNoteCoverUseCase(
-                    noteContentStore = contents,
-                    vaultSettingsReader = FakeVaultSettingsReader()
+            VAULT,
+            WorkspaceTools(
+                workspaces,
+                GetSidePanelUseCase(preferences),
+                SaveSidePanelUseCase(preferences),
+                GetNoteCoverUseCase(
+                    contents,
+                    FakeVaultSettingsReader()
                 ),
-                attachmentStore = FakeAttachmentStore(),
-                dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+                FakeAttachmentStore(),
+                FakeAppDispatchers(testDispatcher)
             )
         )
 
         val tree = listOf(AREPAS, WELCOME)
-            .fold(initial = VaultTree.EMPTY) { tree, path ->
+            .fold(VaultTree.EMPTY) { tree, path ->
                 tree.withNote(
-                    note = NoteEntry(file = file(path = path.value), metadata = NoteMetadata.NONE)
+                    NoteEntry(file(path.value), NoteMetadata.NONE)
                 )
             }
 
         viewModel.onIntent(
-            intent = WorkspaceIntent.OnTreeChange(tree = tree, isLoaded = true)
+            WorkspaceIntent.OnTreeChange(tree, true)
         )
 
         runCurrent()
@@ -190,8 +189,8 @@ class PaneEditorsTest : ViewModelTestBase() {
 
     companion object {
         private const val TEXT = "Some body text"
-        private val AREPAS = RelativePath(value = "Arepas.md")
-        private val NEW = RelativePath(value = "New.md")
-        private val WELCOME = RelativePath(value = "Welcome.md")
+        private val AREPAS = RelativePath("Arepas.md")
+        private val NEW = RelativePath("New.md")
+        private val WELCOME = RelativePath("Welcome.md")
     }
 }

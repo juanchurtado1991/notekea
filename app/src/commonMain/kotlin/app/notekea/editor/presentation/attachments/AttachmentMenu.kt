@@ -42,26 +42,26 @@ internal fun AttachmentMenu(
     onIntent: (EditorIntent) -> Unit
 ) {
     val browser = LocalUriHandler.current
-    val onOpen = view?.let { openOf(view = it, browser = browser, onIntent = onIntent) }
+    val onOpen = view?.let { openOf(it, browser, onIntent) }
     val isFile = view != null && view.kind !in listOf(AttachmentKind.NOTE, AttachmentKind.YOUTUBE)
 
     val open = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.card_menu_open),
+        label = stringResource(Res.string.card_menu_open),
         onClick = { onOpen?.invoke() },
         icon = NotekeaIcons.OpenFile
     ).takeIf { onOpen != null }
 
     val replace = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.card_menu_replace),
+        label = stringResource(Res.string.card_menu_replace),
         onClick = {
-            view?.let { onIntent(EditorIntent.OnAttachmentLocate(embed = it.embed)) }
+            view?.let { onIntent(EditorIntent.OnAttachmentLocate(it.embed)) }
         },
         icon = NotekeaIcons.ReplaceFile
     ).takeIf { isFile }
 
     val title = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.card_menu_title),
-        onClick = { onIntent(EditorIntent.OnPieceEdit(range = card.range)) },
+        label = stringResource(Res.string.card_menu_title),
+        onClick = { onIntent(EditorIntent.OnPieceEdit(card.range)) },
         icon = NotekeaIcons.Rename
     ).takeIf { view?.kind == AttachmentKind.YOUTUBE }
 
@@ -69,16 +69,16 @@ internal fun AttachmentMenu(
         .takeIf { view?.kind == AttachmentKind.IMAGE }
 
     val remove = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.card_menu_remove),
-        onClick = { onIntent(EditorIntent.OnCardRemove(range = card.range)) },
-        icon = NotekeaIcons.Delete,
-        supportingText = stringResource(resource = Res.string.card_menu_remove_hint)
+        stringResource(Res.string.card_menu_remove),
+        { onIntent(EditorIntent.OnCardRemove(card.range)) },
+        NotekeaIcons.Delete,
+        supportingText = stringResource(Res.string.card_menu_remove_hint)
     )
 
     NotekeaMenuButton(
-        icon = NotekeaIcons.More,
-        label = stringResource(resource = Res.string.card_menu),
-        sections = listOf(listOfNotNull(open, replace, title, width), listOf(remove))
+        NotekeaIcons.More,
+        stringResource(Res.string.card_menu),
+        listOf(listOfNotNull(open, replace, title, width), listOf(remove))
             .filter { it.isNotEmpty() },
         takesFocus = false
     )
@@ -95,7 +95,7 @@ private fun openOf(
 
     return when {
         videoId != null -> {
-            { browser.openUri(uri = YouTubeLinks.pageOf(id = videoId)) }
+            { browser.openUri(YouTubeLinks.pageOf(videoId)) }
         }
 
         path == null -> {
@@ -103,11 +103,11 @@ private fun openOf(
         }
 
         view.kind == AttachmentKind.NOTE -> {
-            { onIntent(EditorIntent.OnLinkClick(link = noteLinkOf(path = path))) }
+            { onIntent(EditorIntent.OnLinkClick(noteLinkOf(path))) }
         }
 
         else -> {
-            { onIntent(EditorIntent.OnAttachmentOpen(path = path)) }
+            { onIntent(EditorIntent.OnAttachmentOpen(path)) }
         }
     }
 }
@@ -126,16 +126,16 @@ private fun widthItem(
         null to Res.string.card_menu_width_original
     ).map { (size, label) ->
         NotekeaMenuItem(
-            label = stringResource(resource = label),
-            onClick = { onIntent(EditorIntent.OnEmbedResize(range = card.range, width = size)) },
+            stringResource(label),
+            { onIntent(EditorIntent.OnEmbedResize(card.range, size)) },
             isChecked = size == width
         )
     }
 
     return NotekeaMenuItem(
-        label = stringResource(resource = Res.string.card_menu_width),
-        onClick = {},
-        icon = NotekeaIcons.Width,
+        stringResource(Res.string.card_menu_width),
+        {},
+        NotekeaIcons.Width,
         items = listOf(sizes)
     )
 }
@@ -145,9 +145,9 @@ private fun widthItem(
 private fun AttachmentMenuPreview() {
     NotekeaPreviewThemes {
         AttachmentMenu(
-            card = NoteCard(kind = CardKind.FILE, start = 0, end = 1),
-            view = null,
-            onIntent = {}
+            NoteCard(CardKind.FILE, 0, 1),
+            null,
+            {}
         )
     }
 }

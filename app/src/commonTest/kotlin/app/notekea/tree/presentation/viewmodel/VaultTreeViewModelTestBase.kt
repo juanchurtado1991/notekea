@@ -65,8 +65,8 @@ abstract class VaultTreeViewModelTestBase {
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(dispatcher = testDispatcher)
-        listOf(WELCOME, ROADMAP).forEach { scanner.addNote(file = file(path = it)) }
+        Dispatchers.setMain(testDispatcher)
+        listOf(WELCOME, ROADMAP).forEach { scanner.addNote(file(it)) }
     }
 
     @AfterTest
@@ -74,90 +74,90 @@ abstract class VaultTreeViewModelTestBase {
         Dispatchers.resetMain()
     }
 
-    protected fun path(value: String): RelativePath = RelativePath(value = value)
+    protected fun path(value: String): RelativePath = RelativePath(value)
 
     /** Daily notes over the fakes, at [NOW] for a user two hours east of UTC, where it is already the next day. */
     protected fun newNoteTools(): NewNoteTools = NewNoteTools(
-        createNote = CreateNotes.withoutProperties(operations = operations),
-        applyTemplate = ApplyTemplateUseCase(
-            fillTemplate = FillTemplateUseCase(
-                vaultSettingsReader = vaultSettings,
-                noteContentStore = contents,
-                localCalendar = FakeLocalCalendar(offsetHours = 2),
-                clock = FakeClock(currentTime = Instant.parse(input = NOW))
+        CreateNotes.withoutProperties(operations),
+        ApplyTemplateUseCase(
+            FillTemplateUseCase(
+                vaultSettings,
+                contents,
+                FakeLocalCalendar(2),
+                FakeClock(Instant.parse(NOW))
             ),
-            noteContentStore = contents
+            contents
         ),
-        vaultSettings = vaultSettings,
-        duplicateNote = DuplicateNoteUseCase(
-            noteFileOperations = operations,
-            noteContentStore = contents
+        vaultSettings,
+        DuplicateNoteUseCase(
+            operations,
+            contents
         ),
-        moveEntry = MoveEntryUseCase(noteFileOperations = operations)
+        MoveEntryUseCase(operations)
     )
 
     protected fun dailyNoteTools(): DailyNoteTools = DailyNoteTools(
-        vaultSettings = vaultSettings,
-        openDailyNote = OpenDailyNoteUseCase(
-            vaultSettingsReader = vaultSettings,
-            noteFileOperations = operations,
-            noteContentStore = contents,
-            localCalendar = FakeLocalCalendar(offsetHours = 2),
-            clock = FakeClock(currentTime = Instant.parse(input = NOW))
+        vaultSettings,
+        OpenDailyNoteUseCase(
+            vaultSettings,
+            operations,
+            contents,
+            FakeLocalCalendar(2),
+            FakeClock(Instant.parse(NOW))
         )
     )
 
     protected fun fromTemplate(): VaultTreeIntent = VaultTreeIntent.OnNoteFromTemplate(
-        folder = path(PROJECTS),
-        template = path(MEETING_TEMPLATE),
-        baseName = UNTITLED
+        path(PROJECTS),
+        path(MEETING_TEMPLATE),
+        UNTITLED
     )
 
     protected fun TestScope.rename(viewModel: VaultTreeViewModel, from: String, to: String) {
-        contents.texts.getOrPut(key = path("$to.md")) { "" }
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(from)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = to))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+        contents.texts.getOrPut(path("$to.md")) { "" }
+        viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(from)))
+        viewModel.onIntent(VaultTreeIntent.OnRenameTextChange(to))
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
     }
 
     protected fun runTreeTest(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { block() }
 
     protected fun TestScope.startedViewModel(): VaultTreeViewModel {
         val viewModel = VaultTreeViewModel(
-            vaultPath = VAULT,
-            platformConventions = PreviewPlatformConventions.linux,
-            observeVaultTree = ObserveVaultTreeUseCase(
-                noteScanner = scanner,
-                noteMetadataReader = FakeNoteMetadataReader(),
-                fileWatcher = watcher,
-                noteMetadataCache = FakeNoteMetadataCache()
+            VAULT,
+            PreviewPlatformConventions.linux,
+            ObserveVaultTreeUseCase(
+                scanner,
+                FakeNoteMetadataReader(),
+                watcher,
+                FakeNoteMetadataCache()
             ),
-            flattenTree = FlattenTreeUseCase(naturalNameComparator = NaturalNameComparator()),
-            newNotes = newNoteTools(),
-            createFolder = CreateFolderUseCase(noteFileOperations = operations),
-            renameEntry = RenameEntryUseCase(
-                noteFileOperations = operations,
-                validateFileName = ValidateFileNameUseCase()
+            FlattenTreeUseCase(NaturalNameComparator()),
+            newNoteTools(),
+            CreateFolderUseCase(operations),
+            RenameEntryUseCase(
+                operations,
+                ValidateFileNameUseCase()
             ),
-            trash = trash,
-            fileRevealer = revealer,
+            trash,
+            revealer,
             fileOpener = opener,
             days = dailyNoteTools(),
             bookmarkStore = bookmarkStore,
             updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-                planLinkUpdates = PlanLinkUpdatesUseCase(
-                    noteContentStore = contents,
-                    linkFinder = JetBrainsMarkdownLinkFinder()
+                PlanLinkUpdatesUseCase(
+                    contents,
+                    JetBrainsMarkdownLinkFinder()
                 ),
-                applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
+                ApplyLinkUpdatesUseCase(contents)
             ),
             followLink = FollowLinkUseCase(
-                createNote = CreateNotes.withoutProperties(operations = operations),
-                noteFileOperations = operations,
-                validateFileName = ValidateFileNameUseCase()
+                CreateNotes.withoutProperties(operations),
+                operations,
+                ValidateFileNameUseCase()
             ),
             treePreferencesStore = preferences
         )

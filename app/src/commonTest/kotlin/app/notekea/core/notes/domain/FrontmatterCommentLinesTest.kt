@@ -17,16 +17,16 @@ class FrontmatterCommentLinesTest {
     @Test
     fun `the comment and blank lines under a property stay when it is set or removed`() {
         val header = "---\nstatus: draft\n# --- publishing ---\n\ndate: 2026-01-01\n---\n"
-        val done = PropertyValue.Text(text = "done")
+        val done = PropertyValue.Text("done")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "---\nstatus: done\n# --- publishing ---\n\ndate: 2026-01-01\n---\n",
                 "---\n# --- publishing ---\n\ndate: 2026-01-01\n---\n"
             ),
-            actual = listOf(
-                patch.set(header = header, key = "status", value = done),
-                patch.remove(header = header, key = "status")
+            listOf(
+                patch.set(header, "status", done),
+                patch.remove(header, "status")
             )
         )
     }
@@ -37,20 +37,20 @@ class FrontmatterCommentLinesTest {
         val scalar = "---\nscript: |\n  echo hi\n  # done\ntitle: x\n---\n"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "---\ntags:\n  - a\n  - b\n  # mine\ntitle: x\n---\n",
                 "---\nscript: |\n  echo hi\n  # done\ntitle: y\n---\n"
             ),
-            actual = listOf(
+            listOf(
                 patch.set(
-                    header = list,
-                    key = "tags",
-                    value = PropertyValue.Items(items = listOf("a", "b"))
+                    list,
+                    "tags",
+                    PropertyValue.Items(listOf("a", "b"))
                 ),
                 patch.set(
-                    header = scalar,
-                    key = "title",
-                    value = PropertyValue.Text(text = "y")
+                    scalar,
+                    "title",
+                    PropertyValue.Text("y")
                 )
             )
         )
@@ -62,9 +62,9 @@ class FrontmatterCommentLinesTest {
         val template = "---\ntags:\n  - meeting\ntype: sync\n# from the template\n---\n"
 
         assertEquals(
-            expected = "---\ntags:\n  - work\n  - meeting\n# kept\n\nstatus: draft\ntype: sync\n" +
+            "---\ntags:\n  - work\n  - meeting\n# kept\n\nstatus: draft\ntype: sync\n" +
                 "# from the template\n---\n",
-            actual = merge.merge(noteHeader = note, templateHeader = template)
+            merge.merge(note, template)
         )
     }
 }

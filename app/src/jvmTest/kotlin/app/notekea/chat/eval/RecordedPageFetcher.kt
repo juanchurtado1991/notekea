@@ -20,29 +20,29 @@ internal class RecordedPageFetcher(
 ) : PageFetcher {
     override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> {
         planted[url]?.let { html ->
-            return Outcome.Success(value = FetchedPage(url = url, html = html))
+            return Outcome.Success(FetchedPage(url, html))
         }
 
-        val kept = File(folder, "${keyOf(url = url)}.page")
+        val kept = File(folder, "${keyOf(url)}.page")
 
         if (kept.isFile) {
             val text = kept.readText()
 
             return Outcome.Success(
-                value = FetchedPage(
-                    url = text.substringBefore(delimiter = '\n'),
-                    html = text.substringAfter(delimiter = '\n')
+                FetchedPage(
+                    text.substringBefore('\n'),
+                    text.substringAfter('\n')
                 )
             )
         }
 
-        if (isReplayOnly) return Outcome.Failure(error = ClipError.Offline)
+        if (isReplayOnly) return Outcome.Failure(ClipError.Offline)
 
-        val fetched = real.fetch(url = url)
+        val fetched = real.fetch(url)
 
         if (fetched is Outcome.Success) {
             folder.mkdirs()
-            kept.writeText(text = "${fetched.value.url}\n${fetched.value.html}")
+            kept.writeText("${fetched.value.url}\n${fetched.value.html}")
         }
 
         return fetched
@@ -52,7 +52,7 @@ internal class RecordedPageFetcher(
         .getInstance("SHA-256")
         .digest(url.toByteArray())
         .joinToString(separator = "") { "%02x".format(it) }
-        .take(n = KEY_CHARS)
+        .take(KEY_CHARS)
 
     private companion object {
         const val KEY_CHARS = 32

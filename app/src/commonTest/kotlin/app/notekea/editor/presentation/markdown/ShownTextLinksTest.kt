@@ -13,56 +13,55 @@ class ShownTextLinksTest {
     // The developer's smoke of 2026-12-14: the links of the list the cursor was under did nothing.
     @Test
     fun `a link leads to its note or its address, a heading of this note and plain text nowhere`() {
-        val note =
-            "- [[Riesgos y Factores Críticos]]\n- [[Recipes/Arepas#Dough|the dough]]\n- [[#Top]] and text\n" +
-                "- [site](https://a.b/#c) ![[a.pdf]]\n"
+        val note = "- [[Riesgos y Factores Críticos]]\n- [[Recipes/Arepas#Dough|the dough]]\n- [[#Top]] and text\n" +
+            "- [site](https://a.b/#c) ![[a.pdf]]\n"
 
-        val shown = shown(note = note, marks = ShownMarks.HIDDEN)
+        val shown = shown(note, ShownMarks.HIDDEN)
 
         assertEquals(
-            expected = listOf(
-                wiki(target = "Riesgos y Factores Críticos"),
-                wiki(target = "Recipes/Arepas"),
+            listOf(
+                wiki("Riesgos y Factores Críticos"),
+                wiki("Recipes/Arepas"),
                 null,
                 null,
-                ReadLink.External(uri = "https://a.b/#c"),
-                ReadLink.File(target = "a.pdf")
+                ReadLink.External("https://a.b/#c"),
+                ReadLink.File("a.pdf")
             ),
-            actual = listOf("Riesgos", "the dough", "Top", "text", "site", "a.pdf").map {
+            listOf("Riesgos", "the dough", "Top", "text", "site", "a.pdf").map {
                 linkAt(
-                    shown = shown,
-                    index = shown.text.indexOf(string = it) + 1
+                    shown,
+                    shown.text.indexOf(string = it) + 1
                 )
             }
         )
 
-        val written = shown(note = note, marks = ShownMarks.WRITTEN)
+        val written = shown(note, ShownMarks.WRITTEN)
 
         assertNull(
-            actual = linkAt(
-                shown = written,
-                index = written.text.indexOf(string = "Riesgos") + 1
+            linkAt(
+                written,
+                written.text.indexOf(string = "Riesgos") + 1
             ),
-            message = "In Source a link is text"
+            "In Source a link is text"
         )
     }
 
     @Test
     fun `a link's first and last characters are on it, those beside it are not, and a table cell's names its note`() {
         val shown = shown(
-            note = "see [[Note]]. | [[Recipes/Arepas\\|the arepas]] |\n",
-            marks = ShownMarks.HIDDEN
+            "see [[Note]]. | [[Recipes/Arepas\\|the arepas]] |\n",
+            ShownMarks.HIDDEN
         )
 
-        val first = shown.text.indexOf(string = "Note")
+        val first = shown.text.indexOf("Note")
         val last = first + "Note".length - 1
-        val arepas = shown.text.indexOf(string = "arepas")
-        val note = wiki(target = "Note")
+        val arepas = shown.text.indexOf("arepas")
+        val note = wiki("Note")
 
         assertEquals(
-            expected = listOf(null, note, note, null, wiki(target = "Recipes/Arepas")),
-            actual = listOf(first - 1, first, last, last + 1, arepas).map {
-                linkAt(shown = shown, index = it)
+            listOf(null, note, note, null, wiki("Recipes/Arepas")),
+            listOf(first - 1, first, last, last + 1, arepas).map {
+                linkAt(shown, it)
             }
         )
     }
@@ -71,35 +70,35 @@ class ShownTextLinksTest {
     @Test
     fun `a file in a text is a link that opens it, and a picture is not, with each offset in its place`() {
         val note = "A ![[menu.pdf|The menu]] b ![[photo.png]]"
-        val shown = shown(note = note, marks = ShownMarks.HIDDEN)
-        val end = note.indexOf(string = " b ")
+        val shown = shown(note, ShownMarks.HIDDEN)
+        val end = note.indexOf(" b ")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "A The menu b photo.png",
-                ReadLink.File(target = "menu.pdf"),
+                ReadLink.File("menu.pdf"),
                 null
             ),
-            actual = listOf(
+            listOf(
                 shown.text,
                 linkAt(
-                    shown = shown,
-                    index = shown.text.indexOf(string = "The")
+                    shown,
+                    shown.text.indexOf("The")
                 ),
                 linkAt(
-                    shown = shown,
-                    index = shown.text.indexOf(string = "photo")
+                    shown,
+                    shown.text.indexOf("photo")
                 )
             )
         )
 
         assertEquals(
-            expected = listOf(2, 2, 10, end),
-            actual = listOf(
-                shown.toShown(offset = 2),
-                shown.toShown(offset = note.indexOf(string = "The menu")),
-                shown.toShown(offset = end),
-                shown.toNote(offset = 10)
+            listOf(2, 2, 10, end),
+            listOf(
+                shown.toShown(2),
+                shown.toShown(note.indexOf("The menu")),
+                shown.toShown(end),
+                shown.toNote(10)
             )
         )
     }
@@ -107,33 +106,33 @@ class ShownTextLinksTest {
     @Test
     fun `an address alone is a link, without its brackets, and not twice when it is a link's text`() {
         val shown = shown(
-            note = "- https://a.org.\n- <https://b.org>\n- [https://c.org](https://d.org) `https://e.org`",
-            marks = ShownMarks.HIDDEN
+            "- https://a.org.\n- <https://b.org>\n- [https://c.org](https://d.org) `https://e.org`",
+            ShownMarks.HIDDEN
         )
 
         val links = listOf("a.org", "b.org", "c.org", "e.org").map {
             linkAt(
-                shown = shown,
-                index = shown.text.indexOf(string = it)
+                shown,
+                shown.text.indexOf(it)
             )
         }
 
         assertEquals(
-            expected = listOf("https://a.org", "https://b.org", "https://d.org", null) to
+            listOf("https://a.org", "https://b.org", "https://d.org", null) to
                 "• https://a.org.\n• https://b.org\n• https://c.org https://e.org",
-            actual = links.map { (it as? ReadLink.External)?.uri } to shown.text
+            links.map { (it as? ReadLink.External)?.uri } to shown.text
         )
     }
 
     private fun shown(note: String, marks: ShownMarks): ShownText = ShownTextBuilder().of(
-        note = note,
-        window = TextRange(start = 0, end = note.length),
-        marks = marks
+        note,
+        TextRange(0, note.length),
+        marks
     )
 
-    private fun linkAt(shown: ShownText, index: Int): ReadLink? = shown.linkAt(index = index)?.let {
-        ReadModeLinks().linkOf(written = shown.written(element = it))
+    private fun linkAt(shown: ShownText, index: Int): ReadLink? = shown.linkAt(index)?.let {
+        ReadModeLinks().linkOf(shown.written(it))
     }
 
-    private fun wiki(target: String) = ReadLink.Note(target = target, kind = LinkKind.WIKI)
+    private fun wiki(target: String) = ReadLink.Note(target, LinkKind.WIKI)
 }

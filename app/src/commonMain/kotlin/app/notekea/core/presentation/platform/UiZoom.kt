@@ -34,10 +34,10 @@ fun UiZoom(
     val scale by viewModel.state.collectAsState()
 
     ZoomedContent(
-        scale = scale,
-        platformConventions = platformConventions,
-        onIntent = viewModel::onIntent,
-        content = content
+        scale,
+        platformConventions,
+        viewModel::onIntent,
+        content
     )
 }
 
@@ -48,33 +48,33 @@ private fun ZoomedContent(
     onIntent: (UiZoomIntent) -> Unit,
     content: @Composable () -> Unit
 ) {
-    WindowShortcut(shortcut = platformConventions.zoomInShortcut) {
+    WindowShortcut(platformConventions.zoomInShortcut) {
         onIntent(UiZoomIntent.OnLarger)
     }
 
-    WindowShortcut(shortcut = platformConventions.zoomOutShortcut) {
+    WindowShortcut(platformConventions.zoomOutShortcut) {
         onIntent(UiZoomIntent.OnSmaller)
     }
 
-    WindowShortcut(shortcut = platformConventions.zoomResetShortcut) {
+    WindowShortcut(platformConventions.zoomResetShortcut) {
         onIntent(UiZoomIntent.OnReset)
     }
 
     val system = LocalDensity.current
 
     val resetHint = platformConventions.zoomResetShortcut.label(
-        operatingSystem = platformConventions.operatingSystem
+        platformConventions.operatingSystem
     )
 
     CompositionLocalProvider(
         LocalDensity provides Density(
-            density = system.density * scale,
-            fontScale = system.fontScale
+            system.density * scale,
+            system.fontScale
         ),
         LocalUiZoom provides UiZoomState(
-            scale = scale,
-            onReset = { onIntent(UiZoomIntent.OnReset) },
-            resetHint = resetHint
+            scale,
+            { onIntent(UiZoomIntent.OnReset) },
+            resetHint
         ),
         content = content
     )
@@ -88,9 +88,9 @@ val LocalUiZoom = staticCompositionLocalOf { UiZoomState() }
 private fun UiZoomPreview() {
     NotekeaPreviewThemes {
         ZoomedContent(
-            scale = UiZoomLevels.MAX,
-            platformConventions = PreviewPlatformConventions.linux,
-            onIntent = {}
-        ) { Text(text = PREVIEW_TEXT) }
+            UiZoomLevels.MAX,
+            PreviewPlatformConventions.linux,
+            {}
+        ) { Text(PREVIEW_TEXT) }
     }
 }

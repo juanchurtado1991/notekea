@@ -34,26 +34,26 @@ fun NotekeaSettingsRow(
     control: @Composable () -> Unit = {}
 ) {
     Row(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = ROW_MIN_HEIGHT_DP.dp)
             .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingS
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingS
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(weight = 1f)) {
+        Column(Modifier.weight(1f)) {
             Text(
-                text = label,
+                label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             detail?.let {
                 Text(
-                    text = it,
+                    it,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -69,9 +69,9 @@ fun NotekeaSettingsRow(
 private fun NotekeaSettingsRowPreview() {
     NotekeaPreviewThemes {
         NotekeaSettingsRow(
-            label = PREVIEW_LABEL,
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            detail = PREVIEW_DETAIL
+            PREVIEW_LABEL,
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            PREVIEW_DETAIL
         )
     }
 }

@@ -27,50 +27,50 @@ class DocumentViewerViewModel(
     private val fileOpener: FileOpener,
     private val dispatchers: AppDispatchers
 ) : BaseViewModel<DocumentViewerState, DocumentViewerIntent, Nothing>(
-    initialState = DocumentViewerState(
-        name = path.name,
-        format = DocumentFormat.of(path = path)
-    )
-) {
+        DocumentViewerState(
+            path.name,
+            DocumentFormat.of(path)
+        )
+    ) {
     private var text: DocumentText? = null
     private val drawing = mutableSetOf<Int>()
 
     init {
-        launchGuarded(onError = ::showLoadFailure) { load() }
+        launchGuarded(::showLoadFailure) { load() }
     }
 
     override fun handleIntent(intent: DocumentViewerIntent) {
         when (intent) {
             is DocumentViewerIntent.OnReveal -> {
                 launchLogged(
-                    message = FAILED_MESSAGE,
-                    severity = Severity.Warn
-                ) { reveal(range = intent.range, count = intent.count) }
+                    FAILED_MESSAGE,
+                    Severity.Warn
+                ) { reveal(intent.range, intent.count) }
             }
 
             is DocumentViewerIntent.OnPageShown -> {
-                draw(page = intent.page)
+                draw(intent.page)
             }
 
             DocumentViewerIntent.OnHidden -> {
                 reduce { it.copy(pages = emptyMap()) }
-                pdfPages.release(vaultPath = vaultPath, path = path)
+                pdfPages.release(vaultPath, path)
             }
 
             DocumentViewerIntent.OnOpenInApp -> {
                 launchLogged(
-                    message = FAILED_MESSAGE,
-                    severity = Severity.Warn
-                ) { fileOpener.open(vaultPath = vaultPath, path = path) }
+                    FAILED_MESSAGE,
+                    Severity.Warn
+                ) { fileOpener.open(vaultPath, path) }
             }
         }
     }
 
     private suspend fun load() {
-        val read = reader.read(vaultPath = vaultPath, path = path)
+        val read = reader.read(vaultPath, path)
 
         val pageCount = if (state.value.format?.isPaged == true) {
-            pdfPages.count(vaultPath = vaultPath, path = path).valueOrNull() ?: 0
+            pdfPages.count(vaultPath, path).valueOrNull() ?: 0
         } else {
             0
         }
@@ -82,7 +82,7 @@ class DocumentViewerViewModel(
                 reduce {
                     it.copy(
                         isLoading = false,
-                        blocks = DocumentBlock.of(text = read.value.text),
+                        blocks = DocumentBlock.of(read.value.text),
                         pageCount = pageCount
                     )
                 }
@@ -94,7 +94,7 @@ class DocumentViewerViewModel(
             }
         }
 
-        state.value.shown?.let { reveal(range = it.range, count = it.count) }
+        state.value.shown?.let { reveal(it.range, it.count) }
     }
 
     private suspend fun reveal(range: IntRange, count: Int) {
@@ -104,7 +104,7 @@ class DocumentViewerViewModel(
             return reduce {
                 it.copy(
                     shown = ShownPassage(
-                        range = range,
+                        range,
                         page = null,
                         marks = emptyList(),
                         count = count
@@ -114,22 +114,23 @@ class DocumentViewerViewModel(
         }
 
         val page = read
-            .partAt(offset = range.first)
+            .partAt(range.first)
             ?.number
             ?.minus(1)
 
         val passage = read.text.substring(
-            range.first.coerceAtLeast(minimumValue = 0),
-            (range.last + 1).coerceAtMost(maximumValue = read.text.length)
+            range.first.coerceAtLeast(0),
+            (range.last + 1).coerceAtMost(read.text.length)
         )
 
-        val marks = page?.let {
-            pdfPages.marks(vaultPath = vaultPath, path = path, page = it, passage = passage)
-        }.orEmpty()
+        val marks = page
+            ?.let {
+                pdfPages.marks(vaultPath, path, it, passage)
+            }.orEmpty()
 
         reduce {
             it.copy(
-                shown = ShownPassage(range = range, page = page, marks = marks, count = count)
+                shown = ShownPassage(range, page = page, marks = marks, count = count)
             )
         }
     }
@@ -138,10 +139,10 @@ class DocumentViewerViewModel(
         val isDrawn = page in state.value.pages || !drawing.add(page)
         if (isDrawn) return
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             // A page whose drawing throws leaves [drawing], so it is drawn again when asked.
             try {
-                render(page = page)
+                render(page)
             } finally {
                 drawing -= page
             }
@@ -150,13 +151,13 @@ class DocumentViewerViewModel(
 
     private suspend fun render(page: Int) {
         val png = pdfPages.render(
-            vaultPath = vaultPath,
-            path = path,
-            page = page,
-            scale = PAGE_SCALE
+            vaultPath,
+            path,
+            page,
+            PAGE_SCALE
         )
 
-        val image = png.valueOrNull()?.let { decodedImage(bytes = it, dispatcher = dispatchers.io) }
+        val image = png.valueOrNull()?.let { decodedImage(it, dispatchers.io) }
 
         reduce { current ->
             // Only the pages near the one read stay drawn, so a long PDF does not fill the memory.
@@ -174,19 +175,19 @@ class DocumentViewerViewModel(
 
     // A document whose reading throws shows its error, not the spinner for good.
     private fun showLoadFailure(throwable: Throwable) {
-        logger.w(throwable = throwable) { FAILED_MESSAGE }
+        logger.w(throwable) { FAILED_MESSAGE }
 
         reduce {
             it.copy(
                 isLoading = false,
-                error = DocumentError.Unreadable(message = throwable.message.orEmpty())
+                error = DocumentError.Unreadable(throwable.message.orEmpty())
             )
         }
     }
 
     override fun onCleared() {
         // A large PDF is not kept in memory once its tab is closed.
-        pdfPages.release(vaultPath = vaultPath, path = path)
+        pdfPages.release(vaultPath, path)
         super.onCleared()
     }
 

@@ -25,8 +25,7 @@ private const val PREVIEW_ARCHIVE = "Archive"
 private const val PREVIEW_FOLDER = "Projects/Notekea"
 private const val PREVIEW_LOCATE = "Locate…"
 private const val PREVIEW_MISSING = "Folder not found"
-private const val PREVIEW_LONG_TITLE =
-    "A very long note title that does not fit in the list and gets ellipsized"
+private const val PREVIEW_LONG_TITLE = "A very long note title that does not fit in the list and gets ellipsized"
 private const val PREVIEW_MEETING = "Meeting with Ana"
 private const val PREVIEW_PRICING = "Pricing ideas"
 private const val PREVIEW_WIDTH_DP = 360
@@ -50,37 +49,36 @@ fun NotekeaListItem(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth().focusBorder(
-            color = colors.primary,
-            shape = MaterialTheme.shapes.small
+        modifier.fillMaxWidth().focusBorder(
+            colors.primary,
+            MaterialTheme.shapes.small
         ),
-        shape = MaterialTheme.shapes.small,
-        color = if (selected) colors.primaryContainer else colors.surface,
-        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface
+        MaterialTheme.shapes.small,
+        if (selected) colors.primaryContainer else colors.surface,
+        if (selected) colors.onPrimaryContainer else colors.onSurface
     ) {
         Row(
-            modifier = Modifier
+            Modifier
                 .clickable(
                     enabled = enabled,
                     onClickLabel = onClickLabel,
                     role = Role.Button,
                     onClick = onClick
-                )
-                .padding(
-                    horizontal = NotekeaDimensions.SpacingM,
-                    vertical = NotekeaDimensions.SpacingS
+                ).padding(
+                    NotekeaDimensions.SpacingM,
+                    NotekeaDimensions.SpacingS
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ListItemTexts(
-                title = title,
-                enabled = enabled,
-                modifier = Modifier.weight(weight = 1f),
-                supportingText = supportingText
+                title,
+                enabled,
+                Modifier.weight(1f),
+                supportingText
             )
 
             trailingContent?.let {
-                Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingM))
+                Spacer(Modifier.width(NotekeaDimensions.SpacingM))
                 it()
             }
         }
@@ -96,9 +94,9 @@ private fun ListItemTexts(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Column(modifier = modifier) {
+    Column(modifier) {
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.bodyMedium,
             color = if (enabled) LocalContentColor.current else colors.onSurfaceVariant,
             maxLines = 1,
@@ -107,7 +105,7 @@ private fun ListItemTexts(
 
         supportingText?.let {
             Text(
-                text = it,
+                it,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -121,27 +119,27 @@ private fun ListItemTexts(
 @Composable
 private fun NotekeaListItemPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaListItem(
-                title = PREVIEW_PRICING,
-                onClick = {},
+                PREVIEW_PRICING,
+                {},
                 supportingText = PREVIEW_FOLDER,
                 selected = true
             )
 
-            NotekeaListItem(title = PREVIEW_MEETING, onClick = {}, supportingText = PREVIEW_FOLDER)
+            NotekeaListItem(PREVIEW_MEETING, {}, supportingText = PREVIEW_FOLDER)
 
-            NotekeaListItem(title = PREVIEW_LONG_TITLE, onClick = {})
+            NotekeaListItem(PREVIEW_LONG_TITLE, {})
 
             NotekeaListItem(
-                title = PREVIEW_ARCHIVE,
-                onClick = {},
+                PREVIEW_ARCHIVE,
+                {},
                 supportingText = PREVIEW_MISSING,
                 enabled = false,
                 trailingContent = {
                     NotekeaButton(
-                        text = PREVIEW_LOCATE,
-                        onClick = {},
+                        PREVIEW_LOCATE,
+                        {},
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }

@@ -34,12 +34,12 @@ fun NotekeaScrollArea(
     content: @Composable () -> Unit
 ) {
     Layout(
-        content = {
+        {
             content()
-            NotekeaScrollbar(state = state)
+            NotekeaScrollbar(state)
         },
-        modifier = modifier,
-        measurePolicy = ScrollAreaMeasurePolicy
+        modifier,
+        ScrollAreaMeasurePolicy
     )
 }
 
@@ -55,13 +55,13 @@ fun NotekeaLazyScrollArea(
     content: @Composable () -> Unit
 ) {
     Layout(
-        content = {
+        {
             content()
-            NotekeaLazyScrollbar(state = state)
+            NotekeaLazyScrollbar(state)
         },
-        modifier = modifier,
-        measurePolicy = remember(contentHeight) {
-            contentHeight?.let { KnownHeightMeasurePolicy(height = it) } ?: ScrollAreaMeasurePolicy
+        modifier,
+        remember(contentHeight) {
+            contentHeight?.let { KnownHeightMeasurePolicy(it) } ?: ScrollAreaMeasurePolicy
         }
     )
 }
@@ -73,11 +73,11 @@ private fun NotekeaScrollAreaPreview() {
         val state = rememberScrollState()
 
         NotekeaScrollArea(
-            state = state,
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            state,
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
-            Column(modifier = Modifier.verticalScroll(state = state)) {
-                repeat(times = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
+            Column(Modifier.verticalScroll(state)) {
+                repeat(PREVIEW_ROWS) { Text(PREVIEW_ROW + it) }
             }
         }
     }
@@ -90,11 +90,11 @@ private fun NotekeaLazyScrollAreaPreview() {
         val state = rememberLazyListState()
 
         NotekeaLazyScrollArea(
-            state = state,
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            state,
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             LazyColumn(state = state) {
-                items(count = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
+                items(PREVIEW_ROWS) { Text(PREVIEW_ROW + it) }
             }
         }
     }

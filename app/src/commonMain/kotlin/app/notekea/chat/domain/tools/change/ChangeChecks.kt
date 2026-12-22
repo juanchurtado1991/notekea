@@ -28,8 +28,8 @@ internal object ChangeChecks {
 
     // `{"value": 2}`, `{ "priority" : "high" }`: an object around the value a broken call wrote.
     private val OBJECT = Regex(
-        pattern = "^\\{\\s*[\"']?[^\"'{}:]+[\"']?\\s*:\\s*(.*?)\\s*}$",
-        option = RegexOption.DOT_MATCHES_ALL
+        "^\\{\\s*[\"']?[^\"'{}:]+[\"']?\\s*:\\s*(.*?)\\s*}$",
+        RegexOption.DOT_MATCHES_ALL
     )
 
     /**
@@ -38,7 +38,7 @@ internal object ChangeChecks {
      */
     fun writtenOf(text: String): String {
         val inner = OBJECT
-            .matchEntire(input = text.trim())
+            .matchEntire(text.trim())
             ?.groupValues
             ?.get(index = 1) ?: text
 
@@ -59,27 +59,42 @@ internal object ChangeChecks {
             }
         }
 
-        is ActionProblem.UnknownNote -> "no note is named \"${problem.name}\""
+        is ActionProblem.UnknownNote -> {
+            "no note is named \"${problem.name}\""
+        }
 
-        is ActionProblem.UnknownFolder -> "no folder is named \"${problem.name}\""
+        is ActionProblem.UnknownFolder -> {
+            "no folder is named \"${problem.name}\""
+        }
 
-        is ActionProblem.SharedName ->
+        is ActionProblem.SharedName -> {
             "${problem.paths.size} notes or folders are named \"${problem.name}\": " +
                 "${problem.paths.joinToString()}; write the whole path of the one the task means"
+        }
 
-        is ActionProblem.PageUnread ->
+        is ActionProblem.PageUnread -> {
             "the page \"${problem.url}\" was not read in this turn: fetch it first, then write from it"
+        }
 
-        is ActionProblem.TooManyNotes ->
+        is ActionProblem.TooManyNotes -> {
             "it names ${problem.count} notes, more than the ${problem.most} one change takes"
+        }
 
-        is ActionProblem.Exists -> "a note \"${nameOf(path = problem.path)}\" is already there"
+        is ActionProblem.Exists -> {
+            "a note \"${nameOf(problem.path)}\" is already there"
+        }
 
-        is ActionProblem.UnknownTask -> "no open task of the note reads \"${problem.text}\""
+        is ActionProblem.UnknownTask -> {
+            "no open task of the note reads \"${problem.text}\""
+        }
 
-        is ActionProblem.UnknownLine -> "no one line of the note reads \"${problem.text}\""
+        is ActionProblem.UnknownLine -> {
+            "no one line of the note reads \"${problem.text}\""
+        }
 
-        else -> "the vault cannot take it as written"
+        else -> {
+            "the vault cannot take it as written"
+        }
     }
 
     /**
@@ -92,12 +107,12 @@ internal object ChangeChecks {
         // Only a change of a note's text: a chart is moved, renamed, linked or trashed as a file.
         if (kind !in TEXT_CHANGES) return null
 
-        val name = named.trim().removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
+        val name = named.trim().removeSuffix(ChartFile.EXTENSION).lowercase()
 
         val chart = (context.notes.map { it.file.path } + context.charts)
             .filter { it.isChart }
             .firstOrNull {
-                name == bareOf(chart = it).lowercase() || name == titleOf(chart = it).lowercase()
+                name == bareOf(it).lowercase() || name == titleOf(it).lowercase()
             }
             ?: return null
 
@@ -108,17 +123,17 @@ internal object ChangeChecks {
             .orEmpty()
 
         return "\"$named\" is a chart, not a note: a chart is changed by calling make_chart again with its " +
-            "title \"${titleOf(chart = chart)}\"$folder, the whole chart written with the change. No note is changed."
+            "title \"${titleOf(chart)}\"$folder, the whole chart written with the change. No note is changed."
     }
 
     // The chart's path without its extension, as a name given with its folder writes it.
     private fun bareOf(
         chart: RelativePath
-    ): String = chart.value.dropLast(n = ChartFile.EXTENSION.length)
+    ): String = chart.value.dropLast(ChartFile.EXTENSION.length)
 
     private fun titleOf(
         chart: RelativePath
-    ): String = chart.name.dropLast(n = ChartFile.EXTENSION.length)
+    ): String = chart.name.dropLast(ChartFile.EXTENSION.length)
 
     // The changes of a note's text, the ones a chart takes only drawn again.
     private val TEXT_CHANGES = setOf(
@@ -137,7 +152,7 @@ internal object ChangeChecks {
      */
     fun notTemplate(step: PlannedStep, context: ToolContext, isAsked: Boolean): String? {
         val template = step[ActionField.TEMPLATE] ?: return null
-        val isFine = isAsked || isTemplate(name = template, context = context)
+        val isFine = isAsked || isTemplate(template, context)
         if (isFine) return null
 
         return "\"$template\" is no template: create_note copies a template into the new note. When the task says " +
@@ -148,7 +163,7 @@ internal object ChangeChecks {
     /** Whether [name] is a note of the vault's templates folder. */
     fun isTemplate(name: String, context: ToolContext): Boolean = context
         .noteNamed(name = name)
-        ?.let { context.isTemplate(path = it) } == true
+        ?.let { context.isTemplate(it) } == true
 
     /**
      * A change the vault cannot take, said before the card: a new note where one is, a task no open task of the note
@@ -161,28 +176,28 @@ internal object ChangeChecks {
         tool: String
     ): String? = when (checked.kind) {
         ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES -> {
-            existing(step = checked, context = context, tool = tool)
+            existing(checked, context, tool)
         }
 
         ActionKind.COMPLETE_TASK -> {
-            unmatched(step = checked, before = before, context = context)
+            unmatched(checked, before, context)
         }
 
         ActionKind.TRASH -> {
-            manyTrashed(step = checked, before = before, context = context)
+            manyTrashed(checked, before, context)
         }
 
         ActionKind.SET_PROPERTY -> {
-            FollowedValue.unasked(step = checked, context = context)
-                ?: HeldAlready.unneeded(step = checked, before = before, context = context)
+            FollowedValue.unasked(checked, context)
+                ?: HeldAlready.unneeded(checked, before, context)
         }
 
         ActionKind.ADD_TAG -> {
-            HeldAlready.unneeded(step = checked, before = before, context = context)
+            HeldAlready.unneeded(checked, before, context)
         }
 
         else -> {
-            PointedNote.unpointed(step = checked, before = before, context = context)
+            PointedNote.unpointed(checked, before, context)
         }
     }
 
@@ -210,29 +225,28 @@ internal object ChangeChecks {
     // own source is [WrittenOverItself]'s to tell.
     private fun existing(step: ActionStep, context: ToolContext, tool: String): String? {
         val name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
-        val path = (step.newNoteFolder ?: RelativePath.ROOT).child(name = name)
+        val path = (step.newNoteFolder ?: RelativePath.ROOT).child(name)
 
         val there = context.notes.firstOrNull { note ->
             val file = note.file.path
             val isSource = file in step.notes
-            val isHere = file.value.equals(other = path.value, ignoreCase = true)
-            val isNamed = file.name.equals(other = name, ignoreCase = true)
+            val isHere = file.value.equals(path.value, true)
+            val isNamed = file.name.equals(name, true)
 
-            val isLast =
-                file.bare() in context.lastNotes || file.nameWithoutExtension in context.lastNotes
+            val isLast = file.bare() in context.lastNotes || file.nameWithoutExtension in context.lastNotes
 
-            val isTemplate = context.isTemplate(path = file)
+            val isTemplate = context.isTemplate(file)
 
             !isSource && (
                 isHere || (
                     isNamed &&
                         isLast &&
                         !isTemplate
-                    )
                 )
+            )
         } ?: return null
 
-        return "A note \"${nameOf(path = there.file.path)}\" is already there. To change it, use append, add_task " +
+        return "A note \"${nameOf(there.file.path)}\" is already there. To change it, use append, add_task " +
             "or set_property on it; for a new note, call $tool with another title."
     }
 
@@ -243,28 +257,31 @@ internal object ChangeChecks {
     ): String? {
         val note = step.notes.firstOrNull() ?: return null
 
-        val tasks = TaskMatch.tasksOf(note = note, notes = context.notes, before = before)
+        val tasks = TaskMatch.tasksOf(note, context.notes, before)
         val wanted = step.text.orEmpty()
 
         val open = tasks
             .filterNot {
                 it.isDone || it.text.isBlank()
-            }
-            .take(n = MOST_TASKS)
+            }.take(n = MOST_TASKS)
             .joinToString(separator = "\n") { "- ${it.text.trim()}" }
             .ifEmpty { "(none)" }
 
-        return when (val match = TaskMatch.of(tasks = tasks, wanted = wanted)) {
-            is TaskMatch.One -> null
+        return when (val match = TaskMatch.of(tasks, wanted)) {
+            is TaskMatch.One -> {
+                null
+            }
 
-            is TaskMatch.Several ->
-                "${match.texts.size} open tasks of ${nameOf(path = note)} read like \"$wanted\":\n" +
-                    match.texts.joinToString(separator = "\n") { "- $it" } +
+            is TaskMatch.Several -> {
+                "${match.texts.size} open tasks of ${nameOf(note)} read like \"$wanted\":\n" +
+                    match.texts.joinToString("\n") { "- $it" } +
                     "\nCall complete_task with the one the task means, or ask_user when it does not say."
+            }
 
-            TaskMatch.None ->
-                "No open task of ${nameOf(path = note)} reads like \"$wanted\". Its open tasks:\n$open\n" +
+            TaskMatch.None -> {
+                "No open task of ${nameOf(note)} reads like \"$wanted\". Its open tasks:\n$open\n" +
                     "Call complete_task with one of them as written, or say the task is not there."
+            }
         }
     }
 
@@ -278,9 +295,9 @@ internal object ChangeChecks {
         changes: List<PlannedStep>
     ): PlannedStep? = changes.lastOrNull { earlier ->
         val isAlike = earlier.kind == step.kind && earlier.fields == step.fields
-        val notes = namedOf(step = step)
-        val others = namedOf(step = earlier)
-        val isNested = notes.containsAll(elements = others) || others.containsAll(elements = notes)
+        val notes = namedOf(step)
+        val others = namedOf(earlier)
+        val isNested = notes.containsAll(others) || others.containsAll(notes)
 
         // A new note is its title where it goes: written again, one note would be proposed over and over; made empty
         // then written, the second would fail as it is there. "Notes" in Projects and "Notes" in Archive are two notes.
@@ -290,7 +307,7 @@ internal object ChangeChecks {
             earlier.kind in NEW_NOTES &&
                 step.kind in NEW_NOTES &&
                 isWrittenOver &&
-                isSamePlace(one = earlier, other = step)
+                isSamePlace(earlier, step)
 
         // A change naming no note is the open note's, never one inside another's list: "this note and Ideas" set
         // twice had the second take the first's place, and the open note was left out (the code review of 2026-12-11).
@@ -302,12 +319,11 @@ internal object ChangeChecks {
 
         isSameNewNote ||
             isRenoted ||
-            isRewritten(earlier = earlier, step = step)
+            isRewritten(earlier, step)
     }
 
     // The notes [step] names, in its list or as its one note.
-    private fun namedOf(step: PlannedStep): Set<String> =
-        (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
+    private fun namedOf(step: PlannedStep): Set<String> = (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
 
     // Text added to a note again, starting as it did: the same text written over, not appended once more. Or a note
     // written again whole once more: beside the first, it would find the note changed at Do it. The last takes its
@@ -316,14 +332,14 @@ internal object ChangeChecks {
         val isSameKind = earlier.kind == step.kind
 
         val isSameNote = isSameNote(
-            one = earlier[ActionField.NOTE],
-            other = step[ActionField.NOTE]
+            earlier[ActionField.NOTE],
+            step[ActionField.NOTE]
         )
 
         val isSameStart = startOf(earlier) == startOf(step)
 
         val isWrittenOver = when (step.kind) {
-            ActionKind.APPEND_TEXT -> isSameStart || isRepeated(one = earlier, other = step)
+            ActionKind.APPEND_TEXT -> isSameStart || isRepeated(earlier, step)
             ActionKind.REWRITE_NOTE -> true
             else -> false
         }
@@ -337,16 +353,16 @@ internal object ChangeChecks {
     // worded twice. Rows, tasks and links are items of their own.
     private fun isRepeated(one: PlannedStep, other: PlannedStep): Boolean {
         val isProse = listOf(one, other).none { step ->
-            hasItems(text = step[ActionField.TEXT].orEmpty())
+            hasItems(step[ActionField.TEXT].orEmpty())
         }
 
         if (!isProse) return false
 
         val (shorter, longer) = listOf(one, other)
-            .map { wordsOf(step = it) }
+            .map { wordsOf(it) }
             .sortedBy { it.size }
 
-        val shared = shorter.count(predicate = longer::contains)
+        val shared = shorter.count(longer::contains)
 
         return shorter.size >= REPEATED_WORDS &&
             shared * REPEATED_PARTS >= shorter.size * REPEATED_SHARE
@@ -364,7 +380,7 @@ internal object ChangeChecks {
         val names = listOf(one, other).map {
             it
                 ?.trim()
-                ?.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+                ?.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
                 ?.lowercase() ?: return false
         }
 
@@ -372,7 +388,7 @@ internal object ChangeChecks {
             '/' in it
         }
 
-        val keys = if (isFoldered) names else names.map { it.substringAfterLast(delimiter = '/') }
+        val keys = if (isFoldered) names else names.map { it.substringAfterLast('/') }
         return keys[0] == keys[1]
     }
 
@@ -386,7 +402,7 @@ internal object ChangeChecks {
             ?.lowercase() ?: return null
 
         return LABEL
-            .find(input = line)
+            .find(line)
             ?.groupValues
             ?.get(index = 1) ?: line
     }
@@ -394,8 +410,8 @@ internal object ChangeChecks {
     // The same title, in the same folder or with one of them naming none.
     private fun isSamePlace(one: PlannedStep, other: PlannedStep): Boolean {
         val isSameTitle = one[ActionField.TITLE].equals(
-            other = other[ActionField.TITLE],
-            ignoreCase = true
+            other[ActionField.TITLE],
+            true
         )
 
         val folders = listOf(one, other).mapNotNull { step ->
@@ -410,7 +426,7 @@ internal object ChangeChecks {
         val title = step[ActionField.TITLE]
 
         val isWritten = step.kind == ActionKind.CREATE_NOTE && context.work.changes.any { other ->
-            val isSame = other[ActionField.TITLE].equals(other = title, ignoreCase = true)
+            val isSame = other[ActionField.TITLE].equals(title, true)
             other.kind == ActionKind.WRITE_FROM_NOTES && isSame
         }
 
@@ -420,12 +436,11 @@ internal object ChangeChecks {
     private fun nameOf(path: RelativePath): String = path.bare()
 
     // A chart called again by its title is that chart written again, not a new chart each call.
-    private val NEW_NOTES =
-        setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
+    private val NEW_NOTES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
 
     // A label of three words or more, its colon then a space: never a link's "https:", a time's "10:30", a date
     // or a "Note:", whose lines are each their own.
-    private val LABEL = Regex(pattern = "^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
+    private val LABEL = Regex("^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
 
     private const val REPEATED_WORDS = 6
     private const val REPEATED_LETTERS = 4
@@ -441,10 +456,10 @@ internal object ChangeChecks {
                 isTableRow || isTask
             }
         } ||
-            MarkdownPatterns.LINK.containsMatchIn(input = text) ||
-            MarkdownSyntax.opensWikiLink(text = text) ||
+            MarkdownPatterns.LINK.containsMatchIn(text) ||
+            MarkdownSyntax.opensWikiLink(text) ||
             ADDRESS in text
 
     private const val ADDRESS = "://"
-    private val REPEATED_WORD = Regex(pattern = "\\p{L}+")
+    private val REPEATED_WORD = Regex("\\p{L}+")
 }

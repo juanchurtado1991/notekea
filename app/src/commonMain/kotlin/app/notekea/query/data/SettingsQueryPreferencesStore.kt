@@ -16,25 +16,25 @@ class SettingsQueryPreferencesStore(
     private val dispatchers: AppDispatchers
 ) : QueryPreferencesStore {
     override suspend fun read(vaultPath: String): VaultQuery = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
-        val text = settings.getStringOrNull(key = keyOf(vaultPath = vaultPath)).orEmpty()
+        val text = settings.getStringOrNull(keyOf(vaultPath)).orEmpty()
         (queryYaml.read(text = text) as? QueryParse.Valid)?.query ?: VaultQuery()
     }
 
     override suspend fun write(
         vaultPath: String,
         query: VaultQuery
-    ) = withContext(context = dispatchers.io) {
+    ) = withContext(dispatchers.io) {
         settings.putString(
-            key = keyOf(vaultPath = vaultPath),
-            value = queryYaml.write(query = query)
+            keyOf(vaultPath),
+            queryYaml.write(query)
         )
     }
 
     private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        prefix = KEY_PREFIX,
-        vaultPath = vaultPath
+        KEY_PREFIX,
+        vaultPath
     )
 
     private companion object {

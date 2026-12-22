@@ -15,14 +15,14 @@ class FileStructureTest : ArchitectureTestBase() {
             .classes()
             .filter { koClass ->
                 koClass.objects(includeNested = false).any { it.hasCompanionModifier }
-            }
-            .assertTrue(
+            }.assertTrue(
                 additionalMessage = "GUIDELINES.md §2: move the companion object to the end of the class"
             ) {
-                val lastDeclaration = it.declarations(
-                    includeNested = false,
-                    includeLocal = false
-                ).lastOrNull()
+                val lastDeclaration = it
+                    .declarations(
+                        false,
+                        false
+                    ).lastOrNull()
 
                 lastDeclaration is KoObjectDeclaration && lastDeclaration.hasCompanionModifier
             }
@@ -34,10 +34,9 @@ class FileStructureTest : ArchitectureTestBase() {
             .files
             .filter {
                 topLevelTypeCount(file = it) > 0
-            }
-            .assertFalse(
+            }.assertFalse(
                 additionalMessage = "GUIDELINES.md §2: move constants into the companion object"
-            ) { it.properties(includeNested = false).isNotEmpty() }
+            ) { it.properties(false).isNotEmpty() }
     }
 
     @Test
@@ -46,14 +45,14 @@ class FileStructureTest : ArchitectureTestBase() {
             .files
             .filter {
                 topLevelTypeCount(file = it) > 0
-            }
-            .assertFalse(
+            }.assertFalse(
                 additionalMessage = "GUIDELINES.md §2: move utilities to their own file"
             ) { file ->
-                file.functions(
-                    includeNested = false,
-                    includeLocal = false
-                ).any { !it.hasPrivateModifier }
+                file
+                    .functions(
+                        includeNested = false,
+                        includeLocal = false
+                    ).any { !it.hasPrivateModifier }
             }
     }
 
@@ -72,7 +71,7 @@ class FileStructureTest : ArchitectureTestBase() {
             .scopeFromModule(moduleName = TEST_BUDDY_MODULE_NAME)
             .files
             .assertFalse(
-                additionalMessage = "qa/AUTO_TEST.md: Test Buddy stays ready to be a standalone SDK"
+                additionalMessage = "Test Buddy stays ready to be a standalone SDK"
             ) { file ->
                 val isNotekeaPackage = file
                     .packagee
@@ -80,7 +79,7 @@ class FileStructureTest : ArchitectureTestBase() {
                     ?.startsWith(prefix = APP_PACKAGE_PREFIX) == true
 
                 isNotekeaPackage ||
-                    file.imports.any { it.name.startsWith(prefix = APP_PACKAGE_PREFIX) }
+                    file.imports.any { it.name.startsWith(APP_PACKAGE_PREFIX) }
             }
     }
 }

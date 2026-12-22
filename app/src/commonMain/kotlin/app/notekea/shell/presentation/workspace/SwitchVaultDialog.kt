@@ -33,13 +33,13 @@ internal fun SwitchVaultDialog(
     onDismiss: () -> Unit
 ) {
     NotekeaConfirmDialog(
-        title = stringResource(resource = Res.string.switch_vault_title),
-        message = stringResource(Res.string.switch_vault_message, vaultName),
-        confirmLabel = stringResource(resource = Res.string.switch_vault_confirm),
-        cancelLabel = stringResource(resource = Res.string.tree_cancel),
-        buttonOrder = buttonOrder,
-        onConfirm = onConfirm,
-        onDismiss = onDismiss,
+        stringResource(Res.string.switch_vault_title),
+        stringResource(Res.string.switch_vault_message, vaultName),
+        stringResource(Res.string.switch_vault_confirm),
+        stringResource(Res.string.tree_cancel),
+        buttonOrder,
+        onConfirm,
+        onDismiss,
         isStacked = isStacked
     )
 }
@@ -54,15 +54,15 @@ internal fun switchVaultAsked(
     conventions: PlatformConventions,
     onSwitchVault: () -> Unit
 ): () -> Unit {
-    var isAsked by remember { mutableStateOf(value = false) }
+    var isAsked by remember { mutableStateOf(false) }
 
     if (isAsked) {
         SwitchVaultDialog(
-            vaultName = vaultName,
-            buttonOrder = conventions.dialogButtonOrder,
-            isStacked = conventions.stacksAlertButtons,
-            onConfirm = onSwitchVault,
-            onDismiss = { isAsked = false }
+            vaultName,
+            conventions.dialogButtonOrder,
+            conventions.stacksAlertButtons,
+            onSwitchVault,
+            { isAsked = false }
         )
     }
 
@@ -74,11 +74,11 @@ internal fun switchVaultAsked(
 private fun SwitchVaultDialogPreview() {
     NotekeaPreviewThemes {
         SwitchVaultDialog(
-            vaultName = "Playground Vault",
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            isStacked = false,
-            onConfirm = {},
-            onDismiss = {}
+            "Playground Vault",
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            false,
+            {},
+            {}
         )
     }
 }
@@ -89,9 +89,9 @@ private fun SwitchVaultDialogPreview() {
 private fun switchVaultAskedPreview() {
     NotekeaPreviewThemes {
         val ask = switchVaultAsked(
-            vaultName = "Playground Vault",
-            conventions = PreviewPlatformConventions.linux,
-            onSwitchVault = {}
+            "Playground Vault",
+            PreviewPlatformConventions.linux,
+            {}
         )
 
         LaunchedEffect(Unit) { ask() }

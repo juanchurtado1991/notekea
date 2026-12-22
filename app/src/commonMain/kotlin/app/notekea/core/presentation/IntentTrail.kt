@@ -25,10 +25,10 @@ object IntentTrail {
 
     fun record(owner: Any, intent: Any?) {
         if (intent is FeedIntent) return
-        val screen = owner::class.simpleName.orEmpty().removeSuffix(suffix = VIEW_MODEL_SUFFIX)
+        val screen = owner::class.simpleName.orEmpty().removeSuffix(VIEW_MODEL_SUFFIX)
         val step = "$screen: ${intent?.let { it::class.simpleName }}"
         listener?.invoke(step)
-        recorded.tryEmit(value = step)
+        recorded.tryEmit(step)
     }
 
     private const val VIEW_MODEL_SUFFIX = "ViewModel"

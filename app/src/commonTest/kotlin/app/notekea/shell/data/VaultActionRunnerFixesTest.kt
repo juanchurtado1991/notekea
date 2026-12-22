@@ -19,51 +19,49 @@ import kotlin.test.assertEquals
 class VaultActionRunnerFixesTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store
-    private val notes = listOf(entry(path = HOME.value))
+    private val notes = listOf(entry(HOME.value))
 
     @Test
-    fun `a task is one line under a list, a blank note gets no gap, and a code block is closed first`() =
-        runTest {
-            store.texts[HOME] = "# Home\n\n- [ ] a\n"
-            store.texts[BLANK] = "\n"
-            store.texts[CODE] = "```\nprint(1)\n"
+    fun `a task is one line under a list, a blank note gets no gap, and a code block is closed first`() = runTest {
+        store.texts[HOME] = "# Home\n\n- [ ] a\n"
+        store.texts[BLANK] = "\n"
+        store.texts[CODE] = "```\nprint(1)\n"
 
-            fixture.run(
-                notes,
-                task(text = "[ ] Buy milk", due = "2027-02-30"),
-                task(text = "- [x] Call\nmom", due = "2027-02-03"),
-                appended(note = BLANK, text = "First"),
-                appended(note = CODE, text = "After")
-            )
+        fixture.run(
+            notes,
+            task("[ ] Buy milk", "2027-02-30"),
+            task("- [x] Call\nmom", "2027-02-03"),
+            appended(BLANK, "First"),
+            appended(CODE, "After")
+        )
 
-            assertEquals(
-                expected = listOf(
-                    "# Home\n\n- [ ] a\n- [ ] Buy milk\n- [ ] Call mom 📅 2027-02-03\n",
-                    "First\n",
-                    "```\nprint(1)\n```\n\nAfter\n"
-                ),
-                actual = listOf(store.texts[HOME], store.texts[BLANK], store.texts[CODE])
-            )
-        }
+        assertEquals(
+            listOf(
+                "# Home\n\n- [ ] a\n- [ ] Buy milk\n- [ ] Call mom 📅 2027-02-03\n",
+                "First\n",
+                "```\nprint(1)\n```\n\nAfter\n"
+            ),
+            listOf(store.texts[HOME], store.texts[BLANK], store.texts[CODE])
+        )
+    }
 
     // The review of 2026-12-20: a box written with no space after it stayed in the task's text ("- [ ] [ ]Buy milk").
     @Test
-    fun `a task's box written with no space after it and a heading's marks are not its text`() =
-        runTest {
-            store.texts[HOME] = "# Home\n"
+    fun `a task's box written with no space after it and a heading's marks are not its text`() = runTest {
+        store.texts[HOME] = "# Home\n"
 
-            fixture.run(
-                notes,
-                task(text = "[ ]Buy milk"),
-                task(text = "- [x]Buy eggs"),
-                task(text = "# Buy bread")
-            )
+        fixture.run(
+            notes,
+            task("[ ]Buy milk"),
+            task("- [x]Buy eggs"),
+            task("# Buy bread")
+        )
 
-            assertEquals(
-                expected = "# Home\n\n- [ ] Buy milk\n- [ ] Buy eggs\n- [ ] Buy bread\n",
-                actual = store.texts[HOME]
-            )
-        }
+        assertEquals(
+            "# Home\n\n- [ ] Buy milk\n- [ ] Buy eggs\n- [ ] Buy bread\n",
+            store.texts[HOME]
+        )
+    }
 
     // The third review of 2026-12-20: a link's text read as a box ("- [ ] (https://x.com) launch thread").
     @Test
@@ -72,13 +70,13 @@ class VaultActionRunnerFixesTest {
 
         fixture.run(
             notes,
-            task(text = "[X](https://x.com) launch thread"),
-            task(text = "- [x](https://x.com) reply")
+            task("[X](https://x.com) launch thread"),
+            task("- [x](https://x.com) reply")
         )
 
         assertEquals(
-            expected = "# Home\n\n- [ ] [X](https://x.com) launch thread\n- [ ] [x](https://x.com) reply\n",
-            actual = store.texts[HOME]
+            "# Home\n\n- [ ] [X](https://x.com) launch thread\n- [ ] [x](https://x.com) reply\n",
+            store.texts[HOME]
         )
     }
 
@@ -90,135 +88,131 @@ class VaultActionRunnerFixesTest {
 
         fixture.run(
             notes,
-            appended(note = HOME, text = "| Total | 190 |"),
-            appended(note = BLANK, text = "After")
+            appended(HOME, "| Total | 190 |"),
+            appended(BLANK, "After")
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "# Budget\n\n| Item | Spent |\n|---|---|\n| Books | 190 |\n| Total | 190 |\n",
                 "| A | B |\n\nAfter\n"
             ),
-            actual = listOf(store.texts[HOME], store.texts[BLANK])
+            listOf(store.texts[HOME], store.texts[BLANK])
         )
     }
 
     @Test
-    fun `a task the plan added is ticked after it, and two identical lines are both ticked`() =
-        runTest {
-            store.texts[HOME] = "# Home\n\n- [ ] Water\n- [ ] Water\n"
+    fun `a task the plan added is ticked after it, and two identical lines are both ticked`() = runTest {
+        store.texts[HOME] = "# Home\n\n- [ ] Water\n- [ ] Water\n"
 
-            fixture.run(
-                notes,
-                task(text = "Call mom"),
-                done(text = "Call mom"),
-                done(text = "Water"),
-                done(text = "Water")
-            )
+        fixture.run(
+            notes,
+            task("Call mom"),
+            done("Call mom"),
+            done("Water"),
+            done("Water")
+        )
 
-            assertEquals(
-                expected = "# Home\n\n- [x] Water\n- [x] Water\n- [x] Call mom\n",
-                actual = store.texts[HOME]
-            )
-        }
-
-    @Test
-    fun `a daily note the plan made is trashed by Undo only while the person has not written in it`() =
-        runTest {
-            val untouched = ChatRunnerFixture()
-            store.texts[DAILY] = ""
-            untouched.store.texts[DAILY] = ""
-
-            val written = fixture.run(notes, dailyTask())
-            val left = untouched.run(notes, dailyTask())
-
-            store.texts[DAILY] = store.texts[DAILY] + "Mine\n"
-            fixture.undo(done = written)
-            untouched.undo(done = left)
-
-            assertEquals(
-                expected = listOf(emptyList<RelativePath>(), listOf(DAILY)),
-                actual = listOf(
-                    fixture.trash.trashed.toList(),
-                    untouched.trash.trashed.toList()
-                )
-            )
-        }
+        assertEquals(
+            "# Home\n\n- [x] Water\n- [x] Water\n- [x] Call mom\n",
+            store.texts[HOME]
+        )
+    }
 
     @Test
-    fun `a property on a note not there fails, and a link to a shared name is written by its path`() =
-        runTest {
-            store.texts[HOME] = "# Home\n"
-            val shared = notes + listOf("Books/Dune.md", "Old/Dune.md").map { entry(path = it) }
+    fun `a daily note the plan made is trashed by Undo only while the person has not written in it`() = runTest {
+        val untouched = ChatRunnerFixture()
+        store.texts[DAILY] = ""
+        untouched.store.texts[DAILY] = ""
 
-            val missing = fixture.run(
-                notes,
-                ActionStep(
-                    kind = ActionKind.SET_PROPERTY,
-                    notes = listOf(RelativePath(value = "Gone.md")),
-                    property = "status",
-                    value = "done"
-                )
-            )
+        val written = fixture.run(notes, dailyTask())
+        val left = untouched.run(notes, dailyTask())
 
-            fixture.run(
-                shared,
-                ActionStep(
-                    kind = ActionKind.LINK_NOTES,
-                    notes = listOf(HOME),
-                    target = RelativePath(value = "Books/Dune.md")
-                )
-            )
+        store.texts[DAILY] = store.texts[DAILY] + "Mine\n"
+        fixture.undo(written)
+        untouched.undo(left)
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    Outcome.Failure(error = ActionProblem.UnknownNote(name = "Gone")),
-                    "# Home\n\n[[Books/Dune]]\n"
-                ),
-                actual = listOf(missing, store.texts[HOME])
+        assertEquals(
+            listOf(emptyList<RelativePath>(), listOf(DAILY)),
+            listOf(
+                fixture.trash.trashed.toList(),
+                untouched.trash.trashed.toList()
             )
-        }
+        )
+    }
 
     @Test
-    fun `a note from a template goes with Undo, and a move or a trash that cannot be done fails`() =
-        runTest {
-            store.texts[HOME] = "# Home\n"
-            store.texts[TEMPLATE] = "## Agenda\n"
-            fixture.operations.existing += RelativePath(value = "Archive/Home.md")
+    fun `a property on a note not there fails, and a link to a shared name is written by its path`() = runTest {
+        store.texts[HOME] = "# Home\n"
+        val shared = notes + listOf("Books/Dune.md", "Old/Dune.md").map { entry(it) }
 
-            val made = fixture.run(
-                notes,
-                ActionStep(kind = ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
+        val missing = fixture.run(
+            notes,
+            ActionStep(
+                ActionKind.SET_PROPERTY,
+                listOf(RelativePath("Gone.md")),
+                property = "status",
+                value = "done"
             )
+        )
 
-            fixture.undo(done = made)
-
-            val moved = fixture.run(
-                notes,
-                ActionStep(
-                    kind = ActionKind.MOVE,
-                    notes = listOf(HOME),
-                    target = RelativePath(value = "Archive")
-                )
+        fixture.run(
+            shared,
+            ActionStep(
+                ActionKind.LINK_NOTES,
+                listOf(HOME),
+                target = RelativePath("Books/Dune.md")
             )
+        )
 
-            val refused = NotesError.OperationFailed(path = HOME.value)
-            fixture.trash.outcome = Outcome.Failure(error = refused)
+        assertEquals(
+            listOf<Any?>(
+                Outcome.Failure(ActionProblem.UnknownNote("Gone")),
+                "# Home\n\n[[Books/Dune]]\n"
+            ),
+            listOf(missing, store.texts[HOME])
+        )
+    }
 
-            val trashed = fixture.run(
-                notes,
-                ActionStep(kind = ActionKind.TRASH, notes = listOf(HOME))
+    @Test
+    fun `a note from a template goes with Undo, and a move or a trash that cannot be done fails`() = runTest {
+        store.texts[HOME] = "# Home\n"
+        store.texts[TEMPLATE] = "## Agenda\n"
+        fixture.operations.existing += RelativePath("Archive/Home.md")
+
+        val made = fixture.run(
+            notes,
+            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
+        )
+
+        fixture.undo(made)
+
+        val moved = fixture.run(
+            notes,
+            ActionStep(
+                ActionKind.MOVE,
+                listOf(HOME),
+                target = RelativePath("Archive")
             )
+        )
 
-            assertEquals(
-                expected = listOf(true, true, true),
-                actual = listOf(
-                    RelativePath(value = "Standup.md") in fixture.trash.trashed,
-                    moved is Outcome.Failure,
-                    trashed is Outcome.Failure
-                )
+        val refused = NotesError.OperationFailed(HOME.value)
+        fixture.trash.outcome = Outcome.Failure(refused)
+
+        val trashed = fixture.run(
+            notes,
+            ActionStep(ActionKind.TRASH, listOf(HOME))
+        )
+
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                RelativePath(value = "Standup.md") in fixture.trash.trashed,
+                moved is Outcome.Failure,
+                trashed is Outcome.Failure
             )
-        }
+        )
+    }
 
     // The user suite of 2026-12-09: a meeting note from the template had its title twice, the chat's and the
     // template's {{title}}.
@@ -228,14 +222,14 @@ class VaultActionRunnerFixesTest {
 
         fixture.run(
             notes,
-            ActionStep(kind = ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
+            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
         )
 
-        val made = store.texts[RelativePath(value = "Standup.md")].orEmpty()
+        val made = store.texts[RelativePath("Standup.md")].orEmpty()
 
         assertEquals(
-            expected = 1,
-            actual = Regex(pattern = "(?m)^# Standup$").findAll(input = made).count()
+            1,
+            Regex(pattern = "(?m)^# Standup$").findAll(made).count()
         )
     }
 
@@ -247,7 +241,7 @@ class VaultActionRunnerFixesTest {
         fixture.run(
             notes,
             ActionStep(
-                kind = ActionKind.CREATE_NOTE,
+                ActionKind.CREATE_NOTE,
                 title = "Standup",
                 template = TEMPLATE,
                 due = "2027-03-04"
@@ -255,8 +249,8 @@ class VaultActionRunnerFixesTest {
         )
 
         assertEquals(
-            expected = true,
-            actual = "date: 2027-03-04" in store.texts[RelativePath(value = "Standup.md")].orEmpty()
+            true,
+            "date: 2027-03-04" in store.texts[RelativePath("Standup.md")].orEmpty()
         )
     }
 
@@ -265,12 +259,12 @@ class VaultActionRunnerFixesTest {
     fun `a note from a template that cannot be read keeps its title`() = runTest {
         fixture.run(
             notes,
-            ActionStep(kind = ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
+            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
         )
 
         assertEquals(
-            expected = "# Standup\n",
-            actual = store.texts[RelativePath(value = "Standup.md")]
+            "# Standup\n",
+            store.texts[RelativePath("Standup.md")]
         )
     }
 
@@ -281,17 +275,17 @@ class VaultActionRunnerFixesTest {
 
         val failed = fixture.run(
             notes,
-            ActionStep(kind = ActionKind.TRASH, notes = listOf(HOME)),
+            ActionStep(ActionKind.TRASH, listOf(HOME)),
             ActionStep(
-                kind = ActionKind.MOVE,
-                notes = listOf(BLANK),
-                target = RelativePath(value = "..")
+                ActionKind.MOVE,
+                listOf(BLANK),
+                target = RelativePath("..")
             )
         )
 
         assertEquals(
-            expected = listOf<Any>(true, emptyList<RelativePath>()),
-            actual = listOf(
+            listOf<Any>(true, emptyList<RelativePath>()),
+            listOf(
                 failed is Outcome.Failure,
                 fixture.trash.trashed.toList()
             )
@@ -304,37 +298,37 @@ class VaultActionRunnerFixesTest {
         val before = "# Home\n\n- [x] Pay rent and utilities\n- [ ] Pay rent\n"
         store.texts[HOME] = before
 
-        val ticked = fixture.run(notes, done(text = "Pay rent and utilities"))
+        val ticked = fixture.run(notes, done("Pay rent and utilities"))
 
         assertEquals(
-            expected = listOf<Any?>(true, before),
-            actual = listOf(ticked is Outcome.Failure, store.texts[HOME])
+            listOf<Any?>(true, before),
+            listOf(ticked is Outcome.Failure, store.texts[HOME])
         )
     }
 
     private fun task(
         text: String,
         due: String? = null
-    ) = ActionStep(kind = ActionKind.ADD_TASK, notes = listOf(HOME), text = text, due = due)
+    ) = ActionStep(ActionKind.ADD_TASK, listOf(HOME), text = text, due = due)
 
-    private fun dailyTask() = ActionStep(kind = ActionKind.ADD_TASK, text = "Call mom")
+    private fun dailyTask() = ActionStep(ActionKind.ADD_TASK, text = "Call mom")
 
     private fun done(text: String) = ActionStep(
-        kind = ActionKind.COMPLETE_TASK,
-        notes = listOf(HOME),
+        ActionKind.COMPLETE_TASK,
+        listOf(HOME),
         text = text
     )
 
     private fun appended(
         note: RelativePath,
         text: String
-    ) = ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(note), text = text)
+    ) = ActionStep(ActionKind.APPEND_TEXT, listOf(note), text = text)
 
     private companion object {
-        val HOME = RelativePath(value = "Home.md")
-        val BLANK = RelativePath(value = "Blank.md")
-        val CODE = RelativePath(value = "Code.md")
-        val DAILY = RelativePath(value = "journal/2026-11-10.md")
-        val TEMPLATE = RelativePath(value = "templates/Meeting.md")
+        val HOME = RelativePath("Home.md")
+        val BLANK = RelativePath("Blank.md")
+        val CODE = RelativePath("Code.md")
+        val DAILY = RelativePath("journal/2026-11-10.md")
+        val TEMPLATE = RelativePath("templates/Meeting.md")
     }
 }

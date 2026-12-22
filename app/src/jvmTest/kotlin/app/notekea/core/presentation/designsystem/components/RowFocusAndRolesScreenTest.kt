@@ -45,43 +45,43 @@ class RowFocusAndRolesScreenTest {
 
     @Test
     fun `an action row draws the focus border`() {
-        val pixel = edgePixelFocusedAt(text = ACTION, tabs = 1) {
+        val pixel = edgePixelFocusedAt(ACTION, 1) {
             NotekeaActionRow(
-                icon = NotekeaIcons.Find,
-                label = ACTION,
-                keys = emptyList(),
-                onClick = {}
+                NotekeaIcons.Find,
+                ACTION,
+                emptyList(),
+                {}
             )
         }
 
-        assertEquals(expected = true, actual = pixel)
+        assertEquals(true, pixel)
     }
 
     @Test
     fun `an already linked row draws the focus border`() {
-        val pixel = edgePixelFocusedAt(text = LINKED, tabs = 2) {
+        val pixel = edgePixelFocusedAt(LINKED, 2) {
             LazyColumn {
                 relatedItems(
-                    state = RelatedNotesState(
+                    RelatedNotesState(
                         // An error keeps Related shown without rows, so the second Tab reaches the linked row.
                         error = IndexRunError.Index,
-                        linked = listOf(RelativePath(value = "$LINKED.md")),
+                        linked = listOf(RelativePath("$LINKED.md")),
                         isLinkedOpen = true,
                         isIndexReady = true
                     ),
-                    onIntent = {},
-                    actions = ConnectionActions(
-                        onOpen = {},
-                        onReveal = { _, _ -> },
-                        onOpenBeside = {},
-                        onInsertLink = {}
+                    {},
+                    ConnectionActions(
+                        {},
+                        { _, _ -> },
+                        {},
+                        {}
                     ),
-                    page = { it() }
+                    { it() }
                 )
             }
         }
 
-        assertEquals(expected = true, actual = pixel)
+        assertEquals(true, pixel)
     }
 
     @Test
@@ -89,36 +89,36 @@ class RowFocusAndRolesScreenTest {
         var buttons = 0
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     Column {
                         NotekeaTreeItem(
-                            label = LINKED,
-                            depth = 0,
-                            onClick = {},
-                            icon = null,
+                            LINKED,
+                            0,
+                            {},
+                            null,
                             isExpanded = false,
                             onToggleExpanded = {}
                         )
 
                         PropertiesView(
-                            state = EditorState(
-                                notePath = EditorPreviewData.path,
+                            EditorState(
+                                EditorPreviewData.path,
                                 properties = FrontmatterContent.Properties(
-                                    properties = listOf(
+                                    listOf(
                                         NoteProperty(
-                                            key = COURSE,
-                                            value = PropertyValue.Text(text = LINKED)
+                                            COURSE,
+                                            PropertyValue.Text(LINKED)
                                         )
                                     )
                                 )
                             ),
-                            onIntent = {}
+                            {}
                         )
                     }
                 }
             }.use { scene ->
-                settle(scene = scene)
+                settle(scene)
 
                 buttons = scene.nodes().count {
                     it.config.getOrNull(SemanticsProperties.Role) == Role.Button
@@ -127,7 +127,7 @@ class RowFocusAndRolesScreenTest {
         }
 
         // The row, its chevron, the property's chip and Add property.
-        assertEquals(expected = 4, actual = buttons)
+        assertEquals(4, buttons)
     }
 
     @Test
@@ -136,12 +136,12 @@ class RowFocusAndRolesScreenTest {
 
         UiThread.run {
             listOf(true, false).forEach { checked ->
-                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                    NotekeaTheme(darkTheme = false) {
-                        NotekeaCheckbox(checked = checked, onClick = {}, label = ACTION)
+                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                    NotekeaTheme(false) {
+                        NotekeaCheckbox(checked, {}, ACTION)
                     }
                 }.use { scene ->
-                    settle(scene = scene)
+                    settle(scene)
 
                     said +=
                         scene.nodes().firstNotNullOf {
@@ -152,8 +152,8 @@ class RowFocusAndRolesScreenTest {
         }
 
         assertEquals(
-            expected = listOf<String?>("checked", "not checked"),
-            actual = said
+            listOf<String?>("checked", "not checked"),
+            said
         )
     }
 
@@ -169,18 +169,18 @@ class RowFocusAndRolesScreenTest {
         var isPrimary = false
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     val color = MaterialTheme.colorScheme.primary
                     SideEffect { primary = color }
                     content()
                 }
             }.use { scene ->
-                settle(scene = scene)
+                settle(scene)
 
-                repeat(times = tabs) {
-                    scene.sendKeyEvent(event = keyDown(key = Key.Tab))
-                    settle(scene = scene)
+                repeat(tabs) {
+                    scene.sendKeyEvent(keyDown(Key.Tab))
+                    settle(scene)
                 }
 
                 val row = scene
@@ -190,11 +190,10 @@ class RowFocusAndRolesScreenTest {
                             .config
                             .getOrNull(SemanticsProperties.Text)
                             ?.any { it.text == text } == true
-                    }
-                    .boundsInRoot
+                    }.boundsInRoot
 
                 isPrimary = scene.pixelAt(
-                    position = Offset(x = 0f, y = row.center.y)
+                    position = Offset(0f, row.center.y)
                 ) == primary.toArgb()
             }
         }
@@ -203,21 +202,21 @@ class RowFocusAndRolesScreenTest {
     }
 
     private fun ImageComposeScene.pixelAt(position: Offset): Int {
-        val pixels = IntArray(size = 1)
+        val pixels = IntArray(1)
 
         render(nanoTime = (frame++) * FRAME_NANOS).toComposeImageBitmap().readPixels(
-            buffer = pixels,
-            startX = position.x.toInt(),
-            startY = position.y.toInt(),
-            width = 1,
-            height = 1
+            pixels,
+            position.x.toInt(),
+            position.y.toInt(),
+            1,
+            1
         )
 
         return pixels.single()
     }
 
     private fun settle(scene: ImageComposeScene) {
-        repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = (frame++) * FRAME_NANOS) }
+        repeat(SETTLE_FRAMES) { scene.render((frame++) * FRAME_NANOS) }
     }
 
     companion object {

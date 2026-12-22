@@ -31,21 +31,21 @@ import kotlin.time.Instant
 @OptIn(ExperimentalPathApi::class)
 class TemplatesOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
     private val vaultPath = vault.toString()
     private val settings = ObsidianVaultSettingsReader(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
     private val operations = OkioNoteFileOperations(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
     private val store = OkioNoteContentStore(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers,
-        attributes = NioNoteFileAttributes()
+        FileSystem.SYSTEM,
+        dispatchers,
+        NioNoteFileAttributes()
     )
 
     @AfterTest
@@ -55,74 +55,73 @@ class TemplatesOnDiskTest {
 
     @Test
     fun `templates json is read as Obsidian writes it, blank fields and a missing file falling back`() =
-        runTest(context = testDispatcher) {
-            val missing = settings.templates(vaultPath = vaultPath)
+        runTest(testDispatcher) {
+            val missing = settings.templates(vaultPath)
             vault.resolve(".obsidian").createDirectories()
 
             vault.resolve(".obsidian/templates.json").writeText(
-                text = """{"folder":"/Meta/Templates/","dateFormat":"DD.MM.YYYY","timeFormat":"h:mm A"}"""
+                """{"folder":"/Meta/Templates/","dateFormat":"DD.MM.YYYY","timeFormat":"h:mm A"}"""
             )
 
-            val full = settings.templates(vaultPath = vaultPath)
-            vault.resolve(".obsidian/templates.json").writeText(text = """{"folder":""}""")
-            val blank = settings.templates(vaultPath = vaultPath)
+            val full = settings.templates(vaultPath)
+            vault.resolve(".obsidian/templates.json").writeText("""{"folder":""}""")
+            val blank = settings.templates(vaultPath)
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     null,
                     TemplateSettings(
-                        folder = "Meta/Templates",
-                        dateFormat = "DD.MM.YYYY",
-                        timeFormat = "h:mm A"
+                        "Meta/Templates",
+                        "DD.MM.YYYY",
+                        "h:mm A"
                     ),
-                    TemplateSettings(folder = "", dateFormat = "YYYY-MM-DD", timeFormat = "HH:mm")
+                    TemplateSettings("", "YYYY-MM-DD", "HH:mm")
                 ),
-                actual = listOf(missing, full, blank)
+                listOf(missing, full, blank)
             )
         }
 
     @Test
     fun `the folder is made with its example, and a new note is filled from it in the user's time zone`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val example = CreateTemplatesFolderUseCase(
                 vaultSettingsReader = settings,
                 noteFileOperations = operations,
                 noteContentStore = store
-            )(vaultPath = vaultPath, exampleName = "Meeting notes", exampleText = EXAMPLE)
+            )(vaultPath, "Meeting notes", EXAMPLE)
 
-            vault.resolve("Kickoff.md").writeText(text = "")
+            vault.resolve("Kickoff.md").writeText("")
 
             val applied = ApplyTemplateUseCase(
                 fillTemplate = fillTemplate(),
                 noteContentStore = store
             )(
-                vaultPath = vaultPath,
-                note = RelativePath(value = "Kickoff.md"),
-                template = RelativePath(value = "templates/Meeting notes.md")
+                vaultPath,
+                RelativePath("Kickoff.md"),
+                RelativePath("templates/Meeting notes.md")
             )
 
             assertEquals(
-                expected = listOf(
-                    Outcome.Success(value = RelativePath(value = "templates/Meeting notes.md")),
-                    Outcome.Success(value = Unit),
+                listOf(
+                    Outcome.Success(RelativePath("templates/Meeting notes.md")),
+                    Outcome.Success(Unit),
                     "---\ntags: meeting\n---\n# Kickoff\n2026-10-27 05:00\n"
                 ),
-                actual = listOf(example, applied, vault.resolve("Kickoff.md").readText())
+                listOf(example, applied, vault.resolve("Kickoff.md").readText())
             )
         }
 
     private fun fillTemplate(): FillTemplateUseCase = FillTemplateUseCase(
-        vaultSettingsReader = settings,
-        noteContentStore = store,
-        localCalendar = JvmLocalCalendar(zone = { ZoneId.of("Asia/Tokyo") }),
-        clock = FakeClock(currentTime = Instant.parse(input = "2026-10-26T20:00:00Z"))
+        settings,
+        store,
+        JvmLocalCalendar({ ZoneId.of("Asia/Tokyo") }),
+        FakeClock(Instant.parse("2026-10-26T20:00:00Z"))
     )
 
     companion object {
         private const val TEMP_PREFIX = "notekea-templates"
 
         // Written on Windows: the new note still uses one kind of line break.
-        private const val EXAMPLE =
-            "---\r\ntags: meeting\r\n---\r\n# {{title}}\r\n{{date}} {{time}}\r\n"
+        private const val EXAMPLE = "---\r\ntags: meeting\r\n---\r\n# {{title}}\r\n{{date}} {{time}}\r\n"
     }
 }

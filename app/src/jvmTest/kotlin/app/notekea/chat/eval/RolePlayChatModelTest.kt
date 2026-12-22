@@ -41,38 +41,37 @@ import kotlin.time.Duration.Companion.seconds
  */
 class RolePlayChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
     private val talk = File(System.getProperty("notekea.roleplay").orEmpty())
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-        nativeFolder = natives
+        System.getProperty("notekea.embedding.model").orEmpty(),
+        natives
     )
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = 1,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        1,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
     private val pages = RecordedPageFetcher(
-        real = KtorPageFetcher(
-            client = KtorPageFetcher.client(),
-            dispatchers = dispatchers
+        KtorPageFetcher(
+            KtorPageFetcher.client(),
+            dispatchers
         ),
-        folder = File(
+        File(
             System
                 .getProperty("notekea.web.pages")
                 .orEmpty()
@@ -83,24 +82,24 @@ class RolePlayChatModelTest {
     private val extractor = ReadabilityArticleExtractor()
 
     private val clip = ClipWebPageUseCase(
-        fetcher = pages,
-        extractor = extractor,
-        llmEngine = engine,
-        supportCheck = SupportCheck(llmEngine = engine)
+        pages,
+        extractor,
+        engine,
+        SupportCheck(engine)
     )
 
     private val clips = ClipsForChat(
-        clipWebPage = clip,
-        findSection = FindSectionUseCase(
-            fetcher = pages,
-            ranker = SectionRanker(textEmbedder = embedder)
+        clip,
+        FindSectionUseCase(
+            pages,
+            SectionRanker(embedder)
         ),
-        clipSection = ClipSectionUseCase(clipWebPage = clip),
-        describeSection = DescribeSectionUseCase(llmEngine = engine),
-        fetcher = pages,
-        extractor = extractor,
-        localCalendar = JvmLocalCalendar(),
-        clock = Clock.System
+        ClipSectionUseCase(clip),
+        DescribeSectionUseCase(engine),
+        pages,
+        extractor,
+        JvmLocalCalendar(),
+        Clock.System
     )
 
     @AfterTest
@@ -114,27 +113,27 @@ class RolePlayChatModelTest {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)) && talk.isDirectory)
 
         val indexed = EvalVault.of(
-            vault = AgentWideCases.VAULT,
-            embedder = embedder,
-            dispatchers = dispatchers
+            AgentWideCases.VAULT,
+            embedder,
+            dispatchers
         )
 
         val notes = AgentEvalSetup.withWritten(
-            indexed = indexed,
-            notes = AgentEvalSetup.withMetadata(indexed, dispatchers),
-            written = mapOf(VaultGuide.MEMORY.value to WebEvalCases.COSTA_RICA)
+            indexed,
+            AgentEvalSetup.withMetadata(indexed, dispatchers),
+            mapOf(VaultGuide.MEMORY.value to WebEvalCases.COSTA_RICA)
         )
 
-        val cache = NoteTextCache(contentStore = indexed.store)
+        val cache = NoteTextCache(indexed.store)
         val runner = AgentEvalSetup.runnerOf(indexed, cache, engine)
-        val search = DuckDuckGoSearch(fetcher = pages)
+        val search = DuckDuckGoSearch(pages)
         val loop = LoopEval.loopOf(engine, embedder, indexed, runner, clips, search, clips)
         val history = mutableListOf<ChatExchange>()
 
         var number = 1
 
         while (true) {
-            val asked = messageOf(number = number) ?: break
+            val asked = messageOf(number) ?: break
             if (asked.trim() == STOP) break
 
             val context = AgentEvalSetup
@@ -143,11 +142,11 @@ class RolePlayChatModelTest {
 
             val steps = loop(asked, indexed.path, notes, context, null).toList()
 
-            File(talk, "out-$number.md").writeText(text = steps.joinToString(separator = "\n") { "- $it" })
+            File(talk, "out-$number.md").writeText(steps.joinToString("\n") { "- $it" })
 
             history += ChatExchange(
-                question = asked,
-                reply = replyOf(end = steps.last())
+                asked,
+                replyOf(steps.last())
             )
 
             number++
@@ -158,9 +157,9 @@ class RolePlayChatModelTest {
     private suspend fun messageOf(number: Int): String? {
         val file = File(talk, "in-$number.txt")
 
-        repeat(times = WAITS) {
+        repeat(WAITS) {
             if (file.isFile) return file.readText()
-            delay(duration = WAIT)
+            delay(WAIT)
         }
 
         return null
@@ -169,7 +168,7 @@ class RolePlayChatModelTest {
     // What the conversation keeps of a turn, as the chat's history does.
     private fun replyOf(end: AgentStep): String = when (end) {
         is AgentStep.Finished -> end.summary
-        is AgentStep.Asked -> "${end.question} ${end.options.joinToString(separator = " / ")}"
+        is AgentStep.Asked -> "${end.question} ${end.options.joinToString(" / ")}"
         is AgentStep.Proposed -> end.summary
         is AgentStep.SourcesFound -> "Found sources: ${end.sources.joinToString { it.result.url }}"
         else -> end.toString()

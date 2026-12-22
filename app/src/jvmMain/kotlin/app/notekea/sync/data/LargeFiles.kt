@@ -14,7 +14,7 @@ import java.io.File
 internal object LargeFiles {
     const val MAX_BYTES = 100L * 1024 * 1024
     private const val REMOTE_REFS = "refs/remotes/origin/"
-    private val logger = Logger.withTag(tag = "Sync")
+    private val logger = Logger.withTag("Sync")
 
     /**
      * Leaves out of [git] the files among [changed], new or already in it, that are over [maxBytes]; their paths. One
@@ -29,16 +29,16 @@ internal object LargeFiles {
 
         if (over.isEmpty()) return emptyList()
 
-        val taken = takenByRemote(git = git, paths = over, maxBytes = maxBytes)
+        val taken = takenByRemote(git, over, maxBytes)
 
         val large = over - taken
         if (large.isEmpty()) return emptyList()
 
-        untrack(git = git, paths = large)
+        untrack(git, large)
 
-        JGitExclude.add(git = git, paths = large)
+        JGitExclude.add(git, large)
 
-        LeftOutNotice.add(gitDir = git.repository.directory, paths = large)
+        LeftOutNotice.add(git.repository.directory, large)
 
         logger.w { "Left out of sync, over the size a Git host takes: ${large.size} file(s)" }
 
@@ -67,11 +67,10 @@ internal object LargeFiles {
     private fun takenByRemote(git: Git, paths: List<String>, maxBytes: Long): Set<String> {
         val repository = git.repository
 
-        val tree =
-            repository.resolve("$REMOTE_REFS${repository.branch}^{tree}") ?: return emptySet()
+        val tree = repository.resolve("$REMOTE_REFS${repository.branch}^{tree}") ?: return emptySet()
 
         return repository.newObjectReader().use { reader ->
-            paths.filterTo(destination = mutableSetOf()) { path ->
+            paths.filterTo(mutableSetOf()) { path ->
                 TreeWalk
                     .forPath(reader, path, tree)
                     ?.use {

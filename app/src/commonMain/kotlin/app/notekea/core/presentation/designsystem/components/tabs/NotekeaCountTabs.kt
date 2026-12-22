@@ -44,16 +44,16 @@ fun NotekeaCountTabs(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .height(height = HEIGHT_DP.dp)
-            .segmentTrack(colors = MaterialTheme.colorScheme)
+            .segmentTrack(MaterialTheme.colorScheme)
             .selectableGroup()
     ) {
         labels.forEachIndexed { index, label ->
             CountTab(
-                label = label,
-                count = counts.getOrNull(index = index),
+                label,
+                count = counts.getOrNull(index),
                 isSelected = index == selectedIndex,
                 onClick = { onSelect(index) }
             )
@@ -71,27 +71,27 @@ private fun RowScope.CountTab(
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier
+        Modifier
             .weight(weight = 1f)
             .fillMaxHeight()
             .segmentThumb(isSelected = isSelected, colors = colors)
-            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+            .selectable(isSelected, role = Role.Tab, onClick = onClick),
+        Arrangement.Center,
+        Alignment.CenterVertically
     ) {
         Text(
-            text = label,
+            label,
             style = MaterialTheme
                 .typography
                 .labelMedium
                 .copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
-            color = segmentInk(isSelected = isSelected, colors = colors),
+            color = segmentInk(isSelected, colors),
             maxLines = 1
         )
 
         if (count != null) {
-            Spacer(modifier = Modifier.width(width = COUNT_GAP_DP.dp))
-            TabCount(count = count, isSelected = isSelected)
+            Spacer(Modifier.width(COUNT_GAP_DP.dp))
+            TabCount(count, isSelected)
         }
     }
 }
@@ -102,13 +102,13 @@ private fun TabCount(count: Int, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     val color = when {
-        count == 0 -> colors.onSurfaceVariant.copy(alpha = EMPTY_ALPHA)
+        count == 0 -> colors.onSurfaceVariant.copy(EMPTY_ALPHA)
         isSelected -> colors.onSurface
         else -> colors.onSurfaceVariant
     }
 
     Text(
-        text = count.toString(),
+        count.toString(),
         style = MaterialTheme.typography.labelSmall,
         color = color
     )
@@ -119,11 +119,11 @@ private fun TabCount(count: Int, isSelected: Boolean) {
 private fun NotekeaCountTabsPreview() {
     NotekeaPreviewThemes {
         NotekeaCountTabs(
-            labels = listOf("Related", "Linked", "Unlinked"),
-            counts = listOf(5, 2, null),
-            selectedIndex = 0,
-            onSelect = {},
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            listOf("Related", "Linked", "Unlinked"),
+            listOf(5, 2, null),
+            0,
+            {},
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

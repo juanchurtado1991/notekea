@@ -21,15 +21,15 @@ class WrittenOverItselfTest {
             "Café con leche" to "Drinks"
         ).map { (title, folder) ->
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = listOf(entry(path = "Recipes/Café con leche.md")),
-                task = "the cafe con leche note is like one line, can u make it a proper recipe, in Drinks",
-                openNote = null
+                VAULT,
+                listOf(entry("Recipes/Café con leche.md")),
+                "the cafe con leche note is like one line, can u make it a proper recipe, in Drinks",
+                null
             )
 
             val call = ToolCall(
-                name = ChangeTools.writeNote.name,
-                arguments = mapOf(
+                ChangeTools.writeNote.name,
+                mapOf(
                     "title" to title,
                     "notes" to "Recipes/Café con leche",
                     "text" to "a proper recipe",
@@ -37,13 +37,13 @@ class WrittenOverItselfTest {
                 )
             )
 
-            val reply = ChangeTools.writeNote.run(call = call, context = context)
+            val reply = ChangeTools.writeNote.run(call, context)
             "rewrite_note" in reply.forModel
         }
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = said
+            listOf(true, false, false),
+            said
         )
     }
 
@@ -56,20 +56,20 @@ class WrittenOverItselfTest {
             Triple("Trip to Lisbon", "", "make a new note called Trip to Lisbon")
         ).map { (title, folder, task) ->
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = listOf(
-                    entry(path = "Projects/Trip to Lisbon.md"),
-                    entry(path = "Books/Dune.md"),
-                    entry(path = "Travel/Packing.md")
+                VAULT,
+                listOf(
+                    entry("Projects/Trip to Lisbon.md"),
+                    entry("Books/Dune.md"),
+                    entry("Travel/Packing.md")
                 ),
-                task = task,
-                openNote = null,
+                task,
+                null,
                 newNotes = "Travel"
             )
 
             val call = ToolCall(
-                name = ChangeTools.writeNote.name,
-                arguments = mapOf(
+                ChangeTools.writeNote.name,
+                mapOf(
                     "title" to title,
                     "notes" to "Books/Dune",
                     "text" to "the flight prices found",
@@ -77,28 +77,28 @@ class WrittenOverItselfTest {
                 )
             )
 
-            val reply = ChangeTools.writeNote.run(call = call, context = context).forModel
+            val reply = ChangeTools.writeNote.run(call, context).forModel
             "a name of its own" in reply && "append" !in reply
         }
 
         assertEquals(
-            expected = listOf(true, false, true, false),
-            actual = said
+            listOf(true, false, true, false),
+            said
         )
     }
 
     @Test
     fun `a note already there is told append takes the words as they read`() = runTest {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Projects/Garden plan.md")),
-            task = "actually add it to my garden plan instead",
-            openNote = null
+            VAULT,
+            listOf(entry("Projects/Garden plan.md")),
+            "actually add it to my garden plan instead",
+            null
         )
 
         val call = ToolCall(
-            name = ChangeTools.writeNote.name,
-            arguments = mapOf(
+            ChangeTools.writeNote.name,
+            mapOf(
                 "title" to "Garden plan",
                 "notes" to "Projects/Garden plan",
                 "text" to "pinch off the flower heads",
@@ -106,11 +106,11 @@ class WrittenOverItselfTest {
             )
         )
 
-        val reply = ChangeTools.writeNote.run(call = call, context = context)
+        val reply = ChangeTools.writeNote.run(call, context)
 
         assertEquals(
-            expected = true,
-            actual = "call append with it and the words as they will read there" in reply.forModel
+            true,
+            "call append with it and the words as they will read there" in reply.forModel
         )
     }
 }

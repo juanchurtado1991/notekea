@@ -18,8 +18,8 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
 
     fun of(look: VaultLook): List<Suggestion.BrokenLink> {
         val resolver = LinkResolver(
-            notePaths = look.notes.map { it.file.path },
-            attachmentPaths = look.attachments
+            look.notes.map { it.file.path },
+            look.attachments
         )
 
         return look.written.flatMap { note ->
@@ -32,31 +32,29 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
                 // A name two notes share is no broken link: the closest of them is what a click opens.
                 .filter {
                     resolver.closest(link = it, source = path) == null
-                }
-                .mapNotNull { link ->
-                    val target = nameOf(target = link.target) ?: return@mapNotNull null
-                    if (isDay(target = target, look = look)) return@mapNotNull null
-                    val line = body.lineNumberAt(index = link.targetStart)
+                }.mapNotNull { link ->
+                    val target = nameOf(link.target) ?: return@mapNotNull null
+                    if (isDay(target, look)) return@mapNotNull null
+                    val line = body.lineNumberAt(link.targetStart)
 
                     Suggestion.BrokenLink(
-                        path = path,
-                        line = line,
-                        target = target,
-                        place = link.targetStart until link.targetEnd
+                        path,
+                        line,
+                        target,
+                        link.targetStart until link.targetEnd
                     )
-                }
-                .distinctBy { it.id }
+                }.distinctBy { it.id }
         }
     }
 
     // The note a link names, without its heading; null when it names none, or a file of another kind. [target] is
     // the wiki link's target group (MarkdownPatterns.WIKI_LINK, through LinkFinder), which never holds its alias.
     private fun nameOf(target: String): String? {
-        val name = MarkdownPatterns.noteOfTarget(target = target).trim()
+        val name = MarkdownPatterns.noteOfTarget(target).trim()
 
-        val last = name.substringAfterLast(delimiter = RelativePath.SEPARATOR)
+        val last = name.substringAfterLast(RelativePath.SEPARATOR)
 
-        val isNote = last.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION, ignoreCase = true)
+        val isNote = last.endsWith(RelativePath.MARKDOWN_EXTENSION, true)
         val isOtherFile = EXTENSION in last && !isNote
 
         return name.takeIf {
@@ -65,11 +63,11 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
     }
 
     private fun isDay(target: String, look: VaultLook): Boolean {
-        val name = target.substringAfterLast(delimiter = RelativePath.SEPARATOR)
-        val path = dailyNotes.pathOf(date = look.today, settings = look.daily)
+        val name = target.substringAfterLast(RelativePath.SEPARATOR)
+        val path = dailyNotes.pathOf(look.today, look.daily)
 
-        val asDaily = path.parent?.child(name = name + RelativePath.MARKDOWN_EXTENSION)
-            ?: RelativePath(value = name + RelativePath.MARKDOWN_EXTENSION)
+        val asDaily = path.parent?.child(name + RelativePath.MARKDOWN_EXTENSION)
+            ?: RelativePath(name + RelativePath.MARKDOWN_EXTENSION)
 
         return dailyNotes.dateOf(path = asDaily, settings = look.daily) != null
     }

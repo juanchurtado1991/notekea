@@ -14,32 +14,31 @@ internal object FrameMemory {
         memory: List<MemoryLine>
     ): FrameCandidates.Candidate? {
         // Accents folded on both sides, as the frame's words are: "Jose" is "José".
-        val said = TextFolder.fold(text = task)
+        val said = TextFolder.fold(task)
 
         val meant = memory
             .flatMap { it.names }
-            .filter { named -> wordsOf(named.said).containsMatchIn(input = said) }
+            .filter { named -> wordsOf(named.said).containsMatchIn(said) }
             .flatMap { named ->
-                group.filter { isNamed(candidate = it, note = named.note) }
-            }
-            .distinct()
+                group.filter { isNamed(it, named.note) }
+            }.distinct()
 
         return meant.singleOrNull()
     }
 
     // The memory's words as whole words of the task, accented letters too: "José" in "José's phone", not "Joséfina".
     private fun wordsOf(said: String): Regex {
-        val words = Regex.escape(literal = TextFolder.fold(text = said))
-        return Regex(pattern = "(?<!\\p{L})$words(?!\\p{L})")
+        val words = Regex.escape(TextFolder.fold(said))
+        return Regex("(?<!\\p{L})$words(?!\\p{L})")
     }
 
     // A wikilink names a note by its title or by its path: [[Laura Castro]], [[Work/Budget 2026]].
     private fun isNamed(candidate: FrameCandidates.Candidate, note: String): Boolean {
-        val isTitle = candidate.path.nameWithoutExtension.equals(other = note, ignoreCase = true)
+        val isTitle = candidate.path.nameWithoutExtension.equals(note, true)
 
         val isPath = candidate.path.bare().equals(
-            other = note.removeSuffix(suffix = ".md"),
-            ignoreCase = true
+            note.removeSuffix(".md"),
+            true
         )
 
         return isTitle || isPath

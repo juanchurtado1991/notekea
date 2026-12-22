@@ -42,6 +42,6 @@ internal object HelpShortcuts {
             "template" to templateShortcut,
             "bookmark" to bookmarkShortcut,
             "graph" to graphShortcut
-        ).mapValues { (_, shortcut) -> shortcut.label(operatingSystem = operatingSystem) }
+        ).mapValues { (_, shortcut) -> shortcut.label(operatingSystem) }
     }
 }

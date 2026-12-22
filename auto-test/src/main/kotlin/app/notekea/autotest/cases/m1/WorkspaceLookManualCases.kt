@@ -3,8 +3,7 @@ package app.notekea.autotest.cases.m1
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-private const val OPEN_PLAYGROUND =
-    "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba)."
+private const val OPEN_PLAYGROUND = "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba)."
 
 /** The cases of 1.14 a person must look at: the tool rail, the scrollbars and the workspace's details. */
 internal fun SuiteBuilder.workspaceLookManualCases() {
@@ -14,12 +13,11 @@ internal fun SuiteBuilder.workspaceLookManualCases() {
 }
 
 private fun SuiteBuilder.toolRail() {
-    manual(id = "1.14-10", reason = ManualReason.EYES) {
+    manual("1.14-10", ManualReason.EYES) {
         prepare(PLAYGROUND)
-        title(text = "La barra de herramientas lateral y Ajustes se ven bien")
+        title("La barra de herramientas lateral y Ajustes se ven bien")
 
         steps(
-            text =
             "$OPEN_PLAYGROUND\n2. Abre dos notas. Pasa el puntero por cada icono de la barra " +
                 "estrecha de la izquierda.\n3. Haz clic en Ajustes (el engranaje de abajo), luego " +
                 "en Acerca de, y ciérralo con ✕.\n4. Haz clic dos veces en Panel lateral (el " +
@@ -27,7 +25,6 @@ private fun SuiteBuilder.toolRail() {
         )
 
         expected(
-            text =
             "Arriba la barra tiene el logo de Notekea, luego Buscar notas, Archivos y Panel " +
                 "lateral; bajo una línea corta, Hoy, Tareas, Grafo, Consulta y Tarjetas de " +
                 "estudio; abajo, Abrir otra bóveda y Ajustes, sin Acerca de. Cada icono muestra " +
@@ -46,7 +43,7 @@ private fun SuiteBuilder.toolRail() {
 }
 
 private fun SuiteBuilder.scrollbars() {
-    manual(id = "1.14-11", reason = ManualReason.EYES) {
+    manual("1.14-11", ManualReason.EYES) {
         prepare(
             PLAYGROUND,
             "Personal Notes",
@@ -56,10 +53,9 @@ private fun SuiteBuilder.scrollbars() {
             "Templates Vault"
         )
 
-        title(text = "Las listas largas muestran una barra de desplazamiento fina")
+        title("Las listas largas muestran una barra de desplazamiento fina")
 
         steps(
-            text =
             "1. En Notekea, con Abrir otra bóveda (abajo a la izquierda) y Abrir carpeta…, " +
                 "abre una tras otra estas bóvedas de la carpeta Test data: Personal Notes, Work " +
                 "Obsidian, Empty Vault, Playground Vault, Daily Vault y Templates Vault.\n2. Haz " +
@@ -70,7 +66,6 @@ private fun SuiteBuilder.scrollbars() {
         )
 
         expected(
-            text =
             "Recientes muestra cinco bóvedas con una barra de desplazamiento fina a su " +
                 "derecha y se desplaza por dentro hasta la sexta. La lista de notas y el índice " +
                 "muestran una barra solo mientras tienen más de lo que cabe, y se oscurece al " +
@@ -80,12 +75,11 @@ private fun SuiteBuilder.scrollbars() {
 }
 
 private fun SuiteBuilder.workspaceLook() {
-    manual(id = "1.14-13", reason = ManualReason.EYES) {
+    manual("1.14-13", ManualReason.EYES) {
         prepare(PLAYGROUND)
-        title(text = "Las pestañas, la selección del árbol y la barra de estado se ven bien")
+        title("Las pestañas, la selección del árbol y la barra de estado se ven bien")
 
         steps(
-            text =
             "$OPEN_PLAYGROUND\n2. Abre diez notas en pestañas y haz la ventana estrecha.\n3. " +
                 "Haz clic en la ⌄ al final de la fila de pestañas y elige una pestaña.\n4. Haz " +
                 "clic en una nota de la lista de la izquierda, luego en el texto de la nota, y " +
@@ -94,7 +88,6 @@ private fun SuiteBuilder.workspaceLook() {
         )
 
         expected(
-            text =
             "La fila de pestañas se desvanece al final; la ⌄ lista todas las pestañas " +
                 "abiertas, con la abierta marcada, y permite elegir una; ninguna pestaña es más " +
                 "estrecha que un nombre corto. La nota seleccionada en la lista es azul mientras " +

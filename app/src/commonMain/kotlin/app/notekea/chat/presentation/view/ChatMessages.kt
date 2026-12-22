@@ -76,34 +76,34 @@ internal fun ChatMessages(
 ) {
     val list = rememberLazyListState()
 
-    FollowNewest(list = list, entries = entries)
+    FollowNewest(list, entries)
 
     NotekeaLazyScrollArea(
-        state = list,
-        modifier = modifier.fillMaxSize()
+        list,
+        modifier.fillMaxSize()
     ) {
         LazyColumn(
             state = list,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(all = NotekeaDimensions.SpacingM),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+            contentPadding = PaddingValues(NotekeaDimensions.SpacingM),
+            verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)
         ) {
             itemsIndexed(
-                items = entries,
-                key = { _, entry -> entry.id },
-                contentType = { _, _ -> ENTRY }
+                entries,
+                { _, entry -> entry.id },
+                { _, _ -> ENTRY }
             ) { index, entry ->
                 // A thin line between turns, as between a document's sections.
                 if (index > 0) TurnDivider()
 
-                ChatEntryView(entry = entry, onIntent = onIntent)
+                ChatEntryView(entry, onIntent)
 
                 // What to ask next, under the newest answer only.
                 if (index == entries.lastIndex) {
                     ChatFollowUps(
-                        entry = entry,
-                        onAsk = { onIntent(ChatIntent.OnFollowUp(id = entry.id, text = it)) },
-                        modifier = Modifier.padding(top = NotekeaDimensions.SpacingS)
+                        entry,
+                        { onIntent(ChatIntent.OnFollowUp(entry.id, it)) },
+                        Modifier.padding(top = NotekeaDimensions.SpacingS)
                     )
                 }
             }
@@ -117,26 +117,26 @@ private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val reduceMotion = LocalReduceMotion.current
 
     // Saved with the list's items: an entry scrolled back to does not rise a second time.
-    var hasRisen by rememberSaveable { mutableStateOf(value = !entry.isAnswering || reduceMotion) }
-    val rise = remember { Animatable(initialValue = if (hasRisen) 1f else 0f) }
-    val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_PANEL_MILLIS)
+    var hasRisen by rememberSaveable { mutableStateOf(!entry.isAnswering || reduceMotion) }
+    val rise = remember { Animatable(if (hasRisen) 1f else 0f) }
+    val spec = motionTween<Float>(NotekeaDimensions.MOTION_PANEL_MILLIS)
 
     LaunchedEffect(Unit) {
         hasRisen = true
-        rise.animateTo(targetValue = 1f, animationSpec = spec)
+        rise.animateTo(1f, spec)
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().graphicsLayer {
+        Modifier.fillMaxWidth().graphicsLayer {
             alpha = rise.value
             translationY = (1f - rise.value) * RISE_DP * density
         },
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
-        QuestionBubble(text = entry.question)
+        QuestionBubble(entry.question)
 
         CompositionLocalProvider(LocalReplyLanguage provides entry.language) {
-            Answer(entry = entry, onIntent = onIntent)
+            Answer(entry, onIntent)
         }
     }
 }
@@ -148,19 +148,18 @@ private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 @Composable
 private fun QuestionBubble(text: String) {
     Box(
-        modifier = Modifier.fillMaxWidth().padding(start = NotekeaDimensions.SpacingXl),
-        contentAlignment = Alignment.CenterEnd
+        Modifier.fillMaxWidth().padding(start = NotekeaDimensions.SpacingXl),
+        Alignment.CenterEnd
     ) {
         Text(
-            text = text,
-            modifier = Modifier
+            text,
+            Modifier
                 .background(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = MaterialTheme.shapes.medium
-                )
-                .padding(
-                    horizontal = NotekeaDimensions.SpacingM,
-                    vertical = NotekeaDimensions.SpacingS
+                ).padding(
+                    NotekeaDimensions.SpacingM,
+                    NotekeaDimensions.SpacingS
                 ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
@@ -171,56 +170,56 @@ private fun QuestionBubble(text: String) {
 @Composable
 private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val onSourceClick = { source: AnswerSource ->
-        onIntent(ChatIntent.OnSourceClick(source = source))
+        onIntent(ChatIntent.OnSourceClick(source))
     }
 
     val isWriting = entry.step == ChatStep.WRITING && entry.isAnswering
 
     // The answer reads as the note's own text under its question.
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         ChatTasks(
-            entry = entry,
-            onMemoryForget = { onIntent(ChatIntent.OnMemoryForget(line = it)) }
+            entry,
+            { onIntent(ChatIntent.OnMemoryForget(it)) }
         )
 
         AnswerContent(
-            entry = entry,
-            isWriting = isWriting,
-            onIntent = onIntent,
-            onSourceClick = onSourceClick
+            entry,
+            isWriting,
+            onIntent,
+            onSourceClick
         )
 
-        if (EntryFeedback.isJudged(entry = entry)) {
+        if (EntryFeedback.isJudged(entry)) {
             // An answer from the notes may be kept as a note; the web's has its own offer.
-            val isSavable = SavedAnswer.isSavable(entry = entry)
-            val request = replyString(resource = Res.string.chat_answer_save_request)
+            val isSavable = SavedAnswer.isSavable(entry)
+            val request = replyString(Res.string.chat_answer_save_request)
 
             ChatFeedback(
                 feedback = entry.feedback,
-                onRate = { onIntent(ChatIntent.OnFeedback(id = entry.id, isGood = it)) },
+                onRate = { onIntent(ChatIntent.OnFeedback(entry.id, it)) },
                 onExpected = {
-                    onIntent(ChatIntent.OnFeedbackExpected(id = entry.id, expected = it))
+                    onIntent(ChatIntent.OnFeedbackExpected(entry.id, it))
                 },
                 onSave = {
-                    onIntent(ChatIntent.OnAnswerSave(id = entry.id, request = request))
+                    onIntent(ChatIntent.OnAnswerSave(entry.id, request))
                 }.takeIf { isSavable }
             )
         }
 
         if (entry.foundSources.isNotEmpty()) {
             ChatFoundSources(
-                sources = entry.foundSources,
-                picked = entry.pickedSources,
-                omitted = entry.omittedSources,
-                onToggle = {
+                entry.foundSources,
+                entry.pickedSources,
+                entry.omittedSources,
+                {
                     onIntent(
-                        ChatIntent.OnSourceToggle(id = entry.id, url = it)
+                        ChatIntent.OnSourceToggle(entry.id, it)
                     )
                 },
-                onTrust = { domain, isTrusted ->
+                { domain, isTrusted ->
                     onIntent(ChatIntent.OnSourceTrust(domain, isTrusted))
                 },
-                onRead = { onIntent(ChatIntent.OnSourcesRead(id = entry.id)) }
+                { onIntent(ChatIntent.OnSourcesRead(entry.id)) }
             )
         }
     }
@@ -237,12 +236,12 @@ private fun AnswerContent(
 
     when {
         action != null && !entry.isAnswering -> {
-            ChatActionView(entryId = entry.id, action = action, onIntent = onIntent)
+            ChatActionView(entry.id, action, onIntent)
         }
 
         entry.outcome == TurnOutcome.ACTED -> {
             NotekeaMutedText(
-                text = replyString(resource = actedOf(outcome = entry.proposal?.outcome)),
+                replyString(actedOf(entry.proposal?.outcome)),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -250,37 +249,37 @@ private fun AnswerContent(
         entry.isAnswering &&
             !isWriting &&
             entry.progress != null -> {
-            ChatClipProgress(progress = entry.progress)
+            ChatClipProgress(entry.progress)
         }
 
         // Its list of tasks, above, says where it stands.
         entry.isAnswering && !isWriting -> {}
 
         entry.outcome == TurnOutcome.NOT_FOUND -> {
-            ChatNotFound(entry = entry, onIntent = onIntent)
+            ChatNotFound(entry, onIntent)
         }
 
         entry.outcome == TurnOutcome.STOPPED && entry.sitePages != null -> {
-            ChatStoppedClip(entry = entry, onIntent = onIntent)
+            ChatStoppedClip(entry, onIntent)
         }
 
         entry.outcome == TurnOutcome.FAILED -> {
             ChatFailed(
-                error = entry.error,
-                onRetry = { onIntent(ChatIntent.OnRetry(id = entry.id)) }
+                entry.error,
+                { onIntent(ChatIntent.OnRetry(entry.id)) }
             )
         }
 
         entry.sectionAsked != null -> {
             ChatSectionQuestion(
-                section = entry.sectionAsked,
-                onChoose = { isWhole, isEvery, depth ->
+                entry.sectionAsked,
+                { isWhole, isEvery, depth ->
                     onIntent(
                         ChatIntent.OnSectionChoose(
-                            id = entry.id,
-                            isWhole = isWhole,
-                            isEvery = isEvery,
-                            depth = depth
+                            entry.id,
+                            isWhole,
+                            isEvery,
+                            depth
                         )
                     )
                 }
@@ -289,14 +288,14 @@ private fun AnswerContent(
 
         else -> {
             Written(
-                entry = entry,
-                isWriting = isWriting,
-                onSourceClick = onSourceClick,
-                onOfferedClick = { onIntent(ChatIntent.OnOfferedClick(id = entry.id)) },
-                onOptionChoose = { onIntent(ChatIntent.OnFollowUp(id = entry.id, text = it)) },
-                onRemember = { onIntent(ChatIntent.OnRemember(line = it)) },
-                onWebSave = { onIntent(ChatIntent.OnWebSave(id = entry.id, request = it)) },
-                onWebSaveClose = { onIntent(ChatIntent.OnWebSaveClose(id = entry.id)) }
+                entry,
+                isWriting,
+                onSourceClick,
+                { onIntent(ChatIntent.OnOfferedClick(entry.id)) },
+                { onIntent(ChatIntent.OnFollowUp(entry.id, it)) },
+                { onIntent(ChatIntent.OnRemember(it)) },
+                { onIntent(ChatIntent.OnWebSave(entry.id, it)) },
+                { onIntent(ChatIntent.OnWebSaveClose(entry.id)) }
             )
         }
     }
@@ -322,24 +321,24 @@ private fun Written(
 
     val isOffered = !entry.isAnswering && entry.offered != null
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         ChatAnswerText(
-            text = entry.answer,
-            sources = entry.sources,
-            isWriting = isWriting,
-            onSourceClick = onSourceClick
+            entry.answer,
+            entry.sources,
+            isWriting,
+            onSourceClick
         )
 
         if (entry.outcome == TurnOutcome.STOPPED) {
             NotekeaMutedText(
-                text = replyString(resource = Res.string.chat_stopped),
+                replyString(Res.string.chat_stopped),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
 
         if (entry.options.isNotEmpty()) {
             ChatAskedOptions(
-                options = entry.options,
+                entry.options,
                 remembering = entry.remembering,
                 onChoose = onOptionChoose,
                 onRemember = onRemember
@@ -348,29 +347,29 @@ private fun Written(
 
         if (isOffered) {
             NotekeaButton(
-                text = replyString(resource = Res.string.chat_do_it_for_me),
-                onClick = onOfferedClick,
+                replyString(Res.string.chat_do_it_for_me),
+                onOfferedClick,
                 style = NotekeaButtonStyle.TEXT
             )
         }
 
         AnimatedVisibility(
-            visible = isDone,
+            isDone,
             enter = fadeIn(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS)) +
-                expandVertically(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS))
+                expandVertically(motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS))
         ) {
-            ChatSources(sources = entry.sources, pages = entry.pages, onSourceClick = onSourceClick)
+            ChatSources(entry.sources, entry.pages, onSourceClick)
         }
 
         if (entry.isPersonWithheld) {
-            NotekeaMutedText(text = replyString(resource = Res.string.chat_person_withheld))
+            NotekeaMutedText(replyString(Res.string.chat_person_withheld))
         }
 
         if (isWebOffered) {
             ChatWebOffer(
-                question = entry.question,
-                onSearch = onOptionChoose,
-                topic = entry.webTopic ?: entry.question
+                entry.question,
+                onOptionChoose,
+                entry.webTopic ?: entry.question
             )
         }
 
@@ -382,10 +381,10 @@ private fun Written(
 
         if (isSaveOffered) {
             ChatWebSave(
-                question = entry.question,
-                pages = entry.pages,
-                onSave = onWebSave,
-                onClose = onWebSaveClose
+                entry.question,
+                entry.pages,
+                onWebSave,
+                onWebSaveClose
             )
         }
     }
@@ -394,16 +393,16 @@ private fun Written(
 /** A turn that ended failed: why, in the person's words, and Retry. */
 @Composable
 internal fun ChatFailed(error: ChatError?, onRetry: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = NotekeaIcons.ChatError,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = MaterialTheme.colorScheme.error
+                NotekeaIcons.ChatError,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                MaterialTheme.colorScheme.error
             )
 
             val failed = when (error) {
@@ -413,15 +412,15 @@ internal fun ChatFailed(error: ChatError?, onRetry: () -> Unit) {
             }
 
             Text(
-                text = replyString(resource = failed),
+                replyString(failed),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
         }
 
         NotekeaButton(
-            text = replyString(resource = Res.string.chat_retry),
-            onClick = onRetry,
+            replyString(Res.string.chat_retry),
+            onRetry,
             style = NotekeaButtonStyle.TEXT
         )
     }
@@ -430,11 +429,11 @@ internal fun ChatFailed(error: ChatError?, onRetry: () -> Unit) {
 @Composable
 private fun TurnDivider() {
     Box(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .padding(bottom = NotekeaDimensions.SpacingL)
             .height(height = NotekeaDimensions.BorderWidth)
-            .background(color = MaterialTheme.colorScheme.outlineVariant)
+            .background(MaterialTheme.colorScheme.outlineVariant)
     )
 }
 
@@ -443,13 +442,13 @@ private fun TurnDivider() {
 private fun ChatMessagesPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = 320.dp, height = 420.dp)
-        ) { ChatMessages(entries = ChatPreviewData.state.entries, onIntent = {}) }
+            Modifier.size(320.dp, 420.dp)
+        ) { ChatMessages(ChatPreviewData.state.entries, {}) }
     }
 }
 
 @Preview
 @Composable
 private fun ChatFailedPreview() {
-    NotekeaPreviewThemes { ChatFailed(error = ChatError.Clip) {} }
+    NotekeaPreviewThemes { ChatFailed(ChatError.Clip) {} }
 }

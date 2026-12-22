@@ -50,12 +50,11 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         val tools = (byKind[kind] ?: byKind[WorkKind.ASK].orEmpty())
             .filterNot {
                 isAnswerOnly && it.effect == ToolEffect.PROPOSES
-            }
-            .map {
-                if (isAsked && it is ProposeTool) ProposeTool(isAsked = true) else it
+            }.map {
+                if (isAsked && it is ProposeTool) ProposeTool(true) else it
             }
 
-        val isPaged = WebAsked.pagesOf(task = task).isNotEmpty()
+        val isPaged = WebAsked.pagesOf(task).isNotEmpty()
 
         // A change that writes an address asks for no search. Its page can always be read, and clipped when what it
         // says is to be written: "delete the note that links to https://…" keeps its trash.
@@ -67,7 +66,7 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
             (isOnlyPaged && it == WebSearchTool.NAME) || (isRead && it == ChangeTools.clip.name)
         }
 
-        if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools = tools)
+        if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools)
 
         val kept = if (tools.size + webNames.size > WORK_TOOLS) {
             tools.filterNot {
@@ -86,7 +85,7 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         // Before the ends, so the model meets them among the tools that look.
         val (ends, looks) = kept.partition { it.effect == ToolEffect.ENDS }
 
-        return ToolRegistry(tools = (looks + web + ends).take(n = WORK_TOOLS))
+        return ToolRegistry((looks + web + ends).take(WORK_TOOLS))
     }
 
     companion object {
@@ -106,7 +105,6 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         )
 
         // What nothing read on the web asks for: their places are the web's, as organizing has its tools full.
-        private val WEB_LEAVES =
-            setOf(ChangeTools.trash.name, ChangeTools.bookmark.name, MemoryTool.forget.name)
+        private val WEB_LEAVES = setOf(ChangeTools.trash.name, ChangeTools.bookmark.name, MemoryTool.forget.name)
     }
 }

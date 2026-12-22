@@ -11,6 +11,6 @@ class RecordingFileOpener : FileOpener {
 
     override suspend fun open(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {
         opened += path
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

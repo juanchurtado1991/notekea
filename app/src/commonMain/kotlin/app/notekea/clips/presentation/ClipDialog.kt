@@ -66,37 +66,37 @@ fun ClipDialog(state: ClipState, buttonOrder: DialogButtonOrder, onIntent: (Clip
 
     val clip: @Composable () -> Unit = {
         NotekeaButton(
-            text = stringResource(resource = Res.string.clip_clip),
-            onClick = { onIntent(ClipIntent.OnClip) },
+            stringResource(Res.string.clip_clip),
+            { onIntent(ClipIntent.OnClip) },
             enabled = state.canClip
         )
     }
 
     NotekeaFormDialog(
-        title = stringResource(resource = Res.string.clip_title),
-        onDismiss = { onIntent(ClipIntent.OnDismiss) },
-        modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = stringResource(resource = Res.string.clip_explain)
+        stringResource(Res.string.clip_title),
+        { onIntent(ClipIntent.OnDismiss) },
+        Modifier.width(DIALOG_WIDTH_DP.dp),
+        stringResource(Res.string.clip_explain)
     ) {
         NotekeaTextField(
-            value = state.url,
-            onValueChange = { onIntent(ClipIntent.OnUrlChange(url = it)) },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = stringResource(resource = Res.string.clip_url_hint),
+            state.url,
+            { onIntent(ClipIntent.OnUrlChange(it)) },
+            Modifier.fillMaxWidth(),
+            stringResource(Res.string.clip_url_hint),
             onSubmit = { onIntent(ClipIntent.OnClip) }
         )
 
-        state.error?.let { ErrorBanner(message = messageOf(error = it)) }
+        state.error?.let { ErrorBanner(messageOf(it)) }
 
         if (state.hasWriteFailed) {
-            ErrorBanner(message = stringResource(resource = Res.string.clip_error_write))
+            ErrorBanner(stringResource(Res.string.clip_error_write))
         }
 
-        progressOf(step = state.step)?.let { NotekeaStatusProgress(label = it) }
+        progressOf(state.step)?.let { NotekeaStatusProgress(it) }
 
         state.progress?.let {
             NotekeaStatusProgress(
-                label = stringResource(Res.string.clip_section_progress, it.done + 1, it.total)
+                stringResource(Res.string.clip_section_progress, it.done + 1, it.total)
             )
         }
 
@@ -104,22 +104,22 @@ fun ClipDialog(state: ClipState, buttonOrder: DialogButtonOrder, onIntent: (Clip
             .section
             ?.takeIf { state.isAsking }
             ?.let {
-                SectionQuestion(links = it, summary = state.sectionSummary, onIntent = onIntent)
+                SectionQuestion(it, state.sectionSummary, onIntent)
             }
 
         NotekeaDialogButtons(
-            buttonOrder = buttonOrder,
-            buttons = listOfNotNull(
+            buttonOrder,
+            listOfNotNull(
                 {
                     NotekeaButton(
-                        text = stringResource(resource = Res.string.clip_cancel),
-                        onClick = { onIntent(ClipIntent.OnDismiss) },
+                        stringResource(Res.string.clip_cancel),
+                        { onIntent(ClipIntent.OnDismiss) },
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 },
                 clip.takeIf { !state.isAsking }
             ),
-            modifier = Modifier.fillMaxWidth()
+            Modifier.fillMaxWidth()
         )
     }
 }
@@ -127,46 +127,46 @@ fun ClipDialog(state: ClipState, buttonOrder: DialogButtonOrder, onIntent: (Clip
 /** "This page links 30 more pages under …/integrations/": only it, or them too. */
 @Composable
 private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (ClipIntent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         summary?.let {
             Text(
-                text = it,
+                it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
         Text(
-            text = stringResource(Res.string.clip_section_question, links.urls.size, links.prefix),
+            stringResource(Res.string.clip_section_question, links.urls.size, links.prefix),
             style = MaterialTheme.typography.bodyMedium
         )
 
         if (links.more > 0) {
             Text(
-                text = stringResource(resource = Res.string.clip_section_more, links.more),
+                stringResource(resource = Res.string.clip_section_more, links.more),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.clip_only_page),
-                onClick = { onIntent(ClipIntent.OnClipPage) },
+                stringResource(Res.string.clip_only_page),
+                { onIntent(ClipIntent.OnClipPage) },
                 style = NotekeaButtonStyle.TEXT
             )
 
             NotekeaButton(
-                text = stringResource(resource = Res.string.clip_with_section, links.urls.size),
-                onClick = { onIntent(ClipIntent.OnClipSection) }
+                stringResource(resource = Res.string.clip_with_section, links.urls.size),
+                { onIntent(ClipIntent.OnClipSection) }
             )
 
             // The pages those pages link, and the ones they link: how deep is the person's to say.
             if (links.canGoDeeper) {
                 DEEPER.forEach { levels ->
                     NotekeaButton(
-                        text = stringResource(Res.string.clip_levels, levels),
-                        onClick = { onIntent(ClipIntent.OnClipDeep(levels = levels)) },
+                        stringResource(Res.string.clip_levels, levels),
+                        { onIntent(ClipIntent.OnClipDeep(levels)) },
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }
@@ -174,8 +174,8 @@ private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (Cl
 
             if (links.more > 0) {
                 NotekeaButton(
-                    text = stringResource(Res.string.clip_with_all, links.urls.size + links.more),
-                    onClick = { onIntent(ClipIntent.OnClipAll) },
+                    stringResource(Res.string.clip_with_all, links.urls.size + links.more),
+                    { onIntent(ClipIntent.OnClipAll) },
                     style = NotekeaButtonStyle.TEXT
                 )
             }
@@ -185,9 +185,9 @@ private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (Cl
 
 @Composable
 private fun progressOf(step: ClipStep?): String? = when (step) {
-    ClipStep.Fetching -> stringResource(resource = Res.string.clip_fetching)
-    is ClipStep.Writing -> stringResource(resource = Res.string.clip_writing)
-    ClipStep.Checking -> stringResource(resource = Res.string.clip_checking)
+    ClipStep.Fetching -> stringResource(Res.string.clip_fetching)
+    is ClipStep.Writing -> stringResource(Res.string.clip_writing)
+    ClipStep.Checking -> stringResource(Res.string.clip_checking)
     else -> null
 }
 
@@ -203,7 +203,7 @@ private fun messageOf(error: ClipError): String {
         ClipError.NotArticle -> Res.string.clip_error_not_article
     }
 
-    return stringResource(resource = resource)
+    return stringResource(resource)
 }
 
 @Preview
@@ -211,13 +211,13 @@ private fun messageOf(error: ClipError): String {
 private fun ClipDialogPreview() {
     NotekeaPreviewThemes {
         ClipDialog(
-            state = ClipState(
-                isOpen = true,
-                url = "https://example.com/sleep",
-                step = ClipStep.Checking
+            ClipState(
+                true,
+                "https://example.com/sleep",
+                ClipStep.Checking
             ),
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onIntent = {}
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {}
         )
     }
 }

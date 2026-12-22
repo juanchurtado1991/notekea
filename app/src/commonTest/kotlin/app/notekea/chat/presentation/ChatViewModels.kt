@@ -55,7 +55,7 @@ internal fun chatViewModel(
     runner: FakeActionRunner,
     history: ChatHistoryStore,
     clipboard: FakeTextClipboard,
-    guide: HelpGuide = HelpGuide(topics = emptyList()),
+    guide: HelpGuide = HelpGuide(emptyList()),
     clock: Clock = Clock.System,
     clipper: WebPageClipper? = null,
     sourceSites: SourceSites? = null,
@@ -63,64 +63,64 @@ internal fun chatViewModel(
     preferences: AppPreferencesStore = FakeAppPreferencesStore(),
     documentReader: DocumentReader? = null
 ): ChatViewModel {
-    val cache = NoteTextCache(contentStore = store)
+    val cache = NoteTextCache(store)
 
     val passages = PassageSearch(
-        textEmbedder = embedder,
-        vectorIndex = index,
-        noteTextCache = cache,
-        llmEngine = engine
+        embedder,
+        index,
+        cache,
+        engine
     )
 
-    val pages = pagePassagesOf(engine = engine, embedder = embedder, index = index)
+    val pages = pagePassagesOf(engine, embedder, index)
 
     val tools = toolsets ?: LoopTools(
-        llmEngine = engine,
-        passageSearch = passages,
-        noteTextCache = cache,
-        actionRunner = runner,
-        pageReader = { Outcome.Failure(error = PageProblem.OFFLINE) },
-        pagePassages = pages,
-        linkFinder = JetBrainsMarkdownLinkFinder(),
-        webSearch = { _, _ -> Outcome.Failure(error = WebSearchProblem.OFFLINE) }
+        engine,
+        passages,
+        cache,
+        runner,
+        { Outcome.Failure(PageProblem.OFFLINE) },
+        pages,
+        JetBrainsMarkdownLinkFinder(),
+        { _, _ -> Outcome.Failure(WebSearchProblem.OFFLINE) }
     ).toolsets()
 
     return ChatViewModel(
-        vaultPath = VAULT,
-        converse = ConverseUseCase(llmEngine = engine, noteTextCache = cache),
-        answerHelp = AnswerHelpUseCase(
-            llmEngine = engine,
-            guideSource = { guide }
+        VAULT,
+        ConverseUseCase(engine, cache),
+        AnswerHelpUseCase(
+            engine,
+            { guide }
         ),
-        describeVault = DescribeVaultUseCase(
-            llmEngine = engine,
-            noteTextCache = cache,
-            vaultFindings = SuggestionsForChat(
-                findSuggestions = FindSuggestionsUseCase(
-                    linkFinder = JetBrainsMarkdownLinkFinder(),
-                    mentionFinder = JetBrainsMarkdownMentionFinder()
+        DescribeVaultUseCase(
+            engine,
+            cache,
+            SuggestionsForChat(
+                FindSuggestionsUseCase(
+                    JetBrainsMarkdownLinkFinder(),
+                    JetBrainsMarkdownMentionFinder()
                 ),
-                vaultSettingsReader = FakeVaultSettingsReader(),
-                localCalendar = FakeLocalCalendar(),
-                clock = clock,
-                dispatchers = FakeAppDispatchers(dispatcher = Dispatchers.Unconfined)
+                FakeVaultSettingsReader(),
+                FakeLocalCalendar(),
+                clock,
+                FakeAppDispatchers(Dispatchers.Unconfined)
             )
         ),
-        conventions = PreviewPlatformConventions.linux,
-        compactChat = CompactChatUseCase(llmEngine = engine),
-        actionRunner = runner,
-        localCalendar = FakeLocalCalendar(),
-        clock = clock,
-        historyStore = history,
-        clipboard = clipboard,
-        llmEngine = engine,
-        sources = ChatSources(
-            answerFromPages = AnswerFromPagesUseCase(llmEngine = engine),
-            sourceSites = sourceSites
+        PreviewPlatformConventions.linux,
+        CompactChatUseCase(engine),
+        runner,
+        FakeLocalCalendar(),
+        clock,
+        history,
+        clipboard,
+        engine,
+        ChatSources(
+            AnswerFromPagesUseCase(engine),
+            sourceSites
         ),
-        runTurn = loopTurn(engine = engine, cache = cache, toolsets = tools, clipper = clipper),
-        router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()),
-        preferencesStore = preferences,
-        documentReader = documentReader
+        loopTurn(engine, cache, tools, clipper = clipper),
+        TurnRouter(engine, GhostModelJson()),
+        preferences,
+        documentReader
     )
 }

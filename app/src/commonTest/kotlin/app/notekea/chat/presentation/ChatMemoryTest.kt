@@ -28,19 +28,19 @@ class ChatMemoryTest {
     private fun chatOf(
         count: Long,
         answer: String
-    ): Conversation = Conversation(turns = entriesOf(count, answer).map { it.toTurn() })
+    ): Conversation = Conversation(entriesOf(count, answer).map { it.toTurn() })
 
     private fun entriesOf(count: Long, answer: String): List<ChatEntry> = (1L..count).map {
         ChatEntry(
-            id = it,
-            question = "question $it",
-            scope = ChatScope.VAULT,
-            step = ChatStep.DONE,
-            answer = answer,
-            sources = emptyList(),
-            scopeName = null,
-            outcome = TurnOutcome.ANSWERED,
-            error = null
+            it,
+            "question $it",
+            ChatScope.VAULT,
+            ChatStep.DONE,
+            answer,
+            emptyList(),
+            null,
+            TurnOutcome.ANSWERED,
+            null
         )
     }
 
@@ -48,40 +48,40 @@ class ChatMemoryTest {
     // and was compacted again after every reply, the ring stuck on Compacting.
     @Test
     fun `a compaction that fails forgets the older exchanges, so the memory empties`() = runTest {
-        val memory = ConversationMemory(compactChat = CompactChatUseCase(llmEngine = engine))
+        val memory = ConversationMemory(CompactChatUseCase(engine))
 
         val chat = chatOf(
-            count = 12,
-            answer = "A long answer about the notes. ".repeat(n = 20)
+            12,
+            "A long answer about the notes. ".repeat(20)
         )
 
-        val before = memory.usageOf(conversation = chat)
+        val before = memory.usageOf(chat)
         engine.failure = LlmError.EngineFailed
-        val after = memory.compact(conversation = chat)
+        val after = memory.compact(chat)
 
         assertEquals(
-            expected = listOf(null, true),
-            actual = listOf(after.summary, memory.usageOf(conversation = after) < before / 2)
+            listOf(null, true),
+            listOf(after.summary, memory.usageOf(conversation = after) < before / 2)
         )
     }
 
     // The Auto-Test on the real app, 2026-11-11: Compact chat on three short exchanges raised the ring.
     @Test
     fun `compacting a short chat never fills the memory more`() = runTest {
-        engine.reply = { LONG_SUMMARY.repeat(n = 30) }
+        engine.reply = { LONG_SUMMARY.repeat(30) }
 
-        val memory = ConversationMemory(compactChat = CompactChatUseCase(llmEngine = engine))
+        val memory = ConversationMemory(CompactChatUseCase(engine))
 
-        val chat = chatOf(count = 3, answer = "Two cups and a half.")
+        val chat = chatOf(3, "Two cups and a half.")
 
-        val before = memory.usageOf(conversation = chat)
-        val after = memory.compact(conversation = chat)
+        val before = memory.usageOf(chat)
+        val after = memory.compact(chat)
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(
+            listOf(true, true),
+            listOf(
                 memory.usageOf(conversation = after) <= before,
-                after.summary?.endsWith(suffix = ".") ?: true
+                after.summary?.endsWith(".") ?: true
             )
         )
     }
@@ -89,20 +89,23 @@ class ChatMemoryTest {
     @Test
     fun `compacting a long chat gives the model only its latest exchanges that fit`() = runTest {
         CompactChatUseCase(llmEngine = engine)(
-            exchanges = (1..100).map {
+            (1..100).map {
                 ChatExchange(
-                    question = "question $it",
-                    reply = "A long answer about the notes. ".repeat(n = 20)
+                    "question $it",
+                    "A long answer about the notes. ".repeat(20)
                 )
             },
-            summary = "Earlier they asked about arepas."
+            "Earlier they asked about arepas."
         )
 
-        val said = engine.generated.last().last().text
+        val said = engine.generated
+            .last()
+            .last()
+            .text
 
         assertEquals(
-            expected = listOf(true, true, false, true),
-            actual = listOf(
+            listOf(true, true, false, true),
+            listOf(
                 said.length < 7_000,
                 "question 100" in said,
                 "question 1\n" in said,
@@ -114,20 +117,23 @@ class ChatMemoryTest {
     @Test
     fun `compacting writes the earlier chat short, in the person's language`() = runTest {
         val written = CompactChatUseCase(llmEngine = engine)(
-            exchanges = listOf(
+            listOf(
                 ChatExchange(
-                    question = "¿Cuánta agua llevan las arepas?",
-                    reply = "Dos tazas y media."
+                    "¿Cuánta agua llevan las arepas?",
+                    "Dos tazas y media."
                 )
             ),
-            summary = null
+            null
         )
 
-        val said = engine.generated.last().last().text
+        val said = engine.generated
+            .last()
+            .last()
+            .text
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(
+            listOf(true, true),
+            listOf(
                 "Person: ¿Cuánta agua llevan las arepas?" in said,
                 written is Outcome.Success
             )
@@ -138,21 +144,20 @@ class ChatMemoryTest {
     // characters, one tip and no link; the answer before it may stay cut.
     @Test
     fun `the last answer is given whole, the ones before it cut`() {
-        val memory = ConversationMemory(compactChat = CompactChatUseCase(llmEngine = engine))
-        val answer = "A tip with its page ([site.org](https://site.org/tip)). ".repeat(n = 15)
+        val memory = ConversationMemory(CompactChatUseCase(engine))
+        val answer = "A tip with its page ([site.org](https://site.org/tip)). ".repeat(15)
 
-        val history = memory.historyOf(conversation = chatOf(count = 2, answer = answer))
+        val history = memory.historyOf(chatOf(2, answer))
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = history.map { exchange ->
+            listOf(false, true),
+            history.map { exchange ->
                 answer.trim() in exchange.reply
             }
         )
     }
 
     private companion object {
-        const val LONG_SUMMARY =
-            "They asked about the arepas, their water, their dough and how long it rests. "
+        const val LONG_SUMMARY = "They asked about the arepas, their water, their dough and how long it rests. "
     }
 }

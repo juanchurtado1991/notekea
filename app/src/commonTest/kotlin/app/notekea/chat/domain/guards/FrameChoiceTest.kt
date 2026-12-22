@@ -31,30 +31,30 @@ import kotlin.test.assertEquals
 class FrameChoiceTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
-    private val vendor = RelativePath(value = "Meetings/Vendor call.md")
-    private val review = RelativePath(value = "Meetings/Design review.md")
+    private val vendor = RelativePath("Meetings/Vendor call.md")
+    private val review = RelativePath("Meetings/Design review.md")
 
     private suspend fun isHeld(isGuessed: Boolean, call: String = TAG): Boolean {
-        val calls = ArrayDeque(elements = listOf(READ, call, PROPOSE))
+        val calls = ArrayDeque(listOf(READ, call, PROPOSE))
         val before = engine.generated.size
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
+                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> "Done."
             }
         }
 
         val frame = TaskFrame(
-            targets = listOf(FrameTarget(note = vendor, isGuessed = isGuessed)),
-            count = FrameCount.ONE,
-            candidates = listOf(vendor, review),
-            words = "my call w marta",
+            listOf(FrameTarget(vendor, isGuessed = isGuessed)),
+            FrameCount.ONE,
+            listOf(vendor, review),
+            "my call w marta",
             reason = if (isGuessed) FrameReason.PICK else FrameReason.WORDS
         )
 
@@ -62,9 +62,9 @@ class FrameChoiceTest {
             engine = engine,
             cache = cache,
             toolsets = Toolsets(
-                byKind = mapOf(
+                mapOf(
                     WorkKind.ORGANIZE to listOf(
-                        ReadTool(noteTextCache = cache),
+                        ReadTool(cache),
                         ChangeTools.addTag,
                         AnswerTool(),
                         ProposeTool()
@@ -73,14 +73,14 @@ class FrameChoiceTest {
             ),
             frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
-            task = "tag my call w marta as a meeting",
-            vaultPath = VAULT,
-            notes = listOf(vendor, review).map { entry(path = it.value) },
-            context = ActionContext(
-                today = "2026-12-12",
+            "tag my call w marta as a meeting",
+            VAULT,
+            listOf(vendor, review).map { entry(it.value) },
+            ActionContext(
+                "2026-12-12",
                 notes = listOf(vendor, review).map { it.bare() }
             ),
-            openNote = null
+            null
         ).toList()
 
         return engine
@@ -98,20 +98,19 @@ class FrameChoiceTest {
     // Held-out 20, batch 12 (2026-12-12): "make a meeting note for my call w marta" was guessed as Vendor call, and
     // the turn's notes from the design review, where Marta is, were held back for the vendor's note.
     @Test
-    fun `a change or answer from another note is held when the words settled the frame, never on a guess`() =
-        runTest {
-            store.texts[vendor] = "Quartz counters, six weeks."
-            store.texts[review] = "Ana and Marta: the right panel becomes an inspector."
+    fun `a change or answer from another note is held when the words settled the frame, never on a guess`() = runTest {
+        store.texts[vendor] = "Quartz counters, six weeks."
+        store.texts[review] = "Ana and Marta: the right panel becomes an inspector."
 
-            val held = listOf(TAG, ANSWER).flatMap { call ->
-                listOf(false, true).map { isGuessed -> isHeld(isGuessed = isGuessed, call = call) }
-            }
-
-            assertEquals(
-                expected = listOf(true, false, true, false),
-                actual = held
-            )
+        val held = listOf(TAG, ANSWER).flatMap { call ->
+            listOf(false, true).map { isGuessed -> isHeld(isGuessed, call) }
         }
+
+        assertEquals(
+            listOf(true, false, true, false),
+            held
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

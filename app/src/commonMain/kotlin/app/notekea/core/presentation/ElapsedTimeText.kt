@@ -23,31 +23,31 @@ private const val PREVIEW_MINUTES = 5
 @Composable
 fun elapsedTimeText(elapsed: ElapsedTime): String = when (elapsed) {
     is ElapsedTime.Days -> {
-        countText(resource = Res.plurals.elapsed_days, count = elapsed.count)
+        countText(Res.plurals.elapsed_days, elapsed.count)
     }
 
     is ElapsedTime.Hours -> {
-        countText(resource = Res.plurals.elapsed_hours, count = elapsed.count)
+        countText(Res.plurals.elapsed_hours, elapsed.count)
     }
 
     ElapsedTime.JustNow -> {
-        stringResource(resource = Res.string.elapsed_just_now)
+        stringResource(Res.string.elapsed_just_now)
     }
 
     is ElapsedTime.Minutes -> {
-        countText(resource = Res.plurals.elapsed_minutes, count = elapsed.count)
+        countText(Res.plurals.elapsed_minutes, elapsed.count)
     }
 
     is ElapsedTime.Months -> {
-        countText(resource = Res.plurals.elapsed_months, count = elapsed.count)
+        countText(Res.plurals.elapsed_months, elapsed.count)
     }
 
     is ElapsedTime.Weeks -> {
-        countText(resource = Res.plurals.elapsed_weeks, count = elapsed.count)
+        countText(Res.plurals.elapsed_weeks, elapsed.count)
     }
 
     is ElapsedTime.Years -> {
-        countText(resource = Res.plurals.elapsed_years, count = elapsed.count)
+        countText(Res.plurals.elapsed_years, elapsed.count)
     }
 }
 
@@ -61,6 +61,6 @@ private fun countText(
 @Composable
 private fun elapsedTimeTextPreview() {
     NotekeaPreviewThemes {
-        Text(text = elapsedTimeText(elapsed = ElapsedTime.Minutes(count = PREVIEW_MINUTES)))
+        Text(elapsedTimeText(ElapsedTime.Minutes(PREVIEW_MINUTES)))
     }
 }

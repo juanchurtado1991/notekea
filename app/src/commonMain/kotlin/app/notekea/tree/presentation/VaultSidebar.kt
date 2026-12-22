@@ -86,47 +86,47 @@ internal fun VaultSidebar(
     vaultName: String,
     onIntent: (VaultTreeIntent) -> Unit
 ) {
-    val untitledNote = stringResource(resource = Res.string.tree_untitled_note)
+    val untitledNote = stringResource(Res.string.tree_untitled_note)
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
         Column {
             SidebarHeader(
-                vaultName = vaultName,
-                vaultPath = state.vaultPath,
-                sort = state.sort,
-                platformConventions = state.platformConventions,
-                actions = SidebarHeaderActions(
-                    onSortChange = { onIntent(VaultTreeIntent.OnSortChange(sort = it)) },
-                    onExpandAll = { onIntent(VaultTreeIntent.OnExpandAll) },
-                    onCollapseAll = { onIntent(VaultTreeIntent.OnCollapseAll) },
-                    onMinimize = { onIntent(VaultTreeIntent.OnSidebarToggle) }
+                vaultName,
+                state.vaultPath,
+                state.sort,
+                state.platformConventions,
+                SidebarHeaderActions(
+                    { onIntent(VaultTreeIntent.OnSortChange(it)) },
+                    { onIntent(VaultTreeIntent.OnExpandAll) },
+                    { onIntent(VaultTreeIntent.OnCollapseAll) },
+                    { onIntent(VaultTreeIntent.OnSidebarToggle) }
                 )
             )
 
-            SidebarMessages(state = state, onIntent = onIntent)
+            SidebarMessages(state, onIntent)
 
             BookmarksSection(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier.padding(top = NotekeaDimensions.SpacingS)
+                state,
+                onIntent,
+                Modifier.padding(top = NotekeaDimensions.SpacingS)
             )
 
             // "Files" only tells the tree from the bookmarks above it: alone, the tree needs no name.
             if (state.bookmarks.paths.isNotEmpty()) {
                 NotekeaSectionHeader(
-                    title = stringResource(resource = Res.string.tree_files),
-                    modifier = Modifier.padding(
+                    stringResource(Res.string.tree_files),
+                    Modifier.padding(
                         top = NotekeaDimensions.SpacingS,
                         start = NotekeaDimensions.SpacingXs
                     )
                 )
             }
 
-            Box(modifier = Modifier.weight(weight = 1f).fillMaxWidth()) {
-                SidebarBody(state = state, onIntent = onIntent, untitledNote = untitledNote)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                SidebarBody(state, onIntent, untitledNote)
             }
         }
     }
@@ -135,17 +135,17 @@ internal fun VaultSidebar(
 /** A note or a folder made in a vault with nothing in it, where no row is there to right-click. */
 @Composable
 private fun EmptyVaultActions(onIntent: (VaultTreeIntent) -> Unit, untitledNote: String) {
-    val untitledFolder = stringResource(resource = Res.string.tree_untitled_folder)
+    val untitledFolder = stringResource(Res.string.tree_untitled_folder)
 
-    Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaButton(
-            text = stringResource(resource = Res.string.tree_new_note),
-            onClick = { onIntent(VaultTreeIntent.OnNewNoteClick(baseName = untitledNote)) }
+            stringResource(Res.string.tree_new_note),
+            { onIntent(VaultTreeIntent.OnNewNoteClick(untitledNote)) }
         )
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.tree_new_folder),
-            onClick = { onIntent(VaultTreeIntent.OnNewFolderClick(baseName = untitledFolder)) },
+            stringResource(Res.string.tree_new_folder),
+            { onIntent(VaultTreeIntent.OnNewFolderClick(untitledFolder)) },
             style = NotekeaButtonStyle.SECONDARY
         )
     }
@@ -166,15 +166,15 @@ private fun SidebarBody(
 
         loadError != null -> {
             ErrorBanner(
-                message = notesErrorMessage(
-                    error = loadError,
-                    platformConventions = state.platformConventions
+                notesErrorMessage(
+                    loadError,
+                    state.platformConventions
                 ),
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
+                Modifier.padding(NotekeaDimensions.SpacingS),
                 action = {
                     NotekeaButton(
-                        text = stringResource(resource = Res.string.tree_retry),
-                        onClick = { onIntent(VaultTreeIntent.OnRetryClick) },
+                        stringResource(Res.string.tree_retry),
+                        { onIntent(VaultTreeIntent.OnRetryClick) },
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }
@@ -183,14 +183,14 @@ private fun SidebarBody(
 
         state.rows.isEmpty() -> {
             EmptyState(
-                title = stringResource(resource = Res.string.tree_empty_title),
-                message = stringResource(resource = Res.string.tree_empty_message),
-                action = { EmptyVaultActions(onIntent = onIntent, untitledNote = untitledNote) }
+                stringResource(Res.string.tree_empty_title),
+                stringResource(Res.string.tree_empty_message),
+                action = { EmptyVaultActions(onIntent, untitledNote) }
             )
         }
 
         else -> {
-            TreeList(state = state, onIntent = onIntent)
+            TreeList(state, onIntent)
         }
     }
 }
@@ -200,41 +200,41 @@ private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -
     val actionError = state.actionError
 
     val messageModifier = Modifier.padding(
-        start = NotekeaDimensions.SpacingS,
+        NotekeaDimensions.SpacingS,
         end = NotekeaDimensions.SpacingS,
         top = NotekeaDimensions.SpacingS
     )
 
     if (actionError != null || state.hasUnexpectedError) {
         val actionMessage = actionError?.let {
-            notesErrorMessage(error = it, platformConventions = state.platformConventions)
+            notesErrorMessage(it, state.platformConventions)
         }
 
         ErrorBanner(
-            message = actionMessage ?: stringResource(resource = Res.string.error_unexpected),
-            modifier = messageModifier,
-            onDismiss = { onIntent(VaultTreeIntent.OnErrorDismiss) }
+            actionMessage ?: stringResource(Res.string.error_unexpected),
+            messageModifier,
+            { onIntent(VaultTreeIntent.OnErrorDismiss) }
         )
     }
 
     state.notice?.let { notice ->
         // A notice reports something that went well: it leaves by itself, and OK closes it sooner.
         LaunchedEffect(notice) {
-            delay(timeMillis = NOTICE_VISIBLE_MILLIS)
+            delay(NOTICE_VISIBLE_MILLIS)
             onIntent(VaultTreeIntent.OnNoticeDismiss)
         }
 
-        Row(modifier = messageModifier, verticalAlignment = Alignment.CenterVertically) {
+        Row(messageModifier, verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = noticeText(notice = notice),
-                modifier = Modifier.weight(weight = 1f),
+                noticeText(notice),
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             NotekeaButton(
-                text = stringResource(resource = Res.string.tree_notice_dismiss),
-                onClick = { onIntent(VaultTreeIntent.OnNoticeDismiss) },
+                stringResource(Res.string.tree_notice_dismiss),
+                { onIntent(VaultTreeIntent.OnNoticeDismiss) },
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -244,7 +244,7 @@ private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -
 /** Up to three note names (`Welcome, 2026-10-20, Read mode`), then how many more. */
 @Composable
 private fun namedNotes(notes: List<String>): String {
-    val shown = notes.take(n = NAMED_NOTES).joinToString(separator = NAME_SEPARATOR)
+    val shown = notes.take(n = NAMED_NOTES).joinToString(NAME_SEPARATOR)
     val more = notes.size - NAMED_NOTES
 
     return if (more > 0) {
@@ -262,13 +262,13 @@ private fun noticeText(notice: TreeNotice): String = when (notice) {
                 Res.plurals.tree_links_updated,
                 notice.notes.size,
                 notice.notes.size,
-                namedNotes(notes = notice.notes)
+                namedNotes(notice.notes)
             ),
             notice
                 .skippedCount
                 .takeIf { it > 0 }
                 ?.let { pluralStringResource(Res.plurals.tree_links_skipped, it, it) }
-        ).joinToString(separator = NOTICE_SEPARATOR)
+        ).joinToString(NOTICE_SEPARATOR)
     }
 
     is TreeNotice.MovedToVaultTrash -> {
@@ -286,11 +286,11 @@ private fun noticeText(notice: TreeNotice): String = when (notice) {
 
 @Composable
 private fun SkeletonTree() {
-    val loading = stringResource(resource = Res.string.tree_loading)
+    val loading = stringResource(Res.string.tree_loading)
 
-    Column(modifier = Modifier.semantics { contentDescription = loading }) {
+    Column(Modifier.semantics { contentDescription = loading }) {
         SKELETON_ROWS.forEach { (depth, fraction) ->
-            NotekeaSkeletonRow(widthFraction = fraction, depth = depth)
+            NotekeaSkeletonRow(fraction, depth = depth)
         }
     }
 }
@@ -299,38 +299,39 @@ private fun SkeletonTree() {
 private fun SidebarPreviewFrame(state: VaultTreeState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.width(
-                width = state.sidebarWidthDp.dp
-            ).height(height = PREVIEW_HEIGHT_DP.dp)
-        ) { VaultSidebar(state = state, vaultName = TreePreviewData.VAULT_NAME, onIntent = {}) }
+            Modifier
+                .width(
+                    width = state.sidebarWidthDp.dp
+                ).height(PREVIEW_HEIGHT_DP.dp)
+        ) { VaultSidebar(state, TreePreviewData.VAULT_NAME, {}) }
     }
 }
 
 @Preview
 @Composable
 private fun VaultSidebarPreview() {
-    SidebarPreviewFrame(state = TreePreviewData.state())
+    SidebarPreviewFrame(TreePreviewData.state())
 }
 
 @Preview
 @Composable
 private fun VaultSidebarLoadingPreview() {
-    SidebarPreviewFrame(state = TreePreviewData.state().copy(isLoading = true))
+    SidebarPreviewFrame(TreePreviewData.state().copy(isLoading = true))
 }
 
 @Preview
 @Composable
 private fun VaultSidebarEmptyPreview() {
-    SidebarPreviewFrame(state = TreePreviewData.state().copy(rows = emptyList()))
+    SidebarPreviewFrame(TreePreviewData.state().copy(rows = emptyList()))
 }
 
 @Preview
 @Composable
 private fun VaultSidebarErrorPreview() {
     SidebarPreviewFrame(
-        state = TreePreviewData.state().copy(
+        TreePreviewData.state().copy(
             rows = emptyList(),
-            loadError = NotesError.PermissionDenied(path = TreePreviewData.VAULT_PATH)
+            loadError = NotesError.PermissionDenied(TreePreviewData.VAULT_PATH)
         )
     )
 }
@@ -339,9 +340,9 @@ private fun VaultSidebarErrorPreview() {
 @Composable
 private fun VaultSidebarMessagesPreview() {
     SidebarPreviewFrame(
-        state = TreePreviewData.state().copy(
-            actionError = NotesError.NameTaken(name = "Arepas.md"),
-            notice = TreeNotice.MovedToVaultTrash(name = "Reading list")
+        TreePreviewData.state().copy(
+            actionError = NotesError.NameTaken("Arepas.md"),
+            notice = TreeNotice.MovedToVaultTrash("Reading list")
         )
     )
 }

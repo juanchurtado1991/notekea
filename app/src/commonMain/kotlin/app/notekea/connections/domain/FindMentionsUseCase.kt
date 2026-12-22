@@ -32,37 +32,37 @@ class FindMentionsUseCase(
             .filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
 
-        val resolver = LinkResolver(notePaths = notes)
+        val resolver = LinkResolver(notes)
         val linked = mutableListOf<NoteMention>()
         val unlinked = mutableListOf<NoteMention>()
 
         texts.forEach { (source, text) ->
             val isSkipped = source == path || !mayName(
-                body = text.body,
-                names = names
+                text.body,
+                names
             )
 
             if (isSkipped) return@forEach
 
             val links = linksTo(
-                body = text.body,
-                source = source,
-                target = path,
-                resolver = resolver
+                text.body,
+                source,
+                path,
+                resolver
             )
 
-            val places = links.ifEmpty { mentionFinder.find(markdown = text.body, names = names) }
+            val places = links.ifEmpty { mentionFinder.find(text.body, names) }
 
             if (places.isEmpty()) return@forEach
 
-            val mention = mentionOf(source = source, body = text.body, places = places)
+            val mention = mentionOf(source, text.body, places)
 
             if (links.isEmpty()) unlinked += mention else linked += mention
         }
 
         return NoteMentions(
-            linked = linked.sortedWith(order),
-            unlinked = unlinked.sortedWith(order)
+            linked.sortedWith(order),
+            unlinked.sortedWith(order)
         )
     }
 
@@ -76,31 +76,30 @@ class FindMentionsUseCase(
         .find(markdown = body)
         .filter {
             resolver.closest(link = it, source = source) == target
-        }
-        .map { linkSpan(body = body, link = it) }
+        }.map { linkSpan(body, it) }
 
     /**
      * Whether [body] may name the note at all: as written, or percent-encoded in a Markdown link, as the app's own
      * rename writes `C%23%20%28draft%29.md`. Decoding runs only when the names are not there as written.
      */
     private fun mayName(body: String, names: List<String>): Boolean {
-        val isWritten = names.any { body.contains(other = it, ignoreCase = true) }
+        val isWritten = names.any { body.contains(it, true) }
         if (isWritten) return true
-        val decoded = percentDecoded(target = body)
-        return names.any { decoded.contains(other = it, ignoreCase = true) }
+        val decoded = percentDecoded(body)
+        return names.any { decoded.contains(it, true) }
     }
 
     private fun mentionOf(source: RelativePath, body: String, places: List<IntRange>): NoteMention {
         val first = places.first()
 
-        val (passage, highlight) = MentionPassage.of(body = body, range = first)
+        val (passage, highlight) = MentionPassage.of(body, first)
 
         return NoteMention(
-            source = source,
-            range = first,
-            count = places.size,
-            passage = passage,
-            highlight = highlight
+            source,
+            first,
+            places.size,
+            passage,
+            highlight
         )
     }
 

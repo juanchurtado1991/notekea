@@ -56,7 +56,7 @@ private const val MODEL = "model"
 
 // A header, the empty state, the model's row and the tip take the whole line above the cards.
 private val WHOLE_LINE: LazyGridItemSpanScope.() -> GridItemSpan = {
-    GridItemSpan(currentLineSpan = maxLineSpan)
+    GridItemSpan(maxLineSpan)
 }
 
 /**
@@ -70,35 +70,35 @@ fun SuggestionsContent(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
+        modifier.fillMaxSize(),
+        Alignment.TopCenter
     ) {
         if (state.isLoading) {
             NotekeaProgressIndicator(
-                label = stringResource(resource = Res.string.suggestions_loading),
-                modifier = Modifier.align(alignment = Alignment.Center)
+                stringResource(Res.string.suggestions_loading),
+                Modifier.align(Alignment.Center)
             )
 
             return@Box
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = CARD_MIN_DP.dp),
-            modifier = Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp).fillMaxWidth(),
-            contentPadding = PaddingValues(all = NotekeaDimensions.SpacingL),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+            GridCells.Adaptive(CARD_MIN_DP.dp),
+            Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp).fillMaxWidth(),
+            contentPadding = PaddingValues(NotekeaDimensions.SpacingL),
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+            verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)
         ) {
-            if (state.showsTips) tips(learnt = state.learnt, onIntent = onIntent, tip = state.tip)
+            if (state.showsTips) tips(state.learnt, onIntent, state.tip)
 
             found(
-                suggestions = state.suggestions,
-                onIntent = onIntent,
-                isAfterTips = state.showsTips
+                state.suggestions,
+                onIntent,
+                state.showsTips
             )
 
             val isModelOffered = state.hasModelQuestions || state.modelLook != ModelLook.READY
-            if (isModelOffered) modelLook(look = state.modelLook, onIntent = onIntent)
+            if (isModelOffered) modelLook(state.modelLook, onIntent)
         }
     }
 }
@@ -109,66 +109,65 @@ private fun LazyGridScope.found(
     onIntent: (SuggestionsIntent) -> Unit,
     isAfterTips: Boolean
 ) {
-    item(key = NOTES_HEADER, span = WHOLE_LINE, contentType = HEADER) {
+    item(NOTES_HEADER, WHOLE_LINE, HEADER) {
         val room = if (isAfterTips) NotekeaDimensions.SpacingL else 0.dp
 
         NotekeaSectionHeader(
-            title = stringResource(resource = Res.string.suggestions_for_notes),
-            modifier = Modifier.padding(top = room),
+            stringResource(Res.string.suggestions_for_notes),
+            Modifier.padding(top = room),
             count = suggestions.size.takeIf { it > 0 }
         )
     }
 
     if (suggestions.isEmpty()) {
-        item(key = EMPTY, span = WHOLE_LINE, contentType = EMPTY) {
+        item(EMPTY, WHOLE_LINE, EMPTY) {
             EmptyState(
-                title = stringResource(resource = Res.string.suggestions_empty_title),
-                message = stringResource(resource = Res.string.suggestions_empty_message),
-                modifier = Modifier.fillMaxWidth()
+                stringResource(Res.string.suggestions_empty_title),
+                stringResource(Res.string.suggestions_empty_message),
+                Modifier.fillMaxWidth()
             )
         }
     }
 
     items(
-        items = suggestions,
-        key = { it.id },
+        suggestions,
+        { it.id },
         contentType = { SUGGESTION }
     ) { suggestion ->
         SuggestionCard(
-            suggestion = suggestion,
-            modifier = Modifier.height(height = CARD_DP.dp),
-            onAct = { onIntent(SuggestionsIntent.OnAct(id = suggestion.id)) },
-            onSnooze = { onIntent(SuggestionsIntent.OnSnooze(id = suggestion.id)) },
-            onDismiss = { onIntent(SuggestionsIntent.OnDismiss(id = suggestion.id)) }
+            suggestion,
+            modifier = Modifier.height(CARD_DP.dp),
+            onAct = { onIntent(SuggestionsIntent.OnAct(suggestion.id)) },
+            onSnooze = { onIntent(SuggestionsIntent.OnSnooze(suggestion.id)) },
+            onDismiss = { onIntent(SuggestionsIntent.OnDismiss(suggestion.id)) }
         )
     }
 }
 
 private fun LazyGridScope.modelLook(look: ModelLook, onIntent: (SuggestionsIntent) -> Unit) {
-    item(key = MODEL, span = WHOLE_LINE, contentType = MODEL) {
+    item(MODEL, WHOLE_LINE, MODEL) {
         ModelLookRow(
-            look = look,
-            onLook = { onIntent(SuggestionsIntent.OnModelLook) }
+            look,
+            { onIntent(SuggestionsIntent.OnModelLook) }
         )
     }
 }
 
 private fun LazyGridScope.tips(learnt: Int, onIntent: (SuggestionsIntent) -> Unit, tip: Tip?) {
-    item(key = TIPS_HEADER, span = WHOLE_LINE, contentType = HEADER) {
-        val progress =
-            stringResource(resource = Res.string.suggestions_progress, learnt, Tip.entries.size)
+    item(TIPS_HEADER, WHOLE_LINE, HEADER) {
+        val progress = stringResource(resource = Res.string.suggestions_progress, learnt, Tip.entries.size)
 
-        val title = stringResource(resource = Res.string.suggestions_know)
+        val title = stringResource(Res.string.suggestions_know)
 
-        NotekeaSectionHeader(title = "$title · $progress")
+        NotekeaSectionHeader("$title · $progress")
     }
 
-    item(key = TIP, span = WHOLE_LINE, contentType = TIP) {
+    item(TIP, WHOLE_LINE, TIP) {
         if (tip != null) {
             TipCard(
-                tip = tip,
-                onTry = { onIntent(SuggestionsIntent.OnTipTry) },
-                onDone = { onIntent(SuggestionsIntent.OnTipDone) }
+                tip,
+                { onIntent(SuggestionsIntent.OnTipTry) },
+                { onIntent(SuggestionsIntent.OnTipDone) }
             )
         } else {
             val isAll = learnt >= Tip.entries.size
@@ -180,8 +179,8 @@ private fun LazyGridScope.tips(learnt: Int, onIntent: (SuggestionsIntent) -> Uni
             }
 
             Text(
-                text = stringResource(resource = words),
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
+                stringResource(words),
+                Modifier.padding(NotekeaDimensions.SpacingS),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -192,28 +191,28 @@ private fun LazyGridScope.tips(learnt: Int, onIntent: (SuggestionsIntent) -> Uni
 @Preview
 @Composable
 private fun SuggestionsContentPreview() {
-    val path = RelativePath(value = "Recipes/Arepas.md")
+    val path = RelativePath("Recipes/Arepas.md")
 
     NotekeaPreviewThemes {
         SuggestionsContent(
-            state = SuggestionsState(
-                suggestions = listOf(
+            SuggestionsState(
+                listOf(
                     Suggestion.BrokenLink(
-                        path = path,
-                        line = 12,
-                        target = "Hogao",
-                        place = 0..5
+                        path,
+                        12,
+                        "Hogao",
+                        0..5
                     ),
                     Suggestion.Duplicate(
-                        path = path,
-                        copy = RelativePath(value = "Recipes/Arepas (Copy 1).md")
+                        path,
+                        RelativePath("Recipes/Arepas (Copy 1).md")
                     )
                 ),
-                tip = Tip.LINK_NOTES,
-                learnt = 3,
+                Tip.LINK_NOTES,
+                3,
                 isLoading = false
             ),
-            onIntent = {}
+            {}
         )
     }
 }
@@ -222,6 +221,6 @@ private fun SuggestionsContentPreview() {
 @Composable
 private fun SuggestionsContentEmptyPreview() {
     NotekeaPreviewThemes {
-        SuggestionsContent(state = SuggestionsState(isLoading = false), onIntent = {})
+        SuggestionsContent(SuggestionsState(isLoading = false), {})
     }
 }

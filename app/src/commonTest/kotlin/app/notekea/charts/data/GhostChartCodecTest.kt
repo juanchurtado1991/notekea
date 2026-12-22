@@ -16,46 +16,46 @@ class GhostChartCodecTest {
 
     @Test
     fun `a chart written is read back as it was, accents and quotes included`() {
-        val start = box(id = "a", text = START, shape = ChartShape.ROUNDED)
-        val paid = box(id = "b", text = PAID)
-        val arrow = ChartEdge(id = "e", from = "a", to = "b", label = "sí")
+        val start = box("a", START, ChartShape.ROUNDED)
+        val paid = box("b", PAID)
+        val arrow = ChartEdge("e", "a", "b", "sí")
 
         val chart = Chart(
-            nodes = listOf(start, paid),
-            edges = listOf(arrow)
+            listOf(start, paid),
+            listOf(arrow)
         )
 
-        val written = codec.write(chart = chart)
-        val read = codec.read(json = written)
-        assertEquals(expected = chart, actual = read)
+        val written = codec.write(chart)
+        val read = codec.read(written)
+        assertEquals(chart, read)
     }
 
     @Test
     fun `every shape a box can be given is read back as it was written`() {
         val chart = Chart(
-            nodes = ChartShape.entries.map { box(id = it.written, text = it.name, shape = it) },
-            edges = emptyList()
+            ChartShape.entries.map { box(it.written, it.name, it) },
+            emptyList()
         )
 
-        val read = codec.read(json = codec.write(chart = chart))
-        assertEquals(expected = chart, actual = read)
+        val read = codec.read(codec.write(chart))
+        assertEquals(chart, read)
     }
 
     @Test
     fun `an Obsidian canvas keeps its nodes and arrows as written, an unknown kind and a plain line too`() {
-        val chart = codec.read(json = OBSIDIAN)
+        val chart = codec.read(OBSIDIAN)
         val kinds = chart?.nodes?.map { "${it.kind} ${it.text}" }
         val expected = listOf("FILE Notes/Plan.md", "GROUP Ideas", "TEXT ")
-        val written = chart?.let { codec.write(chart = it) }.orEmpty()
-        val read = codec.read(json = written)
+        val written = chart?.let { codec.write(it) }.orEmpty()
+        val read = codec.read(written)
 
         val kept = KEPT.filter {
             it in written
         }
 
-        assertEquals(expected = expected, actual = kinds)
-        assertEquals(expected = chart, actual = read)
-        assertEquals(expected = KEPT, actual = kept)
+        assertEquals(expected, kinds)
+        assertEquals(chart, read)
+        assertEquals(KEPT, kept)
     }
 
     // The code review of 2026-12-11: a node of an unknown kind lost its file, address and label on any save.
@@ -64,30 +64,29 @@ class GhostChartCodecTest {
         val json = """{"nodes":[{"id":"w","type":"widget","text":"Old","file":"a.md",""" +
             """"url":"https://notekea.app","label":"Board","x":0,"y":0,"width":10,"height":10}],"edges":[]}"""
 
-        val chart = codec.read(json = json)
-        val edited = chart?.copy(nodes = chart.nodes.map { it.copy(text = "New") })
-        val written = edited?.let { codec.write(chart = it) }.orEmpty()
+        val chart = codec.read(json)
+        val edited = chart?.copy(chart.nodes.map { it.copy(text = "New") })
+        val written = edited?.let { codec.write(it) }.orEmpty()
         val node = Ghost.deserialize<CanvasDto>(written.encodeToByteArray()).nodes.single()
 
         assertEquals(
-            expected = listOf("widget", "New", "a.md", "https://notekea.app", "Board"),
-            actual = listOf(node.type, node.text, node.file, node.url, node.label)
+            listOf("widget", "New", "a.md", "https://notekea.app", "Board"),
+            listOf(node.type, node.text, node.file, node.url, node.label)
         )
     }
 
     @Test
     fun `an empty file is an empty chart, and text that is no canvas is none`() {
-        val empty = codec.read(json = "")
-        assertEquals(expected = Chart.EMPTY, actual = empty)
-        assertNull(actual = codec.read(json = "not json"))
+        val empty = codec.read("")
+        assertEquals(Chart.EMPTY, empty)
+        assertNull(codec.read("not json"))
     }
 
     private fun box(id: String, text: String, shape: ChartShape = ChartShape.BOX) =
-        ChartNode(id = id, text = text, x = 0, y = 0, width = 160, height = 60, shape = shape)
+        ChartNode(id, text, 0, 0, 160, 60, shape)
 
     private companion object {
-        val KEPT =
-            listOf("\"type\":\"widget\"", "\"toEnd\":\"none\"", "\"backgroundStyle\":\"cover\"")
+        val KEPT = listOf("\"type\":\"widget\"", "\"toEnd\":\"none\"", "\"backgroundStyle\":\"cover\"")
         const val START = "Inicio \"rápido\""
         const val PAID = "¿Pagó?"
 

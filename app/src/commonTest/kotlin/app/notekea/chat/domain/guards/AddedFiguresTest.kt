@@ -24,29 +24,29 @@ import kotlin.test.assertEquals
 class AddedFiguresTest {
     private fun stateOf(): TurnState = TurnState(
         task = TASK,
-        context = ActionContext(today = "2026-12-14"),
+        context = ActionContext("2026-12-14"),
         system = "",
-        tools = ToolRegistry(tools = listOf(ChangeTools.append)),
+        tools = ToolRegistry(listOf(ChangeTools.append)),
         turn = TurnSetup.contextOf(
-            task = TASK,
-            vaultPath = VAULT,
-            notes = emptyList(),
-            today = "2026-12-14",
-            remembered = emptyList(),
-            openNote = null,
+            TASK,
+            VAULT,
+            emptyList(),
+            "2026-12-14",
+            emptyList(),
+            null,
             words = SaidWords()
         ),
         budget = ContextBudget(
-            llmEngine = FakeLlmEngine(),
-            tokens = TOKENS,
-            fixed = "",
-            replyTokens = 0
+            FakeLlmEngine(),
+            TOKENS,
+            "",
+            0
         )
     ).also { it.found += foundOf(TABLE) }
 
     private fun appended(row: String) = ToolCall(
-        name = ChangeTools.append.name,
-        arguments = mapOf("note" to "Projects/Budget 2026", "text" to row)
+        ChangeTools.append.name,
+        mapOf("note" to "Projects/Budget 2026", "text" to row)
     )
 
     @Test
@@ -59,19 +59,19 @@ class AddedFiguresTest {
 
         // Held, its note is among what the turn found, as the loop adds it (batch 18y).
         fun heldIn(state: TurnState): String? = AnswerFigures
-            .heldOf(call = appended(row = MADE), state = state)
+            .heldOf(appended(MADE), state)
             ?.also { state.found += foundOf(it, origin = FoundOrigin.HELD) }
 
         val held = listOf(
-            heldIn(state = made),
-            heldIn(state = made),
-            heldIn(state = made),
-            AnswerFigures.heldOf(call = appended(row = "| Total | 7050 | 760 |"), state = summed)
+            heldIn(made),
+            heldIn(made),
+            heldIn(made),
+            AnswerFigures.heldOf(appended("| Total | 7050 | 760 |"), summed)
         )
 
         assertEquals(
-            expected = listOf(true, true, false, false),
-            actual = held.map { it != null }
+            listOf(true, true, false, false),
+            held.map { it != null }
         )
     }
 
@@ -89,16 +89,15 @@ class AddedFiguresTest {
                 "- [ ] Plant on the [north side] ([site](https://a.org)), see [[Garden plan]] [1]",
                 "> [!note] Plant them early",
                 "Match `x [a-z]+` in:\n```toml\n[dependencies]\n```"
-
             )
 
             assertEquals(
-                expected = listOf(0, 1),
-                actual = texts.indices.filter {
+                listOf(0, 1),
+                texts.indices.filter {
                     // Held, its note is among what the turn found, as the loop adds it.
                     val held = UnfilledText.heldOf(
-                        call = appended(row = texts[it]),
-                        state = state
+                        appended(texts[it]),
+                        state
                     )
 
                     held?.also { said ->
@@ -114,32 +113,32 @@ class AddedFiguresTest {
         val sum = "calculate: (4500 + 300 + 2000 + 250) - (120 + 450 + 190) = 6290"
 
         val answered = ToolCall(
-            name = AnswerTool.NAME,
-            arguments = mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total.")
+            AnswerTool.NAME,
+            mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total.")
         )
 
         val unmade = "tally: not worked out, a difference is of 2 figures."
 
         val (told, untold) = listOf(sum, unmade).map { result ->
             val state = stateOf().also { it.found += foundOf(result) }
-            List(size = 3) { AnswerFigures.heldOf(call = answered, state = state).orEmpty() }
+            List(3) { AnswerFigures.heldOf(answered, state).orEmpty() }
         }
 
         val state = stateOf().also { it.found += foundOf(sum, "tally sum of 7: 7810") }
 
         // A conclusion with the figure still in it is not what the answer is written from; one the sum backs is.
         val concluded = listOf("Te quedan 3,000.", "Te quedan 6,290.").map {
-            AnswerFigures.workedFor(conclusion = it, state = state)
+            AnswerFigures.workedFor(it, state)
         }
 
         assertEquals(
-            expected = listOf(sum, null),
-            actual = concluded
+            listOf(sum, null),
+            concluded
         )
 
         assertEquals(
-            expected = listOf(2, 1, true),
-            actual = listOf(
+            listOf(2, 1, true),
+            listOf(
                 told.count { it.isNotEmpty() },
                 untold.count { it.isNotEmpty() },
                 "The tools gave: $sum." in told.first()
@@ -154,15 +153,14 @@ class AddedFiguresTest {
             it.found += foundOf("calculate: 400 / 600 = 0.6667", "calculate: 385 / 14 = 27.5")
         }
 
-        val made =
-            listOf("El 67 %.", "Un 66,7 %.", "Unos 28 al mes.", "El 70 %.", "Unos 35 al mes.")
-                .map {
-                    AnswerFigures.workedFor(conclusion = it, state = state) != null
-                }
+        val made = listOf("El 67 %.", "Un 66,7 %.", "Unos 28 al mes.", "El 70 %.", "Unos 35 al mes.")
+            .map {
+                AnswerFigures.workedFor(conclusion = it, state = state) != null
+            }
 
         assertEquals(
-            expected = listOf(false, false, false, true, true),
-            actual = made
+            listOf(false, false, false, true, true),
+            made
         )
     }
 
@@ -170,13 +168,13 @@ class AddedFiguresTest {
     @Test
     fun `a row added under a table read is given its columns' sums, which then back it`() {
         val state = stateOf().also { it.found += foundOf("read \"Budget 2026\":\n$TABLE") }
-        val held = AnswerFigures.heldOf(call = appended(row = "\n$MADE"), state = state).orEmpty()
+        val held = AnswerFigures.heldOf(appended("\n$MADE"), state).orEmpty()
 
         assertEquals(
-            expected = listOf(true, null),
-            actual = listOf(
+            listOf(true, null),
+            listOf(
                 "The app worked out the sums of the columns of the table read: Planned 7050; Spent 760." in held,
-                AnswerFigures.heldOf(call = appended(row = "| Total | 7050 | 760 |"), state = state)
+                AnswerFigures.heldOf(appended("| Total | 7050 | 760 |"), state)
             )
         )
     }
@@ -184,26 +182,25 @@ class AddedFiguresTest {
     // Review of 7d2969811: another note's table gives no sums, and a total row already there is not summed again.
     @Test
     fun `the sums are of the note's own table, a total row already there left out`() {
-        val trip =
-            "read \"Trip\":\n| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |"
+        val trip = "read \"Trip\":\n| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |"
 
         val totalled = "read \"Budget 2026\":\n$TABLE\n| Total | 7050 | 760 |"
 
         val sums = listOf(listOf(trip), listOf(totalled, trip)).map { found ->
-            TableSums.of(text = MADE, note = "Projects/Budget 2026", found = found)
+            TableSums.of(MADE, "Projects/Budget 2026", found)
         }
 
         assertEquals(
-            expected = listOf(null, "sums of the columns of the table read: Planned 7050; Spent 760"),
-            actual = sums
+            listOf(null, "sums of the columns of the table read: Planned 7050; Spent 760"),
+            sums
         )
     }
 
     // Review of a8ae99e29: today's date written as a heading is no figure made up.
     @Test
     fun `today written into a note is added`() {
-        val held = AnswerFigures.heldOf(call = appended(row = "## 2026-12-14"), state = stateOf())
-        assertEquals(expected = null, actual = held)
+        val held = AnswerFigures.heldOf(appended("## 2026-12-14"), stateOf())
+        assertEquals(null, held)
     }
 
     private companion object {

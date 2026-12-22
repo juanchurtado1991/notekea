@@ -15,25 +15,32 @@ internal object EvalTraceReport {
         ?.written
         ?.let {
             WORK
-                .find(input = it)
+                .find(it)
                 ?.groupValues
                 ?.get(1) ?: it.trim()
         }
 
-    /** The frame in one line: how many things, settled or open, and by what (`docs/loop-goal-plan.md`, step 1.1). */
+    /** The frame in one line: how many things, settled or open, and by what. */
     fun frameOf(frame: TaskFrame): String {
         val by = frame.reason.name.lowercase()
 
         return when {
-            frame.isOpen -> "one, open between: ${frame.options.joinToString(separator = "; ")} (by $by)"
+            frame.isOpen -> {
+                "one, open between: ${frame.options.joinToString("; ")} (by $by)"
+            }
 
-            frame.meant != null ->
+            frame.meant != null -> {
                 "one, settled by $by: ${frame.meant.bare()}" +
                     frame.entry?.let { ", entry \"$it\"" }.orEmpty()
+            }
 
-            frame.count == FrameCount.ONE -> "one, no note meant"
+            frame.count == FrameCount.ONE -> {
+                "one, no note meant"
+            }
 
-            else -> "${frame.count.written}: ${frame.notes.joinToString(separator = "; ") { it.bare() }}"
+            else -> {
+                "${frame.count.written}: ${frame.notes.joinToString("; ") { it.bare() }}"
+            }
         }
     }
 
@@ -47,7 +54,7 @@ internal object EvalTraceReport {
             call
                 .results
                 .filter { shown.add(it) }
-                .forEach { append("  - gave: ${flat(text = it, chars = RESULT_CHARS)}\n") }
+                .forEach { append("  - gave: ${flat(it, RESULT_CHARS)}\n") }
 
             val cut = if (call.isCut) " (cut off: it ends before its JSON closes)" else ""
 
@@ -59,17 +66,17 @@ internal object EvalTraceReport {
 
     /** What kind of failure a task that went wrong is, first match wins: what the model needed help with. */
     fun categoryOf(problem: String, end: AgentStep, calls: List<TracedCall>): String {
-        val route = routeOf(calls = calls)
+        val route = routeOf(calls)
 
         val steps = calls.filter { it.role == TracedCall.Role.STEP }
 
         val given = steps
             .flatMap { it.results }
-            .joinToString(separator = "\n")
+            .joinToString("\n")
             .plain()
 
         val wanted = WANTED
-            .find(input = problem)
+            .find(problem)
             ?.groupValues
             ?.get(1)
             ?.split(", ")
@@ -77,10 +84,10 @@ internal object EvalTraceReport {
 
         return when {
             route in REPLIES -> "routed to $route, a reply of the chat's own"
-            isMisrouted(problem = problem, route = route) -> "routed to $route, which cannot end that way"
+            isMisrouted(problem, route) -> "routed to $route, which cannot end that way"
             end is AgentStep.Stopped -> "stopped"
             steps.any { MUST_END in it.prompt } -> "ran out of steps or repeated itself"
-            problem.startsWith(prefix = "ended as") -> "ended the wrong way"
+            problem.startsWith("ended as") -> "ended the wrong way"
             steps.any { it.isCut } -> "wrote a call too long to end within its tokens"
             steps.count { UNREAD in it.prompt } >= 2 -> "wrote calls that could not be read"
             wanted.isEmpty() -> "did the wrong thing"
@@ -116,7 +123,7 @@ internal object EvalTraceReport {
             if (it.length > chars) it.take(n = chars) + " …" else it
         }
 
-    private fun String.plain(): String = replace(oldValue = ",", newValue = "").lowercase()
+    private fun String.plain(): String = replace(",", "").lowercase()
 
     private const val RESULT_CHARS = 300
     private const val CALL_CHARS = 400
@@ -124,8 +131,8 @@ internal object EvalTraceReport {
     private const val UNREAD = "could not be read"
     private val REPLIES = setOf("talk", "help", "overview")
     private val CHANGES = setOf("write", "organize")
-    private val WORK = Regex(pattern = "\"work\"\\s*:\\s*\"([a-z]+)\"")
+    private val WORK = Regex("\"work\"\\s*:\\s*\"([a-z]+)\"")
 
     // The values a check said the end lacks: "does not hold [676]", "the answer misses [17, 24]".
-    private val WANTED = Regex(pattern = "(?:does not hold|misses) \\[(.+?)]")
+    private val WANTED = Regex("(?:does not hold|misses) \\[(.+?)]")
 }

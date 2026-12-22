@@ -23,26 +23,26 @@ class NewNoteDefaults(
 
     /** The frontmatter of a note created now; empty when no property is chosen. */
     suspend fun header(): String {
-        val today = CalendarDate.today(localCalendar = localCalendar, clock = clock)
+        val today = CalendarDate.today(localCalendar, clock)
         val kept = preferences?.observe()?.first() ?: PropertyPreferences()
 
-        val known = kept.chosen.fold(initial = "") { header, property ->
+        val known = kept.chosen.fold("") { header, property ->
             patch.add(
-                header = header,
-                key = property.key,
-                value = property.startValue(
-                    today = today,
-                    status = kept.startStatus,
-                    tags = kept.tags
+                header,
+                property.key,
+                property.startValue(
+                    today,
+                    kept.startStatus,
+                    kept.tags
                 )
             )
         }
 
-        return kept.customChosen.fold(initial = known) { header, property ->
+        return kept.customChosen.fold(known) { header, property ->
             patch.add(
-                header = header,
-                key = property.name,
-                value = property.startValue(today = today)
+                header,
+                property.name,
+                property.startValue(today)
             )
         }
     }

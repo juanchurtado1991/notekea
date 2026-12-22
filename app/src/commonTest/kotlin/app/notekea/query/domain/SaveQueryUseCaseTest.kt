@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 /** A query saved to a note, as a block at its end. */
 class SaveQueryUseCaseTest {
     private val store = FakeNoteContentStore()
-    private val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
+    private val apply = ApplyLinkUpdatesUseCase(store)
     private val saveQuery = SaveQueryUseCase(store, apply, QueryYaml())
 
     @Test
@@ -21,8 +21,8 @@ class SaveQueryUseCaseTest {
         saveQuery(VAULT, NOTE, query)
 
         assertEquals(
-            expected = "---\ntags: [a]\n---\nDune\n\n```query\ncolumns: [rating]\n```\n",
-            actual = store.texts[NOTE]
+            "---\ntags: [a]\n---\nDune\n\n```query\ncolumns: [rating]\n```\n",
+            store.texts[NOTE]
         )
     }
 
@@ -31,13 +31,13 @@ class SaveQueryUseCaseTest {
         store.texts[NOTE] = "Dune\n"
         val rated = VaultQuery(columns = listOf("rating"))
 
-        repeat(times = 5) { saveQuery(VAULT, NOTE, rated) }
+        repeat(5) { saveQuery(VAULT, NOTE, rated) }
 
         saveQuery(VAULT, NOTE, VaultQuery(columns = listOf("author")))
 
         assertEquals(
-            expected = "Dune\n\n```query\ncolumns: [rating]\n```\n\n```query\ncolumns: [author]\n```\n",
-            actual = store.texts[NOTE]
+            "Dune\n\n```query\ncolumns: [rating]\n```\n\n```query\ncolumns: [author]\n```\n",
+            store.texts[NOTE]
         )
     }
 
@@ -48,13 +48,13 @@ class SaveQueryUseCaseTest {
         saveQuery(VAULT, NOTE, VaultQuery())
 
         assertEquals(
-            expected = "```query\n```\n",
-            actual = store.texts[NOTE]
+            "```query\n```\n",
+            store.texts[NOTE]
         )
     }
 
     private companion object {
         const val VAULT = "/vault"
-        val NOTE = RelativePath(value = "Books/Dune.md")
+        val NOTE = RelativePath("Books/Dune.md")
     }
 }

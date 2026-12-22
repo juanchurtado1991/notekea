@@ -27,18 +27,18 @@ import kotlin.time.Clock
 @OptIn(ExperimentalPathApi::class)
 class EmbedPostersTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
     private val asked = mutableListOf<String>()
 
     private val store = OkioAttachmentStore(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
 
     private val settings = ObsidianVaultSettingsReader(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
 
     @AfterTest
@@ -48,32 +48,32 @@ class EmbedPostersTest {
 
     @Test
     fun `a PDF and a video get their picture once made, each asked for once, and a zip gets none`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             listOf("menu.pdf", "trip.mp4", "bag.zip").forEach {
                 Files.write(vault.resolve(it), byteArrayOf(1))
             }
 
             val attachments = attachments()
-            val note = RelativePath(value = "Menu.md")
+            val note = RelativePath("Menu.md")
             val text = "![[menu.pdf]]\n![[trip.mp4]]\n![[bag.zip]]\n"
 
-            val before = attachments.viewsOf(note = note, text = text)
+            val before = attachments.viewsOf(note, text)
 
-            val made = attachments.makePosters(views = before)
+            val made = attachments.makePosters(before)
 
-            val after = attachments.viewsOf(note = note, text = text)
+            val after = attachments.viewsOf(note, text)
 
-            val again = attachments.makePosters(views = after)
+            val again = attachments.makePosters(after)
 
             assertEquals(
-                expected = listOf<Any>(
+                listOf<Any>(
                     listOf(false, false, false),
                     true,
                     listOf(true, true, false),
                     false,
                     listOf("menu.pdf", "trip.mp4")
                 ),
-                actual = listOf(
+                listOf(
                     before.map { it.image != null },
                     made,
                     after.map { it.image != null },
@@ -88,22 +88,22 @@ class EmbedPostersTest {
     }
 
     private fun attachments() = EditorAttachments(
-        vaultPath = vault.toString(),
-        attachmentStore = store,
-        vaultSettingsReader = settings,
-        attachFile = AttachFileUseCase(
-            attachmentStore = store,
-            vaultSettingsReader = settings,
-            noteFileOperations = OkioNoteFileOperations(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+        vault.toString(),
+        store,
+        settings,
+        AttachFileUseCase(
+            store,
+            settings,
+            OkioNoteFileOperations(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            localTimeFormatter = JvmLocalTimeFormatter(),
-            clock = Clock.System
+            JvmLocalTimeFormatter(),
+            Clock.System
         ),
-        youTubeDetails = FakeYouTubeDetails(),
-        dispatchers = dispatchers,
-        filePosters = FilePosters { _, path ->
+        FakeYouTubeDetails(),
+        dispatchers,
+        FilePosters { _, path ->
             asked += path.value
             PICTURE
         }

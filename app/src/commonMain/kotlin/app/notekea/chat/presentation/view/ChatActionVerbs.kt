@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.StringResource
 /** What a change card's line says [step] does: by its kind, a chart there already drawn again being changed. */
 internal fun verbOf(step: ActionStep): StringResource {
     val isRedrawn = step.kind == ActionKind.CREATE_CHART && step.notes.isNotEmpty()
-    return if (isRedrawn) Res.string.chat_action_change_chart else verbOf(kind = step.kind)
+    return if (isRedrawn) Res.string.chat_action_change_chart else verbOf(step.kind)
 }
 
 // By the change's kind ("Create a note", "Rewrite the note").

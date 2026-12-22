@@ -6,15 +6,15 @@ import kotlin.test.assertEquals
 class MomentFormatTest {
     private val format = MomentFormat()
     private val moment = LocalMoment(
-        date = CalendarDate(year = 2026, month = 10, day = 3),
-        hour = 14,
-        minute = 5
+        CalendarDate(2026, 10, 3),
+        14,
+        5
     )
 
     @Test
     fun `dates are written with Obsidian's Moment tokens, bracketed text as it is`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "2026-10-03",
                 "Saturday, October 3rd 2026",
                 "2026/10/2026-10-03",
@@ -23,7 +23,7 @@ class MomentFormatTest {
                 "14:05 2:05 PM pm 02",
                 "[YYYY] 2026"
             ),
-            actual = listOf(
+            listOf(
                 "YYYY-MM-DD",
                 "dddd, MMMM Do YYYY",
                 "YYYY/MM/YYYY-MM-DD",
@@ -31,20 +31,20 @@ class MomentFormatTest {
                 "[Week] W [of] GGGG, [day] DDD",
                 "HH:mm h:mm A a hh",
                 "[[YYYY]] YYYY"
-            ).map { format.format(moment = moment, pattern = it) }
+            ).map { format.format(moment, it) }
         )
     }
 
     @Test
     fun `ordinals follow English, the teens included`() {
         assertEquals(
-            expected = listOf("1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "31st"),
-            actual = listOf(1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31).map {
+            listOf("1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "31st"),
+            listOf(1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31).map {
                 format.format(
-                    moment = LocalMoment(
-                        date = CalendarDate(year = 2026, month = 1, day = it)
+                    LocalMoment(
+                        CalendarDate(2026, 1, it)
                     ),
-                    pattern = "Do"
+                    "Do"
                 )
             }
         )
@@ -52,11 +52,11 @@ class MomentFormatTest {
 
     @Test
     fun `a name is read back as the date it was written from, and only then`() {
-        val date = CalendarDate(year = 2026, month = 10, day = 3)
+        val date = CalendarDate(2026, 10, 3)
 
         assertEquals(
-            expected = listOf(date, date, date, date, null, null, null, null),
-            actual = listOf(
+            listOf(date, date, date, date, null, null, null, null),
+            listOf(
                 "2026-10-03" to "YYYY-MM-DD",
                 "Saturday, October 3rd 2026" to "dddd, MMMM Do YYYY",
                 "2026/10/2026-10-03" to "YYYY/MM/YYYY-MM-DD",
@@ -65,7 +65,7 @@ class MomentFormatTest {
                 "Monday, October 3rd 2026" to "dddd, MMMM Do YYYY",
                 "2026-02-30" to "YYYY-MM-DD",
                 "Shopping list" to "YYYY-MM-DD"
-            ).map { (text, pattern) -> format.parseDate(text = text, pattern = pattern) }
+            ).map { (text, pattern) -> format.parseDate(text, pattern) }
         )
     }
 }

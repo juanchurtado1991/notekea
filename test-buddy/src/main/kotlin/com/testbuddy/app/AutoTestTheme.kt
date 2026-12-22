@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.Color
 @Composable
 internal fun AutoTestTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = AutoTestColors.Running,
+        lightColorScheme(
+            AutoTestColors.Running,
             background = AutoTestColors.Page,
             surface = Color.White,
             surfaceVariant = AutoTestColors.Quiet

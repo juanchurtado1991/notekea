@@ -36,20 +36,20 @@ fun NotekeaProgressBar(label: String, fraction: Float?, modifier: Modifier = Mod
 
     if (fraction == null) {
         LinearProgressIndicator(
-            modifier = barModifier,
-            color = color,
-            trackColor = track,
-            strokeCap = StrokeCap.Round
+            barModifier,
+            color,
+            track,
+            StrokeCap.Round
         )
     } else {
         LinearProgressIndicator(
-            progress = { fraction.coerceIn(minimumValue = 0f, maximumValue = 1f) },
-            modifier = barModifier,
-            color = color,
-            trackColor = track,
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
-            drawStopIndicator = {}
+            { fraction.coerceIn(0f, 1f) },
+            barModifier,
+            color,
+            track,
+            StrokeCap.Round,
+            0.dp,
+            {}
         )
     }
 }
@@ -58,17 +58,17 @@ fun NotekeaProgressBar(label: String, fraction: Float?, modifier: Modifier = Mod
 @Composable
 private fun NotekeaProgressBarPreview() {
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
             NotekeaProgressBar(
                 fraction = PREVIEW_FRACTION,
                 label = PREVIEW_LABEL,
-                modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+                modifier = Modifier.width(PREVIEW_WIDTH_DP.dp)
             )
 
             NotekeaProgressBar(
                 fraction = null,
                 label = PREVIEW_LABEL,
-                modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+                modifier = Modifier.width(PREVIEW_WIDTH_DP.dp)
             )
         }
     }

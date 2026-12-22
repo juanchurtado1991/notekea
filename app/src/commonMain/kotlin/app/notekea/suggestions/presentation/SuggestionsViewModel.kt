@@ -50,8 +50,8 @@ class SuggestionsViewModel(
     private val dispatchers: AppDispatchers,
     steps: Flow<String>
 ) : BaseViewModel<SuggestionsState, SuggestionsIntent, SuggestionsEffect>(
-    initialState = SuggestionsState()
-) {
+        SuggestionsState()
+    ) {
     private var preferences = SuggestionPreferences()
     private var marks: SuggestionMarks? = null
     private var found: List<Suggestion> = emptyList()
@@ -67,12 +67,12 @@ class SuggestionsViewModel(
     private var attachments: Collection<RelativePath> = emptyList()
 
     init {
-        launchLogged(message = PREFERENCES_FAILED) {
-            preferencesStore.observe().collect { preferencesChanged(changed = it) }
+        launchLogged(PREFERENCES_FAILED) {
+            preferencesStore.observe().collect { preferencesChanged(it) }
         }
 
-        launchLogged(message = PREFERENCES_FAILED) {
-            steps.collect { learn(step = it) }
+        launchLogged(PREFERENCES_FAILED) {
+            steps.collect { learn(it) }
         }
 
         followMidnight()
@@ -81,15 +81,15 @@ class SuggestionsViewModel(
     override fun handleIntent(intent: SuggestionsIntent) {
         when (intent) {
             is SuggestionsIntent.OnVaultChange -> {
-                vaultChanged(intent = intent)
+                vaultChanged(intent)
             }
 
             is SuggestionsIntent.OnShownChange -> {
-                shownChanged(isNowShown = intent.isShown)
+                shownChanged(intent.isShown)
             }
 
             is SuggestionsIntent.OnAct -> {
-                suggestionOf(id = intent.id)?.let { act(suggestion = it) }
+                suggestionOf(intent.id)?.let { act(it) }
             }
 
             is SuggestionsIntent.OnSnooze -> {
@@ -97,7 +97,7 @@ class SuggestionsViewModel(
             }
 
             is SuggestionsIntent.OnDismiss -> {
-                mark { it.copy(dismissed = it.dismissed + intent.id) }
+                mark { it.copy(it.dismissed + intent.id) }
             }
 
             is SuggestionsIntent.OnModelLook -> {
@@ -105,11 +105,11 @@ class SuggestionsViewModel(
             }
 
             is SuggestionsIntent.OnTipTry -> {
-                state.value.tip?.let { emit(effect = SuggestionsEffect.TryTip(tip = it)) }
+                state.value.tip?.let { emit(SuggestionsEffect.TryTip(it)) }
             }
 
             is SuggestionsIntent.OnTipDone -> {
-                state.value.tip?.let { learnt(tips = listOf(it)) }
+                state.value.tip?.let { learnt(listOf(it)) }
             }
         }
     }
@@ -119,37 +119,37 @@ class SuggestionsViewModel(
         attachments = intent.attachments
         looking?.cancel()
 
-        looking = launchLogged(message = LOOK_FAILED) {
+        looking = launchLogged(LOOK_FAILED) {
             // Hidden, the tab only needs the rail's count: a look while the person types would be wasted.
-            delay(timeMillis = if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
+            delay(if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
             val look = look()
             val kinds = preferences.kinds
-            written = withContext(context = dispatchers.default) { findSuggestions(look, kinds) }
+            written = withContext(dispatchers.default) { findSuggestions(look, kinds) }
             lastLook = look
-            withModel(look = look)
+            withModel(look)
             hasLooked = true
             shown()
         }
     }
 
     private suspend fun look(): VaultLook = VaultLook(
-        notes = notes,
-        texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes),
-        attachments = attachments,
-        today = today(),
-        daily = vaultSettingsReader.dailyNotesOrDefault(vaultPath = vaultPath),
-        templatesFolder = vaultSettingsReader.templates(vaultPath = vaultPath)?.folder
+        notes,
+        noteTextCache.textsOf(vaultPath, notes),
+        attachments,
+        today(),
+        vaultSettingsReader.dailyNotesOrDefault(vaultPath),
+        vaultSettingsReader.templates(vaultPath)?.folder
     )
 
     // What the code found, with what the model already said; and whether it has something to be asked.
     private suspend fun withModel(look: VaultLook) {
         val kinds = preferences.kinds
 
-        val (said, hasQuestions) = withContext(context = dispatchers.default) {
+        val (said, hasQuestions) = withContext(dispatchers.default) {
             modelLooks.of(
                 look = look,
                 kinds = kinds
-            ) to modelLooks.hasQuestions(look = look, kinds = kinds)
+            ) to modelLooks.hasQuestions(look, kinds)
         }
 
         found = written + said
@@ -163,13 +163,13 @@ class SuggestionsViewModel(
         if (asking?.isActive == true) return
         reduce { it.copy(modelLook = ModelLook.LOOKING) }
 
-        asking = launchLogged(message = MODEL_FAILED) {
-            val result = modelLooks.ask(look = look, kinds = preferences.kinds) {
-                withModel(look = lastLook ?: look)
+        asking = launchLogged(MODEL_FAILED) {
+            val result = modelLooks.ask(look, preferences.kinds) {
+                withModel(lastLook ?: look)
                 shown()
             }
 
-            withModel(look = lastLook ?: look)
+            withModel(lastLook ?: look)
             reduce { it.copy(modelLook = result) }
             shown()
         }
@@ -178,21 +178,21 @@ class SuggestionsViewModel(
     private fun shownChanged(isNowShown: Boolean) {
         isShown = isNowShown
         val isWaiting = looking?.isActive == true
-        if (isNowShown && isWaiting) vaultChanged(intent = again())
+        if (isNowShown && isWaiting) vaultChanged(again())
     }
 
-    private fun again() = SuggestionsIntent.OnVaultChange(notes = notes, attachments = attachments)
+    private fun again() = SuggestionsIntent.OnVaultChange(notes, attachments)
 
     // A new day: what is left, coming or waited for changes, and so may the tip. A clock that stood still is a test's.
     private fun followMidnight() {
         midnight?.cancel()
         val now = clock.now()
 
-        midnight = launchLogged(message = LOOK_FAILED) {
-            delay(duration = localCalendar.momentOf(instant = now).untilNextMidnight)
+        midnight = launchLogged(LOOK_FAILED) {
+            delay(localCalendar.momentOf(now).untilNextMidnight)
             if (clock.now() <= now) return@launchLogged
-            preferencesChanged(changed = preferences)
-            if (notes.isNotEmpty()) vaultChanged(intent = again())
+            preferencesChanged(preferences)
+            if (notes.isNotEmpty()) vaultChanged(again())
             followMidnight()
         }
     }
@@ -201,93 +201,92 @@ class SuggestionsViewModel(
     private suspend fun shown() = marking.withLock {
         val current = marksOf()
         val today = today()
-        val shows = found.filter { current.shows(suggestion = it, today = today) }
+        val shows = found.filter { current.shows(it, today) }
 
         reduce {
             it.copy(
-                suggestions = shows,
+                shows,
                 isLoading = !hasLooked
             )
         }
     }
 
     // Read once, then held: every change goes through [marking], so none is lost to another.
-    private suspend fun marksOf(): SuggestionMarks =
-        marks ?: marksStore.read(vaultPath = vaultPath).also { marks = it }
+    private suspend fun marksOf(): SuggestionMarks = marks ?: marksStore.read(vaultPath = vaultPath).also { marks = it }
 
     private fun act(suggestion: Suggestion) {
         when (suggestion) {
             is Suggestion.TasksLeft -> {
-                launchLogged(message = MOVE_FAILED) { move(left = suggestion) }
+                launchLogged(MOVE_FAILED) { move(suggestion) }
             }
 
             is Suggestion.DateComing -> {
-                emit(effect = SuggestionsEffect.OpenNote(suggestion.path, suggestion.place))
+                emit(SuggestionsEffect.OpenNote(suggestion.path, suggestion.place))
             }
 
             is Suggestion.BrokenLink -> {
-                emit(effect = SuggestionsEffect.CreateNote(suggestion.path, suggestion.target))
+                emit(SuggestionsEffect.CreateNote(suggestion.path, suggestion.target))
             }
 
             is Suggestion.Duplicate -> {
-                emit(effect = SuggestionsEffect.Compare(suggestion.path, suggestion.copy))
+                emit(SuggestionsEffect.Compare(suggestion.path, suggestion.copy))
             }
 
             is Suggestion.Contradiction -> {
-                emit(effect = SuggestionsEffect.Compare(suggestion.path, suggestion.target))
+                emit(SuggestionsEffect.Compare(suggestion.path, suggestion.target))
             }
 
             is Suggestion.Mentions -> {
-                launchLogged(message = LINK_FAILED) { link(mentions = suggestion) }
+                launchLogged(LINK_FAILED) { link(suggestion) }
             }
 
             is Suggestion.NoCards -> {
-                emit(effect = SuggestionsEffect.MakeCards(path = suggestion.path))
-                done(suggestion = suggestion)
+                emit(SuggestionsEffect.MakeCards(suggestion.path))
+                done(suggestion)
             }
 
             is Suggestion.Folder -> {
                 emit(
-                    effect = SuggestionsEffect.MoveNote(
-                        path = suggestion.path,
-                        folder = suggestion.folder
+                    SuggestionsEffect.MoveNote(
+                        suggestion.path,
+                        suggestion.folder
                     )
                 )
 
-                done(suggestion = suggestion)
+                done(suggestion)
             }
         }
     }
 
     private suspend fun link(mentions: Suggestion.Mentions) {
         val written = linkMentions(
-            vaultPath = vaultPath,
-            mentions = mentions,
-            notes = notes
+            vaultPath,
+            mentions,
+            notes
         ) ?: return
 
         emit(
-            effect = SuggestionsEffect.NoteRewritten(
-                path = written.path,
-                original = written.original
+            SuggestionsEffect.NoteRewritten(
+                written.path,
+                written.original
             )
         )
 
-        done(suggestion = mentions)
+        done(mentions)
     }
 
     // Done: it goes at once, before the notes' change comes back.
     private fun done(suggestion: Suggestion) {
         written = written - suggestion
         found = found - suggestion
-        launchLogged(message = LOOK_FAILED) { shown() }
+        launchLogged(LOOK_FAILED) { shown() }
     }
 
     private suspend fun move(left: Suggestion.TasksLeft) {
-        val rewrites = moveTasksToToday(vaultPath = vaultPath, left = left) ?: return
+        val rewrites = moveTasksToToday(vaultPath, left) ?: return
 
         rewrites.forEach {
-            emit(effect = SuggestionsEffect.NoteRewritten(path = it.path, original = it.original))
+            emit(SuggestionsEffect.NoteRewritten(it.path, it.original))
         }
 
         written = written - left
@@ -296,16 +295,16 @@ class SuggestionsViewModel(
     }
 
     private fun mark(change: (SuggestionMarks) -> SuggestionMarks) {
-        launchLogged(message = MARK_FAILED) {
-            marking.withLock { save(marks = change(marksOf())) }
+        launchLogged(MARK_FAILED) {
+            marking.withLock { save(change(marksOf())) }
             shown()
         }
     }
 
     private suspend fun save(marks: SuggestionMarks) {
-        val kept = marks.pruned(today = today())
+        val kept = marks.pruned(today())
         this.marks = kept
-        marksStore.write(vaultPath = vaultPath, marks = kept)
+        marksStore.write(vaultPath, kept)
     }
 
     private suspend fun preferencesChanged(changed: SuggestionPreferences) {
@@ -318,7 +317,7 @@ class SuggestionsViewModel(
         }
 
         reduce { it.copy(tip = tip, learnt = learnt, showsTips = changed.showsTips) }
-        if (isLookedForAgain && notes.isNotEmpty()) vaultChanged(intent = again())
+        if (isLookedForAgain && notes.isNotEmpty()) vaultChanged(again())
         if (tip == null || tip.name == changed.tip) return
         val day = today()
 
@@ -336,11 +335,11 @@ class SuggestionsViewModel(
             it.name in preferences.learnt
         }
 
-        if (tips.isNotEmpty()) learnt(tips = tips)
+        if (tips.isNotEmpty()) learnt(tips)
     }
 
     private fun learnt(tips: List<Tip>) {
-        launchLogged(message = PREFERENCES_FAILED) {
+        launchLogged(PREFERENCES_FAILED) {
             val names = tips.map { it.name }
             preferencesStore.update { it.copy(learnt = it.learnt + names) }
         }
@@ -352,11 +351,11 @@ class SuggestionsViewModel(
         .firstOrNull { it.id == id }
 
     private fun today(): CalendarDate = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
+        localCalendar,
+        clock
     )
 
-    private fun snoozeEnd(): CalendarDate = today().plusDays(days = SNOOZE_DAYS)
+    private fun snoozeEnd(): CalendarDate = today().plusDays(SNOOZE_DAYS)
 
     companion object {
         const val LOOK_DELAY_MILLIS = 800L

@@ -12,13 +12,13 @@ data class Bookmarks(val paths: List<RelativePath> = emptyList()) {
 
     /** Adds [path] at the end, or removes it when it is already bookmarked. */
     fun toggled(path: RelativePath): Bookmarks = if (path in paths) {
-        without(path = path)
+        without(path)
     } else {
-        Bookmarks(paths = paths + path)
+        Bookmarks(paths + path)
     }
 
     /** Only [path] removed, not what is inside it: the user's Remove. */
-    fun without(path: RelativePath): Bookmarks = Bookmarks(paths = paths - path)
+    fun without(path: RelativePath): Bookmarks = Bookmarks(paths - path)
 
     /** The bookmark at [from] moved to [to] among the others (both within range); the same bookmarks otherwise. */
     fun moved(from: Int, to: Int): Bookmarks {
@@ -30,21 +30,21 @@ data class Bookmarks(val paths: List<RelativePath> = emptyList()) {
         if (isInvalidMove) return this
 
         val reordered = paths.toMutableList().apply {
-            add(index = to, element = removeAt(index = from))
+            add(to, removeAt(from))
         }
 
-        return Bookmarks(paths = reordered)
+        return Bookmarks(reordered)
     }
 
     /** After [from] was renamed or moved to [to]: its bookmark and those inside it follow. */
     fun renamed(from: RelativePath, to: RelativePath): Bookmarks = Bookmarks(
-        paths = paths.map { it.rebased(from = from, to = to) }.distinct()
+        paths.map { it.rebased(from, to) }.distinct()
     )
 
     /** After [path] was deleted: its bookmark and those inside it go. */
     fun deleted(path: RelativePath): Bookmarks = Bookmarks(
-        paths = paths.filterNot {
-            it.isWithin(folder = path) && !path.isRoot
+        paths.filterNot {
+            it.isWithin(path) && !path.isRoot
         }
     )
 }

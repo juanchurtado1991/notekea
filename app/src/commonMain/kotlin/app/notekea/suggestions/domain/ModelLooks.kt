@@ -25,7 +25,7 @@ class ModelLooks(
 
     /** What the model already said of [look]'s notes, as they are now; what it was asked of before is let go. */
     fun of(look: VaultLook, kinds: Set<SuggestionKind>): List<Suggestion> {
-        val questions = questionsOf(look = look, kinds = kinds)
+        val questions = questionsOf(look, kinds)
         checked.keys.retainAll(questions.facts.map { it.first }.toSet())
         chosen.keys.retainAll(questions.roots.map { it.first }.toSet())
 
@@ -33,13 +33,13 @@ class ModelLooks(
             .facts
             .filter {
                 checked[it.first] == true
-            }
-            .map { contradictionOf(it.second, look) }
+            }.map { contradictionOf(it.second, look) }
 
         val folders = questions.roots.mapNotNull { (key, path) ->
-            chosen[key]?.takeIf {
-                it in questions.folders
-            }?.let { Suggestion.Folder(path = path, folder = it) }
+            chosen[key]
+                ?.takeIf {
+                    it in questions.folders
+                }?.let { Suggestion.Folder(path, it) }
         }
 
         return facts + folders
@@ -56,16 +56,15 @@ class ModelLooks(
     ): ModelLook {
         val model = (llmEngine.readiness() as? Outcome.Success)?.value
         if (model == null) return ModelLook.NO_MODEL
-        val questions = questionsOf(look = look, kinds = kinds)
+        val questions = questionsOf(look, kinds)
 
         return try {
             questions
                 .facts
                 .filter {
                     it.first !in checked
-                }
-                .forEach { (key, fact) ->
-                    checked[key] = check(fact = fact)
+                }.forEach { (key, fact) ->
+                    checked[key] = check(fact)
                     onAnswer()
                 }
 
@@ -73,14 +72,13 @@ class ModelLooks(
                 .roots
                 .filter {
                     it.first !in chosen
-                }
-                .forEach { (key, path) ->
+                }.forEach { (key, path) ->
                     val text = look.texts[path]?.body.orEmpty()
 
                     chosen[key] = folderChoice.of(
-                        title = path.nameWithoutExtension,
-                        text = text,
-                        folders = questions.folders
+                        path.nameWithoutExtension,
+                        text,
+                        questions.folders
                     )
 
                     onAnswer()
@@ -94,7 +92,7 @@ class ModelLooks(
 
     /** Whether the model has something to be asked of [look]. */
     fun hasQuestions(look: VaultLook, kinds: Set<SuggestionKind>): Boolean {
-        val questions = questionsOf(look = look, kinds = kinds)
+        val questions = questionsOf(look, kinds)
 
         val isFactAsked = questions.facts.all {
             it.first in checked
@@ -104,36 +102,36 @@ class ModelLooks(
     }
 
     private suspend fun check(fact: FactLine): Boolean = factCheck.contradicts(
-        line = fact.line,
-        title = fact.target.nameWithoutExtension,
-        excerpt = fact.excerpt
+        fact.line,
+        fact.target.nameWithoutExtension,
+        fact.excerpt
     )
 
     private fun questionsOf(look: VaultLook, kinds: Set<SuggestionKind>): Questions {
         val facts = if (SuggestionKind.CONTRADICTIONS in kinds) {
-            factLines.of(look = look)
+            factLines.of(look)
         } else {
             emptyList()
         }
 
-        val folders = foldersOf(look = look)
+        val folders = foldersOf(look)
 
         val shown = folders
             .keys
             .map { it.value }
             .sorted()
-            .joinToString(separator = ",")
+            .joinToString(",")
 
-        val roots = if (SuggestionKind.FOLDERS in kinds) rootNotesOf(look = look) else emptyList()
+        val roots = if (SuggestionKind.FOLDERS in kinds) rootNotesOf(look) else emptyList()
 
         return Questions(
-            facts = facts.map {
+            facts.map {
                 keyOf(fact = it) to it
             },
-            roots = roots.map {
+            roots.map {
                 "${it.first.value}|${it.second}|$shown" to it.first
             },
-            folders = folders
+            folders
         )
     }
 
@@ -149,36 +147,36 @@ class ModelLooks(
                 ?.let {
                     it to note.file.path
                 }
-        }
-        .groupBy(
-            keySelector = { it.first },
-            valueTransform = { it.second.nameWithoutExtension }
+        }.groupBy(
+            { it.first },
+            { it.second.nameWithoutExtension }
         )
 
     // The notes at the root but the daily notes, kept there by their date's name, with when they changed.
     private fun rootNotesOf(look: VaultLook) = look
         .written
         .filter {
-            it.file.path.parent == null || it.file.path.parent?.isRoot == true
-        }
-        .filter {
+            it.file.path.parent == null || it.file.path.parent
+                ?.isRoot == true
+        }.filter {
             dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
-        }
-        .map {
+        }.map {
             it.file.path to it.file.modifiedAt
         }
 
     private fun contradictionOf(fact: FactLine, look: VaultLook) = Suggestion.Contradiction(
-        path = fact.source,
-        target = fact.target,
-        words = fact.line,
-        line = look.texts[fact.source]?.body.orEmpty().lineNumberAt(index = fact.place.first),
-        place = fact.place
+        fact.source,
+        fact.target,
+        fact.line,
+        look.texts[fact.source]
+            ?.body
+            .orEmpty()
+            .lineNumberAt(fact.place.first),
+        fact.place
     )
 
     // A line is asked again when it or the other note's lines on it change.
-    private fun keyOf(fact: FactLine): String =
-        "${fact.source.value}|${fact.target.value}|${fact.line}|${fact.excerpt}"
+    private fun keyOf(fact: FactLine): String = "${fact.source.value}|${fact.target.value}|${fact.line}|${fact.excerpt}"
 
     private class Questions(
         val facts: List<Pair<String, FactLine>>,

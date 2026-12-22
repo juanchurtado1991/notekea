@@ -32,9 +32,9 @@ internal fun Modifier.linkClicks(
         val event = currentEvent
         val isPlainClick = event.buttons.isPrimaryPressed && !event.keyboardModifiers.isShiftPressed
         if (!isPlainClick) return@awaitEachGesture
-        val target = page.linkAt(position = down.position) ?: return@awaitEachGesture
+        val target = page.linkAt(down.position) ?: return@awaitEachGesture
         down.consume()
-        val up = waitForUpOrCancellation(pass = PointerEventPass.Initial) ?: return@awaitEachGesture
+        val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
 
         // Let go on the same link: a drag away from it opens nothing.
         if (page.linkAt(position = up.position) != target) return@awaitEachGesture
@@ -53,7 +53,7 @@ internal fun Modifier.linkHovers(
 ): Modifier = pointerInput(page) {
     awaitPointerEventScope {
         while (true) {
-            val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+            val event = awaitPointerEvent(PointerEventPass.Initial)
             val position = event.changes.first().position
             val isInside = event.type != PointerEventType.Exit
             val isOver = isInside && page.linkAt(position = position) != null
@@ -64,7 +64,7 @@ internal fun Modifier.linkHovers(
 
 /** The hand over a link, in place of the text field's own I-beam, while [isOverLink]. */
 internal fun Modifier.linkHand(isOverLink: Boolean): Modifier = if (isOverLink) {
-    pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true)
+    pointerHoverIcon(PointerIcon.Hand, true)
 } else {
     this
 }
@@ -72,41 +72,40 @@ internal fun Modifier.linkHand(isOverLink: Boolean): Modifier = if (isOverLink) 
 // Where the link under [position], in the field, leads.
 private fun EditorPageState.linkAt(
     position: Offset
-): ReadLink? = elementAt(position = position)?.let {
-    ReadModeLinks().linkOf(written = shown.written(element = it))
+): ReadLink? = elementAt(position)?.let {
+    ReadModeLinks().linkOf(shown.written(it))
 }
 
 /** The link of the character under [position], in the field: none past a line's end or below the text. */
-internal fun EditorPageState.elementAt(position: Offset): MarkdownElement? =
-    elementInText(inText = position - textInset)
+internal fun EditorPageState.elementAt(position: Offset): MarkdownElement? = elementInText(position - textInset)
 
 /** The characters of the link at [position] of the field's text that a button edits, as the field shows them. */
 internal fun EditorPageState.editableLinkAt(position: Offset): IntRange? {
-    val link = elementInText(inText = position) ?: return null
+    val link = elementInText(position) ?: return null
     val shown = shown
-    val isEditable = PieceText.read(written = shown.written(element = link)) is PieceContent.Link
+    val isEditable = PieceText.read(written = shown.written(link)) is PieceContent.Link
     if (!isEditable) return null
-    return shown.toShown(offset = link.contentStart) until shown.toShown(offset = link.contentEnd)
+    return shown.toShown(offset = link.contentStart) until shown.toShown(link.contentEnd)
 }
 
 private fun EditorPageState.elementInText(inText: Offset): MarkdownElement? {
     val layout = currentLayout() ?: return null
-    val line = layout.getLineForVerticalPosition(vertical = inText.y)
+    val line = layout.getLineForVerticalPosition(inText.y)
 
     val isOnText =
         inText.x >= 0f &&
-            inText.x <= layout.getLineRight(lineIndex = line) &&
-            inText.y <= layout.getLineBottom(lineIndex = line)
+            inText.x <= layout.getLineRight(line) &&
+            inText.y <= layout.getLineBottom(line)
 
     if (!isOnText) return null
 
     // The caret's place nearest the pointer is after the character when the pointer is on its right half.
-    val caret = layout.getOffsetForPosition(position = inText)
+    val caret = layout.getOffsetForPosition(inText)
 
-    val caretX = layout.getHorizontalPosition(offset = caret, usePrimaryDirection = true)
+    val caretX = layout.getHorizontalPosition(caret, true)
     val isAfter = caret > 0 && inText.x < caretX
 
     val index = if (isAfter) caret - 1 else caret
 
-    return shown.linkAt(index = index)
+    return shown.linkAt(index)
 }

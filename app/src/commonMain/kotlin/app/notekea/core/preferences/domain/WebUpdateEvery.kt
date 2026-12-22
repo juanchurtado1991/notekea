@@ -7,10 +7,10 @@ enum class WebUpdateEvery(
     val id: String,
     val days: Int?
 ) {
-    NEVER(id = "never", days = null),
-    DAILY(id = "daily", days = 1),
-    WEEKLY(id = "weekly", days = 7),
-    MONTHLY(id = "monthly", days = 30);
+    NEVER("never", null),
+    DAILY("daily", 1),
+    WEEKLY("weekly", 7),
+    MONTHLY("monthly", 30);
 
     /** Whether an update is due on [today] (a day's number) when the last one was on [lastDay], null for never. */
     fun isDue(today: Long, lastDay: Long?): Boolean {

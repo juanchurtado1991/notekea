@@ -21,8 +21,8 @@ internal object NewNoteOfTarget {
         if (step.kind != ActionKind.WRITE_FROM_NOTES) return null
 
         val target = when (context.routed) {
-            WorkKind.ORGANIZE -> sourceOf(step = step, context = context)
-            WorkKind.WEB -> namedOf(context = context)
+            WorkKind.ORGANIZE -> sourceOf(step, context)
+            WorkKind.WEB -> namedOf(context)
             else -> null
         }
 
@@ -30,16 +30,17 @@ internal object NewNoteOfTarget {
 
         // Once the note named has its lines, a new one is added only when the person's words ask for it: the books
         // added to the reading list get no notes of their own, however the turn was routed.
-        val isDone = context.work.changes.any { it.isTo(note = target, context = context) }
+        val isDone = context.work.changes.any { it.isTo(target, context) }
 
-        val isUnasked = isDone && !isNoteAsked(context = context)
+        val isUnasked = isDone && !isNoteAsked(context)
 
         if (isUnasked) {
-            return "$tool: not added. The request asks for no new note, only for ${target.bare()}, whose change is in " +
+            return "$tool: not added. The request asks for no new note, only for ${target.bare()}, whose change is " +
+                "in " +
                 "the proposal: call propose."
         }
 
-        if (!context.work.warn(about = WARNED)) return null
+        if (!context.work.warn(WARNED)) return null
 
         val named = step[ActionField.TITLE].orEmpty()
         val title = if (named.isBlank()) "" else " \"$named\""
@@ -53,13 +54,13 @@ internal object NewNoteOfTarget {
     // name the place the request changes ask for none, when its reading names no new note either.
     private suspend fun isNoteAsked(context: ToolContext): Boolean {
         // Words no one could read hold nothing back.
-        val words = context.wordsFor(question = WordsQuestions.NOTE_ASKED) ?: return true
-        val place = wordsOf(text = context.reading?.place.orEmpty())
+        val words = context.wordsFor(WordsQuestions.NOTE_ASKED) ?: return true
+        val place = wordsOf(context.reading?.place.orEmpty())
 
         val isOfPlace =
             place.isNotEmpty() &&
                 AskedChange.NEW_NOTE !in context.reading?.changes.orEmpty() &&
-                " $place " in " ${wordsOf(text = words)} "
+                " $place " in " ${wordsOf(words)} "
 
         return words.isNotEmpty() && !isOfPlace
     }
@@ -73,7 +74,7 @@ internal object NewNoteOfTarget {
             !frame.isGuessed && step.notes.any { context.noteNamed(name = it) == meant }
         }
 
-        return meant ?: changedOf(step = step, context = context)
+        return meant ?: changedOf(step, context)
     }
 
     // With no note meant, the one note [step] is written from, when the request only changes text: the total asked of
@@ -88,7 +89,7 @@ internal object NewNoteOfTarget {
             .notes
             .singleOrNull()
             ?.takeIf { isInNote }
-            ?.let { context.noteNamed(name = it) }
+            ?.let { context.noteNamed(it) }
     }
 
     // The note the request puts something in, by its whole name: "add them to my reading list" of books found on the
@@ -97,25 +98,24 @@ internal object NewNoteOfTarget {
         val reading = context.reading ?: return null
         if (reading.writes != Writes.IN_A_NOTE) return null
 
-        val place = " ${wordsOf(text = reading.place)} "
+        val place = " ${wordsOf(reading.place)} "
 
         return context
             .notes
             .map { it.file.path }
             .filter {
-                " ${wordsOf(text = it.nameWithoutExtension)} " in place
-            }
-            .maxByOrNull { it.nameWithoutExtension.length }
+                " ${wordsOf(it.nameWithoutExtension)} " in place
+            }.maxByOrNull { it.nameWithoutExtension.length }
     }
 
     private fun PlannedStep.isTo(note: RelativePath, context: ToolContext): Boolean {
-        val named = get(field = ActionField.NOTE) ?: return false
+        val named = get(ActionField.NOTE) ?: return false
         return kind == ActionKind.APPEND_TEXT && context.noteNamed(name = named) == note
     }
 
     private fun wordsOf(
         text: String
-    ): String = TextFolder.words(text = text).joinToString(separator = " ")
+    ): String = TextFolder.words(text = text).joinToString(" ")
 
     private const val WARNED = "new note of the target"
 }

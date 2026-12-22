@@ -9,7 +9,7 @@ import app.notekea.tree.domain.TagSearch
  * ([TagPickerIntent.OnTagsChange]), so the picker never reads the vault itself.
  */
 class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPickerEffect>(
-    initialState = TagPickerState()
+    TagPickerState()
 ) {
     private val tagSearch = TagSearch()
     private var tags: List<String> = emptyList()
@@ -19,42 +19,42 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
             is TagPickerIntent.OnOpen -> {
                 reduce {
                     rowsFor(
-                        state = TagPickerState(isOpen = true, query = intent.query)
+                        TagPickerState(true, intent.query)
                     )
                 }
             }
 
             TagPickerIntent.OnClose -> {
-                close(effect = TagPickerEffect.Dismissed)
+                close(TagPickerEffect.Dismissed)
             }
 
             TagPickerIntent.OnConfirm -> {
-                choose(index = state.value.selectedIndex)
+                choose(state.value.selectedIndex)
             }
 
             is TagPickerIntent.OnQueryChange -> {
-                reduce { rowsFor(state = it.copy(query = intent.query)) }
+                reduce { rowsFor(it.copy(query = intent.query)) }
             }
 
             is TagPickerIntent.OnRowClick -> {
-                choose(index = intent.index)
+                choose(intent.index)
             }
 
             TagPickerIntent.OnSelectNext -> {
-                reduce { moved(state = it, step = 1) }
+                reduce { moved(it, 1) }
             }
 
             TagPickerIntent.OnSelectPrevious -> {
                 reduce {
                     moved(
-                        state = it,
-                        step = -1
+                        it,
+                        -1
                     )
                 }
             }
 
             is TagPickerIntent.OnTagsChange -> {
-                changeTags(tags = intent.tags)
+                changeTags(intent.tags)
             }
         }
     }
@@ -63,32 +63,33 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
         this.tags = tags
 
         if (state.value.isOpen) {
-            reduce { rowsFor(state = it) }
+            reduce { rowsFor(it) }
         }
     }
 
     private fun choose(index: Int) {
-        val row = state.value.rows.getOrNull(index = index) ?: return
-        close(effect = TagPickerEffect.TagChosen(name = row.name))
+        val row = state.value.rows.getOrNull(index) ?: return
+        close(TagPickerEffect.TagChosen(row.name))
     }
 
     private fun close(effect: TagPickerEffect) {
         reduce { TagPickerState() }
-        emit(effect = effect)
+        emit(effect)
     }
 
     /** The rows for the state's query: matching tags, then the query as a new tag; the first one selected. */
     private fun rowsFor(state: TagPickerState): TagPickerState {
         val limit = if (state.query.isBlank()) SUGGESTED_TAGS else MATCHING_TAGS
 
-        val found = tagSearch.search(
-            tags = tags,
-            query = state.query,
-            limit = limit
-        ).map { TagPickerRow(name = it) }
+        val found = tagSearch
+            .search(
+                tags = tags,
+                query = state.query,
+                limit = limit
+            ).map { TagPickerRow(it) }
 
-        val new = tagSearch.newTag(tags = tags, query = state.query)?.let {
-            TagPickerRow(name = it, isNew = true)
+        val new = tagSearch.newTag(tags, state.query)?.let {
+            TagPickerRow(it, true)
         }
 
         return state.copy(
@@ -100,7 +101,7 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
     /** Moves the selection by [step], wrapping around at both ends. */
     private fun moved(state: TagPickerState, step: Int): TagPickerState {
         if (state.rows.isEmpty()) return state
-        return state.copy(selectedIndex = (state.selectedIndex + step).mod(other = state.rows.size))
+        return state.copy(selectedIndex = (state.selectedIndex + step).mod(state.rows.size))
     }
 
     companion object {

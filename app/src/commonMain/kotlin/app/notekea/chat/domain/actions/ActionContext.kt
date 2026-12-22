@@ -41,9 +41,9 @@ data class ActionContext(
         // The last answer's charts apart from the vault's: named [charts] too, they would hide the vault's and list
         // the last answer's twice.
         val (lastCharts, lastOnes) =
-            lastNotes.partition { it.endsWith(suffix = ChartFile.EXTENSION) }
+            lastNotes.partition { it.endsWith(ChartFile.EXTENSION) }
 
-        val chartNames = lastCharts.map { it.removeSuffix(suffix = ChartFile.EXTENSION) }
+        val chartNames = lastCharts.map { it.removeSuffix(ChartFile.EXTENSION) }
 
         return listOfNotNull(
             "Today: $today",
@@ -52,25 +52,25 @@ data class ActionContext(
             // task's subject.
             openNote?.takeIf { working == null }?.let { "Open note: $it" },
             latestNote?.let { "Last changed note: $it" },
-            listed(label = "Notes of the last answer", names = lastOnes),
-            listed(label = CHARTS, names = chartNames),
+            listed("Notes of the last answer", lastOnes),
+            listed(CHARTS, chartNames),
             listed(
-                label = VAULT_CHARTS,
-                names = charts.map { it.removeSuffix(suffix = ChartFile.EXTENSION) }
+                VAULT_CHARTS,
+                charts.map { it.removeSuffix(ChartFile.EXTENSION) }
             ),
             "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
-            listed(label = "Folders", names = folders),
-            listed(label = "Notes", names = notes),
-            listed(label = "Properties", names = properties),
-            listed(label = "Tags", names = tags),
-            listed(label = "Themes", names = themes),
+            listed("Folders", folders),
+            listed("Notes", notes),
+            listed("Properties", properties),
+            listed("Tags", tags),
+            listed("Themes", themes),
             history
                 .takeIf { it.isNotEmpty() }
                 ?.joinToString(
                     prefix = "Earlier in this chat:\n",
                     separator = "\n"
                 ) { "Q: ${it.question}\nA: ${it.reply}" }
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
     }
 
     private fun listed(label: String, names: List<String>): String? = names
@@ -90,8 +90,7 @@ data class ActionContext(
                 generateSequence(seed = path.parent) { it.parent }
                     .takeWhile { !it.isRoot }
                     .map { it.value }
-            }
-            .distinct()
+            }.distinct()
             .sorted()
     }
 }

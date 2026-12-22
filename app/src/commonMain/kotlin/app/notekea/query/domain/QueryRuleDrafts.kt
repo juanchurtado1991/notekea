@@ -12,8 +12,8 @@ object QueryRuleDrafts {
     const val FALSE = "false"
 
     /** The rule on a note's folder, and the one on its tags. */
-    val FOLDER_RULE = QueryFilter(condition = QueryCondition.IN_FOLDER)
-    val TAG_RULE = QueryFilter(condition = QueryCondition.HAS_TAG)
+    val FOLDER_RULE = QueryFilter(QueryCondition.IN_FOLDER)
+    val TAG_RULE = QueryFilter(QueryCondition.HAS_TAG)
 
     /** Where a rule starts: on the first of Folder, Tag and the properties that the vault has any of. */
     fun newRule(catalog: QueryCatalog): QueryFilter {
@@ -22,15 +22,15 @@ object QueryRuleDrafts {
         return when {
             catalog.folders.isNotEmpty() -> FOLDER_RULE
             catalog.tags.isNotEmpty() -> TAG_RULE
-            key != null -> ruleOn(key = key)
+            key != null -> ruleOn(key)
             else -> FOLDER_RULE
         }
     }
 
     /** A rule on the property [key], with the first test its kind allows. */
     fun ruleOn(key: QueryKey): QueryFilter = QueryFilter(
-        condition = key.kind.conditions.first(),
-        property = key.name
+        key.kind.conditions.first(),
+        key.name
     )
 
     /** What [filter]'s property holds across the vault; text when the vault does not know it. */
@@ -40,12 +40,11 @@ object QueryRuleDrafts {
         ?.kind ?: QueryValueKind.TEXT
 
     /** Whether [field] looks at what [draft] looks at: the same property, or the same folder or tag test. */
-    fun isSameField(field: QueryFilter, draft: QueryFilter): Boolean =
-        if (field.condition.needsProperty) {
-            field.property == draft.property
-        } else {
-            field.condition == draft.condition
-        }
+    fun isSameField(field: QueryFilter, draft: QueryFilter): Boolean = if (field.condition.needsProperty) {
+        field.property == draft.property
+    } else {
+        field.condition == draft.condition
+    }
 
     /** The tests [draft] can make: its kind's for a property, while a folder or a tag can only be one. */
     fun conditionsOf(draft: QueryFilter, kind: QueryValueKind): List<QueryCondition> =
@@ -53,14 +52,13 @@ object QueryRuleDrafts {
 
     /** [draft] testing by [condition], its value kept only when the new test takes one. */
     fun withCondition(draft: QueryFilter, condition: QueryCondition): QueryFilter = draft.copy(
-        condition = condition,
+        condition,
         value = draft.value.takeIf { condition.needsValue }.orEmpty()
     )
 
     /** Whether [filter] can reach the query: it needs no value, or has one that fits its property's [kind]. */
-    fun isWhole(filter: QueryFilter, kind: QueryValueKind): Boolean =
-        !filter.condition.needsValue ||
-            (filter.value.isNotBlank() && fits(text = filter.value, kind = kind))
+    fun isWhole(filter: QueryFilter, kind: QueryValueKind): Boolean = !filter.condition.needsValue ||
+        (filter.value.isNotBlank() && fits(filter.value, kind))
 
     /** Whether [text] is a value of [kind]: a number, an ISO date, or a checkbox's true or false. */
     fun fits(text: String, kind: QueryValueKind): Boolean = when (kind) {

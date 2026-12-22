@@ -23,15 +23,15 @@ class FakeModelDownloader(
         val step = (file.sizeBytes - fromByte) / chunks
         var onDisk = fromByte
 
-        repeat(times = chunks) { index ->
+        repeat(chunks) { index ->
             onDisk = if (index == chunks - 1) file.sizeBytes else onDisk + step
             storage.partial[file.fileName] = onDisk
-            emit(value = DownloadStep.Received(bytesOnDisk = onDisk))
+            emit(DownloadStep.Received(onDisk))
 
             if (index == 0 && file.fileName in failing) {
                 emit(
-                    value = DownloadStep.Finished(
-                        outcome = Outcome.Failure(error = ModelError.Network)
+                    DownloadStep.Finished(
+                        Outcome.Failure(ModelError.Network)
                     )
                 )
 
@@ -41,6 +41,6 @@ class FakeModelDownloader(
             if (index == 0 && file.fileName in held) awaitCancellation()
         }
 
-        emit(value = DownloadStep.Finished(outcome = Outcome.Success(value = Unit)))
+        emit(DownloadStep.Finished(Outcome.Success(Unit)))
     }
 }

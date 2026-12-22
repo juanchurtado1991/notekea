@@ -21,10 +21,10 @@ class CalloutTextTest {
             "> The launch is planned.",
             "",
             "> A quote stays a quote."
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "# Kitchen renovation",
                 "",
                 "Waiting: Nothing starts before the vendor confirms the counters.",
@@ -32,8 +32,8 @@ class CalloutTextTest {
                 "Summary: The launch is planned.",
                 "",
                 "> A quote stays a quote."
-            ).joinToString(separator = "\n"),
-            actual = CalloutText.plain(text = note)
+            ).joinToString("\n"),
+            CalloutText.plain(note)
         )
     }
 }

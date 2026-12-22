@@ -52,42 +52,42 @@ internal fun GraphToolbar(
     val isAround = state.scope == GraphScope.THIS_NOTE
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
-        ScopeTabs(state = state, onIntent = onIntent)
+        ScopeTabs(state, onIntent)
 
         if (isAround) {
-            DepthTabs(state = state, onIntent = onIntent)
+            DepthTabs(state, onIntent)
         }
 
         Toggle(
-            label = stringResource(
+            stringResource(
                 if (isAround) Res.string.graph_related else Res.string.graph_orphans
             ),
-            isChecked = if (isAround) state.showsRelated else state.showsOrphans,
-            onClick = {
+            if (isAround) state.showsRelated else state.showsOrphans,
+            {
                 onIntent(if (isAround) GraphIntent.OnRelatedToggle else GraphIntent.OnOrphansToggle)
             }
         )
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Inspector,
-            label = stringResource(resource = Res.string.graph_details),
-            onClick = { onIntent(GraphIntent.OnInspectorToggle) },
-            shortcutHint = stringResource(resource = Res.string.graph_details_key),
+            NotekeaIcons.Inspector,
+            stringResource(Res.string.graph_details),
+            { onIntent(GraphIntent.OnInspectorToggle) },
+            shortcutHint = stringResource(Res.string.graph_details_key),
             isMarked = state.isInspectorOpen
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Find,
-            label = stringResource(resource = Res.string.graph_find),
-            onClick = { onIntent(GraphIntent.OnSearchOpen) },
+            NotekeaIcons.Find,
+            stringResource(Res.string.graph_find),
+            { onIntent(GraphIntent.OnSearchOpen) },
             shortcutHint = platformConventions.findShortcut.label(
-                operatingSystem = platformConventions.operatingSystem
+                platformConventions.operatingSystem
             )
         )
     }
@@ -96,31 +96,31 @@ internal fun GraphToolbar(
 @Composable
 private fun ScopeTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     NotekeaCountTabs(
-        labels = listOf(
-            stringResource(resource = Res.string.graph_this_note),
-            stringResource(resource = Res.string.graph_whole_vault)
+        listOf(
+            stringResource(Res.string.graph_this_note),
+            stringResource(Res.string.graph_whole_vault)
         ),
-        counts = listOf(null, null),
-        selectedIndex = state.scope.ordinal,
-        onSelect = { onIntent(GraphIntent.OnScopeSelect(scope = GraphScope.entries[it])) },
-        modifier = Modifier.width(width = SCOPE_WIDTH_DP.dp)
+        listOf(null, null),
+        state.scope.ordinal,
+        { onIntent(GraphIntent.OnScopeSelect(GraphScope.entries[it])) },
+        Modifier.width(SCOPE_WIDTH_DP.dp)
     )
 }
 
 @Composable
 private fun DepthTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     NotekeaCountTabs(
-        labels = listOf(
-            stringResource(resource = Res.string.graph_depth_one),
-            stringResource(resource = Res.string.graph_depth_two)
+        listOf(
+            stringResource(Res.string.graph_depth_one),
+            stringResource(Res.string.graph_depth_two)
         ),
-        counts = listOf(null, null),
-        selectedIndex = (state.depth - 1).coerceIn(
-            minimumValue = 0,
-            maximumValue = MAX_DEPTH - 1
+        listOf(null, null),
+        (state.depth - 1).coerceIn(
+            0,
+            MAX_DEPTH - 1
         ),
-        onSelect = { onIntent(GraphIntent.OnDepthSelect(depth = it + 1)) },
-        modifier = Modifier.width(width = DEPTH_WIDTH_DP.dp)
+        { onIntent(GraphIntent.OnDepthSelect(it + 1)) },
+        Modifier.width(DEPTH_WIDTH_DP.dp)
     )
 }
 
@@ -128,10 +128,10 @@ private fun DepthTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
 private fun Toggle(label: String, isChecked: Boolean, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
-        NotekeaCheckbox(checked = isChecked, onClick = onClick, label = label)
-        Text(text = label, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        NotekeaCheckbox(isChecked, onClick, label)
+        Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 1)
     }
 }
 
@@ -140,9 +140,9 @@ private fun Toggle(label: String, isChecked: Boolean, onClick: () -> Unit) {
 private fun GraphToolbarPreview() {
     NotekeaPreviewThemes {
         GraphToolbar(
-            state = GraphPreviewData.state,
-            platformConventions = PreviewPlatformConventions.linux,
-            onIntent = {}
+            GraphPreviewData.state,
+            PreviewPlatformConventions.linux,
+            {}
         )
     }
 }

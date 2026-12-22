@@ -44,21 +44,21 @@ internal fun ChartEmbed(
         .border(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant, shape = shape)
         .clickable(role = Role.Button, onClick = onOpen)
         // A hand, as over every other thing a click opens; the picture's own cursor never shows through.
-        .pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true)
+        .pointerHoverIcon(PointerIcon.Hand, true)
 
-    Column(modifier = card) {
-        picture(path, Modifier.fillMaxWidth().height(height = PICTURE_DP.dp))
+    Column(card) {
+        picture(path, Modifier.fillMaxWidth().height(PICTURE_DP.dp))
 
         Text(
-            text = path.name,
-            modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
+            path.name,
+            Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
             style = MaterialTheme.typography.labelLarge
         )
 
         Text(
-            text = stringResource(resource = Res.string.attachment_tab_hint),
-            modifier = Modifier.padding(
-                start = NotekeaDimensions.SpacingM,
+            stringResource(Res.string.attachment_tab_hint),
+            Modifier.padding(
+                NotekeaDimensions.SpacingM,
                 end = NotekeaDimensions.SpacingM,
                 bottom = NotekeaDimensions.SpacingS
             ),
@@ -73,12 +73,12 @@ internal fun ChartEmbed(
 private fun ChartEmbedPreview() {
     NotekeaPreviewThemes {
         ChartEmbed(
-            path = RelativePath(value = "Shop/Orders.canvas"),
-            picture = { _, modifier ->
+            RelativePath("Shop/Orders.canvas"),
+            { _, modifier ->
                 val color = MaterialTheme.colorScheme.surfaceContainer
-                Box(modifier = modifier.background(color = color))
+                Box(modifier.background(color))
             },
-            onOpen = {}
+            {}
         )
     }
 }

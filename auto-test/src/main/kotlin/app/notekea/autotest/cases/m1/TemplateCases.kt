@@ -54,60 +54,60 @@ fun SuiteBuilder.templateCases() {
 }
 
 private fun SuiteBuilder.firstTemplate() {
-    automated(id = "1.12-01", title = "Without templates, Create makes an example and inserts it") {
+    automated("1.12-01", "Without templates, Create makes an example and inserts it") {
         openPlayground()
 
-        clickInTree(text = WELCOME)
-        cursorAtEnd(part = WELCOME_TEXT)
-        press(shortcut = Mod + Key.T)
-        expectText(text = "No templates folder yet")
+        clickInTree(WELCOME)
+        cursorAtEnd(WELCOME_TEXT)
+        press(Mod + Key.T)
+        expectText("No templates folder yet")
 
         expectText(
-            text = "Create a templates folder to add templates. It starts with an example you can change."
+            "Create a templates folder to add templates. It starts with an example you can change."
         )
 
-        click(text = "Create")
-        expectFile(path = "$PLAYGROUND/templates/Meeting notes.md")
-        waitForResult(name = "Meeting notes")
-        click(text = "Meeting notes")
+        click("Create")
+        expectFile("$PLAYGROUND/templates/Meeting notes.md")
+        waitForResult("Meeting notes")
+        click("Meeting notes")
         val welcome = "$PLAYGROUND/Welcome.md"
 
-        expectFile(path = welcome, containing = "Date: ${LocalDate.now()} at ")
+        expectFile(welcome, containing = "Date: ${LocalDate.now()} at ")
 
         listOf("## Attendees", "## Action items", "tags: meeting").forEach {
-            expectFile(path = welcome, containing = it)
+            expectFile(welcome, containing = it)
         }
     }
 }
 
 private fun SuiteBuilder.templatesFromSettings() {
     automated(
-        id = "1.12-02",
-        title = "Obsidian's template settings decide the folder and the formats"
+        "1.12-02",
+        "Obsidian's template settings decide the folder and the formats"
     ) {
-        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
+        openVault(TEMPLATES_VAULT, "Projects")
 
-        openNote(name = KICKOFF, shownText = KICKOFF_TEXT)
+        openNote(KICKOFF, KICKOFF_TEXT)
 
-        cursorAtEnd(part = KICKOFF_TEXT)
-        press(shortcut = Mod + Key.T)
-        expectText(text = "Find a template to insert")
-        waitForResult(name = "Meeting")
-        waitForResult(name = "Work/Weekly review")
-        type(text = "wee")
+        cursorAtEnd(KICKOFF_TEXT)
+        press(Mod + Key.T)
+        expectText("Find a template to insert")
+        waitForResult("Meeting")
+        waitForResult("Work/Weekly review")
+        type("wee")
         // Related (2.4) may show the Meeting snippet as a card: only the picker must let it go.
-        expectNoResult(name = "Meeting")
+        expectNoResult("Meeting")
         clearText()
-        waitForResult(name = "Meeting")
-        press(key = Key.Enter)
+        waitForResult("Meeting")
+        press(Key.Enter)
         val today = LocalDate.now()
 
         val date = today.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " (" +
             today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)) + ")"
 
-        expectFile(path = KICKOFF_FILE, containing = "Date: $date at ")
+        expectFile(KICKOFF_FILE, containing = "Date: $date at ")
 
-        val text = Files.readString(file(path = KICKOFF_FILE))
+        val text = Files.readString(file(KICKOFF_FILE))
         val isTwelveHour = Regex(pattern = """at \d{1,2}:\d{2} (AM|PM)""").containsMatchIn(text)
 
         val hasProperties = listOf("project", "meeting", "status: active", "type: meeting").all {
@@ -115,7 +115,7 @@ private fun SuiteBuilder.templatesFromSettings() {
         }
 
         if (!isTwelveHour || !hasProperties) {
-            throw CaseFailure(message = "expected h:mm AM or PM and the merged properties")
+            throw CaseFailure("expected h:mm AM or PM and the merged properties")
         }
     }
 }
@@ -123,79 +123,79 @@ private fun SuiteBuilder.templatesFromSettings() {
 private fun SuiteBuilder.emptyNoteBecomesTemplate() {
     // A wide window, so the toolbar has room for Insert template outside More.
     automated(
-        id = "1.12-03",
-        title = "Insert template in the toolbar fills an empty note with the template",
-        window = WindowSize(width = WIDE_WIDTH, height = WIDE_HEIGHT)
+        "1.12-03",
+        "Insert template in the toolbar fills an empty note with the template",
+        window = WindowSize(WIDE_WIDTH, WIDE_HEIGHT)
     ) {
-        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
+        openVault(TEMPLATES_VAULT, "Projects")
 
-        openNote(name = "Empty note", shownText = "Empty note")
+        openNote("Empty note", "Empty note")
 
-        clickIcon(label = "Insert template")
-        waitForResult(name = "Meeting")
-        press(key = Key.Enter)
+        clickIcon("Insert template")
+        waitForResult("Meeting")
+        press(Key.Enter)
         val note = "$TEMPLATES_VAULT/Projects/Empty note.md"
 
         listOf("meeting", "type: meeting", "# Empty note", "## Attendees").forEach {
-            expectFile(path = note, containing = it)
+            expectFile(note, containing = it)
         }
     }
 }
 
 private fun SuiteBuilder.newNoteFromTemplate() {
-    automated(id = "1.12-04", title = "New note from template makes a named note from it") {
-        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
+    automated("1.12-04", "New note from template makes a named note from it") {
+        openVault(TEMPLATES_VAULT, "Projects")
 
-        rightClickInTree(text = "Projects")
-        click(text = "New note from template")
-        expectText(text = "Choose a template for the new note")
-        waitForResult(name = "Meeting")
-        press(key = Key.Enter)
-        expectFile(path = "$TEMPLATES_VAULT/Projects/Untitled.md")
-        waitForNameField(name = "Untitled")
+        rightClickInTree("Projects")
+        click("New note from template")
+        expectText("Choose a template for the new note")
+        waitForResult("Meeting")
+        press(Key.Enter)
+        expectFile("$TEMPLATES_VAULT/Projects/Untitled.md")
+        waitForNameField("Untitled")
         clearText()
-        type(text = "Team sync")
-        press(key = Key.Enter)
+        type("Team sync")
+        press(Key.Enter)
         val note = "$TEMPLATES_VAULT/Projects/Team sync.md"
 
-        expectFile(path = note, containing = "# Team sync")
+        expectFile(note, containing = "# Team sync")
 
         expectFile(
-            path = note,
+            note,
             containing = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
         )
     }
 }
 
 private fun SuiteBuilder.templateForFolder() {
-    automated(id = "1.12-05", title = "Mod+T on a folder makes a new note there from a template") {
-        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
-        clickInTree(text = "Projects")
-        pressInWindow(shortcut = Mod + Key.T)
-        type(text = "weekly")
-        waitForResult(name = "Work/Weekly review")
-        press(key = Key.Enter)
-        waitForNameField(name = "Untitled")
-        press(key = Key.Escape)
+    automated("1.12-05", "Mod+T on a folder makes a new note there from a template") {
+        openVault(TEMPLATES_VAULT, "Projects")
+        clickInTree("Projects")
+        pressInWindow(Mod + Key.T)
+        type("weekly")
+        waitForResult("Work/Weekly review")
+        press(Key.Enter)
+        waitForNameField("Untitled")
+        press(Key.Escape)
         val week = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH))
-        expectFile(path = "$TEMPLATES_VAULT/Projects/Untitled.md", containing = "## Week of $week")
-        expectFile(path = "$TEMPLATES_VAULT/Projects/Untitled.md", containing = "- Next:")
+        expectFile("$TEMPLATES_VAULT/Projects/Untitled.md", containing = "## Week of $week")
+        expectFile("$TEMPLATES_VAULT/Projects/Untitled.md", containing = "- Next:")
     }
 }
 
 private fun SuiteBuilder.templateReplacesSelection() {
     automated(
-        id = "1.12-06",
-        title = "A template replaces the selection, and one undo takes it back"
+        "1.12-06",
+        "A template replaces the selection, and one undo takes it back"
     ) {
-        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
+        openVault(TEMPLATES_VAULT, "Projects")
 
-        openNote(name = KICKOFF, shownText = KICKOFF_TEXT)
+        openNote(KICKOFF, KICKOFF_TEXT)
 
-        pressInWindow(shortcut = Mod + Key.T)
-        expectText(text = "Find a template to insert")
-        press(key = Key.Escape)
-        val field = noteText(part = KICKOFF_TEXT)
+        pressInWindow(Mod + Key.T)
+        expectText("Find a template to insert")
+        press(Key.Escape)
+        val field = noteText(KICKOFF_TEXT)
 
         val start = field
             .fetchSemanticsNode()
@@ -204,34 +204,33 @@ private fun SuiteBuilder.templateReplacesSelection() {
             .indexOf("Goals")
 
         field.performTextInputSelection(
-            selection = TextRange(
-                start = start,
-                end = start + "Goals".length
+            TextRange(
+                start,
+                start + "Goals".length
             )
         )
 
-        press(shortcut = Mod + Key.T)
-        type(text = "weekly")
-        waitForResult(name = "Work/Weekly review")
-        press(key = Key.Enter)
+        press(Mod + Key.T)
+        type("weekly")
+        waitForResult("Work/Weekly review")
+        press(Key.Enter)
 
-        expectFile(path = KICKOFF_FILE, containing = "- Next:")
+        expectFile(KICKOFF_FILE, containing = "- Next:")
 
-        expectNoText(text = "Goals for", substring = true)
+        expectNoText("Goals for", true)
 
-        press(shortcut = Mod + Key.Z)
+        press(Mod + Key.Z)
 
-        expectFile(path = KICKOFF_FILE, containing = KICKOFF_TEXT)
+        expectFile(KICKOFF_FILE, containing = KICKOFF_TEXT)
     }
 }
 
 private fun SuiteBuilder.templatesInObsidian() {
-    manual(id = "1.12-07", reason = ManualReason.SYSTEM) {
+    manual("1.12-07", ManualReason.SYSTEM) {
         prepare(TEMPLATES_VAULT)
-        title(text = "Obsidian muestra las mismas plantillas")
+        title("Obsidian muestra las mismas plantillas")
 
         steps(
-            text =
             "Si Obsidian no está instalado, pulsa Saltar este caso.\n1. Abre la Templates " +
                 "Vault desde la carpeta Test data en Obsidian y activa el plugin principal " +
                 "Templates.\n2. Abre Projects › Kickoff notes y ejecuta \"Templates: Insert " +
@@ -239,7 +238,6 @@ private fun SuiteBuilder.templatesInObsidian() {
         )
 
         expected(
-            text =
             "Obsidian muestra las mismas plantillas de Snippets y completa la fecha y la " +
                 "hora con los mismos formatos que Notekea."
         )
@@ -248,10 +246,10 @@ private fun SuiteBuilder.templatesInObsidian() {
 
 private fun SuiteBuilder.panelsFirstWidth() {
     automated(
-        id = "1.12-08",
-        title = "On a first launch the sidebar and the side panel are as wide"
+        "1.12-08",
+        "On a first launch the sidebar and the side panel are as wide"
     ) {
-        openPlaygroundNote(name = "Outline practice", shownText = "Arepas guide")
+        openPlaygroundNote("Outline practice", "Arepas guide")
         expectSameWidths()
         relaunch()
         expectSameWidths()
@@ -262,7 +260,7 @@ private fun SuiteBuilder.panelsFirstWidth() {
 private fun CaseScope.waitForNameField(name: String) {
     ui.waitUntil(timeoutMillis = 10_000) {
         ui
-            .onAllNodes(matcher = isFocused() and hasSetTextAction() and hasText(text = name))
+            .onAllNodes(isFocused() and hasSetTextAction() and hasText(name))
             .fetchSemanticsNodes()
             .isNotEmpty()
     }
@@ -272,17 +270,21 @@ private fun CaseScope.waitForNameField(name: String) {
 private fun CaseScope.expectSameWidths() {
     expectSidePanel()
 
-    val tree = treeRow(text = WELCOME).fetchSemanticsNode().boundsInRoot.width
-    val window = ui.onAllNodes(matcher = isRoot()).onFirst().fetchSemanticsNode().size.width
+    val tree = treeRow(WELCOME).fetchSemanticsNode().boundsInRoot.width
+    val window = ui
+        .onAllNodes(isRoot())
+        .onFirst()
+        .fetchSemanticsNode()
+        .size.width
 
     val title = ui
-        .onAllNodes(matcher = hasText(text = "Chat"))
+        .onAllNodes(matcher = hasText("Chat"))
         .fetchSemanticsNodes()
         .maxOf { it.boundsInRoot.left }
 
     val panel = window - title
 
     if (abs(tree - panel) > PANEL_WIDTH_SLACK) {
-        throw CaseFailure(message = "expected the panels as wide, $tree and $panel")
+        throw CaseFailure("expected the panels as wide, $tree and $panel")
     }
 }

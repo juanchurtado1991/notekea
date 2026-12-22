@@ -24,18 +24,18 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalPathApi::class)
 class VaultFilesTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
 
     private val operations = OkioNoteFileOperations(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
 
     private val store = OkioNoteContentStore(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers,
-        attributes = NioNoteFileAttributes()
+        FileSystem.SYSTEM,
+        dispatchers,
+        NioNoteFileAttributes()
     )
 
     @AfterTest
@@ -44,43 +44,42 @@ class VaultFilesTest {
     }
 
     @Test
-    fun `a note in a vault's Journal is read and made there, asked for in lowercase`() =
-        runTest(context = testDispatcher) {
-            write(path = "Journal/2026-12-13.md", text = "# Sat\n")
-            write(path = "Notekea/Memory.md", text = "## About me\n")
+    fun `a note in a vault's Journal is read and made there, asked for in lowercase`() = runTest(testDispatcher) {
+        write("Journal/2026-12-13.md", "# Sat\n")
+        write("Notekea/Memory.md", "## About me\n")
 
-            val memory = store.read(
-                vaultPath = vault.toString(),
-                path = RelativePath(value = "notekea/Memory.md")
-            )
+        val memory = store.read(
+            vault.toString(),
+            RelativePath("notekea/Memory.md")
+        )
 
-            operations.createFile(
-                vaultPath = vault.toString(),
-                path = RelativePath(value = "journal/2026-12-14.md")
-            )
+        operations.createFile(
+            vault.toString(),
+            RelativePath("journal/2026-12-14.md")
+        )
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    "## About me\n",
-                    listOf("Journal", "Notekea"),
-                    listOf("2026-12-13.md", "2026-12-14.md")
-                ),
-                actual = listOf(
-                    memory,
-                    vault.listDirectoryEntries().map { it.name }.sorted(),
-                    vault
-                        .resolve("Journal")
-                        .listDirectoryEntries()
-                        .map { it.name }
-                        .sorted()
-                )
+        assertEquals(
+            listOf<Any?>(
+                "## About me\n",
+                listOf("Journal", "Notekea"),
+                listOf("2026-12-13.md", "2026-12-14.md")
+            ),
+            listOf(
+                memory,
+                vault.listDirectoryEntries().map { it.name }.sorted(),
+                vault
+                    .resolve("Journal")
+                    .listDirectoryEntries()
+                    .map { it.name }
+                    .sorted()
             )
-        }
+        )
+    }
 
     private fun write(path: String, text: String) {
         val file: Path = vault.resolve(path)
         file.parent.createDirectories()
-        file.writeText(text = text)
+        file.writeText(text)
     }
 
     private companion object {

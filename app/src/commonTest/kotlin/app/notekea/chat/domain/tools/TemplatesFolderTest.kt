@@ -12,26 +12,26 @@ import kotlin.test.assertEquals
 class TemplatesFolderTest {
     private fun templatesOf(setting: String): List<String> {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = emptyList(),
-            task = "",
-            openNote = null,
+            VAULT,
+            emptyList(),
+            "",
+            null,
             templates = setting
         )
 
         return listOf("Modelos/Reunión.md", "Work/Templates/Plan.md", "Modelos viejos/Reunión.md", "Home.md")
-            .filter { context.isTemplate(path = RelativePath(value = it)) }
+            .filter { context.isTemplate(RelativePath(it)) }
     }
 
     @Test
     fun `a template is a note of the folder the settings name, and of none when they name none`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("Modelos/Reunión.md"),
                 listOf("Work/Templates/Plan.md"),
                 emptyList()
             ),
-            actual = listOf("Modelos", "Work/Templates/", "").map { templatesOf(setting = it) }
+            listOf("Modelos", "Work/Templates/", "").map { templatesOf(it) }
         )
     }
 }

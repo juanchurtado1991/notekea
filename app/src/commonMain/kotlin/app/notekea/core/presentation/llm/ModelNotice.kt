@@ -31,12 +31,12 @@ fun ModelNotice(
     modifier: Modifier = Modifier
 ) {
     NotekeaBadgeNotice(
-        icon = NotekeaIcons.ChatModel,
-        title = stringResource(resource = modelNoticeTitle(readiness = readiness)),
-        message = stringResource(resource = modelNoticeMessage(readiness = readiness)),
-        modifier = modifier,
-        actionLabel = stringResource(resource = Res.string.model_choose),
-        onAction = onChooseModel
+        NotekeaIcons.ChatModel,
+        stringResource(modelNoticeTitle(readiness)),
+        stringResource(modelNoticeMessage(readiness)),
+        modifier,
+        stringResource(Res.string.model_choose),
+        onChooseModel
     )
 }
 
@@ -58,9 +58,9 @@ private fun modelNoticeMessage(readiness: ModelReadiness): StringResource = when
 private fun ModelNoticePreview() {
     NotekeaPreviewThemes {
         ModelNotice(
-            readiness = ModelReadiness.NOT_ENOUGH_MEMORY,
-            onChooseModel = {},
-            modifier = Modifier.size(300.dp, 260.dp)
+            ModelReadiness.NOT_ENOUGH_MEMORY,
+            {},
+            Modifier.size(300.dp, 260.dp)
         )
     }
 }

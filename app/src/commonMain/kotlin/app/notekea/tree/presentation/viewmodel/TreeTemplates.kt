@@ -20,14 +20,14 @@ internal class TreeTemplates(
 
     /** Reads where the vault keeps its templates, whose notes the tree draws as templates. */
     suspend fun loadSettings() {
-        val settings = newNotes.vaultSettings.templatesOrDefault(vaultPath = vaultPath)
+        val settings = newNotes.vaultSettings.templatesOrDefault(vaultPath)
         host.reduce { it.copy(templatesFolder = settings.folder) }
     }
 
     /** The template picker opens for a new note in the selected folder. */
     fun choose() {
         host.emit(
-            effect = VaultTreeEffect.ChooseTemplate(folder = targetFolder(state = host.state.value))
+            VaultTreeEffect.ChooseTemplate(targetFolder(host.state.value))
         )
     }
 
@@ -39,16 +39,16 @@ internal class TreeTemplates(
 
         host.launch {
             val outcome = newNotes.createNote(
-                vaultPath = vaultPath,
-                folder = intent.folder,
-                baseName = intent.baseName
+                vaultPath,
+                intent.folder,
+                intent.baseName
             )
 
-            host.updateTree { reduceCreated(state = it, outcome = outcome, isFolder = false) }
+            host.updateTree { reduceCreated(it, outcome, false) }
 
             val path = outcome.valueOrNull() ?: return@launch
             pending = path to intent.template
-            host.open(path = path)
+            host.open(path)
         }
     }
 
@@ -59,9 +59,9 @@ internal class TreeTemplates(
         pending = null
 
         val outcome = newNotes.applyTemplate(
-            vaultPath = vaultPath,
-            note = named,
-            template = template
+            vaultPath,
+            named,
+            template
         )
 
         if (outcome is Outcome.Failure) {

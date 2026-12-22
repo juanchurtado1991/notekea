@@ -13,14 +13,14 @@ class DraftPreviewTest {
     @Test
     fun `a draft's lines read without their marks, and links as they show`() {
         val draft = NoteDraft(
-            path = RelativePath(value = "Recipes/Arepas.md"),
-            text = "# Arepas ##\n> [!tip] Soak\n- See [[Arepas|]], [[Dough|the dough]] and [flour](a.md)\n" +
+            RelativePath("Recipes/Arepas.md"),
+            "# Arepas ##\n> [!tip] Soak\n- See [[Arepas|]], [[Dough|the dough]] and [flour](a.md)\n" +
                 "#breakfast **corn**"
         )
 
         assertEquals(
-            expected = "Arepas\nSoak\n- See Arepas, the dough and flour\n#breakfast corn",
-            actual = shownOf(step = ActionStep(kind = ActionKind.REWRITE_NOTE), draft = draft)
+            "Arepas\nSoak\n- See Arepas, the dough and flour\n#breakfast corn",
+            shownOf(ActionStep(ActionKind.REWRITE_NOTE), draft)
         )
     }
 }

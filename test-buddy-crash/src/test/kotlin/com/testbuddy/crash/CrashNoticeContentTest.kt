@@ -21,10 +21,10 @@ import kotlin.test.assertTrue
 /** The notice's buttons: Copy confirms itself, Report opens the app's form and Close closes; no form, no Report. */
 class CrashNoticeContentTest {
     private val config = CrashConfig(
-        appName = "Sample",
-        version = "1.0",
-        reportFolder = Path.of("/tmp/never"),
-        issueFormUrl = "https://example.com/issues/new"
+        "Sample",
+        "1.0",
+        Path.of("/tmp/never"),
+        "https://example.com/issues/new"
     )
 
     @Test
@@ -34,11 +34,11 @@ class CrashNoticeContentTest {
         setContent {
             MaterialTheme {
                 CrashNoticeContent(
-                    crash = CrashReport(text = "report", path = "/reports/crash.txt"),
-                    config = config,
-                    onCopy = { events += "copy" },
-                    onReport = { events += "report $it" },
-                    onClose = { events += "close" }
+                    CrashReport("report", "/reports/crash.txt"),
+                    config,
+                    { events += "copy" },
+                    { events += "report $it" },
+                    { events += "close" }
                 )
             }
         }
@@ -59,17 +59,17 @@ class CrashNoticeContentTest {
         setContent {
             MaterialTheme {
                 Box(
-                    modifier = Modifier.size(width = WIDTH_DP.dp, height = SHORT_HEIGHT_DP.dp)
+                    Modifier.size(WIDTH_DP.dp, SHORT_HEIGHT_DP.dp)
                 ) {
                     CrashNoticeContent(
-                        crash = CrashReport(
-                            text = "report",
-                            path = "/reports/" + "long folder/".repeat(n = 20)
+                        CrashReport(
+                            "report",
+                            "/reports/" + "long folder/".repeat(20)
                         ),
-                        config = config,
-                        onCopy = {},
-                        onReport = {},
-                        onClose = {}
+                        config,
+                        {},
+                        {},
+                        {}
                     )
                 }
             }
@@ -92,11 +92,11 @@ class CrashNoticeContentTest {
         setContent {
             MaterialTheme {
                 CrashNoticeContent(
-                    crash = CrashReport(text = "report", path = null),
-                    config = config.copy(issueFormUrl = null),
-                    onCopy = {},
-                    onReport = {},
-                    onClose = {}
+                    CrashReport("report", null),
+                    config.copy(issueFormUrl = null),
+                    {},
+                    {},
+                    {}
                 )
             }
         }

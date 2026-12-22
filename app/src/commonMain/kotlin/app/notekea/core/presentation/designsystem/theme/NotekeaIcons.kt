@@ -159,7 +159,7 @@ object NotekeaIcons {
         "l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0",
         "L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906",
         "l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
-    ).joinToString(separator = StringPatterns.EMPTY)
+    ).joinToString(StringPatterns.EMPTY)
 
     val AddRow: ImageVector get() = Lucide.Plus
     val AttachFile: ImageVector get() = Lucide.ImagePlus
@@ -175,15 +175,13 @@ object NotekeaIcons {
                 defaultHeight = ICON_SIZE_DP.dp,
                 viewportWidth = ICON_VIEWPORT,
                 viewportHeight = ICON_VIEWPORT
-            )
-            .addPath(
-                pathData = addPathNodes(pathStr = STAR_PATH),
-                fill = SolidColor(value = Color.Black),
-                stroke = SolidColor(value = Color.Black),
+            ).addPath(
+                addPathNodes(STAR_PATH),
+                fill = SolidColor(Color.Black),
+                stroke = SolidColor(Color.Black),
                 strokeLineWidth = STAR_STROKE,
                 strokeLineJoin = StrokeJoin.Round
-            )
-            .build()
+            ).build()
     }
     val Bold: ImageVector get() = Lucide.Bold
     val BulletList: ImageVector get() = Lucide.List

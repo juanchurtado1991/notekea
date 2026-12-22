@@ -13,7 +13,7 @@ data class PagePassage(
     /** Where the part is, as the model is told: its page and, when it has them, the headings it is under. */
     val place: String
         get() {
-            val under = headings.joinToString(separator = " › ")
+            val under = headings.joinToString(" › ")
             return if (under.isEmpty()) address else "$address, under \"$under\""
         }
 }

@@ -30,11 +30,11 @@ internal fun FollowTools(
     state: VaultTreeState,
     searchIndex: SearchIndexViewModel
 ) {
-    FollowQuery(viewModels = viewModels, state = state)
-    FollowTasks(viewModels = viewModels, state = state)
-    FollowStudy(viewModels = viewModels, state = state)
-    FollowCharts(viewModels = viewModels, state = state)
-    FollowGraph(viewModels = viewModels, state = state, searchIndex = searchIndex)
+    FollowQuery(viewModels, state)
+    FollowTasks(viewModels, state)
+    FollowStudy(viewModels, state)
+    FollowCharts(viewModels, state)
+    FollowGraph(viewModels, state, searchIndex)
 }
 
 /**
@@ -46,16 +46,16 @@ internal fun FollowTools(
 private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val query = viewModels.query
 
-    val isShown = viewModels.isShown(tool = Workspace.QUERY)
+    val isShown = viewModels.isShown(Workspace.QUERY)
 
     val dialogs = LocalWindowDialogs.current
 
     LaunchedEffect(query, state.tree.notes) {
-        query.onIntent(intent = QueryIntent.OnNotesChange(notes = state.tree.notes.values))
+        query.onIntent(QueryIntent.OnNotesChange(state.tree.notes.values))
     }
 
     LaunchedEffect(query, isShown) {
-        query.onIntent(intent = QueryIntent.OnShownChange(isShown = isShown))
+        query.onIntent(QueryIntent.OnShownChange(isShown))
     }
 
     LaunchedEffect(query) {
@@ -63,8 +63,8 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
             when (effect) {
                 is QueryEffect.OpenNote -> {
                     viewModels.openNote(
-                        path = effect.path,
-                        intent = EditorIntent.OnFocusRequest(path = effect.path)
+                        effect.path,
+                        EditorIntent.OnFocusRequest(effect.path)
                     )
                 }
 
@@ -73,7 +73,7 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
                 }
 
                 is QueryEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(path = effect.path, original = effect.original)
+                    viewModels.noteRewritten(effect.path, effect.original)
                 }
             }
         }
@@ -90,12 +90,12 @@ internal fun FollowQueryBlocks(query: QueryViewModel, content: @Composable () ->
             val queryState by query.state.collectAsState()
 
             QueryBlock(
-                text = text,
-                source = source,
-                notesVersion = queryState.notesVersion,
-                run = query::resultOf,
-                onIntent = query::onIntent,
-                notice = queryState.notice.takeIf {
+                text,
+                source,
+                queryState.notesVersion,
+                query::resultOf,
+                query::onIntent,
+                queryState.notice.takeIf {
                     it is QueryNotice.WriteFailed
                 },
                 found = found
@@ -103,5 +103,5 @@ internal fun FollowQueryBlocks(query: QueryViewModel, content: @Composable () ->
         }
     }
 
-    CompositionLocalProvider(LocalQueryBlock provides block, content = content)
+    CompositionLocalProvider(LocalQueryBlock provides block, content)
 }

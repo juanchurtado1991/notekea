@@ -1,7 +1,7 @@
 package app.notekea.chat.eval
 
 /**
- * The report of the frame alone (`docs/loop-goal-plan.md`, step 1.2): the four counts, each by what settled the
+ * The report of the frame alone: the four counts, each by what settled the
  * frame, and every miss and false alarm with its frame line and the frame's calls.
  */
 internal object FrameEvalReport {
@@ -21,7 +21,7 @@ internal object FrameEvalReport {
             val of = verdicts.filter { it.kind == kind }
 
             val by = of
-                .groupingBy { reasonOf(verdict = it) }
+                .groupingBy { reasonOf(it) }
                 .eachCount()
                 .entries
                 .sortedByDescending { it.value }
@@ -33,21 +33,19 @@ internal object FrameEvalReport {
         verdicts
             .filter {
                 it.kind == FrameVerdict.Kind.MISS || it.kind == FrameVerdict.Kind.FALSE_ALARM
-            }
-            .forEach { append(shown(verdict = it)) }
+            }.forEach { append(shown(it)) }
     }
 
     private fun shown(verdict: FrameVerdict): String = buildString {
         append("\n## ${verdict.kind.written}: ${verdict.task}\n\n")
-        append("Frame: ${verdict.frame?.let { EvalTraceReport.frameOf(frame = it) } ?: "none"}.\n\n")
+        append("Frame: ${verdict.frame?.let { EvalTraceReport.frameOf(it) } ?: "none"}.\n\n")
 
         verdict
             .calls
             .filter {
                 it.role == TracedCall.Role.FRAME || it.role == TracedCall.Role.ROUTE
-            }
-            .forEach {
-                val written = it.written.replace(oldValue = "\n", newValue = " ")
+            }.forEach {
+                val written = it.written.replace("\n", " ")
                 append("- ${it.role.name.lowercase()}: $written\n")
             }
     }

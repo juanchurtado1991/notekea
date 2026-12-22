@@ -42,44 +42,44 @@ fun NotekeaMissingFile(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color = colors.surfaceVariant,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
+        modifier.fillMaxWidth(),
+        MaterialTheme.shapes.small,
+        colors.surfaceVariant,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
         Row(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.padding(NotekeaDimensions.SpacingM),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+            Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = NotekeaIcons.MissingFile,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = colors.onSurfaceVariant
+                NotekeaIcons.MissingFile,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                colors.onSurfaceVariant
             )
 
-            Column(modifier = Modifier.weight(weight = 1f)) {
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    title,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurface
                 )
 
                 Text(
-                    text = path,
-                    style = LocalNotekeaCodeTextStyle.current.copy(color = colors.onSurfaceVariant),
+                    path,
+                    style = LocalNotekeaCodeTextStyle.current.copy(colors.onSurfaceVariant),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
             NotekeaButton(
-                text = locateLabel,
-                onClick = onLocate,
+                locateLabel,
+                onLocate,
                 // The note's menu for the file is at the card's corner, beside the button.
-                modifier = Modifier.padding(end = NotekeaDimensions.CompactControlSize),
-                style = NotekeaButtonStyle.SECONDARY
+                Modifier.padding(end = NotekeaDimensions.CompactControlSize),
+                NotekeaButtonStyle.SECONDARY
             )
         }
     }
@@ -90,10 +90,10 @@ fun NotekeaMissingFile(
 private fun NotekeaMissingFilePreview() {
     NotekeaPreviewThemes {
         NotekeaMissingFile(
-            title = PREVIEW_TITLE,
-            path = PREVIEW_PATH,
-            locateLabel = PREVIEW_LOCATE,
-            onLocate = {}
+            PREVIEW_TITLE,
+            PREVIEW_PATH,
+            PREVIEW_LOCATE,
+            {}
         )
     }
 }

@@ -25,8 +25,8 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ChatAskedOptionsTest {
     private val remembering = Remembering(
-        said = "Laura",
-        notes = listOf(RelativePath(value = "People/$CASTRO.md"))
+        "Laura",
+        listOf(RelativePath("People/$CASTRO.md"))
     )
 
     @Test
@@ -34,23 +34,23 @@ class ChatAskedOptionsTest {
         val remembered = mutableListOf<String>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatAskedOptions(
-                    options = listOf(CASTRO, MENDEZ),
-                    onChoose = {},
-                    onRemember = { remembered += it },
-                    remembering = remembering
+                    listOf(CASTRO, MENDEZ),
+                    {},
+                    { remembered += it },
+                    remembering
                 )
             }
         }
 
-        onNodeWithContentDescription(label = REMEMBER).performClick()
-        onNodeWithText(text = CASTRO).performClick()
-        onNodeWithText(text = CASTRO).performClick()
+        onNodeWithContentDescription(REMEMBER).performClick()
+        onNodeWithText(CASTRO).performClick()
+        onNodeWithText(CASTRO).performClick()
 
         assertEquals(
-            expected = listOfNotNull(remembering.lineFor(option = CASTRO)),
-            actual = remembered.toList()
+            listOfNotNull(remembering.lineFor(CASTRO)),
+            remembered.toList()
         )
     }
 
@@ -62,38 +62,38 @@ class ChatAskedOptionsTest {
         setContent {
             focus = LocalFocusManager.current
 
-            NotekeaTheme(darkTheme = false) {
-                Box(modifier = Modifier.size(size = PANEL_DP.dp)) {
+            NotekeaTheme(false) {
+                Box(Modifier.size(PANEL_DP.dp)) {
                     LazyColumn {
-                        item(key = ASKED) {
+                        item(ASKED) {
                             ChatAskedOptions(
-                                options = listOf(CASTRO, MENDEZ),
-                                onChoose = {},
-                                onRemember = { remembered += it },
-                                remembering = remembering
+                                listOf(CASTRO, MENDEZ),
+                                {},
+                                { remembered += it },
+                                remembering
                             )
                         }
 
                         items(
-                            count = FILLERS,
-                            key = { it }
-                        ) { Box(modifier = Modifier.height(height = PANEL_DP.dp)) }
+                            FILLERS,
+                            { it }
+                        ) { Box(Modifier.height(PANEL_DP.dp)) }
                     }
                 }
             }
         }
 
-        onNodeWithContentDescription(label = REMEMBER).performClick()
+        onNodeWithContentDescription(REMEMBER).performClick()
         // The person goes on elsewhere, as to the question field: the focus no longer holds the item in the list.
         runOnIdle { focus.clearFocus() }
-        onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(index = FILLERS)
-        onNodeWithContentDescription(label = REMEMBER).assertDoesNotExist()
-        onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(index = 0)
-        onNodeWithText(text = CASTRO).performClick()
+        onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(FILLERS)
+        onNodeWithContentDescription(REMEMBER).assertDoesNotExist()
+        onNode(matcher = hasScrollToIndexAction()).performScrollToIndex(0)
+        onNodeWithText(CASTRO).performClick()
 
         assertEquals(
-            expected = listOfNotNull(remembering.lineFor(option = CASTRO)),
-            actual = remembered.toList()
+            listOfNotNull(remembering.lineFor(CASTRO)),
+            remembered.toList()
         )
     }
 

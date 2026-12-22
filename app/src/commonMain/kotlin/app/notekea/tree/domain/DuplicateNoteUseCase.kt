@@ -21,23 +21,23 @@ class DuplicateNoteUseCase(
         suffix: String
     ): Outcome<RelativePath, NotesError> {
         val text = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = note
-        ) ?: return Outcome.Failure(error = NotesError.EntryMissing(path = note.value))
+            vaultPath,
+            note
+        ) ?: return Outcome.Failure(NotesError.EntryMissing(note.value))
 
         return createUnderFreeName(
-            noteFileOperations = noteFileOperations,
-            vaultPath = vaultPath,
-            folder = note.folder,
-            baseName = "${note.nameWithoutExtension} $suffix",
-            extension = RelativePath.MARKDOWN_EXTENSION
+            noteFileOperations,
+            vaultPath,
+            note.folder,
+            "${note.nameWithoutExtension} $suffix",
+            RelativePath.MARKDOWN_EXTENSION
         ) { path ->
-            val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
+            val created = noteFileOperations.createFile(vaultPath, path)
 
             if (created is Outcome.Failure) {
                 created
             } else {
-                noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
+                noteContentStore.write(vaultPath, path, text)
             }
         }
     }

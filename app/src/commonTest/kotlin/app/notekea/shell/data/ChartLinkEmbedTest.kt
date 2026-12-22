@@ -13,21 +13,21 @@ class ChartLinkEmbedTest {
     @Test
     fun `a link to a chart puts the chart in the note`() = runTest {
         val fixture = ChatRunnerFixture()
-        val note = RelativePath(value = "Qwen 4.md")
+        val note = RelativePath("Qwen 4.md")
         fixture.store.texts[note] = "# Qwen 4\n"
 
         fixture.run(
-            listOf(entry(path = note.value)),
+            listOf(entry(note.value)),
             ActionStep(
-                kind = ActionKind.LINK_NOTES,
-                notes = listOf(note),
-                target = RelativePath(value = "Ecosistema Qwen.canvas")
+                ActionKind.LINK_NOTES,
+                listOf(note),
+                target = RelativePath("Ecosistema Qwen.canvas")
             )
         )
 
         assertEquals(
-            expected = "# Qwen 4\n\n![[Ecosistema Qwen.canvas]]\n",
-            actual = fixture.store.texts[note]
+            "# Qwen 4\n\n![[Ecosistema Qwen.canvas]]\n",
+            fixture.store.texts[note]
         )
     }
 }

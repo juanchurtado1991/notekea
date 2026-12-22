@@ -11,12 +11,12 @@ import app.notekea.core.domain.markdown.TableRow
  * [UnderHeadings] says.
  */
 internal object AppendedText {
-    private val LINE_END = Regex(pattern = "\\r?\\n")
+    private val LINE_END = Regex("\\r?\\n")
 
     fun of(before: String, added: String): String = UnderHeadings.placed(
-        before = before,
-        added = added,
-        atEnd = ::atEnd
+        before,
+        added,
+        ::atEnd
     )
 
     // [added] after [before]'s last line.
@@ -24,7 +24,7 @@ internal object AppendedText {
         // A line feed alone in a CRLF note left its tasks unable to be ticked.
         val end = if ("\r\n" in before) "\r\n" else "\n"
 
-        val text = added.trim().replace(regex = LINE_END, replacement = end)
+        val text = added.trim().replace(LINE_END, end)
 
         if (before.isBlank()) return text + end
 
@@ -32,13 +32,13 @@ internal object AppendedText {
 
         val last = kept.lines().last()
 
-        val fence = openFenceOf(text = kept)
+        val fence = openFenceOf(kept)
 
         // A list item under a list joins it; any other text after one would continue its last item.
-        val isListed = LineMarks.of(line = last).isListItem && LineMarks.of(line = text).isListItem
+        val isListed = LineMarks.of(last).isListItem && LineMarks.of(text).isListItem
 
         // A row after a table's last row joins it: after a blank line it would start a new table.
-        val isRow = isRow(line = last) && isRow(line = text.lines().first())
+        val isRow = isRow(last) && isRow(text.lines().first())
 
         val gap = when {
             fence != null -> end + fence + end + end
@@ -51,7 +51,7 @@ internal object AppendedText {
 
     // A table's row, also in a quote.
     private fun isRow(line: String): Boolean {
-        val quoted = line.substring(startIndex = LineMarks.of(line = line).blockStart)
+        val quoted = line.substring(LineMarks.of(line).blockStart)
         return TableRow.cellsOf(line = quoted) != null
     }
 
@@ -62,12 +62,12 @@ internal object AppendedText {
 
         text.lines().forEach { line ->
             val wasOpen = fences.isOpen
-            fences.read(text = line)
+            fences.read(line)
 
             if (!wasOpen && fences.isOpen) {
                 opened = MarkdownSyntax
                     .FENCE_LINE
-                    .find(input = line.substring(startIndex = LineMarks.of(line = line).blockStart))
+                    .find(line.substring(LineMarks.of(line).blockStart))
                     ?.groupValues
                     ?.get(index = 1)
             }

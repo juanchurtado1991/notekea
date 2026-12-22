@@ -13,19 +13,23 @@ import kotlin.test.assertEquals
 
 /** A system tool's answer, read as the appearance settings read it, on real processes of the running Java. */
 class ReadCommandTextTest {
-    private val java = ProcessHandle.current().info().command().get()
+    private val java = ProcessHandle
+        .current()
+        .info()
+        .command()
+        .get()
 
     // The code review of 2026-12-20: a `gsettings` that never answered blocked an IO thread forever.
     @Test
     fun `what a tool prints is read, and a tool that never ends is given up`() {
-        val printer = listOf(java, programOf(body = "System.out.print(\"<false>\");"))
-        val sleeper = listOf(java, programOf(body = "Thread.sleep(600_000);"))
-        val printed = readCommandText(command = printer)
+        val printer = listOf(java, programOf("System.out.print(\"<false>\");"))
+        val sleeper = listOf(java, programOf("Thread.sleep(600_000);"))
+        val printed = readCommandText(printer)
 
         // Waited for on a thread of its own, as an IO thread runs it, so a read that never gives up fails the test
         // instead of hanging it.
         val waiting = Executors.newSingleThreadExecutor()
-        val reading = waiting.submit<String?> { readCommandText(command = sleeper) }
+        val reading = waiting.submit<String?> { readCommandText(sleeper) }
 
         val stuck = try {
             reading.get(WAIT_SECONDS, TimeUnit.SECONDS)
@@ -34,8 +38,8 @@ class ReadCommandTextTest {
         }
 
         assertEquals(
-            expected = listOf("<false>", null),
-            actual = listOf(printed, stuck)
+            listOf("<false>", null),
+            listOf(printed, stuck)
         )
     }
 
@@ -43,12 +47,12 @@ class ReadCommandTextTest {
     // timeout. Each reads through its own default here, so a default that never gives up fails it.
     @Test
     fun `reduce motion and the accent color give up on a tool that never ends`() {
-        val sleeper = listOf(java, programOf(body = "Thread.sleep(600_000);"))
-        val dispatchers = FakeAppDispatchers(dispatcher = StandardTestDispatcher())
+        val sleeper = listOf(java, programOf("Thread.sleep(600_000);"))
+        val dispatchers = FakeAppDispatchers(StandardTestDispatcher())
 
         val readers = listOf(
-            CommandSystemMotion(operatingSystem = LINUX, dispatchers = dispatchers).run,
-            CommandSystemAccent(operatingSystem = LINUX, dispatchers = dispatchers).run
+            CommandSystemMotion(LINUX, dispatchers).run,
+            CommandSystemAccent(LINUX, dispatchers).run
         )
 
         val waiting = Executors.newFixedThreadPool(readers.size)
@@ -64,8 +68,8 @@ class ReadCommandTextTest {
         }
 
         assertEquals(
-            expected = listOf(null, null),
-            actual = read
+            listOf(null, null),
+            read
         )
     }
 
@@ -75,7 +79,7 @@ class ReadCommandTextTest {
         val source = folder.resolve("Tool.java")
 
         source.writeText(
-            text = "class Tool { public static void main(String[] a) throws Exception { $body } }"
+            "class Tool { public static void main(String[] a) throws Exception { $body } }"
         )
 
         return source.absolutePathString()

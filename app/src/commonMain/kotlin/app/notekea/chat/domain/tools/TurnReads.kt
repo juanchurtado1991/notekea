@@ -4,7 +4,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a turn read: the notes that held text (what a note it writes is written from), those that held none, and the
- * unread notes about the topic of one read that write the task's words ([related], `docs/agent-figures.md`).
+ * unread notes about the topic of one read that write the task's words ([related], `docs/agent-loop.md`, "Figures and
+ * topics").
  */
 class TurnReads {
     private val held = mutableListOf<RelativePath>()

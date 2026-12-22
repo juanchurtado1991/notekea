@@ -13,14 +13,15 @@ class HtmlMarkdownTest {
     private val filler =
         "This tutorial explains in full sentences how a theme is made from its first file to its last. "
 
-    private val html = """
+    private val html =
+        """
         <html><head><title>Make a theme</title></head><body>
         <nav><a href="/">Home</a><a href="/docs">Docs</a></nav>
         <main>
           <h1>Make a theme</h1>
           <div class="breadcrumbs"><a href="/docs">Docs</a></div>
           <p>A <strong>theme</strong> is made of <em>files</em>, see <a href="/docs/files">the files</a>.</p>
-          <p>${filler.repeat(n = 6)}</p>
+          <p>${filler.repeat(6)}</p>
           <h2>Steps</h2>
           <ol><li>Create <code>style.css</code><ul><li>Add a header</li></ul></li><li>Activate it</li></ol>
           <pre><code class="language-php"><span class="line">&lt;?php</span><span class="line">get_header();</span></code></pre>
@@ -31,25 +32,25 @@ class HtmlMarkdownTest {
         </main>
         <footer>Footer words</footer>
         </body></html>
-    """.trimIndent()
+        """.trimIndent()
 
     @Test
     fun `headings, lists, code, a table, a quote and links are written as Markdown, the page's chrome left out`() {
         val article = ReadabilityArticleExtractor().extract(
-            page = FetchedPage(url = "https://x.com/docs/theme", html = html)
+            page = FetchedPage("https://x.com/docs/theme", html)
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "A **theme** is made of *files*, see [the files](https://x.com/docs/files).",
-                filler.repeat(n = 6).trim(),
+                filler.repeat(6).trim(),
                 "### Steps",
                 "1. Create `style.css`\n   - Add a header\n2. Activate it",
                 "```php\n<?php\nget_header();\n```",
                 "| File | Use |\n| --- | --- |\n| style.css | Styles |",
                 "> Keep it small."
             ),
-            actual = article.value.paragraphs
+            article.value.paragraphs
         )
     }
 }

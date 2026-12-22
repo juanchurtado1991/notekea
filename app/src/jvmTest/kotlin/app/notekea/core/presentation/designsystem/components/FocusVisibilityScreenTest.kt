@@ -29,31 +29,31 @@ class FocusVisibilityScreenTest {
         val focus = FocusRequester()
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 // Keys reach what holds the focus, as a window's content does.
                 Box(
-                    modifier = Modifier
+                    Modifier
                         .fillMaxSize()
                         .followsFocusInput(visibility = visibility)
-                        .focusRequester(focusRequester = focus)
+                        .focusRequester(focus)
                         .focusable()
                 )
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 focus.requestFocus()
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 seen += visibility.isKeyboard
-                scene.sendPointerEvent(eventType = PointerEventType.Press, position = MIDDLE)
-                scene.sendPointerEvent(eventType = PointerEventType.Release, position = MIDDLE)
+                scene.sendPointerEvent(PointerEventType.Press, MIDDLE)
+                scene.sendPointerEvent(PointerEventType.Release, MIDDLE)
                 seen += visibility.isKeyboard
-                scene.sendKeyEvent(event = KeyEvent(key = Key.Tab, type = KeyEventType.KeyDown))
+                scene.sendKeyEvent(KeyEvent(Key.Tab, KeyEventType.KeyDown))
                 seen += visibility.isKeyboard
             }
         }
 
         assertEquals(
-            expected = listOf(true, false, true),
-            actual = seen
+            listOf(true, false, true),
+            seen
         )
     }
 
@@ -63,21 +63,21 @@ class FocusVisibilityScreenTest {
         val given = mutableListOf<FocusVisibility?>()
 
         UiThread.run {
-            repeat(times = 2) {
-                ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
+            repeat(2) {
+                ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
                     given += LocalFocusVisibility.current
-                }.use { scene -> scene.render(nanoTime = 0L) }
+                }.use { scene -> scene.render(0L) }
             }
         }
 
         assertEquals(
-            expected = listOf<FocusVisibility?>(null, null),
-            actual = given
+            listOf<FocusVisibility?>(null, null),
+            given
         )
     }
 
     private companion object {
         const val SIZE = 100
-        val MIDDLE = Offset(x = 50f, y = 50f)
+        val MIDDLE = Offset(50f, 50f)
     }
 }

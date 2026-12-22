@@ -27,15 +27,15 @@ import kotlin.test.assertEquals
  */
 class AskedOfPagesTest {
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WEB to listOf(
-                WebSearchTool { _, _ -> Outcome.Success(value = emptyList()) },
+                WebSearchTool { _, _ -> Outcome.Success(emptyList()) },
                 FetchTool(
-                    pageReader = { Outcome.Success(value = TIMES) },
-                    pagePassages = pagePassagesOf(engine = engine)
+                    { Outcome.Success(TIMES) },
+                    pagePassagesOf(engine)
                 ),
                 AskUserTool(),
                 AnswerTool()
@@ -43,7 +43,7 @@ class AskedOfPagesTest {
         )
     )
 
-    private val turn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
+    private val turn = loopTurn(engine, cache, toolsets)
 
     // The model asks the person until the loop holds its question; then it answers. What was found is the page's
     // start alone (its parts score under the gate). The turn's end, and whether a later call was offered ask_user.
@@ -58,24 +58,23 @@ class AskedOfPagesTest {
             }
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
-                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(prefix = CALLS) && isHeld -> """{"tool":"answer","text":"It depends."}"""
-                asked.startsWith(prefix = CALLS) -> ASK
-                asked.startsWith(prefix = ANSWERS) -> """{"holds":"all"}"""
+                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
+                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(CALLS) && isHeld -> """{"tool":"answer","text":"It depends."}"""
+                asked.startsWith(CALLS) -> ASK
+                asked.startsWith(ANSWERS) -> """{"holds":"all"}"""
                 else -> TIMES
             }
         }
 
         val end = turn(
-            task = TASK,
-            vaultPath = VAULT,
-            notes = emptyList(),
-            context = ActionContext(today = "2026-12-03", notes = emptyList()),
-            openNote = null
-        )
-            .toList()
+            TASK,
+            VAULT,
+            emptyList(),
+            ActionContext("2026-12-03", notes = emptyList()),
+            null
+        ).toList()
             .last()
 
         val offered = engine
@@ -95,15 +94,14 @@ class AskedOfPagesTest {
     }
 
     @Test
-    fun `a question once a page is read is never asked, and ask_user is no longer offered`() =
-        runTest {
-            val (end, isOfferedAgain) = run()
+    fun `a question once a page is read is never asked, and ask_user is no longer offered`() = runTest {
+        val (end, isOfferedAgain) = run()
 
-            assertEquals(
-                expected = listOf("$TIMES ([marathon.example.org]($PAGE))", false),
-                actual = listOf((end as? AgentStep.Finished)?.summary, isOfferedAgain)
-            )
-        }
+        assertEquals(
+            listOf("$TIMES ([marathon.example.org]($PAGE))", false),
+            listOf((end as? AgentStep.Finished)?.summary, isOfferedAgain)
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

@@ -11,14 +11,14 @@ class TurnItemMappersTest {
     @Test
     fun `the web pages an answer read are kept with it, by address and title`() {
         val said = TurnItem.Text(
-            text = "A serializer.",
-            sources = emptyList(),
-            pages = listOf(ReadPage(address = "https://ghost.dev", text = "Ghost"))
+            "A serializer.",
+            emptyList(),
+            listOf(ReadPage("https://ghost.dev", "Ghost"))
         )
 
         assertEquals(
-            expected = said,
-            actual = TurnItemMappers.toDomain(dto = TurnItemMappers.toDto(item = said))
+            said,
+            TurnItemMappers.toDomain(TurnItemMappers.toDto(said))
         )
     }
 }

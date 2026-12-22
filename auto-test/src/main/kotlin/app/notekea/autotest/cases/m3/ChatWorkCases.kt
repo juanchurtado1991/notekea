@@ -13,18 +13,18 @@ private const val GONE_MILLIS = 10_000L
  */
 internal fun SuiteBuilder.chatWorkCases() {
     automated(
-        id = "3.3-12",
-        title = "A chip over the chat's field names the open note, and its x takes it out of the chat's context",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-12",
+        "A chip over the chat's field names the open note, and its x takes it out of the chat's context",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat()
-        expectText(text = "Arepas")
-        clickIcon(label = REMOVE)
+        expectText("Arepas")
+        clickIcon(REMOVE)
 
         ui.waitUntil(timeoutMillis = GONE_MILLIS) {
             ui
-                .onAllNodes(matcher = hasContentDescription(value = REMOVE))
+                .onAllNodes(hasContentDescription(REMOVE))
                 .fetchSemanticsNodes()
                 .isEmpty()
         }

@@ -43,7 +43,7 @@ internal object ChangeMisuse {
     /** create_folder with a name the task does not write: the person names it, not the model. */
     fun folderUnnamed(task: String, step: PlannedStep): String? {
         val name = step[ActionField.FOLDER] ?: return null
-        if (isWritten(value = name, task = task)) return null
+        if (isWritten(name, task)) return null
         return "The task does not name the folder. Ask the person for its name with ask_user."
     }
 
@@ -58,7 +58,7 @@ internal object ChangeMisuse {
                 step.notes.isNotEmpty()
 
         if (!isNamed) return "make_cards needs the note to make them from, or the folder for each of its notes."
-        return folderUnnamed(task = task, step = step)
+        return folderUnnamed(task, step)
     }
 
     /**
@@ -66,9 +66,9 @@ internal object ChangeMisuse {
      * nor one of the text pasted in it (cards in a folder named after the attached file's title).
      */
     fun isWritten(value: String, task: String): Boolean {
-        val written = wordsOf(text = PastedText.wordsOf(request = task)).toSet()
-        val words = wordsOf(text = value)
-        return words.isNotEmpty() && written.containsAll(elements = words)
+        val written = wordsOf(PastedText.wordsOf(task)).toSet()
+        val words = wordsOf(value)
+        return words.isNotEmpty() && written.containsAll(words)
     }
 
     /**
@@ -76,25 +76,25 @@ internal object ChangeMisuse {
      * "a new note called Focus" names no folder "Focus".
      */
     fun isPlaceWritten(value: String, task: String, title: String?): Boolean {
-        val written = wordsOf(text = PastedText.wordsOf(request = task))
-        val named = wordsOf(text = title.orEmpty())
+        val written = wordsOf(PastedText.wordsOf(task))
+        val named = wordsOf(title.orEmpty())
 
         // The title's words, whole and in their order, taken out once: "Art" is not the "art" of "Start".
         val at = written
-            .windowed(size = named.size.coerceAtLeast(minimumValue = 1))
-            .indexOf(element = named)
+            .windowed(size = named.size.coerceAtLeast(1))
+            .indexOf(named)
 
         val said = if (named.isEmpty() || at < 0) {
             written
         } else {
-            written.take(n = at) + written.drop(n = at + named.size)
+            written.take(n = at) + written.drop(at + named.size)
         }
 
-        val words = wordsOf(text = value)
-        return words.isNotEmpty() && said.containsAll(elements = words)
+        val words = wordsOf(value)
+        return words.isNotEmpty() && said.containsAll(words)
     }
 
-    private fun wordsOf(text: String): List<String> = TextFolder.words(text = text)
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text)
 
     /**
      * clip of an address the task does not write: a page is clipped only from one the person wrote (`GUIDELINES.md`
@@ -102,7 +102,7 @@ internal object ChangeMisuse {
      */
     fun unwrittenClipped(task: String, step: PlannedStep): String? {
         // Any address the task writes stands for the clip's, written a little otherwise ("…/a/" for "…/a").
-        val isWritten = UrlsNamed.writtenIn(text = task).isNotEmpty()
+        val isWritten = UrlsNamed.writtenIn(task).isNotEmpty()
         if (step[ActionField.URL] == null || isWritten) return null
 
         return "clip saves an address the task writes, and the task writes none: to keep what a page read said, " +

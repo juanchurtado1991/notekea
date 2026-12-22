@@ -24,8 +24,7 @@ class GraphLayout {
             .nodes
             .groupBy {
                 depths[it.path] ?: 0
-            }
-            .entries
+            }.entries
             .sortedBy { it.key }
             .forEach { (depth, nodes) ->
                 val ring = nodes.sortedWith(compareBy({ it.folder }, { it.name }))
@@ -44,7 +43,7 @@ class GraphLayout {
                     points[node.path] = if (depth == 0) {
                         ORIGIN
                     } else {
-                        pointAt(angle = angle, radius = radius)
+                        pointAt(angle, radius)
                     }
                 }
             }
@@ -62,9 +61,9 @@ class GraphLayout {
             node.path to i
         }
 
-        val x = FloatArray(size = graph.nodes.size) { spiral(index = it).x }
+        val x = FloatArray(graph.nodes.size) { spiral(it).x }
 
-        val y = FloatArray(size = graph.nodes.size) { spiral(index = it).y }
+        val y = FloatArray(graph.nodes.size) { spiral(it).y }
 
         val pairs = graph.edges.mapNotNull { edge ->
             val first = index[edge.first]
@@ -72,34 +71,34 @@ class GraphLayout {
             if (first == null || second == null) null else first to second
         }
 
-        repeat(times = rounds) { round ->
+        repeat(rounds) { round ->
             onRound()
-            val pushX = FloatArray(size = x.size)
-            val pushY = FloatArray(size = y.size)
+            val pushX = FloatArray(x.size)
+            val pushY = FloatArray(y.size)
 
-            repel(x = x, y = y, pushX = pushX, pushY = pushY)
+            repel(x, y, pushX, pushY)
 
-            attract(pairs = pairs, x = x, y = y, pushX = pushX, pushY = pushY)
+            attract(pairs, x, y, pushX, pushY)
 
             val heat = 1f - round.toFloat() / rounds
 
             for (i in x.indices) {
                 x[i] += limited(
-                    value = pushX[i] - x[i] * GRAVITY,
-                    heat = heat
+                    pushX[i] - x[i] * GRAVITY,
+                    heat
                 )
 
                 y[i] += limited(
-                    value = pushY[i] - y[i] * GRAVITY,
-                    heat = heat
+                    pushY[i] - y[i] * GRAVITY,
+                    heat
                 )
             }
         }
 
         return graph.nodes.indices.associate {
             graph.nodes[it].path to GraphPoint(
-                x = x[it],
-                y = y[it]
+                x[it],
+                y[it]
             )
         }
     }
@@ -110,8 +109,8 @@ class GraphLayout {
         for (i in x.indices) {
             cells.getOrPut(
                 key = cellOf(
-                    x = x[i],
-                    y = y[i]
+                    x[i],
+                    y[i]
                 )
             ) { mutableListOf() } += i
         }
@@ -123,10 +122,10 @@ class GraphLayout {
             for (c in column - 1..column + 1) {
                 for (r in row - 1..row + 1) {
                     cells[
-                        keyOf(column = c, row = r)
+                        keyOf(c, r)
                     ]?.forEach { other ->
                         if (other != i) {
-                            push(i = i, other = other, x = x, y = y, pushX = pushX, pushY = pushY)
+                            push(i, other, x, y, pushX, pushY)
                         }
                     }
                 }
@@ -168,13 +167,13 @@ class GraphLayout {
     }
 
     private fun limited(value: Float, heat: Float): Float = value.coerceIn(
-        minimumValue = -MAX_STEP * heat,
-        maximumValue = MAX_STEP * heat
+        -MAX_STEP * heat,
+        MAX_STEP * heat
     )
 
     private fun cellOf(x: Float, y: Float): Long = keyOf(
-        column = (x / CELL).toInt(),
-        row = (y / CELL).toInt()
+        (x / CELL).toInt(),
+        (y / CELL).toInt()
     )
 
     private fun keyOf(
@@ -184,17 +183,17 @@ class GraphLayout {
 
     // A sunflower spiral: an even start, and the same one every time.
     private fun spiral(index: Int): GraphPoint = pointAt(
-        angle = index * GOLDEN_ANGLE,
-        radius = SPIRAL_STEP * sqrt(index.toFloat())
+        index * GOLDEN_ANGLE,
+        SPIRAL_STEP * sqrt(index.toFloat())
     )
 
     private fun pointAt(angle: Float, radius: Float): GraphPoint = GraphPoint(
-        x = cos(angle) * radius,
-        y = sin(angle) * radius
+        cos(angle) * radius,
+        sin(angle) * radius
     )
 
     private companion object {
-        val ORIGIN = GraphPoint(x = 0f, y = 0f)
+        val ORIGIN = GraphPoint(0f, 0f)
         const val TURN = (2 * PI).toFloat()
         const val START_ANGLE = (-PI / 2).toFloat()
         const val RING_TWIST = 0.4f

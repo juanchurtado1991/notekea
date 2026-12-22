@@ -53,40 +53,40 @@ internal fun SidebarHeader(
     actions: SidebarHeaderActions
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            start = NotekeaDimensions.SpacingM,
+        Modifier.fillMaxWidth().padding(
+            NotekeaDimensions.SpacingM,
             end = NotekeaDimensions.SpacingXs,
             top = NotekeaDimensions.SpacingS
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         VaultName(
-            vaultName = vaultName,
-            vaultPath = vaultPath,
-            platformConventions = platformConventions,
-            modifier = Modifier.weight(weight = 1f)
+            vaultName,
+            vaultPath,
+            platformConventions,
+            Modifier.weight(1f)
         )
 
-        SortButton(sort = sort, onSortChange = actions.onSortChange)
+        SortButton(sort, actions.onSortChange)
 
         NotekeaIconButton(
-            icon = NotekeaIcons.ExpandAll,
-            label = stringResource(resource = Res.string.tree_expand_all),
-            onClick = actions.onExpandAll
-        )
-
-        NotekeaIconButton(
-            icon = NotekeaIcons.CollapseAll,
-            label = stringResource(resource = Res.string.tree_collapse_all),
-            onClick = actions.onCollapseAll
+            NotekeaIcons.ExpandAll,
+            stringResource(Res.string.tree_expand_all),
+            actions.onExpandAll
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Minimize,
-            label = stringResource(resource = Res.string.tree_minimize),
-            onClick = actions.onMinimize,
+            NotekeaIcons.CollapseAll,
+            stringResource(Res.string.tree_collapse_all),
+            actions.onCollapseAll
+        )
+
+        NotekeaIconButton(
+            NotekeaIcons.Minimize,
+            stringResource(Res.string.tree_minimize),
+            actions.onMinimize,
             shortcutHint = platformConventions.toggleSidebarShortcut.label(
-                operatingSystem = platformConventions.operatingSystem
+                platformConventions.operatingSystem
             )
         )
     }
@@ -103,12 +103,12 @@ private fun VaultName(
     platformConventions: PlatformConventions,
     modifier: Modifier
 ) {
-    Box(modifier = modifier) {
+    Box(modifier) {
         NotekeaTooltip(
-            label = displayPath(path = vaultPath, platformConventions = platformConventions)
+            displayPath(vaultPath, platformConventions)
         ) {
             Text(
-                text = vaultName,
+                vaultName,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -126,10 +126,10 @@ private fun SortButton(sort: TreeSort, onSortChange: (TreeSort) -> Unit) {
         val isByName = choice == TreeSort.NAME
 
         NotekeaMenuItem(
-            label = stringResource(
-                resource = if (isByName) strings.tree_sort_by_name else strings.tree_sort_by_date
+            stringResource(
+                if (isByName) strings.tree_sort_by_name else strings.tree_sort_by_date
             ),
-            onClick = { onSortChange(choice) },
+            { onSortChange(choice) },
             isChecked = choice == sort
         )
     }
@@ -137,11 +137,11 @@ private fun SortButton(sort: TreeSort, onSortChange: (TreeSort) -> Unit) {
     val isByName = sort == TreeSort.NAME
 
     NotekeaMenuButton(
-        icon = if (isByName) NotekeaIcons.SortByName else NotekeaIcons.SortByModified,
-        label = stringResource(
-            resource = if (isByName) strings.tree_sorted_by_name else strings.tree_sorted_by_date
+        if (isByName) NotekeaIcons.SortByName else NotekeaIcons.SortByModified,
+        stringResource(
+            if (isByName) strings.tree_sorted_by_name else strings.tree_sorted_by_date
         ),
-        sections = listOf(choices)
+        listOf(choices)
     )
 }
 
@@ -149,17 +149,17 @@ private fun SortButton(sort: TreeSort, onSortChange: (TreeSort) -> Unit) {
 @Composable
 private fun SidebarHeaderPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             SidebarHeader(
-                vaultName = TreePreviewData.VAULT_NAME,
-                vaultPath = TreePreviewData.VAULT_PATH,
-                sort = TreeSort.NAME,
-                platformConventions = PreviewPlatformConventions.linux,
-                actions = SidebarHeaderActions(
-                    onSortChange = {},
-                    onExpandAll = {},
-                    onCollapseAll = {},
-                    onMinimize = {}
+                TreePreviewData.VAULT_NAME,
+                TreePreviewData.VAULT_PATH,
+                TreeSort.NAME,
+                PreviewPlatformConventions.linux,
+                SidebarHeaderActions(
+                    {},
+                    {},
+                    {},
+                    {}
                 )
             )
         }

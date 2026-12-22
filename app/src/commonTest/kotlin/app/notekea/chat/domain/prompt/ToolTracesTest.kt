@@ -16,14 +16,14 @@ class ToolTracesTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "James Clear wrote it, according to the note Atomic Habits.",
                 "1. **Dune**",
                 "**Book the flights** (due 2026-11-20)",
                 "1. **Find a flat** (no date)",
                 answers.last()
             ),
-            actual = answers.map { ToolTraces.without(answer = it) }
+            answers.map { ToolTraces.without(it) }
         )
     }
 
@@ -34,11 +34,11 @@ class ToolTracesTest {
             "create_note(title=\"Trains\", folder=\"Projects\")",
             "set_property: Books/Dune, year, 2021",
             "The note is created in Projects."
-        ).map { ToolTraces.ofChange(summary = it) }
+        ).map { ToolTraces.ofChange(it) }
 
         assertEquals(
-            expected = listOf("", "", "The note is created in Projects."),
-            actual = said
+            listOf("", "", "The note is created in Projects."),
+            said
         )
     }
 }

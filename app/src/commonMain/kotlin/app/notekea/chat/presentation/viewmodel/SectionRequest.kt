@@ -15,14 +15,14 @@ internal object SectionRequest {
         isEvery: Boolean,
         depth: Int
     ): String = ClipRequest.of(
-        url = section.url,
-        asked = ClipAsked(
-            isOnly = !isWhole,
-            isSection = isWhole,
-            isEvery = isEvery && depth <= 1,
+        section.url,
+        ClipAsked(
+            !isWhole,
+            isWhole,
+            isEvery && depth <= 1,
             // Counted already: this is the yes to it.
-            isCounted = depth > 1 && !section.isCounted,
-            depth = depth
+            depth > 1 && !section.isCounted,
+            depth
         )
     )
 }

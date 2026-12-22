@@ -9,32 +9,32 @@ enum class QueryCondition(
     val needsProperty: Boolean = true,
     val needsValue: Boolean = true
 ) {
-    IS(written = "is"),
-    CONTAINS(written = "contains"),
-    MORE_THAN(written = "more than"),
-    LESS_THAN(written = "less than"),
-    BEFORE(written = "before"),
-    AFTER(written = "after"),
-    IS_EMPTY(written = "is empty", needsValue = false),
-    IN_FOLDER(written = "in folder", needsProperty = false),
-    HAS_TAG(written = "has tag", needsProperty = false);
+    IS("is"),
+    CONTAINS("contains"),
+    MORE_THAN("more than"),
+    LESS_THAN("less than"),
+    BEFORE("before"),
+    AFTER("after"),
+    IS_EMPTY("is empty", needsValue = false),
+    IN_FOLDER("in folder", false),
+    HAS_TAG("has tag", false);
 
     companion object {
-        private val SPACES = Regex(pattern = "\\s+")
+        private val SPACES = Regex("\\s+")
 
         /**
          * The condition written as [text], or null. A person writes `Is empty` or `more  than` as well, so case and
          * the spaces between words do not count.
          */
         fun of(text: String): QueryCondition? {
-            val words = wordsOf(text = text)
+            val words = wordsOf(text)
             return entries.firstOrNull { it.written == words }
         }
 
         /** [text] lowercase, with one space between its words: how a keyword is matched. */
         fun wordsOf(text: String): String = text.trim().lowercase().replace(
-            regex = SPACES,
-            replacement = " "
+            SPACES,
+            " "
         )
     }
 }

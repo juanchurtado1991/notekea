@@ -77,7 +77,7 @@ internal fun ChatActionCard(
     onPlace: (step: Int, folder: RelativePath) -> Unit = { _, _ -> },
     onToggle: (step: Int) -> Unit = {}
 ) {
-    val fade = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+    val fade = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 
     val title = when (action.status) {
         ActionStatus.DONE, ActionStatus.UNDONE -> Res.string.chat_action_done_title
@@ -85,18 +85,17 @@ internal fun ChatActionCard(
     }
 
     Column(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .border(
                 width = NotekeaDimensions.BorderWidth,
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = MaterialTheme.shapes.medium
-            )
-            .padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            ).padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = replyString(resource = title),
+            replyString(title),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -110,33 +109,33 @@ internal fun ChatActionCard(
             val isChecked = index !in action.left
 
             StepLine(
-                step = step,
-                onPlace = { folder: RelativePath -> onPlace(index, folder) }.takeIf {
+                step,
+                { folder: RelativePath -> onPlace(index, folder) }.takeIf {
                     isProposed &&
                         isChecked &&
-                        NewNotePlace.isChosenFor(step = step)
+                        NewNotePlace.isChosenFor(step)
                 },
-                checked = isChecked.takeIf { isChoosing },
-                onToggle = { onToggle(index) }
+                isChecked.takeIf { isChoosing },
+                { onToggle(index) }
             )
         }
 
         val isTrashing = action.steps.any { it.kind == ActionKind.TRASH }
 
-        if (isTrashing) Quiet(resource = Res.string.chat_action_trash_note)
+        if (isTrashing) Quiet(Res.string.chat_action_trash_note)
 
         AnimatedContent(
-            targetState = action.status,
+            action.status,
             transitionSpec = {
-                fadeIn(animationSpec = fade).togetherWith(fadeOut(animationSpec = fade))
+                fadeIn(animationSpec = fade).togetherWith(fadeOut(fade))
             }
         ) { status ->
             CardFooter(
-                status = status,
-                chosen = action.chosen.size to action.steps.size,
-                onConfirm = onConfirm,
-                onCancel = onCancel,
-                onUndo = onUndo
+                status,
+                action.chosen.size to action.steps.size,
+                onConfirm,
+                onCancel,
+                onUndo
             )
         }
     }
@@ -151,58 +150,58 @@ private fun CardFooter(
     onUndo: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(
-            space = NotekeaDimensions.SpacingS,
-            alignment = Alignment.End
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(
+            NotekeaDimensions.SpacingS,
+            Alignment.End
         ),
-        verticalAlignment = Alignment.CenterVertically
+        Alignment.CenterVertically
     ) {
         when (status) {
             ActionStatus.PROPOSED -> {
                 NotekeaButton(
-                    text = replyString(resource = Res.string.chat_action_cancel),
-                    onClick = onCancel,
+                    replyString(Res.string.chat_action_cancel),
+                    onCancel,
                     style = NotekeaButtonStyle.SECONDARY
                 )
 
                 val (checked, all) = chosen
 
                 val confirm = if (checked == all) {
-                    replyString(resource = Res.string.chat_action_confirm)
+                    replyString(Res.string.chat_action_confirm)
                 } else {
                     replyString(Res.string.chat_action_confirm_some, checked, all)
                 }
 
                 NotekeaButton(
-                    text = confirm,
-                    onClick = onConfirm,
+                    confirm,
+                    onConfirm,
                     enabled = checked > 0
                 )
             }
 
             ActionStatus.RUNNING -> {
-                Quiet(resource = Res.string.chat_action_running)
+                Quiet(Res.string.chat_action_running)
             }
 
             ActionStatus.DONE -> {
                 NotekeaButton(
-                    text = replyString(resource = Res.string.chat_action_undo),
-                    onClick = onUndo,
+                    replyString(Res.string.chat_action_undo),
+                    onUndo,
                     style = NotekeaButtonStyle.TEXT
                 )
             }
 
             ActionStatus.UNDONE -> {
-                Quiet(resource = Res.string.chat_action_undone)
+                Quiet(Res.string.chat_action_undone)
             }
 
             ActionStatus.CANCELLED -> {
-                Quiet(resource = Res.string.chat_action_cancelled)
+                Quiet(Res.string.chat_action_cancelled)
             }
 
             ActionStatus.REPLACED -> {
-                Quiet(resource = Res.string.chat_action_replaced)
+                Quiet(Res.string.chat_action_replaced)
             }
 
             else -> {}
@@ -225,42 +224,42 @@ private fun StepLine(
     val decoration = if (isLeftOut) TextDecoration.LineThrough else null
 
     Column(
-        modifier = Modifier.alpha(alpha = if (isLeftOut) LEFT_OUT_ALPHA else 1f),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        Modifier.alpha(if (isLeftOut) LEFT_OUT_ALPHA else 1f),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.Top
         ) {
             if (checked != null) {
                 NotekeaCheckbox(
-                    checked = checked,
-                    onClick = onToggle,
-                    label = replyString(resource = verbOf(step = step))
+                    checked,
+                    onToggle,
+                    replyString(verbOf(step))
                 )
             }
 
             Icon(
-                imageVector = iconOf(kind = step.kind),
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = MaterialTheme.colorScheme.primary
+                iconOf(step.kind),
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                MaterialTheme.colorScheme.primary
             )
 
             Column {
                 Text(
-                    text = replyString(resource = verbOf(step = step)),
+                    replyString(verbOf(step)),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     textDecoration = decoration
                 )
 
-                val target = targetOf(step = step)
+                val target = targetOf(step)
 
                 if (target.isNotEmpty()) {
                     Text(
-                        text = target,
+                        target,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         textDecoration = decoration
@@ -269,27 +268,27 @@ private fun StepLine(
             }
         }
 
-        if (step.kind in LINE_CHANGES) ChatLineChange(step = step)
+        if (step.kind in LINE_CHANGES) ChatLineChange(step)
 
         if (onPlace != null) {
             ChatNotePlace(
-                folder = NewNotePlace.of(step = step),
-                folders = LocalVaultFolders.current,
-                onChoose = onPlace
+                NewNotePlace.of(step),
+                LocalVaultFolders.current,
+                onPlace
             )
         }
 
         step.content.forEach {
             DraftPreview(
-                draft = it,
-                shown = shownOf(step = step, draft = it)
+                it,
+                shownOf(step, it)
             )
         }
 
         // What a note written again no longer holds, said before Do it: nothing leaves it unseen.
         if (step.dropped.isNotEmpty()) {
             Text(
-                text = replyString(
+                replyString(
                     Res.string.chat_action_dropped,
                     step.dropped.joinToString(limit = DROPPED_SHOWN)
                 ),
@@ -305,66 +304,93 @@ private fun StepLine(
 private fun targetOf(step: ActionStep): String {
     val sources = step.notes.map { it.nameWithoutExtension } + step.pages.map { it.address }
     val notes = sources.joinToString()
-    val today = replyString(resource = Res.string.chat_action_today)
+    val today = replyString(Res.string.chat_action_today)
     val folder = step.folder?.value
 
     return when (step.kind) {
-        ActionKind.CREATE_CHART ->
-            step.content.firstOrNull()?.path?.let { nameOf(path = it) } ?: step.title.orEmpty()
-
-        ActionKind.CREATE_NOTE -> listOfNotNull(
-            step
-                .content
+        ActionKind.CREATE_CHART -> {
+            step.content
                 .firstOrNull()
                 ?.path
-                ?.let { nameOf(path = it) } ?: listOfNotNull(folder, step.title).joinToString("/"),
-            step.template?.let {
-                replyString(Res.string.chat_action_template, it.nameWithoutExtension)
-            }
-        ).joinToString(separator = "\n")
+                ?.let { nameOf(it) } ?: step.title.orEmpty()
+        }
 
-        ActionKind.WRITE_FROM_NOTES -> step.content.joinToString {
-            nameOf(path = it.path)
-        } + "\n← " + notes
+        ActionKind.CREATE_NOTE -> {
+            listOfNotNull(
+                step
+                    .content
+                    .firstOrNull()
+                    ?.path
+                    ?.let { nameOf(it) } ?: listOfNotNull(folder, step.title).joinToString("/"),
+                step.template?.let {
+                    replyString(Res.string.chat_action_template, it.nameWithoutExtension)
+                }
+            ).joinToString("\n")
+        }
 
-        ActionKind.NOTES_FROM_TEXT ->
+        ActionKind.WRITE_FROM_NOTES -> {
+            step.content.joinToString {
+                nameOf(it.path)
+            } + "\n← " + notes
+        }
+
+        ActionKind.NOTES_FROM_TEXT -> {
             step.folder?.value.orEmpty()
+        }
 
-        ActionKind.MAKE_CARDS ->
+        ActionKind.MAKE_CARDS -> {
             notes + "\n" + step
                 .text
                 .orEmpty()
                 .lines()
                 .count {
                     "::" in it
-                }
-                .let { replyString(Res.string.chat_action_cards_count, it) }
+                }.let { replyString(Res.string.chat_action_cards_count, it) }
+        }
 
-        ActionKind.CLIP_URL -> step.content.joinToString {
-            nameOf(path = it.path)
-        } + "\n← " + step.url.orEmpty()
+        ActionKind.CLIP_URL -> {
+            step.content.joinToString {
+                nameOf(it.path)
+            } + "\n← " + step.url.orEmpty()
+        }
 
-        ActionKind.APPEND_TEXT, ActionKind.ADD_TASK ->
+        ActionKind.APPEND_TEXT, ActionKind.ADD_TASK -> {
             notes.ifEmpty { today } + "\n" + step.text.orEmpty()
+        }
 
-        ActionKind.SET_PROPERTY -> "${step.property}: ${step.value}\n$notes"
+        ActionKind.SET_PROPERTY -> {
+            "${step.property}: ${step.value}\n$notes"
+        }
 
-        ActionKind.ADD_TAG -> "#${step.tag}\n$notes"
+        ActionKind.ADD_TAG -> {
+            "#${step.tag}\n$notes"
+        }
 
-        ActionKind.COMPLETE_TASK -> "$notes\n${step.text}"
+        ActionKind.COMPLETE_TASK -> {
+            "$notes\n${step.text}"
+        }
 
         // The note and both lines show in the box under it.
-        ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> ""
+        ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> {
+            ""
+        }
 
-        ActionKind.LINK_NOTES ->
+        ActionKind.LINK_NOTES -> {
             notes + ARROW + step.target?.nameWithoutExtension.orEmpty()
+        }
 
-        ActionKind.RENAME -> (folder ?: notes) + ARROW + step.title.orEmpty()
+        ActionKind.RENAME -> {
+            (folder ?: notes) + ARROW + step.title.orEmpty()
+        }
 
-        ActionKind.MOVE -> (folder ?: notes) + ARROW + step.target?.value.orEmpty()
+        ActionKind.MOVE -> {
+            (folder ?: notes) + ARROW + step.target?.value.orEmpty()
+        }
 
-        else -> listOfNotNull(folder, notes.ifEmpty { null }, step.panel, step.theme, step.text)
-            .joinToString(separator = "\n")
+        else -> {
+            listOfNotNull(folder, notes.ifEmpty { null }, step.panel, step.theme, step.text)
+                .joinToString("\n")
+        }
     }
 }
 
@@ -375,52 +401,91 @@ private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
     ActionKind.WRITE_FROM_NOTES,
     ActionKind.NOTES_FROM_TEXT,
     ActionKind.CLIP_URL,
-    ActionKind.MAKE_CARDS ->
+    ActionKind.MAKE_CARDS -> {
         NotekeaIcons.NewNote
+    }
 
-    ActionKind.APPEND_TEXT -> NotekeaIcons.Note
+    ActionKind.APPEND_TEXT -> {
+        NotekeaIcons.Note
+    }
 
-    ActionKind.CREATE_CHART -> NotekeaIcons.Chart
+    ActionKind.CREATE_CHART -> {
+        NotekeaIcons.Chart
+    }
 
-    ActionKind.SET_PROPERTY -> NotekeaIcons.Properties
+    ActionKind.SET_PROPERTY -> {
+        NotekeaIcons.Properties
+    }
 
-    ActionKind.ADD_TAG -> NotekeaIcons.Tag
+    ActionKind.ADD_TAG -> {
+        NotekeaIcons.Tag
+    }
 
-    ActionKind.ADD_TASK, ActionKind.COMPLETE_TASK -> NotekeaIcons.Checklist
+    ActionKind.ADD_TASK, ActionKind.COMPLETE_TASK -> {
+        NotekeaIcons.Checklist
+    }
 
-    ActionKind.LINK_NOTES -> NotekeaIcons.NoteLink
+    ActionKind.LINK_NOTES -> {
+        NotekeaIcons.NoteLink
+    }
 
-    ActionKind.BOOKMARK -> NotekeaIcons.Bookmark
+    ActionKind.BOOKMARK -> {
+        NotekeaIcons.Bookmark
+    }
 
-    ActionKind.CREATE_FOLDER -> NotekeaIcons.NewFolder
+    ActionKind.CREATE_FOLDER -> {
+        NotekeaIcons.NewFolder
+    }
 
-    ActionKind.REMOVE_LINE -> NotekeaIcons.Delete
+    ActionKind.REMOVE_LINE -> {
+        NotekeaIcons.Delete
+    }
 
-    ActionKind.RENAME, ActionKind.CHANGE_LINE, ActionKind.REWRITE_NOTE -> NotekeaIcons.Rename
+    ActionKind.RENAME, ActionKind.CHANGE_LINE, ActionKind.REWRITE_NOTE -> {
+        NotekeaIcons.Rename
+    }
 
-    ActionKind.MOVE -> NotekeaIcons.FolderOpen
+    ActionKind.MOVE -> {
+        NotekeaIcons.FolderOpen
+    }
 
-    ActionKind.TRASH -> NotekeaIcons.Delete
+    ActionKind.TRASH -> {
+        NotekeaIcons.Delete
+    }
 
-    ActionKind.REMEMBER -> NotekeaIcons.Bookmark
+    ActionKind.REMEMBER -> {
+        NotekeaIcons.Bookmark
+    }
 
-    ActionKind.FORGET -> NotekeaIcons.Delete
+    ActionKind.FORGET -> {
+        NotekeaIcons.Delete
+    }
 
-    ActionKind.OPEN_NOTE, ActionKind.OPEN_TODAY -> NotekeaIcons.Note
+    ActionKind.OPEN_NOTE, ActionKind.OPEN_TODAY -> {
+        NotekeaIcons.Note
+    }
 
-    ActionKind.SEARCH -> NotekeaIcons.SearchNotes
+    ActionKind.SEARCH -> {
+        NotekeaIcons.SearchNotes
+    }
 
-    ActionKind.TOGGLE_SOURCE -> NotekeaIcons.Source
+    ActionKind.TOGGLE_SOURCE -> {
+        NotekeaIcons.Source
+    }
 
-    ActionKind.SET_THEME -> NotekeaIcons.ModeLight
+    ActionKind.SET_THEME -> {
+        NotekeaIcons.ModeLight
+    }
 
-    else -> NotekeaIcons.SidePanel
+    else -> {
+        NotekeaIcons.SidePanel
+    }
 }
 
 @Composable
 private fun Quiet(resource: StringResource) {
     Text(
-        text = replyString(resource = resource),
+        replyString(resource),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -431,10 +496,10 @@ private fun Quiet(resource: StringResource) {
 private fun ChatActionCardPreview() {
     NotekeaPreviewThemes {
         ChatActionCard(
-            action = ChatPreviewData.proposed,
-            onConfirm = {},
-            onCancel = {},
-            onUndo = {}
+            ChatPreviewData.proposed,
+            {},
+            {},
+            {}
         )
     }
 }

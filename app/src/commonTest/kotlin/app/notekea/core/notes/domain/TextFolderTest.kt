@@ -7,8 +7,8 @@ class TextFolderTest {
     @Test
     fun `a text folds one character for one, lowercase and without accents`() {
         assertEquals(
-            expected = "cafe con nino",
-            actual = TextFolder.fold(text = "Café con Niño")
+            "cafe con nino",
+            TextFolder.fold("Café con Niño")
         )
     }
 
@@ -17,21 +17,21 @@ class TextFolderTest {
         val text = "Reunión con Ana: Q3-2026, el día 12 (sí)."
 
         assertEquals(
-            expected = listOf("reunion", "con", "ana", "q3", "2026", "el", "dia", "12", "si"),
-            actual = TextFolder.words(text = text)
+            listOf("reunion", "con", "ana", "q3", "2026", "el", "dia", "12", "si"),
+            TextFolder.words(text)
         )
 
         assertEquals(
-            expected = listOf("reunion", "2026"),
-            actual = TextFolder.words(text = text, minLength = 4)
+            listOf("reunion", "2026"),
+            TextFolder.words(text, 4)
         )
     }
 
     @Test
     fun `without digits a word is its letters alone`() {
         assertEquals(
-            expected = listOf("dec", "reunion", "q"),
-            actual = TextFolder.words(text = "dec2024 Reunión Q3", withDigits = false)
+            listOf("dec", "reunion", "q"),
+            TextFolder.words("dec2024 Reunión Q3", withDigits = false)
         )
     }
 }

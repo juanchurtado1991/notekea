@@ -8,5 +8,5 @@ data class WebResult(
 ) {
     /** The site the page is on, as [WebHost] reads it: "fao.org". */
     val domain: String
-        get() = WebHost.of(address = url)
+        get() = WebHost.of(url)
 }

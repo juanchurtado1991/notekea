@@ -20,28 +20,28 @@ class WelcomeOpenErrorScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     WelcomeContent(
-                        state = WelcomePreviewData.state().copy(
+                        WelcomePreviewData.state().copy(
                             openedVault = WelcomePreviewData.openedVault,
-                            error = VaultError.PermissionDenied(path = LOCKED_PATH)
+                            error = VaultError.PermissionDenied(LOCKED_PATH)
                         ),
-                        onIntent = {},
-                        openedVaultContent = { _, _ -> }
+                        {},
+                        { _, _ -> }
                     )
                 }
             }.use { scene ->
-                repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
                 texts = scene.texts()
             }
         }
 
         assertTrue(
-            actual = texts.any {
+            texts.any {
                 LOCKED_NAME in it && "permission" in it
             },
-            message = texts.toString()
+            texts.toString()
         )
     }
 

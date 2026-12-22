@@ -23,14 +23,14 @@ private const val PREVIEW_CONTENT = "What the section holds"
  */
 @Composable
 fun NotekeaFold(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val fade = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
-    val fold = motionTween<IntSize>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+    val fade = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)
+    val fold = motionTween<IntSize>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 
     AnimatedVisibility(
-        visible = isOpen,
-        modifier = modifier,
-        enter = expandVertically(animationSpec = fold) + fadeIn(animationSpec = fade),
-        exit = shrinkVertically(animationSpec = fold) + fadeOut(animationSpec = fade)
+        isOpen,
+        modifier,
+        expandVertically(animationSpec = fold) + fadeIn(fade),
+        shrinkVertically(animationSpec = fold) + fadeOut(fade)
     ) {
         Column { content() }
     }
@@ -40,6 +40,6 @@ fun NotekeaFold(isOpen: Boolean, modifier: Modifier = Modifier, content: @Compos
 @Composable
 private fun NotekeaFoldPreview() {
     NotekeaPreviewThemes {
-        NotekeaFold(isOpen = true) { Text(text = PREVIEW_CONTENT) }
+        NotekeaFold(true) { Text(PREVIEW_CONTENT) }
     }
 }

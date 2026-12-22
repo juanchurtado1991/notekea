@@ -16,7 +16,8 @@ object CodeLanguages {
     )
 
     /** The name of [fence]'s language, or [fence] itself for one that is not offered. */
-    fun nameOf(fence: String): String = BY_NAME.firstOrNull { (_, written) ->
-        written.equals(other = fence, ignoreCase = true)
-    }?.first ?: fence
+    fun nameOf(fence: String): String = BY_NAME
+        .firstOrNull { (_, written) ->
+            written.equals(fence, true)
+        }?.first ?: fence
 }

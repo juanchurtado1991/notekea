@@ -11,13 +11,13 @@ import app.notekea.core.notes.domain.NoteDocument
  */
 object WebSourceNote {
     private val SOURCE = Regex(
-        pattern = "^source:\\s*\"?(https?://[^\"\\s]+)\"?\\s*$",
-        option = RegexOption.MULTILINE
+        "^source:\\s*\"?(https?://[^\"\\s]+)\"?\\s*$",
+        RegexOption.MULTILINE
     )
 
-    private val LEVELS = Regex(pattern = "^levels:\\s*(\\d)\\s*$", option = RegexOption.MULTILINE)
+    private val LEVELS = Regex("^levels:\\s*(\\d)\\s*$", RegexOption.MULTILINE)
 
-    private val CLIPPED = Regex(pattern = "^clipped:.*$", option = RegexOption.MULTILINE)
+    private val CLIPPED = Regex("^clipped:.*$", RegexOption.MULTILINE)
 
     private const val CRLF = "\r\n"
     private const val LF = "\n"
@@ -28,14 +28,14 @@ object WebSourceNote {
 
     /** The address in the note's `source` property; null for a note that was not clipped. */
     fun sourceOf(text: String): String? = SOURCE
-        .find(input = frontmatterOf(text = text))
+        .find(frontmatterOf(text))
         ?.groupValues
         ?.get(index = 1)
         ?.replace(oldValue = "%22", newValue = "\"")
 
     /** The levels of links its section was clipped to, 1 when the note does not say. */
     fun levelsOf(text: String): Int = LEVELS
-        .find(input = frontmatterOf(text = text))
+        .find(frontmatterOf(text))
         ?.groupValues
         ?.get(index = 1)
         ?.toIntOrNull()
@@ -43,11 +43,11 @@ object WebSourceNote {
 
     /** The article under "Original text", as it was clipped, its lines ending as an article's do. */
     fun originalOf(text: String): String {
-        val heading = originalIn(text = text) ?: return ""
+        val heading = originalIn(text) ?: return ""
 
         return text
             .substring(startIndex = heading.last + 1)
-            .replace(oldValue = CRLF, newValue = LF)
+            .replace(CRLF, LF)
             .trim()
     }
 
@@ -59,13 +59,13 @@ object WebSourceNote {
      * shorter than the real article the note at [text] keeps, which is then left as it is.
      */
     fun looksGone(text: String, article: String): Boolean {
-        val kept = originalOf(text = text).length
+        val kept = originalOf(text).length
         return kept >= REAL_ARTICLE && article.trim().length * GONE_SHARE < kept
     }
 
     /** Whether [text] is a section's index: it lists its pages above its original text. */
     fun hasPages(text: String): Boolean =
-        LineMarks.headingLineIn(text = headOf(text = text), written = WebClipSection.PAGES) != null
+        LineMarks.headingLineIn(text = headOf(text), written = WebClipSection.PAGES) != null
 
     /**
      * [text] with [article] as its original text and [today] as the day it was clipped: what the person or the model
@@ -75,11 +75,11 @@ object WebSourceNote {
         val ending = if (CRLF in text) CRLF else LF
 
         val head = headOf(text = text).replaceFirst(
-            regex = CLIPPED,
-            replacement = WebClipNote.CLIPPED + today
+            CLIPPED,
+            WebClipNote.CLIPPED + today
         )
 
-        val body = article.trim().replace(oldValue = LF, newValue = ending)
+        val body = article.trim().replace(LF, ending)
 
         return head + WebClipNote.ORIGINAL + ending + ending + body + ending
     }
@@ -90,8 +90,8 @@ object WebSourceNote {
      */
     fun withPages(text: String, links: List<String>): String {
         if (links.isEmpty()) return text
-        val head = headOf(text = text)
-        val rest = text.removePrefix(prefix = head)
+        val head = headOf(text)
+        val rest = text.removePrefix(head)
         val ending = if (CRLF in text) CRLF else LF
 
         val added = links.map {
@@ -102,13 +102,12 @@ object WebSourceNote {
         val lines = head.split(ending).toMutableList()
 
         val pages = lines.indexOfFirst {
-            LineMarks.isHeadingLine(line = it, written = WebClipSection.PAGES)
+            LineMarks.isHeadingLine(it, WebClipSection.PAGES)
         }
 
         if (pages < 0) {
             // An index clipped alone has no list yet: it gets one above its original text.
-            val list =
-                (listOf(WebClipSection.PAGES, "") + added + "").joinToString(separator = ending)
+            val list = (listOf(WebClipSection.PAGES, "") + added + "").joinToString(ending)
 
             return head + list + ending + rest
         }
@@ -123,11 +122,11 @@ object WebSourceNote {
     fun pagesOf(text: String): List<String> = headOf(text = text)
         .lines()
         .filter(::isPageLine)
-        .mapNotNull { LineMarks.of(line = it).bulletText }
+        .mapNotNull { LineMarks.of(it).bulletText }
         .map { item ->
             MarkdownPatterns
                 .withLinksShown(text = item)
-                .substringAfterLast(delimiter = '/')
+                .substringAfterLast('/')
                 .trim()
         }
 
@@ -135,17 +134,16 @@ object WebSourceNote {
     private fun isPageLine(line: String): Boolean = LineMarks
         .of(line = line)
         .bulletText
-        ?.let { MarkdownPatterns.WIKI_LINK.matchesAt(input = it, index = 0) } == true
+        ?.let { MarkdownPatterns.WIKI_LINK.matchesAt(it, 0) } == true
 
     // What is above the "Original text" heading; the whole note when it has none.
     private fun headOf(text: String): String {
-        val heading = originalIn(text = text) ?: return text
-        return text.substring(startIndex = 0, endIndex = heading.first)
+        val heading = originalIn(text) ?: return text
+        return text.substring(0, heading.first)
     }
 
     // The heading alone on its line: "### Original text" or "## Original text of the law" are the person's own.
-    private fun originalIn(text: String): IntRange? =
-        LineMarks.headingLineIn(text = text, written = WebClipNote.ORIGINAL)
+    private fun originalIn(text: String): IntRange? = LineMarks.headingLineIn(text, WebClipNote.ORIGINAL)
 
-    private fun frontmatterOf(text: String): String = NoteDocument.fromText(text = text).header
+    private fun frontmatterOf(text: String): String = NoteDocument.fromText(text).header
 }

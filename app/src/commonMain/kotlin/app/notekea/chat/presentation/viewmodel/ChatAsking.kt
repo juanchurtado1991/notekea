@@ -34,44 +34,51 @@ internal class ChatAsking(
         val current = host.state.value
         if (!current.canSend) return
         host.reduce { it.copy(question = "") }
-        sendAs(reply = current.question.trim())
+        sendAs(current.question.trim())
     }
 
     fun askRequest(request: String) {
-        val isAsked = host.state.value.copy(question = request).canSend
-        if (isAsked) ask(message = request, scope = ChatScope.VAULT, scopeName = null, place = null)
+        val isAsked = host.state.value
+            .copy(question = request)
+            .canSend
+        if (isAsked) ask(request, ChatScope.VAULT, null, null)
     }
 
     // An action of the file dropped on the chat, sent with it as a typed message would be; what is typed stays.
     fun askAttached(request: String) {
-        if (host.state.value.copy(question = request).canSend) sendAs(reply = request)
+        if (host.state.value
+                .copy(question = request)
+                .canSend
+        ) {
+            sendAs(request)
+        }
     }
 
     /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */
     fun askAfter(from: ChatEntry, request: String, message: String = request) {
         // A button of an older turn clicked while one is answering starts no second turn beside it.
         if (host.state.value.isAnswering) return
-        askAgainOf(entry = from, task = request, message = message)
+        askAgainOf(from, request, message)
     }
 
     // A clip that reached no page clips its pages again; any other failed turn is asked again in its place.
     fun retry(id: Long) {
-        val failed = entryOf(id = id) ?: return
+        val failed = entryOf(id) ?: return
 
         if (host.state.value.isAnswering) return
 
         if (failed.error == ChatError.Clip) {
-            siteSearch.clip(id = id)?.let { work.track(turn = it) }
+            siteSearch.clip(id)?.let { work.track(it) }
             return
         }
 
         host.reduce { current ->
             current.copy(
-                entries = current.entries.filterNot { it.id == id }
+                current.entries.filterNot { it.id == id }
             )
         }
 
-        askAgainOf(entry = failed, task = failed.task, message = failed.question)
+        askAgainOf(failed, failed.task, failed.question)
     }
 
     // [reply] goes with the file dropped on the chat under its text, the file then taken off; with no file, a reply
@@ -89,20 +96,20 @@ internal class ChatAsking(
 
         if (askedBack != null) {
             return askAgainOf(
-                entry = askedBack,
-                task = askedBack.taskAnswered(reply = reply),
-                message = reply
+                askedBack,
+                askedBack.taskAnswered(reply),
+                reply
             )
         }
 
         val scope = current.askedScope()
 
         ask(
-            message = reply,
-            scope = scope,
-            scopeName = current.nameOf(scope = scope),
-            place = host.activeNote.takeIf { scope != ChatScope.VAULT },
-            task = attached?.requestOf(request = reply) ?: reply
+            reply,
+            scope,
+            current.nameOf(scope),
+            host.activeNote.takeIf { scope != ChatScope.VAULT },
+            attached?.requestOf(reply) ?: reply
         )
     }
 
@@ -112,11 +119,11 @@ internal class ChatAsking(
         val isPlaceKnown = entry.scope == ChatScope.VAULT || entry.place != null
 
         ask(
-            message = message,
-            scope = if (isPlaceKnown) entry.scope else ChatScope.VAULT,
-            scopeName = entry.scopeName.takeIf { isPlaceKnown },
-            place = entry.place,
-            task = task
+            message,
+            if (isPlaceKnown) entry.scope else ChatScope.VAULT,
+            entry.scopeName.takeIf { isPlaceKnown },
+            entry.place,
+            task
         )
     }
 
@@ -131,32 +138,32 @@ internal class ChatAsking(
         val id = newId()
 
         val entry = ChatEntry(
-            id = id,
-            question = message,
-            scope = scope,
-            step = ChatStep.PLANNING,
-            answer = "",
-            sources = emptyList(),
-            scopeName = scopeName,
-            outcome = null,
-            error = null,
+            id,
+            message,
+            scope,
+            ChatStep.PLANNING,
+            "",
+            emptyList(),
+            scopeName,
+            null,
+            null,
             place = place,
-            language = keeping.languageOf(message = message, id = id),
+            language = keeping.languageOf(message, id),
             task = task
         )
 
-        host.reduce { it.copy(entries = it.entries + entry) }
+        host.reduce { it.copy(it.entries + entry) }
         keeping.keep()
 
-        val turn = launchTurn({ failed(id = id, throwable = it) }) {
+        val turn = launchTurn({ failed(id, it) }) {
             keeping.compactIfIdle()
-            answering.answer(entry = entry, task = task)
-            onEnded(entryOf(id = id))
-            siteSearch.offer(id = id)
+            answering.answer(entry, task)
+            onEnded(entryOf(id))
+            siteSearch.offer(id)
             keeping.save()
         }
 
-        work.track(turn = turn)
+        work.track(turn)
     }
 
     // An unexpected failure is not the model's, which its answer's steps tell. A turn still answering ends failed,
@@ -168,13 +175,14 @@ internal class ChatAsking(
         log(throwable, message)
 
         if (isAnswering) {
-            host.update(id = id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
+            host.update(id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
         }
 
         keeping.save()
     }
 
-    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries.firstOrNull { it.id == id }
+    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries
+        .firstOrNull { it.id == id }
 
     companion object {
         const val UNEXPECTED_ERROR_MESSAGE = "The chat failed unexpectedly"

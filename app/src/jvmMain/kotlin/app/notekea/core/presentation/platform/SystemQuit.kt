@@ -12,7 +12,7 @@ class SystemQuit(private val quit: WindowQuit) {
     /** Takes over the system's quit where the desktop offers it, and adds the shutdown hook. */
     fun install() {
         if (isQuitHandlerSupported()) {
-            Desktop.getDesktop().setQuitHandler { _, response -> onQuit(response = response) }
+            Desktop.getDesktop().setQuitHandler { _, response -> onQuit(response) }
         }
 
         Runtime.getRuntime().addShutdownHook(Thread(quit::finishBeforeShutdown))
@@ -20,7 +20,7 @@ class SystemQuit(private val quit: WindowQuit) {
 
     /** The system asked to quit: it goes ahead once the guard is done. */
     fun onQuit(response: QuitResponse) {
-        quit.request(then = response::performQuit)
+        quit.request(response::performQuit)
     }
 
     private fun isQuitHandlerSupported(): Boolean = Desktop.isDesktopSupported() &&

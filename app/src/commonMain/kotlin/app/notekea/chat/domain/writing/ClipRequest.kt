@@ -13,7 +13,7 @@ object ClipRequest {
     private const val COUNT_FIRST = ", count first"
 
     private val WRITTEN = Regex(
-        pattern = "$CLIP(\\S+)($LINKED|$EVERY)($FULL|, (\\d+) levels deep)?($COUNT_FIRST)?"
+        "$CLIP(\\S+)($LINKED|$EVERY)($FULL|, (\\d+) levels deep)?($COUNT_FIRST)?"
     )
 
     fun of(url: String, asked: ClipAsked): String {
@@ -33,11 +33,11 @@ object ClipRequest {
     /** What [request] asks when the app wrote it ([of]); null for the person's own words. */
     fun askedIn(request: String): ClipAsked? {
         val said = request.trim()
-        val isOnly = said.startsWith(prefix = ONLY) && ' ' !in said.removePrefix(prefix = ONLY)
-        if (isOnly) return ClipAsked(isOnly = true)
+        val isOnly = said.startsWith(ONLY) && ' ' !in said.removePrefix(ONLY)
+        if (isOnly) return ClipAsked(true)
 
         val (_, linked, deep, levels, count) =
-            WRITTEN.matchEntire(input = said)?.destructured ?: return null
+            WRITTEN.matchEntire(said)?.destructured ?: return null
 
         val depth = if (deep == FULL) ClipAsked.FULL_DEPTH else levels.toIntOrNull() ?: 1
 

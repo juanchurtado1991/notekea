@@ -10,31 +10,31 @@ import kotlin.test.assertEquals
 
 class ShortcutPresentationTest {
     private val everyModifier = Shortcut(
-        key = ShortcutKey.O,
-        modifiers = ShortcutModifier.entries.toSet()
+        ShortcutKey.O,
+        ShortcutModifier.entries.toSet()
     )
 
     @Test
     fun `labels follow each platform's notation and modifier order`() {
         assertEquals(
-            expected = listOf("⌃⌥⇧⌘O", "Ctrl+Alt+Shift+Win+O", "Ctrl+Alt+Shift+Win+O"),
-            actual = listOf(
+            listOf("⌃⌥⇧⌘O", "Ctrl+Alt+Shift+Win+O", "Ctrl+Alt+Shift+Win+O"),
+            listOf(
                 OperatingSystem.MACOS,
                 OperatingSystem.LINUX,
                 OperatingSystem.WINDOWS
-            ).map { everyModifier.label(operatingSystem = it) }
+            ).map { everyModifier.label(it) }
         )
     }
 
     @Test
     fun `keys are listed one by one for keycaps, in the platform's order`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("⌃", "⌥", "⇧", "⌘", "O"),
                 listOf("Ctrl", "Alt", "Shift", "Win", "O")
             ),
-            actual = listOf(OperatingSystem.MACOS, OperatingSystem.WINDOWS).map {
-                everyModifier.keys(operatingSystem = it)
+            listOf(OperatingSystem.MACOS, OperatingSystem.WINDOWS).map {
+                everyModifier.keys(it)
             }
         )
     }
@@ -42,12 +42,12 @@ class ShortcutPresentationTest {
     @Test
     fun `toggling a task reads as each platform writes it`() {
         assertEquals(
-            expected = listOf("⌘↩", "Ctrl+Enter"),
-            actual = listOf(
+            listOf("⌘↩", "Ctrl+Enter"),
+            listOf(
                 Shortcut(key = ShortcutKey.ENTER, modifiers = setOf(ShortcutModifier.COMMAND))
-                    .label(operatingSystem = OperatingSystem.MACOS),
+                    .label(OperatingSystem.MACOS),
                 Shortcut(key = ShortcutKey.ENTER, modifiers = setOf(ShortcutModifier.CONTROL))
-                    .label(operatingSystem = OperatingSystem.WINDOWS)
+                    .label(OperatingSystem.WINDOWS)
             )
         )
     }
@@ -56,16 +56,16 @@ class ShortcutPresentationTest {
     fun `search in all notes reads as each platform writes it`() {
         val search = { modifier: ShortcutModifier ->
             Shortcut(
-                key = ShortcutKey.F,
-                modifiers = setOf(modifier, ShortcutModifier.SHIFT)
+                ShortcutKey.F,
+                setOf(modifier, ShortcutModifier.SHIFT)
             )
         }
 
         assertEquals(
-            expected = listOf("⇧⌘F", "Ctrl+Shift+F"),
-            actual = listOf(
-                search(ShortcutModifier.COMMAND).label(operatingSystem = OperatingSystem.MACOS),
-                search(ShortcutModifier.CONTROL).label(operatingSystem = OperatingSystem.LINUX)
+            listOf("⇧⌘F", "Ctrl+Shift+F"),
+            listOf(
+                search(ShortcutModifier.COMMAND).label(OperatingSystem.MACOS),
+                search(ShortcutModifier.CONTROL).label(OperatingSystem.LINUX)
             )
         )
     }
@@ -73,29 +73,37 @@ class ShortcutPresentationTest {
     @Test
     fun `named keys use symbols on macOS and words elsewhere`() {
         val shortcuts = listOf(
-            Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
-            Shortcut(key = ShortcutKey.BACKSPACE, modifiers = setOf(ShortcutModifier.COMMAND)),
-            Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet()),
-            Shortcut(key = ShortcutKey.BACKSLASH, modifiers = setOf(ShortcutModifier.COMMAND)),
-            Shortcut(key = ShortcutKey.F2, modifiers = emptySet())
+            Shortcut(ShortcutKey.ENTER, emptySet()),
+            Shortcut(ShortcutKey.BACKSPACE, setOf(ShortcutModifier.COMMAND)),
+            Shortcut(ShortcutKey.DELETE, emptySet()),
+            Shortcut(ShortcutKey.BACKSLASH, setOf(ShortcutModifier.COMMAND)),
+            Shortcut(ShortcutKey.F2, emptySet())
         )
 
         assertEquals(
-            expected = listOf("↩", "⌘⌫", "⌦", "⌘\\", "F2"),
-            actual = shortcuts.map { it.label(operatingSystem = OperatingSystem.MACOS) }
+            listOf("↩", "⌘⌫", "⌦", "⌘\\", "F2"),
+            shortcuts.map { it.label(OperatingSystem.MACOS) }
         )
 
         assertEquals(
-            expected = listOf("Enter", "Win+Backspace", "Delete", "Win+\\", "F2"),
-            actual = shortcuts.map { it.label(operatingSystem = OperatingSystem.WINDOWS) }
+            listOf("Enter", "Win+Backspace", "Delete", "Win+\\", "F2"),
+            shortcuts.map { it.label(OperatingSystem.WINDOWS) }
         )
     }
 
     @Test
     fun `tree and editor shortcut keys match their compose keys`() {
         val pressed = listOf(
-            Key.Backslash, Key.Backspace, Key.Delete, Key.Enter, Key.F2,
-            Key.N, Key.S, Key.F, Key.E, Key.P
+            Key.Backslash,
+            Key.Backspace,
+            Key.Delete,
+            Key.Enter,
+            Key.F2,
+            Key.N,
+            Key.S,
+            Key.F,
+            Key.E,
+            Key.P
         )
 
         val keys = listOf(
@@ -112,11 +120,11 @@ class ShortcutPresentationTest {
         )
 
         assertEquals(
-            expected = List(size = keys.size) { true },
-            actual = keys.zip(pressed).map { (key, composeKey) ->
+            List(keys.size) { true },
+            keys.zip(pressed).map { (key, composeKey) ->
                 Shortcut(key = key, modifiers = emptySet()).matches(
-                    key = composeKey,
-                    pressedModifiers = emptySet()
+                    composeKey,
+                    emptySet()
                 )
             }
         )
@@ -124,33 +132,33 @@ class ShortcutPresentationTest {
 
     @Test
     fun `a shortcut matches only its key with exactly its modifiers`() {
-        val openFolder = Shortcut(key = ShortcutKey.O, modifiers = setOf(ShortcutModifier.CONTROL))
+        val openFolder = Shortcut(ShortcutKey.O, setOf(ShortcutModifier.CONTROL))
 
         val control = setOf(ShortcutModifier.CONTROL)
 
         assertEquals(
-            expected = listOf(true, false, false, false),
-            actual = listOf(
-                openFolder.matches(key = Key.O, pressedModifiers = control),
-                openFolder.matches(key = Key.Q, pressedModifiers = control),
-                openFolder.matches(key = Key.O, pressedModifiers = emptySet()),
+            listOf(true, false, false, false),
+            listOf(
+                openFolder.matches(Key.O, control),
+                openFolder.matches(Key.Q, control),
+                openFolder.matches(Key.O, emptySet()),
                 openFolder.matches(
-                    key = Key.O,
-                    pressedModifiers = control + ShortcutModifier.SHIFT
+                    Key.O,
+                    control + ShortcutModifier.SHIFT
                 )
             )
         )
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(
+            listOf(true, true),
+            listOf(
                 Shortcut(key = ShortcutKey.F4, modifiers = setOf(ShortcutModifier.ALT)).matches(
-                    key = Key.F4,
-                    pressedModifiers = setOf(ShortcutModifier.ALT)
+                    Key.F4,
+                    setOf(ShortcutModifier.ALT)
                 ),
                 Shortcut(key = ShortcutKey.Q, modifiers = emptySet()).matches(
-                    key = Key.Q,
-                    pressedModifiers = emptySet()
+                    Key.Q,
+                    emptySet()
                 )
             )
         )

@@ -29,21 +29,22 @@ fun NotekeaAttachmentImage(
     modifier: Modifier = Modifier,
     width: Dp? = null
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints(modifier) {
         val size = attachmentImageSize(
-            imageWidth = bitmap.width,
-            imageHeight = bitmap.height,
-            maxWidth = maxWidth.value,
-            requestedWidth = width?.value
+            bitmap.width,
+            bitmap.height,
+            maxWidth.value,
+            width?.value
         )
 
         Image(
-            bitmap = bitmap,
-            contentDescription = contentDescription,
-            modifier = Modifier.size(
-                width = size.width.dp,
-                height = size.height.dp
-            ).clip(shape = MaterialTheme.shapes.small),
+            bitmap,
+            contentDescription,
+            Modifier
+                .size(
+                    width = size.width.dp,
+                    height = size.height.dp
+                ).clip(MaterialTheme.shapes.small),
             contentScale = ContentScale.Fit
         )
     }
@@ -54,12 +55,12 @@ fun NotekeaAttachmentImage(
 private fun NotekeaAttachmentImagePreview() {
     NotekeaPreviewThemes {
         NotekeaAttachmentImage(
-            bitmap = ImageBitmap(
-                width = PREVIEW_WIDTH,
-                height = PREVIEW_HEIGHT,
-                config = ImageBitmapConfig.Argb8888
+            ImageBitmap(
+                PREVIEW_WIDTH,
+                PREVIEW_HEIGHT,
+                ImageBitmapConfig.Argb8888
             ),
-            contentDescription = null
+            null
         )
     }
 }

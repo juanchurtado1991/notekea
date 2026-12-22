@@ -28,7 +28,7 @@ class ContextSizeChatModelTest {
         SETUPS.forEach { (slots, isShared) ->
             RawChatModel(slots = slots, isShared = isShared).use { model ->
                 CLAUSES.forEach { clauses ->
-                    val reply = model.asked(clauses = clauses)
+                    val reply = model.asked(clauses)
                     report.append("| $slots | $isShared | $clauses | ${document(clauses).length} | ")
                     report.append("${reply.promptTokens} | ${reply.millis / MILLIS} | ")
                     report.append("${residentMegabytes()} | ${reply.text} |\n")
@@ -37,8 +37,8 @@ class ContextSizeChatModelTest {
         }
 
         written(
-            name = "context-size.md",
-            text = report.toString()
+            "context-size.md",
+            report.toString()
         )
     }
 
@@ -54,53 +54,54 @@ class ContextSizeChatModelTest {
         listOf(false, true).forEach { isShared ->
             RawChatModel(slots = SIDE_BY_SIDE, isShared = isShared).use { model ->
                 TOGETHER.forEach { clauses ->
-                    val replies = runBlocking(context = Dispatchers.IO) {
-                        clauses.map {
-                            async { model.asked(clauses = it) }
-                        }.awaitAll()
+                    val replies = runBlocking(Dispatchers.IO) {
+                        clauses
+                            .map {
+                                async { model.asked(it) }
+                            }.awaitAll()
                     }
 
                     report.append("| $isShared | $clauses | ${replies.map { it.promptTokens }} | ")
                     report.append("${replies.map { it.millis / MILLIS }} | ")
-                    report.append("${replies.joinToString(separator = " / ") { it.text }} |\n")
+                    report.append("${replies.joinToString(" / ") { it.text }} |\n")
                 }
             }
         }
 
         written(
-            name = "context-shared.md",
-            text = report.toString()
+            "context-shared.md",
+            report.toString()
         )
     }
 
     private fun RawChatModel.asked(clauses: Int): RawReply {
         val reply = reply(
-            messages = listOf(
+            listOf(
                 ChatMessage(
-                    role = ChatRole.SYSTEM,
-                    text = "Answer from the document only, in one short sentence."
+                    ChatRole.SYSTEM,
+                    "Answer from the document only, in one short sentence."
                 ),
                 ChatMessage(
-                    role = ChatRole.USER,
-                    text = "${document(clauses)}\n\nWhat is the fee for service 2 and for service $clauses?"
+                    ChatRole.USER,
+                    "${document(clauses)}\n\nWhat is the fee for service 2 and for service $clauses?"
                 )
             ),
-            maxTokens = REPLY_TOKENS
+            REPLY_TOKENS
         )
 
         return reply.copy(
-            text = reply.text.replace(oldChar = '\n', newChar = ' ')
+            reply.text.replace('\n', ' ')
         )
     }
 
-    private fun document(clauses: Int): String = (1..clauses).joinToString(separator = "\n") {
+    private fun document(clauses: Int): String = (1..clauses).joinToString("\n") {
         "Clause $it: the fee for service $it is ${FEE + it} dollars a month."
     }
 
     private fun written(name: String, text: String) {
         File("build/reports/$name").run {
             parentFile.mkdirs()
-            writeText(text = text)
+            writeText(text)
         }
     }
 
@@ -110,8 +111,7 @@ class ContextSizeChatModelTest {
         "rss=",
         "-p",
         ProcessHandle.current().pid().toString()
-    )
-        .start()
+    ).start()
         .inputStream
         .bufferedReader()
         .readText()

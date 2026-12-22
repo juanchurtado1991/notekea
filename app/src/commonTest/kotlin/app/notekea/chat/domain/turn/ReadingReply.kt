@@ -10,11 +10,11 @@ object ReadingReply {
 
     /** A request that asks for the web in its own words, the whole of it copied, and for [changes]. */
     fun webOf(messages: List<ChatMessage>, vararg changes: AskedChange): String {
-        val said = messages.last().text.removePrefix(prefix = "Request: ")
+        val said = messages.last().text.removePrefix("Request: ")
 
         return of(
             changes = changes,
-            web = said.take(n = 60)
+            web = said.take(60)
         )
     }
 
@@ -26,7 +26,7 @@ object ReadingReply {
         time: String = ""
     ): String {
         val words = web.replace("\"", "\\\"").replace("\n", "\\n")
-        val names = changes.joinToString(separator = ",") { "\"${it.written}\"" }
+        val names = changes.joinToString(",") { "\"${it.written}\"" }
         return """{"web":"$words","changes":[$names],"short":"$short","place":"","when":"$time"}"""
     }
 }

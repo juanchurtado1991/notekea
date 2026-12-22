@@ -15,10 +15,10 @@ class FindSuggestionsUseCase(
 ) {
     private val tasksLeft = TasksLeftFinder()
     private val datesComing = DatesComingFinder()
-    private val brokenLinks = BrokenLinksFinder(linkFinder = linkFinder)
+    private val brokenLinks = BrokenLinksFinder(linkFinder)
     private val duplicates = DuplicatesFinder()
     private val noCards = NoCardsFinder()
-    private val mentions = MentionsFinder(linkFinder = linkFinder, mentionFinder = mentionFinder)
+    private val mentions = MentionsFinder(linkFinder, mentionFinder)
 
     operator fun invoke(look: VaultLook, kinds: Set<SuggestionKind>): List<Suggestion> =
         kinds.sorted().flatMap { kind ->

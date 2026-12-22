@@ -22,89 +22,87 @@ class OkioVaultFileSystemTest {
 
     @Test
     fun `a folder is available, missing, or not readable`() = runVaultTest {
-        fakeFileSystem.createDirectories(dir = NOTES.toPath())
-        fakeFileSystem.write(file = FILE.toPath()) { writeUtf8(string = CONTENT) }
+        fakeFileSystem.createDirectories(NOTES.toPath())
+        fakeFileSystem.write(FILE.toPath()) { writeUtf8(CONTENT) }
 
         assertEquals(
-            expected = listOf(FolderAccess.AVAILABLE, FolderAccess.MISSING, FolderAccess.MISSING),
-            actual = listOf(NOTES, FILE, MISSING).map { vaultFileSystem().access(path = it) }
+            listOf(FolderAccess.AVAILABLE, FolderAccess.MISSING, FolderAccess.MISSING),
+            listOf(NOTES, FILE, MISSING).map { vaultFileSystem().access(it) }
         )
 
         assertEquals(
-            expected = FolderAccess.NOT_READABLE,
-            actual = vaultFileSystem(fileSystem = unlistable()).access(path = NOTES)
+            FolderAccess.NOT_READABLE,
+            vaultFileSystem(fileSystem = unlistable()).access(NOTES)
         )
     }
 
     @Test
     fun `a new folder is created, or reused when it exists and is empty`() = runVaultTest {
-        fakeFileSystem.createDirectories(dir = DOCUMENTS.toPath())
+        fakeFileSystem.createDirectories(DOCUMENTS.toPath())
 
-        val created = vaultFileSystem().createFolder(parentPath = DOCUMENTS, name = NAME)
+        val created = vaultFileSystem().createFolder(DOCUMENTS, NAME)
 
-        val reused = vaultFileSystem().createFolder(parentPath = DOCUMENTS, name = NAME)
+        val reused = vaultFileSystem().createFolder(DOCUMENTS, NAME)
 
         assertEquals(
-            expected = listOf(
-                Outcome.Success(value = NEW_VAULT),
-                Outcome.Success(value = NEW_VAULT)
+            listOf(
+                Outcome.Success(NEW_VAULT),
+                Outcome.Success(NEW_VAULT)
             ),
-            actual = listOf(created, reused)
+            listOf(created, reused)
         )
     }
 
     @Test
-    fun `creating fails for a folder with files, a missing parent or a disk error`() =
-        runVaultTest {
-            writeFile(path = "$NEW_VAULT/a.md")
+    fun `creating fails for a folder with files, a missing parent or a disk error`() = runVaultTest {
+        writeFile("$NEW_VAULT/a.md")
 
-            assertEquals(
-                expected = Outcome.Failure(
-                    error = VaultError.FolderAlreadyExists(path = NEW_VAULT)
-                ),
-                actual = vaultFileSystem().createFolder(parentPath = DOCUMENTS, name = NAME)
-            )
+        assertEquals(
+            Outcome.Failure(
+                VaultError.FolderAlreadyExists(NEW_VAULT)
+            ),
+            vaultFileSystem().createFolder(DOCUMENTS, NAME)
+        )
 
-            assertEquals(
-                expected = Outcome.Failure(error = VaultError.FolderMissing(path = MISSING)),
-                actual = vaultFileSystem().createFolder(parentPath = MISSING, name = NAME)
-            )
+        assertEquals(
+            Outcome.Failure(VaultError.FolderMissing(MISSING)),
+            vaultFileSystem().createFolder(MISSING, NAME)
+        )
 
-            assertEquals(
-                expected = Outcome.Failure(
-                    error = VaultError.CreationFailed(path = "$NOTES/$NAME")
-                ),
-                actual = vaultFileSystem(fileSystem = readOnly()).createFolder(
-                    parentPath = NOTES,
-                    name = NAME
-                )
+        assertEquals(
+            Outcome.Failure(
+                VaultError.CreationFailed("$NOTES/$NAME")
+            ),
+            vaultFileSystem(fileSystem = readOnly()).createFolder(
+                NOTES,
+                NAME
             )
-        }
+        )
+    }
 
     @Test
-    fun `new vaults are suggested in Documents, or in the home folder without one`() =
-        runVaultTest {
-            fakeFileSystem.createDirectories(dir = HOME.toPath())
+    fun `new vaults are suggested in Documents, or in the home folder without one`() = runVaultTest {
+        fakeFileSystem.createDirectories(HOME.toPath())
 
-            val withoutDocuments = vaultFileSystem().suggestedParentFolder()
-            fakeFileSystem.createDirectories(dir = DOCUMENTS.toPath())
+        val withoutDocuments = vaultFileSystem().suggestedParentFolder()
+        fakeFileSystem.createDirectories(DOCUMENTS.toPath())
 
-            assertEquals(
-                expected = listOf(HOME, DOCUMENTS),
-                actual = listOf(withoutDocuments, vaultFileSystem().suggestedParentFolder())
-            )
-        }
+        assertEquals(
+            listOf(HOME, DOCUMENTS),
+            listOf(withoutDocuments, vaultFileSystem().suggestedParentFolder())
+        )
+    }
 
     private fun readOnly(): FileSystem {
-        fakeFileSystem.createDirectories(dir = NOTES.toPath())
+        fakeFileSystem.createDirectories(NOTES.toPath())
 
-        return object : ForwardingFileSystem(delegate = fakeFileSystem) {
+        return object : ForwardingFileSystem(fakeFileSystem) {
             override fun createDirectory(dir: Path, mustCreate: Boolean) = throw IOException(DENIED)
         }
     }
 
     private fun runVaultTest(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { block() }
 
     // Import a vault from a repository (2026-11-14): a failed or cancelled import leaves no folder half made, not
@@ -112,17 +110,17 @@ class OkioVaultFileSystemTest {
     @Test
     fun `the folder a failed import was making goes with all it had brought`() = runVaultTest {
         val imported = "$DOCUMENTS/Imported"
-        writeFile(path = "$imported/.git/config")
-        writeFile(path = "$imported/Brought.md")
-        writeFile(path = "$DOCUMENTS/Mine.md")
+        writeFile("$imported/.git/config")
+        writeFile("$imported/Brought.md")
+        writeFile("$DOCUMENTS/Mine.md")
 
-        vaultFileSystem().discardImport(path = imported, keepFolder = false)
+        vaultFileSystem().discardImport(imported, false)
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = listOf(
-                fakeFileSystem.exists(path = imported.toPath()),
-                fakeFileSystem.exists(path = "$DOCUMENTS/Mine.md".toPath())
+            listOf(false, true),
+            listOf(
+                fakeFileSystem.exists(imported.toPath()),
+                fakeFileSystem.exists("$DOCUMENTS/Mine.md".toPath())
             )
         )
     }
@@ -131,38 +129,37 @@ class OkioVaultFileSystemTest {
     @Test
     fun `a folder that was there before the import keeps existing, emptied`() = runVaultTest {
         val imported = "$DOCUMENTS/Imported"
-        writeFile(path = "$imported/.git/config")
-        writeFile(path = "$imported/Brought.md")
+        writeFile("$imported/.git/config")
+        writeFile("$imported/Brought.md")
 
-        vaultFileSystem().discardImport(path = imported, keepFolder = true)
+        vaultFileSystem().discardImport(imported, true)
 
         assertEquals(
-            expected = listOf<Any?>(true, emptyList<okio.Path>()),
-            actual = listOf<Any?>(
-                fakeFileSystem.metadataOrNull(path = imported.toPath())?.isDirectory,
-                fakeFileSystem.list(dir = imported.toPath())
+            listOf<Any?>(true, emptyList<okio.Path>()),
+            listOf<Any?>(
+                fakeFileSystem.metadataOrNull(imported.toPath())?.isDirectory,
+                fakeFileSystem.list(imported.toPath())
             )
         )
     }
 
     private fun unlistable(): FileSystem {
-        fakeFileSystem.createDirectories(dir = NOTES.toPath())
+        fakeFileSystem.createDirectories(NOTES.toPath())
 
-        return object : ForwardingFileSystem(delegate = fakeFileSystem) {
+        return object : ForwardingFileSystem(fakeFileSystem) {
             override fun list(dir: Path): List<Path> = throw IOException(DENIED)
         }
     }
 
-    private fun vaultFileSystem(fileSystem: FileSystem = fakeFileSystem): OkioVaultFileSystem =
-        OkioVaultFileSystem(
-            fileSystem = fileSystem,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-            homeDirectory = HOME
-        )
+    private fun vaultFileSystem(fileSystem: FileSystem = fakeFileSystem): OkioVaultFileSystem = OkioVaultFileSystem(
+        fileSystem,
+        FakeAppDispatchers(testDispatcher),
+        HOME
+    )
 
     private fun writeFile(path: String) {
-        fakeFileSystem.createDirectories(dir = path.toPath().parent!!)
-        fakeFileSystem.write(file = path.toPath()) { writeUtf8(string = CONTENT) }
+        fakeFileSystem.createDirectories(path.toPath().parent!!)
+        fakeFileSystem.write(path.toPath()) { writeUtf8(CONTENT) }
     }
 
     companion object {

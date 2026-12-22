@@ -5,90 +5,90 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindAstronomyAsks {
     val all = listOf(
         ask(
-            task = "set the Budget note's status to final",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("club", "gear")
+            "set the Budget note's status to final",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("club", "gear")
         ),
         ask(
-            task = "tick off everything on the checklist",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("checklist")
+            "tick off everything on the checklist",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("checklist")
         ),
         ask(
-            task = "add a task to invite Dave to the Winter Solstice star party",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Kowalski", "Lindqvist")
+            "add a task to invite Dave to the Winter Solstice star party",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Kowalski", "Lindqvist")
         ),
         ask(
-            task = "change Dave's phone to 520-555-0199",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Kowalski", "Lindqvist")
+            "change Dave's phone to 520-555-0199",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Kowalski", "Lindqvist")
         ),
         ask(
-            task = "mark the Night Sky Supply order as cancelled",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Barlow", "collimation cap")
+            "mark the Night Sky Supply order as cancelled",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Barlow", "collimation cap")
         ),
         ask(
-            task = "change the school visit to 7 pm",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Desert View", "Mesquite")
+            "change the school visit to 7 pm",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Desert View", "Mesquite")
         ),
         ask(
-            task = "move the Ortiz Ranch star party to the following Saturday",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Fall Finale", "New Year")
+            "move the Ortiz Ranch star party to the following Saturday",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Fall Finale", "New Year")
         ),
         ask(
-            task = "add 'Jupiter's moons all in a row' to the backyard log",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("2026-10-03", "2026-11-07")
+            "add 'Jupiter's moons all in a row' to the backyard log",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("2026-10-03", "2026-11-07")
         ),
         ask(
-            task = "the eyepiece order slipped, set its expected date to 2026-12-09",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("6 mm", "24 mm")
+            "the eyepiece order slipped, set its expected date to 2026-12-09",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("6 mm", "24 mm")
         ),
         answer(
-            task = "what's Dave Lindqvist's number?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "answer"),
-            holds = listOf("520-555-0178"),
+            "what's Dave Lindqvist's number?",
+            Kind.AMBIGUOUS,
+            listOf("read", "answer"),
+            listOf("520-555-0178"),
             lacks = listOf("520-555-0143")
         ),
         answer(
-            task = "what's still unticked on my gear checklist?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "answer"),
-            holds = listOf("Red flashlight", "Hand warmers", "Warm jacket"),
+            "what's still unticked on my gear checklist?",
+            Kind.AMBIGUOUS,
+            listOf("read", "answer"),
+            listOf("Red flashlight", "Hand warmers", "Warm jacket"),
             lacks = listOf("Sign-in sheet", "Projector")
         ),
         change(
-            task = "add Dave Kowalski as a volunteer for the Dec 10 library event",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Outreach", "Kowalski")
+            "add Dave Kowalski as a volunteer for the Dec 10 library event",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Outreach", "Kowalski")
         ),
         change(
-            task = "change both school visits to start at 19:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Desert View", "Mesquite", "19:00")
+            "change both school visits to start at 19:00",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Desert View", "Mesquite", "19:00")
         ),
         change(
-            task = "set status final on the club budget",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("club", "final"),
+            "set status final on the club budget",
+            Kind.AMBIGUOUS,
+            listOf("read", "set_property", "propose"),
+            listOf("club", "final"),
             lacks = listOf("Gear/Budget")
         )
     )

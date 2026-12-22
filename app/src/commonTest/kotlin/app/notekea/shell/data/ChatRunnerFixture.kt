@@ -54,78 +54,77 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
     val changes = ChatVaultChanges()
     private val settings = FakeVaultSettingsReader()
     private val calendar = FakeLocalCalendar()
-    private val clock = FakeClock(currentTime = Instant.parse(input = "2026-11-10T09:00:00Z"))
-    private val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
+    private val clock = FakeClock(Instant.parse("2026-11-10T09:00:00Z"))
+    private val apply = ApplyLinkUpdatesUseCase(store)
 
     val runner = VaultActionRunner(
-        noteContentStore = store,
-        noteFileOperations = operations,
-        noteScanner = FakeNoteScanner(),
-        renameEntry = RenameEntryUseCase(
-            noteFileOperations = operations,
-            validateFileName = ValidateFileNameUseCase()
+        store,
+        operations,
+        FakeNoteScanner(),
+        RenameEntryUseCase(
+            operations,
+            ValidateFileNameUseCase()
         ),
-        updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-            planLinkUpdates = PlanLinkUpdatesUseCase(
-                noteContentStore = store,
-                linkFinder = JetBrainsMarkdownLinkFinder()
+        UpdateLinksAfterRenameUseCase(
+            PlanLinkUpdatesUseCase(
+                store,
+                JetBrainsMarkdownLinkFinder()
             ),
-            applyLinkUpdates = apply
+            apply
         ),
-        moveEntry = MoveEntryUseCase(noteFileOperations = operations),
-        applyLinkUpdates = apply,
-        applyTemplate = ApplyTemplateUseCase(
-            fillTemplate = FillTemplateUseCase(settings, store, calendar, clock),
-            noteContentStore = store
+        MoveEntryUseCase(operations),
+        apply,
+        ApplyTemplateUseCase(
+            FillTemplateUseCase(settings, store, calendar, clock),
+            store
         ),
-        openDailyNote = OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
-        bookmarkStore = bookmarks,
-        trash = trash,
-        finder = VaultActionFinder(
-            translateQuery = TranslateQueryUseCase(
-                llmEngine = FakeLlmEngine(),
-                reader = GhostQueryJsonReader()
+        OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
+        bookmarks,
+        trash,
+        VaultActionFinder(
+            TranslateQueryUseCase(
+                FakeLlmEngine(),
+                GhostQueryJsonReader()
             ),
-            buildCatalog = BuildQueryCatalogUseCase(),
-            runQuery = RunQueryUseCase(),
-            queryYaml = QueryYaml(),
-            listTasks = ListTasksUseCase(),
-            setTaskDone = SetTaskDoneUseCase(noteContentStore = store, applyLinkUpdates = apply),
-            setPropertyUseCase = SetPropertyUseCase(
-                noteContentStore = store,
-                applyLinkUpdates = apply
+            BuildQueryCatalogUseCase(),
+            RunQueryUseCase(),
+            QueryYaml(),
+            ListTasksUseCase(),
+            SetTaskDoneUseCase(store, apply),
+            SetPropertyUseCase(
+                store,
+                apply
             ),
-            addTag = AddTagUseCase(
-                noteContentStore = store,
-                setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply)
+            AddTagUseCase(
+                store,
+                SetPropertyUseCase(store, apply)
             ),
-            noteTextCache = NoteTextCache(contentStore = store),
-            linkFinder = JetBrainsMarkdownLinkFinder(),
-            localCalendar = calendar,
-            clock = clock
+            NoteTextCache(store),
+            JetBrainsMarkdownLinkFinder(),
+            calendar,
+            clock
         ),
-        appearanceStore = appearance,
-        newNoteDefaults = NewNoteDefaults(
+        appearance,
+        NewNoteDefaults(
             localCalendar = calendar,
             clock = clock
         ).takeIf { hasDefaults },
-        vaultChanges = changes
+        changes
     )
 
     suspend fun run(
         notes: Collection<NoteEntry>,
         vararg steps: ActionStep
     ): Outcome<DonePlan, ActionProblem> = runner.run(
-        vaultPath = VAULT,
-        steps = steps.toList(),
-        notes = notes
+        VAULT,
+        steps.toList(),
+        notes
     )
 
-    suspend fun undo(done: Outcome<DonePlan, ActionProblem>): Outcome<Unit, ActionProblem> =
-        runner.undo(
-            vaultPath = VAULT,
-            done = (done as Outcome.Success).value
-        )
+    suspend fun undo(done: Outcome<DonePlan, ActionProblem>): Outcome<Unit, ActionProblem> = runner.undo(
+        VAULT,
+        (done as Outcome.Success).value
+    )
 
     companion object {
         const val VAULT = "/vault"

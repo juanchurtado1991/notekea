@@ -53,42 +53,42 @@ class RunTurnUseCase(
     private val helpGuide: HelpGuideSource? = null
 ) {
     private val turnEnd = TurnEnd(
-        finalAnswer = AgentFinalAnswer(llmEngine = llmEngine),
-        proposal = proposal,
-        review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson),
-        isAboutPerson = { understanding.isAboutPerson(task = it) },
-        webQueryOf = { webQuery.of(task = it) }
+        AgentFinalAnswer(llmEngine),
+        proposal,
+        ProposalReview(llmEngine, modelJson),
+        { understanding.isAboutPerson(it) },
+        { webQuery.of(it) }
     )
 
-    private val webQuery = WebQuery(llmEngine = llmEngine, modelJson = modelJson)
+    private val webQuery = WebQuery(llmEngine, modelJson)
 
     private val rules = ChatRules.of(
-        otherTargets = OtherTargets(llmEngine, modelJson, vaultGuide),
-        members = ConditionMembers(llmEngine, modelJson, vaultGuide),
-        unanswered = UnansweredPages(isAnswered = turnEnd::isAnswered)
+        OtherTargets(llmEngine, modelJson, vaultGuide),
+        ConditionMembers(llmEngine, modelJson, vaultGuide),
+        UnansweredPages(turnEnd::isAnswered)
     )
 
-    private val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
+    private val router = TurnRouter(llmEngine, modelJson)
 
-    private val understanding = TurnUnderstanding(router = router, helpGuide = helpGuide)
+    private val understanding = TurnUnderstanding(router, helpGuide)
 
     private val start = TurnStart(
-        llmEngine = llmEngine,
-        toolsets = toolsets,
-        vaultGuide = vaultGuide,
-        stepMemory = stepMemory,
-        wholeLast = wholeLast,
-        sourceSites = sourceSites,
-        vaultSettings = vaultSettings,
-        frames = frames
+        llmEngine,
+        toolsets,
+        vaultGuide,
+        stepMemory,
+        wholeLast,
+        sourceSites,
+        vaultSettings,
+        frames
     )
 
     private val steps = StepLoop(
-        llmEngine = llmEngine,
-        clock = clock,
-        modelJson = modelJson,
-        turnEnd = turnEnd,
-        rules = rules
+        llmEngine,
+        clock,
+        modelJson,
+        turnEnd,
+        rules
     )
 
     operator fun invoke(
@@ -101,23 +101,23 @@ class RunTurnUseCase(
     ): Flow<AgentStep> = flow {
         // One reader a turn: what it was asked once is remembered.
         val words = ModelWordsReader(llmEngine, modelJson)
-        val said = DictatedText(words = words).of(task = task)
+        val said = DictatedText(words = words).of(task)
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         // The route: the kind of work, the skill that fits it, and whether it needs the web.
         val route = understanding.routeOf(
-            task = said,
-            skills = vaultGuide.skillsOf(vaultPath, notes),
-            notes = notes,
-            isFirst = context.history.isEmpty()
+            said,
+            vaultGuide.skillsOf(vaultPath, notes),
+            notes,
+            context.history.isEmpty()
         )
 
-        if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
+        if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind))
 
         emit(
-            value = AgentStep.Routed(
-                kind = route.kind,
-                tools = route.skill?.tools.orEmpty()
+            AgentStep.Routed(
+                route.kind,
+                route.skill?.tools.orEmpty()
             )
         )
 
@@ -128,9 +128,9 @@ class RunTurnUseCase(
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {
-            with(steps) { run(state = state) }
+            with(steps) { run(state) }
         } finally {
-            withContext(context = NonCancellable) {
+            withContext(NonCancellable) {
                 state.budget.forget()
                 state.turn.web.end()
             }

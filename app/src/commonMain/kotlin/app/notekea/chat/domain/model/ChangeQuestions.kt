@@ -46,10 +46,10 @@ internal object ChangeQuestions {
 
     private val QUESTIONS = MEANINGS.mapValues { (kind, meaning) ->
         WordsQuestion(
-            fields = listOf(
+            listOf(
                 FIELD to "the words that ask $meaning. \"\" when the message asks only for other things."
             ),
-            examples = EXAMPLES.map { (message, words) ->
+            EXAMPLES.map { (message, words) ->
                 message to "{\"$FIELD\":\"${words[kind].orEmpty()}\"}"
             }
         )

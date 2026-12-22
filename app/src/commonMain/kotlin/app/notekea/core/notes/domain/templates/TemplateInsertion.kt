@@ -43,35 +43,35 @@ class TemplateInsertion {
         val cursor = start + template.body.length
 
         val merged = frontmatterMerge.merge(
-            noteHeader = note.header,
-            templateHeader = template.header
+            note.header,
+            template.header
         )
 
         // A note with only a byte order mark has no frontmatter either, and the merged header takes its line breaks.
         val hasNoFrontmatter = FrontmatterBlocks.of(header = note.header) == null
 
         val header = if (hasNoFrontmatter) {
-            withLineBreaksOf(note = note, header = merged)
+            withLineBreaksOf(note, merged)
         } else {
             merged
         }
 
         return Result(
-            header = header,
-            edit = TextEdit(
-                start = start,
-                end = end,
-                replacement = template.body,
-                selectionStart = cursor,
-                selectionEnd = cursor
+            header,
+            TextEdit(
+                start,
+                end,
+                template.body,
+                cursor,
+                cursor
             )
         )
     }
 
     private fun withLineBreaksOf(note: NoteDocument, header: String): String {
         val unix = header.replace(
-            oldValue = StringPatterns.WINDOWS_NEW_LINE,
-            newValue = StringPatterns.NEW_LINE
+            StringPatterns.WINDOWS_NEW_LINE,
+            StringPatterns.NEW_LINE
         )
 
         return if (note.usesCrLf) {

@@ -27,8 +27,8 @@ class NoteMentionsViewModel(
     private val noteTextCache: NoteTextCache,
     private val dispatchers: AppDispatchers
 ) : BaseViewModel<NoteMentionsState, NoteMentionsIntent, Nothing>(
-    initialState = NoteMentionsState()
-) {
+        NoteMentionsState()
+    ) {
     private var notes: Map<RelativePath, NoteEntry> = emptyMap()
     private var search: Job? = null
 
@@ -39,26 +39,26 @@ class NoteMentionsViewModel(
 
                 reduce {
                     NoteMentionsState(
-                        note = intent.note,
+                        intent.note,
                         isLoading = intent.note != null
                     )
                 }
 
-                find(after = NOTE_DELAY)
+                find(NOTE_DELAY)
             }
 
             is NoteMentionsIntent.OnNotesChange -> {
                 notes = intent.notes
-                find(after = VAULT_DELAY)
+                find(VAULT_DELAY)
             }
 
             is NoteMentionsIntent.OnLink -> {
-                link(mention = intent.mention)
+                link(intent.mention)
             }
 
             NoteMentionsIntent.OnRetry -> {
                 reduce { it.copy(isLoading = true, searchFailed = false) }
-                find(after = Duration.ZERO)
+                find(Duration.ZERO)
             }
         }
     }
@@ -68,17 +68,17 @@ class NoteMentionsViewModel(
         search?.cancel()
         val note = state.value.note ?: return
 
-        search = launchGuarded(onError = ::onSearchFailed) {
-            delay(duration = after)
+        search = launchGuarded(::onSearchFailed) {
+            delay(after)
             val entry = notes[note]
 
             val mentions = if (entry == null) {
                 NoteMentions.NONE
             } else {
-                val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes.values)
+                val texts = noteTextCache.textsOf(vaultPath, notes.values)
 
-                withContext(context = dispatchers.default) {
-                    findMentions(note = entry, notes = notes.keys, texts = texts)
+                withContext(dispatchers.default) {
+                    findMentions(entry, notes.keys, texts)
                 }
             }
 
@@ -91,28 +91,27 @@ class NoteMentionsViewModel(
             notes[it]
         } ?: return
 
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) {
             val isLinked = linkMention(
-                vaultPath = vaultPath,
-                mention = mention,
-                note = entry,
-                notes = notes.keys
+                vaultPath,
+                mention,
+                entry,
+                notes.keys
             )
 
             reduce { it.copy(linkFailed = if (isLinked) null else mention.source) }
 
-            find(after = Duration.ZERO)
+            find(Duration.ZERO)
         }
     }
 
     private fun onSearchFailed(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
         reduce { it.copy(isLoading = false, searchFailed = true) }
     }
 
     private companion object {
-        const val UNEXPECTED_ERROR_MESSAGE =
-            "Unexpected error finding the notes that name the open one"
+        const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error finding the notes that name the open one"
 
         // Another note: soon, so the tabs follow it. The vault: after a burst of file events settles.
         val NOTE_DELAY = 200.milliseconds

@@ -19,10 +19,10 @@ class ChartPlacedTest {
     fun `a chart drawn again keeps its new drawing, in either drawing's folder`() = runTest {
         val folders = listOf(null to "Projects", "Projects" to null).map { (first, second) ->
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = listOf("Projects/Plan.md").map { entry(path = it) },
-                task = "make a chart of the pros and cons of working from home in Projects",
-                openNote = null
+                VAULT,
+                listOf("Projects/Plan.md").map { entry(it) },
+                "make a chart of the pros and cons of working from home in Projects",
+                null
             )
 
             val drawings = listOf(first to "## Pros\n- No commute", second to DRAWN)
@@ -36,8 +36,8 @@ class ChartPlacedTest {
                     )
 
                 ChangeTools.makeChart.run(
-                    call = ToolCall(name = ChangeTools.makeChart.name, arguments = arguments),
-                    context = context
+                    ToolCall(ChangeTools.makeChart.name, arguments),
+                    context
                 )
             }
 
@@ -47,8 +47,8 @@ class ChartPlacedTest {
         }
 
         assertEquals(
-            expected = listOf(listOf(DRAWN to "Projects"), listOf(DRAWN to "Projects")),
-            actual = folders
+            listOf(listOf(DRAWN to "Projects"), listOf(DRAWN to "Projects")),
+            folders
         )
     }
 

@@ -13,17 +13,15 @@ internal object FrameWords {
         .map { it.value }
         .filter {
             it.length >= LONG || (it.length >= NAME && it.first().isUpperCase())
-        }
-        .map { TextFolder.fold(text = it) }
+        }.map { TextFolder.fold(it) }
         .toSet()
 
     /** [text] without the word for a note itself, in the app's two languages ("that note" is "that"). */
     fun withoutNoteWord(text: String): String = WORD
         .replace(input = text) { match ->
-            val word = TextFolder.fold(text = match.value)
-            if (NOTE_WORDS.any { isSame(one = it, other = word) }) "" else match.value
-        }
-        .replace(regex = SPACES, replacement = " ")
+            val word = TextFolder.fold(match.value)
+            if (NOTE_WORDS.any { isSame(it, word) }) "" else match.value
+        }.replace(SPACES, " ")
         .trim()
 
     /** The words of three letters [text] writes in any case: one names a note only as a word of its path, "lab". */
@@ -31,17 +29,16 @@ internal object FrameWords {
         .findAll(input = text)
         .map { it.value }
         .filter { it.length == NAME }
-        .map { TextFolder.fold(text = it) }
+        .map { TextFolder.fold(it) }
         .toSet()
 
     /** The words [text] joins with hyphens, whole and folded: "e-bike" is no "bike". */
     fun compoundsOf(text: String): Set<String> = CODE
         .findAll(input = text)
-        .map { TextFolder.fold(text = it.value) }
+        .map { TextFolder.fold(it.value) }
         .filter { word ->
             '-' in word && word.all { it.isLetter() || it == '-' }
-        }
-        .toSet()
+        }.toSet()
 
     /** The full names [text] writes: two words or more in a row, each with a capital ("Isabella Cruz"), folded. */
     fun fullNamesOf(text: String): List<List<String>> = FULL_NAME
@@ -49,14 +46,13 @@ internal object FrameWords {
         .map { name ->
             WORD
                 .findAll(input = name.value)
-                .map { TextFolder.fold(text = it.value) }
+                .map { TextFolder.fold(it.value) }
                 .toList()
-        }
-        .toList()
+        }.toList()
 
     /** The names [text] writes: its words of three letters or more with a capital, and its numbers and codes whole. */
     fun namesOf(text: String): Set<String> = writtenNamesOf(text = text)
-        .map { TextFolder.fold(text = it) }
+        .map { TextFolder.fold(it) }
         .toSet()
 
     /**
@@ -73,22 +69,22 @@ internal object FrameWords {
             it.length >= NAME && it.first().isUpperCase()
         }
 
-        val initials = words.filter { isInitials(word = it) }
+        val initials = words.filter { isInitials(it) }
 
-        return (capitalized + writtenCodesOf(text = text) + initials).distinct()
+        return (capitalized + writtenCodesOf(text) + initials).distinct()
     }
 
     /** The initials [text] writes, two capitals: "JM" names Bed 3 JM and Bed 7 JM, a word of no other length. */
     fun initialsOf(text: String): Set<String> = WORD
         .findAll(input = text)
         .map { it.value }
-        .filter { isInitials(word = it) }
-        .map { TextFolder.fold(text = it) }
+        .filter { isInitials(it) }
+        .map { TextFolder.fold(it) }
         .toSet()
 
     /** The numbers and codes [text] writes, each whole: "11:00" is not "09:00", nor "2026-038" another of 2026. */
     fun codesOf(text: String): Set<String> = writtenCodesOf(text = text)
-        .map { TextFolder.fold(text = it) }
+        .map { TextFolder.fold(it) }
         .toSet()
 
     private fun writtenCodesOf(text: String): List<String> = CODE
@@ -96,11 +92,9 @@ internal object FrameWords {
         .map { it.value }
         .filter { code ->
             code.any { it.isDigit() }
-        }
-        .toList()
+        }.toList()
 
-    private fun isInitials(word: String): Boolean =
-        word.length == INITIALS && word.all { it.isUpperCase() }
+    private fun isInitials(word: String): Boolean = word.length == INITIALS && word.all { it.isUpperCase() }
 
     /** The numbers [text] writes, as written: a number names a note only exactly, "47" is no "470". */
     fun numbersOf(text: String): Set<String> = NUMBER
@@ -113,7 +107,7 @@ internal object FrameWords {
      * no "planta".
      */
     fun isSame(one: String, other: String): Boolean {
-        if (!isAlike(one = one, other = other)) return false
+        if (!isAlike(one, other)) return false
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one
         return longer == shorter || longer.removePrefix(prefix = shorter) in ENDINGS
     }
@@ -140,18 +134,18 @@ internal object FrameWords {
         val isLong =
             shorter.length >= LONG &&
                 isInflection &&
-                longer.startsWith(prefix = shorter)
+                longer.startsWith(shorter)
 
         return isLong || (shorter.length >= NAME && isPlural)
     }
 
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
-    private val FULL_NAME = Regex(pattern = "\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})+")
-    private val CODE = Regex(pattern = "[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*")
-    private val NUMBER = Regex(pattern = "(?<![\\p{L}\\p{N}])\\p{N}+(?![\\p{L}\\p{N}])")
+    private val WORD = Regex("[\\p{L}\\p{N}]+")
+    private val FULL_NAME = Regex("\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})+")
+    private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*")
+    private val NUMBER = Regex("(?<![\\p{L}\\p{N}])\\p{N}+(?![\\p{L}\\p{N}])")
 
     private val NOTE_WORDS = setOf("note", "nota")
-    private val SPACES = Regex(pattern = "\\s+")
+    private val SPACES = Regex("\\s+")
 
     private const val LONG = 4
     private const val NAME = 3

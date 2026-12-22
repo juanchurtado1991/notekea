@@ -30,19 +30,19 @@ internal fun ChatNotePlace(
     modifier: Modifier = Modifier
 ) {
     val labels = NotekeaFolderLabels(
-        label = replyString(resource = Res.string.chat_action_in),
-        root = replyString(resource = Res.string.chat_action_root),
-        newFolder = replyString(resource = Res.string.chat_action_new_folder),
-        inside = replyString(resource = Res.string.chat_action_inside),
-        name = replyString(resource = Res.string.chat_action_folder_name)
+        replyString(Res.string.chat_action_in),
+        replyString(Res.string.chat_action_root),
+        replyString(Res.string.chat_action_new_folder),
+        replyString(Res.string.chat_action_inside),
+        replyString(Res.string.chat_action_folder_name)
     )
 
     NotekeaFolderPicker(
-        folder = folder.value,
-        folders = folders.map { it.value },
-        labels = labels,
-        onChoose = { onChoose(RelativePath(value = it)) },
-        modifier = modifier
+        folder.value,
+        folders.map { it.value },
+        labels,
+        { onChoose(RelativePath(it)) },
+        modifier
     )
 }
 
@@ -51,9 +51,9 @@ internal fun ChatNotePlace(
 private fun ChatNotePlacePreview() {
     NotekeaPreviewThemes {
         ChatNotePlace(
-            folder = RelativePath(value = "Projects"),
-            folders = listOf(RelativePath.ROOT, RelativePath(value = "Projects")),
-            onChoose = {}
+            RelativePath("Projects"),
+            listOf(RelativePath.ROOT, RelativePath("Projects")),
+            {}
         )
     }
 }

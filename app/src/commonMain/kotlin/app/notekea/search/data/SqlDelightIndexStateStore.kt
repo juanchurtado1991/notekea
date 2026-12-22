@@ -20,28 +20,28 @@ class SqlDelightIndexStateStore(
     database: NotekeaDatabase,
     private val dispatchers: AppDispatchers
 ) : IndexStateStore {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val queries = database.noteIndexStateQueries
 
     override suspend fun read(vaultPath: String): List<IndexedNote> = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
-        guarded(fallback = emptyList()) {
+        guarded(emptyList()) {
             queries
                 .selectStates(vault = vaultPath)
                 .executeAsList()
                 .map { row ->
                     IndexedNote(
-                        file = NoteFile(
-                            path = RelativePath(value = row.path),
-                            size = row.size,
-                            modifiedAt = row.modified_at?.let {
-                                Instant.fromEpochMilliseconds(epochMilliseconds = it)
+                        NoteFile(
+                            RelativePath(row.path),
+                            row.size,
+                            row.modified_at?.let {
+                                Instant.fromEpochMilliseconds(it)
                             }
                         ),
-                        contentHash = row.content_hash,
-                        version = row.version,
-                        skipReason = SkipReason.entries.find { it.name == row.skip_reason }
+                        row.content_hash,
+                        row.version,
+                        SkipReason.entries.find { it.name == row.skip_reason }
                     )
                 }
         }
@@ -50,16 +50,16 @@ class SqlDelightIndexStateStore(
     override suspend fun save(
         vaultPath: String,
         note: IndexedNote
-    ) = withContext(context = dispatchers.io) {
-        guarded<Unit>(fallback = Unit) {
+    ) = withContext(dispatchers.io) {
+        guarded<Unit>(Unit) {
             queries.upsertState(
-                vault = vaultPath,
-                path = note.file.path.value,
-                content_hash = note.contentHash,
-                size = note.file.size,
-                modified_at = note.file.modifiedAt?.toEpochMilliseconds(),
-                version = note.version,
-                skip_reason = note.skipReason?.name
+                vaultPath,
+                note.file.path.value,
+                note.contentHash,
+                note.file.size,
+                note.file.modifiedAt?.toEpochMilliseconds(),
+                note.version,
+                note.skipReason?.name
             )
         }
     }
@@ -67,13 +67,13 @@ class SqlDelightIndexStateStore(
     override suspend fun delete(
         vaultPath: String,
         path: RelativePath
-    ) = withContext(context = dispatchers.io) {
-        guarded<Unit>(fallback = Unit) { queries.deleteState(vault = vaultPath, path = path.value) }
+    ) = withContext(dispatchers.io) {
+        guarded<Unit>(Unit) { queries.deleteState(vaultPath, path.value) }
     }
 
-    override suspend fun clear(vaultPath: String): Boolean = withContext(context = dispatchers.io) {
-        guarded(fallback = false) {
-            queries.deleteVault(vault = vaultPath)
+    override suspend fun clear(vaultPath: String): Boolean = withContext(dispatchers.io) {
+        guarded(false) {
+            queries.deleteVault(vaultPath)
             true
         }
     }
@@ -81,8 +81,8 @@ class SqlDelightIndexStateStore(
     private fun <T> guarded(fallback: T, block: () -> T): T = try {
         block()
     } catch (exception: Exception) {
-        if (!isDatabaseFailure(exception = exception)) throw exception
-        logger.w(throwable = exception) { FAILED_MESSAGE }
+        if (!isDatabaseFailure(exception)) throw exception
+        logger.w(exception) { FAILED_MESSAGE }
         fallback
     }
 

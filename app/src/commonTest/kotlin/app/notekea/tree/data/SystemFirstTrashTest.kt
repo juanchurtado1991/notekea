@@ -17,47 +17,47 @@ class SystemFirstTrashTest {
     private val systemTrashRequests = mutableListOf<String>()
 
     @Test
-    fun `the system trash is used when it takes the entry`() = runTest(context = testDispatcher) {
-        val outcome = trash(systemTrashAccepts = true).moveToTrash(vaultPath = VAULT, path = NOTE)
+    fun `the system trash is used when it takes the entry`() = runTest(testDispatcher) {
+        val outcome = trash(systemTrashAccepts = true).moveToTrash(VAULT, NOTE)
 
         assertEquals(
-            expected = Outcome.Success(value = TrashLocation.SYSTEM_TRASH),
-            actual = outcome
+            Outcome.Success(TrashLocation.SYSTEM_TRASH),
+            outcome
         )
 
         assertEquals(
-            expected = listOf(listOf("$VAULT/${NOTE.value}"), emptyList()),
-            actual = listOf(systemTrashRequests, vaultTrash.trashed.map { it.value })
+            listOf(listOf("$VAULT/${NOTE.value}"), emptyList()),
+            listOf(systemTrashRequests, vaultTrash.trashed.map { it.value })
         )
     }
 
     @Test
     fun `the vault trash folder takes over when the system trash refuses`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        vaultTrash.outcome = Outcome.Failure(error = NotesError.EntryMissing(path = NOTE.value))
+        vaultTrash.outcome = Outcome.Failure(NotesError.EntryMissing(NOTE.value))
 
-        val outcome = trash(systemTrashAccepts = false).moveToTrash(vaultPath = VAULT, path = NOTE)
+        val outcome = trash(systemTrashAccepts = false).moveToTrash(VAULT, NOTE)
 
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.EntryMissing(path = NOTE.value)),
-            actual = outcome
+            Outcome.Failure(NotesError.EntryMissing(NOTE.value)),
+            outcome
         )
 
-        assertEquals(expected = listOf(NOTE), actual = vaultTrash.trashed)
+        assertEquals(listOf(NOTE), vaultTrash.trashed)
     }
 
     private fun trash(systemTrashAccepts: Boolean): SystemFirstTrash = SystemFirstTrash(
-        moveToSystemTrash = { path ->
+        { path ->
             systemTrashRequests += path
             systemTrashAccepts
         },
-        vaultTrash = vaultTrash,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        vaultTrash,
+        FakeAppDispatchers(testDispatcher)
     )
 
     companion object {
         private const val VAULT = "/home/ana/Notes"
-        private val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        private val NOTE = RelativePath("Recipes/Arepas.md")
     }
 }

@@ -62,37 +62,37 @@ internal fun ChartToolbar(
 ) {
     val history: @Composable () -> Unit = {
         NotekeaIconButton(
-            icon = NotekeaIcons.Undo,
-            label = stringResource(resource = Res.string.chart_undo),
-            onClick = onUndo
+            NotekeaIcons.Undo,
+            stringResource(Res.string.chart_undo),
+            onUndo
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Redo,
-            label = stringResource(resource = Res.string.chart_redo),
-            onClick = onRedo
+            NotekeaIcons.Redo,
+            stringResource(Res.string.chart_redo),
+            onRedo
         )
     }
 
     val chosen: @Composable () -> Unit = {
-        ShapeMenu(onReshape = onReshape)
+        ShapeMenu(onReshape)
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Duplicate,
-            label = stringResource(resource = Res.string.chart_duplicate),
-            onClick = onDuplicate
+            NotekeaIcons.Duplicate,
+            stringResource(Res.string.chart_duplicate),
+            onDuplicate
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Delete,
-            label = stringResource(resource = Res.string.chart_delete),
-            onClick = onDelete
+            NotekeaIcons.Delete,
+            stringResource(Res.string.chart_delete),
+            onDelete
         )
     }
 
-    val paint: @Composable () -> Unit = { Swatches(painted = painted, onPaint = onPaint) }
+    val paint: @Composable () -> Unit = { Swatches(painted, onPaint) }
     val groups = if (isChoosing) listOf(history, paint, chosen) else listOf(history)
-    NotekeaFloatingBar(groups = groups, modifier = modifier)
+    NotekeaFloatingBar(groups, modifier)
 }
 
 // No color, then the six of JSON Canvas, each named and the boxes' own shown chosen.
@@ -102,13 +102,13 @@ private fun Swatches(painted: String?, onPaint: (String?) -> Unit) {
     val swatches = listOf<Pair<String?, Color>>(null to colors.surface) + CanvasColors.presets
 
     swatches.forEach { (written, color) ->
-        val label = stringResource(resource = colorLabelOf(written = written))
+        val label = stringResource(colorLabelOf(written))
         val isChosen = written == painted
         val ring = if (isChosen) colors.tertiary else colors.outline
         val width = if (isChosen) CHOSEN_BORDER_DP.dp else NotekeaDimensions.BorderWidth
 
         Box(
-            modifier = Modifier
+            Modifier
                 .size(size = SWATCH_DP.dp)
                 .clip(shape = CircleShape)
                 .background(color = color)
@@ -133,15 +133,15 @@ private fun colorLabelOf(written: String?): StringResource = when (written) {
 private fun ShapeMenu(onReshape: (ChartShape) -> Unit) {
     val items = placedShapes.map { shape ->
         NotekeaMenuItem(
-            label = stringResource(resource = shapeLabelOf(shape = shape)),
-            onClick = { onReshape(shape) }
+            stringResource(shapeLabelOf(shape)),
+            { onReshape(shape) }
         )
     }
 
     NotekeaMenuButton(
-        icon = NotekeaIcons.Shapes,
-        label = stringResource(resource = Res.string.chart_shape),
-        sections = listOf(items)
+        NotekeaIcons.Shapes,
+        stringResource(Res.string.chart_shape),
+        listOf(items)
     )
 }
 
@@ -150,14 +150,14 @@ private fun ShapeMenu(onReshape: (ChartShape) -> Unit) {
 private fun ChartToolbarPreview() {
     NotekeaPreviewThemes {
         ChartToolbar(
-            isChoosing = true,
-            onUndo = {},
-            onRedo = {},
-            onPaint = {},
-            onReshape = {},
-            onDuplicate = {},
-            onDelete = {},
-            painted = "4"
+            true,
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            "4"
         )
     }
 }

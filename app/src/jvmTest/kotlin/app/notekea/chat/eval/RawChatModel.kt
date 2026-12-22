@@ -51,8 +51,7 @@ class RawChatModel(
                 .put(
                     "role",
                     it.role.name.lowercase()
-                )
-                .put("content", it.text)
+                ).put("content", it.text)
         }
 
         body
@@ -66,10 +65,10 @@ class RawChatModel(
         body.request()
 
         return try {
-            read(reply = json.readTree(model.handleChatCompletions(body.toString())))
+            read(json.readTree(model.handleChatCompletions(body.toString())))
         } catch (exception: RuntimeException) {
             RawReply(
-                text = "FAILED: ${exception.message.orEmpty().take(n = FAILURE_SHOWN)}",
+                "FAILED: ${exception.message.orEmpty().take(FAILURE_SHOWN)}",
                 isFailed = true
             )
         }
@@ -90,22 +89,22 @@ class RawChatModel(
         val call = message.at("/tool_calls/0/function")
 
         return RawReply(
-            text = message.path("content").asText().trim(),
-            tool = call
+            message.path("content").asText().trim(),
+            call
                 .path("name")
                 .asText()
                 .ifEmpty { null },
-            arguments = call
+            call
                 .path("arguments")
                 .asText()
                 .ifEmpty { null }
-                ?.let { parsed(text = it) },
-            calls = message.path("tool_calls").size(),
-            promptTokens = reply.at("/usage/prompt_tokens").asInt(),
-            cachedTokens = reply.at("/timings/cache_n").asInt(),
-            writtenTokens = reply.at("/usage/completion_tokens").asInt(),
-            millis = TIMES.sumOf { reply.at(it).asDouble() }.toLong(),
-            isFailed = message.isMissingNode
+                ?.let { parsed(it) },
+            message.path("tool_calls").size(),
+            reply.at("/usage/prompt_tokens").asInt(),
+            reply.at("/timings/cache_n").asInt(),
+            reply.at("/usage/completion_tokens").asInt(),
+            TIMES.sumOf { reply.at(it).asDouble() }.toLong(),
+            message.isMissingNode
         )
     }
 

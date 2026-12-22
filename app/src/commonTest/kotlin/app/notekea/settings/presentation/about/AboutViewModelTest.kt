@@ -19,52 +19,59 @@ class AboutViewModelTest : ViewModelTestBase() {
     @Test
     fun `Copy diagnostics says so when they cannot be copied`() = runTest(testDispatcher) {
         val viewModel = AboutViewModel(
-            getDiagnostics = GetDiagnosticsUseCase(
-                systemEnvironment = FakeSystemEnvironment(
-                    operatingSystemName = "Linux",
-                    userHome = "/home/ana"
+            GetDiagnosticsUseCase(
+                FakeSystemEnvironment(
+                    "Linux",
+                    "/home/ana"
                 ),
-                logStore = FakeLogStore(lines = emptyList())
+                FakeLogStore(emptyList())
             ),
-            clipboard = object : TextClipboard {
+            object : TextClipboard {
                 override fun copy(text: String): Unit = error("bug")
             }
         )
 
-        viewModel.onIntent(intent = AboutIntent.OnCopyDiagnostics)
+        viewModel.onIntent(AboutIntent.OnCopyDiagnostics)
         advanceUntilIdle()
 
-        assertEquals(expected = AboutState(hasCopyFailed = true), actual = viewModel.state.value)
+        assertEquals(AboutState(hasCopyFailed = true), viewModel.state.value)
     }
 
     @Test
     fun `Copy diagnostics puts them on the clipboard and says it did`() = runTest(testDispatcher) {
         val viewModel = AboutViewModel(
-            getDiagnostics = GetDiagnosticsUseCase(
-                systemEnvironment = FakeSystemEnvironment(
-                    operatingSystemName = "Linux",
-                    userHome = "/home/ana"
+            GetDiagnosticsUseCase(
+                FakeSystemEnvironment(
+                    "Linux",
+                    "/home/ana"
                 ),
-                logStore = FakeLogStore(
-                    lines = listOf("I VaultTreeViewModel: Vault tree loaded: 30 notes")
+                FakeLogStore(
+                    listOf("I VaultTreeViewModel: Vault tree loaded: 30 notes")
                 )
             ),
-            clipboard = clipboard
+            clipboard
         )
 
-        viewModel.onIntent(intent = AboutIntent.OnCopyDiagnostics)
+        viewModel.onIntent(AboutIntent.OnCopyDiagnostics)
         advanceUntilIdle()
 
-        assertEquals(expected = true, actual = viewModel.state.value.isDiagnosticsCopied)
+        assertEquals(true, viewModel.state.value.isDiagnosticsCopied)
 
         assertEquals(
-            expected = "Notekea diagnostics",
-            actual = clipboard.copied.single().lines().first()
+            "Notekea diagnostics",
+            clipboard.copied
+                .single()
+                .lines()
+                .first()
         )
 
         assertEquals(
-            expected = "I VaultTreeViewModel: Vault tree loaded: 30 notes",
-            actual = clipboard.copied.single().trimEnd().lines().last()
+            "I VaultTreeViewModel: Vault tree loaded: 30 notes",
+            clipboard.copied
+                .single()
+                .trimEnd()
+                .lines()
+                .last()
         )
     }
 }

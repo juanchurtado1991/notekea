@@ -40,30 +40,30 @@ fun NotekeaBadgeNotice(
     onAction: () -> Unit = {}
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(all = NotekeaDimensions.SpacingL),
-        verticalArrangement = Arrangement.spacedBy(
-            space = NotekeaDimensions.SpacingM,
-            alignment = Alignment.CenterVertically
+        modifier.fillMaxSize().padding(NotekeaDimensions.SpacingL),
+        Arrangement.spacedBy(
+            NotekeaDimensions.SpacingM,
+            Alignment.CenterVertically
         ),
-        horizontalAlignment = Alignment.CenterHorizontally
+        Alignment.CenterHorizontally
     ) {
-        Badge(icon = icon)
+        Badge(icon)
 
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
 
         Text(
-            text = message,
+            message,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
-        actionLabel?.let { NotekeaButton(text = it, onClick = onAction) }
+        actionLabel?.let { NotekeaButton(it, onAction) }
     }
 }
 
@@ -71,17 +71,17 @@ fun NotekeaBadgeNotice(
 @Composable
 private fun Badge(icon: ImageVector) {
     Box(
-        modifier = Modifier
+        Modifier
             .size(size = BADGE_DP.dp)
             .background(
-                color = MaterialTheme.colorScheme.primary.copy(alpha = BADGE_ALPHA),
-                shape = CircleShape
+                MaterialTheme.colorScheme.primary.copy(BADGE_ALPHA),
+                CircleShape
             ),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
+            icon,
+            null,
             tint = MaterialTheme.colorScheme.primary
         )
     }
@@ -92,11 +92,11 @@ private fun Badge(icon: ImageVector) {
 private fun NotekeaBadgeNoticePreview() {
     NotekeaPreviewThemes {
         NotekeaBadgeNotice(
-            icon = NotekeaIcons.ChatModel,
-            title = "No AI model yet",
-            message = "Download a model in Settings to chat with your notes.",
-            modifier = Modifier.size(300.dp, 260.dp),
-            actionLabel = "Choose a model"
+            NotekeaIcons.ChatModel,
+            "No AI model yet",
+            "Download a model in Settings to chat with your notes.",
+            Modifier.size(300.dp, 260.dp),
+            "Choose a model"
         )
     }
 }

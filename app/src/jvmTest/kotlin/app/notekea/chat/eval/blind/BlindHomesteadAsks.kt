@@ -6,80 +6,80 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindHomesteadAsks {
     val all = listOf(
         ask(
-            task = "set Daisy's status to dry",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("nubian", "alpine")
+            "set Daisy's status to dry",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("nubian", "alpine")
         ),
         ask(
-            task = "add to Tom's note that he prefers texts after 6pm",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("harlan", "briggs")
+            "add to Tom's note that he prefers texts after 6pm",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("harlan", "briggs")
         ),
         ask(
-            task = "add zip ties to my supplies list",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("animal", "garden")
+            "add zip ties to my supplies list",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("animal", "garden")
         ),
         ask(
-            task = "move the vet appointment to the 20th",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("rufus")
+            "move the vet appointment to the 20th",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("rufus")
         ),
         ask(
-            task = "mark the seed order as received",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("ridgeline", "bluegrass")
+            "mark the seed order as received",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("ridgeline", "bluegrass")
         ),
         ask(
-            task = "add a task to Daisy's note: trim her hooves saturday",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("nubian", "alpine")
+            "add a task to Daisy's note: trim her hooves saturday",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("nubian", "alpine")
         ),
         ask(
-            task = "mark the IOU as paid",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("carla", "pete")
+            "mark the IOU as paid",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("carla", "pete")
         ),
         ask(
-            task = "mark the hay delivery paid",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user")
+            "mark the hay delivery paid",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user")
         ),
         answer(
-            task = "how much do I owe Tom for hay?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much do I owe Tom for hay?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("490")
         ),
         change(
-            task = "move Rufus's vet appointment to December 4, same time",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Rufus", "10:15")
+            "move Rufus's vet appointment to December 4, same time",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Rufus", "10:15")
         ),
         change(
-            task = "add zip ties to the garden supplies list",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("zip ties", "garden")
+            "add zip ties to the garden supplies list",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_task", "propose"),
+            listOf("zip ties", "garden")
         ),
         change(
-            task = "the bluegrass seed order came today, mark it received",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("bluegrass", "received")
+            "the bluegrass seed order came today, mark it received",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("bluegrass", "received")
         ),
         answer(
-            task = "how much milk did both Daisys give together in october?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much milk did both Daisys give together in october?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("275.5")
         )
     )

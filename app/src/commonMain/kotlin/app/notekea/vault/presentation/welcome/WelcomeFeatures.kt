@@ -37,28 +37,28 @@ private val FEATURES = listOf(
 @Composable
 internal fun WelcomeFeatures(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
-        FEATURES.forEach { (icon, title) -> Feature(icon = icon, title = title) }
+        FEATURES.forEach { (icon, title) -> Feature(icon, title) }
     }
 }
 
 @Composable
 private fun Feature(icon: ImageVector, title: StringResource) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Text(
-            text = stringResource(resource = title),
+            stringResource(title),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -68,5 +68,5 @@ private fun Feature(icon: ImageVector, title: StringResource) {
 @Preview
 @Composable
 private fun WelcomeFeaturesPreview() {
-    NotekeaPreviewThemes { WelcomeFeatures(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) }
+    NotekeaPreviewThemes { WelcomeFeatures(Modifier.width(PREVIEW_WIDTH_DP.dp)) }
 }

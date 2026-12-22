@@ -9,8 +9,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The turn's steps kept in SQLite (`docs/agent-step-memory.md`): a full-text table in memory, never in a file, as it
- * only holds what a turn found while it runs; ranked by BM25 against what the task needs, in a table of its own.
+ * The turn's steps kept in SQLite (`docs/agent-loop.md`, "A memory of the turn's steps"): a full-text table in memory,
+ * never in a file, as it only holds what a turn found while it runs; ranked by BM25 against what the task needs, in a
+ * table of its own.
  */
 class SqliteStepMemory : StepMemory {
     private val lock = Mutex()
@@ -20,10 +21,10 @@ class SqliteStepMemory : StepMemory {
     private val tables = mutableMapOf<String, SqlDriver>()
 
     override suspend fun keep(space: String, entry: Int, chunks: List<String>) = lock.withLock {
-        val driver = tables.getOrPut(key = space) { newTable() }
+        val driver = tables.getOrPut(space) { newTable() }
 
         chunks.forEachIndexed { index, text ->
-            driver.execute(identifier = null, sql = INSERT, parameters = 3) {
+            driver.execute(null, INSERT, 3) {
                 bindLong(0, entry.toLong())
                 bindLong(1, index.toLong())
                 bindString(2, text)
@@ -37,43 +38,42 @@ class SqliteStepMemory : StepMemory {
         entries: Set<Int>,
         most: Int
     ): List<StepChunk> = lock.withLock {
-        val match = matchOf(need = need) ?: return@withLock emptyList()
+        val match = matchOf(need) ?: return@withLock emptyList()
         val driver = tables[space] ?: return@withLock emptyList()
 
         val found = driver
             .executeQuery(
-                identifier = null,
-                sql = RANKED,
-                mapper = { cursor ->
+                null,
+                RANKED,
+                { cursor ->
                     val rows = mutableListOf<StepChunk>()
 
                     while (cursor.next().value) {
                         rows += StepChunk(
-                            entry = cursor.getLong(0)?.toInt() ?: 0,
-                            chunk = cursor.getLong(1)?.toInt() ?: 0
+                            cursor.getLong(0)?.toInt() ?: 0,
+                            cursor.getLong(1)?.toInt() ?: 0
                         )
                     }
 
-                    QueryResult.Value(value = rows)
+                    QueryResult.Value(rows)
                 },
-                parameters = 1
+                1
             ) { bindString(0, match) }
             .value
 
         found
             .filter {
                 it.entry in entries
-            }
-            .take(n = most)
+            }.take(most)
     }
 
     override suspend fun forget(space: String) = lock.withLock {
-        tables.remove(key = space)?.close()
+        tables.remove(space)?.close()
         Unit
     }
 
     private fun newTable(): SqlDriver = JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY).also {
-        it.execute(identifier = null, sql = CREATE, parameters = 0)
+        it.execute(null, CREATE, 0)
     }
 
     // The need's words, any of them, a long one by its start: "memorizar" also matches "memorizing" and "memorize".
@@ -82,29 +82,61 @@ class SqliteStepMemory : StepMemory {
         .map { it.value }
         .filter {
             it.length >= SHORTEST_WORD && it !in COMMON
-        }
-        .distinct()
+        }.distinct()
         .joinToString(separator = " OR ") { word ->
-            if (word.length > LONG_WORD) "\"${word.dropLast(n = 2)}\"*" else "\"$word\""
-        }
-        .ifEmpty { null }
+            if (word.length > LONG_WORD) "\"${word.dropLast(2)}\"*" else "\"$word\""
+        }.ifEmpty { null }
 
     private companion object {
         const val SHORTEST_WORD = 3
         const val LONG_WORD = 6
 
-        val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+        val WORD = Regex("[\\p{L}\\p{N}]+")
 
         // Words that say what to do with what is found, not what it is about.
         val COMMON = setOf(
-            "the", "and", "for", "with", "what", "how", "make", "write", "note", "notes", "find", "look", "about",
-            "into", "from", "that", "this", "these", "them", "add", "my", "una", "las", "los", "del", "con", "que",
-            "para", "como", "cómo", "hazme", "haz", "nota", "notas", "busca", "sobre", "mis", "tus"
+            "the",
+            "and",
+            "for",
+            "with",
+            "what",
+            "how",
+            "make",
+            "write",
+            "note",
+            "notes",
+            "find",
+            "look",
+            "about",
+            "into",
+            "from",
+            "that",
+            "this",
+            "these",
+            "them",
+            "add",
+            "my",
+            "una",
+            "las",
+            "los",
+            "del",
+            "con",
+            "que",
+            "para",
+            "como",
+            "cómo",
+            "hazme",
+            "haz",
+            "nota",
+            "notas",
+            "busca",
+            "sobre",
+            "mis",
+            "tus"
         )
 
-        const val CREATE =
-            "CREATE VIRTUAL TABLE step_chunk USING fts5(entry UNINDEXED, chunk UNINDEXED, text, " +
-                "tokenize = 'unicode61 remove_diacritics 2')"
+        const val CREATE = "CREATE VIRTUAL TABLE step_chunk USING fts5(entry UNINDEXED, chunk UNINDEXED, text, " +
+            "tokenize = 'unicode61 remove_diacritics 2')"
 
         const val INSERT = "INSERT INTO step_chunk (entry, chunk, text) VALUES (?, ?, ?)"
 

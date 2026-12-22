@@ -15,9 +15,8 @@ object WebHost {
         .substringAfter(delimiter = "://")
         .takeWhile {
             it !in ENDS
-        }
-        .substringAfterLast(delimiter = '@')
+        }.substringAfterLast(delimiter = '@')
         .substringBefore(delimiter = ':')
         .lowercase()
-        .removePrefix(prefix = "www.")
+        .removePrefix("www.")
 }

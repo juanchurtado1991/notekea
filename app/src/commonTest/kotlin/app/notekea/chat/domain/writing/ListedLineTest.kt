@@ -16,10 +16,10 @@ class ListedLineTest {
             "- Hyperion\n\n$link" to "- Dune\n- Sapiens",
             "The hotel is Hotel Baixa" to "- [ ] Book the flights\n- [ ] Find a flat",
             "Sow them ^sow\n\n$link" to "- Dune\n- Sapiens"
-        ).map { (text, body) -> ListedLine.of(text = text, body = body) }
+        ).map { (text, body) -> ListedLine.of(text, body) }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- Hyperion",
                 "- [ ] Hyperion ($link)",
                 "3. Rest it",
@@ -27,7 +27,7 @@ class ListedLineTest {
                 "- The hotel is Hotel Baixa",
                 "Sow them ^sow\n\n$link"
             ),
-            actual = written
+            written
         )
     }
 
@@ -37,12 +37,12 @@ class ListedLineTest {
         // Ten digits make no list item, as CommonMark reads it (LineMarks): that list is a paragraph.
         val written =
             listOf("9. Mix\n10. Fold", "99999998. Mix\n99999999. Fold", "9999999998. Mix\n9999999999. Fold").map {
-                ListedLine.of(text = "Rest it", body = it)
+                ListedLine.of("Rest it", it)
             }
 
         assertEquals(
-            expected = listOf("11. Rest it", "100000000. Rest it", "Rest it"),
-            actual = written
+            listOf("11. Rest it", "100000000. Rest it", "Rest it"),
+            written
         )
     }
 
@@ -62,8 +62,8 @@ class ListedLineTest {
         )
 
         assertEquals(
-            expected = kept.map { it.first },
-            actual = kept.map { (text, body) -> ListedLine.of(text = text, body = body) }
+            kept.map { it.first },
+            kept.map { (text, body) -> ListedLine.of(text, body) }
         )
     }
 
@@ -79,16 +79,16 @@ class ListedLineTest {
             boxed to reading,
             books to "- Dune\n- Sapiens",
             books to "- [ ] Book the flights\n- [ ] Find a flat"
-        ).map { (text, body) -> ListedLine.of(text = text, body = body) }
+        ).map { (text, body) -> ListedLine.of(text, body) }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- [ ] Digital Minimalism (2019)\n- [ ] Slow Productivity (2024)",
                 boxed,
                 books,
                 books
             ),
-            actual = written
+            written
         )
     }
 
@@ -98,8 +98,8 @@ class ListedLineTest {
         val remark = "- Ana recommended it."
 
         assertEquals(
-            expected = remark,
-            actual = ListedLine.of(text = remark, body = "- [ ] [[Dune]]\n- [x] [[Sapiens]]")
+            remark,
+            ListedLine.of(remark, "- [ ] [[Dune]]\n- [x] [[Sapiens]]")
         )
     }
 }

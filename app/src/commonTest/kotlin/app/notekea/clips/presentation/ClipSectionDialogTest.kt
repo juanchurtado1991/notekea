@@ -40,7 +40,7 @@ import kotlin.time.Instant
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClipSectionDialogTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine().apply {
-        readiness = Outcome.Failure(error = LlmError.NoModel)
+        readiness = Outcome.Failure(LlmError.NoModel)
     }
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
@@ -55,71 +55,71 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     )
 
     private val clip = ClipWebPageUseCase(
-        fetcher = { url ->
+        { url ->
             Outcome.Success(
-                value = FetchedPage(
-                    url = url,
-                    html = pages[url].orEmpty()
+                FetchedPage(
+                    url,
+                    pages[url].orEmpty()
                 )
             )
         },
-        extractor = { page ->
+        { page ->
             Outcome.Success(
-                value = Article(
-                    title = page
+                Article(
+                    page
                         .url
                         .substringAfterLast(delimiter = '/')
                         .replaceFirstChar { it.uppercase() },
-                    paragraphs = listOf("About ${page.url}.")
+                    listOf("About ${page.url}.")
                 )
             )
         },
-        llmEngine = engine,
-        supportCheck = SupportCheck(llmEngine = engine)
+        engine,
+        SupportCheck(engine)
     )
 
     private val attachments = FakeAttachmentStore()
 
     private fun viewModel() = ClipViewModel(
-        vaultPath = VAULT,
-        clipWebPage = clip,
-        findSection = FindSectionUseCase(fetcher = { url ->
+        VAULT,
+        clip,
+        FindSectionUseCase({ url ->
             if (isOffline) {
-                Outcome.Failure(error = ClipError.Offline)
+                Outcome.Failure(ClipError.Offline)
             } else {
                 Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
             }
         }),
-        clipSection = ClipSectionUseCase(clipWebPage = clip),
-        describeSection = DescribeSectionUseCase(llmEngine = engine),
-        updateWebSources = UpdateWebSourcesUseCase(
-            clipWebPage = clip,
-            findSection = FindSectionUseCase(fetcher = { url ->
+        ClipSectionUseCase(clip),
+        DescribeSectionUseCase(engine),
+        UpdateWebSourcesUseCase(
+            clip,
+            FindSectionUseCase({ url ->
                 Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
             }),
-            attachmentStore = attachments,
-            noteContentStore = store,
-            noteFileOperations = files
+            attachments,
+            store,
+            files
         ),
-        webClipWriter = WebClipWriter(noteFileOperations = files, noteContentStore = store),
-        localCalendar = FakeLocalCalendar(),
-        clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z")),
+        WebClipWriter(files, store),
+        FakeLocalCalendar(),
+        FakeClock(Instant.parse("2026-11-11T09:00:00Z")),
         // Never due, and its next look never comes in a test's time.
-        automatic = AutomaticWebUpdate(
-            preferences = FakeAppPreferencesStore(),
-            log = FakeWebUpdateLog(),
-            clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z")),
-            localCalendar = FakeLocalCalendar(),
-            pause = Duration.INFINITE
+        AutomaticWebUpdate(
+            FakeAppPreferencesStore(),
+            FakeWebUpdateLog(),
+            FakeClock(Instant.parse("2026-11-11T09:00:00Z")),
+            FakeLocalCalendar(),
+            Duration.INFINITE
         )
     )
 
     private fun kotlinx.coroutines.test.TestScope.asked(
         viewModel: ClipViewModel = viewModel()
     ): ClipViewModel {
-        viewModel.onIntent(intent = ClipIntent.OnOpen)
-        viewModel.onIntent(intent = ClipIntent.OnUrlChange(url = URL))
-        viewModel.onIntent(intent = ClipIntent.OnClip)
+        viewModel.onIntent(ClipIntent.OnOpen)
+        viewModel.onIntent(ClipIntent.OnUrlChange(URL))
+        viewModel.onIntent(ClipIntent.OnClip)
         advanceUntilIdle()
         return viewModel
     }
@@ -130,8 +130,8 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             val state = asked().state.value
 
             assertEquals(
-                expected = listOf<Any?>(true, 2, PREFIX, emptyMap<Any, Any>()),
-                actual = listOf(
+                listOf<Any?>(true, 2, PREFIX, emptyMap<Any, Any>()),
+                listOf(
                     state.isAsking,
                     state.section?.urls?.size,
                     state.section?.prefix,
@@ -143,18 +143,18 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     @Test
     fun `only this page writes one note, the page and its links write a folder with the page as its index`() =
         runTest(testDispatcher) {
-            asked().onIntent(intent = ClipIntent.OnClipPage)
+            asked().onIntent(ClipIntent.OnClipPage)
             advanceUntilIdle()
 
             val alone = store.texts.keys.map { it.value }
 
             store.texts.clear()
             files.existing.clear()
-            asked().onIntent(intent = ClipIntent.OnClipSection)
+            asked().onIntent(ClipIntent.OnClipSection)
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     listOf("web sources/Introduction.md"),
                     listOf(
                         "web sources/Introduction.md",
@@ -162,7 +162,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                         "web sources/introduction/Datadog.md"
                     )
                 ),
-                actual = listOf(
+                listOf(
                     alone,
                     store.texts.keys.map { it.value }
                 )
@@ -174,19 +174,19 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     @Test
     fun `a page clipped again, and its section, take the next name free as a new note does`() =
         runTest(testDispatcher) {
-            asked().onIntent(intent = ClipIntent.OnClipPage)
+            asked().onIntent(ClipIntent.OnClipPage)
             advanceUntilIdle()
-            asked().onIntent(intent = ClipIntent.OnClipSection)
+            asked().onIntent(ClipIntent.OnClipSection)
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     "web sources/Introduction.md",
                     "web sources/Introduction 1.md",
                     "web sources/introduction 1/Axiom.md",
                     "web sources/introduction 1/Datadog.md"
                 ),
-                actual = store.texts.keys.map { it.value }
+                store.texts.keys.map { it.value }
             )
         }
 
@@ -194,18 +194,18 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     @Test
     fun `a note the vault refuses is said in the dialog, which stays open, and no empty note is left`() =
         runTest(testDispatcher) {
-            val note = RelativePath(value = "web sources/Introduction.md")
+            val note = RelativePath("web sources/Introduction.md")
             val viewModel = asked()
 
             store.refused += note
-            viewModel.onIntent(intent = ClipIntent.OnClipPage)
+            viewModel.onIntent(ClipIntent.OnClipPage)
             advanceUntilIdle()
 
             val state = viewModel.state.value
 
             assertEquals(
-                expected = listOf(true, true, false, false),
-                actual = listOf(
+                listOf(true, true, false, false),
+                listOf(
                     state.hasWriteFailed,
                     state.isOpen,
                     state.isBusy,
@@ -221,52 +221,51 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         val viewModel = asked()
 
         isOffline = true
-        viewModel.onIntent(intent = ClipIntent.OnClipDeep(levels = 3))
+        viewModel.onIntent(ClipIntent.OnClipDeep(3))
         advanceUntilIdle()
         isOffline = false
-        asked(viewModel = viewModel).onIntent(intent = ClipIntent.OnClipSection)
+        asked(viewModel = viewModel).onIntent(ClipIntent.OnClipSection)
         advanceUntilIdle()
 
-        val index = store.texts.getValue(RelativePath(value = "web sources/Introduction.md"))
+        val index = store.texts.getValue(RelativePath("web sources/Introduction.md"))
 
         assertEquals(
-            expected = false,
-            actual = "levels:" in index
+            false,
+            "levels:" in index
         )
     }
 
     // The code review of 2026-11-22: a section with a page the vault refused was opened on notes left empty.
     @Test
-    fun `a section with a note the vault refuses is said in the dialog instead of opened`() =
-        runTest(testDispatcher) {
-            val viewModel = asked()
+    fun `a section with a note the vault refuses is said in the dialog instead of opened`() = runTest(testDispatcher) {
+        val viewModel = asked()
 
-            store.refused += RelativePath(value = "web sources/introduction/Axiom.md")
-            viewModel.onIntent(intent = ClipIntent.OnClipSection)
-            advanceUntilIdle()
+        store.refused += RelativePath("web sources/introduction/Axiom.md")
+        viewModel.onIntent(ClipIntent.OnClipSection)
+        advanceUntilIdle()
 
-            val state = viewModel.state.value
+        val state = viewModel.state.value
 
-            assertEquals(
-                expected = listOf(true, true, false),
-                actual = listOf(
-                    state.hasWriteFailed,
-                    state.isOpen,
-                    state.isBusy
-                )
+        assertEquals(
+            listOf(true, true, false),
+            listOf(
+                state.hasWriteFailed,
+                state.isOpen,
+                state.isBusy
             )
-        }
+        )
+    }
 
     // The code review of 2026-11-22: an update that threw left its dialog on "Looking at the notes…" for good.
     @Test
     fun `an update that breaks is shown as failed in its dialog`() = runTest(testDispatcher) {
         val viewModel = viewModel()
 
-        attachments.contents[RelativePath(value = "web sources/Old.md")] = ByteArray(size = 0)
+        attachments.contents[RelativePath("web sources/Old.md")] = ByteArray(0)
         store.onRead = { error("The disk broke") }
 
         viewModel.onIntent(
-            intent = ClipIntent.OnUpdate(path = WebSourcesFolder.PATH, isShown = true)
+            ClipIntent.OnUpdate(WebSourcesFolder.PATH, true)
         )
 
         advanceUntilIdle()
@@ -274,8 +273,8 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         val state = viewModel.state.value
 
         assertEquals(
-            expected = listOf<Any?>(true, true, null),
-            actual = listOf(
+            listOf<Any?>(true, true, null),
+            listOf(
                 state.hasUpdateFailed,
                 state.isUpdateShown,
                 state.update
@@ -285,29 +284,28 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
     // The code review of 2026-11-22: the update named the notes it rewrote only, so unsaved edits undid it.
     @Test
-    fun `an update tells the editors the text each rewritten note had before`() =
-        runTest(testDispatcher) {
-            val note = RelativePath(value = "web sources/Axiom.md")
-            val viewModel = viewModel()
-            val effects = mutableListOf<ClipEffect>()
+    fun `an update tells the editors the text each rewritten note had before`() = runTest(testDispatcher) {
+        val note = RelativePath("web sources/Axiom.md")
+        val viewModel = viewModel()
+        val effects = mutableListOf<ClipEffect>()
 
-            val collector = launch {
-                viewModel.effects.collect { effects += it }
-            }
-
-            store.texts[note] = CLIPPED
-            attachments.contents[note] = ByteArray(size = 0)
-            viewModel.onIntent(intent = ClipIntent.OnUpdate(path = note))
-            advanceUntilIdle()
-            collector.cancel()
-
-            assertEquals(
-                expected = listOf<ClipEffect>(
-                    ClipEffect.Rewritten(originals = mapOf(note to CLIPPED))
-                ),
-                actual = effects
-            )
+        val collector = launch {
+            viewModel.effects.collect { effects += it }
         }
+
+        store.texts[note] = CLIPPED
+        attachments.contents[note] = ByteArray(0)
+        viewModel.onIntent(ClipIntent.OnUpdate(note))
+        advanceUntilIdle()
+        collector.cancel()
+
+        assertEquals(
+            listOf<ClipEffect>(
+                ClipEffect.Rewritten(mapOf(note to CLIPPED))
+            ),
+            effects
+        )
+    }
 
     private companion object {
         const val VAULT = "/vault"

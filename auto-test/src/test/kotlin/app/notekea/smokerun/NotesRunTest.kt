@@ -20,75 +20,73 @@ import kotlin.test.Test
 class NotesRunTest {
     @Test
     fun `a search inside the notes finds the ones that mention a word`() = smokeRun(
-        name = "search"
+        "search"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        pressShortcut(key = Key.F, withShift = true)
+        pressShortcut(Key.F, true)
 
-        waitForText(text = SEARCH_PLACEHOLDER)
+        waitForText(SEARCH_PLACEHOLDER)
 
         onNode(
-            matcher = hasSetTextAction() and hasText(text = SEARCH_PLACEHOLDER)
-        ).performTextInput(text = TOMATOES)
+            matcher = hasSetTextAction() and hasText(SEARCH_PLACEHOLDER)
+        ).performTextInput(TOMATOES)
 
-        waitForText(text = GARDEN_PLAN)
-        waitForText(text = TOMATO_SOUP)
+        waitForText(GARDEN_PLAN)
+        waitForText(TOMATO_SOUP)
     }
 
     @Test
     fun `pictures, files and a missing file show in the note`() = smokeRun(
-        name = "attachments"
+        "attachments"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-        openNote(name = IMAGES_AND_FILES, shownText = MENU_PDF)
-        scrollToText(text = MISSING_FILE)
+        openVault(app, SAMPLE_VAULT, HOME)
+        openNote(IMAGES_AND_FILES, MENU_PDF)
+        scrollToText(MISSING_FILE)
     }
 
     @Test
     fun `today makes today's daily note in the vault's daily notes folder`() = smokeRun(
-        name = "daily-notes"
+        "daily-notes"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        onNode(matcher = hasContentDescription(value = TODAY)).performClick()
+        onNode(hasContentDescription(TODAY)).performClick()
 
         waitUntil(timeoutMillis = WAIT_MILLIS) {
             File(
-                app.vaultPath(name = SAMPLE_VAULT),
+                app.vaultPath(SAMPLE_VAULT),
                 DAILY_FOLDER + LocalDate.now() + MARKDOWN
             ).exists()
         }
     }
 
     @Test
-    fun `the template picker lists the vault's templates`() = smokeRun(name = "templates") { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
-        pressShortcut(key = Key.T)
-        waitForText(text = TEMPLATE_PLACEHOLDER)
-        waitForText(text = MEETING)
+    fun `the template picker lists the vault's templates`() = smokeRun("templates") { app ->
+        openVault(app, SAMPLE_VAULT, HOME)
+        openNote(PANCAKES, PANCAKES_TEXT)
+        pressShortcut(Key.T)
+        waitForText(TEMPLATE_PLACEHOLDER)
+        waitForText(MEETING)
     }
 
     @Test
-    fun `properties of every type show under the title`() = smokeRun(name = "properties") { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-        openNote(name = PROPERTIES, shownText = PROPERTIES_TEXT)
-        listOf(STATUS, COUNT, DUE).forEach { waitForText(text = it) }
+    fun `properties of every type show under the title`() = smokeRun("properties") { app ->
+        openVault(app, SAMPLE_VAULT, HOME)
+        openNote(PROPERTIES, PROPERTIES_TEXT)
+        listOf(STATUS, COUNT, DUE).forEach { waitForText(it) }
     }
 
     @Test
-    fun `embeds nest, stop where they come back around and say when a note is missing`() =
-        smokeRun(name = "embeds") { app ->
-            openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-            openNote(name = EMBEDS, shownText = SECTION)
-            scrollToText(text = CIRCULAR)
-            scrollToText(text = MISSING_NOTE)
-        }
+    fun `embeds nest, stop where they come back around and say when a note is missing`() = smokeRun("embeds") { app ->
+        openVault(app, SAMPLE_VAULT, HOME)
+        openNote(EMBEDS, SECTION)
+        scrollToText(CIRCULAR)
+        scrollToText(MISSING_NOTE)
+    }
 
     companion object {
-        private const val CIRCULAR =
-            "Circular embed: this note is already shown above, so it stops here."
+        private const val CIRCULAR = "Circular embed: this note is already shown above, so it stops here."
         private const val COUNT = "count"
         private const val DAILY_FOLDER = "Journal/Daily/"
         private const val DUE = "due"

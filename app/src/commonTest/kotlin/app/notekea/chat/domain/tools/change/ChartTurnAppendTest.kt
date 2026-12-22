@@ -16,19 +16,19 @@ import kotlin.test.assertEquals
 class ChartTurnAppendTest {
     private suspend fun addedOf(text: String): Int {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Recipes/Arepas.md")),
-            task = "agrégale al gráfico un paso para servirlas con queso",
-            openNote = null,
+            VAULT,
+            listOf(entry("Recipes/Arepas.md")),
+            "agrégale al gráfico un paso para servirlas con queso",
+            null,
             skill = BuiltInSkills.all.first { it.name == "flowchart" }
         )
 
         ChangeTools.append.run(
-            call = ToolCall(
-                name = ChangeTools.append.name,
-                arguments = mapOf("note" to "Recipes/Arepas", "text" to text)
+            ToolCall(
+                ChangeTools.append.name,
+                mapOf("note" to "Recipes/Arepas", "text" to text)
             ),
-            context = context
+            context
         )
 
         return context.work.changes.size
@@ -37,11 +37,11 @@ class ChartTurnAppendTest {
     @Test
     fun `a chart's turn appends the chart's embed, never a step of it`() = runTest {
         assertEquals(
-            expected = listOf(0, 0, 1),
-            actual = listOf(
-                addedOf(text = "Serve with cheese."),
-                addedOf(text = "Serve with cheese.\n![[Cómo preparar Arepas.canvas]]"),
-                addedOf(text = "![[Cómo preparar Arepas.canvas]]")
+            listOf(0, 0, 1),
+            listOf(
+                addedOf("Serve with cheese."),
+                addedOf("Serve with cheese.\n![[Cómo preparar Arepas.canvas]]"),
+                addedOf("![[Cómo preparar Arepas.canvas]]")
             )
         )
     }

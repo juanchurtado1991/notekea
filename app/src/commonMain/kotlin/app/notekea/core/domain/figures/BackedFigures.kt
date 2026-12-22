@@ -6,11 +6,11 @@ package app.notekea.core.domain.figures
  * are left out: a right total would be taken for a made-up one and written out of the note.
  */
 internal object BackedFigures {
-    private val FIGURE = Regex(pattern = "\\d[\\d.,]*")
+    private val FIGURE = Regex("\\d[\\d.,]*")
     private const val MIN_DIGITS = 2
 
     fun missingIn(text: String, sources: List<String>): List<String> {
-        val held = sources.flatMap { FigureValues.allIn(text = it) }
+        val held = sources.flatMap { FigureValues.allIn(it) }
 
         return text
             .lines()
@@ -20,10 +20,8 @@ internal object BackedFigures {
                     .map { it.value.trimEnd('.', ',') }
                     .filter { figure ->
                         figure.count { it.isDigit() } >= MIN_DIGITS
-                    }
-                    .filterNot { isBacked(it, line, text, sources, held) }
-            }
-            .distinct()
+                    }.filterNot { isBacked(it, line, text, sources, held) }
+            }.distinct()
     }
 
     // A mark that is no value ("12.03.2026", a version) is backed where a note writes it so.
@@ -34,19 +32,19 @@ internal object BackedFigures {
         sources: List<String>,
         held: List<Double>
     ): Boolean {
-        val value = FigureValues.valueOf(written = figure)
+        val value = FigureValues.valueOf(figure)
             ?: return sources.any {
                 figure in it
             }
 
         return WorkedFigures.isAmong(
-            value = value,
-            values = held
+            value,
+            held
         ) || WorkedFigures.isWorked(
-            value = value,
-            line = line,
-            text = text,
-            held = held
+            value,
+            line,
+            text,
+            held
         )
     }
 }

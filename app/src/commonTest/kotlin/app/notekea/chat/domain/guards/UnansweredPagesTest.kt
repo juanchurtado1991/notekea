@@ -27,25 +27,25 @@ import kotlin.test.assertEquals
 class UnansweredPagesTest {
     private val engine = FakeLlmEngine()
     private val pagesRead = mutableListOf<String>()
-    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WEB to listOf(
-                WebSearchTool { _, _ -> Outcome.Success(value = emptyList()) },
+                WebSearchTool { _, _ -> Outcome.Success(emptyList()) },
                 FetchTool(
-                    pageReader = { url ->
+                    { url ->
                         pagesRead += url
-                        Outcome.Success(value = if (url == CLUB) NEWS else DISTANCE)
+                        Outcome.Success(if (url == CLUB) NEWS else DISTANCE)
                     },
-                    pagePassages = pagePassagesOf(engine = engine)
+                    pagePassagesOf(engine)
                 ),
                 AnswerTool()
             )
         )
     )
 
-    private val turn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
+    private val turn = loopTurn(engine, cache, toolsets)
 
     // The model answers at each call; asked whether what was found answers, it says so once [answering] was read.
     // Nothing of a page read beside the one fetched is given here (its parts score under the gate): what the model
@@ -61,21 +61,21 @@ class UnansweredPagesTest {
             }
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
-                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"A marathon is long."}"""
-                asked.startsWith(prefix = ANSWERS) -> """{"holds":"${if (isRead) "all" else "nothing"}"}"""
+                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
+                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(CALLS) -> """{"tool":"answer","text":"A marathon is long."}"""
+                asked.startsWith(ANSWERS) -> """{"holds":"${if (isRead) "all" else "nothing"}"}"""
                 else -> DISTANCE
             }
         }
 
         val steps = turn(
-            task = task,
-            vaultPath = VAULT,
-            notes = emptyList(),
-            context = ActionContext(today = "2026-12-02", notes = emptyList()),
-            openNote = null
+            task,
+            VAULT,
+            emptyList(),
+            ActionContext("2026-12-02", notes = emptyList()),
+            null
         ).toList()
 
         val fetches = steps.filterIsInstance<AgentStep.Moving>().map { it.target }
@@ -84,44 +84,42 @@ class UnansweredPagesTest {
     }
 
     @Test
-    fun `an answer nothing read backs has the next page read, and is written once one answers`() =
-        runTest {
-            val (fetches, end) = run(
-                task = "how long is a marathon?\n\n$CLUB\n$RULES",
-                answering = DISTANCE
-            )
+    fun `an answer nothing read backs has the next page read, and is written once one answers`() = runTest {
+        val (fetches, end) = run(
+            "how long is a marathon?\n\n$CLUB\n$RULES",
+            DISTANCE
+        )
 
-            assertEquals(
-                expected = listOf(listOf(CLUB, RULES), "$DISTANCE ([athletics.example.org]($RULES))"),
-                actual = listOf(fetches, (end as? AgentStep.Finished)?.summary)
-            )
-        }
+        assertEquals(
+            listOf(listOf(CLUB, RULES), "$DISTANCE ([athletics.example.org]($RULES))"),
+            listOf(fetches, (end as? AgentStep.Finished)?.summary)
+        )
+    }
 
     @Test
     fun `an answer the page read backs leaves the other pages unread`() = runTest {
-        val (fetches, _) = run(task = "what is the club's news?\n\n$CLUB\n$RULES", answering = NEWS)
-        assertEquals(expected = listOf(CLUB), actual = fetches)
+        val (fetches, _) = run("what is the club's news?\n\n$CLUB\n$RULES", NEWS)
+        assertEquals(listOf(CLUB), fetches)
     }
 
     // The code review of 2026-12-03: past the turn's eighth page, each answer had a page fetched that was not read.
     @Test
-    fun `no page past the turn's reads is fetched for an answer, and the answer is written`() =
-        runTest {
-            val pages = (1..12).map { "https://club$it.example.org/news" }
+    fun `no page past the turn's reads is fetched for an answer, and the answer is written`() = runTest {
+        val pages = (1..12).map { "https://club$it.example.org/news" }
 
-            val (fetches, end) = run(
-                task = "how long is a marathon?\n\n${pages.joinToString(separator = "\n")}",
-                answering = "never read"
-            )
+        val (fetches, end) = run(
+            "how long is a marathon?\n\n${pages.joinToString("\n")}",
+            "never read"
+        )
 
-            assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(
-                    pagesRead.containsAll(elements = fetches),
-                    end is AgentStep.Finished
-                )
+        assertEquals(
+            listOf(true, true),
+            listOf(
+                pagesRead.containsAll(fetches),
+                end is AgentStep.Finished
             )
-        }
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

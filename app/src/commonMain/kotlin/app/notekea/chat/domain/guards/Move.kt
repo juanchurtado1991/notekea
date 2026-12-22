@@ -16,12 +16,12 @@ import app.notekea.chat.domain.tools.work.AskUserTool
  * it, null when several do.
  */
 internal enum class Move(val tool: String? = null) {
-    READ_NOTE(tool = ReadTool.NAME),
-    READ_PAGE(tool = FetchTool.NAME),
-    SEARCH_WEB(tool = WebSearchTool.NAME),
-    ASK(tool = AskUserTool.NAME),
-    ANSWER(tool = AnswerTool.NAME),
-    PROPOSE(tool = ProposeTool.NAME),
+    READ_NOTE(ReadTool.NAME),
+    READ_PAGE(FetchTool.NAME),
+    SEARCH_WEB(WebSearchTool.NAME),
+    ASK(AskUserTool.NAME),
+    ANSWER(AnswerTool.NAME),
+    PROPOSE(ProposeTool.NAME),
     CHANGE,
     OTHER_END,
     LOOK;

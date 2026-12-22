@@ -19,20 +19,20 @@ class SettingsActiveModelStore(
     private val dispatchers: AppDispatchers
 ) : ActiveModelStore {
     private val held = HeldSetting(
-        dispatchers = dispatchers,
-        read = { Kept(size = ModelSize.fromId(id = settings.getStringOrNull(key = ACTIVE_KEY))) },
-        write = ::write
+        dispatchers,
+        { Kept(ModelSize.fromId(settings.getStringOrNull(ACTIVE_KEY))) },
+        ::write
     )
 
     override fun observe(): Flow<ModelSize?> = held.observe().map { it.size }
 
-    override suspend fun save(size: ModelSize?) = held.save(value = Kept(size = size))
+    override suspend fun save(size: ModelSize?) = held.save(Kept(size))
 
     private fun write(kept: Kept) {
         if (kept.size == null) {
-            settings.remove(key = ACTIVE_KEY)
+            settings.remove(ACTIVE_KEY)
         } else {
-            settings.putString(key = ACTIVE_KEY, value = kept.size.id)
+            settings.putString(ACTIVE_KEY, kept.size.id)
         }
     }
 

@@ -14,44 +14,44 @@ class SettingsSuggestionMarksStoreTest {
     private val dispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsSuggestionMarksStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher)
+        settings,
+        FakeAppDispatchers(dispatcher)
     )
 
     // The code review of 2026-12-20 (X10): no mark left wrote an empty text, kept for good.
     @Test
     fun `no mark left leaves nothing kept`() = runTest(dispatcher) {
-        store.write(vaultPath = "/notes", marks = SuggestionMarks(dismissed = setOf("link|A.md|b")))
-        store.write(vaultPath = "/notes", marks = SuggestionMarks())
+        store.write("/notes", SuggestionMarks(setOf("link|A.md|b")))
+        store.write("/notes", SuggestionMarks())
 
-        assertEquals(expected = emptySet(), actual = settings.keys)
+        assertEquals(emptySet(), settings.keys)
 
         assertEquals(
-            expected = SuggestionMarks(),
-            actual = store.read(vaultPath = "/notes")
+            SuggestionMarks(),
+            store.read("/notes")
         )
     }
 
     @Test
     fun `marks are read back as written, and another vault has none`() = runTest(dispatcher) {
         val marks = SuggestionMarks(
-            dismissed = setOf("link|Recipes/Arepas.md|hogao"),
-            snoozed = mapOf(
+            setOf("link|Recipes/Arepas.md|hogao"),
+            mapOf(
                 "date|Home/Contract.md|2026-12-20" to CalendarDate(
-                    year = 2026,
-                    month = 12,
-                    day = 12
+                    2026,
+                    12,
+                    12
                 )
             )
         )
 
-        store.write(vaultPath = "/vaults/one", marks = marks)
+        store.write("/vaults/one", marks)
 
         assertEquals(
-            expected = listOf(marks, SuggestionMarks()),
-            actual = listOf(
-                store.read(vaultPath = "/vaults/one"),
-                store.read(vaultPath = "/vaults/two")
+            listOf(marks, SuggestionMarks()),
+            listOf(
+                store.read("/vaults/one"),
+                store.read("/vaults/two")
             )
         )
     }

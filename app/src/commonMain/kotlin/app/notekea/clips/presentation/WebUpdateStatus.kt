@@ -18,13 +18,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun WebUpdateStatus(state: ClipState, onIntent: (ClipIntent) -> Unit) {
     val reading = state.update as? UpdateStep.Reading ?: return
-    val total = reading.total.coerceAtLeast(minimumValue = 1)
+    val total = reading.total.coerceAtLeast(1)
 
     NotekeaStatusLabel(
-        text = stringResource(Res.string.clip_update_status, reading.done + 1, total),
-        tooltip = stringResource(resource = Res.string.clip_update_status_tooltip),
+        stringResource(Res.string.clip_update_status, reading.done + 1, total),
+        tooltip = stringResource(Res.string.clip_update_status_tooltip),
         onClick = { onIntent(ClipIntent.OnUpdateShow) },
-        leading = { NotekeaStatusRing(fraction = reading.done.toFloat() / total) }
+        leading = { NotekeaStatusRing(reading.done.toFloat() / total) }
     )
 }
 
@@ -33,14 +33,14 @@ fun WebUpdateStatus(state: ClipState, onIntent: (ClipIntent) -> Unit) {
 private fun WebUpdateStatusPreview() {
     NotekeaPreviewThemes {
         WebUpdateStatus(
-            state = ClipState(
+            ClipState(
                 update = UpdateStep.Reading(
-                    done = 11,
-                    total = 45,
-                    url = "https://developer.android.com/develop/ui"
+                    11,
+                    45,
+                    "https://developer.android.com/develop/ui"
                 )
             ),
-            onIntent = {}
+            {}
         )
     }
 }

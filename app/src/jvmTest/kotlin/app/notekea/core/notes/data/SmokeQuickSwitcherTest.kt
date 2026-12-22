@@ -29,133 +29,133 @@ import kotlin.test.assertEquals
  */
 class SmokeQuickSwitcherTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val naturalNames = NaturalNameComparator()
     private val searchNotes = SearchNotesUseCase(
-        fuzzyMatcher = FuzzyMatcher(),
-        naturalNameComparator = naturalNames
+        FuzzyMatcher(),
+        naturalNames
     )
     private val searchContent = SearchNoteContentUseCase(
-        noteTextCache = NoteTextCache(
-            contentStore = OkioNoteContentStore(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers,
-                attributes = NioNoteFileAttributes()
+        NoteTextCache(
+            OkioNoteContentStore(
+                FileSystem.SYSTEM,
+                dispatchers,
+                NioNoteFileAttributes()
             )
         ),
-        naturalNameComparator = naturalNames,
-        markdownLineStripper = MarkdownLineStripper(),
-        dispatchers = dispatchers
+        naturalNames,
+        MarkdownLineStripper(),
+        dispatchers
     )
 
     @Test
     fun `1_6-01 typing are puts Arepas first, its first letters highlighted`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        val first = searchNotes(notes = loadNotes(), query = "are").first()
+        val first = searchNotes(loadNotes(), "are").first()
 
         assertEquals(
-            expected = Triple(AREPAS, NoteMatchField.NAME, listOf(0..2)),
-            actual = Triple(first.note.file.path.value, first.field, first.ranges)
+            Triple(AREPAS, NoteMatchField.NAME, listOf(0..2)),
+            Triple(first.note.file.path.value, first.field, first.ranges)
         )
     }
 
     @Test
     fun `1_6-02 an alias finds its note and accents are ignored`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val notes = loadNotes()
 
-        val alias = searchNotes(notes = notes, query = "corn cakes").first()
+        val alias = searchNotes(notes, "corn cakes").first()
 
         assertEquals(
-            expected = Triple(AREPAS, "Corn cakes", NoteMatchField.ALIAS),
-            actual = Triple(alias.note.file.path.value, alias.text, alias.field)
+            Triple(AREPAS, "Corn cakes", NoteMatchField.ALIAS),
+            Triple(alias.note.file.path.value, alias.text, alias.field)
         )
 
         assertEquals(
-            expected = CAFE,
-            actual = searchNotes(notes = notes, query = "cafe").first().note.file.path.value
-        )
-    }
-
-    @Test
-    fun `1_6-03 a search with a slash matches the path`() = runTest(context = testDispatcher) {
-        val first = searchNotes(notes = loadNotes(), query = "gard/tom").first()
-
-        assertEquals(
-            expected = Triple(TOMATO_PLAN, NoteMatchField.PATH, "Projects/Garden/Tomato plan"),
-            actual = Triple(first.note.file.path.value, first.field, first.text)
+            CAFE,
+            searchNotes(notes, "cafe")
+                .first()
+                .note.file.path.value
         )
     }
 
     @Test
-    fun `1_6-04 content search finds the word inside longer words, most matches first, lines as plain text`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val results = searchContent(VAULT, loadNotes(), "tomato")
+    fun `1_6-03 a search with a slash matches the path`() = runTest(testDispatcher) {
+        val first = searchNotes(loadNotes(), "gard/tom").first()
 
-            assertEquals(
-                expected = listOf(
-                    Triple(
-                        JOURNAL_20,
-                        2,
-                        "Planted the last tomato seedlings; notes in Tomato plan. Cooked " +
-                            "Arepas for dinner, the cheese ones were best."
-                    ),
-                    Triple(
-                        PASTA,
-                        1,
-                        "Add tomatoes, cooked borlotti beans and stock; simmer 20 minutes."
-                    ),
-                    Triple(TOMATO_PLAN, 1, "Tomato plan")
+        assertEquals(
+            Triple(TOMATO_PLAN, NoteMatchField.PATH, "Projects/Garden/Tomato plan"),
+            Triple(first.note.file.path.value, first.field, first.text)
+        )
+    }
+
+    @Test
+    fun `1_6-04 content search finds the word inside longer words, most matches first, lines as plain text`() = runTest(
+        testDispatcher
+    ) {
+        val results = searchContent(VAULT, loadNotes(), "tomato")
+
+        assertEquals(
+            listOf(
+                Triple(
+                    JOURNAL_20,
+                    2,
+                    "Planted the last tomato seedlings; notes in Tomato plan. Cooked " +
+                        "Arepas for dinner, the cheese ones were best."
                 ),
-                actual = results.map { Triple(it.note.file.path.value, it.matchCount, it.snippet) }
-            )
-        }
+                Triple(
+                    PASTA,
+                    1,
+                    "Add tomatoes, cooked borlotti beans and stock; simmer 20 minutes."
+                ),
+                Triple(TOMATO_PLAN, 1, "Tomato plan")
+            ),
+            results.map { Triple(it.note.file.path.value, it.matchCount, it.snippet) }
+        )
+    }
 
     @Test
     fun `1_6-05 a tag finds frontmatter tags and nested tags, not other tags`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val results = searchContent(VAULT, loadNotes(), "#recipe")
 
         assertEquals(
-            expected = listOf(AREPAS to null, CAFE to "#recipe/drinks", PASTA to "#recipe"),
-            actual = results.map {
+            listOf(AREPAS to null, CAFE to "#recipe/drinks", PASTA to "#recipe"),
+            results.map {
                 it.note.file.path.value to it.snippet
             }
         )
     }
 
     @Test
-    fun `1_6-07 the travel tag finds the note tagged in its frontmatter and the journal entry`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val results = searchContent(VAULT, loadNotes(), "#travel")
+    fun `1_6-07 the travel tag finds the note tagged in its frontmatter and the journal entry`() = runTest(
+        testDispatcher
+    ) {
+        val results = searchContent(VAULT, loadNotes(), "#travel")
 
-            assertEquals(
-                expected = listOf(JOURNAL_21 to "#journal #travel", LISBON to null),
-                actual = results.map {
-                    it.note.file.path.value to it.snippet
-                }
-            )
-        }
+        assertEquals(
+            listOf(JOURNAL_21 to "#journal #travel", LISBON to null),
+            results.map {
+                it.note.file.path.value to it.snippet
+            }
+        )
+    }
 
     private suspend fun loadNotes(): Collection<NoteEntry> {
         val observeVaultTree = ObserveVaultTreeUseCase(
-            noteScanner = OkioNoteScanner(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+            OkioNoteScanner(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            noteMetadataReader = OkioNoteMetadataReader(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+            OkioNoteMetadataReader(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            fileWatcher = FakeFileWatcher(),
-            noteMetadataCache = FakeNoteMetadataCache()
+            FakeFileWatcher(),
+            FakeNoteMetadataCache()
         )
 
         return (observeVaultTree(vaultPath = VAULT).first() as Outcome.Success).value.notes.values

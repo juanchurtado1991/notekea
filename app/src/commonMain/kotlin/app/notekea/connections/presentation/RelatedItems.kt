@@ -51,28 +51,28 @@ fun LazyListScope.relatedItems(
 ) {
     if (!state.isShown) return
 
-    item(key = HEADER_ITEM, contentType = HEADER_ITEM) {
+    item(HEADER_ITEM, HEADER_ITEM) {
         page {
             ConnectionsHeader(
-                title = stringResource(resource = Res.string.connections_related),
-                count = state.related.size.takeIf { it > 0 }
+                stringResource(Res.string.connections_related),
+                state.related.size.takeIf { it > 0 }
             )
 
-            errorText(error = state.error)?.let { ConnectionsMuted(text = it) }
+            errorText(state.error)?.let { ConnectionsMuted(it) }
         }
     }
 
     items(
-        items = state.related,
-        key = {
+        state.related,
+        {
             RELATED_PREFIX + it.path.value
         },
-        contentType = { RELATED_ITEM }
+        { RELATED_ITEM }
     ) {
-        page { RelatedRow(note = it, actions = actions) }
+        page { RelatedRow(it, actions) }
     }
 
-    linkedItems(state = state, onIntent = onIntent, actions = actions, page = page)
+    linkedItems(state, onIntent, actions, page)
 }
 
 /** Why the related notes cannot show: the search model or the index failed. */
@@ -91,31 +91,31 @@ private fun RelatedRow(note: RelatedNote, actions: ConnectionActions) {
     val insertLink = stringResource(Res.string.related_insert_link)
 
     ConnectionMenu(
-        onOpen = { actions.onOpen(path) },
-        onOpenBeside = { actions.onOpenBeside(path) }
+        { actions.onOpen(path) },
+        { actions.onOpenBeside(path) }
     ) {
         NotekeaPassageRow(
-            title = path.nameWithoutExtension,
-            subtitle = folderOf(path = path),
-            text = note.snippet.text,
-            highlights = note.snippet.keywords,
-            icon = looks.iconOf(path = path.value),
-            onClick = { actions.onOpen(path) },
+            path.nameWithoutExtension,
+            folderOf(path),
+            note.snippet.text,
+            note.snippet.keywords,
+            looks.iconOf(path.value),
+            { actions.onOpen(path) },
             accessibilityActions = listOf(
-                connectionAction(label = beside) { actions.onOpenBeside(path) },
-                connectionAction(label = insertLink) { actions.onInsertLink(path) }
+                connectionAction(beside) { actions.onOpenBeside(path) },
+                connectionAction(insertLink) { actions.onInsertLink(path) }
             )
         ) {
             NotekeaIconButton(
-                icon = NotekeaIcons.SidePanel,
-                label = beside,
-                onClick = { actions.onOpenBeside(path) }
+                NotekeaIcons.SidePanel,
+                beside,
+                { actions.onOpenBeside(path) }
             )
 
             NotekeaIconButton(
-                icon = NotekeaIcons.NoteLink,
-                label = insertLink,
-                onClick = { actions.onInsertLink(path) }
+                NotekeaIcons.NoteLink,
+                insertLink,
+                { actions.onInsertLink(path) }
             )
         }
     }
@@ -130,10 +130,10 @@ private fun LazyListScope.linkedItems(
 ) {
     if (state.linked.isEmpty()) return
 
-    item(key = LINKED_HEADER_ITEM, contentType = LINKED_HEADER_ITEM) {
+    item(LINKED_HEADER_ITEM, LINKED_HEADER_ITEM) {
         page {
             ConnectionsHeader(
-                title = stringResource(Res.string.related_linked),
+                stringResource(Res.string.related_linked),
                 isOpen = state.isLinkedOpen,
                 onToggle = { onIntent(RelatedNotesIntent.OnLinkedToggle) },
                 count = state.linked.size
@@ -144,35 +144,34 @@ private fun LazyListScope.linkedItems(
     if (!state.isLinkedOpen) return
 
     items(
-        items = state.linked,
-        key = {
+        state.linked,
+        {
             LINKED_KEY_PREFIX + it.value
         },
-        contentType = { LINKED_ITEM }
+        { LINKED_ITEM }
     ) { path ->
-        page { LinkedRow(path = path, actions = actions) }
+        page { LinkedRow(path, actions) }
     }
 }
 
 @Composable
 private fun LinkedRow(path: RelativePath, actions: ConnectionActions) {
     ConnectionMenu(
-        onOpen = { actions.onOpen(path) },
-        onOpenBeside = { actions.onOpenBeside(path) }
+        { actions.onOpen(path) },
+        { actions.onOpenBeside(path) }
     ) {
         Text(
-            text = path.nameWithoutExtension,
-            modifier = Modifier
+            path.nameWithoutExtension,
+            Modifier
                 .fillMaxWidth()
                 .focusBorder(
                     color = MaterialTheme.colorScheme.primary,
                     shape = MaterialTheme.shapes.small
-                )
-                .clickable(role = Role.Button) { actions.onOpen(path) }
+                ).clickable(role = Role.Button) { actions.onOpen(path) }
                 .pointerHoverIcon(icon = PointerIcon.Hand)
                 .padding(
-                    horizontal = NotekeaDimensions.SpacingM,
-                    vertical = NotekeaDimensions.SpacingXs
+                    NotekeaDimensions.SpacingM,
+                    NotekeaDimensions.SpacingXs
                 ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface
@@ -184,30 +183,30 @@ private fun LinkedRow(path: RelativePath, actions: ConnectionActions) {
 @Composable
 private fun RelatedItemsPreview() {
     val snippet = PassageSnippet(
-        text = PREVIEW_TEXT,
-        highlight = 0..PREVIEW_TEXT.lastIndex
+        PREVIEW_TEXT,
+        0..PREVIEW_TEXT.lastIndex
     )
 
     val state = RelatedNotesState(
         related = listOf(
-            RelatedNote(path = RelativePath(value = PREVIEW_NOTE), score = 1f, snippet = snippet)
+            RelatedNote(RelativePath(PREVIEW_NOTE), 1f, snippet)
         ),
-        linked = listOf(RelativePath(value = PREVIEW_LINKED)),
+        linked = listOf(RelativePath(PREVIEW_LINKED)),
         isIndexReady = true
     )
 
     NotekeaPreviewThemes {
-        LazyColumn(modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)) {
+        LazyColumn(Modifier.height(PREVIEW_HEIGHT_DP.dp)) {
             relatedItems(
-                state = state,
-                onIntent = {},
-                actions = ConnectionActions(
-                    onOpen = {},
-                    onReveal = { _, _ -> },
-                    onOpenBeside = {},
-                    onInsertLink = {}
+                state,
+                {},
+                ConnectionActions(
+                    {},
+                    { _, _ -> },
+                    {},
+                    {}
                 ),
-                page = { it() }
+                { it() }
             )
         }
     }

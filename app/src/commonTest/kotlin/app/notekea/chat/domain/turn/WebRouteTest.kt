@@ -32,39 +32,39 @@ import kotlin.test.assertEquals
 class WebRouteTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
     private val searched = mutableListOf<String>()
 
     private val webSearch = WebSearchTool { query, _ ->
         searched += query
 
         Outcome.Success(
-            value = listOf(
+            listOf(
                 WebResult(
-                    title = "Courses",
-                    url = "https://www.coursera.org/time",
-                    snippet = "Time."
+                    "Courses",
+                    "https://www.coursera.org/time",
+                    "Time."
                 )
             )
         )
     }
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WEB to listOf(
                 webSearch,
                 FetchTool(
-                    pageReader = { Outcome.Success(value = "A page.") },
-                    pagePassages = pagePassagesOf(engine = engine)
+                    { Outcome.Success("A page.") },
+                    pagePassagesOf(engine)
                 ),
-                ReadTool(noteTextCache = cache),
+                ReadTool(cache),
                 ChangeTools.clip,
                 AskUserTool(),
                 ProposeTool(),
                 AnswerTool()
             ),
             WorkKind.WRITE to listOf(
-                ReadTool(noteTextCache = cache),
+                ReadTool(cache),
                 ChangeTools.writeNote,
                 AskUserTool(),
                 ProposeTool()
@@ -72,7 +72,7 @@ class WebRouteTest {
         )
     )
 
-    private val runTurn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
+    private val runTurn = loopTurn(engine, cache, toolsets)
 
     // The model makes [calls] in turn, then answers.
     private suspend fun run(
@@ -81,13 +81,13 @@ class WebRouteTest {
         calls: List<String>,
         paths: List<String> = emptyList()
     ): List<AgentStep> {
-        val left = ArrayDeque(elements = calls)
+        val left = ArrayDeque(calls)
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> {
+                asked.startsWith("You say how a request") -> {
                     """{"work":"$work","skill":"none"}"""
                 }
 
@@ -99,13 +99,13 @@ class WebRouteTest {
                 // The web's work is asked for in words here ("online", "search the web").
                 ReadingReply.ASKED in asked -> {
                     if (work == "web") {
-                        ReadingReply.webOf(messages = messages)
+                        ReadingReply.webOf(messages)
                     } else {
                         ReadingReply.of()
                     }
                 }
 
-                asked.startsWith(prefix = CALLS) -> {
+                asked.startsWith(CALLS) -> {
                     left.removeFirstOrNull() ?: ANSWER
                 }
 
@@ -116,91 +116,88 @@ class WebRouteTest {
         }
 
         return runTurn(
-            task = task,
-            vaultPath = VAULT,
-            notes = paths.map { entry(path = it) },
-            context = ActionContext(
-                today = "2026-12-01",
-                notes = paths.map { it.removeSuffix(suffix = ".md") }
+            task,
+            VAULT,
+            paths.map { entry(it) },
+            ActionContext(
+                "2026-12-01",
+                notes = paths.map { it.removeSuffix(".md") }
             ),
-            openNote = null
+            null
         ).toList()
     }
 
     private fun callPrompts(): List<String> = engine
         .generated
-        .filter { it.first().text.startsWith(prefix = CALLS) }
+        .filter { it.first().text.startsWith(CALLS) }
         .map { it.last().text }
 
     // The Costa Rica bug: told to ask where the person lives, the question was held as "never searched".
     @Test
-    fun `the question of where the person lives, asked for by the loop, is asked before the search`() =
-        runTest {
-            val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
+    fun `the question of where the person lives, asked for by the loop, is asked before the search`() = runTest {
+        val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
 
-            val steps = run(
-                task = "find where to buy a soil moisture sensor online",
-                work = "web",
-                calls = listOf(
-                    buy,
-                    """{"tool":"ask_user","question":"Which country?","options":["Costa Rica","Another"]}""",
-                    buy
-                )
+        val steps = run(
+            "find where to buy a soil moisture sensor online",
+            "web",
+            listOf(
+                buy,
+                """{"tool":"ask_user","question":"Which country?","options":["Costa Rica","Another"]}""",
+                buy
             )
+        )
 
-            assertEquals(
-                expected = listOf(true, emptyList<String>()),
-                actual = listOf(steps.last() is AgentStep.Asked, searched)
-            )
-        }
+        assertEquals(
+            listOf(true, emptyList<String>()),
+            listOf(steps.last() is AgentStep.Asked, searched)
+        )
+    }
 
     @Test
-    fun `a search beside the person's own note found is sent, as its query does not name the note`() =
-        runTest {
-            store.texts[RelativePath(value = "Personal/Weekly review.md")] = "# Weekly review"
+    fun `a search beside the person's own note found is sent, as its query does not name the note`() = runTest {
+        store.texts[RelativePath("Personal/Weekly review.md")] = "# Weekly review"
 
-            run(
-                task = "find my weekly review and search the web for courses on time management",
-                work = "web",
-                calls = listOf("""{"tool":"web_search","query":"time management courses"}"""),
-                paths = listOf("Personal/Weekly review.md")
-            )
+        run(
+            "find my weekly review and search the web for courses on time management",
+            "web",
+            listOf("""{"tool":"web_search","query":"time management courses"}"""),
+            listOf("Personal/Weekly review.md")
+        )
 
-            assertEquals(expected = listOf("time management courses"), actual = searched)
-        }
+        assertEquals(listOf("time management courses"), searched)
+    }
 
     @Test
-    fun `a note written from the notes is not given the web, nor held for never searching it`() =
-        runTest {
-            store.texts[RelativePath(value = "Learning/Online course.md")] = "# Online course\n\nWeek 1: Kotlin."
+    fun `a note written from the notes is not given the web, nor held for never searching it`() = runTest {
+        store.texts[RelativePath("Learning/Online course.md")] = "# Online course\n\nWeek 1: Kotlin."
 
-            run(
-                task = "summarize my online course notes in a new note",
-                work = "write",
-                calls = listOf(
-                    """{"tool":"write_note","title":"Course","notes":["Learning/Online course"],"text":"Sum."}""",
-                    """{"tool":"propose","summary":"Writes the summary."}"""
-                ),
-                paths = listOf("Learning/Online course.md")
-            )
+        run(
+            "summarize my online course notes in a new note",
+            "write",
+            listOf(
+                """{"tool":"write_note","title":"Course","notes":["Learning/Online course"],"text":"Sum."}""",
+                """{"tool":"propose","summary":"Writes the summary."}"""
+            ),
+            listOf("Learning/Online course.md")
+        )
 
-            val schema = engine
-                .options
-                .mapNotNull { it.jsonSchema }
-                .first {
-                    "\"tool\"" in it
+        val schema = engine
+            .options
+            .mapNotNull { it.jsonSchema }
+            .first {
+                "\"tool\"" in it
+            }
+
+        assertEquals(
+            listOf(false, false),
+            listOf(
+                WebSearchTool.NAME in schema,
+                callPrompts().any {
+                    "nothing was searched" in it
                 }
-
-            assertEquals(
-                expected = listOf(false, false),
-                actual = listOf(
-                    WebSearchTool.NAME in schema,
-                    callPrompts().any {
-                        "nothing was searched" in it
-                    }
-                )
             )
-        }
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

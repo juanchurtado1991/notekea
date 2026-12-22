@@ -15,13 +15,13 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
  */
 @Composable
 internal fun BoxScope.WithText(content: @Composable BoxScope.() -> Unit) {
-    SubcomposeLayout(modifier = Modifier.matchParentSize()) { constraints ->
+    SubcomposeLayout(Modifier.matchParentSize()) { constraints ->
         val placeables = subcompose(slotId = Unit) {
             Box(content = content)
-        }.map { it.measure(constraints = constraints) }
+        }.map { it.measure(constraints) }
 
-        layout(width = constraints.maxWidth, height = constraints.maxHeight) {
-            placeables.forEach { it.place(x = 0, y = 0) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeables.forEach { it.place(0, 0) }
         }
     }
 }
@@ -31,8 +31,8 @@ internal fun BoxScope.WithText(content: @Composable BoxScope.() -> Unit) {
 private fun WithTextPreview() {
     NotekeaPreviewThemes {
         Box {
-            Text(text = "A text")
-            WithText { Text(text = "_") }
+            Text("A text")
+            WithText { Text("_") }
         }
     }
 }

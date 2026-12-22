@@ -41,8 +41,8 @@ internal fun exam(
     vararg parts: List<AgentWideCase>,
     isSealed: Boolean = false
 ) = BlindExam(
-    id = id,
-    vault = vault,
-    cases = parts.toList().flatten(),
-    isSealed = isSealed
+    id,
+    vault,
+    parts.toList().flatten(),
+    isSealed
 )

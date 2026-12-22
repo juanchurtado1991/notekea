@@ -50,7 +50,7 @@ abstract class WorkspaceViewModelTestBase {
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(dispatcher = testDispatcher)
+        Dispatchers.setMain(testDispatcher)
     }
 
     @AfterTest
@@ -61,31 +61,30 @@ abstract class WorkspaceViewModelTestBase {
     protected val tree = listOf(AREPAS, WELCOME)
         .fold(initial = VaultTree.EMPTY) { tree, path ->
             tree.withNote(
-                note = NoteEntry(file = file(path = path.value), metadata = NoteMetadata.NONE)
+                NoteEntry(file(path.value), NoteMetadata.NONE)
             )
-        }
-        .withAttachment(file = file(path = PLATE.value))
-        .withAttachment(file = file(path = BROKEN.value))
+        }.withAttachment(file = file(PLATE.value))
+        .withAttachment(file(BROKEN.value))
 
     protected fun TestScope.started(isLoaded: Boolean = true): WorkspaceViewModel {
         val viewModel = WorkspaceViewModel(
-            vaultPath = VAULT,
-            tools = WorkspaceTools(
-                workspaceStore = workspaces,
-                getSidePanel = GetSidePanelUseCase(editorPreferencesStore = preferences),
-                saveSidePanel = SaveSidePanelUseCase(editorPreferencesStore = preferences),
-                getNoteCover = GetNoteCoverUseCase(
-                    noteContentStore = contents,
-                    vaultSettingsReader = FakeVaultSettingsReader()
+            VAULT,
+            WorkspaceTools(
+                workspaces,
+                GetSidePanelUseCase(preferences),
+                SaveSidePanelUseCase(preferences),
+                GetNoteCoverUseCase(
+                    contents,
+                    FakeVaultSettingsReader()
                 ),
-                attachmentStore = attachmentStore,
-                dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+                attachmentStore,
+                FakeAppDispatchers(testDispatcher)
             )
         )
 
         if (isLoaded) {
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnTreeChange(tree = tree, isLoaded = true)
+                WorkspaceIntent.OnTreeChange(tree, true)
             )
         }
 
@@ -96,19 +95,19 @@ abstract class WorkspaceViewModelTestBase {
     }
 
     protected fun runWorkspaceTest(body: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { body() }
 
     protected companion object {
         const val SLOW_SAVE_MILLIS = 1_000L
-        val COVER_SIZE = IntSize(width = 336, height = 252)
+        val COVER_SIZE = IntSize(336, 252)
         const val PNG_BASE64 =
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val BROKEN = RelativePath(value = "attachments/broken.png")
-        val GONE = RelativePath(value = "Gone.md")
-        val PLATE = RelativePath(value = "attachments/plate.png")
-        val RECIPES = RelativePath(value = "Recipes")
-        val WELCOME = RelativePath(value = "Welcome.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val BROKEN = RelativePath("attachments/broken.png")
+        val GONE = RelativePath("Gone.md")
+        val PLATE = RelativePath("attachments/plate.png")
+        val RECIPES = RelativePath("Recipes")
+        val WELCOME = RelativePath("Welcome.md")
     }
 }

@@ -25,197 +25,195 @@ class OkioNoteScannerTest {
 
     @Test
     fun `notes and folders are listed recursively with their size and date`() = runScannerTest {
-        writeNote(path = "Welcome.md")
-        writeNote(path = "Projects/Garden/Tomato plan.md")
-        writeNote(path = "Recipes/README.MD")
+        writeNote("Welcome.md")
+        writeNote("Projects/Garden/Tomato plan.md")
+        writeNote("Recipes/README.MD")
 
         assertEquals(
-            expected = Outcome.Success(
-                value = VaultListing(
-                    folders = paths("Projects", "Projects/Garden", "Recipes"),
-                    files = listOf(
+            Outcome.Success(
+                VaultListing(
+                    paths("Projects", "Projects/Garden", "Recipes"),
+                    listOf(
                         "Projects/Garden/Tomato plan.md",
                         "Recipes/README.MD",
                         "Welcome.md"
-                    ).map { expectedNoteFile(path = it) }
+                    ).map { expectedNoteFile(it) }
                 )
             ),
-            actual = sortedFiles(outcome = scanner().scan(vaultPath = VAULT))
+            sortedFiles(scanner().scan(VAULT))
         )
     }
 
     @Test
-    fun `hidden entries and links are skipped, other files listed apart, empty folders kept`() =
-        runScannerTest {
-            listOf(
-                ".obsidian/app.md",
-                ".trash/old.md",
-                "Ideas/.draft.md",
-                "attachments/shopping.txt"
-            ).forEach { writeNote(path = it) }
+    fun `hidden entries and links are skipped, other files listed apart, empty folders kept`() = runScannerTest {
+        listOf(
+            ".obsidian/app.md",
+            ".trash/old.md",
+            "Ideas/.draft.md",
+            "attachments/shopping.txt"
+        ).forEach { writeNote(it) }
 
-            fakeFileSystem.createDirectories(dir = vaultPath(path = "Empty"))
-            writeNote(path = "Ideas/Reading list.md")
+        fakeFileSystem.createDirectories(vaultPath("Empty"))
+        writeNote("Ideas/Reading list.md")
 
-            fakeFileSystem.createSymlink(
-                source = vaultPath(path = "Ideas/loop"),
-                target = VAULT.toPath()
-            )
+        fakeFileSystem.createSymlink(
+            vaultPath("Ideas/loop"),
+            VAULT.toPath()
+        )
 
-            fakeFileSystem.createSymlink(
-                source = vaultPath(path = "link.md"),
-                target = vaultPath(path = "Ideas/Reading list.md")
-            )
+        fakeFileSystem.createSymlink(
+            vaultPath("link.md"),
+            vaultPath("Ideas/Reading list.md")
+        )
 
-            assertEquals(
-                expected = Outcome.Success(
-                    value = VaultListing(
-                        folders = paths("Empty", "Ideas", "attachments"),
-                        files = listOf(expectedNoteFile(path = "Ideas/Reading list.md")),
-                        attachments = listOf(expectedNoteFile(path = "attachments/shopping.txt"))
-                    )
-                ),
-                actual = sortedFiles(outcome = scanner().scan(vaultPath = VAULT))
-            )
-        }
+        assertEquals(
+            Outcome.Success(
+                VaultListing(
+                    paths("Empty", "Ideas", "attachments"),
+                    listOf(expectedNoteFile("Ideas/Reading list.md")),
+                    listOf(expectedNoteFile("attachments/shopping.txt"))
+                )
+            ),
+            sortedFiles(scanner().scan(VAULT))
+        )
+    }
 
     @Test
     fun `a vault that is a symbolic link is followed`() = runScannerTest {
-        writeNote(path = "Welcome.md")
+        writeNote("Welcome.md")
 
         fakeFileSystem.createSymlink(
-            source = LINKED_VAULT.toPath(),
-            target = VAULT.toPath()
+            LINKED_VAULT.toPath(),
+            VAULT.toPath()
         )
 
         assertEquals(
-            expected = Outcome.Success(
-                value = VaultListing(
-                    folders = emptySet(),
-                    files = listOf(expectedNoteFile(path = "Welcome.md"))
+            Outcome.Success(
+                VaultListing(
+                    emptySet(),
+                    listOf(expectedNoteFile("Welcome.md"))
                 )
             ),
-            actual = scanner().scan(vaultPath = LINKED_VAULT)
+            scanner().scan(LINKED_VAULT)
         )
     }
 
     @Test
-    fun `a missing vault, a file or a dangling link is missing and an unreadable vault is denied`() =
-        runScannerTest {
-            writeNote(path = "Welcome.md")
+    fun `a missing vault, a file or a dangling link is missing and an unreadable vault is denied`() = runScannerTest {
+        writeNote("Welcome.md")
 
-            fakeFileSystem.createSymlink(
-                source = LINKED_VAULT.toPath(),
-                target = MISSING.toPath()
-            )
+        fakeFileSystem.createSymlink(
+            LINKED_VAULT.toPath(),
+            MISSING.toPath()
+        )
 
-            val file = "$VAULT/Welcome.md"
+        val file = "$VAULT/Welcome.md"
 
-            assertEquals(
-                expected = listOf(MISSING, file, LINKED_VAULT).map {
-                    Outcome.Failure(error = NotesError.VaultMissing(path = it))
-                },
-                actual = listOf(MISSING, file, LINKED_VAULT).map { scanner().scan(vaultPath = it) }
-            )
+        assertEquals(
+            listOf(MISSING, file, LINKED_VAULT).map {
+                Outcome.Failure(NotesError.VaultMissing(it))
+            },
+            listOf(MISSING, file, LINKED_VAULT).map { scanner().scan(it) }
+        )
 
-            assertEquals(
-                expected = Outcome.Failure(error = NotesError.PermissionDenied(path = VAULT)),
-                actual = scanner(
-                    fileSystem = unlistable(folder = VAULT.toPath())
-                ).scan(vaultPath = VAULT)
-            )
-        }
+        assertEquals(
+            Outcome.Failure(NotesError.PermissionDenied(VAULT)),
+            scanner(
+                fileSystem = unlistable(VAULT.toPath())
+            ).scan(VAULT)
+        )
+    }
 
     @Test
     fun `a subfolder that cannot be listed is shown empty`() = runScannerTest {
-        writeNote(path = "Welcome.md")
-        writeNote(path = "Private/secret.md")
+        writeNote("Welcome.md")
+        writeNote("Private/secret.md")
 
         assertEquals(
-            expected = Outcome.Success(
-                value = VaultListing(
-                    folders = paths("Private"),
-                    files = listOf(expectedNoteFile(path = "Welcome.md"))
+            Outcome.Success(
+                VaultListing(
+                    paths("Private"),
+                    listOf(expectedNoteFile("Welcome.md"))
                 )
             ),
-            actual = scanner(
-                fileSystem = unlistable(folder = vaultPath(path = "Private"))
-            ).scan(vaultPath = VAULT)
+            scanner(
+                fileSystem = unlistable(vaultPath("Private"))
+            ).scan(VAULT)
         )
     }
 
     @Test
     fun `stat describes a visible note and nothing else`() = runScannerTest {
         listOf("Welcome.md", ".obsidian/app.md", "attachments/shopping.txt").forEach {
-            writeNote(path = it)
+            writeNote(it)
         }
 
-        fakeFileSystem.createDirectories(dir = vaultPath(path = "Folder.md"))
+        fakeFileSystem.createDirectories(vaultPath("Folder.md"))
 
         assertEquals(
-            expected = listOf(expectedNoteFile(path = "Welcome.md"), null, null, null, null),
-            actual = listOf(
+            listOf(expectedNoteFile("Welcome.md"), null, null, null, null),
+            listOf(
                 "Welcome.md",
                 ".obsidian/app.md",
                 "attachments/shopping.txt",
                 "Folder.md",
                 "Gone.md"
-            ).map { scanner().stat(vaultPath = VAULT, path = RelativePath(value = it)) }
+            ).map { scanner().stat(VAULT, RelativePath(it)) }
         )
     }
 
     @Test
-    fun `statAttachment describes a visible file that is not a note and nothing else`() =
-        runScannerTest {
-            listOf("Welcome.md", ".obsidian/app.json", "attachments/plate.png").forEach {
-                writeNote(path = it)
-            }
-
-            fakeFileSystem.createDirectories(dir = vaultPath(path = "Photos.png"))
-
-            assertEquals(
-                expected = listOf(
-                    expectedNoteFile(path = "attachments/plate.png"),
-                    null,
-                    null,
-                    null,
-                    null
-                ),
-                actual = listOf(
-                    "attachments/plate.png",
-                    "Welcome.md",
-                    ".obsidian/app.json",
-                    "Photos.png",
-                    "Gone.png"
-                ).map {
-                    scanner().statAttachment(vaultPath = VAULT, path = RelativePath(value = it))
-                }
-            )
+    fun `statAttachment describes a visible file that is not a note and nothing else`() = runScannerTest {
+        listOf("Welcome.md", ".obsidian/app.json", "attachments/plate.png").forEach {
+            writeNote(it)
         }
 
-    private fun expectedNoteFile(path: String): NoteFile {
-        val metadata = fakeFileSystem.metadata(path = vaultPath(path = path))
+        fakeFileSystem.createDirectories(vaultPath("Photos.png"))
 
-        return NoteFile(
-            path = RelativePath(value = path),
-            size = metadata.size,
-            modifiedAt = metadata.lastModifiedAtMillis?.let {
-                Instant.fromEpochMilliseconds(epochMilliseconds = it)
+        assertEquals(
+            listOf(
+                expectedNoteFile("attachments/plate.png"),
+                null,
+                null,
+                null,
+                null
+            ),
+            listOf(
+                "attachments/plate.png",
+                "Welcome.md",
+                ".obsidian/app.json",
+                "Photos.png",
+                "Gone.png"
+            ).map {
+                scanner().statAttachment(VAULT, RelativePath(it))
             }
         )
     }
 
-    private fun paths(vararg values: String): Set<RelativePath> = values.map {
-        RelativePath(value = it)
-    }.toSet()
+    private fun expectedNoteFile(path: String): NoteFile {
+        val metadata = fakeFileSystem.metadata(vaultPath(path))
+
+        return NoteFile(
+            RelativePath(path),
+            metadata.size,
+            metadata.lastModifiedAtMillis?.let {
+                Instant.fromEpochMilliseconds(it)
+            }
+        )
+    }
+
+    private fun paths(vararg values: String): Set<RelativePath> = values
+        .map {
+            RelativePath(it)
+        }.toSet()
 
     private fun runScannerTest(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { block() }
 
     private fun scanner(fileSystem: FileSystem = fakeFileSystem): OkioNoteScanner = OkioNoteScanner(
-        fileSystem = fileSystem,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        fileSystem,
+        FakeAppDispatchers(testDispatcher)
     )
 
     private fun sortedFiles(
@@ -225,27 +223,27 @@ class OkioNoteScannerTest {
     }
 
     private fun unlistable(folder: Path): FileSystem = object : ForwardingFileSystem(
-        delegate = fakeFileSystem
+        fakeFileSystem
     ) {
         override fun list(dir: Path): List<Path> = if (dir == folder) {
             throw IOException(DENIED)
         } else {
-            super.list(dir = dir)
+            super.list(dir)
         }
 
         override fun listOrNull(dir: Path): List<Path>? = if (dir == folder) {
             null
         } else {
-            super.listOrNull(dir = dir)
+            super.listOrNull(dir)
         }
     }
 
     private fun vaultPath(path: String): Path = VAULT.toPath() / path
 
     private fun writeNote(path: String) {
-        val file = vaultPath(path = path)
-        file.parent?.let { fakeFileSystem.createDirectories(dir = it) }
-        fakeFileSystem.write(file = file) { writeUtf8(string = CONTENT) }
+        val file = vaultPath(path)
+        file.parent?.let { fakeFileSystem.createDirectories(it) }
+        fakeFileSystem.write(file) { writeUtf8(CONTENT) }
     }
 
     companion object {

@@ -13,21 +13,21 @@ internal object SyncCycle {
 
     suspend fun run(repository: GitRepository, vaultPath: String, token: String?): SyncError? {
         repository
-            .commitAll(vaultPath = vaultPath, message = MESSAGE)
+            .commitAll(vaultPath, MESSAGE)
             .errorOrNull()
             ?.let {
                 return it
             }
 
-        repeat(times = 2) { attempt ->
+        repeat(2) { attempt ->
             repository
-                .pull(vaultPath = vaultPath, token = token)
+                .pull(vaultPath, token)
                 .errorOrNull()
                 ?.let {
                     return it
                 }
 
-            val pushed = repository.push(vaultPath = vaultPath, token = token)
+            val pushed = repository.push(vaultPath, token)
 
             if (pushed is Outcome.Success) return null
 

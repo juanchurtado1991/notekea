@@ -66,30 +66,30 @@ internal fun OutlineRail(
 ) {
     val hover = remember { MutableInteractionSource() }
     val isHovered by hover.collectIsHoveredAsState()
-    var isHeld by remember { mutableStateOf(value = false) }
+    var isHeld by remember { mutableStateOf(false) }
     val ownRequester = remember { FocusRequester() }
     val requester = focus?.requester ?: ownRequester
 
     HoldOnRequest(
-        focus = focus,
-        onHold = { isHeld = true }
+        focus,
+        { isHeld = true }
     )
 
     Box(
-        modifier = modifier.hoverable(interactionSource = hover),
-        contentAlignment = Alignment.CenterEnd
+        modifier.hoverable(hover),
+        Alignment.CenterEnd
     ) {
         if (isHovered || isHeld) {
             OutlineCard(
-                content = content,
-                requester = requester,
-                isHeld = isHeld,
-                onRelease = { isHeld = false }
+                content,
+                requester,
+                isHeld,
+                { isHeld = false }
             )
         } else {
             OutlineTicks(
-                content = content,
-                onHold = { isHeld = true }
+                content,
+                { isHeld = true }
             )
         }
     }
@@ -99,7 +99,7 @@ internal fun OutlineRail(
 @Composable
 private fun HoldOnRequest(focus: OutlineFocus?, onHold: () -> Unit) {
     val opens = focus?.opens ?: 0
-    var seen by remember(focus) { mutableIntStateOf(value = opens) }
+    var seen by remember(focus) { mutableIntStateOf(opens) }
 
     LaunchedEffect(opens) {
         if (opens != seen) {
@@ -112,18 +112,18 @@ private fun HoldOnRequest(focus: OutlineFocus?, onHold: () -> Unit) {
 /** A dash per heading, the current one in the accent; a click holds the card open. */
 @Composable
 private fun OutlineTicks(content: OutlineContent, onHold: () -> Unit) {
-    val label = stringResource(resource = Res.string.outline_title)
+    val label = stringResource(Res.string.outline_title)
 
     Column(
-        modifier = Modifier
+        Modifier
             .semantics { contentDescription = label }
             .clickable(role = Role.Button, onClick = onHold)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(all = NotekeaDimensions.SpacingS)
             .heightIn(max = CARD_MAX_HEIGHT_DP.dp)
             .clipToBounds(),
-        verticalArrangement = Arrangement.spacedBy(space = TICK_GAP_DP.dp),
-        horizontalAlignment = Alignment.End
+        Arrangement.spacedBy(TICK_GAP_DP.dp),
+        Alignment.End
     ) {
         content.headings.forEachIndexed { index, heading ->
             // Read in the dash, so the view scrolling to another heading repaints two dashes, not the rail.
@@ -133,31 +133,30 @@ private fun OutlineTicks(content: OutlineContent, onHold: () -> Unit) {
                 }
             }
 
-            OutlineTick(depth = heading.depth, isCurrent = isCurrent)
+            OutlineTick(heading.depth, isCurrent)
         }
     }
 }
 
 @Composable
 private fun OutlineTick(depth: Int, isCurrent: () -> Boolean) {
-    val isShownCurrent by remember(isCurrent) { derivedStateOf(calculation = isCurrent) }
+    val isShownCurrent by remember(isCurrent) { derivedStateOf(isCurrent) }
     val colors = MaterialTheme.colorScheme
 
-    val width =
-        (TICK_MAX_WIDTH_DP - depth * TICK_STEP_DP).coerceAtLeast(minimumValue = TICK_MIN_WIDTH_DP)
+    val width = (TICK_MAX_WIDTH_DP - depth * TICK_STEP_DP).coerceAtLeast(TICK_MIN_WIDTH_DP)
 
     val color = if (isShownCurrent) {
         colors.primary
     } else {
-        colors.onSurfaceVariant.copy(alpha = TICK_ALPHA)
+        colors.onSurfaceVariant.copy(TICK_ALPHA)
     }
 
     Box(
-        modifier = Modifier
+        Modifier
             .width(width = width.dp)
             .height(height = TICK_HEIGHT_DP.dp)
             .clip(shape = MaterialTheme.shapes.small)
-            .background(color = color)
+            .background(color)
     )
 }
 
@@ -172,7 +171,7 @@ private fun OutlineCard(
     isHeld: Boolean,
     onRelease: () -> Unit
 ) {
-    var hadFocus by remember { mutableStateOf(value = false) }
+    var hadFocus by remember { mutableStateOf(false) }
 
     fun go(index: Int) {
         onRelease()
@@ -185,33 +184,33 @@ private fun OutlineCard(
     }
 
     Surface(
-        modifier = Modifier
+        Modifier
             .padding(end = NotekeaDimensions.SpacingS)
             .width(width = CARD_WIDTH_DP.dp)
             .onFocusChanged {
                 if (hadFocus && !it.hasFocus) onRelease()
                 hadFocus = it.hasFocus
             },
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
+        MaterialTheme.shapes.medium,
+        MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = MaterialTheme.colorScheme.outlineVariant
+            NotekeaDimensions.BorderWidth,
+            MaterialTheme.colorScheme.outlineVariant
         ),
         shadowElevation = NotekeaDimensions.SpacingS
     ) {
         OutlineList(
-            outline = content.headings,
-            current = content.current,
-            focusRequester = requester,
-            onHeadingClick = { go(index = it) },
-            onLeave = { leave() },
-            modifier = Modifier.heightIn(max = CARD_MAX_HEIGHT_DP.dp)
+            content.headings,
+            content.current,
+            requester,
+            { go(it) },
+            { leave() },
+            Modifier.heightIn(max = CARD_MAX_HEIGHT_DP.dp)
         )
     }
 
     LaunchedEffect(isHeld) {
-        if (isHeld) requester.requestFocusWhenLaidOut(frames = 1)
+        if (isHeld) requester.requestFocusWhenLaidOut(1)
     }
 }
 
@@ -220,13 +219,13 @@ private fun OutlineCard(
 private fun OutlineRailPreview() {
     NotekeaPreviewThemes {
         OutlineRail(
-            content = OutlineContent(
-                headings = EditorPreviewData.outline,
-                current = { 1 },
-                onHeadingClick = {},
-                onLeave = {}
+            OutlineContent(
+                EditorPreviewData.outline,
+                { 1 },
+                {},
+                {}
             ),
-            focus = null
+            null
         )
     }
 }

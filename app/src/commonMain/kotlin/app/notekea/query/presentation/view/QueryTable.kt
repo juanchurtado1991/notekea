@@ -60,28 +60,28 @@ internal fun QueryHeader(
 ) {
     Column {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingM),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            Modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingM),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
             HeaderText(
-                text = stringResource(resource = Res.string.query_note_column),
-                weight = NAME_WEIGHT
+                stringResource(Res.string.query_note_column),
+                NAME_WEIGHT
             )
 
             columns.forEach { column ->
                 HeaderText(
-                    text = column,
-                    weight = 1f,
-                    label = stringResource(resource = Res.string.query_sort_by, column),
-                    onClick = onSortChange?.let { change ->
+                    column,
+                    1f,
+                    stringResource(resource = Res.string.query_sort_by, column),
+                    onSortChange?.let { change ->
                         {
                             change(
-                                nextSort(column = column, sort = sort)
+                                nextSort(column, sort)
                             )
                         }
                     },
-                    startPadding = CELL_INSET_DP.dp,
-                    order = sort?.takeIf { it.property == column }
+                    CELL_INSET_DP.dp,
+                    sort?.takeIf { it.property == column }
                 )
             }
         }
@@ -91,7 +91,7 @@ internal fun QueryHeader(
 }
 
 private fun nextSort(column: String, sort: QuerySort?): QuerySort? = when {
-    sort?.property != column -> QuerySort(property = column)
+    sort?.property != column -> QuerySort(column)
     sort.isDescending -> null
     else -> sort.copy(isDescending = true)
 }
@@ -120,20 +120,20 @@ private fun RowScope.HeaderText(
     }
 
     Row(
-        modifier = Modifier
+        Modifier
             .weight(weight = weight)
             .then(other = action)
             .padding(
-                start = startPadding,
-                top = NotekeaDimensions.SpacingXs,
+                startPadding,
+                NotekeaDimensions.SpacingXs,
                 bottom = NotekeaDimensions.SpacingXs
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs / 2),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs / 2),
+        Alignment.CenterVertically
     ) {
         Text(
-            text = text,
-            modifier = Modifier.weight(weight = 1f, fill = false),
+            text,
+            Modifier.weight(1f, false),
             style = MaterialTheme.typography.labelMedium,
             color = color,
             maxLines = 1,
@@ -145,10 +145,10 @@ private fun RowScope.HeaderText(
             val arrow = if (it.isDescending) icons.QuerySortDescending else icons.QuerySortAscending
 
             Icon(
-                imageVector = arrow,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                tint = color
+                arrow,
+                null,
+                Modifier.size(NotekeaDimensions.BadgeIconSize),
+                color
             )
         }
     }
@@ -162,35 +162,35 @@ internal fun QueryTableRow(
     columns: List<String>,
     onIntent: (QueryIntent) -> Unit
 ) {
-    val stripe = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = STRIPE_ALPHA)
+    val stripe = MaterialTheme.colorScheme.surfaceVariant.copy(STRIPE_ALPHA)
 
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .background(color = if (index % 2 == 1) stripe else Color.Transparent)
             .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingXs
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingXs
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         NoteName(
-            row = row,
-            onIntent = onIntent,
-            modifier = Modifier.weight(weight = NAME_WEIGHT)
+            row,
+            onIntent,
+            Modifier.weight(NAME_WEIGHT)
         )
 
         columns.forEachIndexed { column, name ->
-            Box(modifier = Modifier.weight(weight = 1f)) {
+            Box(Modifier.weight(1f)) {
                 QueryCell(
-                    column = name,
-                    onChange = {
+                    name,
+                    {
                         onIntent(
-                            QueryIntent.OnCellChange(path = row.path, property = it)
+                            QueryIntent.OnCellChange(row.path, it)
                         )
                     },
-                    property = row.cells.getOrNull(index = column)
+                    row.cells.getOrNull(column)
                 )
             }
         }
@@ -200,21 +200,21 @@ internal fun QueryTableRow(
 @Composable
 private fun NoteName(row: QueryRow, onIntent: (QueryIntent) -> Unit, modifier: Modifier) {
     Row(
-        modifier = modifier
+        modifier
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .clickable(role = Role.Button) { onIntent(QueryIntent.OnNoteOpen(path = row.path)) },
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+            .clickable(role = Role.Button) { onIntent(QueryIntent.OnNoteOpen(row.path)) },
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = NotekeaIcons.Note,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            NotekeaIcons.Note,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Text(
-            text = row.path.nameWithoutExtension,
+            row.path.nameWithoutExtension,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -229,13 +229,13 @@ private fun QueryCell(column: String, onChange: (NoteProperty) -> Unit, property
         val reader = remember { FrontmatterReader() }
 
         NotekeaPropertyField(
-            value = "",
-            onCommit = { text ->
+            "",
+            { text ->
                 if (text.isNotBlank()) {
                     onChange(
                         NoteProperty(
-                            key = column,
-                            value = reader.scalarValue(text = text.trim())
+                            column,
+                            reader.scalarValue(text.trim())
                         )
                     )
                 }
@@ -243,10 +243,10 @@ private fun QueryCell(column: String, onChange: (NoteProperty) -> Unit, property
         )
     } else {
         PropertyValueEditor(
-            property = property,
-            change = { value: PropertyValue -> onChange(property.copy(value = value)) },
-            today = null,
-            itemFieldWidth = ITEM_FIELD_WIDTH_DP.dp
+            property,
+            { value: PropertyValue -> onChange(property.copy(value = value)) },
+            null,
+            ITEM_FIELD_WIDTH_DP.dp
         )
     }
 }
@@ -256,7 +256,7 @@ private fun QueryCell(column: String, onChange: (NoteProperty) -> Unit, property
 private fun QueryHeaderPreview() {
     NotekeaPreviewThemes {
         val state = QueryPreviewData.state
-        QueryHeader(columns = state.result.columns, sort = state.query.sort, onSortChange = {})
+        QueryHeader(state.result.columns, state.query.sort, {})
     }
 }
 
@@ -267,7 +267,7 @@ private fun QueryTableRowPreview() {
         val result = QueryPreviewData.state.result
 
         result.rows.forEachIndexed { index, row ->
-            QueryTableRow(row = row, index = index, columns = result.columns, onIntent = {})
+            QueryTableRow(row, index, result.columns, {})
         }
     }
 }

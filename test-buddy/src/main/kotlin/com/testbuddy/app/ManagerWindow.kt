@@ -31,10 +31,10 @@ internal fun ApplicationScope.ManagerWindow(
     val state by session.state.collectAsState()
 
     val windowState = rememberWindowState(
-        position = WindowPosition(alignment = Alignment.BottomStart),
+        position = WindowPosition(Alignment.BottomStart),
         size = DpSize(
-            width = WIDTH_DP.dp,
-            height = heightOnScreen().dp
+            WIDTH_DP.dp,
+            heightOnScreen().dp
         )
     )
 
@@ -44,28 +44,28 @@ internal fun ApplicationScope.ManagerWindow(
 
     val actions = remember {
         managerActions(
-            session = session,
-            folders = folders,
-            texts = TesterTexts.of(language = suite.language)
+            session,
+            folders,
+            TesterTexts.of(suite.language)
         )
     }
 
     Window(
-        onCloseRequest = { windowState.isMinimized = true },
-        state = windowState,
+        { windowState.isMinimized = true },
+        windowState,
         title = "${suite.appName} QA",
         alwaysOnTop = true
     ) {
         AutoTestTheme {
-            val texts = TesterTexts.of(language = suite.language)
+            val texts = TesterTexts.of(suite.language)
 
             CompositionLocalProvider(LocalTesterTexts provides texts) {
                 ManagerContent(
-                    suite = suite,
-                    machine = machine,
-                    dataFolder = folders.data,
-                    state = state,
-                    actions = actions
+                    suite,
+                    machine,
+                    folders.data,
+                    state,
+                    actions
                 )
             }
         }
@@ -79,27 +79,27 @@ private fun managerActions(
 ): ManagerActions {
     fun restart() {
         AppProcess.start(
-            arguments = emptyList(),
-            environment = session.launchEnvironment()
+            emptyList(),
+            session.launchEnvironment()
         )
 
-        exitProcess(status = 0)
+        exitProcess(0)
     }
 
     return ManagerActions(
-        onTab = session::select,
-        onStart = session::startAutomatic,
-        onStop = session::stopAutomatic,
-        onNextStep = session::nextStep,
-        onPreviousStep = session::previousStep,
-        onPass = session::pass,
-        onFail = session::fail,
-        onSkip = session::skip,
-        onPreviousCase = session::previousCase,
-        onRestart = { restart() },
-        onPickScreenshot = { DesktopActions.pickPicture(title = texts.addScreenshot) },
-        onCopy = DesktopActions::copy,
-        onOpenReport = { DesktopActions.open(folder = folders.report) }
+        session::select,
+        session::startAutomatic,
+        session::stopAutomatic,
+        session::nextStep,
+        session::previousStep,
+        session::pass,
+        session::fail,
+        session::skip,
+        session::previousCase,
+        { restart() },
+        { DesktopActions.pickPicture(texts.addScreenshot) },
+        DesktopActions::copy,
+        { DesktopActions.open(folders.report) }
     )
 }
 
@@ -114,7 +114,7 @@ private fun heightOnScreen(): Int {
             .height - SCREEN_MARGIN_DP
     }
 
-    return room.coerceIn(minimumValue = MIN_HEIGHT_DP, maximumValue = HEIGHT_DP)
+    return room.coerceIn(MIN_HEIGHT_DP, HEIGHT_DP)
 }
 
 private const val WIDTH_DP = 380

@@ -26,35 +26,35 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 
 @Composable
 fun DesignSystemGallery() {
-    Row(modifier = Modifier.fillMaxSize()) {
+    Row(Modifier.fillMaxSize()) {
         GalleryColumn(
-            title = LIGHT_TITLE,
-            darkTheme = false,
-            modifier = Modifier.weight(weight = 1f)
+            LIGHT_TITLE,
+            false,
+            Modifier.weight(1f)
         )
 
         GalleryColumn(
-            title = DARK_TITLE,
-            darkTheme = true,
-            modifier = Modifier.weight(weight = 1f)
+            DARK_TITLE,
+            true,
+            Modifier.weight(1f)
         )
     }
 }
 
 @Composable
 private fun GalleryColumn(title: String, darkTheme: Boolean, modifier: Modifier) {
-    NotekeaTheme(darkTheme = darkTheme) {
+    NotekeaTheme(darkTheme) {
         Surface(
-            modifier = modifier.fillMaxHeight(),
+            modifier.fillMaxHeight(),
             color = MaterialTheme.colorScheme.background
         ) {
             Column(
-                modifier = Modifier
+                Modifier
                     .verticalScroll(state = rememberScrollState())
-                    .padding(all = NotekeaDimensions.SpacingXl),
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+                    .padding(NotekeaDimensions.SpacingXl),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingL)
             ) {
-                Text(text = title, style = MaterialTheme.typography.headlineMedium)
+                Text(title, style = MaterialTheme.typography.headlineMedium)
                 NotekeaWordmark()
                 ButtonsSection()
                 InputsSection()
@@ -70,7 +70,7 @@ private fun GalleryColumn(title: String, darkTheme: Boolean, modifier: Modifier)
                 AttachmentsSection()
                 ChatSection()
                 StudySection()
-                Text(text = CODE_SAMPLE, style = LocalNotekeaCodeTextStyle.current)
+                Text(CODE_SAMPLE, style = LocalNotekeaCodeTextStyle.current)
             }
         }
     }

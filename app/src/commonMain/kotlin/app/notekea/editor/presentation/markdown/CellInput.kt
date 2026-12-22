@@ -23,28 +23,28 @@ internal class CellInput(private val isInCell: () -> Boolean) : InputTransformat
         var end = 0
 
         for (change in 0 until changes.changeCount) {
-            val range = changes.getRange(changeIndex = change)
-            start = min(a = start, b = range.min)
-            end = max(a = end, b = range.max)
+            val range = changes.getRange(change)
+            start = min(start, range.min)
+            end = max(end, range.max)
         }
 
         var cursor = selection.end
 
         for (index in end - 1 downTo start) {
-            val typed = charAt(index = index)
+            val typed = charAt(index)
             val isBarePipe = typed == PIPE && (index == 0 || charAt(index = index - 1) != ESCAPE)
 
             if (typed == NEW_LINE_CHAR) {
                 replace(
-                    start = index,
-                    end = index + 1,
-                    text = SPACE
+                    index,
+                    index + 1,
+                    SPACE
                 )
             } else if (isBarePipe) {
                 replace(
-                    start = index,
-                    end = index,
-                    text = ESCAPE.toString()
+                    index,
+                    index,
+                    ESCAPE.toString()
                 )
 
                 if (index < cursor) cursor++
@@ -54,10 +54,10 @@ internal class CellInput(private val isInCell: () -> Boolean) : InputTransformat
         val isAtPipe = cursor < length && charAt(index = cursor) == PIPE
 
         if (isAtPipe) {
-            replace(start = cursor, end = cursor, text = SPACE)
+            replace(cursor, cursor, SPACE)
         }
 
-        selection = TextRange(index = cursor)
+        selection = TextRange(cursor)
     }
 
     companion object {

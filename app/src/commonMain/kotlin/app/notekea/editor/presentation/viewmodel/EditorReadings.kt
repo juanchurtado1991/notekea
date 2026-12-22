@@ -24,7 +24,7 @@ internal class EditorReadings(
     private val noteInfo: EditorNoteInfo,
     private val files: EditorFiles
 ) {
-    private val rereads = MutableStateFlow(value = 0)
+    private val rereads = MutableStateFlow(0)
 
     /** Reads the same text again: what it embeds changed (a video's picture came). */
     fun readAgain() {
@@ -42,17 +42,16 @@ internal class EditorReadings(
                 .state
                 .map {
                     it.notePath to it.propertiesSource
-                }
-                .distinctUntilChanged(),
+                }.distinctUntilChanged(),
             rereads
         ) { body, _, _ -> body }
             .debounce(timeout = PAUSE)
-            .collectLatest { read(body = it) }
+            .collectLatest { read(it) }
     }
 
     private suspend fun read(body: String) = coroutineScope {
-        launch { files.read(body = body) }
-        noteInfo.read(body = body)
+        launch { files.read(body) }
+        noteInfo.read(body)
     }
 
     companion object {

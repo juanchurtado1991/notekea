@@ -16,11 +16,11 @@ class FoundAnswerPromptTest {
             .answer(
                 task = "what is the population of Lisbon?",
                 found = listOf("fetch https://en.wikipedia.org/wiki/Lisbon: 545,000 within the city limits")
-            ).joinToString(separator = "\n") { it.text }
+            ).joinToString("\n") { it.text }
 
         assertEquals(
-            expected = listOf(false, true, true, true),
-            actual = listOf(
+            listOf(false, true, true, true),
+            listOf(
                 "17 of 24" in asked,
                 "Markdown link to its whole address" in asked,
                 "never \"page 1\"" in asked,
@@ -38,11 +38,11 @@ class FoundAnswerPromptTest {
                 task = "qué piezas necesito para un riego por goteo",
                 found = listOf("fetch https://kafinternacional.com: cintas de goteo, goteros, estacas"),
                 conclusion = "Cintas, goteros, conectores y válvulas."
-            ).joinToString(separator = "\n") { it.text }
+            ).joinToString("\n") { it.text }
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(
+            listOf(true, true),
+            listOf(
                 "never a note about your conclusion, nor the steps" in asked,
                 "leaves the rest out without saying so" in asked
             )
@@ -58,13 +58,13 @@ class FoundAnswerPromptTest {
                 task = "de que hablamos en las reuniones de octubre?",
                 found = listOf("read Meetings/Vendor call: date: 2026-10-22, vendor: Stone & Co."),
                 conclusion = "Vendor call (2026-10-22): Stone & Co, quartz counters."
-            ).joinToString(separator = "\n") { it.text }
+            ).joinToString("\n") { it.text }
 
         val rule = "keeps every fact of it the found text backs, its names, dates and figures"
 
         assertEquals(
-            expected = true,
-            actual = rule in asked
+            true,
+            rule in asked
         )
     }
 
@@ -76,11 +76,11 @@ class FoundAnswerPromptTest {
             .answer(
                 task = "how much have I spent on travel?",
                 found = listOf("read Budget 2026: | Travel | 2000 | 450 |")
-            ).joinToString(separator = "\n") { it.text }
+            ).joinToString("\n") { it.text }
 
         assertEquals(
-            expected = true,
-            actual = "asks for one fact, give with it what its note writes of it" in asked
+            true,
+            "asks for one fact, give with it what its note writes of it" in asked
         )
     }
 }

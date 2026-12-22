@@ -26,43 +26,43 @@ class OkioNoteScanner(
     private val dispatchers: AppDispatchers
 ) : NoteScanner {
     override suspend fun scan(vaultPath: String): Outcome<VaultListing, NotesError> = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
-        listRoot(vaultPath = vaultPath).map { listingOf(rootEntries = it) }
+        listRoot(vaultPath = vaultPath).map { listingOf(it) }
     }
 
     override suspend fun stat(
         vaultPath: String,
         path: RelativePath
-    ): NoteFile? = withContext(context = dispatchers.io) {
+    ): NoteFile? = withContext(dispatchers.io) {
         val isVisibleNote = path.isMarkdown && !path.isHidden
 
         val metadata = if (isVisibleNote) {
             metadataOrNull(
-                path = vaultPath.toPath() / path.value
+                vaultPath.toPath() / path.value
             )
         } else {
             null
         }
 
-        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path = path, metadata = it) }
+        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path, it) }
     }
 
     override suspend fun statAttachment(
         vaultPath: String,
         path: RelativePath
-    ): NoteFile? = withContext(context = dispatchers.io) {
+    ): NoteFile? = withContext(dispatchers.io) {
         val isVisible = !path.isMarkdown && !path.isHidden
 
         val metadata = if (isVisible) {
             metadataOrNull(
-                path = vaultPath.toPath() / path.value
+                vaultPath.toPath() / path.value
             )
         } else {
             null
         }
 
-        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path = path, metadata = it) }
+        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path, it) }
     }
 
     private fun collect(
@@ -73,23 +73,23 @@ class OkioNoteScanner(
         attachments: MutableList<NoteFile>
     ) {
         entries.forEach { entry ->
-            val path = folder.child(name = entry.name)
+            val path = folder.child(entry.name)
             if (path.isHidden) return@forEach
-            val metadata = metadataOrNull(path = entry) ?: return@forEach
+            val metadata = metadataOrNull(entry) ?: return@forEach
 
             if (metadata.isDirectory) {
                 folders += path
 
                 collect(
-                    folder = path,
-                    entries = listOrEmpty(folder = entry),
-                    folders = folders,
-                    files = files,
-                    attachments = attachments
+                    path,
+                    listOrEmpty(entry),
+                    folders,
+                    files,
+                    attachments
                 )
             } else if (metadata.isRegularFile) {
                 val target = if (path.isMarkdown) files else attachments
-                target += noteFileOf(path = path, metadata = metadata)
+                target += noteFileOf(path, metadata)
             }
         }
     }
@@ -100,56 +100,57 @@ class OkioNoteScanner(
         val attachments = mutableListOf<NoteFile>()
 
         collect(
-            folder = RelativePath.ROOT,
-            entries = rootEntries,
-            folders = folders,
-            files = files,
-            attachments = attachments
+            RelativePath.ROOT,
+            rootEntries,
+            folders,
+            files,
+            attachments
         )
 
-        return VaultListing(folders = folders, files = files, attachments = attachments)
+        return VaultListing(folders, files, attachments)
     }
 
-    private fun listOrEmpty(folder: Path): List<Path> = fileSystem.listOrNull(
-        dir = folder
-    ).orEmpty()
+    private fun listOrEmpty(folder: Path): List<Path> = fileSystem
+        .listOrNull(
+            folder
+        ).orEmpty()
 
     private fun listRoot(vaultPath: String): Outcome<List<Path>, NotesError> = try {
-        val root = resolvedRoot(vaultPath = vaultPath)
+        val root = resolvedRoot(vaultPath)
 
         if (root != null && metadataOrNull(path = root)?.isDirectory == true) {
-            Outcome.Success(value = fileSystem.list(dir = root))
+            Outcome.Success(fileSystem.list(root))
         } else {
-            Outcome.Failure(error = NotesError.VaultMissing(path = vaultPath))
+            Outcome.Failure(NotesError.VaultMissing(vaultPath))
         }
     } catch (_: IOException) {
-        Outcome.Failure(error = NotesError.PermissionDenied(path = vaultPath))
+        Outcome.Failure(NotesError.PermissionDenied(vaultPath))
     }
 
     /** The vault folder itself may be a symbolic link (only links inside it are skipped); null when it is missing. */
     private fun resolvedRoot(vaultPath: String): Path? {
         val root = vaultPath.toPath()
-        val metadata = fileSystem.metadataOrNull(path = root) ?: return null
+        val metadata = fileSystem.metadataOrNull(root) ?: return null
         if (metadata.symlinkTarget == null) return root
 
         return try {
-            fileSystem.canonicalize(path = root)
+            fileSystem.canonicalize(root)
         } catch (_: FileNotFoundException) {
             null
         }
     }
 
     private fun metadataOrNull(path: Path): FileMetadata? = try {
-        fileSystem.metadataOrNull(path = path)?.takeIf { it.symlinkTarget == null }
+        fileSystem.metadataOrNull(path)?.takeIf { it.symlinkTarget == null }
     } catch (_: IOException) {
         null
     }
 
     private fun noteFileOf(path: RelativePath, metadata: FileMetadata): NoteFile = NoteFile(
-        path = path,
-        size = metadata.size,
-        modifiedAt = metadata.lastModifiedAtMillis?.let {
-            Instant.fromEpochMilliseconds(epochMilliseconds = it)
+        path,
+        metadata.size,
+        metadata.lastModifiedAtMillis?.let {
+            Instant.fromEpochMilliseconds(it)
         }
     )
 }

@@ -29,28 +29,28 @@ private const val PREVIEW_LINE = "Edited today · 412 words"
 @Composable
 fun NotekeaCardTooltip(card: @Composable () -> Unit, content: @Composable () -> Unit) {
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-            positioning = TooltipAnchorPosition.Below
+        TooltipDefaults.rememberTooltipPositionProvider(
+            TooltipAnchorPosition.Below
         ),
-        tooltip = {
+        {
             // In another layer of the window, like NotekeaTooltip's: selection there crashed across layers.
             DisableSelection {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(
-                        width = NotekeaDimensions.BorderWidth,
-                        color = MaterialTheme.colorScheme.outlineVariant
+                        NotekeaDimensions.BorderWidth,
+                        MaterialTheme.colorScheme.outlineVariant
                     ),
                     shadowElevation = NotekeaDimensions.SpacingS
                 ) {
-                    Box(modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) {
+                    Box(Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) {
                         card()
                     }
                 }
             }
         },
-        state = rememberTooltipState(),
+        rememberTooltipState(),
         hasAction = false,
         content = content
     )
@@ -60,6 +60,6 @@ fun NotekeaCardTooltip(card: @Composable () -> Unit, content: @Composable () -> 
 @Composable
 private fun NotekeaCardTooltipPreview() {
     NotekeaPreviewThemes {
-        NotekeaCardTooltip(card = { Text(text = PREVIEW_DETAIL) }) { Text(text = PREVIEW_LINE) }
+        NotekeaCardTooltip({ Text(PREVIEW_DETAIL) }) { Text(PREVIEW_LINE) }
     }
 }

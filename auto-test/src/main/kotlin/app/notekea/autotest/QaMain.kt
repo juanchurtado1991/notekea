@@ -8,7 +8,7 @@ import com.testbuddy.testBuddyMain
 import org.koin.dsl.module
 
 /**
- * Notekea QA (`qa/AUTO_TEST.md`): Notekea itself, with its data in a folder of its own ([QaAppData]) so the tester's
+ * Notekea QA: Notekea itself, with its data in a folder of its own ([QaAppData]) so the tester's
  * Notekea is never touched, and the Test Buddy manager next to its window. `./gradlew :auto-test:run -Pcases=1.6`
  * opens it with only the cases of 1.6, for a feature's smoke test.
  */

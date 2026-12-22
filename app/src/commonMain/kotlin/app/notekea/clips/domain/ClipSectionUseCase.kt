@@ -20,7 +20,7 @@ class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
 
         (listOf(url) + links.urls).forEachIndexed { index, page ->
             emit(
-                value = SectionStep.Clipping(done = index, total = total, url = page)
+                SectionStep.Clipping(index, total, page)
             )
 
             var last: ClipStep = ClipStep.Fetching
@@ -44,11 +44,11 @@ class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
         }
 
         emit(
-            value = SectionStep.Done(
-                main = clips.first(),
-                pages = clips.drop(n = 1),
-                skipped = skipped,
-                about = links.about
+            SectionStep.Done(
+                clips.first(),
+                clips.drop(1),
+                skipped,
+                links.about
             )
         )
     }

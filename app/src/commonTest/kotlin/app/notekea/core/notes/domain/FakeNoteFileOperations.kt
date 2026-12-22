@@ -18,7 +18,7 @@ class FakeNoteFileOperations : NoteFileOperations {
     override suspend fun createFile(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = create(path = path)
+    ): Outcome<Unit, NotesError> = create(path)
 
     override suspend fun deleteEmptyFile(vaultPath: String, path: RelativePath) {
         gate.pass()
@@ -28,7 +28,7 @@ class FakeNoteFileOperations : NoteFileOperations {
     override suspend fun createFolder(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = create(path = path)
+    ): Outcome<Unit, NotesError> = create(path)
 
     override suspend fun exists(vaultPath: String, path: RelativePath): Boolean {
         gate.pass()
@@ -43,7 +43,7 @@ class FakeNoteFileOperations : NoteFileOperations {
         gate.pass()
 
         failure?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         moves += from to to
@@ -51,22 +51,22 @@ class FakeNoteFileOperations : NoteFileOperations {
         existing += to
         onMove(from, to)
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 
     private suspend fun create(path: RelativePath): Outcome<Unit, NotesError> {
         gate.pass()
 
         failure?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         if (path in takenOnCreate) {
-            return Outcome.Failure(error = NotesError.NameTaken(name = path.name))
+            return Outcome.Failure(NotesError.NameTaken(path.name))
         }
 
         existing += path
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

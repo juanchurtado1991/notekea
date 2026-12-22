@@ -37,12 +37,11 @@ fun WithSidePanel(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints(modifier) {
         val room = maxWidth - EDITOR_MIN_WIDTH_DP.dp
         val isOverlay = room < SidePanelPreferences.MIN_WIDTH_DP.dp
 
-        val maxPanelWidth =
-            minOf(SidePanelPreferences.MAX_WIDTH_DP.dp, if (isOverlay) maxWidth else room)
+        val maxPanelWidth = minOf(SidePanelPreferences.MAX_WIDTH_DP.dp, if (isOverlay) maxWidth else room)
 
         SideEffect {
             sidePanel.isOverlay = isOverlay
@@ -50,23 +49,23 @@ fun WithSidePanel(
         }
 
         NotekeaSplitPane(
-            panelWidth = minOf(preferences.widthDp.dp, maxPanelWidth),
-            onPanelWidthChange = {
+            minOf(preferences.widthDp.dp, maxPanelWidth),
+            {
                 sidePanel.onIntent(
-                    intent = WorkspaceIntent.OnSidePanelResize(widthDp = it.value.roundToInt())
+                    WorkspaceIntent.OnSidePanelResize(it.value.roundToInt())
                 )
             },
-            isPanelVisible = if (isOverlay) sidePanel.isOverlayOpen else preferences.isVisible,
-            minPanelWidth = SidePanelPreferences.MIN_WIDTH_DP.dp,
-            maxPanelWidth = maxPanelWidth,
-            panel = {
+            if (isOverlay) sidePanel.isOverlayOpen else preferences.isVisible,
+            SidePanelPreferences.MIN_WIDTH_DP.dp,
+            maxPanelWidth,
+            {
                 SidePanel(
-                    platformConventions = platformConventions,
-                    onHide = { sidePanel.onIntent(intent = WorkspaceIntent.OnSidePanelToggle) },
+                    platformConventions,
+                    { sidePanel.onIntent(WorkspaceIntent.OnSidePanelToggle) },
                     chat = { sidePanel.chat(sidePanel.chatFocus) }
                 )
             },
-            content = content,
+            content,
             panelSide = PaneSide.END,
             isOverlay = isOverlay
         )
@@ -78,13 +77,13 @@ fun WithSidePanel(
 private fun WithSidePanelPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             WithSidePanel(
-                preferences = SidePanelPreferences.DEFAULT,
-                sidePanel = remember { SidePanelHost(send = {}) },
-                platformConventions = EditorPreviewData.platformConventions
-            ) { Text(text = PREVIEW_CONTENT) }
+                SidePanelPreferences.DEFAULT,
+                remember { SidePanelHost({}) },
+                EditorPreviewData.platformConventions
+            ) { Text(PREVIEW_CONTENT) }
         }
     }
 }

@@ -16,7 +16,7 @@ internal object UnreadPage {
 
     /** Whether the turn read a page already. */
     fun isRead(state: TurnState): Boolean = state.made.any {
-        it.startsWith(prefix = "${FetchTool.NAME}:")
+        it.startsWith("${FetchTool.NAME}:")
     }
 
     /**
@@ -24,16 +24,16 @@ internal object UnreadPage {
      * asks to keep as a note is not read: the clip reads it ([KeptPage]).
      */
     fun pageOf(state: TurnState): String? {
-        val page = pagesOf(state = state).firstOrNull() ?: return null
-        val isKept = WebChecks.isClipped(state = state) || KeptPage.isAsked(state = state)
+        val page = pagesOf(state).firstOrNull() ?: return null
+        val isKept = WebChecks.isClipped(state) || KeptPage.isAsked(state)
 
         val isLeft =
             isKept ||
-                isRead(state = state) ||
-                WebChecks.isOnlyNamed(state = state)
+                isRead(state) ||
+                WebChecks.isOnlyNamed(state)
 
         if (isLeft) return null
-        val isFirst = state.told.add(element = UNREAD)
+        val isFirst = state.told.add(UNREAD)
         return page.takeIf { isFirst }
     }
 

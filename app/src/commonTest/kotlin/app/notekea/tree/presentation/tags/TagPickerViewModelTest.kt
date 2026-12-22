@@ -13,72 +13,73 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class TagPickerViewModelTest : ViewModelTestBase() {
     private val viewModel by lazy {
-        TagPickerViewModel().apply { onIntent(intent = TagPickerIntent.OnTagsChange(tags = TAGS)) }
+        TagPickerViewModel().apply { onIntent(TagPickerIntent.OnTagsChange(TAGS)) }
     }
 
     @Test
-    fun `it opens on the most used tags, and typing filters them and offers a new one last`() =
-        runTest(
-            testDispatcher
-        ) {
-            viewModel.onIntent(intent = TagPickerIntent.OnOpen())
-            val suggested = names()
-            viewModel.onIntent(intent = TagPickerIntent.OnQueryChange(query = "rec"))
+    fun `it opens on the most used tags, and typing filters them and offers a new one last`() = runTest(
+        testDispatcher
+    ) {
+        viewModel.onIntent(TagPickerIntent.OnOpen())
+        val suggested = names()
+        viewModel.onIntent(TagPickerIntent.OnQueryChange("rec"))
 
-            assertEquals(
-                expected =
-                TAGS.take(n = 8) to
-                    listOf("recipe" to false, "recipe/drinks" to false, "rec" to true),
-                actual = suggested to viewModel.state.value.rows.map {
-                    it.name to it.isNew
-                }
-            )
-        }
+        assertEquals(
+            TAGS.take(n = 8) to
+                listOf("recipe" to false, "recipe/drinks" to false, "rec" to true),
+            suggested to viewModel.state.value.rows.map {
+                it.name to it.isNew
+            }
+        )
+    }
 
     @Test
     fun `enter adds the selected tag, a click adds its row, and closing says so`() = runTest(
         testDispatcher
     ) {
-        val effects = effectsOf(viewModel = viewModel)
-        viewModel.onIntent(intent = TagPickerIntent.OnOpen(query = "weekend plan"))
-        viewModel.onIntent(intent = TagPickerIntent.OnConfirm)
-        viewModel.onIntent(intent = TagPickerIntent.OnOpen())
-        viewModel.onIntent(intent = TagPickerIntent.OnSelectPrevious)
-        viewModel.onIntent(intent = TagPickerIntent.OnRowClick(index = 1))
-        viewModel.onIntent(intent = TagPickerIntent.OnOpen())
-        viewModel.onIntent(intent = TagPickerIntent.OnClose)
+        val effects = effectsOf(viewModel)
+        viewModel.onIntent(TagPickerIntent.OnOpen("weekend plan"))
+        viewModel.onIntent(TagPickerIntent.OnConfirm)
+        viewModel.onIntent(TagPickerIntent.OnOpen())
+        viewModel.onIntent(TagPickerIntent.OnSelectPrevious)
+        viewModel.onIntent(TagPickerIntent.OnRowClick(1))
+        viewModel.onIntent(TagPickerIntent.OnOpen())
+        viewModel.onIntent(TagPickerIntent.OnClose)
         runCurrent()
 
         assertEquals(
-            expected = listOf(
-                TagPickerEffect.TagChosen(name = "weekend-plan"),
-                TagPickerEffect.TagChosen(name = "recipe"),
+            listOf(
+                TagPickerEffect.TagChosen("weekend-plan"),
+                TagPickerEffect.TagChosen("recipe"),
                 TagPickerEffect.Dismissed
             ),
-            actual = effects
+            effects
         )
 
-        assertEquals(expected = TagPickerState(), actual = viewModel.state.value)
+        assertEquals(TagPickerState(), viewModel.state.value)
     }
 
     @Test
     fun `tags that change while it is open update the rows`() = runTest(testDispatcher) {
-        viewModel.onIntent(intent = TagPickerIntent.OnOpen(query = "lunch"))
+        viewModel.onIntent(TagPickerIntent.OnOpen("lunch"))
         val before = names()
-        viewModel.onIntent(intent = TagPickerIntent.OnTagsChange(tags = TAGS + "lunch"))
+        viewModel.onIntent(TagPickerIntent.OnTagsChange(TAGS + "lunch"))
 
         assertEquals(
-            expected = listOf("lunch") to listOf("lunch"),
-            actual = before to names()
+            listOf("lunch") to listOf("lunch"),
+            before to names()
         )
 
         assertEquals(
-            expected = false,
-            actual = viewModel.state.value.rows.single().isNew
+            false,
+            viewModel.state.value.rows
+                .single()
+                .isNew
         )
     }
 
-    private fun names(): List<String> = viewModel.state.value.rows.map { it.name }
+    private fun names(): List<String> = viewModel.state.value.rows
+        .map { it.name }
 
     companion object {
         private val TAGS = listOf(

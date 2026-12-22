@@ -12,8 +12,8 @@ class NoteFileNameTest {
         val title = "C# [draft] a/b\\c:d*e?f\"g<h>i|j^k"
 
         assertEquals(
-            expected = listOf("C draft abcdefghijk", "C draft a b c d e f g h i j k"),
-            actual = listOf(NoteFileName.of(title = title), WebClipNote.nameOf(title = title))
+            listOf("C draft abcdefghijk", "C draft a b c d e f g h i j k"),
+            listOf(NoteFileName.of(title), WebClipNote.nameOf(title))
         )
     }
 }

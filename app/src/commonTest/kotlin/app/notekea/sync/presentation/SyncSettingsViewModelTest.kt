@@ -30,20 +30,20 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
 
     private fun TestScope.viewModel(vaultPath: String? = VAULT): SyncSettingsViewModel {
         val engine = SyncEngine(
-            vaultPath = VAULT,
-            repository = repository,
-            tokens = tokens,
-            settingsStore = settings,
-            edits = { emptyFlow() },
-            scope = backgroundScope
+            VAULT,
+            repository,
+            tokens,
+            settings,
+            { emptyFlow() },
+            backgroundScope
         )
 
         return SyncSettingsViewModel(
-            engines = VaultSyncs { engine },
-            settingsStore = settings,
-            tokens = tokens,
-            sizes = { vaultBytes },
-            vaultPath = vaultPath
+            VaultSyncs { engine },
+            settings,
+            tokens,
+            { vaultBytes },
+            vaultPath
         )
     }
 
@@ -52,163 +52,158 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
         url: String,
         token: String = ""
     ): SyncSettingsState {
-        viewModel.onIntent(intent = SyncSettingsIntent.OnUrlChange(url = url))
-        viewModel.onIntent(intent = SyncSettingsIntent.OnTokenChange(token = token))
-        viewModel.onIntent(intent = SyncSettingsIntent.OnConnect)
-        advanceTimeBy(delayTime = 1.seconds)
+        viewModel.onIntent(SyncSettingsIntent.OnUrlChange(url))
+        viewModel.onIntent(SyncSettingsIntent.OnTokenChange(token))
+        viewModel.onIntent(SyncSettingsIntent.OnConnect)
+        advanceTimeBy(1.seconds)
         runCurrent()
         return viewModel.state.value
     }
 
     @Test
-    fun `an https or a local address connects, anything else is refused before trying`() =
-        runTest(testDispatcher) {
-            val refused = connect(viewModel = viewModel(), url = "git@github.com:ana/notes.git")
+    fun `an https or a local address connects, anything else is refused before trying`() = runTest(testDispatcher) {
+        val refused = connect(viewModel(), "git@github.com:ana/notes.git")
 
-            val https = connect(
-                viewModel = viewModel(),
-                url = "https://example.com/notes.git",
-                token = "secret"
+        val https = connect(
+            viewModel(),
+            "https://example.com/notes.git",
+            "secret"
+        )
+
+        val local = connect(viewModel(), "file:/home/ana/remote.git")
+
+        assertEquals(
+            listOf<Any?>(
+                SyncError.BadAddress,
+                false,
+                null,
+                true,
+                "secret",
+                "",
+                null,
+                true
+            ),
+            listOf(
+                refused.error,
+                refused.isConnected,
+                https.error,
+                https.isConnected,
+                tokens.tokens["https://example.com/notes.git"],
+                https.token,
+                local.error,
+                local.isConnected
             )
-
-            val local = connect(viewModel = viewModel(), url = "file:/home/ana/remote.git")
-
-            assertEquals(
-                expected = listOf<Any?>(
-                    SyncError.BadAddress,
-                    false,
-                    null,
-                    true,
-                    "secret",
-                    "",
-                    null,
-                    true
-                ),
-                actual = listOf(
-                    refused.error,
-                    refused.isConnected,
-                    https.error,
-                    https.isConnected,
-                    tokens.tokens["https://example.com/notes.git"],
-                    https.token,
-                    local.error,
-                    local.isConnected
-                )
-            )
-        }
+        )
+    }
 
     @Test
-    fun `a refused token is told, and Stop syncing forgets the vault's settings`() =
-        runTest(testDispatcher) {
-            repository.connectError = SyncError.AuthFailed
-            val viewModel = viewModel()
+    fun `a refused token is told, and Stop syncing forgets the vault's settings`() = runTest(testDispatcher) {
+        repository.connectError = SyncError.AuthFailed
+        val viewModel = viewModel()
 
-            val refused = connect(viewModel = viewModel, url = URL, token = "wrong")
+        val refused = connect(viewModel, URL, "wrong")
 
-            repository.connectError = null
+        repository.connectError = null
 
-            connect(viewModel = viewModel, url = URL, token = "right")
+        connect(viewModel, URL, "right")
 
-            viewModel.onIntent(intent = SyncSettingsIntent.OnDisconnect)
-            advanceTimeBy(delayTime = 1.seconds)
-            runCurrent()
+        viewModel.onIntent(SyncSettingsIntent.OnDisconnect)
+        advanceTimeBy(1.seconds)
+        runCurrent()
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    SyncError.AuthFailed,
-                    SyncStatus.NotConfigured,
-                    null,
-                    false
-                ),
-                actual = listOf(
-                    refused.error,
-                    viewModel.state.value.status,
-                    settings.settings[VAULT],
-                    viewModel.state.value.isConnected
-                )
+        assertEquals(
+            listOf<Any?>(
+                SyncError.AuthFailed,
+                SyncStatus.NotConfigured,
+                null,
+                false
+            ),
+            listOf(
+                refused.error,
+                viewModel.state.value.status,
+                settings.settings[VAULT],
+                viewModel.state.value.isConnected
             )
-        }
+        )
+    }
 
     @Test
-    fun `without a vault there is nothing to sync, and a synced vault shows its settings`() =
-        runTest(testDispatcher) {
-            settings.settings[VAULT] = SyncSettings(
-                remoteUrl = URL,
-                isAuto = false,
-                intervalMinutes = 15
-            )
+    fun `without a vault there is nothing to sync, and a synced vault shows its settings`() = runTest(testDispatcher) {
+        settings.settings[VAULT] = SyncSettings(
+            URL,
+            false,
+            15
+        )
 
-            tokens.tokens[URL] = "secret"
-            val none = viewModel(vaultPath = null)
-            val synced = viewModel()
-            runCurrent()
+        tokens.tokens[URL] = "secret"
+        val none = viewModel(null)
+        val synced = viewModel()
+        runCurrent()
 
-            assertEquals(
-                expected = listOf<Any?>(false, URL, false, 15, true),
-                actual = listOf(
-                    none.state.value.hasVault,
-                    synced.state.value.url,
-                    synced.state.value.isAuto,
-                    synced.state.value.intervalMinutes,
-                    synced.state.value.hasToken
-                )
+        assertEquals(
+            listOf<Any?>(false, URL, false, 15, true),
+            listOf(
+                none.state.value.hasVault,
+                synced.state.value.url,
+                synced.state.value.isAuto,
+                synced.state.value.intervalMinutes,
+                synced.state.value.hasToken
             )
-        }
+        )
+    }
 
     // The developer's request of 2026-11-11: a vault over 1 GB is warned of before GitHub only, never kept on this
     // computer or synced elsewhere.
     @Test
-    fun `a vault over a gigabyte is warned of with a GitHub address only`() =
-        runTest(testDispatcher) {
-            vaultBytes = 1_400_000_000L
-            val viewModel = viewModel()
-            runCurrent()
+    fun `a vault over a gigabyte is warned of with a GitHub address only`() = runTest(testDispatcher) {
+        vaultBytes = 1_400_000_000L
+        val viewModel = viewModel()
+        runCurrent()
 
-            val warned = listOf("", "file:///home/me/remote.git", URL_ON_GITLAB, URL_ON_GITHUB)
-                .map {
-                    viewModel.onIntent(intent = SyncSettingsIntent.OnUrlChange(url = it))
-                    viewModel.state.value.isTooLargeForGitHub
-                }
+        val warned = listOf("", "file:///home/me/remote.git", URL_ON_GITLAB, URL_ON_GITHUB)
+            .map {
+                viewModel.onIntent(SyncSettingsIntent.OnUrlChange(it))
+                viewModel.state.value.isTooLargeForGitHub
+            }
 
-            vaultBytes = 900_000_000L
-            val small = viewModel()
-            runCurrent()
-            small.onIntent(intent = SyncSettingsIntent.OnUrlChange(url = URL_ON_GITHUB))
+        vaultBytes = 900_000_000L
+        val small = viewModel()
+        runCurrent()
+        small.onIntent(SyncSettingsIntent.OnUrlChange(URL_ON_GITHUB))
 
-            assertEquals(
-                expected = listOf(false, false, false, true, false),
-                actual = warned + small.state.value.isTooLargeForGitHub
-            )
-        }
+        assertEquals(
+            listOf(false, false, false, true, false),
+            warned + small.state.value.isTooLargeForGitHub
+        )
+    }
 
     // Code review of 2026-11-11: an address typed but not connected was saved by a change of auto-sync, and the
     // token was then looked up under it.
     @Test
-    fun `a change of auto-sync keeps the address it is connected to, not one only typed`() =
-        runTest(testDispatcher) {
-            val viewModel = viewModel()
+    fun `a change of auto-sync keeps the address it is connected to, not one only typed`() = runTest(testDispatcher) {
+        val viewModel = viewModel()
 
-            connect(viewModel = viewModel, url = "https://example.com/notes.git", token = "secret")
+        connect(viewModel, "https://example.com/notes.git", "secret")
 
-            viewModel.onIntent(intent = SyncSettingsIntent.OnUrlChange(url = "https://example.com/other.git"))
-            viewModel.onIntent(intent = SyncSettingsIntent.OnAutoToggle)
-            advanceTimeBy(delayTime = 1.seconds)
-            runCurrent()
+        viewModel.onIntent(SyncSettingsIntent.OnUrlChange("https://example.com/other.git"))
+        viewModel.onIntent(SyncSettingsIntent.OnAutoToggle)
+        advanceTimeBy(1.seconds)
+        runCurrent()
 
-            assertEquals(
-                expected = SyncSettings(
-                    remoteUrl = "https://example.com/notes.git",
-                    isAuto = false
-                ),
-                actual = settings.read(vaultPath = VAULT)
-            )
-        }
+        assertEquals(
+            SyncSettings(
+                "https://example.com/notes.git",
+                false
+            ),
+            settings.read(VAULT)
+        )
+    }
 
     @Test
     fun `Connect can be clicked again after connecting threw`() = runTest(testDispatcher) {
         tokens.isLocked = true
-        val state = connect(viewModel = viewModel(), url = URL, token = "secret")
-        assertEquals(expected = false, actual = state.isBusy)
+        val state = connect(viewModel(), URL, "secret")
+        assertEquals(false, state.isBusy)
     }
 
     private companion object {

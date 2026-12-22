@@ -20,8 +20,8 @@ internal class KeepInWindow(private val window: () -> TextRange) : InputTransfor
 
         if (changes.changeCount == 0) {
             selection = TextRange(
-                start = shown.clamp(offset = selection.start),
-                end = shown.clamp(offset = selection.end)
+                shown.clamp(selection.start),
+                shown.clamp(selection.end)
             )
 
             return
@@ -31,26 +31,26 @@ internal class KeepInWindow(private val window: () -> TextRange) : InputTransfor
         var end = 0
 
         for (change in 0 until changes.changeCount) {
-            val range = changes.getOriginalRange(changeIndex = change)
-            start = min(a = start, b = range.min)
-            end = max(a = end, b = range.max)
+            val range = changes.getOriginalRange(change)
+            start = min(start, range.min)
+            end = max(end, range.max)
         }
 
         if (start >= shown.min && end <= shown.max) return
         // Only a deletion reaches the text outside: what is typed or pasted replaces the selection, which is inside.
         revertAllChanges()
-        val from = shown.clamp(offset = start)
+        val from = shown.clamp(start)
 
         delete(
-            start = from,
-            end = shown.clamp(offset = end)
+            from,
+            shown.clamp(end)
         )
 
-        selection = TextRange(index = from)
+        selection = TextRange(from)
     }
 
     private fun TextRange.clamp(offset: Int): Int = offset.coerceIn(
-        minimumValue = min,
-        maximumValue = max
+        min,
+        max
     )
 }

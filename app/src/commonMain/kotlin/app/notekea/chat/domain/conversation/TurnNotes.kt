@@ -25,7 +25,7 @@ object TurnNotes {
             val title = change
                 .title
                 ?.takeIf { change.kind != ActionKind.CREATE_CHART }
-                ?.let { NoteFileName.of(title = it) }
+                ?.let { NoteFileName.of(it) }
 
             val isFrom = change.kind == ActionKind.WRITE_FROM_NOTES
             val notes = if (isFrom) emptyList() else change.notes.map { it.bare() }
@@ -37,7 +37,7 @@ object TurnNotes {
         val cited = turn.sources.map { it.note.bare() }
 
         val isNoteChanged = changed.any {
-            !it.endsWith(suffix = ChartFile.EXTENSION)
+            !it.endsWith(ChartFile.EXTENSION)
         }
 
         return (if (isNoteChanged) changed else changed + cited).distinct()

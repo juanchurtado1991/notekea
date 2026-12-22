@@ -62,29 +62,29 @@ class VaultActionFinder(
         return when (step.kind) {
             ActionKind.FIND_NOTES -> {
                 query(
-                    request = step.request ?: step.text.orEmpty(),
-                    notes = notes
+                    step.request ?: step.text.orEmpty(),
+                    notes
                 )
             }
 
             ActionKind.SHOW_TASKS -> {
                 Outcome.Success(
-                    value = tasks(step = step, notes = notes)
+                    tasks(step, notes)
                 )
             }
 
             ActionKind.LIST_UNTAGGED -> {
-                Outcome.Success(value = untagged(notes = notes))
+                Outcome.Success(untagged(notes))
             }
 
             ActionKind.LIST_BROKEN_LINKS -> {
                 Outcome.Success(
-                    value = brokenLinks(vaultPath = vaultPath, notes = notes)
+                    brokenLinks(vaultPath, notes)
                 )
             }
 
             else -> {
-                Outcome.Success(value = FoundNotes())
+                Outcome.Success(FoundNotes())
             }
         }
     }
@@ -93,11 +93,10 @@ class VaultActionFinder(
         request: String,
         notes: Collection<NoteEntry>
     ): Outcome<FoundNotes, ActionProblem> {
-        val catalog = buildCatalog(notes = notes)
+        val catalog = buildCatalog(notes)
 
         val query = when (
-            val translated =
-                translateQuery(request = request, catalog = catalog, today = today().iso)
+            val translated = translateQuery(request, catalog, today().iso)
         ) {
             is QueryTranslation.Query -> {
                 translated.query
@@ -105,37 +104,37 @@ class VaultActionFinder(
 
             is QueryTranslation.UnknownProperty -> {
                 return Outcome.Failure(
-                    error = ActionProblem.UnknownQuery(property = translated.property)
+                    ActionProblem.UnknownQuery(translated.property)
                 )
             }
 
             is QueryTranslation.UnknownFolder,
             QueryTranslation.NoModel,
             QueryTranslation.Failed -> {
-                return Outcome.Failure(error = ActionProblem.UnknownQuery(property = null))
+                return Outcome.Failure(ActionProblem.UnknownQuery(null))
             }
         }
 
         // No filter and no order chooses nothing: every note came back as if it matched ("projects with open
         // tasks", which no property says).
         if (query.filters.isEmpty() && query.sort == null) {
-            return Outcome.Failure(error = ActionProblem.UnknownQuery(property = null))
+            return Outcome.Failure(ActionProblem.UnknownQuery(null))
         }
 
-        val result = runQuery(query = query, notes = notes)
+        val result = runQuery(query, notes)
 
         val nearby = if (result.rows.isEmpty()) nearbyOf(query, notes) else emptyList()
 
         return Outcome.Success(
-            value = FoundNotes(
-                columns = result.columns,
-                rows = result.rows.map { row ->
+            FoundNotes(
+                result.columns,
+                result.rows.map { row ->
                     FoundRow(
-                        note = row.path,
-                        cells = row.cells.map { cellOf(it) }
+                        row.path,
+                        row.cells.map { cellOf(it) }
                     )
                 },
-                query = queryYaml.write(query = query),
+                queryYaml.write(query),
                 nearby = nearby
             )
         )
@@ -147,7 +146,7 @@ class VaultActionFinder(
         val scope = query.filters.filter { it.property.isEmpty() }
         if (scope.isEmpty()) return emptyList()
 
-        val chosen = runQuery(query = VaultQuery(filters = scope), notes = notes)
+        val chosen = runQuery(query = VaultQuery(scope), notes = notes)
             .rows
             .map { it.path }
             .toSet()
@@ -155,16 +154,14 @@ class VaultActionFinder(
         return notes
             .filter {
                 it.file.path in chosen
-            }
-            .flatMap { note ->
+            }.flatMap { note ->
                 note.metadata.properties.map { it.key }
-            }
-            .groupingBy { it }
+            }.groupingBy { it }
             .eachCount()
             .entries
             .sortedByDescending { it.value }
             .map { it.key }
-            .take(n = MOST_NEARBY)
+            .take(MOST_NEARBY)
     }
 
     private fun tasks(step: ActionStep, notes: Collection<NoteEntry>): FoundNotes {
@@ -176,10 +173,10 @@ class VaultActionFinder(
         val period = PERIODS[named]
 
         val view = TaskView(
-            grouping = TaskGrouping.DATE,
-            folder = step.folder?.value,
-            tag = step.tag,
-            showsDone = period == TaskWhen.DONE
+            TaskGrouping.DATE,
+            step.folder?.value,
+            step.tag,
+            period == TaskWhen.DONE
         )
 
         val rows = listTasks(
@@ -188,8 +185,7 @@ class VaultActionFinder(
                 step.notes.isEmpty() || it.file.path in step.notes
             },
             today = today()
-        )
-            .groups
+        ).groups
             .flatMap { it.rows }
             .filter {
                 period == null || it.due == period
@@ -200,11 +196,13 @@ class VaultActionFinder(
             period = named,
             rows = rows.map {
                 FoundRow(
-                    note = it.path,
-                    cells = listOf(it.task.text),
-                    line = it.task.stateIndex,
+                    it.path,
+                    listOf(it.task.text),
+                    it.task.stateIndex,
                     date = it.task.date,
-                    due = it.due.name.lowercase().replace(oldChar = '_', newChar = ' ')
+                    due = it.due.name
+                        .lowercase()
+                        .replace('_', ' ')
                 )
             }
         )
@@ -214,15 +212,16 @@ class VaultActionFinder(
         rows = notes
             .filter {
                 it.metadata.tags.isEmpty() && it.metadata.textTags.isEmpty()
-            }
-            .sortedBy { it.file.path.value.lowercase() }
-            .map { FoundRow(note = it.file.path) }
+            }.sortedBy {
+                it.file.path.value
+                    .lowercase()
+            }.map { FoundRow(it.file.path) }
     )
 
     private suspend fun brokenLinks(vaultPath: String, notes: Collection<NoteEntry>): FoundNotes {
-        val resolver = LinkResolver(notePaths = notes.map { it.file.path })
+        val resolver = LinkResolver(notes.map { it.file.path })
 
-        val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes)
+        val texts = noteTextCache.textsOf(vaultPath, notes)
 
         val rows = notes.flatMap { note ->
             val text = texts[note.file.path]?.body.orEmpty()
@@ -231,8 +230,7 @@ class VaultActionFinder(
                 .find(markdown = text)
                 .filter {
                     resolver.resolve(link = it, source = note.file.path) == null
-                }
-                .map { FoundRow(note = note.file.path, cells = listOf(it.target)) }
+                }.map { FoundRow(note.file.path, listOf(it.target)) }
         }
 
         return FoundNotes(rows = rows)
@@ -250,18 +248,18 @@ class VaultActionFinder(
     ): Outcome<NoteRewrite, RewriteProblem>? {
         if (step.kind == ActionKind.ADD_TAG) {
             return addTag(
-                vaultPath = vaultPath,
-                path = path,
-                tag = step.tag.orEmpty()
-            )?.let { Outcome.Success(value = it) }
+                vaultPath,
+                path,
+                step.tag.orEmpty()
+            )?.let { Outcome.Success(it) }
         }
 
         val property = NoteProperty(
-            key = step.property.orEmpty(),
-            value = valueOf(text = step.value.orEmpty())
+            step.property.orEmpty(),
+            valueOf(step.value.orEmpty())
         )
 
-        return setPropertyUseCase.written(vaultPath = vaultPath, path = path, property = property)
+        return setPropertyUseCase.written(vaultPath, path, property)
     }
 
     /**
@@ -274,29 +272,29 @@ class VaultActionFinder(
         tasks: List<NoteTask>
     ): Outcome<NoteRewrite, ActionProblem> {
         val path = step.notes.firstOrNull()
-        val unknown = Outcome.Failure(error = ActionProblem.UnknownTask(text = step.text.orEmpty()))
+        val unknown = Outcome.Failure(ActionProblem.UnknownTask(step.text.orEmpty()))
 
         val match = TaskMatch.of(
-            tasks = tasks,
-            wanted = step.text.orEmpty(),
-            isShown = true
+            tasks,
+            step.text.orEmpty(),
+            true
         )
 
         if (path == null || match !is TaskMatch.One) return unknown
 
         val done = setTaskDone(
-            vaultPath = vaultPath,
-            row = TaskRow(path = path, task = match.task, due = TaskWhen.NO_DATE)
+            vaultPath,
+            TaskRow(path, match.task, TaskWhen.NO_DATE)
         )
 
-        return done?.let { Outcome.Success(value = it) } ?: unknown
+        return done?.let { Outcome.Success(it) } ?: unknown
     }
 
     private fun valueOf(text: String): PropertyValue {
         val trimmed = text.trim()
 
         val date = ISO_DATE
-            .matchEntire(input = trimmed)
+            .matchEntire(trimmed)
             ?.destructured
             ?.let { (year, month, day) ->
                 CalendarDate(
@@ -307,11 +305,11 @@ class VaultActionFinder(
             }
 
         return when {
-            trimmed.equals("true", ignoreCase = true) -> PropertyValue.Checkbox(isChecked = true)
-            trimmed.equals("false", ignoreCase = true) -> PropertyValue.Checkbox(isChecked = false)
-            PLAIN_NUMBER.matches(input = trimmed) -> PropertyValue.Number(text = trimmed)
-            date != null -> PropertyValue.Date(date = date)
-            else -> PropertyValue.Text(text = trimmed)
+            trimmed.equals("true", true) -> PropertyValue.Checkbox(true)
+            trimmed.equals("false", true) -> PropertyValue.Checkbox(false)
+            PLAIN_NUMBER.matches(trimmed) -> PropertyValue.Number(trimmed)
+            date != null -> PropertyValue.Date(date)
+            else -> PropertyValue.Text(trimmed)
         }
     }
 
@@ -326,8 +324,8 @@ class VaultActionFinder(
     }
 
     private fun today(): CalendarDate = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
+        localCalendar,
+        clock
     )
 
     private companion object {
@@ -335,8 +333,8 @@ class VaultActionFinder(
 
         // Written bare only as a plain decimal: "08001", "+34600111222", "1e5" or "NaN" stay text, as a YAML reader
         // drops the zero or the plus, or reads another number (A8).
-        val PLAIN_NUMBER = Regex(pattern = "-?(0|[1-9]\\d*)(\\.\\d+)?")
-        val ISO_DATE = Regex(pattern = "(\\d{4})-(\\d{2})-(\\d{2})")
+        val PLAIN_NUMBER = Regex("-?(0|[1-9]\\d*)(\\.\\d+)?")
+        val ISO_DATE = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
         val PERIODS = mapOf(
             "overdue" to TaskWhen.OVERDUE,
             "today" to TaskWhen.TODAY,

@@ -13,16 +13,16 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal object Placeholders {
     // Words in round or square brackets, alone: not a task box, a link, a citation or a callout ("[!note]").
-    private val SLOT = Regex(pattern = "^[(\\[]\\s*([^!^()\\[\\]\\s][^()\\[\\]]*)[)\\]][.:;,]?$")
+    private val SLOT = Regex("^[(\\[]\\s*([^!^()\\[\\]\\s][^()\\[\\]]*)[)\\]][.:;,]?$")
 
-    private val INSIDE = Regex(pattern = "(?<![\\[\\]!\\w])\\[\\p{L}[^\\[\\]\\n]+](?![(\\[\\]:])")
+    private val INSIDE = Regex("(?<![\\[\\]!\\w])\\[\\p{L}[^\\[\\]\\n]+](?![(\\[\\]:])")
 
     fun isIn(text: String, sources: List<String>): Boolean {
-        val written = TextFolder.fold(text = sources.joinToString(separator = "\n"))
+        val written = TextFolder.fold(sources.joinToString("\n"))
 
         return partsOf(text = text).any { part ->
             val slot = SLOT
-                .matchEntire(input = part)
+                .matchEntire(part)
                 ?.groupValues
                 ?.get(1)
                 ?.trim()
@@ -38,15 +38,15 @@ internal object Placeholders {
      * [Sowing Month]". Not a link, a citation, a callout, a task's box nor code.
      */
     fun slotIn(text: String, sources: List<String>): String? {
-        val written = TextFolder.fold(text = sources.joinToString(separator = "\n"))
+        val written = TextFolder.fold(sources.joinToString("\n"))
 
         val fences = FenceTracker()
 
         val prose = text
             .lines()
-            .filterNot { fences.read(text = it) }
-            .joinToString(separator = "\n") {
-                it.replace(regex = MarkdownPatterns.INLINE_CODE, replacement = "")
+            .filterNot { fences.read(it) }
+            .joinToString("\n") {
+                it.replace(MarkdownPatterns.INLINE_CODE, "")
             }
 
         return INSIDE
@@ -62,15 +62,14 @@ internal object Placeholders {
         .lines()
         .flatMap { line ->
             // A row behind a quote's, a callout's or an item's marks is a row too: `> | (Insert here) | 2 |`.
-            val cells = TableRow.rowOf(line = line)?.let { row ->
+            val cells = TableRow.rowOf(line)?.let { row ->
                 TableRow.cellsOf(
-                    line = row,
-                    isClosingPipeNeeded = false,
-                    linkPipe = LinkPipe.IN_CELL
+                    row,
+                    false,
+                    LinkPipe.IN_CELL
                 )
             }
 
-            cells ?: listOf(LineEdit.textOf(line = line))
-        }
-        .map { it.trim() }
+            cells ?: listOf(LineEdit.textOf(line))
+        }.map { it.trim() }
 }

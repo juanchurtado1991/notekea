@@ -27,15 +27,15 @@ import kotlin.time.Clock
 @OptIn(ExperimentalPathApi::class)
 class EmbedsOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
     private val store = OkioAttachmentStore(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
     private val settings = ObsidianVaultSettingsReader(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
 
     @AfterTest
@@ -45,7 +45,7 @@ class EmbedsOnDiskTest {
 
     @Test
     fun `a chain of embedded notes, a circle, a block and a missing note are shown as they are on disk`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             mapOf(
                 "Recipes/Arepas.md" to "Dough first ^dough\n\n![[Pantry]]",
                 "Pantry.md" to "---\ntags: [home]\n---\nCorn flour\n![[Kitchen/Shelf]]",
@@ -58,15 +58,15 @@ class EmbedsOnDiskTest {
             }
 
             val views = attachments().viewsOf(
-                note = RelativePath(value = "Menu.md"),
-                text = "![[Arepas#^dough]]\n![[Arepas]]\n![[Weekend menu]]\n"
+                RelativePath("Menu.md"),
+                "![[Arepas#^dough]]\n![[Arepas]]\n![[Weekend menu]]\n"
             )
 
             val pantry = views[1].nested.single()
             val shelf = pantry.nested.single()
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     Triple("Arepas#^dough", "Dough first", null),
                     Triple("Arepas", "Dough first ^dough\n\n![[Pantry]]", null),
                     Triple("Weekend menu", null, EmbedProblem.MISSING_NOTE),
@@ -74,7 +74,7 @@ class EmbedsOnDiskTest {
                     Triple("Kitchen/Shelf", "Top shelf\n![[Pantry]]", null),
                     Triple("Pantry", null, EmbedProblem.CIRCULAR)
                 ),
-                actual = (views + pantry + shelf + shelf.nested).map {
+                (views + pantry + shelf + shelf.nested).map {
                     Triple(it.embed.target, it.noteText, it.problem)
                 }
             )
@@ -82,36 +82,37 @@ class EmbedsOnDiskTest {
 
     @Test
     fun `an embedded note that is not UTF-8 says so, and never shows as replaced characters`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             Files.write(vault.resolve("Latin.md"), byteArrayOf(0x41, 0xE9.toByte()))
 
-            val view = attachments().viewsOf(
-                note = RelativePath(value = "Menu.md"),
-                text = "![[Latin]]\n"
-            ).single()
+            val view = attachments()
+                .viewsOf(
+                    RelativePath("Menu.md"),
+                    "![[Latin]]\n"
+                ).single()
 
             assertEquals(
-                expected = EmbedProblem.UNREADABLE_NOTE to null,
-                actual = view.problem to view.noteText
+                EmbedProblem.UNREADABLE_NOTE to null,
+                view.problem to view.noteText
             )
         }
 
     private fun attachments() = EditorAttachments(
-        vaultPath = vault.toString(),
-        attachmentStore = store,
-        vaultSettingsReader = settings,
-        attachFile = AttachFileUseCase(
-            attachmentStore = store,
-            vaultSettingsReader = settings,
-            noteFileOperations = OkioNoteFileOperations(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+        vault.toString(),
+        store,
+        settings,
+        AttachFileUseCase(
+            store,
+            settings,
+            OkioNoteFileOperations(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            localTimeFormatter = JvmLocalTimeFormatter(),
-            clock = Clock.System
+            JvmLocalTimeFormatter(),
+            Clock.System
         ),
-        youTubeDetails = FakeYouTubeDetails(),
-        dispatchers = dispatchers
+        FakeYouTubeDetails(),
+        dispatchers
     )
 
     companion object {

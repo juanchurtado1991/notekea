@@ -40,15 +40,15 @@ internal class ReplyCache(
         messages: List<ChatMessage>,
         options: GenerationOptions
     ): Flow<String> = flow {
-        val key = keyOf(messages = messages, options = options)
+        val key = keyOf(messages, options)
 
         val file = folder.resolve(key)
 
         if (Files.isRegularFile(file)) {
             kept.incrementAndGet()
-            emit(value = Files.readString(file))
+            emit(Files.readString(file))
         } else if (isReplayOnly) {
-            miss(key = key, messages = messages)
+            miss(key, messages)
         } else {
             val written = StringBuilder()
 
@@ -56,15 +56,15 @@ internal class ReplyCache(
                 .generate(messages = messages, options = options)
                 .collect {
                     written.append(it)
-                    emit(value = it)
+                    emit(it)
                 }
 
             // Only a reply written to its end is kept: one cut by an error or a cancel never reaches here.
             asked.incrementAndGet()
 
             keep(
-                file = file,
-                reply = written.toString()
+                file,
+                written.toString()
             )
         }
     }
@@ -93,14 +93,13 @@ internal class ReplyCache(
     private fun miss(key: String, messages: List<ChatMessage>): Nothing {
         missed.incrementAndGet()
 
-        val text =
-            messages.joinToString(separator = MESSAGES_APART) { "${it.role.name}:\n${it.text}" }
+        val text = messages.joinToString(MESSAGES_APART) { "${it.role.name}:\n${it.text}" }
 
         val misses = folder.resolve(MISSES)
         Files.createDirectories(misses)
         Files.writeString(misses.resolve(key), text)
         System.err.println("Replay-only miss $key:\n$text")
-        throw LlmException(error = LlmError.EngineFailed)
+        throw LlmException(LlmError.EngineFailed)
     }
 
     // Written beside and moved, so a task running side by side never reads half a reply.
@@ -130,7 +129,7 @@ internal class ReplyCache(
             digest.update(bytes)
         }
 
-        return digest.digest().joinToString(separator = "") { BYTE.format(it) }
+        return digest.digest().joinToString("") { BYTE.format(it) }
     }
 
     companion object {
@@ -163,10 +162,10 @@ internal class ReplyCache(
             val real = file.toRealPath()
 
             return ReplyCache(
-                engine = engine,
-                folder = Path.of(folder),
-                model = "${real.fileName}:${Files.size(real)}",
-                isReplayOnly = System.getProperty(REPLAY_ONLY_PROPERTY) == true.toString()
+                engine,
+                Path.of(folder),
+                "${real.fileName}:${Files.size(real)}",
+                System.getProperty(REPLAY_ONLY_PROPERTY) == true.toString()
             )
         }
     }

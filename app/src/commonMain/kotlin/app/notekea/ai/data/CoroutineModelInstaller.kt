@@ -41,10 +41,10 @@ class CoroutineModelInstaller(
     dispatchers: AppDispatchers,
     private val clock: Clock
 ) : ModelInstaller {
-    private val scope = CoroutineScope(context = SupervisorJob() + dispatchers.io)
-    private val current = MutableStateFlow<InstallSession?>(value = null)
-    private val job = MutableStateFlow<Job?>(value = null)
-    private val counted = MutableStateFlow<Counted?>(value = null)
+    private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
+    private val current = MutableStateFlow<InstallSession?>(null)
+    private val job = MutableStateFlow<Job?>(null)
+    private val counted = MutableStateFlow<Counted?>(null)
 
     override val session: StateFlow<InstallSession?> = current.asStateFlow()
 
@@ -55,20 +55,20 @@ class CoroutineModelInstaller(
 
         current.value =
             InstallSession(
-                size = model.size,
-                progress = InstallProgress.Downloading(doneBytes = 0, totalBytes = 0)
+                model.size,
+                InstallProgress.Downloading(0, 0)
             )
 
         job.value = scope.launch {
             previous?.cancelAndJoin()
 
             // Review 2026-12-11: a disk error outside the download (the models folder not writable) ended the job
-            // with no Failed, and the installation showed 0 % for ever.
+            // with no Failed, and the installation showed 0 % forever.
             try {
-                installWithSpeed(model = model, resumed = resumed)
+                installWithSpeed(model, resumed)
             } catch (_: IOException) {
                 current.update {
-                    it?.copy(progress = InstallProgress.Failed(error = ModelError.Storage))
+                    it?.copy(progress = InstallProgress.Failed(ModelError.Storage))
                 }
             }
         }
@@ -77,22 +77,21 @@ class CoroutineModelInstaller(
     private suspend fun installWithSpeed(model: ChatModel, resumed: List<ModelFile>?) {
         val reranker = catalogSource.load().reranker
 
-        val files =
-            resumed ?: ModelFiles.missing(storage = storage, model = model, reranker = reranker)
+        val files = resumed ?: ModelFiles.missing(storage, model, reranker)
 
-        counted.value = Counted(size = model.size, files = files)
+        counted.value = Counted(model.size, files)
 
-        val speed = DownloadSpeedMeter(clock = clock)
+        val speed = DownloadSpeedMeter(clock)
 
         install(model = model, reranker = reranker, counted = files).collect { progress ->
             val measured = (progress as? InstallProgress.Downloading)
-                ?.let { it.copy(bytesPerSecond = speed.measure(doneBytes = it.doneBytes)) }
+                ?.let { it.copy(bytesPerSecond = speed.measure(it.doneBytes)) }
                 ?: progress
 
             current.update { it?.copy(progress = measured) }
 
             if (progress == InstallProgress.Installed) {
-                activeModelStore.save(size = model.size)
+                activeModelStore.save(model.size)
                 counted.value = null
                 current.value = null
             }
@@ -114,7 +113,11 @@ class CoroutineModelInstaller(
         job.value = scope.launch {
             previous?.cancelAndJoin()
 
-            val model = catalogSource.load().models.firstOrNull { it.size == size }?.file
+            val model = catalogSource
+                .load()
+                .models
+                .firstOrNull { it.size == size }
+                ?.file
 
             // Cancelled a moment after it finished: the model is the one in use now, and is not deleted under it.
             val active = activeModelStore.observe().first()
@@ -122,9 +125,9 @@ class CoroutineModelInstaller(
             val isInUse =
                 active == size &&
                     model != null &&
-                    storage.isInstalled(file = model)
+                    storage.isInstalled(model)
 
-            if (!isInUse) deleteModel(size = size, keepsInstalledReranker = true)
+            if (!isInUse) deleteModel(size, true)
         }
     }
 

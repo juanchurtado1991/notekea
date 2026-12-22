@@ -12,16 +12,16 @@ internal object UnreadMeant {
     fun noteOf(state: TurnState): RelativePath? {
         val note = state.frame?.meant?.takeIf { state.isWeb } ?: return null
         val isRead = note in state.turn.reads.read
-        val hasPage = UnreadPage.pagesOf(state = state).isNotEmpty()
+        val hasPage = UnreadPage.pagesOf(state).isNotEmpty()
 
         // Not beside a page kept whole: the clip reads it, and the note is no part of that.
         val isLeft =
             isRead ||
                 !hasPage ||
-                KeptPage.isAsked(state = state)
+                KeptPage.isAsked(state)
 
         if (isLeft) return null
-        val isFirst = state.told.add(element = UNREAD)
+        val isFirst = state.told.add(UNREAD)
         return note.takeIf { isFirst }
     }
 

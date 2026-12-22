@@ -84,18 +84,18 @@ internal fun KanbanBoard(
 ) {
     val drag = remember { KanbanDrag() }
     val scroll = rememberScrollState()
-    var area by remember { mutableStateOf(value = Rect.Zero) }
+    var area by remember { mutableStateOf(Rect.Zero) }
 
-    EdgeScroll(drag = drag, area = area, scroll = scroll)
+    EdgeScroll(drag, area, scroll)
 
-    Box(modifier = modifier.onGloballyPositioned { area = it.boundsInRoot() }) {
-        Column(modifier = Modifier.fillMaxSize()) {
+    Box(modifier.onGloballyPositioned { area = it.boundsInRoot() }) {
+        Column(Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier
+                Modifier
                     .weight(weight = 1f)
                     .horizontalScroll(state = scroll)
-                    .padding(all = NotekeaDimensions.SpacingM),
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+                    .padding(NotekeaDimensions.SpacingM),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingM)
             ) {
                 columns.forEachIndexed { index, column ->
                     key(column.value) {
@@ -103,28 +103,28 @@ internal fun KanbanBoard(
                         val colorAt = if (isStatus) statuses.indexOf(column.value) else index
 
                         ColumnView(
-                            column = column,
-                            index = index,
-                            color = NotekeaColors.statusAt(index = colorAt),
-                            drag = drag,
-                            onDrop = { path, target ->
-                                columns.getOrNull(index = target)?.let {
+                            column,
+                            index,
+                            NotekeaColors.statusAt(colorAt),
+                            drag,
+                            { path, target ->
+                                columns.getOrNull(target)?.let {
                                     onIntent(QueryIntent.OnCardMove(path, it.value))
                                 }
                             },
-                            onIntent = onIntent
+                            onIntent
                         )
                     }
                 }
             }
 
             NotekeaHorizontalScrollbar(
-                state = scroll,
-                modifier = Modifier.fillMaxWidth()
+                scroll,
+                Modifier.fillMaxWidth()
             )
         }
 
-        Lifted(drag = drag, area = area)
+        Lifted(drag, area)
     }
 }
 
@@ -144,8 +144,8 @@ private fun EdgeScroll(drag: KanbanDrag, area: Rect, scroll: ScrollState) {
                 else -> 0f
             }
 
-            if (step != 0f) scroll.scrollBy(value = step)
-            delay(timeMillis = EDGE_TICK_MILLIS)
+            if (step != 0f) scroll.scrollBy(step)
+            delay(EDGE_TICK_MILLIS)
         }
     }
 }
@@ -158,18 +158,17 @@ private fun Lifted(drag: KanbanDrag, area: Rect) {
     val topLeft = drag.at - drag.grab - area.topLeft
 
     CardBody(
-        card = card,
-        onChange = {},
-        modifier = Modifier
+        card,
+        {},
+        Modifier
             .zIndex(zIndex = LIFTED_Z)
             .offset {
                 IntOffset(
-                    x = topLeft.x.roundToInt(),
-                    y = topLeft.y.roundToInt()
+                    topLeft.x.roundToInt(),
+                    topLeft.y.roundToInt()
                 )
-            }
-            .width(width = width)
-            .shadow(elevation = LIFTED_DP.dp, shape = MaterialTheme.shapes.small)
+            }.width(width = width)
+            .shadow(LIFTED_DP.dp, MaterialTheme.shapes.small)
     )
 }
 
@@ -183,53 +182,53 @@ private fun ColumnView(
     onIntent: (QueryIntent) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    val untitled = stringResource(resource = Res.string.tree_untitled_note)
+    val untitled = stringResource(Res.string.tree_untitled_note)
     val isTarget = drag.over == index && drag.from != index
-    val fill = if (isTarget) colors.primary.copy(alpha = DROP_ALPHA) else colors.surfaceContainerLow
+    val fill = if (isTarget) colors.primary.copy(DROP_ALPHA) else colors.surfaceContainerLow
 
     Column(
-        modifier = Modifier
+        Modifier
             .width(width = COLUMN_WIDTH_DP.dp)
             .fillMaxHeight()
             .onGloballyPositioned { drag.places[index] = it.boundsInRoot() }
             .background(color = fill, shape = MaterialTheme.shapes.medium)
-            .padding(all = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            .padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NotekeaStatusPill(text = column.value, color = color)
+            NotekeaStatusPill(column.value, color)
 
             Text(
-                text = column.cards.size.toString(),
+                column.cards.size.toString(),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant
             )
         }
 
         Column(
-            modifier = Modifier.verticalScroll(state = rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.verticalScroll(rememberScrollState()),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             column.cards.forEach { card ->
                 key(card.path) {
                     KanbanCard(
-                        card = card,
-                        column = index,
-                        drag = drag,
-                        onDrop = { target -> onDrop(card.path, target) },
-                        onOpen = { onIntent(QueryIntent.OnNoteOpen(path = card.path)) },
-                        onChange = {
-                            onIntent(QueryIntent.OnCellChange(path = card.path, property = it))
+                        card,
+                        index,
+                        drag,
+                        { target -> onDrop(card.path, target) },
+                        { onIntent(QueryIntent.OnNoteOpen(card.path)) },
+                        {
+                            onIntent(QueryIntent.OnCellChange(card.path, it))
                         }
                     )
                 }
             }
 
-            NewNote(onClick = {
-                onIntent(QueryIntent.OnCardAdd(value = column.value, name = untitled))
+            NewNote({
+                onIntent(QueryIntent.OnCardAdd(column.value, untitled))
             })
         }
     }
@@ -240,23 +239,23 @@ private fun NewNote(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier
+        Modifier
             .clip(shape = MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(all = NotekeaDimensions.SpacingXs),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(NotekeaDimensions.SpacingXs),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = NotekeaIcons.AddRow,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-            tint = colors.onSurfaceVariant
+            NotekeaIcons.AddRow,
+            null,
+            Modifier.size(NotekeaDimensions.BadgeIconSize),
+            colors.onSurfaceVariant
         )
 
         Text(
-            text = stringResource(resource = Res.string.kanban_new_note),
+            stringResource(Res.string.kanban_new_note),
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurfaceVariant
         )
@@ -268,16 +267,16 @@ private fun NewNote(onClick: () -> Unit) {
 private fun KanbanBoardPreview() {
     NotekeaPreviewThemes {
         KanbanBoard(
-            columns = listOf(
+            listOf(
                 BoardColumn(
-                    value = "TODO",
-                    cards = listOf(BoardCard(path = RelativePath(value = "Ideas.md")))
+                    "TODO",
+                    listOf(BoardCard(RelativePath("Ideas.md")))
                 ),
-                BoardColumn(value = "DONE", cards = emptyList())
+                BoardColumn("DONE", emptyList())
             ),
-            statuses = listOf("TODO", "IN PROGRESS", "DONE"),
-            isStatus = true,
-            onIntent = {}
+            listOf("TODO", "IN PROGRESS", "DONE"),
+            true,
+            {}
         )
     }
 }

@@ -13,26 +13,26 @@ class TokenRoom(
     private val total: Int,
     private val slots: Int
 ) {
-    private val used = MutableStateFlow(value = Used())
+    private val used = MutableStateFlow(Used())
 
     /** Whether a call of [tokens] can ever run: one longer than the whole context cannot. */
     fun fits(tokens: Int): Boolean = tokens <= total
 
     /** Runs [block] once [tokens] have room beside the calls running, and gives the room back when it ends. */
     suspend fun <T> withRoom(tokens: Int, block: suspend () -> T): T {
-        take(tokens = tokens)
+        take(tokens)
 
         try {
             return block()
         } finally {
-            used.update { it.without(tokens = tokens) }
+            used.update { it.without(tokens) }
         }
     }
 
     private suspend fun take(tokens: Int) {
         while (true) {
-            val now = used.first { hasRoom(used = it, tokens = tokens) }
-            if (used.compareAndSet(expect = now, update = now.with(tokens = tokens))) return
+            val now = used.first { hasRoom(it, tokens) }
+            if (used.compareAndSet(now, now.with(tokens))) return
         }
     }
 
@@ -46,13 +46,13 @@ class TokenRoom(
         val calls: Int = 0
     ) {
         fun with(tokens: Int) = Used(
-            tokens = this.tokens + tokens,
-            calls = calls + 1
+            this.tokens + tokens,
+            calls + 1
         )
 
         fun without(tokens: Int) = Used(
-            tokens = this.tokens - tokens,
-            calls = calls - 1
+            this.tokens - tokens,
+            calls - 1
         )
     }
 }

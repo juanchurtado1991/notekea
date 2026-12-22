@@ -25,18 +25,18 @@ class ProcessFileRevealer(
     override suspend fun reveal(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
+    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
         val entry = if (path.isRoot) Path(vaultPath) else Path(vaultPath, path.value)
 
         if (!entry.exists()) {
             return@withContext Outcome.Failure(
-                error = missingError(vaultPath = vaultPath, path = path)
+                missingError(vaultPath, path)
             )
         }
 
         val isRevealed = when (operatingSystem) {
             OperatingSystem.LINUX -> {
-                revealOnLinux(entry = entry)
+                revealOnLinux(entry)
             }
 
             OperatingSystem.MACOS -> {
@@ -55,9 +55,9 @@ class ProcessFileRevealer(
         }
 
         if (isRevealed) {
-            Outcome.Success(value = Unit)
+            Outcome.Success(Unit)
         } else {
-            Outcome.Failure(error = NotesError.RevealFailed(path = path.value))
+            Outcome.Failure(NotesError.RevealFailed(path.value))
         }
     }
 
@@ -66,9 +66,9 @@ class ProcessFileRevealer(
         vaultPath: String,
         path: RelativePath
     ): NotesError = if (Path(vaultPath).isDirectory()) {
-        NotesError.EntryMissing(path = path.value)
+        NotesError.EntryMissing(path.value)
     } else {
-        NotesError.VaultMissing(path = vaultPath)
+        NotesError.VaultMissing(vaultPath)
     }
 
     private fun revealOnLinux(entry: Path): Boolean {
@@ -81,8 +81,8 @@ class ProcessFileRevealer(
             DBUS_SHOW_ITEMS,
             // dbus-send splits array items on commas, so a comma in a file name must stay escaped.
             DBUS_URIS_PREFIX + entry.toUri().toString().replace(
-                oldValue = COMMA,
-                newValue = ESCAPED_COMMA
+                COMMA,
+                ESCAPED_COMMA
             ),
             DBUS_STARTUP_ID
         )

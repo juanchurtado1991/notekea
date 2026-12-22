@@ -33,13 +33,13 @@ class FindRelatedNotesUseCase(
         text: String,
         notes: Collection<RelativePath>
     ): Outcome<RelatedNotes, IndexRunError> {
-        val linked = linkedNotes(note = note, text = text, notes = notes)
+        val linked = linkedNotes(note, text, notes)
 
-        val chunks = chunkNote(note = note, text = text)
+        val chunks = chunkNote(note, text)
 
         if (chunks.isEmpty()) {
             return Outcome.Success(
-                value = RelatedNotes(related = emptyList(), linked = linked)
+                RelatedNotes(emptyList(), linked)
             )
         }
 
@@ -48,20 +48,20 @@ class FindRelatedNotesUseCase(
         val vectors = when (
             val embedded = embedChunks(
                 textEmbedder,
-                title = title,
-                chunks = chunks
+                title,
+                chunks
             )
         ) {
             is Outcome.Success -> embedded.value.map { (_, vector) -> vector }
-            is Outcome.Failure -> return refused(error = embedded.error, linked = linked)
+            is Outcome.Failure -> return refused(embedded.error, linked)
         }
 
         val best = closest(
-            vaultPath = vaultPath,
-            vectors = vectors,
-            leftOut = linked + note
+            vaultPath,
+            vectors,
+            linked + note
         )
-            ?: return Outcome.Failure(error = IndexRunError.Index)
+            ?: return Outcome.Failure(IndexRunError.Index)
 
         val words = WORD
             .findAll(input = text.lowercase())
@@ -69,11 +69,11 @@ class FindRelatedNotesUseCase(
             .toSet()
 
         val related = best.take(n = LIMIT).mapNotNull {
-            relatedOf(vaultPath = vaultPath, hit = it, words = words)
+            relatedOf(vaultPath, it, words)
         }
 
         return Outcome.Success(
-            value = RelatedNotes(related = related, linked = linked)
+            RelatedNotes(related, linked)
         )
     }
 
@@ -83,10 +83,10 @@ class FindRelatedNotesUseCase(
         linked: List<RelativePath>
     ): Outcome<RelatedNotes, IndexRunError> = if (error is EmbeddingError.TextTooLong) {
         Outcome.Success(
-            value = RelatedNotes(related = emptyList(), linked = linked, isTooLong = true)
+            RelatedNotes(emptyList(), linked, true)
         )
     } else {
-        Outcome.Failure(error = IndexRunError.Model)
+        Outcome.Failure(IndexRunError.Model)
     }
 
     /** The closest chunk of each note but [leftOut], closest first; null when the index cannot be read. */
@@ -99,20 +99,21 @@ class FindRelatedNotesUseCase(
 
         vectors.forEach { vector ->
             val found = vectorIndex.nearest(
-                vaultPath = vaultPath,
-                vector = vector,
-                limit = CANDIDATES
+                vaultPath,
+                vector,
+                CANDIDATES
             )
 
             val hits = found.valueOrNull() ?: return null
 
-            hits.filter {
-                it.note !in leftOut
-            }.forEach { hit ->
-                if ((best[hit.note]?.score ?: Float.NEGATIVE_INFINITY) < hit.score) {
-                    best[hit.note] = hit
+            hits
+                .filter {
+                    it.note !in leftOut
+                }.forEach { hit ->
+                    if ((best[hit.note]?.score ?: Float.NEGATIVE_INFINITY) < hit.score) {
+                        best[hit.note] = hit
+                    }
                 }
-            }
         }
 
         return best.values.sortedByDescending { it.score }
@@ -124,11 +125,11 @@ class FindRelatedNotesUseCase(
         text: String,
         notes: Collection<RelativePath>
     ): List<RelativePath> {
-        val resolver = LinkResolver(notePaths = notes)
+        val resolver = LinkResolver(notes)
 
         return linkFinder
             .find(markdown = text)
-            .mapNotNull { resolver.closest(link = it, source = note) }
+            .mapNotNull { resolver.closest(it, note) }
             .filter { it != note }
             .distinct()
     }
@@ -139,28 +140,28 @@ class FindRelatedNotesUseCase(
         hit: SearchHit,
         words: Set<String>
     ): RelatedNote? {
-        val stored = noteContentStore.read(vaultPath = vaultPath, path = hit.note) ?: return null
+        val stored = noteContentStore.read(vaultPath, hit.note) ?: return null
 
-        val body = NoteDocument.fromText(text = stored).body
+        val body = NoteDocument.fromText(stored).body
         if (hit.range.last >= body.length) return null
 
-        val isDeck = StudyDeck.isTagged(text = stored)
+        val isDeck = StudyDeck.isTagged(stored)
 
         val snippet = PassageSnippet.of(
-            passage = body.substring(range = hit.range),
-            words = words,
-            plain = { plainLine(line = it, isDeck = isDeck) }
+            body.substring(hit.range),
+            words,
+            plain = { plainLine(it, isDeck) }
         )
 
-        return RelatedNote(path = hit.note, score = hit.score, snippet = snippet)
+        return RelatedNote(hit.note, hit.score, snippet)
     }
 
     /** [line] as a reader sees it, without its Markdown marks; in a deck, nor its tag nor its cards' separator. */
     private fun plainLine(line: String, isDeck: Boolean): String {
-        val text = stripper.strip(line = line, ranges = emptyList()).text
+        val text = stripper.strip(line, emptyList()).text
         if (!isDeck) return text
-        if (MarkdownSyntax.isOnlyTag(text = text, name = StudyDeck.TAG)) return ""
-        val card = CardLine.of(line = text) ?: return text
+        if (MarkdownSyntax.isOnlyTag(text, StudyDeck.TAG)) return ""
+        val card = CardLine.of(text) ?: return text
         return "${card.question} ${card.answer}"
     }
 
@@ -170,6 +171,6 @@ class FindRelatedNotesUseCase(
 
         // The nearest chunks of each of the open note's chunks: enough for eight notes after the linked ones go.
         private const val CANDIDATES = 30
-        private val WORD = Regex(pattern = "\\p{L}{3,}")
+        private val WORD = Regex("\\p{L}{3,}")
     }
 }

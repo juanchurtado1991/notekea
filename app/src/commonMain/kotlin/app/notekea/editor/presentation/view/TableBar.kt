@@ -65,15 +65,15 @@ private val TABLE_ACTIONS: List<List<Triple<TableAction, ImageVector, StringReso
 /** The bar over the table the cursor is in: rows and columns added from its cell or deleted, its column aligned. */
 @Composable
 internal fun TableBar(onIntent: (EditorIntent) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         TABLE_ACTIONS.forEachIndexed { index, group ->
-            if (index > 0) Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+            if (index > 0) Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 
             group.forEach { (action, icon, label) ->
                 ToolbarButton(
-                    icon = icon,
-                    label = label,
-                    onClick = { onIntent(EditorIntent.OnTableEdit(action = action)) }
+                    icon,
+                    label,
+                    { onIntent(EditorIntent.OnTableEdit(action)) }
                 )
             }
         }
@@ -84,13 +84,13 @@ internal fun TableBar(onIntent: (EditorIntent) -> Unit, modifier: Modifier = Mod
 @Composable
 internal fun TableMenuArea(onIntent: (EditorIntent) -> Unit, content: @Composable () -> Unit) {
     NotekeaContextMenuArea(
-        menu = {
+        {
             TABLE_ACTIONS.mapIndexed { index, group ->
                 group.map { (action, icon, label) ->
                     NotekeaMenuItem(
-                        label = stringResource(resource = label),
-                        onClick = { onIntent(EditorIntent.OnTableEdit(action = action)) },
-                        icon = icon,
+                        stringResource(label),
+                        { onIntent(EditorIntent.OnTableEdit(action)) },
+                        icon,
                         isDestructive = index == TABLE_ACTIONS.lastIndex
                     )
                 }
@@ -104,13 +104,13 @@ internal fun TableMenuArea(onIntent: (EditorIntent) -> Unit, content: @Composabl
 @Preview
 @Composable
 private fun TableBarPreview() {
-    NotekeaPreviewThemes { TableBar(onIntent = {}) }
+    NotekeaPreviewThemes { TableBar({}) }
 }
 
 @Preview
 @Composable
 private fun TableMenuAreaPreview() {
     NotekeaPreviewThemes {
-        TableMenuArea(onIntent = {}) { TableBar(onIntent = {}) }
+        TableMenuArea({}) { TableBar({}) }
     }
 }

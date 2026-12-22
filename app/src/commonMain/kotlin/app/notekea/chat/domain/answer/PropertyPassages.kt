@@ -18,10 +18,61 @@ internal object PropertyPassages {
     // Words are compared without accents, so "cafe" names "Café" and "dueño" is the "duen" above.
 
     private val COMMON = foldedSetOf(
-        "the", "and", "what", "which", "who", "whom", "did", "does", "how", "many", "much", "are", "was", "for", "with",
-        "about", "have", "has", "that", "this", "from", "into", "when", "where", "why", "your", "you", "notes", "note",
-        "que", "qué", "los", "las", "del", "con", "por", "para", "cuál", "cual", "cuáles", "cuántos", "cuántas",
-        "cuanto", "quién", "quien", "cuándo", "dónde", "mis", "una", "uno", "este", "esta", "nota", "notas", "tengo"
+        "the",
+        "and",
+        "what",
+        "which",
+        "who",
+        "whom",
+        "did",
+        "does",
+        "how",
+        "many",
+        "much",
+        "are",
+        "was",
+        "for",
+        "with",
+        "about",
+        "have",
+        "has",
+        "that",
+        "this",
+        "from",
+        "into",
+        "when",
+        "where",
+        "why",
+        "your",
+        "you",
+        "notes",
+        "note",
+        "que",
+        "qué",
+        "los",
+        "las",
+        "del",
+        "con",
+        "por",
+        "para",
+        "cuál",
+        "cual",
+        "cuáles",
+        "cuántos",
+        "cuántas",
+        "cuanto",
+        "quién",
+        "quien",
+        "cuándo",
+        "dónde",
+        "mis",
+        "una",
+        "uno",
+        "este",
+        "esta",
+        "nota",
+        "notas",
+        "tengo"
     )
 
     fun of(
@@ -38,16 +89,16 @@ internal object PropertyPassages {
 
         return notes
             .mapNotNull { note ->
-                val properties = NoteProperties.of(note = note)
+                val properties = NoteProperties.of(note)
                 if (properties.isEmpty()) return@mapNotNull null
 
                 val named = wordsOf(
-                    text = note.file.path.bare() + " " + properties.joinToString(" ")
+                    note.file.path.bare() + " " + properties.joinToString(" ")
                 )
 
                 val naming = asked.count { word ->
                     named.any {
-                        it.take(n = STEM) == word.take(n = STEM)
+                        it.take(n = STEM) == word.take(STEM)
                     }
                 }
 
@@ -56,31 +107,29 @@ internal object PropertyPassages {
                 (note to properties).takeIf { score > 0 }?.let {
                     it to score
                 }
-            }
-            .sortedByDescending { it.second }
+            }.sortedByDescending { it.second }
             .take(n = MAX_PASSAGES)
             .map { (named, _) ->
                 val (note, properties) = named
 
-                val text =
-                    "${note.file.path.nameWithoutExtension} — ${properties.joinToString(separator = "; ")}"
+                val text = "${note.file.path.nameWithoutExtension} — ${properties.joinToString("; ")}"
 
                 AnswerSource(
-                    number = 0,
-                    note = note.file.path,
-                    headingPath = emptyList(),
-                    range = 0 until 0,
-                    text = text
+                    0,
+                    note.file.path,
+                    emptyList(),
+                    0 until 0,
+                    text
                 )
             }
     }
 
     private fun foldedSetOf(vararg words: String): Set<String> = words
-        .map { TextFolder.fold(text = it) }
+        .map { TextFolder.fold(it) }
         .toSet()
 
     private fun wordsOf(text: String): List<String> = TextFolder.words(
-        text = text,
-        minLength = MIN_WORD
+        text,
+        MIN_WORD
     )
 }

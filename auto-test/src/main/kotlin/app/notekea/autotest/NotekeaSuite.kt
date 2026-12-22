@@ -57,7 +57,7 @@ import com.testbuddy.only
 import com.testbuddy.testBuddy
 import java.nio.file.Files
 
-/** Notekea's Auto-Test suite (`qa/AUTO_TEST.md`): every smoke case of `MVP_SMOKE_TEST.md` written so far. */
+/** Notekea's Auto-Test suite: every smoke case of `MVP_SMOKE_TEST.md` written so far. */
 object NotekeaSuite {
     private const val APP_NAME = "Notekea"
     private const val VERSION_PROPERTY = "notekea.version"
@@ -69,22 +69,22 @@ object NotekeaSuite {
 
     val suite: Suite by lazy {
         testBuddy(
-            appName = APP_NAME,
-            version = System.getProperty(VERSION_PROPERTY) ?: DEVELOPMENT_VERSION,
+            APP_NAME,
+            System.getProperty(VERSION_PROPERTY) ?: DEVELOPMENT_VERSION,
             // The developer runs the QA smoke in Spanish (2026-11-11): the manager and the manual cases speak it.
-            language = TesterLanguage.SPANISH
+            TesterLanguage.SPANISH
         ) {
-            launch { folders -> NotekeaCase(folders = folders) }
+            launch { folders -> NotekeaCase(folders) }
 
-            data(from = SmokeData.folder)
+            data(SmokeData.folder)
 
             openDataHint(
-                text = "Para abrirla en Notekea: haz clic en Abrir otra bóveda abajo a la izquierda (si hay una " +
+                "Para abrirla en Notekea: haz clic en Abrir otra bóveda abajo a la izquierda (si hay una " +
                     "bóveda abierta), luego en Abrir carpeta…, ve a esa carpeta y elígela. Cada caso empieza con " +
                     "una copia nueva, así que lo que cambiaste en un caso anterior ya no está."
             )
 
-            window(width = WINDOW_WIDTH, height = WINDOW_HEIGHT)
+            window(WINDOW_WIDTH, WINDOW_HEIGHT)
 
             diagnostics { recentLog() }
 
@@ -145,7 +145,7 @@ object NotekeaSuite {
 
     /** The suite with only the cases `-Pcases=1.6,3.3-02` names, on `:auto-test:run` and `:auto-test:test`. */
     fun selected(): Suite = suite.only(
-        prefixes = System
+        System
             .getProperty(CASES_PROPERTY)
             .orEmpty()
             .split(",")
@@ -166,6 +166,6 @@ object NotekeaSuite {
             Files
                 .readAllLines(log)
                 .takeLast(n = LOG_LINES)
-                .joinToString(separator = "\n")
+                .joinToString("\n")
     }
 }

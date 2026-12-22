@@ -15,10 +15,10 @@ private const val PREVIEW_LABEL = "Close"
 @Composable
 fun NotekeaCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     NotekeaIconButton(
-        icon = NotekeaIcons.Close,
-        label = label,
-        onClick = onClick,
-        modifier = modifier,
+        NotekeaIcons.Close,
+        label,
+        onClick,
+        modifier,
         takesFocus = false
     )
 }
@@ -26,5 +26,5 @@ fun NotekeaCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = 
 @Preview
 @Composable
 private fun NotekeaCloseButtonPreview() {
-    NotekeaPreviewThemes { NotekeaCloseButton(label = PREVIEW_LABEL, onClick = {}) }
+    NotekeaPreviewThemes { NotekeaCloseButton(PREVIEW_LABEL, {}) }
 }

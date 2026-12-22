@@ -34,8 +34,8 @@ private const val PREVIEW_INVALID = "a/b"
 private const val PREVIEW_PLACEHOLDER = "Search notes…"
 private const val PREVIEW_VALUE = "pricing"
 private val FIELD_PADDING = PaddingValues(
-    horizontal = NotekeaDimensions.SpacingM,
-    vertical = NotekeaDimensions.SpacingXs
+    NotekeaDimensions.SpacingM,
+    NotekeaDimensions.SpacingXs
 )
 private val TEXT_MIN_HEIGHT = NotekeaDimensions.ControlHeight - NotekeaDimensions.SpacingXs * 2
 
@@ -71,9 +71,9 @@ fun NotekeaTextField(
     }
 
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier
+        value,
+        onValueChange,
+        modifier
             .defaultMinSize(minWidth = OutlinedTextFieldDefaults.MinWidth)
             .onPreviewKeyEvent { event ->
                 val isEnterDown = event.type == KeyEventType.KeyDown && event.key in SUBMIT_KEYS
@@ -86,20 +86,20 @@ fun NotekeaTextField(
                 if (isSubmit) onSubmit()
                 isSubmit
             },
-        textStyle = style.copy(color = colors.onSurface),
-        cursorBrush = SolidColor(value = if (isError) colors.error else colors.primary),
+        textStyle = style.copy(colors.onSurface),
+        cursorBrush = SolidColor(if (isError) colors.error else colors.primary),
         singleLine = singleLine,
         visualTransformation = shown,
         interactionSource = interaction
     ) { innerField ->
         FieldDecoration(
-            value = value,
-            singleLine = singleLine,
-            isError = isError,
-            interaction = interaction,
-            placeholder = placeholder,
-            errorText = errorText,
-            innerField = innerField
+            value,
+            singleLine,
+            isError,
+            interaction,
+            placeholder,
+            errorText,
+            innerField
         )
     }
 }
@@ -116,23 +116,23 @@ private fun FieldDecoration(
     innerField: @Composable () -> Unit
 ) {
     OutlinedTextFieldDefaults.DecorationBox(
-        value = value,
-        innerTextField = {
+        value,
+        {
             Box(
-                modifier = Modifier.heightIn(min = TEXT_MIN_HEIGHT),
-                contentAlignment = Alignment.CenterStart
+                Modifier.heightIn(TEXT_MIN_HEIGHT),
+                Alignment.CenterStart
             ) { innerField() }
         },
-        enabled = true,
-        singleLine = singleLine,
-        visualTransformation = VisualTransformation.None,
-        interactionSource = interaction,
-        isError = isError,
+        true,
+        singleLine,
+        VisualTransformation.None,
+        interaction,
+        isError,
         // A one-line field's placeholder stays on one line, cut with "…" when narrow.
         placeholder = placeholder?.let { text ->
             {
                 Text(
-                    text = text,
+                    text,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = if (singleLine) 1 else Int.MAX_VALUE,
                     overflow = TextOverflow.Ellipsis
@@ -140,14 +140,14 @@ private fun FieldDecoration(
             }
         },
         supportingText = errorText?.let { text ->
-            { Text(text = text, style = MaterialTheme.typography.bodySmall) }
+            { Text(text, style = MaterialTheme.typography.bodySmall) }
         },
         contentPadding = FIELD_PADDING,
         container = {
             OutlinedTextFieldDefaults.Container(
-                enabled = true,
-                isError = isError,
-                interactionSource = interaction,
+                true,
+                isError,
+                interaction,
                 shape = MaterialTheme.shapes.small
             )
         }
@@ -158,16 +158,16 @@ private fun FieldDecoration(
 @Composable
 private fun NotekeaTextFieldPreview() {
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-            NotekeaTextField(value = "", onValueChange = {}, placeholder = PREVIEW_PLACEHOLDER)
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+            NotekeaTextField("", {}, placeholder = PREVIEW_PLACEHOLDER)
 
             NotekeaTextField(
-                value = PREVIEW_VALUE,
-                onValueChange = {},
+                PREVIEW_VALUE,
+                {},
                 placeholder = PREVIEW_PLACEHOLDER
             )
 
-            NotekeaTextField(value = PREVIEW_INVALID, onValueChange = {}, errorText = PREVIEW_ERROR)
+            NotekeaTextField(PREVIEW_INVALID, {}, errorText = PREVIEW_ERROR)
         }
     }
 }

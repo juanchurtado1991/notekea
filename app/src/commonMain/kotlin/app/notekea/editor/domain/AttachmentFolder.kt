@@ -15,7 +15,7 @@ class AttachmentFolder(private val setting: String?) {
 
         return when {
             written.isNullOrEmpty() -> {
-                RelativePath(value = DEFAULT_FOLDER)
+                RelativePath(DEFAULT_FOLDER)
             }
 
             written == VAULT_ROOT -> {
@@ -26,13 +26,13 @@ class AttachmentFolder(private val setting: String?) {
                 noteFolder
             }
 
-            written.startsWith(prefix = NOTE_FOLDER) -> {
-                resolvedFrom(folder = noteFolder, target = written)
+            written.startsWith(NOTE_FOLDER) -> {
+                resolvedFrom(noteFolder, written)
                     ?: noteFolder
             }
 
             else -> {
-                resolvedFrom(folder = RelativePath.ROOT, target = written) ?: RelativePath.ROOT
+                resolvedFrom(RelativePath.ROOT, written) ?: RelativePath.ROOT
             }
         }
     }

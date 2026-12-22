@@ -36,32 +36,32 @@ fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Mo
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier
+        modifier
             .focusBorder(color = colors.primary, shape = MaterialTheme.shapes.small)
             .clip(shape = MaterialTheme.shapes.small)
             .clickable(onClickLabel = hint, role = Role.Button, onClick = onOpen)
-            .pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true),
-        shape = MaterialTheme.shapes.small,
-        color = colors.surface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
+            .pointerHoverIcon(PointerIcon.Hand, true),
+        MaterialTheme.shapes.small,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingS
+            Modifier.padding(
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingS
             ),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-            verticalAlignment = Alignment.CenterVertically
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+            Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = NotekeaIcons.Attachment,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = colors.primary
+                NotekeaIcons.Attachment,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                colors.primary
             )
 
             Text(
-                text = name,
+                name,
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurface,
                 maxLines = 1,
@@ -69,7 +69,7 @@ fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Mo
             )
 
             Text(
-                text = hint,
+                hint,
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant,
                 maxLines = 1
@@ -81,5 +81,5 @@ fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Mo
 @Preview
 @Composable
 private fun NotekeaFileChipPreview() {
-    NotekeaPreviewThemes { NotekeaFileChip(name = PREVIEW_NAME, hint = PREVIEW_HINT, onOpen = {}) }
+    NotekeaPreviewThemes { NotekeaFileChip(PREVIEW_NAME, PREVIEW_HINT, {}) }
 }

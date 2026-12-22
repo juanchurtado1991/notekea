@@ -49,35 +49,35 @@ internal fun PropertyCard(
     val colors = MaterialTheme.colorScheme
 
     val borderColor = if (isOn) {
-        colors.primary.copy(alpha = ON_BORDER_ALPHA)
+        colors.primary.copy(ON_BORDER_ALPHA)
     } else {
         colors.outlineVariant
     }
 
     Surface(
-        modifier = modifier.heightIn(min = CARD_MIN_HEIGHT_DP.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.surface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = borderColor)
+        modifier.heightIn(CARD_MIN_HEIGHT_DP.dp),
+        MaterialTheme.shapes.medium,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, borderColor)
     ) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.padding(NotekeaDimensions.SpacingM),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+                horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                    tint = colors.onSurfaceVariant
+                    icon,
+                    null,
+                    Modifier.size(NotekeaDimensions.IconSize),
+                    colors.onSurfaceVariant
                 )
 
-                Column(modifier = Modifier.weight(weight = 1f)) {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        text = name,
+                        name,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurface,
                         maxLines = 1,
@@ -85,20 +85,20 @@ internal fun PropertyCard(
                     )
 
                     Text(
-                        text = kind,
+                        kind,
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant
                     )
                 }
 
                 onRemove?.let { (label, remove) ->
-                    NotekeaIconButton(icon = NotekeaIcons.Close, label = label, onClick = remove)
+                    NotekeaIconButton(NotekeaIcons.Close, label, remove)
                 }
 
                 NotekeaSwitch(
-                    isOn = isOn,
-                    onToggle = { onToggle() },
-                    label = name
+                    isOn,
+                    { onToggle() },
+                    name
                 )
             }
 
@@ -106,7 +106,7 @@ internal fun PropertyCard(
                 start()
             } else {
                 Text(
-                    text = stringResource(resource = Res.string.settings_properties_off),
+                    stringResource(Res.string.settings_properties_off),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -120,12 +120,12 @@ internal fun PropertyCard(
 private fun PropertyCardPreview() {
     NotekeaPreviewThemes {
         PropertyCard(
-            icon = NotekeaIcons.PropertyText,
-            name = "assignee",
-            kind = "Text",
-            isOn = true,
-            onToggle = {},
+            NotekeaIcons.PropertyText,
+            "assignee",
+            "Text",
+            true,
+            {},
             onRemove = "Remove assignee" to {}
-        ) { Text(text = "Juan") }
+        ) { Text("Juan") }
     }
 }

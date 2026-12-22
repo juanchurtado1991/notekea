@@ -54,28 +54,28 @@ fun NotekeaPaletteItem(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color = if (selected) colors.primaryContainer else colors.surface,
-        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface
+        modifier.fillMaxWidth(),
+        MaterialTheme.shapes.small,
+        if (selected) colors.primaryContainer else colors.surface,
+        if (selected) colors.onPrimaryContainer else colors.onSurface
     ) {
         Column(
-            modifier = Modifier
+            Modifier
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(
-                    horizontal = NotekeaDimensions.SpacingM,
-                    vertical = NotekeaDimensions.SpacingS
+                    NotekeaDimensions.SpacingM,
+                    NotekeaDimensions.SpacingS
                 ),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
-            TitleLine(title = title, highlights = titleHighlights, supportingText = supportingText)
+            TitleLine(title, titleHighlights, supportingText)
 
             detail?.let {
                 Text(
-                    text = highlighted(
-                        text = it,
-                        ranges = detailHighlights,
-                        color = colors.primary
+                    highlighted(
+                        it,
+                        detailHighlights,
+                        colors.primary
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
@@ -94,8 +94,8 @@ private fun TitleLine(title: String, highlights: List<IntRange>, supportingText:
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = highlighted(text = title, ranges = highlights, color = colors.primary),
-            modifier = Modifier.weight(weight = 1f),
+            highlighted(title, highlights, colors.primary),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -103,8 +103,8 @@ private fun TitleLine(title: String, highlights: List<IntRange>, supportingText:
 
         supportingText?.let {
             Text(
-                text = it,
-                modifier = Modifier.padding(start = NotekeaDimensions.SpacingM),
+                it,
+                Modifier.padding(start = NotekeaDimensions.SpacingM),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -122,19 +122,20 @@ private fun highlighted(
     color: Color
 ): AnnotatedString = remember(text, ranges, color) {
     buildAnnotatedString {
-        append(text = text)
+        append(text)
 
-        ranges.filter {
-            it.first >= 0 &&
-                it.last < text.length &&
-                !it.isEmpty()
-        }.forEach { range ->
-            addStyle(
-                style = SpanStyle(color = color, fontWeight = FontWeight.Bold),
-                start = range.first,
-                end = range.last + 1
-            )
-        }
+        ranges
+            .filter {
+                it.first >= 0 &&
+                    it.last < text.length &&
+                    !it.isEmpty()
+            }.forEach { range ->
+                addStyle(
+                    SpanStyle(color, fontWeight = FontWeight.Bold),
+                    range.first,
+                    range.last + 1
+                )
+            }
     }
 }
 
@@ -142,26 +143,26 @@ private fun highlighted(
 @Composable
 private fun NotekeaPaletteItemPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaPaletteItem(
-                title = PREVIEW_AREPAS,
-                onClick = {},
+                PREVIEW_AREPAS,
+                {},
                 titleHighlights = listOf(0..2),
                 selected = true,
                 supportingText = PREVIEW_FOLDER
             )
 
             NotekeaPaletteItem(
-                title = PREVIEW_CAFE,
-                onClick = {},
+                PREVIEW_CAFE,
+                {},
                 detailHighlights = listOf(0..6),
                 supportingText = PREVIEW_FOLDER,
                 detail = PREVIEW_ALIAS
             )
 
             NotekeaPaletteItem(
-                title = PREVIEW_PASTA,
-                onClick = {},
+                PREVIEW_PASTA,
+                {},
                 detailHighlights = listOf(10..13),
                 supportingText = PREVIEW_FOLDER,
                 detail = PREVIEW_LONG_LINE

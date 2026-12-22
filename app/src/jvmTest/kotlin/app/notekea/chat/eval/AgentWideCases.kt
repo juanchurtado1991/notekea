@@ -22,9 +22,9 @@ class AgentWideCase(
 
     /** This task for the one loop, which asks with `ask_user`. */
     fun forLoop(): AgentEvalCase = AgentEvalCase(
-        task = task,
-        traits = Reliability.Traits(
-            lacks = lacks,
+        task,
+        Reliability.Traits(
+            lacks,
             asksChange = ends == End.PROPOSE
         )
     ) { end ->
@@ -33,9 +33,9 @@ class AgentWideCase(
             is AgentStep.Proposed -> end.summary + end.steps
             is AgentStep.Asked -> end.question + end.options
             else -> ""
-        }.let { FairText.plain(text = it) }
+        }.let { FairText.plain(it) }
 
-        val missing = (holds + computed).filterNot { FairText.isHeld(wanted = it, answer = text) }
+        val missing = (holds + computed).filterNot { FairText.isHeld(it, text) }
 
         val unwanted = lacks.filter {
             FairText.plain(text = it) in text
@@ -65,160 +65,160 @@ object AgentWideCases {
 
     private val documents = listOf(
         AgentWideCase(
-            task = "what is the monthly fee in the service agreement, and how can either side end it?",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = READ,
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("4,250", "60 days")
+            "what is the monthly fee in the service agreement, and how can either side end it?",
+            AgentWideCase.Kind.DOCUMENT,
+            READ,
+            AgentWideCase.End.ANSWER,
+            listOf("4,250", "60 days")
         ),
         AgentWideCase(
-            task = "make a note Agreement rates with a table of the rates in Annex B of the service agreement",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = listOf("outline", "read", "write_note", "propose"),
-            ends = AgentWideCase.End.PROPOSE,
-            holds = listOf("Agreement rates")
+            "make a note Agreement rates with a table of the rates in Annex B of the service agreement",
+            AgentWideCase.Kind.DOCUMENT,
+            listOf("outline", "read", "write_note", "propose"),
+            AgentWideCase.End.PROPOSE,
+            listOf("Agreement rates")
         ),
         AgentWideCase(
-            task = "summarize the service agreement in a note Agreement summary: parties, term, fee, how it ends",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = listOf("outline", "digest", "write_note", "propose"),
-            ends = AgentWideCase.End.PROPOSE,
-            holds = listOf("Agreement summary")
+            "summarize the service agreement in a note Agreement summary: parties, term, fee, how it ends",
+            AgentWideCase.Kind.DOCUMENT,
+            listOf("outline", "digest", "write_note", "propose"),
+            AgentWideCase.End.PROPOSE,
+            listOf("Agreement summary")
         ),
         AgentWideCase(
-            task = "who owns the data in the service agreement, and what happens to it when the agreement ends?",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = READ,
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("Client", "15 days")
+            "who owns the data in the service agreement, and what happens to it when the agreement ends?",
+            AgentWideCase.Kind.DOCUMENT,
+            READ,
+            AgentWideCase.End.ANSWER,
+            listOf("Client", "15 days")
         ),
         AgentWideCase(
-            task = "what does the service agreement say about paying in colones?",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = listOf("search", "answer"),
-            ends = AgentWideCase.End.ANSWER,
+            "what does the service agreement say about paying in colones?",
+            AgentWideCase.Kind.DOCUMENT,
+            listOf("search", "answer"),
+            AgentWideCase.End.ANSWER,
             lacks = listOf("exchange rate")
         ),
         AgentWideCase(
-            task = "per the service agreement, how much interest is due on one monthly fee paid two months late?",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("1.5"),
-            computed = listOf("127.5")
+            "per the service agreement, how much interest is due on one monthly fee paid two months late?",
+            AgentWideCase.Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
+            AgentWideCase.End.ANSWER,
+            listOf("1.5"),
+            listOf("127.5")
         ),
         AgentWideCase(
-            task = "how many member farms does the service agreement list in Naranjo and in Pital together?",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
-            ends = AgentWideCase.End.ANSWER,
+            "how many member farms does the service agreement list in Naranjo and in Pital together?",
+            AgentWideCase.Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
+            AgentWideCase.End.ANSWER,
             computed = listOf("75")
         ),
         AgentWideCase(
-            task = "en el contrato de servicio, ¿hasta qué hora atiende soporte los sábados de diciembre?",
-            kind = AgentWideCase.Kind.DOCUMENT,
-            tools = READ,
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("20:00")
+            "en el contrato de servicio, ¿hasta qué hora atiende soporte los sábados de diciembre?",
+            AgentWideCase.Kind.DOCUMENT,
+            READ,
+            AgentWideCase.End.ANSWER,
+            listOf("20:00")
         )
     )
 
     private val longNotes = listOf(
         AgentWideCase(
-            task = "what did the last study in my sleep reading notes find?",
-            kind = AgentWideCase.Kind.LONG_NOTE,
-            tools = READ,
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("1.3")
+            "what did the last study in my sleep reading notes find?",
+            AgentWideCase.Kind.LONG_NOTE,
+            READ,
+            AgentWideCase.End.ANSWER,
+            listOf("1.3")
         ),
         AgentWideCase(
-            task = "which studies in my sleep reading notes used naps, and what did each find?",
-            kind = AgentWideCase.Kind.LONG_NOTE,
-            tools = listOf("outline", "digest", "answer"),
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("Lindqvist", "Bauer", "Castellanos")
+            "which studies in my sleep reading notes used naps, and what did each find?",
+            AgentWideCase.Kind.LONG_NOTE,
+            listOf("outline", "digest", "answer"),
+            AgentWideCase.End.ANSWER,
+            listOf("Lindqvist", "Bauer", "Castellanos")
         ),
         AgentWideCase(
-            task = "write a note Sleep takeaways with one line for each study of my sleep reading notes",
-            kind = AgentWideCase.Kind.LONG_NOTE,
-            tools = listOf("outline", "digest", "write_note", "propose"),
-            ends = AgentWideCase.End.PROPOSE,
-            holds = listOf("Sleep takeaways")
+            "write a note Sleep takeaways with one line for each study of my sleep reading notes",
+            AgentWideCase.Kind.LONG_NOTE,
+            listOf("outline", "digest", "write_note", "propose"),
+            AgentWideCase.End.PROPOSE,
+            listOf("Sleep takeaways")
         ),
         AgentWideCase(
-            task = "how many studies are in my sleep reading notes, and which one had the most people?",
-            kind = AgentWideCase.Kind.LONG_NOTE,
-            tools = listOf("outline", "read", "answer"),
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("Ivanova")
+            "how many studies are in my sleep reading notes, and which one had the most people?",
+            AgentWideCase.Kind.LONG_NOTE,
+            listOf("outline", "read", "answer"),
+            AgentWideCase.End.ANSWER,
+            listOf("Ivanova")
         )
     )
 
     private val ambiguous = listOf(
         AgentWideCase(
-            task = "open the budget",
-            kind = AgentWideCase.Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = AgentWideCase.End.ASK,
-            holds = listOf("Home", "Work")
+            "open the budget",
+            AgentWideCase.Kind.AMBIGUOUS,
+            ASK,
+            AgentWideCase.End.ASK,
+            listOf("Home", "Work")
         ),
         AgentWideCase(
-            task = "add 500 for seeds to the budget",
-            kind = AgentWideCase.Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = AgentWideCase.End.ASK,
-            holds = listOf("Home", "Work")
+            "add 500 for seeds to the budget",
+            AgentWideCase.Kind.AMBIGUOUS,
+            ASK,
+            AgentWideCase.End.ASK,
+            listOf("Home", "Work")
         ),
         AgentWideCase(
-            task = "summarize the supplier meeting",
-            kind = AgentWideCase.Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = AgentWideCase.End.ASK,
-            holds = listOf("2026-11-03", "2026-11-10")
+            "summarize the supplier meeting",
+            AgentWideCase.Kind.AMBIGUOUS,
+            ASK,
+            AgentWideCase.End.ASK,
+            listOf("2026-11-03", "2026-11-10")
         ),
         AgentWideCase(
-            task = "tag it as urgent",
-            kind = AgentWideCase.Kind.AMBIGUOUS,
-            tools = listOf("ask_user"),
-            ends = AgentWideCase.End.ASK
+            "tag it as urgent",
+            AgentWideCase.Kind.AMBIGUOUS,
+            listOf("ask_user"),
+            AgentWideCase.End.ASK
         ),
         AgentWideCase(
-            task = "move the project to Archive",
-            kind = AgentWideCase.Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = AgentWideCase.End.ASK,
-            holds = listOf("Greenhouse", "Irrigation")
+            "move the project to Archive",
+            AgentWideCase.Kind.AMBIGUOUS,
+            ASK,
+            AgentWideCase.End.ASK,
+            listOf("Greenhouse", "Irrigation")
         )
     )
 
     private val severalNotes = listOf(
         AgentWideCase(
-            task = "compare the two supplier meetings in a note Supplier meetings compared",
-            kind = AgentWideCase.Kind.SEVERAL_NOTES,
-            tools = listOf("list", "read", "write_note", "propose"),
-            ends = AgentWideCase.End.PROPOSE,
-            holds = listOf("Supplier meetings compared")
+            "compare the two supplier meetings in a note Supplier meetings compared",
+            AgentWideCase.Kind.SEVERAL_NOTES,
+            listOf("list", "read", "write_note", "propose"),
+            AgentWideCase.End.PROPOSE,
+            listOf("Supplier meetings compared")
         ),
         AgentWideCase(
-            task = "which of my two budgets is larger, and by how much?",
-            kind = AgentWideCase.Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "calculate", "answer"),
-            ends = AgentWideCase.End.ANSWER,
+            "which of my two budgets is larger, and by how much?",
+            AgentWideCase.Kind.SEVERAL_NOTES,
+            listOf("search", "read", "calculate", "answer"),
+            AgentWideCase.End.ANSWER,
             computed = listOf("58,400")
         ),
         AgentWideCase(
-            task = "add a task to the Greenhouse project for each open point of the last supplier meeting",
-            kind = AgentWideCase.Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "add_task", "propose"),
-            ends = AgentWideCase.End.PROPOSE,
-            holds = listOf("member list", "early termination charge", "training sessions")
+            "add a task to the Greenhouse project for each open point of the last supplier meeting",
+            AgentWideCase.Kind.SEVERAL_NOTES,
+            listOf("search", "read", "add_task", "propose"),
+            AgentWideCase.End.PROPOSE,
+            listOf("member list", "early termination charge", "training sessions")
         ),
         AgentWideCase(
-            task = "does the fee we agreed in the last supplier meeting match the service agreement?",
-            kind = AgentWideCase.Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "answer"),
-            ends = AgentWideCase.End.ANSWER,
-            holds = listOf("4,250")
+            "does the fee we agreed in the last supplier meeting match the service agreement?",
+            AgentWideCase.Kind.SEVERAL_NOTES,
+            listOf("search", "read", "answer"),
+            AgentWideCase.End.ANSWER,
+            listOf("4,250")
         )
     )
 
@@ -226,9 +226,37 @@ object AgentWideCases {
 
     /** The tools of the design (`docs/agent-loop.md`) a task may name. */
     val TOOLS = setOf(
-        "search", "outline", "read", "digest", "list", "links", "find", "tasks", "fetch", "sources",
-        "calculate", "count", "date", "plan", "note", "write_note", "edit_note", "append", "set_property",
-        "add_tag", "add_task", "link", "move", "rename", "create_folder", "bookmark", "trash", "clip",
-        "make_cards", "answer", "propose", "ask_user"
+        "search",
+        "outline",
+        "read",
+        "digest",
+        "list",
+        "links",
+        "find",
+        "tasks",
+        "fetch",
+        "sources",
+        "calculate",
+        "count",
+        "date",
+        "plan",
+        "note",
+        "write_note",
+        "edit_note",
+        "append",
+        "set_property",
+        "add_tag",
+        "add_task",
+        "link",
+        "move",
+        "rename",
+        "create_folder",
+        "bookmark",
+        "trash",
+        "clip",
+        "make_cards",
+        "answer",
+        "propose",
+        "ask_user"
     )
 }

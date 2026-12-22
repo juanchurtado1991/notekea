@@ -2,14 +2,14 @@ package app.notekea.core.domain.markdown
 
 /** How a table's column lines its cells up, as its cell of the delimiter row says; [mark] is how Notekea writes it. */
 enum class TableAlignment(val mark: String) {
-    NONE(mark = "---"),
-    LEFT(mark = ":--"),
-    CENTER(mark = ":-:"),
-    RIGHT(mark = "--:");
+    NONE("---"),
+    LEFT(":--"),
+    CENTER(":-:"),
+    RIGHT("--:");
 
     companion object {
         private const val SIDE = ':'
-        private val DELIMITER = Regex(pattern = ":?-+:?")
+        private val DELIMITER = Regex(":?-+:?")
 
         /**
          * How each column of a table lines up, as its [delimiterRow] says (`| --- | :-: |`, outer pipes or not); a
@@ -20,17 +20,17 @@ enum class TableAlignment(val mark: String) {
             .removeSurrounding(delimiter = MarkdownSyntax.TABLE_COLUMN)
             .split(MarkdownSyntax.TABLE_COLUMN)
             .map {
-                of(delimiterCell = it) ?: NONE
+                of(it) ?: NONE
             }
 
         /** What a delimiter row's cell says ([delimiterCell]: `---`, `:--`, `:-:`, `--:`); null if it is not one. */
         fun of(delimiterCell: String): TableAlignment? {
             val cell = delimiterCell.trim()
 
-            if (!DELIMITER.matches(input = cell)) return null
+            if (!DELIMITER.matches(cell)) return null
 
-            val isLeft = cell.startsWith(char = SIDE)
-            val isRight = cell.endsWith(char = SIDE)
+            val isLeft = cell.startsWith(SIDE)
+            val isRight = cell.endsWith(SIDE)
 
             return when {
                 isLeft && isRight -> CENTER

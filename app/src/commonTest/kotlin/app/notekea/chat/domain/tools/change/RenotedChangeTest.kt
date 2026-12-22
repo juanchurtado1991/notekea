@@ -12,22 +12,22 @@ import kotlin.test.assertEquals
  */
 class RenotedChangeTest {
     private fun done(notes: List<String>) = PlannedStep(
-        kind = ActionKind.SET_PROPERTY,
-        fields = mapOf(ActionField.PROPERTY to "status", ActionField.VALUE to "done"),
-        notes = notes
+        ActionKind.SET_PROPERTY,
+        mapOf(ActionField.PROPERTY to "status", ActionField.VALUE to "done"),
+        notes
     )
 
     @Test
     fun `a change of the open note stays beside one of named notes, notes added to a list correct it`() {
-        val open = done(notes = emptyList())
-        val ideas = done(notes = listOf("Ideas"))
-        val both = done(notes = listOf("Ideas", "Home"))
+        val open = done(emptyList())
+        val ideas = done(listOf("Ideas"))
+        val both = done(listOf("Ideas", "Home"))
 
         assertEquals(
-            expected = listOf(null, ideas),
-            actual = listOf(
-                ChangeChecks.corrected(step = ideas, changes = listOf(open)),
-                ChangeChecks.corrected(step = both, changes = listOf(ideas))
+            listOf(null, ideas),
+            listOf(
+                ChangeChecks.corrected(ideas, listOf(open)),
+                ChangeChecks.corrected(both, listOf(ideas))
             )
         )
     }

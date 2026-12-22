@@ -18,44 +18,42 @@ private const val MINE = "My own line about page 3."
  */
 internal fun SuiteBuilder.webUpdateCases() {
     automated(
-        id = "4.4-05",
-        title = "Update from the web, in the menu of web sources, rewrites a clipped note whose page changed"
+        "4.4-05",
+        "Update from the web, in the menu of web sources, rewrites a clipped note whose page changed"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-3")
+        val page = StandInDocsSite.ADDRESS.replace("intro", "page-3")
 
-        Files.createDirectories(file(path = "$PLAYGROUND/$FOLDER"))
+        Files.createDirectories(file("$PLAYGROUND/$FOLDER"))
 
         Files.writeString(
-            file(path = NOTE),
+            file(NOTE),
             "---\nsource: \"$page\"\nclipped: 2026-10-01\n---\n\n# Page 3\n\n$MINE\n\n## Original text\n\nAs it was.\n"
         )
 
         openPlayground()
 
-        rightClickInTree(text = FOLDER)
-        click(text = "Update from the web")
-        expectText(text = "1 updated, 0 new, 0 unchanged.")
-        click(text = "Close")
+        rightClickInTree(FOLDER)
+        click("Update from the web")
+        expectText("1 updated, 0 new, 0 unchanged.")
+        click("Close")
 
-        expectFile(path = NOTE, containing = "Page 3 explains one part of the guide")
+        expectFile(NOTE, containing = "Page 3 explains one part of the guide")
 
-        expectFile(path = NOTE, containing = MINE)
+        expectFile(NOTE, containing = MINE)
     }
 }
 
 // The developer's request of 2026-11-13: the question says how deep, and the chat says how far it is.
 internal fun SuiteBuilder.clipDepthCases() {
-    manual(id = "4.4-06", reason = ManualReason.COSTLY) {
+    manual("4.4-06", ManualReason.COSTLY) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "El chat pregunta a qué profundidad seguir los enlaces de una documentación y " +
                 "dice cuánto lleva"
         )
 
         steps(
-            text =
             "1. Con un modelo de chat instalado, abre la Playground Vault y el chat.\n2. " +
                 "Pide: clip https://wordpress.org/documentation/\n3. En la pregunta, elige Ir más " +
                 "profundo.\n4. Cuando diga cuántas páginas encontró, elige Recortar N páginas.\n5. " +
@@ -64,7 +62,6 @@ internal fun SuiteBuilder.clipDepthCases() {
         )
 
         expected(
-            text =
             "La pregunta dice cuántos enlaces encontró y lista cuatro filas, cada una con qué " +
                 "recorta y cuánto: Solo esta página, Esta página y sus enlaces, Ir más profundo y " +
                 "Documentación completa, con la que encaja marcada Recomendada. Una opción profunda " +

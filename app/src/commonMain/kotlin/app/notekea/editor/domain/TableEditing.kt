@@ -11,72 +11,72 @@ import app.notekea.core.notes.domain.TextEdit
  */
 class TableEditing {
     fun edit(text: String, cursor: Int, action: TableAction): TextEdit? {
-        val blocks = NoteBlocks.of(text = text)
-        val block = blocks.at(offset = cursor.coerceIn(range = 0..text.length))
-        val start = blocks.start(index = block)
+        val blocks = NoteBlocks.of(text)
+        val block = blocks.at(cursor.coerceIn(0..text.length))
+        val start = blocks.start(block)
 
         val table = TableText.of(
-            text = text.substring(
-                startIndex = start,
-                endIndex = blocks.textEnd(window = block..block)
+            text.substring(
+                start,
+                blocks.textEnd(block..block)
             ),
-            offset = start
+            start
         ) ?: return null
 
         if (action == TableAction.AFTER) {
             return after(
-                text = text,
-                table = table,
-                blockEnd = blocks.end(index = block)
+                text,
+                table,
+                blocks.end(block)
             )
         }
 
-        val cell = table.cellAt(offset = cursor)
+        val cell = table.cellAt(cursor)
 
         val grid = Grid(
-            cells = table.rows.map { row ->
-                row.map { text.substring(startIndex = it.start, endIndex = it.end).trim() }
+            table.rows.map { row ->
+                row.map { text.substring(it.start, it.end).trim() }
             },
-            alignments = table.alignments,
-            row = cell.row,
-            column = cell.column
+            table.alignments,
+            cell.row,
+            cell.column
         )
 
-        val changed = grid.after(action = action) ?: return TextEdit(
-            start = table.start,
-            end = table.end,
-            replacement = "",
-            selectionStart = table.start,
-            selectionEnd = table.start
+        val changed = grid.after(action) ?: return TextEdit(
+            table.start,
+            table.end,
+            "",
+            table.start,
+            table.start
         )
 
         val written = changed.written()
 
         val target = TableText
-            .of(text = written, offset = table.start)
+            .of(written, table.start)
             ?.cell(row = changed.row, column = changed.column) ?: return null
 
         return TextEdit(
-            start = table.start,
-            end = table.end,
-            replacement = written,
-            selectionStart = target.end,
-            selectionEnd = target.end
+            table.start,
+            table.end,
+            written,
+            target.end,
+            target.end
         )
     }
 
     /** One blank line under the [table], whatever was there until [blockEnd], and the cursor after it. */
     private fun after(text: String, table: TableText, blockEnd: Int): TextEdit {
-        val isReady = text.startsWith(prefix = BLANK_LINE, startIndex = table.end)
+        val isReady = text.startsWith(BLANK_LINE, table.end)
 
         val cursor = table.end + BLANK_LINE.length
 
         return TextEdit(
-            start = if (isReady) cursor else table.end,
-            end = if (isReady) cursor else blockEnd,
-            replacement = if (isReady) "" else BLANK_LINE,
-            selectionStart = cursor,
-            selectionEnd = cursor
+            if (isReady) cursor else table.end,
+            if (isReady) cursor else blockEnd,
+            if (isReady) "" else BLANK_LINE,
+            cursor,
+            cursor
         )
     }
 
@@ -90,11 +90,11 @@ class TableEditing {
         /** The table after [action], with the cursor's new cell; null when nothing is left of it. */
         fun after(action: TableAction): Grid? = when (action) {
             TableAction.ROW_ABOVE -> {
-                withRow(at = row)
+                withRow(row)
             }
 
             TableAction.ROW_BELOW -> {
-                withRow(at = row + 1)
+                withRow(row + 1)
             }
 
             TableAction.NEXT_ROW -> {
@@ -102,36 +102,36 @@ class TableEditing {
             }
 
             TableAction.COLUMN_LEFT -> {
-                withColumn(at = column)
+                withColumn(column)
             }
 
             TableAction.COLUMN_RIGHT -> {
-                withColumn(at = column + 1)
+                withColumn(column + 1)
             }
 
             TableAction.ALIGN_LEFT -> {
-                aligned(alignment = TableAlignment.LEFT)
+                aligned(TableAlignment.LEFT)
             }
 
             TableAction.ALIGN_CENTER -> {
-                aligned(alignment = TableAlignment.CENTER)
+                aligned(TableAlignment.CENTER)
             }
 
             TableAction.ALIGN_RIGHT -> {
-                aligned(alignment = TableAlignment.RIGHT)
+                aligned(TableAlignment.RIGHT)
             }
 
             TableAction.DELETE_ROW -> {
                 copy(
-                    cells = cells.without(index = row),
+                    cells = cells.without(row),
                     row = minOf(row, cells.size - 2)
                 ).takeIf { cells.size > 1 }
             }
 
             TableAction.DELETE_COLUMN -> {
                 copy(
-                    cells = cells.map { it.without(index = column) },
-                    alignments = alignments.without(index = column),
+                    cells = cells.map { it.without(column) },
+                    alignments = alignments.without(column),
                     column = minOf(column, alignments.size - 2)
                 ).takeIf { alignments.size > 1 }
             }
@@ -142,28 +142,28 @@ class TableEditing {
         }
 
         fun written(): String {
-            val lines = cells.take(n = 1) + listOf(alignments.map { it.mark }) + cells.drop(n = 1)
+            val lines = cells.take(n = 1) + listOf(alignments.map { it.mark }) + cells.drop(1)
 
-            return lines.joinToString(separator = "\n") {
+            return lines.joinToString("\n") {
                 it.joinToString(
-                    separator = MarkdownSyntax.TABLE_CELL_SEPARATOR,
-                    prefix = MarkdownSyntax.TABLE_ROW_START,
-                    postfix = MarkdownSyntax.TABLE_ROW_END
+                    MarkdownSyntax.TABLE_CELL_SEPARATOR,
+                    MarkdownSyntax.TABLE_ROW_START,
+                    MarkdownSyntax.TABLE_ROW_END
                 )
             }
         }
 
         private fun withRow(at: Int): Grid = copy(
-            cells = cells.with(
-                index = at,
-                item = List(size = alignments.size) { "" }
+            cells.with(
+                at,
+                List(alignments.size) { "" }
             ),
             row = at
         )
 
         private fun withColumn(at: Int): Grid = copy(
-            cells = cells.map { it.with(index = at, item = "") },
-            alignments = alignments.with(index = at, item = TableAlignment.NONE),
+            cells.map { it.with(at, "") },
+            alignments.with(at, TableAlignment.NONE),
             column = at
         )
 
@@ -179,7 +179,7 @@ class TableEditing {
         )
 
         private fun <T> List<T>.with(index: Int, item: T): List<T> = toMutableList().apply {
-            add(index = index, element = item)
+            add(index, item)
         }
 
         private fun <T> List<T>.without(index: Int): List<T> = filterIndexed { at, _ ->

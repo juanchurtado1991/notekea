@@ -27,41 +27,44 @@ class SmokeScenarios(
         Files.createDirectories(scratch.resolve("New Vault Location/My Notes"))
         Files.createDirectories(scratch.resolve("Locked Vault"))
 
-        copy(from = "vaults/Personal Notes", to = "Movable Vault")
+        copy("vaults/Personal Notes", "Movable Vault")
 
-        copy(from = "vaults/Personal Notes", to = PLAYGROUND)
+        copy("vaults/Personal Notes", PLAYGROUND)
 
         datedRecipes()
 
-        scratch.resolve(
-            "New Vault Location/My Notes/Existing note.md"
-        ).writeText("# Existing note\n")
+        scratch
+            .resolve(
+                "New Vault Location/My Notes/Existing note.md"
+            ).writeText("# Existing note\n")
 
         scratch.resolve("Locked Vault/Locked note.md").writeText("# Locked note\n")
-        EditorNotes.write(folder = playground.resolve(EDITOR))
+        EditorNotes.write(playground.resolve(EDITOR))
 
-        EDITOR_NOTES.forEach { copy(from = "notes/$it", to = "$PLAYGROUND/$EDITOR/$it") }
+        EDITOR_NOTES.forEach { copy("notes/$it", "$PLAYGROUND/$EDITOR/$it") }
 
-        copy(from = "notes/embeds", to = "$PLAYGROUND/$EDITOR/Embeds")
+        copy("notes/embeds", "$PLAYGROUND/$EDITOR/Embeds")
 
-        copy(from = "daily", to = "Daily Vault")
+        copy("daily", "Daily Vault")
 
-        copy(from = "templates", to = "Templates Vault")
+        copy("templates", "Templates Vault")
 
-        copyContents(from = "attachments", to = "$PLAYGROUND/attachments")
+        copyContents("attachments", "$PLAYGROUND/attachments")
 
-        copyContents(from = "outside", to = "Outside files")
+        copyContents("outside", "Outside files")
     }
 
     /** `smoke.sh outside`: another app creates, edits and deletes a note of the Playground Vault. */
     fun outside() {
         Files.createDirectories(playground.resolve("Inbox"))
 
-        playground.resolve(
-            "Inbox/Created outside.md"
-        ).writeText("---\ntags: [inbox]\n---\n\n# Created outside\n")
+        playground
+            .resolve(
+                "Inbox/Created outside.md"
+            ).writeText("---\ntags: [inbox]\n---\n\n# Created outside\n")
 
-        playground.resolve("Travel/Lisbon trip.md")
+        playground
+            .resolve("Travel/Lisbon trip.md")
             .writeText(
                 "---\ntags: [travel, edited]\ndates: 2026-11-14 to 2026-11-20\n---\n\n# Lisbon trip\n"
             )
@@ -102,7 +105,7 @@ class SmokeScenarios(
         Files.createDirectories(target.parent)
 
         smokeData.resolve(from).copyToRecursively(
-            target = target,
+            target,
             followLinks = false,
             overwrite = true
         )
@@ -112,7 +115,7 @@ class SmokeScenarios(
         Files.createDirectories(scratch.resolve(to))
 
         Files.list(smokeData.resolve(from)).use { files ->
-            files.forEach { copy(from = "$from/${it.fileName}", to = "$to/${it.fileName}") }
+            files.forEach { copy("$from/${it.fileName}", "$to/${it.fileName}") }
         }
     }
 

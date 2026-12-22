@@ -42,8 +42,7 @@ private const val MAX_SNIPPET = 180
 private const val ELLIPSIS = "…"
 private const val CHIP_RADIUS_DP = 9
 private const val CHIP_HEIGHT_DP = 18
-private const val PREVIEW_SNIPPET =
-    "Two cups of pre-cooked corn flour and two and a half cups of warm water."
+private const val PREVIEW_SNIPPET = "Two cups of pre-cooked corn flour and two and a half cups of warm water."
 
 /**
  * A citation of an answer, `[number]` on a pill in the theme's color, which grows in as it appears. Hovering shows
@@ -60,37 +59,36 @@ fun NotekeaCitationChip(
     val interactions = remember { MutableInteractionSource() }
     val isHovered by interactions.collectIsHoveredAsState()
     val reduceMotion = LocalReduceMotion.current
-    val grow = remember { Animatable(initialValue = if (reduceMotion) 1f else APPEAR_FROM) }
-    val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+    val grow = remember { Animatable(if (reduceMotion) 1f else APPEAR_FROM) }
+    val spec = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 
-    LaunchedEffect(Unit) { grow.animateTo(targetValue = 1f, animationSpec = spec) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, spec) }
 
     val isLong = snippet.length > MAX_SNIPPET
     val shown = if (isLong) snippet.take(n = MAX_SNIPPET).trimEnd() + ELLIPSIS else snippet
 
-    NotekeaTooltip(label = shown) {
+    NotekeaTooltip(shown) {
         Box(
-            modifier = modifier
+            modifier
                 .scale(scale = grow.value)
                 .defaultMinSize(minWidth = CHIP_HEIGHT_DP.dp, minHeight = CHIP_HEIGHT_DP.dp)
                 .background(
-                    color = colors.primary.copy(alpha = if (isHovered) HOVER_ALPHA else REST_ALPHA),
-                    shape = RoundedCornerShape(size = CHIP_RADIUS_DP.dp)
-                )
-                .hoverable(interactionSource = interactions)
+                    color = colors.primary.copy(if (isHovered) HOVER_ALPHA else REST_ALPHA),
+                    shape = RoundedCornerShape(CHIP_RADIUS_DP.dp)
+                ).hoverable(interactionSource = interactions)
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .then(other = clickableOf(interactions = interactions, onClick = onClick))
+                .then(other = clickableOf(interactions, onClick))
                 .padding(horizontal = NotekeaDimensions.SpacingXs),
-            contentAlignment = Alignment.Center
+            Alignment.Center
         ) {
             // The line's room above and below the digits is trimmed, so they sit in the middle of the circle.
             Text(
-                text = number.toString(),
+                number.toString(),
                 style = MaterialTheme.typography.labelSmall.copy(
                     lineHeight = MaterialTheme.typography.labelSmall.fontSize,
                     lineHeightStyle = LineHeightStyle(
-                        alignment = LineHeightStyle.Alignment.Center,
-                        trim = LineHeightStyle.Trim.Both
+                        LineHeightStyle.Alignment.Center,
+                        LineHeightStyle.Trim.Both
                     )
                 ),
                 fontWeight = FontWeight.SemiBold,
@@ -106,8 +104,8 @@ private fun clickableOf(interactions: MutableInteractionSource, onClick: (() -> 
         Modifier
     } else {
         Modifier.clickable(
-            interactionSource = interactions,
-            indication = null,
+            interactions,
+            null,
             role = Role.Button,
             onClick = onClick
         )
@@ -117,9 +115,9 @@ private fun clickableOf(interactions: MutableInteractionSource, onClick: (() -> 
 @Composable
 private fun NotekeaCitationChipPreview() {
     NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             (1..3).forEach {
-                NotekeaCitationChip(number = it, snippet = PREVIEW_SNIPPET, onClick = {})
+                NotekeaCitationChip(it, PREVIEW_SNIPPET, {})
             }
         }
     }

@@ -22,9 +22,9 @@ internal fun streamedReply(
             written.append(piece)
 
             emit(
-                value = AnswerStep.Writing(
-                    text = kept(written.toString().trim()),
-                    read = emptyList()
+                AnswerStep.Writing(
+                    kept(written.toString().trim()),
+                    emptyList()
                 )
             )
         }
@@ -33,11 +33,11 @@ internal fun streamedReply(
     }
 
     emit(
-        value = AnswerStep.Done(
-            answer = Answer(
-                text = kept(written.toString().trim()),
-                sources = emptyList(),
-                read = emptyList()
+        AnswerStep.Done(
+            Answer(
+                kept(written.toString().trim()),
+                emptyList(),
+                emptyList()
             )
         )
     )

@@ -23,16 +23,16 @@ internal object WrittenFigures {
         if (words.isEmpty()) return null
 
         val lines = texts.flatMap { (note, text) ->
-            linesOf(note = note, text = text, words = words)
+            linesOf(note, text, words)
         }
 
         if (lines.isEmpty()) return null
 
         val figures = lines.filter { it.figure != null }
 
-        val shown = figures.ifEmpty { lines }.take(n = MOST_LINES)
+        val shown = figures.ifEmpty { lines }.take(MOST_LINES)
 
-        val listed = shown.joinToString(separator = "\n") { line ->
+        val listed = shown.joinToString("\n") { line ->
             val under = line.heading?.let { ", under \"$it\"" }.orEmpty()
             "- ${line.note}$under: ${line.text}"
         }
@@ -44,10 +44,10 @@ internal object WrittenFigures {
 
         val total = figures
             .takeIf { it.size > 1 }
-            ?.let { "\nThese ${it.size} figures add up to ${sumOf(lines = it)}." }
+            ?.let { "\nThese ${it.size} figures add up to ${sumOf(it)}." }
             .orEmpty()
 
-        val part = partOf(figures = figures, task = task, words = words)
+        val part = partOf(figures, task, words)
 
         return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
             listed + more + total + part
@@ -72,15 +72,14 @@ internal object WrittenFigures {
                     val under = it.heading?.lowercase().orEmpty()
                     candidate in it.text.lowercase() || candidate in under
                 }
-            }
-            .firstOrNull { (_, picked) ->
+            }.firstOrNull { (_, picked) ->
                 picked.isNotEmpty() && picked.size < figures.size
             } ?: return ""
 
         val rest = figures - picked.toSet()
 
         return "\nOf them, the ${picked.size} that write \"$word\" add up to " +
-            "${sumOf(lines = picked)}, and the other ${rest.size} to ${sumOf(lines = rest)}: count only those " +
+            "${sumOf(picked)}, and the other ${rest.size} to ${sumOf(rest)}: count only those " +
             "the task asks for."
     }
 
@@ -90,7 +89,7 @@ internal object WrittenFigures {
             it.figure ?: 0.0
         }
 
-        return Arithmetic.written(value = total)
+        return Arithmetic.written(total)
     }
 
     private fun linesOf(note: String, text: String, words: List<String>): List<Line> {
@@ -100,24 +99,23 @@ internal object WrittenFigures {
                 LineMarks.of(line = line).run {
                     if (isHeading) headingTitle else heading
                 }
-            }
-            .drop(n = 1)
+            }.drop(1)
 
         return text.lines().mapIndexedNotNull { index, line ->
             val folded = line.lowercase()
 
-            val isWritten = !LineMarks.of(line = line).isHeading && words.all {
+            val isWritten = !LineMarks.of(line).isHeading && words.all {
                 it in folded
             }
 
             if (isWritten) {
                 Line(
-                    note = note,
+                    note,
                     heading = headings[index],
-                    text = line.trim().take(n = LINE_CHARS),
+                    text = line.trim().take(LINE_CHARS),
                     figure = figureOf(
-                        line = folded,
-                        word = words.last()
+                        folded,
+                        words.last()
                     )
                 )
             } else {
@@ -129,19 +127,19 @@ internal object WrittenFigures {
     // The figure right before the word ("10 points"), else right after it ("Spent: 6,400 yen", "points: 10"):
     // "Homework 1 (10 points), 27 August" read 27, the number after the word, for its 10 (T6).
     private fun figureOf(line: String, word: String): Double? {
-        val after = Regex(pattern = "${Regex.escape(word)}\\w*[^\\p{L}\\p{N}]{1,4}($NUMBER)")
-        val before = Regex(pattern = "($NUMBER)\\s+${Regex.escape(word)}")
+        val after = Regex("${Regex.escape(word)}\\w*[^\\p{L}\\p{N}]{1,4}($NUMBER)")
+        val before = Regex("($NUMBER)\\s+${Regex.escape(word)}")
 
         val written = before
-            .find(input = line)
+            .find(line)
             ?.groupValues
             ?.get(1)
             ?: after
-                .find(input = line)
+                .find(line)
                 ?.groupValues
                 ?.get(1)
 
-        return written?.let { FigureValues.valueOf(written = it) }
+        return written?.let { FigureValues.valueOf(it) }
     }
 
     private class Line(
@@ -157,14 +155,52 @@ internal object WrittenFigures {
     private const val LINE_CHARS = 160
     private const val NUMBER = "\\d[\\d.,]*\\d|\\d"
 
-    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+    private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
     // Words of a question that pick out no lines: "how much did I spend in total".
     private val COMMON = setOf(
-        "what", "much", "many", "does", "have", "total", "with", "from", "that", "this", "these",
-        "those", "were", "there", "they", "their", "notes", "note", "adds", "count", "spend",
-        "spent", "points", "cuánto", "cuanto", "cuántos", "cuantos", "cuántas", "cuantas", "suma",
-        "nota", "notas", "todo", "todos", "todas", "gasté", "gaste", "tengo", "para", "desde",
-        "hasta", "sobre", "entre"
+        "what",
+        "much",
+        "many",
+        "does",
+        "have",
+        "total",
+        "with",
+        "from",
+        "that",
+        "this",
+        "these",
+        "those",
+        "were",
+        "there",
+        "they",
+        "their",
+        "notes",
+        "note",
+        "adds",
+        "count",
+        "spend",
+        "spent",
+        "points",
+        "cuánto",
+        "cuanto",
+        "cuántos",
+        "cuantos",
+        "cuántas",
+        "cuantas",
+        "suma",
+        "nota",
+        "notas",
+        "todo",
+        "todos",
+        "todas",
+        "gasté",
+        "gaste",
+        "tengo",
+        "para",
+        "desde",
+        "hasta",
+        "sobre",
+        "entre"
     )
 }

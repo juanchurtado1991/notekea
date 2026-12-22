@@ -17,12 +17,12 @@ class DescribeElapsedTimeUseCase(private val clock: Clock) {
 
         return when {
             elapsed < 1.minutes -> ElapsedTime.JustNow
-            elapsed < 1.hours -> ElapsedTime.Minutes(count = elapsed.inWholeMinutes.toInt())
-            elapsed < 1.days -> ElapsedTime.Hours(count = elapsed.inWholeHours.toInt())
-            elapsed < WEEK -> ElapsedTime.Days(count = elapsed.inWholeDays.toInt())
-            elapsed < MONTH -> ElapsedTime.Weeks(count = elapsed.wholeUnits(unit = WEEK))
-            elapsed < YEAR -> ElapsedTime.Months(count = elapsed.wholeUnits(unit = MONTH))
-            else -> ElapsedTime.Years(count = elapsed.wholeUnits(unit = YEAR))
+            elapsed < 1.hours -> ElapsedTime.Minutes(elapsed.inWholeMinutes.toInt())
+            elapsed < 1.days -> ElapsedTime.Hours(elapsed.inWholeHours.toInt())
+            elapsed < WEEK -> ElapsedTime.Days(elapsed.inWholeDays.toInt())
+            elapsed < MONTH -> ElapsedTime.Weeks(elapsed.wholeUnits(WEEK))
+            elapsed < YEAR -> ElapsedTime.Months(elapsed.wholeUnits(MONTH))
+            else -> ElapsedTime.Years(elapsed.wholeUnits(YEAR))
         }
     }
 

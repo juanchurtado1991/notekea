@@ -9,11 +9,11 @@ internal class SourceValues(
     val kotlin: KotlinSource,
     private val core: Map<String, SourceValue>
 ) {
-    private val pairs = pairsOf(tokens = kotlin.tokens)
-    private val declared = declarationsOf(tokens = kotlin.tokens)
-    private val imported = importsOf(code = kotlin.code)
+    private val pairs = pairsOf(kotlin.tokens)
+    private val declared = declarationsOf(kotlin.tokens)
+    private val imported = importsOf(kotlin.code)
     private val packageName = PACKAGE
-        .find(input = kotlin.code)
+        .find(kotlin.code)
         ?.groupValues
         ?.get(1)
         .orEmpty()
@@ -21,23 +21,23 @@ internal class SourceValues(
     private val known = mutableMapOf<String, SourceValue?>()
 
     /** The tokens' matching brackets, by index: `(` to `)` and back, and so for `[` and `{`. */
-    fun pairOf(index: Int): Int = pairs.getOrElse(index = index) {
+    fun pairOf(index: Int): Int = pairs.getOrElse(index) {
         -1
     }
 
     /** The value of the tokens [from] until [to] of [tokens]; null when nothing in it is written in the source. */
     fun valueOf(from: Int, to: Int, tokens: List<SourceToken> = kotlin.tokens): SourceValue? {
-        val terms = splitAt(tokens = tokens, from = from, to = to, symbol = "+")
-        val values = terms.map { (start, end) -> termOf(tokens = tokens, from = start, to = end) }
+        val terms = splitAt(tokens, from, to, "+")
+        val values = terms.map { (start, end) -> termOf(tokens, start, end) }
         if (values.all { it == null }) return null
         if (values.size == 1) return values.single()
         if (values.any { it?.isCollection == true }) return null
 
-        val text = values.joinToString(separator = "") {
+        val text = values.joinToString("") {
             it?.texts?.single() ?: UNKNOWN.toString()
         }
 
-        return SourceValue(texts = listOf(text))
+        return SourceValue(listOf(text))
     }
 
     /**
@@ -47,23 +47,22 @@ internal class SourceValues(
     fun constants(): Map<String, SourceValue> = declared
         .keys
         .mapNotNull { name ->
-            val key = keyOf(name = name) ?: return@mapNotNull null
+            val key = keyOf(name) ?: return@mapNotNull null
 
-            constantOf(name = name)?.let {
+            constantOf(name)?.let {
                 key to it
             }
-        }
-        .toMap()
+        }.toMap()
 
     // A constant's key in [core]: its object's or class's (`MarkdownSyntax.FENCE`), else its package's when it is
     // declared at the file's top (`app.notekea.c.TOP`); null in a function.
     private fun keyOf(name: String): String? {
         val at = declared.getValue(name).first
-        val owner = ownerOf(at = at)
+        val owner = ownerOf(at)
 
         return when {
             owner != null -> "$owner.$name"
-            isTopLevel(at = at) -> "$packageName.$name"
+            isTopLevel(at) -> "$packageName.$name"
             else -> null
         }
     }
@@ -76,7 +75,7 @@ internal class SourceValues(
         while (index >= 0) {
             val text = tokens[index].literal?.let { "" } ?: tokens[index].text
             if (text in OPENERS) return false
-            if (text in CLOSERS) index = pairOf(index = index)
+            if (text in CLOSERS) index = pairOf(index)
             index--
         }
 
@@ -103,12 +102,12 @@ internal class SourceValues(
                     tokens[it].text in OWNERS && tokens.getOrNull(index = it - 1)?.text != "::"
                 } ?: return null
 
-                val name = tokens.getOrNull(index = opener + 1)?.takeIf { it.isName }
+                val name = tokens.getOrNull(opener + 1)?.takeIf { it.isName }
                 if (name != null) return name.text
                 if (tokens.getOrNull(index = opener - 1)?.text != "companion") return null
             }
 
-            if (text in CLOSERS) index = pairOf(index = index)
+            if (text in CLOSERS) index = pairOf(index)
             index--
         }
 
@@ -141,7 +140,7 @@ internal class SourceValues(
     }
 
     private fun termOf(tokens: List<SourceToken>, from: Int, to: Int): SourceValue? {
-        val start = if (isNamedArgument(tokens = tokens, at = from, to = to)) from + 2 else from
+        val start = if (isNamedArgument(tokens, from, to)) from + 2 else from
         if (start >= to) return null
         val first = tokens[start]
         val last = tokens[to - 1]
@@ -149,25 +148,25 @@ internal class SourceValues(
 
         return when {
             start == to - 1 && literal != null -> {
-                literalValueOf(literal = literal)
+                literalValueOf(literal)
             }
 
             first.text == "(" &&
                 last.text == ")" &&
                 isPair(tokens, start, to - 1) -> {
                 valueOf(
-                    from = start + 1,
-                    to = to - 1,
-                    tokens = tokens
+                    start + 1,
+                    to - 1,
+                    tokens
                 )
             }
 
-            isPath(tokens = tokens, from = start, to = to) -> {
-                nameOf(written = pathOf(tokens = tokens, from = start, to = to))
+            isPath(tokens, start, to) -> {
+                nameOf(pathOf(tokens, start, to))
             }
 
             last.text == ")" -> {
-                callOf(tokens = tokens, from = start, to = to)
+                callOf(tokens, start, to)
             }
 
             else -> {
@@ -179,29 +178,29 @@ internal class SourceValues(
     // `Regex.escape(x)`, `x.repeat(3)`, `x.toString()`, `listOf(a, b)`.
     private fun callOf(tokens: List<SourceToken>, from: Int, to: Int): SourceValue? {
         val open = openOf(
-            tokens = tokens,
-            close = to - 1
+            tokens,
+            to - 1
         ) ?: return null
 
         val name = tokens
-            .getOrNull(index = open - 1)
+            .getOrNull(open - 1)
             ?.takeIf { it.isName }
             ?.text ?: return null
 
         val isMember = open - 2 >= from && tokens[open - 2].text in MEMBER
 
         val inside = splitAt(
-            tokens = tokens,
-            from = open + 1,
-            to = to - 1,
-            symbol = ","
+            tokens,
+            open + 1,
+            to - 1,
+            ","
         )
 
         val receiver = if (isMember) {
             valueOf(
-                from = from,
-                to = open - 2,
-                tokens = tokens
+                from,
+                open - 2,
+                tokens
             )
         } else {
             null
@@ -209,26 +208,26 @@ internal class SourceValues(
 
         return when {
             name in COLLECTIONS && open - 1 == from -> {
-                collectionOf(tokens = tokens, elements = inside)
+                collectionOf(tokens, inside)
             }
 
             name == "escape" && isMember -> {
                 valueOf(
-                    from = open + 1,
-                    to = to - 1,
-                    tokens = tokens
+                    open + 1,
+                    to - 1,
+                    tokens
                 )?.mapped { "\\Q$it\\E" }
             }
 
             name == "repeat" && isMember -> {
-                receiver?.mapped { it.repeat(n = countOf(tokens, inside.single())) }
+                receiver?.mapped { it.repeat(countOf(tokens, inside.single())) }
             }
 
             name == "plus" && isMember -> {
                 val added = valueOf(
-                    from = open + 1,
-                    to = to - 1,
-                    tokens = tokens
+                    open + 1,
+                    to - 1,
+                    tokens
                 )?.texts?.singleOrNull()
 
                 added?.let { text ->
@@ -254,10 +253,10 @@ internal class SourceValues(
     ): SourceValue? {
         val texts = elements
             .filter { (start, end) -> start < end }
-            .mapNotNull { (start, end) -> valueOf(from = start, to = end, tokens = tokens) }
+            .mapNotNull { (start, end) -> valueOf(start, end, tokens) }
             .flatMap { it.texts }
 
-        return if (texts.isEmpty()) null else SourceValue(texts = texts, isCollection = true)
+        return if (texts.isEmpty()) null else SourceValue(texts, true)
     }
 
     private fun countOf(tokens: List<SourceToken>, range: Pair<Int, Int>): Int {
@@ -267,18 +266,18 @@ internal class SourceValues(
             range.first
         }
 
-        return tokens.getOrNull(index = start)?.text?.toIntOrNull() ?: 1
+        return tokens.getOrNull(start)?.text?.toIntOrNull() ?: 1
     }
 
     private fun literalValueOf(literal: SourceLiteral): SourceValue {
-        val text = literal.parts.joinToString(separator = "") { part ->
+        val text = literal.parts.joinToString("") { part ->
             when (part) {
                 is LiteralPart.Text -> {
                     part.text
                 }
 
                 is LiteralPart.Code -> {
-                    val inside = kotlin.tokensOf(start = part.start, end = part.end)
+                    val inside = kotlin.tokensOf(part.start, part.end)
 
                     valueOf(
                         tokens = inside,
@@ -289,7 +288,7 @@ internal class SourceValues(
             }
         }
 
-        return SourceValue(texts = listOf(text))
+        return SourceValue(listOf(text))
     }
 
     // A name as the file sees it: the file's own, else [core]'s by its path, an import's head written out;
@@ -300,10 +299,10 @@ internal class SourceValues(
         }
 
         val simple = path.singleOrNull()
-        if (simple != null && simple in declared) return constantOf(name = simple)
+        if (simple != null && simple in declared) return constantOf(simple)
         val head = imported[path.first()]
 
-        val full = (head ?: path.take(n = 1)).plus(elements = path.drop(n = 1)).filter {
+        val full = (head ?: path.take(1)).plus(elements = path.drop(1)).filter {
             it != COMPANION
         }
 
@@ -312,8 +311,8 @@ internal class SourceValues(
         }
 
         return listOfNotNull(
-            full.takeLast(n = 2).joinToString(separator = "."),
-            full.joinToString(separator = "."),
+            full.takeLast(n = 2).joinToString("."),
+            full.joinToString("."),
             samePackage
         ).firstNotNullOfOrNull {
             core[it]
@@ -324,7 +323,7 @@ internal class SourceValues(
         if (name in known) return known[name]
         if (!reading.add(name)) return null
         val (from, to) = declared.getValue(name)
-        val value = valueOf(from = from, to = to)
+        val value = valueOf(from, to)
         reading -= name
         known[name] = value
         return value
@@ -348,7 +347,7 @@ internal class SourceValues(
 
     private fun SourceValue.mapped(
         change: (String) -> String
-    ): SourceValue = copy(texts = texts.map(change))
+    ): SourceValue = copy(texts.map(change))
 
     companion object {
         /** A part of a text that the source does not hold, as a variable's value: never a token. */
@@ -372,12 +371,12 @@ internal class SourceValues(
         private val CLOSERS = setOf(")", "]", "}")
         private const val COMPANION = "Companion"
         private val IMPORT = Regex(
-            pattern = "^import\\s+([\\w.]+)(?:\\s+as\\s+(\\w+))?\\s*$",
-            option = RegexOption.MULTILINE
+            "^import\\s+([\\w.]+)(?:\\s+as\\s+(\\w+))?\\s*$",
+            RegexOption.MULTILINE
         )
         private val PACKAGE = Regex(
-            pattern = "^package\\s+([\\w.]+)",
-            option = RegexOption.MULTILINE
+            "^package\\s+([\\w.]+)",
+            RegexOption.MULTILINE
         )
 
         private fun isNamedArgument(tokens: List<SourceToken>, at: Int, to: Int): Boolean =
@@ -385,11 +384,10 @@ internal class SourceValues(
                 tokens[at].isName &&
                 tokens[at + 1].text == "="
 
-        private fun isPath(tokens: List<SourceToken>, from: Int, to: Int): Boolean =
-            (from until to).all {
-                val isNameAt = (it - from) % 2 == 0
-                if (isNameAt) tokens[it].isName else tokens[it].text == "."
-            }
+        private fun isPath(tokens: List<SourceToken>, from: Int, to: Int): Boolean = (from until to).all {
+            val isNameAt = (it - from) % 2 == 0
+            if (isNameAt) tokens[it].isName else tokens[it].text == "."
+        }
 
         private fun pathOf(tokens: List<SourceToken>, from: Int, to: Int): List<String> =
             (from until to step 2).map { tokens[it].text }
@@ -405,7 +403,7 @@ internal class SourceValues(
             }
 
         private fun pairsOf(tokens: List<SourceToken>): IntArray {
-            val pairs = IntArray(size = tokens.size) {
+            val pairs = IntArray(tokens.size) {
                 -1
             }
 
@@ -440,8 +438,8 @@ internal class SourceValues(
                 } ?: return@forEachIndexed
 
                 found[tokens[index + 1].text] = equals + 1 to statementEnd(
-                    tokens = tokens,
-                    from = equals + 1
+                    tokens,
+                    equals + 1
                 )
             }
 
@@ -464,7 +462,7 @@ internal class SourceValues(
                 val isNext =
                     at > from &&
                         depth == 0 &&
-                        isNewStatement(tokens = tokens, at = at)
+                        isNewStatement(tokens, at)
 
                 if (isNext) return at
                 at++

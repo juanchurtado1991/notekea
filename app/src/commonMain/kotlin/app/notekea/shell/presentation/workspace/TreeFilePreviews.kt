@@ -15,21 +15,21 @@ class TreeFilePreviews(
     private val dispatchers: AppDispatchers
 ) {
     suspend fun of(file: NoteFile): FilePreview {
-        val kind = AttachmentKind.of(name = file.path.name)
+        val kind = AttachmentKind.of(file.path.name)
 
         if (kind != AttachmentKind.IMAGE) {
-            return FilePreview(file = file, kind = kind)
+            return FilePreview(file, kind)
         }
 
-        val bytes = attachmentStore.read(vaultPath = vaultPath, path = file.path).valueOrNull()
+        val bytes = attachmentStore.read(vaultPath, file.path).valueOrNull()
 
-        val image = bytes?.let { decodedImage(bytes = it, dispatcher = dispatchers.default) }
+        val image = bytes?.let { decodedImage(it, dispatchers.default) }
 
         return FilePreview(
-            file = file,
-            kind = kind,
-            image = image,
-            isUnreadable = image == null
+            file,
+            kind,
+            image,
+            image == null
         )
     }
 }

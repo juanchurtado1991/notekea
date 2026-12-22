@@ -11,8 +11,7 @@ object FollowUps {
     const val MOST = 3
 
     // A clipped note's own sections, which say nothing of what is under them.
-    private val PLAIN =
-        setOf("original text", "videos", "pages", "notes", "summary", "resumen", "notas")
+    private val PLAIN = setOf("original text", "videos", "pages", "notes", "summary", "resumen", "notas")
 
     fun of(entry: ChatEntry): List<String> {
         if (entry.outcome != TurnOutcome.ANSWERED) return emptyList()
@@ -26,16 +25,14 @@ object FollowUps {
             .sources
             .sortedBy {
                 it.number in cited
-            }
-            .mapNotNull { it.headingPath.lastOrNull()?.trim() }
+            }.mapNotNull { it.headingPath.lastOrNull()?.trim() }
             .filter { heading ->
                 val isPlain = heading.lowercase() in PLAIN
 
                 heading.isNotEmpty() &&
                     !isPlain &&
-                    !heading.equals(other = entry.question, ignoreCase = true)
-            }
-            .distinctBy { it.lowercase() }
-            .take(n = MOST)
+                    !heading.equals(entry.question, true)
+            }.distinctBy { it.lowercase() }
+            .take(MOST)
     }
 }

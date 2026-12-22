@@ -11,28 +11,28 @@ class RerankTextTest {
     @Test
     fun `a text that fits beside its query is read whole`() {
         val text = "Arepas: two cups of corn flour and two and a half cups of warm water."
-        assertEquals(expected = text, actual = fitted(text = text))
+        assertEquals(text, fitted(text))
     }
 
     // The web exams of 2026-12-01: a page's paragraph of 7,400 tokens was refused, and scored nothing.
     @Test
     fun `a text longer than the context is read by its start, cut to fit`() {
-        val text = "corn flour and warm water ".repeat(n = 1_200)
-        val kept = fitted(text = text)
+        val text = "corn flour and warm water ".repeat(1_200)
+        val kept = fitted(text)
 
         assertTrue(
-            actual = text.startsWith(prefix = kept) &&
+            text.startsWith(kept) &&
                 kept.isNotEmpty() &&
                 tokensOf("$QUERY $kept") <= CONTEXT,
-            message = "${kept.length} of ${text.length} characters"
+            "${kept.length} of ${text.length} characters"
         )
     }
 
     private fun fitted(text: String) = RerankText.fitted(
-        query = QUERY,
-        text = text,
-        context = CONTEXT,
-        tokensOf = ::tokensOf
+        QUERY,
+        text,
+        CONTEXT,
+        ::tokensOf
     )
 
     private companion object {

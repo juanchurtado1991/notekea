@@ -14,20 +14,20 @@ class AnswerCitedTest {
     @Test
     fun `text appended from the last answer cites the page each line came from`() {
         val step = PlannedStep(
-            kind = ActionKind.APPEND_TEXT,
-            fields = mapOf(
+            ActionKind.APPEND_TEXT,
+            mapOf(
                 ActionField.NOTE to "Projects/Garden plan",
                 ActionField.TEXT to "- Remove blossoms as soon as they are spotted, before the leaves turn " +
                     "bitter.\n- Water the beds on Sundays."
             )
         )
 
-        val cited = AnswerCited.of(steps = listOf(step), answer = ANSWER).single()
+        val cited = AnswerCited.of(listOf(step), ANSWER).single()
 
         assertEquals(
-            expected = "- Remove blossoms as soon as they are spotted, before the leaves turn bitter. " +
+            "- Remove blossoms as soon as they are spotted, before the leaves turn bitter. " +
                 "([basil.org](https://basil.org/blooms))\n- Water the beds on Sundays.",
-            actual = cited[ActionField.TEXT]
+            cited[ActionField.TEXT]
         )
     }
 
@@ -35,25 +35,24 @@ class AnswerCitedTest {
     @Test
     fun `a line of a page read again cites it, though the answer says it in other words`() {
         val page = ReadPage(
-            address = "https://basil.org/blooms",
-            text = "Cut the spikes at once with disinfected scissors, close to where the leaves begin."
+            "https://basil.org/blooms",
+            "Cut the spikes at once with disinfected scissors, close to where the leaves begin."
         )
 
-        val own =
-            "- Water the beds on Sundays, then sweep the path and put the hose away in the shed."
+        val own = "- Water the beds on Sundays, then sweep the path and put the hose away in the shed."
 
         val step = PlannedStep(
-            kind = ActionKind.APPEND_TEXT,
-            fields = mapOf(
+            ActionKind.APPEND_TEXT,
+            mapOf(
                 ActionField.TEXT to "- Cut the spikes with disinfected scissors where the leaves begin.\n" +
                     "$own"
             )
         )
 
         assertEquals(
-            expected = "- Cut the spikes with disinfected scissors where the leaves begin. " +
+            "- Cut the spikes with disinfected scissors where the leaves begin. " +
                 "([basil.org](https://basil.org/blooms))\n$own",
-            actual = AnswerCited
+            AnswerCited
                 .of(steps = listOf(step), answer = ANSWER, read = listOf(page))
                 .single()[ActionField.TEXT]
         )
@@ -63,8 +62,8 @@ class AnswerCitedTest {
     @Test
     fun `text in another language than its page is cited by the figures the page writes`() {
         val page = ReadPage(
-            address = "https://cocina.mx/frijoles",
-            text = "Remojados, de 20 a 25 minutos en la olla; sin remojar, de 30 a 35 minutos."
+            "https://cocina.mx/frijoles",
+            "Remojados, de 20 a 25 minutos en la olla; sin remojar, de 30 a 35 minutos."
         )
 
         val texts = listOf(
@@ -72,8 +71,8 @@ class AnswerCitedTest {
             "Cooking time: 40-45 minutes."
         ).map { text ->
             val step = PlannedStep(
-                kind = ActionKind.APPEND_TEXT,
-                fields = mapOf(ActionField.TEXT to text)
+                ActionKind.APPEND_TEXT,
+                mapOf(ActionField.TEXT to text)
             )
 
             AnswerCited
@@ -83,8 +82,8 @@ class AnswerCitedTest {
         }
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = texts.map {
+            listOf(true, false),
+            texts.map {
                 "https://cocina.mx/frijoles" in it
             }
         )
@@ -93,15 +92,15 @@ class AnswerCitedTest {
     @Test
     fun `an answer that cites no page leaves the text as it is`() {
         val step = PlannedStep(
-            kind = ActionKind.APPEND_TEXT,
-            fields = mapOf(ActionField.TEXT to "- Remove blossoms as soon as they are spotted.")
+            ActionKind.APPEND_TEXT,
+            mapOf(ActionField.TEXT to "- Remove blossoms as soon as they are spotted.")
         )
 
         assertEquals(
-            expected = listOf(step),
-            actual = AnswerCited.of(
-                steps = listOf(step),
-                answer = "Remove blossoms as soon as they are spotted."
+            listOf(step),
+            AnswerCited.of(
+                listOf(step),
+                "Remove blossoms as soon as they are spotted."
             )
         )
     }
@@ -110,18 +109,17 @@ class AnswerCitedTest {
     // is linked under them (the first batch's web 6, 2026-12-15).
     @Test
     fun `a task and a line a block id ends are cited under them, never in their line`() {
-        val text =
-            "- [ ] Remove blossoms as soon as they are spotted, before the leaves turn bitter\n" +
-                "Remove blossoms as soon as they are spotted, before the leaves turn bitter ^tip"
+        val text = "- [ ] Remove blossoms as soon as they are spotted, before the leaves turn bitter\n" +
+            "Remove blossoms as soon as they are spotted, before the leaves turn bitter ^tip"
 
         val step = PlannedStep(
-            kind = ActionKind.APPEND_TEXT,
-            fields = mapOf(ActionField.TEXT to text)
+            ActionKind.APPEND_TEXT,
+            mapOf(ActionField.TEXT to text)
         )
 
         assertEquals(
-            expected = "$text\n\n[basil.org](https://basil.org/blooms)",
-            actual = AnswerCited
+            "$text\n\n[basil.org](https://basil.org/blooms)",
+            AnswerCited
                 .of(steps = listOf(step), answer = ANSWER)
                 .single()[ActionField.TEXT]
         )
@@ -131,8 +129,8 @@ class AnswerCitedTest {
     @Test
     fun `short lines a page read backs together get its link under them, others none`() {
         val page = ReadPage(
-            address = "https://monastery.pt/hours",
-            text = "Opening hours of the monastery: Tuesday to Sunday, 09:30 to 17:30, last entry 17:00. Closed on " +
+            "https://monastery.pt/hours",
+            "Opening hours of the monastery: Tuesday to Sunday, 09:30 to 17:30, last entry 17:00. Closed on " +
                 "Mondays."
         )
 
@@ -143,8 +141,8 @@ class AnswerCitedTest {
 
         val cited = texts.map { text ->
             val step = PlannedStep(
-                kind = ActionKind.APPEND_TEXT,
-                fields = mapOf(ActionField.TEXT to text)
+                ActionKind.APPEND_TEXT,
+                mapOf(ActionField.TEXT to text)
             )
 
             AnswerCited
@@ -155,21 +153,21 @@ class AnswerCitedTest {
         val source = "[monastery.pt](https://monastery.pt/hours)"
 
         assertEquals(
-            expected = listOf("${texts.first()}\n\n$source", texts.last()),
-            actual = cited
+            listOf("${texts.first()}\n\n$source", texts.last()),
+            cited
         )
     }
 
     @Test
     fun `a title found on the one page read is linked to it, one the person writes is not`() {
         val page = ReadPage(
-            address = "https://libros.es/dune",
-            text = "1. La quinta estación, de N. K. Jemisin."
+            "https://libros.es/dune",
+            "1. La quinta estación, de N. K. Jemisin."
         )
 
         val step = PlannedStep(
-            kind = ActionKind.APPEND_TEXT,
-            fields = mapOf(ActionField.TEXT to "- [ ] [[La quinta estación]]")
+            ActionKind.APPEND_TEXT,
+            mapOf(ActionField.TEXT to "- [ ] [[La quinta estación]]")
         )
 
         val linked = listOf("agrega un libro como Dune", "agrega La quinta estacion").map { task ->
@@ -180,8 +178,8 @@ class AnswerCitedTest {
         }
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = linked
+            listOf(true, false),
+            linked
         )
     }
 
@@ -189,16 +187,16 @@ class AnswerCitedTest {
     @Test
     fun `a text in another language is cited by its figures from the one page read now, never the person's own`() {
         val page = ReadPage(
-            address = "https://frijol.es/olla",
-            text = "Olla: 20 a 25 minutos en remojo."
+            "https://frijol.es/olla",
+            "Olla: 20 a 25 minutos en remojo."
         )
 
-        val twin = page.copy(address = "https://otro.es/olla")
+        val twin = page.copy("https://otro.es/olla")
         val text = "Pressure cooker: 20-25 minutes."
 
         val step = PlannedStep(
-            kind = ActionKind.APPEND_TEXT,
-            fields = mapOf(ActionField.TEXT to text)
+            ActionKind.APPEND_TEXT,
+            mapOf(ActionField.TEXT to text)
         )
 
         fun linked(
@@ -210,12 +208,12 @@ class AnswerCitedTest {
             .single()[ActionField.TEXT] != text
 
         assertEquals(
-            expected = listOf(true, false, false, false),
-            actual = listOf(
-                linked(read = listOf(page)),
-                linked(read = listOf(page, twin)),
-                linked(read = listOf(page), task = "agrega 20-25 minutos a la receta"),
-                linked(read = emptyList(), answer = "Asar 20 a 25 min [site](https://asado.es/a)")
+            listOf(true, false, false, false),
+            listOf(
+                linked(listOf(page)),
+                linked(listOf(page, twin)),
+                linked(listOf(page), "agrega 20-25 minutos a la receta"),
+                linked(emptyList(), answer = "Asar 20 a 25 min [site](https://asado.es/a)")
             )
         )
     }
@@ -224,8 +222,8 @@ class AnswerCitedTest {
     @Test
     fun `a short line is known by its figures, and one with other figures is not`() {
         val page = ReadPage(
-            address = "https://plant.net/san-marzano",
-            text = "Tomato, San Marzano. Germination takes 6-14 days at an optimal temperature of 80°F."
+            "https://plant.net/san-marzano",
+            "Tomato, San Marzano. Germination takes 6-14 days at an optimal temperature of 80°F."
         )
 
         val cited = listOf(
@@ -233,8 +231,8 @@ class AnswerCitedTest {
             "Germination: 3-21 days (at 65°F)."
         ).map { text ->
             val step = PlannedStep(
-                kind = ActionKind.APPEND_TEXT,
-                fields = mapOf(ActionField.TEXT to text)
+                ActionKind.APPEND_TEXT,
+                mapOf(ActionField.TEXT to text)
             )
 
             "plant.net/san-marzano" in AnswerCited
@@ -244,8 +242,8 @@ class AnswerCitedTest {
         }
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = cited
+            listOf(true, false),
+            cited
         )
     }
 
@@ -253,22 +251,22 @@ class AnswerCitedTest {
     @Test
     fun `an answer links the pages it read by their own address, also when it wrote none`() {
         val page = ReadPage(
-            address = "https://metals.org/melting-point-of-gold",
-            text = "Pure gold melts at 1064 degrees Celsius, a fixed point of the temperature scale."
+            "https://metals.org/melting-point-of-gold",
+            "Pure gold melts at 1064 degrees Celsius, a fixed point of the temperature scale."
         )
 
         val line = "Pure gold melts at 1064 degrees Celsius, a fixed point of the temperature scale"
         val linked = "$line [metals.org](${page.address})"
 
         assertEquals(
-            expected = listOf("$linked.", true, "Dune is by Frank Herbert."),
-            actual = listOf(
+            listOf("$linked.", true, "Dune is by Frank Herbert."),
+            listOf(
                 AnswerCited.inAnswer(
-                    answer = "$line [metals.org](https://metals.org/melting-point_of_gold).",
-                    read = listOf(page)
+                    "$line [metals.org](https://metals.org/melting-point_of_gold).",
+                    listOf(page)
                 ),
-                page.address in AnswerCited.inAnswer(answer = "$line.", read = listOf(page)),
-                AnswerCited.inAnswer(answer = "Dune is by Frank Herbert.", read = emptyList())
+                page.address in AnswerCited.inAnswer("$line.", listOf(page)),
+                AnswerCited.inAnswer("Dune is by Frank Herbert.", emptyList())
             )
         )
     }

@@ -10,12 +10,11 @@ import app.notekea.core.notes.domain.RelativePath
  */
 object FilesShownHere {
     fun holds(path: RelativePath): Boolean =
-        isVideo(path = path) ||
+        isVideo(path) ||
             DocumentFormat.of(path = path) != null ||
             AttachmentKind.of(name = path.name) == AttachmentKind.CHART
 
-    fun isVideo(path: RelativePath): Boolean =
-        AttachmentKind.of(name = path.name) == AttachmentKind.VIDEO
+    fun isVideo(path: RelativePath): Boolean = AttachmentKind.of(name = path.name) == AttachmentKind.VIDEO
 
     fun isPdf(path: RelativePath): Boolean = DocumentFormat.of(path = path) == DocumentFormat.PDF
 }

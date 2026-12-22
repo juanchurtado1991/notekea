@@ -47,9 +47,9 @@ internal class WelcomeImport(
             is WelcomeIntent.OnImportUrlChange -> {
                 update { form ->
                     // The folder is named after the repository until the person names it.
-                    val followed = ImportVaultUseCase.nameOf(remoteUrl = intent.url)
+                    val followed = ImportVaultUseCase.nameOf(intent.url)
                     val name = if (form.isNamed) form.name else followed
-                    form.copy(url = intent.url, name = name)
+                    form.copy(intent.url, name = name)
                 }
             }
         }
@@ -62,10 +62,10 @@ internal class WelcomeImport(
             host.reduce {
                 it.copy(
                     importForm = ImportVaultForm(
-                        url = "",
-                        token = "",
-                        name = "",
-                        parentPath = parentPath
+                        "",
+                        "",
+                        "",
+                        parentPath
                     ),
                     newVaultForm = null,
                     error = null
@@ -99,10 +99,10 @@ internal class WelcomeImport(
         job = host.launch {
             host.open {
                 importVault(
-                    parentPath = form.parentPath,
-                    name = form.name,
-                    remoteUrl = form.url,
-                    token = form.token
+                    form.parentPath,
+                    form.name,
+                    form.url,
+                    form.token
                 )
             }
         }
@@ -112,7 +112,7 @@ internal class WelcomeImport(
         val form = host.state.value.importForm ?: return
 
         host.launch {
-            val parentPath = folderPicker.pickFolder(initialPath = form.parentPath) ?: return@launch
+            val parentPath = folderPicker.pickFolder(form.parentPath) ?: return@launch
             update { it.copy(parentPath = parentPath) }
         }
     }

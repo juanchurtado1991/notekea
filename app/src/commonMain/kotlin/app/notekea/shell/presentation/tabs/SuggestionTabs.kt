@@ -43,9 +43,9 @@ import org.koin.core.parameter.parametersOf
 /** The Suggestions tab of the vault at [vaultPath]. */
 @Composable
 internal fun SuggestionsTab(vaultPath: String) {
-    val suggestions = suggestionsOf(vaultPath = vaultPath)
+    val suggestions = suggestionsOf(vaultPath)
     val state by suggestions.state.collectAsState()
-    SuggestionsContent(state = state, onIntent = suggestions::onIntent)
+    SuggestionsContent(state, suggestions::onIntent)
 }
 
 /**
@@ -59,36 +59,36 @@ internal fun FollowSuggestions(
     viewModels: WorkspaceViewModels,
     state: VaultTreeState
 ) {
-    val suggestions = suggestionsOf(vaultPath = state.vaultPath)
-    val isShown = viewModels.isShown(tool = Workspace.SUGGESTIONS)
+    val suggestions = suggestionsOf(state.vaultPath)
+    val isShown = viewModels.isShown(Workspace.SUGGESTIONS)
     val dialogs = LocalWindowDialogs.current
 
     LaunchedEffect(suggestions, state.tree.notes, state.tree.attachments) {
         val change = SuggestionsIntent.OnVaultChange(
-            notes = state.tree.notes.values,
-            attachments = state.tree.attachments.keys
+            state.tree.notes.values,
+            state.tree.attachments.keys
         )
 
-        suggestions.onIntent(intent = change)
+        suggestions.onIntent(change)
     }
 
     LaunchedEffect(suggestions, isShown) {
-        suggestions.onIntent(intent = SuggestionsIntent.OnShownChange(isShown = isShown))
+        suggestions.onIntent(SuggestionsIntent.OnShownChange(isShown))
     }
 
     LaunchedEffect(suggestions) {
         suggestions.effects.collect { effect ->
             when (effect) {
                 is SuggestionsEffect.TryTip -> {
-                    tryTip(tip = effect.tip, chat, viewModels, dialogs)
+                    tryTip(effect.tip, chat, viewModels, dialogs)
                 }
 
                 is SuggestionsEffect.MakeCards -> {
-                    askCards(path = effect.path, chat = chat, viewModels = viewModels)
+                    askCards(effect.path, chat, viewModels)
                 }
 
                 else -> {
-                    followed(effect = effect, viewModels = viewModels)
+                    followed(effect, viewModels)
                 }
             }
         }
@@ -100,33 +100,33 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
 
     when (effect) {
         is SuggestionsEffect.OpenNote -> {
-            val reveal = EditorIntent.OnRevealRequest(path = effect.path, range = effect.place)
-            viewModels.openNote(path = effect.path, intent = reveal)
+            val reveal = EditorIntent.OnRevealRequest(effect.path, effect.place)
+            viewModels.openNote(effect.path, reveal)
         }
 
         is SuggestionsEffect.CreateNote -> {
             val follow = VaultTreeIntent.OnFollowLink(
-                source = effect.source,
-                target = effect.target,
-                kind = LinkKind.WIKI
+                effect.source,
+                effect.target,
+                LinkKind.WIKI
             )
 
-            viewModels.tree.onIntent(intent = follow)
+            viewModels.tree.onIntent(follow)
         }
 
         is SuggestionsEffect.MoveNote -> {
             viewModels.tree.onIntent(
-                intent = VaultTreeIntent.OnMoveInto(path = effect.path, folder = effect.folder)
+                VaultTreeIntent.OnMoveInto(effect.path, effect.folder)
             )
         }
 
         is SuggestionsEffect.Compare -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = effect.path))
-            workspace.onIntent(intent = WorkspaceIntent.OnOpenBeside(path = effect.other))
+            workspace.onIntent(WorkspaceIntent.OnOpen(effect.path))
+            workspace.onIntent(WorkspaceIntent.OnOpenBeside(effect.other))
         }
 
         is SuggestionsEffect.NoteRewritten -> {
-            viewModels.noteRewritten(path = effect.path, original = effect.original)
+            viewModels.noteRewritten(effect.path, effect.original)
         }
 
         is SuggestionsEffect.TryTip, is SuggestionsEffect.MakeCards -> {}
@@ -153,18 +153,18 @@ private suspend fun tryTip(
     val workspace = viewModels.workspace
 
     val open = { path: RelativePath ->
-        workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = path))
+        workspace.onIntent(WorkspaceIntent.OnOpen(path))
     }
 
     when (tip.tryIt) {
         TipTry.CHAT -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
-            val prompt = promptOf(tip = tip)?.let { getString(resource = it) }.orEmpty()
-            chat.onIntent(intent = ChatIntent.OnQuestionChange(text = prompt))
+            workspace.onIntent(WorkspaceIntent.OnChatFocusRequest)
+            val prompt = promptOf(tip)?.let { getString(it) }.orEmpty()
+            chat.onIntent(ChatIntent.OnQuestionChange(prompt))
         }
 
         TipTry.QUICK_SWITCHER -> {
-            viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES))
+            viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
         }
 
         TipTry.TASKS -> {
@@ -172,7 +172,7 @@ private suspend fun tryTip(
         }
 
         TipTry.TEMPLATES -> {
-            val picker = TemplatePickerIntent.OnOpen(target = TemplateTarget.CurrentNote)
+            val picker = TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote)
             viewModels.onTemplatePicker(picker)
         }
 
@@ -203,13 +203,13 @@ private suspend fun tryTip(
 // The vault's suggestions, the window's own view model.
 @Composable
 private fun suggestionsOf(vaultPath: String): SuggestionsViewModel = koinViewModel(
-    key = vaultViewModelKey<SuggestionsViewModel>(vaultPath = vaultPath)
+    key = vaultViewModelKey<SuggestionsViewModel>(vaultPath)
 ) { parametersOf(vaultPath) }
 
 @Preview
 @Composable
 private fun SuggestionsTabPreview() {
     NotekeaPreviewThemes {
-        SuggestionsContent(state = SuggestionsState(isLoading = false), onIntent = {})
+        SuggestionsContent(SuggestionsState(isLoading = false), {})
     }
 }

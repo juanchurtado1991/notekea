@@ -46,27 +46,27 @@ fun NotekeaMediaCard(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier
+        modifier
             .focusBorder(color = colors.primary, shape = MaterialTheme.shapes.small)
             .clip(shape = MaterialTheme.shapes.small)
             .clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick)
-            .pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true),
-        shape = MaterialTheme.shapes.small,
-        color = colors.surface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
+            .pointerHoverIcon(PointerIcon.Hand, true),
+        MaterialTheme.shapes.small,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
         Row(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.padding(NotekeaDimensions.SpacingS),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+            Alignment.CenterVertically
         ) {
             lead()
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+                verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
             ) {
                 Text(
-                    text = title,
+                    title,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurface,
                     maxLines = 2,
@@ -74,7 +74,7 @@ fun NotekeaMediaCard(
                 )
 
                 Text(
-                    text = subtitle,
+                    subtitle,
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
                     maxLines = 1
@@ -89,15 +89,15 @@ fun NotekeaMediaCard(
 private fun NotekeaMediaCardPreview() {
     NotekeaPreviewThemes {
         NotekeaMediaCard(
-            title = PREVIEW_TITLE,
-            subtitle = PREVIEW_SUBTITLE,
-            clickLabel = PREVIEW_SUBTITLE,
-            onClick = {}
+            PREVIEW_TITLE,
+            PREVIEW_SUBTITLE,
+            PREVIEW_SUBTITLE,
+            {}
         ) {
             Box(
-                modifier = Modifier
+                Modifier
                     .size(size = PREVIEW_LEAD_DP.dp)
-                    .background(color = MaterialTheme.colorScheme.surfaceVariant)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
             )
         }
     }

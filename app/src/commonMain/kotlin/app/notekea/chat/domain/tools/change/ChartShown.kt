@@ -4,11 +4,11 @@ import app.notekea.core.domain.markdown.LineMarks
 
 /** What a chart added holds, told to the model by its size: as many steps as the script names, or groups and ideas. */
 internal object ChartShown {
-    private val ARROW = Regex(pattern = "-+>|→")
+    private val ARROW = Regex("-+>|→")
 
     fun of(script: String): String {
         val lines = script.lines().filter { it.isNotBlank() }
-        val arrows = lines.sumOf { ARROW.findAll(input = it).count() }
+        val arrows = lines.sumOf { ARROW.findAll(it).count() }
 
         // Ideas grouped by kind have headings and no arrow, as the charts' script reads them (`ChartScript`).
         val headings = lines.count(::isHeading)
@@ -17,7 +17,7 @@ internal object ChartShown {
 
         // A chain on one line ("Mix -> Rest -> Cook") is as many steps as it names, each once.
         val steps = lines
-            .flatMap { it.split(regex = ARROW) }
+            .flatMap { it.split(ARROW) }
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
@@ -27,17 +27,17 @@ internal object ChartShown {
 
     // A heading with a title, also after a list's marker or the bullet the chat writes: "- ## Kinds", "• ## Kinds".
     private fun isHeading(line: String): Boolean {
-        val marks = LineMarks.of(line = line)
+        val marks = LineMarks.of(line)
 
         val rest = if (marks.isListItem) {
             marks.text
         } else {
-            line.replace(regex = PLAIN_BULLET, replacement = "")
+            line.replace(PLAIN_BULLET, "")
         }
 
-        val heading = LineMarks.of(line = rest)
+        val heading = LineMarks.of(rest)
         return heading.isHeading && heading.headingTitle.isNotEmpty()
     }
 
-    private val PLAIN_BULLET = Regex(pattern = "^\\s*•\\s+")
+    private val PLAIN_BULLET = Regex("^\\s*•\\s+")
 }

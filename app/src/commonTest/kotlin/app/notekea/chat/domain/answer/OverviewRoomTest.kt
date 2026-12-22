@@ -27,34 +27,34 @@ class OverviewRoomTest {
     private val engine = FakeLlmEngine()
 
     private val describeVault = DescribeVaultUseCase(
-        llmEngine = engine,
-        noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()),
-        vaultFindings = SuggestionsForChat(
-            findSuggestions = FindSuggestionsUseCase(
-                linkFinder = JetBrainsMarkdownLinkFinder(),
-                mentionFinder = JetBrainsMarkdownMentionFinder()
+        engine,
+        NoteTextCache(FakeNoteContentStore()),
+        SuggestionsForChat(
+            FindSuggestionsUseCase(
+                JetBrainsMarkdownLinkFinder(),
+                JetBrainsMarkdownMentionFinder()
             ),
-            vaultSettingsReader = FakeVaultSettingsReader(),
-            localCalendar = FakeLocalCalendar(),
-            clock = Clock.System,
-            dispatchers = FakeAppDispatchers(dispatcher = Dispatchers.Unconfined)
+            FakeVaultSettingsReader(),
+            FakeLocalCalendar(),
+            Clock.System,
+            FakeAppDispatchers(Dispatchers.Unconfined)
         )
     )
 
     @Test
     fun `a prompt that leaves less than the usual room gets only what is left`() = runTest {
-        engine.readiness = Outcome.Success(value = LlmModelInfo(contextTokens = CONTEXT))
+        engine.readiness = Outcome.Success(LlmModelInfo(contextTokens = CONTEXT))
         engine.tokensOf = { PROMPT_TOKENS }
 
         describeVault(
-            question = "what is in my vault?",
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Recipes/Arepas.md"))
+            "what is in my vault?",
+            VAULT,
+            listOf(entry("Recipes/Arepas.md"))
         ).toList()
 
         assertEquals(
-            expected = CONTEXT - PROMPT_TOKENS,
-            actual = engine.options.last().maxTokens
+            CONTEXT - PROMPT_TOKENS,
+            engine.options.last().maxTokens
         )
     }
 

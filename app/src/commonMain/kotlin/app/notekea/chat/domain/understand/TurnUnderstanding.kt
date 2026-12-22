@@ -20,20 +20,20 @@ internal class TurnUnderstanding(
         notes: Collection<NoteEntry>,
         isFirst: Boolean
     ): TurnRoute {
-        val routed = router.route(task = task, skills = skills)
-        val isAsk = isOffGuide(route = routed, task = task)
-        val guided = if (isAsk) routed.copy(kind = WorkKind.ASK) else routed
-        return NamedInTalk.routed(route = guided, task = task, notes = notes, isFirst = isFirst)
+        val routed = router.route(task, skills)
+        val isAsk = isOffGuide(routed, task)
+        val guided = if (isAsk) routed.copy(WorkKind.ASK) else routed
+        return NamedInTalk.routed(guided, task, notes, isFirst)
     }
 
     // Whether [task] asks to find out about a private person, asked once a turn at most: by the route of a request
     // for the web, else by the turn's end when it would offer the web, which keeps the answer in the turn's state.
-    suspend fun isAboutPerson(task: String): Boolean = router.isAboutPerson(task = task)
+    suspend fun isAboutPerson(task: String): Boolean = router.isAboutPerson(task)
 
     // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
     // the app, which would only say Notekea cannot do it, and the notes answer it or the web is offered.
     private suspend fun isOffGuide(route: TurnRoute, task: String): Boolean {
         val guide = helpGuide ?: return false
-        return route.kind == WorkKind.HELP && guide.load().about(question = task).isEmpty()
+        return route.kind == WorkKind.HELP && guide.load().about(task).isEmpty()
     }
 }

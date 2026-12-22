@@ -33,14 +33,14 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
         vaultPath: String,
         path: RelativePath,
         format: DocumentFormat?
-    ): Outcome<DocumentText, DocumentError> = withContext(context = dispatchers.io) {
+    ): Outcome<DocumentText, DocumentError> = withContext(dispatchers.io) {
         val file = File(vaultPath, path.value)
 
         when {
-            !file.isFile -> Outcome.Failure(error = DocumentError.Missing)
-            format == null -> unreadable(message = NOT_A_DOCUMENT)
-            file.length() > MAX_BYTES -> unreadable(message = TOO_LARGE)
-            else -> cached(file = file, format = format)
+            !file.isFile -> Outcome.Failure(DocumentError.Missing)
+            format == null -> unreadable(NOT_A_DOCUMENT)
+            file.length() > MAX_BYTES -> unreadable(TOO_LARGE)
+            else -> cached(file, format)
         }
     }
 
@@ -50,27 +50,28 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
     ): Outcome<DocumentText, DocumentError> {
         val key = "${file.absolutePath}|${file.length()}|${file.lastModified()}|$format"
 
-        lock.withLock {
-            recent[key]
-        }?.let {
-            return Outcome.Success(value = it)
-        }
+        lock
+            .withLock {
+                recent[key]
+            }?.let {
+                return Outcome.Success(it)
+            }
 
         val read = try {
-            parsed(file = file, format = format)
+            parsed(file, format)
         } catch (exception: Exception) {
             if (exception is kotlinx.coroutines.CancellationException) throw exception
-            return unreadable(message = exception.message ?: exception.toString())
+            return unreadable(exception.message ?: exception.toString())
         }
 
-        if (!hasWords(read = read)) return Outcome.Failure(error = DocumentError.NoText)
+        if (!hasWords(read)) return Outcome.Failure(DocumentError.NoText)
 
         lock.withLock {
             recent[key] = read
             while (recent.size > RECENT) recent.remove(recent.keys.first())
         }
 
-        return Outcome.Success(value = read)
+        return Outcome.Success(read)
     }
 
     // A scan has pages and no words: only the headings of its pages.
@@ -88,9 +89,9 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
 
     private fun parsed(file: File, format: DocumentFormat): DocumentText {
         val isPlain = format == DocumentFormat.TEXT
-        if (isPlain) return DocumentText(text = plainText(file = file))
+        if (isPlain) return DocumentText(plainText(file))
 
-        val handler = MarkdownContentHandler(format = format, maxChars = MAX_CHARS)
+        val handler = MarkdownContentHandler(format, MAX_CHARS)
 
         val metadata = Metadata()
 
@@ -111,7 +112,7 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
 
     // At most MAX_CHARS of a text file, read no further.
     private fun plainText(file: File): String = file.bufferedReader().use { reader ->
-        val chars = CharArray(size = MAX_CHARS)
+        val chars = CharArray(MAX_CHARS)
         var read = 0
 
         while (read < MAX_CHARS) {
@@ -124,7 +125,7 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
     }
 
     private fun unreadable(message: String): Outcome<DocumentText, DocumentError> =
-        Outcome.Failure(error = DocumentError.Unreadable(message = message))
+        Outcome.Failure(DocumentError.Unreadable(message))
 
     private companion object {
         const val RECENT = 8

@@ -10,45 +10,44 @@ import kotlin.test.assertEquals
 
 class OkioLogStoreTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val fileSystem = FakeFileSystem().apply { createDirectories(dir = LOGS) }
+    private val fileSystem = FakeFileSystem().apply { createDirectories(LOGS) }
 
     @Test
-    fun `the recent lines come from the oldest file to the current one, the last ones kept`() =
-        runTest(
-            testDispatcher
-        ) {
-            write(name = "notekea.2.log", text = "a1\na2\n")
+    fun `the recent lines come from the oldest file to the current one, the last ones kept`() = runTest(
+        testDispatcher
+    ) {
+        write("notekea.2.log", "a1\na2\n")
 
-            write(name = "notekea.1.log", text = "b1\n\nb2\n")
+        write("notekea.1.log", "b1\n\nb2\n")
 
-            write(name = "notekea.log", text = "c1\nc2\n")
+        write("notekea.log", "c1\nc2\n")
 
-            assertEquals(
-                expected = listOf("a2", "b1", "b2", "c1", "c2"),
-                actual = store().recentLines(count = 5)
-            )
-        }
+        assertEquals(
+            listOf("a2", "b1", "b2", "c1", "c2"),
+            store().recentLines(5)
+        )
+    }
 
     @Test
     fun `no log folder reads as no lines`() = runTest(testDispatcher) {
         assertEquals(
-            expected = emptyList(),
-            actual = OkioLogStore(
+            emptyList(),
+            OkioLogStore(
                 fileSystem = FakeFileSystem(),
-                dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
+                dispatchers = FakeAppDispatchers(testDispatcher),
                 appDataDirectory = APP_DATA
-            ).recentLines(count = 10)
+            ).recentLines(10)
         )
     }
 
     private fun store() = OkioLogStore(
-        fileSystem = fileSystem,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-        appDataDirectory = APP_DATA
+        fileSystem,
+        FakeAppDispatchers(testDispatcher),
+        APP_DATA
     )
 
     private fun write(name: String, text: String) {
-        fileSystem.write(file = LOGS / name) { writeUtf8(string = text) }
+        fileSystem.write(LOGS / name) { writeUtf8(text) }
     }
 
     private companion object {

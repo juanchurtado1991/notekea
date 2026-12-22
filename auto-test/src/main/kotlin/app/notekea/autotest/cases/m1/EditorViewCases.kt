@@ -30,19 +30,17 @@ fun SuiteBuilder.editorViewCases() {
 }
 
 private fun SuiteBuilder.editLook() {
-    manual(id = "1.5-08", reason = ManualReason.EYES) {
+    manual("1.5-08", ManualReason.EYES) {
         prepare(PLAYGROUND)
-        title(text = "La línea donde está el cursor muestra sus signos de Markdown")
+        title("La línea donde está el cursor muestra sus signos de Markdown")
 
         steps(
-            text =
             "$OPEN_READ_MODE\n3. Haz clic en las palabras Some bold de la nota y mira esa " +
                 "línea y las demás.\n4. Haz clic en Fuente (</>) al final de la barra de " +
                 "herramientas, mira, y haz clic de nuevo."
         )
 
         expected(
-            text =
             "La línea en la que hiciste clic muestra sus signos de Markdown (**, *, `, #) " +
                 "atenuados, con la negrita y la cursiva como tales, y la barra de herramientas " +
                 "marca Negrita (B) en azul mientras el cursor está en la palabra en negrita; las " +
@@ -54,73 +52,73 @@ private fun SuiteBuilder.editLook() {
 }
 
 private fun SuiteBuilder.findInNote() {
-    automated(id = "1.5-09", title = "Finding in a note") {
-        openPlaygroundNote(name = READ_MODE, shownText = RAW_BOLD)
-        press(shortcut = Mod + Key.F)
-        type(text = "arepas")
-        expectText(text = "1 of 2")
-        press(key = Key.Enter)
-        expectText(text = "2 of 2")
-        press(key = Key.Enter)
-        expectText(text = "1 of 2")
-        press(shortcut = Shift + Key.Enter)
-        expectText(text = "2 of 2")
-        press(key = Key.Escape)
-        expectNoText(text = "2 of 2")
+    automated("1.5-09", "Finding in a note") {
+        openPlaygroundNote(READ_MODE, RAW_BOLD)
+        press(Mod + Key.F)
+        type("arepas")
+        expectText("1 of 2")
+        press(Key.Enter)
+        expectText("2 of 2")
+        press(Key.Enter)
+        expectText("1 of 2")
+        press(Shift + Key.Enter)
+        expectText("2 of 2")
+        press(Key.Escape)
+        expectNoText("2 of 2")
     }
 }
 
 private fun SuiteBuilder.sourceAndBack() {
     automated(
-        id = "1.5-10",
-        title = "Source shows the note as written, and its button draws it again"
+        "1.5-10",
+        "Source shows the note as written, and its button draws it again"
     ) {
-        openPlaygroundNote(name = READ_MODE, shownText = RAW_BOLD)
+        openPlaygroundNote(READ_MODE, RAW_BOLD)
 
         // A task drawn in a block the cursor is not in is a text of its own; as written it is part of the note's.
-        expectText(text = DRAWN_TASK)
-        pressInWindow(shortcut = Mod + Key.E)
-        expectNoText(text = DRAWN_TASK)
-        clickIcon(label = "Source: the note as written")
-        expectText(text = DRAWN_TASK)
+        expectText(DRAWN_TASK)
+        pressInWindow(Mod + Key.E)
+        expectNoText(DRAWN_TASK)
+        clickIcon("Source: the note as written")
+        expectText(DRAWN_TASK)
     }
 }
 
 private fun SuiteBuilder.noteLinks() {
-    automated(id = "1.5-11", title = "Links open notes, make missing ones and open the web") {
-        openPlaygroundNote(name = READ_MODE, shownText = RAW_BOLD)
+    automated("1.5-11", "Links open notes, make missing ones and open the web") {
+        openPlaygroundNote(READ_MODE, RAW_BOLD)
 
         // In the cursor's block the words are the editor's text, not links.
         cursorToNoteStart()
 
-        clickWords(words = "Arepas")
+        clickWords("Arepas")
 
-        expectText(text = "2 cups pre-cooked white corn flour", substring = true)
+        expectText("2 cups pre-cooked white corn flour", true)
 
-        openNote(name = READ_MODE, shownText = "A finished task")
+        openNote(READ_MODE, "A finished task")
 
-        clickWords(words = "the coffee")
+        clickWords("the coffee")
 
-        expectText(text = "Half strong coffee", substring = true)
+        expectText("Half strong coffee", true)
 
-        openNote(name = READ_MODE, shownText = "A finished task")
+        openNote(READ_MODE, "A finished task")
 
-        clickWords(words = "A note that does not exist yet")
-        expectFile(path = "$PLAYGROUND/A note that does not exist yet.md")
+        clickWords("A note that does not exist yet")
+        expectFile("$PLAYGROUND/A note that does not exist yet.md")
 
-        openNote(name = READ_MODE, shownText = "A finished task")
+        openNote(READ_MODE, "A finished task")
 
-        clickWords(words = "in a new folder")
-        expectFile(path = "$PLAYGROUND/Drafts/A note in a folder.md")
+        clickWords("in a new folder")
+        expectFile("$PLAYGROUND/Drafts/A note in a folder.md")
 
-        openNote(name = READ_MODE, shownText = "A finished task")
+        openNote(READ_MODE, "A finished task")
 
-        clickWords(words = "Pasta e fagioli")
-        expectText(text = "Pasta e fagioli")
+        clickWords("Pasta e fagioli")
+        expectText("Pasta e fagioli")
 
-        openNote(name = READ_MODE, shownText = "A finished task")
+        openNote(READ_MODE, "A finished task")
 
-        clickWords(words = "the web")
+        clickWords("the web")
 
         ui.waitUntil(timeoutMillis = 10_000) {
             "https://example.com" in notekea().uriHandler.opened
@@ -132,19 +130,18 @@ private fun SuiteBuilder.noteLinks() {
                 codeLink in it
             }
         ) {
-            throw CaseFailure(message = "expected no link inside code")
+            throw CaseFailure("expected no link inside code")
         }
     }
 }
 
 private fun SuiteBuilder.readingLook() {
-    manual(id = "1.5-12", reason = ManualReason.EYES) {
+    manual("1.5-12", ManualReason.EYES) {
         prepare(PLAYGROUND)
-        title(text = "Cómo se lee una nota")
-        steps(text = "$OPEN_READ_MODE\n3. Mira la nota sin hacer clic en su texto.")
+        title("Cómo se lee una nota")
+        steps("$OPEN_READ_MODE\n3. Mira la nota sin hacer clic en su texto.")
 
         expected(
-            text =
             "Los encabezados, las listas, las casillas y la cita se dibujan como tales, y " +
                 "los dos bloques de código se colorean según su lenguaje (Kotlin y Python)."
         )
@@ -152,19 +149,17 @@ private fun SuiteBuilder.readingLook() {
 }
 
 private fun SuiteBuilder.createdKept() {
-    manual(id = "1.5-13", reason = ManualReason.SYSTEM) {
+    manual("1.5-13", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
-        title(text = "Guardar una nota conserva la fecha en que se creó")
+        title("Guardar una nota conserva la fecha en que se creó")
 
         steps(
-            text =
             "$OPEN_READ_MODE\n3. Pasa el ratón por la línea bajo el título y mira " +
                 "Created.\n4. Escribe una palabra en la nota, espera a que diga Guardado, luego " +
                 "abre otra nota y vuelve."
         )
 
         expected(
-            text =
             "En Windows y macOS, Creada muestra la misma fecha y hora que antes. Linux no " +
                 "puede conservarla, así que este caso no aplica ahí."
         )

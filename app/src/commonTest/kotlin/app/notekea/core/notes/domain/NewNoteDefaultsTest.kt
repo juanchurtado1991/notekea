@@ -18,97 +18,95 @@ import kotlin.time.Instant
  */
 class NewNoteDefaultsTest {
     private val clock = object : Clock {
-        override fun now(): Instant = Instant.parse(input = "2026-03-05T10:00:00Z")
+        override fun now(): Instant = Instant.parse("2026-03-05T10:00:00Z")
     }
 
-    private val defaults = NewNoteDefaults(localCalendar = FakeLocalCalendar(), clock = clock)
+    private val defaults = NewNoteDefaults(FakeLocalCalendar(), clock)
 
     @Test
-    fun `a new note gets the day it was created, and tags only when switched on and some are set`() =
-        runTest {
-            val tagged = NewNoteDefaults(
-                localCalendar = FakeLocalCalendar(),
-                clock = clock,
-                preferences = FakePropertyPreferencesStore(
-                    preferences = PropertyPreferences(
-                        newNote = setOf(KnownProperty.CREATED, KnownProperty.TAGS),
-                        tags = listOf("inbox", "idea")
-                    )
+    fun `a new note gets the day it was created, and tags only when switched on and some are set`() = runTest {
+        val tagged = NewNoteDefaults(
+            FakeLocalCalendar(),
+            clock,
+            FakePropertyPreferencesStore(
+                PropertyPreferences(
+                    setOf(KnownProperty.CREATED, KnownProperty.TAGS),
+                    listOf("inbox", "idea")
                 )
             )
+        )
 
-            assertEquals(
-                expected = listOf(
-                    "---\ncreated: 2026-03-05\n---\n# Ideas\n",
-                    "---\ncreated: 2026-03-05\ntags:\n  - inbox\n  - idea\n---\n# Ideas\n"
-                ),
-                actual = listOf(defaults.on(text = "# Ideas\n"), tagged.on(text = "# Ideas\n"))
-            )
-        }
+        assertEquals(
+            listOf(
+                "---\ncreated: 2026-03-05\n---\n# Ideas\n",
+                "---\ncreated: 2026-03-05\ntags:\n  - inbox\n  - idea\n---\n# Ideas\n"
+            ),
+            listOf(defaults.on("# Ideas\n"), tagged.on("# Ideas\n"))
+        )
+    }
 
     @Test
     fun `a note that brings its own properties keeps them`() = runTest {
         val clipped = "---\nsource: https://example.com\n---\n# A page\n"
 
         assertEquals(
-            expected = clipped,
-            actual = defaults.on(text = clipped)
+            clipped,
+            defaults.on(clipped)
         )
     }
 
     @Test
     fun `a new note gets the properties chosen in Settings, the status its first`() = runTest {
         val chosen = NewNoteDefaults(
-            localCalendar = FakeLocalCalendar(),
-            clock = clock,
-            preferences = FakePropertyPreferencesStore(
-                preferences = PropertyPreferences(
-                    newNote = setOf(KnownProperty.STATUS, KnownProperty.DUE),
+            FakeLocalCalendar(),
+            clock,
+            FakePropertyPreferencesStore(
+                PropertyPreferences(
+                    setOf(KnownProperty.STATUS, KnownProperty.DUE),
                     statuses = listOf("Idea", "Draft")
                 )
             )
         )
 
         val none = NewNoteDefaults(
-            localCalendar = FakeLocalCalendar(),
-            clock = clock,
-            preferences = FakePropertyPreferencesStore(
-                preferences = PropertyPreferences(newNote = emptySet())
+            FakeLocalCalendar(),
+            clock,
+            FakePropertyPreferencesStore(
+                PropertyPreferences(emptySet())
             )
         )
 
         assertEquals(
-            expected = listOf("---\ndue: 2026-03-05\nstatus: Idea\n---\n# Ideas\n", "# Ideas\n"),
-            actual = listOf(chosen.on(text = "# Ideas\n"), none.on(text = "# Ideas\n"))
+            listOf("---\ndue: 2026-03-05\nstatus: Idea\n---\n# Ideas\n", "# Ideas\n"),
+            listOf(chosen.on("# Ideas\n"), none.on("# Ideas\n"))
         )
     }
 
     @Test
-    fun `a custom property turned on starts at its value, a date on the day the note is made`() =
-        runTest {
-            val custom = NewNoteDefaults(
-                localCalendar = FakeLocalCalendar(),
-                clock = clock,
-                preferences = FakePropertyPreferencesStore(
-                    preferences = PropertyPreferences(
-                        newNote = emptySet(),
-                        custom = listOf(
-                            CustomProperty(
-                                name = "assignee",
-                                type = PropertyType.TEXT,
-                                start = "Juan"
-                            ),
-                            CustomProperty(name = "budget", type = PropertyType.NUMBER, start = ""),
-                            CustomProperty(name = "review", type = PropertyType.DATE, start = ""),
-                            CustomProperty(name = "owner", type = PropertyType.TEXT)
-                        )
+    fun `a custom property turned on starts at its value, a date on the day the note is made`() = runTest {
+        val custom = NewNoteDefaults(
+            FakeLocalCalendar(),
+            clock,
+            FakePropertyPreferencesStore(
+                PropertyPreferences(
+                    emptySet(),
+                    custom = listOf(
+                        CustomProperty(
+                            "assignee",
+                            PropertyType.TEXT,
+                            "Juan"
+                        ),
+                        CustomProperty("budget", PropertyType.NUMBER, ""),
+                        CustomProperty("review", PropertyType.DATE, ""),
+                        CustomProperty("owner", PropertyType.TEXT)
                     )
                 )
             )
+        )
 
-            assertEquals(
-                expected = "---\nassignee: Juan\nbudget: 0\nreview: 2026-03-05\n---\n# Ideas\n",
-                actual = custom.on(text = "# Ideas\n")
-            )
-        }
+        assertEquals(
+            "---\nassignee: Juan\nbudget: 0\nreview: 2026-03-05\n---\n# Ideas\n",
+            custom.on("# Ideas\n")
+        )
+    }
 }

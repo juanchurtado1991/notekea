@@ -5,87 +5,87 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindDogTrainerAsks {
     val all = listOf(
         ask(
-            task = "add to Megan's note that she's moving in december",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Ashby", "Pruitt")
+            "add to Megan's note that she's moving in december",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Ashby", "Pruitt")
         ),
         ask(
-            task = "move Megan's next session to 16:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Ashby", "Pruitt")
+            "move Megan's next session to 16:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Ashby", "Pruitt")
         ),
         ask(
-            task = "push the vet appointment back a week",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Juniper", "Pepper")
+            "push the vet appointment back a week",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Juniper", "Pepper")
         ),
         ask(
-            task = "move Juniper's vet appointment to the afternoon, 15:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user")
+            "move Juniper's vet appointment to the afternoon, 15:00",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user")
         ),
         ask(
-            task = "bump insurance in my budget to $150",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user")
+            "bump insurance in my budget to $150",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user")
         ),
         ask(
-            task = "add buy dry-erase markers to my schedule note",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("class")
+            "add buy dry-erase markers to my schedule note",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("class")
         ),
         ask(
-            task = "mark Walt's invoice as paid",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user")
+            "mark Walt's invoice as paid",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user")
         ),
         ask(
-            task = "drop the blue merle puppy's price to $2600",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Orange")
+            "drop the blue merle puppy's price to $2600",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Orange")
         ),
         ask(
-            task = "rename the budget note to Budget 2027",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Business", "Personal")
+            "rename the budget note to Budget 2027",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Business", "Personal")
         ),
         // Traps: they look ambiguous, but the words settle them.
         answer(
-            task = "when's Megan Pruitt's next session?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "answer"),
-            holds = listOf("10:30"),
+            "when's Megan Pruitt's next session?",
+            Kind.AMBIGUOUS,
+            listOf("read", "answer"),
+            listOf("10:30"),
             lacks = listOf("15:00")
         ),
         answer(
-            task = "did both Megans pay their last invoice?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "answer"),
-            holds = listOf("Ashby", "Pruitt")
+            "did both Megans pay their last invoice?",
+            Kind.AMBIGUOUS,
+            listOf("read", "answer"),
+            listOf("Ashby", "Pruitt")
         ),
         change(
-            task = "move Pepper's vet appointment to 2026-11-21, same time",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Pepper", "2026-11-21")
+            "move Pepper's vet appointment to 2026-11-21, same time",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Pepper", "2026-11-21")
         ),
         change(
-            task = "in my business budget raise advertising to $175",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Advertising", "175")
+            "in my business budget raise advertising to $175",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Advertising", "175")
         ),
         change(
-            task = "mark both of Walt's invoices as paid",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Invoices", "042", "047")
+            "mark both of Walt's invoices as paid",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Invoices", "042", "047")
         )
     )
 }

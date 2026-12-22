@@ -29,22 +29,22 @@ class FillTemplateUseCase(
         title: String,
         on: CalendarDate? = null
     ): Outcome<NoteDocument, NotesError> {
-        val text = noteContentStore.read(vaultPath = vaultPath, path = template)
-            ?: return Outcome.Failure(error = NotesError.EntryMissing(path = template.value))
+        val text = noteContentStore.read(vaultPath, template)
+            ?: return Outcome.Failure(NotesError.EntryMissing(template.value))
 
-        val settings = vaultSettingsReader.templatesOrDefault(vaultPath = vaultPath)
+        val settings = vaultSettingsReader.templatesOrDefault(vaultPath)
 
         val filled = filler.fill(
-            template = text,
+            text,
             // The day the note is for, when it is not today: a meeting note made for tomorrow is dated tomorrow.
-            moment = localCalendar.momentOf(instant = clock.now()).let { now ->
-                on?.let { now.copy(date = it) } ?: now
+            localCalendar.momentOf(instant = clock.now()).let { now ->
+                on?.let { now.copy(it) } ?: now
             },
-            title = title,
-            dateFormat = settings.dateFormat,
-            timeFormat = settings.timeFormat
+            title,
+            settings.dateFormat,
+            settings.timeFormat
         )
 
-        return Outcome.Success(value = NoteDocument.fromText(text = filled))
+        return Outcome.Success(NoteDocument.fromText(filled))
     }
 }

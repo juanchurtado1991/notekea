@@ -13,7 +13,7 @@ internal fun probeCharts(
     fileSystem: FileSystem,
     dispatchers: JvmAppDispatchers
 ): ChartsForChat = ChartsForChat(
-    codec = GhostChartCodec(),
-    contentStore = OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes()),
-    files = OkioNoteFileOperations(fileSystem = fileSystem, dispatchers = dispatchers)
+    GhostChartCodec(),
+    OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes()),
+    OkioNoteFileOperations(fileSystem, dispatchers)
 )

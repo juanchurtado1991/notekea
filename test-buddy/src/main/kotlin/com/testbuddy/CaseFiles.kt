@@ -20,10 +20,10 @@ internal class CaseFiles(
         }
 
     fun expectFile(path: String, content: String?, containing: String?) {
-        val file = resolve(path = path)
+        val file = resolve(path)
 
         val holds = waitFor {
-            Files.isRegularFile(file) && matches(text = read(file = file), content, containing)
+            Files.isRegularFile(file) && matches(read(file), content, containing)
         }
 
         if (holds) return
@@ -35,28 +35,28 @@ internal class CaseFiles(
 
             content != null -> {
                 "expected \"$path\" to read \"$content\", it reads \"${read(
-                    file = file
+                    file
                 )}\""
             }
 
             else -> {
                 "expected \"$path\" to contain \"$containing\", it reads \"${read(
-                    file = file
+                    file
                 )}\""
             }
         }
 
-        throw CaseFailure(message = failure)
+        throw CaseFailure(failure)
     }
 
     fun expectNoFile(path: String) {
-        val file = resolve(path = path)
+        val file = resolve(path)
 
         if (!waitFor {
                 Files.notExists(file)
             }
         ) {
-            throw CaseFailure(message = "expected no file \"$path\", it is there")
+            throw CaseFailure("expected no file \"$path\", it is there")
         }
     }
 

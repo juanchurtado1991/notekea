@@ -15,12 +15,12 @@ import java.sql.SQLException
  * again; if even that fails (a file locked by another process), the app runs on an in-memory database.
  */
 class SqliteDatabaseFactory(private val appDataDirectory: String) {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
-    fun create(): NotekeaDatabase = NotekeaDatabase(driver = openDriver())
+    fun create(): NotekeaDatabase = NotekeaDatabase(openDriver())
 
     private fun open(url: String): SqlDriver = JdbcSqliteDriver(
-        url = url,
+        url,
         schema = NotekeaDatabase.Schema
     )
 
@@ -29,35 +29,34 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
 
         return try {
             Files.createDirectories(file.parent)
-            openOrRecreate(file = file)
+            openOrRecreate(file)
         } catch (exception: IOException) {
-            logger.w(throwable = exception) { IN_MEMORY_MESSAGE }
-            open(url = JdbcSqliteDriver.IN_MEMORY)
+            logger.w(exception) { IN_MEMORY_MESSAGE }
+            open(JdbcSqliteDriver.IN_MEMORY)
         } catch (exception: SQLException) {
-            logger.w(throwable = exception) { IN_MEMORY_MESSAGE }
-            open(url = JdbcSqliteDriver.IN_MEMORY)
+            logger.w(exception) { IN_MEMORY_MESSAGE }
+            open(JdbcSqliteDriver.IN_MEMORY)
         }
     }
 
     private fun openOrRecreate(file: Path): SqlDriver = try {
-        open(url = URL_PREFIX + file)
+        open(URL_PREFIX + file)
     } catch (exception: SQLException) {
         // Only a file that is no database any more is made again: one another Notekea holds open, or a full
         // disk, would otherwise cost the cache every time.
         val isBroken = BROKEN.any {
-            exception.message.orEmpty().contains(other = it, ignoreCase = true)
+            exception.message.orEmpty().contains(it, true)
         }
 
         if (!isBroken) throw exception
-        logger.w(throwable = exception) { RECREATE_MESSAGE }
+        logger.w(exception) { RECREATE_MESSAGE }
         Files.deleteIfExists(file)
-        open(url = URL_PREFIX + file)
+        open(URL_PREFIX + file)
     }
 
     companion object {
         const val DATABASE_FILE_NAME = "notekea.db"
-        private val BROKEN =
-            listOf("SQLITE_CORRUPT", "SQLITE_NOTADB", "malformed", "not a database")
+        private val BROKEN = listOf("SQLITE_CORRUPT", "SQLITE_NOTADB", "malformed", "not a database")
         private const val IN_MEMORY_MESSAGE = "Database unavailable; running without a cache"
         private const val LOG_TAG = "SqliteDatabaseFactory"
         private const val RECREATE_MESSAGE = "Database unreadable; creating it again"

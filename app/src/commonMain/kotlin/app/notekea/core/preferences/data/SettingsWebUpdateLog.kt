@@ -11,21 +11,21 @@ class SettingsWebUpdateLog(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : WebUpdateLog {
-    override suspend fun lastDay(vaultPath: String): Long? = withContext(context = dispatchers.io) {
-        settings.getLongOrNull(key = keyOf(vaultPath = vaultPath))
+    override suspend fun lastDay(vaultPath: String): Long? = withContext(dispatchers.io) {
+        settings.getLongOrNull(keyOf(vaultPath))
     }
 
     override suspend fun mark(
         vaultPath: String,
         day: Long
-    ) = withContext(context = dispatchers.io) {
-        settings.putLong(key = keyOf(vaultPath = vaultPath), value = day)
+    ) = withContext(dispatchers.io) {
+        settings.putLong(keyOf(vaultPath), day)
     }
 
     // The vault's own key, as its bookmarks and tabs use: two folders never share one.
     private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        prefix = KEY_PREFIX,
-        vaultPath = vaultPath
+        KEY_PREFIX,
+        vaultPath
     )
 
     private companion object {

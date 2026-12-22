@@ -53,15 +53,16 @@ internal fun EditorBlock(
     val blankLines = text.count { it == NEW_LINE_CHAR } - content.count { it == NEW_LINE_CHAR }
 
     val lineHeight = with(LocalDensity.current) {
-        MaterialTheme.typography.bodyLarge.lineHeight.toDp()
+        MaterialTheme.typography.bodyLarge.lineHeight
+            .toDp()
     }
 
-    val blankHeight by rememberUpdatedState(newValue = lineHeight * blankLines)
-    val currentOnClick by rememberUpdatedState(newValue = onClick)
-    val currentOnCellClick by rememberUpdatedState(newValue = onCellClick)
+    val blankHeight by rememberUpdatedState(lineHeight * blankLines)
+    val currentOnClick by rememberUpdatedState(onClick)
+    val currentOnCellClick by rememberUpdatedState(onCellClick)
 
     val card = remember(content, textStart, isDeck) {
-        NoteCard.of(text = content, start = textStart, isDeck = isDeck)
+        NoteCard.of(content, textStart, isDeck)
     }
 
     val isTable = remember(content) {
@@ -70,7 +71,7 @@ internal fun EditorBlock(
 
     val cells = remember {
         { row: Int, column: Int ->
-            Modifier.cellPress(isMenuKept = false) { currentOnCellClick(row, column, it) }
+            Modifier.cellPress(false) { currentOnCellClick(row, column, it) }
         }
     }
 
@@ -90,35 +91,35 @@ internal fun EditorBlock(
             }
         }
 
-    Column(modifier = modifier.fillMaxWidth().then(other = clicks)) {
+    Column(modifier.fillMaxWidth().then(clicks)) {
         if (card != null) {
             EditorBlockCard(
-                card = card,
-                text = content,
-                attachments = attachments,
-                onIntent = onIntent,
-                marks = marks
+                card,
+                content,
+                attachments,
+                onIntent,
+                marks
             )
         } else if (isTable) {
             EditorTable(
-                text = content,
-                textStart = textStart,
-                attachments = attachments,
-                onIntent = onIntent,
-                cells = cells
+                content,
+                textStart,
+                attachments,
+                onIntent,
+                cells
             )
         } else {
             ReadingView(
-                text = content,
-                attachments = attachments,
-                onIntent = onIntent,
+                content,
+                attachments,
+                onIntent,
                 marks = marks,
                 isSelectable = false,
                 textStart = textStart
             )
         }
 
-        Spacer(modifier = Modifier.height(height = blankHeight))
+        Spacer(Modifier.height(blankHeight))
     }
 }
 
@@ -127,14 +128,14 @@ internal fun EditorBlock(
 private fun EditorBlockPreview() {
     NotekeaPreviewThemes {
         EditorBlock(
-            text = PREVIEW_TEXT,
-            textStart = 0,
-            attachments = emptyList(),
-            onIntent = {},
-            onClick = { _, _, _ -> },
-            onCellClick = { _, _, _ -> },
-            isDeck = false,
-            marks = null
+            PREVIEW_TEXT,
+            0,
+            emptyList(),
+            {},
+            { _, _, _ -> },
+            { _, _, _ -> },
+            false,
+            null
         )
     }
 }

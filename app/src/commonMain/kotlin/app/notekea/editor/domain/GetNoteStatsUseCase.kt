@@ -16,25 +16,25 @@ class GetNoteStatsUseCase(private val linkFinder: LinkFinder) {
     private val taskFinder = TaskFinder()
 
     operator fun invoke(body: String, propertyTags: List<String>): NoteStats {
-        val tasks = taskFinder.tasks(text = body)
+        val tasks = taskFinder.tasks(body)
         val tags = textTagFinder.tags(lines = body.lineSequence()) + propertyTags
 
         return NoteStats(
-            words = body.lineSequence().sumOf { line ->
+            body.lineSequence().sumOf { line ->
                 wordsOf(line = line).count { word ->
                     word.any { it.isLetterOrDigit() }
                 }
             },
-            links = linkFinder.find(markdown = body).size,
-            tags = tags.map { it.lowercase() }.distinct().size,
-            tasks = tasks.size,
-            doneTasks = tasks.count { it.isDone }
+            linkFinder.find(body).size,
+            tags.map { it.lowercase() }.distinct().size,
+            tasks.size,
+            tasks.count { it.isDone }
         )
     }
 
     // A line's words without a task's box, whose state (`[x]`) is a mark, not a word ([LineMarks]).
     private fun wordsOf(line: String): List<String> {
-        val marks = LineMarks.of(line = line)
+        val marks = LineMarks.of(line)
 
         return line
             .removeRange(startIndex = marks.boxStart, endIndex = marks.textStart)

@@ -15,15 +15,15 @@ class LocalMomentTest {
         val midnight = Instant.parse("2026-12-21T00:00:00Z")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 1.hours + 29.minutes + 45.seconds,
                 3.hours + 29.minutes + 45.seconds,
                 24.hours
             ),
-            actual = listOf(
-                FakeLocalCalendar().momentOf(instant = evening).untilNextMidnight,
-                FakeLocalCalendar(offsetHours = -2).momentOf(instant = evening).untilNextMidnight,
-                FakeLocalCalendar().momentOf(instant = midnight).untilNextMidnight
+            listOf(
+                FakeLocalCalendar().momentOf(evening).untilNextMidnight,
+                FakeLocalCalendar(offsetHours = -2).momentOf(evening).untilNextMidnight,
+                FakeLocalCalendar().momentOf(midnight).untilNextMidnight
             )
         )
     }

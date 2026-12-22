@@ -20,16 +20,16 @@ class GraphReducersTest {
         val paths = listOf(NEAR, FAR)
 
         val dots = dotsOf(
-            graph = NoteGraph(
-                nodes = paths.map { GraphNode(path = it, links = 4) },
-                edges = emptyList()
+            NoteGraph(
+                paths.map { GraphNode(it, 4) },
+                emptyList()
             ),
-            points = paths.associateWith { GraphPoint(x = 0f, y = 0f) },
-            depths = mapOf(NEAR to 1, FAR to 2)
+            paths.associateWith { GraphPoint(0f, 0f) },
+            mapOf(NEAR to 1, FAR to 2)
         )
 
         assertTrue(
-            actual = dots.first { it.path == FAR }.radius < dots.first { it.path == NEAR }.radius
+            dots.first { it.path == FAR }.radius < dots.first { it.path == NEAR }.radius
         )
     }
 
@@ -38,24 +38,24 @@ class GraphReducersTest {
         val paths = listOf(FAR, NEAR, CAFE)
 
         assertEquals(
-            expected = listOf(NEAR),
-            actual = matchesOf(query = "are", paths = paths, matcher = matcher)
+            listOf(NEAR),
+            matchesOf("are", paths, matcher)
         )
 
         assertEquals(
-            expected = listOf(CAFE),
-            actual = matchesOf(query = "cafe", paths = paths, matcher = matcher)
+            listOf(CAFE),
+            matchesOf("cafe", paths, matcher)
         )
 
         assertEquals(
-            expected = emptyList(),
-            actual = matchesOf(query = " ", paths = paths, matcher = matcher)
+            emptyList(),
+            matchesOf(" ", paths, matcher)
         )
     }
 
     private companion object {
-        val NEAR = RelativePath(value = "Arepas.md")
-        val FAR = RelativePath(value = "Menu.md")
-        val CAFE = RelativePath(value = "Café.md")
+        val NEAR = RelativePath("Arepas.md")
+        val FAR = RelativePath("Menu.md")
+        val CAFE = RelativePath("Café.md")
     }
 }

@@ -15,53 +15,52 @@ class SettingsWorkspaceStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsWorkspaceStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `each vault's panes and tabs come back as they were left, and a vault never saved has none`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val split = Workspace(
-                panes = listOf(
+                listOf(
                     EditorPane(
-                        tabs = listOf(
+                        listOf(
                             "Recipes/Arepas.md",
                             "attachments/plate.png"
                         ).map(::RelativePath),
-                        active = 1
+                        1
                     ),
-                    EditorPane(tabs = listOf(RelativePath(value = "Projects")), active = 0)
+                    EditorPane(listOf(RelativePath("Projects")), 0)
                 ),
-                activePane = 1
+                1
             )
 
-            store.write(vaultPath = "/home/ana/Notes", workspace = split)
+            store.write("/home/ana/Notes", split)
 
-            store.write(vaultPath = "/home/ana/Work", workspace = Workspace.EMPTY)
+            store.write("/home/ana/Work", Workspace.EMPTY)
 
             assertEquals(
-                expected = listOf(split, Workspace.EMPTY, null),
-                actual = listOf("/home/ana/Notes", "/home/ana/Work", "/home/ana/Other").map {
-                    store.read(vaultPath = it)
+                listOf(split, Workspace.EMPTY, null),
+                listOf("/home/ana/Notes", "/home/ana/Work", "/home/ana/Other").map {
+                    store.read(it)
                 }
             )
         }
 
     @Test
     fun `text that does not make a workspace is no workspace`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        val key = "workspace." + VaultKeyHash.of(vaultPath = "/v")
+        val key = "workspace." + VaultKeyHash.of("/v")
 
-        val broken =
-            listOf("x\n/0\nA.md", "0\nA.md", "3\n/0\nA.md", "0\n/5\nA.md", "0\n/0\n/0\n/0\nA.md")
+        val broken = listOf("x\n/0\nA.md", "0\nA.md", "3\n/0\nA.md", "0\n/5\nA.md", "0\n/0\n/0\n/0\nA.md")
 
         assertEquals(
-            expected = broken.map { null },
-            actual = broken.map { text ->
-                settings.putString(key = key, value = text)
-                store.read(vaultPath = "/v")
+            broken.map { null },
+            broken.map { text ->
+                settings.putString(key, text)
+                store.read("/v")
             }
         )
     }

@@ -22,30 +22,31 @@ class GgufLayersTest {
         }
 
         assertEquals(
-            expected = listOf<Int?>(48, null),
-            actual = listOf(GgufLayers.of(path = gguf.path), GgufLayers.of(path = other.path))
+            listOf<Int?>(48, null),
+            listOf(GgufLayers.of(gguf.path), GgufLayers.of(other.path))
         )
     }
 
     // A GGUF header with a name, an array of numbers, then the block count, as llama.cpp writes them.
-    private fun header(): ByteArray = ByteArrayOutputStream().apply {
-        int(value = 0x46554747)
-        int(value = 3)
-        long(value = 0)
-        long(value = 3)
-        text(value = "general.name")
-        int(value = 8)
-        text(value = "Gemma 4 12B")
-        text(value = "tokenizer.scores")
-        int(value = 9)
-        int(value = 6)
-        long(value = 2)
-        int(value = 0)
-        int(value = 0)
-        text(value = "gemma4.block_count")
-        int(value = 4)
-        int(value = 48)
-    }.toByteArray()
+    private fun header(): ByteArray = ByteArrayOutputStream()
+        .apply {
+            int(0x46554747)
+            int(3)
+            long(0)
+            long(3)
+            text("general.name")
+            int(8)
+            text("Gemma 4 12B")
+            text("tokenizer.scores")
+            int(9)
+            int(6)
+            long(2)
+            int(0)
+            int(0)
+            text("gemma4.block_count")
+            int(4)
+            int(48)
+        }.toByteArray()
 
     private fun ByteArrayOutputStream.int(value: Int) {
         write(
@@ -68,7 +69,7 @@ class GgufLayersTest {
     }
 
     private fun ByteArrayOutputStream.text(value: String) {
-        long(value = value.length.toLong())
+        long(value.length.toLong())
         write(value.toByteArray())
     }
 }

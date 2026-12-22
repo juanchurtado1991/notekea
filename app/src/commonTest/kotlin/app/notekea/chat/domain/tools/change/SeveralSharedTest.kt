@@ -18,51 +18,49 @@ import kotlin.test.assertEquals
  */
 class SeveralSharedTest {
     private val goals = listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
-        RelativePath(value = it)
+        RelativePath(it)
     }
 
     // What the frame's model says the task means: both notes, or one of the two that both fit.
     private fun frameOf(count: FrameCount) = TaskFrame(
-        targets = goals.map { FrameTarget(note = it) },
-        count = count,
-        candidates = goals
+        goals.map { FrameTarget(it) },
+        count,
+        goals
     )
 
     private suspend fun said(task: String, count: FrameCount): String = ChangeTools
         .addTag
         .run(
             call = ToolCall(
-                name = ChangeTools.addTag.name,
-                arguments = mapOf(
+                ChangeTools.addTag.name,
+                mapOf(
                     "notes" to "Personal/Goals 2027",
                     "tag" to "2027"
                 )
             ),
             context = ToolContext(
-                vaultPath = VAULT,
-                notes = listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
-                    entry(path = it)
+                VAULT,
+                listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
+                    entry(it)
                 },
-                task = task,
-                openNote = null,
-                frame = frameOf(count = count)
+                task,
+                null,
+                frame = frameOf(count)
             )
-        )
-        .forModel
-        .substringBefore(delimiter = ".")
+        ).forModel
+        .substringBefore(".")
 
     @Test
-    fun `both notes of a shared name are each meant, and one of them alone is asked about`() =
-        runTest {
-            assertEquals(
-                expected = listOf("add_tag: added", "add_tag: not added yet"),
-                actual = listOf(
-                    said(
-                        task = "tag both of my Goals 2027 notes with 2027",
-                        count = FrameCount.SEVERAL
-                    ),
-                    said(task = "tag my Goals 2027 with 2027", count = FrameCount.ONE)
-                )
+    fun `both notes of a shared name are each meant, and one of them alone is asked about`() = runTest {
+        assertEquals(
+            listOf("add_tag: added", "add_tag: not added yet"),
+            listOf(
+                said(
+                    "tag both of my Goals 2027 notes with 2027",
+                    FrameCount.SEVERAL
+                ),
+                said("tag my Goals 2027 with 2027", FrameCount.ONE)
             )
-        }
+        )
+    }
 }

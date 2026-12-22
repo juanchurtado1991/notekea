@@ -15,8 +15,8 @@ import kotlin.test.assertEquals
  */
 class ClipAdaptersTest {
     private val fetcher = KtorPageFetcher(
-        client = KtorPageFetcher.client(),
-        dispatchers = JvmAppDispatchers()
+        KtorPageFetcher.client(),
+        JvmAppDispatchers()
     )
     private val extractor = ReadabilityArticleExtractor()
 
@@ -33,42 +33,41 @@ class ClipAdaptersTest {
         ).map { (fetcher.fetch(url = it) as Outcome.Failure).error }
 
         assertEquals(
-            expected = List(size = 5) { ClipError.LocalAddress } +
-                List(size = 2) { ClipError.BadAddress },
-            actual = refused
+            List(size = 5) { ClipError.LocalAddress } +
+                List(2) { ClipError.BadAddress },
+            refused
         )
     }
 
     @Test
     fun `an article keeps its title and paragraphs, without the menu, and a page with no article is told`() {
-        val body = (1..6).joinToString(separator = "") {
+        val body = (1..6).joinToString("") {
             "<p>Paragraph $it of the article explains how sleep sorts what was learned during the day, " +
                 "and why a short night makes memories weaker the next morning.</p>"
         }
 
-        val page =
-            "<html><head><title>Sleep and memory</title></head><body><nav><a href='/'>Home</a>" +
-                "<a href='/about'>About</a></nav><article><h1>Sleep and memory</h1>$body</article>" +
-                "<footer>© Example</footer></body></html>"
+        val page = "<html><head><title>Sleep and memory</title></head><body><nav><a href='/'>Home</a>" +
+            "<a href='/about'>About</a></nav><article><h1>Sleep and memory</h1>$body</article>" +
+            "<footer>© Example</footer></body></html>"
 
         val article = (
             extractor.extract(
-                page = FetchedPage(url = URL, html = page)
+                page = FetchedPage(URL, page)
             ) as Outcome.Success
-            ).value
+        ).value
 
         val home = extractor.extract(
-            page = FetchedPage(url = URL, html = "<html><body><a href='/'>Home</a></body></html>")
+            FetchedPage(URL, "<html><body><a href='/'>Home</a></body></html>")
         )
 
         assertEquals(
-            expected = listOf<Any?>(
+            listOf<Any?>(
                 "Sleep and memory",
                 true,
                 false,
-                Outcome.Failure(error = ClipError.NotArticle)
+                Outcome.Failure(ClipError.NotArticle)
             ),
-            actual = listOf(
+            listOf(
                 article.title,
                 article.paragraphs.any {
                     "Paragraph 6" in it
@@ -89,28 +88,27 @@ class ClipAdaptersTest {
             "<script type='application/ld+json'>{\"description\": \"A live speed test in the browser.\"}" +
             "</script></head><body><div id='app'></div><script src='app.js'></script></body></html>"
 
-        val read = extractor.extract(page = FetchedPage(url = URL, html = page))
+        val read = extractor.extract(FetchedPage(URL, page))
         val article = (read as Outcome.Success).value
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Interactive Ghost Serializer playground for Kotlin.",
                 "A live speed test in the browser."
             ),
-            actual = article.paragraphs
+            article.paragraphs
         )
     }
 
     // The review of 2026-12-07: a login wall, with a form, is still no article, its site's tagline not kept.
     @Test
     fun `a login page is no article, whatever it says of itself`() {
-        val page =
-            "<html><head><meta name='description' content='Where developers build software.'/></head>" +
-                "<body><form><input name='login'/><button>Sign in</button></form></body></html>"
+        val page = "<html><head><meta name='description' content='Where developers build software.'/></head>" +
+            "<body><form><input name='login'/><button>Sign in</button></form></body></html>"
 
         assertEquals(
-            expected = Outcome.Failure(error = ClipError.NotArticle),
-            actual = extractor.extract(page = FetchedPage(url = URL, html = page))
+            Outcome.Failure(ClipError.NotArticle),
+            extractor.extract(FetchedPage(URL, page))
         )
     }
 
@@ -119,29 +117,26 @@ class ClipAdaptersTest {
     // as <span data-as="p">.
     @Test
     fun `a short docs page is read from its main, with its paragraphs written as spans, not its menu`() {
-        val menu =
-            (1..20).joinToString(separator = "") { "<li><a href=\"/docs/p$it\">Page $it</a></li>" }
+        val menu = (1..20).joinToString("") { "<li><a href=\"/docs/p$it\">Page $it</a></li>" }
 
-        val code =
-            "TRACELOOP_BASE_URL=https://api.axiom.co TRACELOOP_HEADERS=Authorization ".repeat(n = 8)
+        val code = "TRACELOOP_BASE_URL=https://api.axiom.co TRACELOOP_HEADERS=Authorization ".repeat(8)
 
-        val html =
-            "<html><head><title>Axiom</title></head><body><main><div id=\"sidebar\"><ul>$menu</ul></div>" +
-                "<div id=\"content\"><h1>LLM Observability with Axiom</h1><span data-as=\"p\">Axiom is an observability " +
-                "platform that natively supports OpenTelemetry, you just need to route the traces to its endpoint.</span>" +
-                "<pre>$code</pre></div></main></body></html>"
+        val html = "<html><head><title>Axiom</title></head><body><main><div id=\"sidebar\"><ul>$menu</ul></div>" +
+            "<div id=\"content\"><h1>LLM Observability with Axiom</h1><span data-as=\"p\">Axiom is an observability " +
+            "platform that natively supports OpenTelemetry, you just need to route the traces to its endpoint.</span>" +
+            "<pre>$code</pre></div></main></body></html>"
 
         val article = ReadabilityArticleExtractor().extract(
-            page = FetchedPage(url = "https://x.com/docs/axiom", html = html)
+            page = FetchedPage("https://x.com/docs/axiom", html)
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(
+            listOf(true, false),
+            listOf(
                 article
                     .value
                     .paragraphs
-                    .any { it.startsWith(prefix = "Axiom is an observability platform") },
+                    .any { it.startsWith("Axiom is an observability platform") },
                 article.value.paragraphs.any { it == "Page 1" }
             )
         )
@@ -154,16 +149,16 @@ class ClipAdaptersTest {
 
         val html = "<html><head><title>Thermometer</title></head><body><main>" +
             "<template id=\"B:0\"></template></main><div hidden id=\"S:0\">" +
-            "<p>It costs \$ 4.072 today in Mercado Libre.</p><p>${words.repeat(n = 6)}</p></div>" +
+            "<p>It costs \$ 4.072 today in Mercado Libre.</p><p>${words.repeat(6)}</p></div>" +
             "<script>\$RC(\"B:0\",\"S:0\")</script></body></html>"
 
         val article = extractor.extract(
-            page = FetchedPage(url = URL, html = html)
+            page = FetchedPage(URL, html)
         ) as Outcome.Success
 
         assertEquals(
-            expected = true,
-            actual = article.value.paragraphs.any { paragraph ->
+            true,
+            article.value.paragraphs.any { paragraph ->
                 "\$ 4.072" in paragraph
             }
         )
@@ -180,11 +175,11 @@ class ClipAdaptersTest {
         }
 
         val first = rebinding.lookup(hostname = "example.com").map { it.hostAddress }
-        val second = runCatching { rebinding.lookup(hostname = "example.com") }.exceptionOrNull()
+        val second = runCatching { rebinding.lookup("example.com") }.exceptionOrNull()
 
         assertEquals(
-            expected = listOf<Any?>(listOf("93.184.216.34"), true),
-            actual = listOf(first, second is LocalRefusingDns.Refused)
+            listOf<Any?>(listOf("93.184.216.34"), true),
+            listOf(first, second is LocalRefusingDns.Refused)
         )
     }
 

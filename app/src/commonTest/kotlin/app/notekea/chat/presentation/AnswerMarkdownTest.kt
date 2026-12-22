@@ -12,15 +12,15 @@ class AnswerMarkdownTest {
     @Test
     fun `a citation of a source is inline content, and any other bracket, a link or code stays as written`() {
         val shown = AnswerMarkdown.of(
-            text = "**Mix** it [1], see [[Recipes/Arepas|Arepas]] [7] and [2](https://example.com)\n```\na[1]\n```",
-            numbers = setOf(1, 2),
-            isWriting = false
+            "**Mix** it [1], see [[Recipes/Arepas|Arepas]] [7] and [2](https://example.com)\n```\na[1]\n```",
+            setOf(1, 2),
+            false
         )
 
         assertEquals(
-            expected = "**Mix** it [\\[1\\]](inline:citation:1), see **Arepas** [7] and [2](https://example.com)\n" +
+            "**Mix** it [\\[1\\]](inline:citation:1), see **Arepas** [7] and [2](https://example.com)\n" +
                 "```\na[1]\n```",
-            actual = shown
+            shown
         )
     }
 
@@ -29,30 +29,31 @@ class AnswerMarkdownTest {
     @Test
     fun `a citation glued to a word is drawn, an index of code is not`() {
         val shown = AnswerMarkdown.of(
-            text = "On the coast[1] and iOS[1], see my_list[1] and `a[1]`.",
-            numbers = setOf(1),
-            isWriting = false
+            "On the coast[1] and iOS[1], see my_list[1] and `a[1]`.",
+            setOf(1),
+            false
         )
 
         assertEquals(
-            expected = "On the coast[\\[1\\]](inline:citation:1) and iOS[\\[1\\]](inline:citation:1), see my_list[1] and `a[1]`.",
-            actual = shown
+            "On the coast[\\[1\\]](inline:citation:1) and iOS[\\[1\\]](inline:citation:1), see my_list[1] " +
+                "and `a[1]`.",
+            shown
         )
     }
 
     @Test
     fun `the caret follows the text being written, and never inside a block of code still open`() {
-        val written = AnswerMarkdown.of(text = "Rest it ", numbers = emptySet(), isWriting = true)
+        val written = AnswerMarkdown.of("Rest it ", emptySet(), true)
 
         val code = AnswerMarkdown.of(
-            text = "```kotlin\nval a",
-            numbers = emptySet(),
-            isWriting = true
+            "```kotlin\nval a",
+            emptySet(),
+            true
         )
 
         assertEquals(
-            expected = listOf("Rest it[​](inline:caret)", "```kotlin\nval a"),
-            actual = listOf(written, code)
+            listOf("Rest it[​](inline:caret)", "```kotlin\nval a"),
+            listOf(written, code)
         )
     }
 
@@ -61,8 +62,8 @@ class AnswerMarkdownTest {
         val text = "```\n~~~\n[[Not a link]]\n```\nSee ![[Arepas]]."
 
         assertEquals(
-            expected = "```\n~~~\n[[Not a link]]\n```\nSee **Arepas**.",
-            actual = AnswerMarkdown.of(text = text, numbers = emptySet(), isWriting = false)
+            "```\n~~~\n[[Not a link]]\n```\nSee **Arepas**.",
+            AnswerMarkdown.of(text, emptySet(), false)
         )
     }
 
@@ -78,8 +79,8 @@ class AnswerMarkdownTest {
             .changedBy { it.copy(step = ChatStep.COMPOSING) }
 
         assertEquals(
-            expected = listOf(ChatStep.PLANNING, ChatStep.WORKING, ChatStep.WRITING),
-            actual = entry.passed
+            listOf(ChatStep.PLANNING, ChatStep.WORKING, ChatStep.WRITING),
+            entry.passed
         )
     }
 }

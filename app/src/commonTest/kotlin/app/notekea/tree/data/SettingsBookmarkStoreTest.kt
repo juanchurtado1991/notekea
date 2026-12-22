@@ -14,52 +14,52 @@ class SettingsBookmarkStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsBookmarkStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `each vault keeps its own bookmarks in order, names with spaces and accents included`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val notes = Bookmarks(
-                paths = listOf(
+                listOf(
                     "Recipes/Café con leche.md",
                     "Welcome.md",
                     "Recipes"
                 ).map(::RelativePath)
             )
 
-            store.write(vaultPath = NOTES, bookmarks = notes)
+            store.write(NOTES, notes)
 
             store.write(
-                vaultPath = WORK,
-                bookmarks = Bookmarks(paths = listOf(RelativePath(value = "Clients")))
+                WORK,
+                Bookmarks(listOf(RelativePath("Clients")))
             )
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     notes,
-                    Bookmarks(paths = listOf(RelativePath(value = "Clients"))),
+                    Bookmarks(listOf(RelativePath("Clients"))),
                     Bookmarks()
                 ),
-                actual = listOf(
-                    store.read(vaultPath = NOTES),
-                    store.read(vaultPath = WORK),
-                    store.read(vaultPath = "/new")
+                listOf(
+                    store.read(NOTES),
+                    store.read(WORK),
+                    store.read("/new")
                 )
             )
         }
 
     @Test
-    fun `no bookmarks left removes the vault's key`() = runTest(context = testDispatcher) {
+    fun `no bookmarks left removes the vault's key`() = runTest(testDispatcher) {
         store.write(
-            vaultPath = NOTES,
-            bookmarks = Bookmarks(paths = listOf(RelativePath(value = "Welcome.md")))
+            NOTES,
+            Bookmarks(listOf(RelativePath("Welcome.md")))
         )
 
-        store.write(vaultPath = NOTES, bookmarks = Bookmarks())
+        store.write(NOTES, Bookmarks())
 
-        assertEquals(expected = emptySet(), actual = settings.keys)
+        assertEquals(emptySet(), settings.keys)
     }
 
     companion object {

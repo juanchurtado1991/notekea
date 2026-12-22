@@ -24,20 +24,20 @@ class GhostChartCodec : ChartCodec {
         }
 
         return Chart(
-            nodes = canvas.nodes.map { nodeOf(dto = it) },
-            edges = canvas.edges.map { edgeOf(dto = it) }
+            canvas.nodes.map { nodeOf(it) },
+            canvas.edges.map { edgeOf(it) }
         )
     }
 
     override fun write(chart: Chart): String = Ghost.serialize(
-        value = CanvasDto(
-            nodes = chart.nodes.map { dtoOf(node = it) },
-            edges = chart.edges.map { dtoOf(edge = it) }
+        CanvasDto(
+            chart.nodes.map { dtoOf(it) },
+            chart.edges.map { dtoOf(it) }
         )
     )
 
     private fun nodeOf(dto: CanvasNodeDto): ChartNode {
-        val kind = ChartNodeKind.of(written = dto.type)
+        val kind = ChartNodeKind.of(dto.type)
 
         val text = when (kind) {
             ChartNodeKind.TEXT -> dto.text
@@ -60,58 +60,58 @@ class GhostChartCodec : ChartCodec {
         )
 
         return ChartNode(
-            id = dto.id,
-            text = text.orEmpty(),
-            x = dto.x,
-            y = dto.y,
-            width = dto.width,
-            height = dto.height,
-            shape = ChartShape.of(written = dto.shape),
-            kind = kind,
-            color = dto.color,
-            kept = kept.present()
+            dto.id,
+            text.orEmpty(),
+            dto.x,
+            dto.y,
+            dto.width,
+            dto.height,
+            ChartShape.of(dto.shape),
+            kind,
+            dto.color,
+            kept.present()
         )
     }
 
     private fun dtoOf(node: ChartNode): CanvasNodeDto = CanvasNodeDto(
-        id = node.id,
-        type = node.kept[TYPE] ?: node.kind.written,
-        x = node.x,
-        y = node.y,
-        width = node.width,
-        height = node.height,
-        text = node.text.takeIf { node.kind == ChartNodeKind.TEXT } ?: node.kept[TEXT],
-        file = node.text.takeIf { node.kind == ChartNodeKind.FILE } ?: node.kept[FILE],
-        url = node.text.takeIf { node.kind == ChartNodeKind.LINK } ?: node.kept[URL],
-        label = node.text.takeIf { node.kind == ChartNodeKind.GROUP } ?: node.kept[LABEL],
-        color = node.color,
-        shape = node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.written,
-        subpath = node.kept[SUBPATH],
-        background = node.kept[BACKGROUND],
-        backgroundStyle = node.kept[BACKGROUND_STYLE]
+        node.id,
+        node.kept[TYPE] ?: node.kind.written,
+        node.x,
+        node.y,
+        node.width,
+        node.height,
+        node.text.takeIf { node.kind == ChartNodeKind.TEXT } ?: node.kept[TEXT],
+        node.text.takeIf { node.kind == ChartNodeKind.FILE } ?: node.kept[FILE],
+        node.text.takeIf { node.kind == ChartNodeKind.LINK } ?: node.kept[URL],
+        node.text.takeIf { node.kind == ChartNodeKind.GROUP } ?: node.kept[LABEL],
+        node.color,
+        node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.written,
+        node.kept[SUBPATH],
+        node.kept[BACKGROUND],
+        node.kept[BACKGROUND_STYLE]
     )
 
     private fun edgeOf(dto: CanvasEdgeDto): ChartEdge = ChartEdge(
-        id = dto.id,
-        from = dto.fromNode,
-        to = dto.toNode,
-        label = dto.label.orEmpty(),
-        fromSide = dto.fromSide,
-        toSide = dto.toSide,
-        kept = mapOf(TO_END to dto.toEnd, FROM_END to dto.fromEnd, COLOR to dto.color).present()
+        dto.id,
+        dto.fromNode,
+        dto.toNode,
+        dto.label.orEmpty(),
+        dto.fromSide,
+        dto.toSide,
+        mapOf(TO_END to dto.toEnd, FROM_END to dto.fromEnd, COLOR to dto.color).present()
     )
 
     // JSON Canvas draws a head at an arrow's end unless the file says otherwise: the ends are kept as they were.
     private fun dtoOf(edge: ChartEdge): CanvasEdgeDto = CanvasEdgeDto(
-        id = edge.id,
-        fromNode = edge.from,
-        toNode = edge.to,
-        fromSide = edge.fromSide,
-        toSide = edge.toSide,
-        toEnd = edge.kept[TO_END],
-        fromEnd = edge.kept[FROM_END],
-        color = edge.kept[COLOR],
-        label = edge.label.ifEmpty { null }
+        edge.id,
+        edge.from,
+        edge.to,
+        edge.fromSide,
+        edge.toSide,
+        edge.kept[TO_END],
+        edge.kept[FROM_END],
+        edge.kept[COLOR],
+        edge.label.ifEmpty { null }
     )
 
     private fun Map<String, String?>.present(): Map<String, String> = mapNotNull { (key, value) ->

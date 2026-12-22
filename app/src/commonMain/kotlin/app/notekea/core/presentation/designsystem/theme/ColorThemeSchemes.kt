@@ -19,37 +19,36 @@ object ColorThemeSchemes {
             .entries
             .flatMap { theme ->
                 listOf(true, false).map { dark ->
-                    (theme to dark) to build(theme = theme, darkTheme = dark)
+                    (theme to dark) to build(theme, dark)
                 }
-            }
-            .toMap()
+            }.toMap()
     }
 
     fun of(
         theme: ColorTheme,
         darkTheme: Boolean
-    ): ColorScheme = schemes.getValue(key = theme to darkTheme)
+    ): ColorScheme = schemes.getValue(theme to darkTheme)
 
     private fun build(theme: ColorTheme, darkTheme: Boolean): ColorScheme = when {
         theme == ColorTheme.HARBOR -> {
-            HarborSchemes.forTheme(darkTheme = darkTheme)
+            HarborSchemes.forTheme(darkTheme)
         }
 
         darkTheme -> {
             schemeOf(
-                base = darkColorScheme(),
-                colors = ThemeColorSets.dark.getValue(key = theme),
-                error = HarborPalette.ErrorDark,
-                onError = HarborPalette.OnColorDark
+                darkColorScheme(),
+                ThemeColorSets.dark.getValue(theme),
+                HarborPalette.ErrorDark,
+                HarborPalette.OnColorDark
             )
         }
 
         else -> {
             schemeOf(
-                base = lightColorScheme(),
-                colors = ThemeColorSets.light.getValue(key = theme),
-                error = HarborPalette.ErrorLight,
-                onError = HarborPalette.OnColorLight
+                lightColorScheme(),
+                ThemeColorSets.light.getValue(theme),
+                HarborPalette.ErrorLight,
+                HarborPalette.OnColorLight
             )
         }
     }
@@ -61,10 +60,10 @@ object ColorThemeSchemes {
         onError: Color
     ): ColorScheme = with(colors) {
         base.copy(
-            primary = lead,
-            onPrimary = onLead,
-            primaryContainer = selection,
-            onPrimaryContainer = onSelection,
+            lead,
+            onLead,
+            selection,
+            onSelection,
             secondary = lead,
             onSecondary = onLead,
             secondaryContainer = raised,

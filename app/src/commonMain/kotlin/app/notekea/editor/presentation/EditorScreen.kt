@@ -57,7 +57,7 @@ fun EditorScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    val flushed = remember(viewModel) { Channel<Unit>(capacity = Channel.CONFLATED) }
+    val flushed = remember(viewModel) { Channel<Unit>(Channel.CONFLATED) }
 
     val textFocusRequester = remember { FocusRequester() }
 
@@ -67,46 +67,46 @@ fun EditorScreen(
 
     LaunchedEffect(notePath) {
         callbacks.onBeforeOpen(notePath)
-        viewModel.onIntent(intent = EditorIntent.OnOpen(path = notePath))
+        viewModel.onIntent(EditorIntent.OnOpen(notePath))
     }
 
     fun revealHeading(heading: OutlineHeading) {
         onHeadingReveal()
-        pane.tracker.reveal(heading = heading)
+        pane.tracker.reveal(heading)
     }
 
     EditorEffects(
-        viewModel = viewModel,
-        flushed = flushed,
-        textFocusRequester = textFocusRequester,
-        callbacks = callbacks,
-        onRevealHeading = { revealHeading(it) }
+        viewModel,
+        flushed,
+        textFocusRequester,
+        callbacks,
+        { revealHeading(it) }
     )
 
     DisposableEffect(viewModel) {
-        onDispose { viewModel.onIntent(intent = EditorIntent.OnFlushRequest) }
+        onDispose { viewModel.onIntent(EditorIntent.OnFlushRequest) }
     }
 
     if (isActive) {
-        EditorShortcuts(platformConventions = platformConventions, onIntent = onIntent)
+        EditorShortcuts(platformConventions, onIntent)
     }
 
-    FlushBeforeWindowClose(viewModel = viewModel, flushed = flushed)
+    FlushBeforeWindowClose(viewModel, flushed)
 
     EditorContent(
-        state = state,
-        buffer = viewModel.buffer,
-        platformConventions = platformConventions,
-        onIntent = onIntent,
-        modifier = modifier,
-        textFocusRequester = textFocusRequester,
-        outlineTracker = pane.tracker,
-        outlineFocus = outlineFocus.takeIf { isActive },
-        footer = footer.takeIf { isActive },
-        foot = pane.foot,
-        dayNeighbors = dayNeighbors,
-        isBookmarked = isBookmarked,
-        scrollMemory = pane.scrollMemory
+        state,
+        viewModel.buffer,
+        platformConventions,
+        onIntent,
+        modifier,
+        textFocusRequester,
+        pane.tracker,
+        outlineFocus.takeIf { isActive },
+        footer.takeIf { isActive },
+        pane.foot,
+        dayNeighbors,
+        isBookmarked,
+        pane.scrollMemory
     )
 }
 
@@ -118,7 +118,7 @@ private fun FlushBeforeWindowClose(viewModel: EditorViewModel, flushed: Channel<
             // A flush from an earlier save is not this one: wait for the save asked for now.
         }
 
-        viewModel.onIntent(intent = EditorIntent.OnFlushRequest)
+        viewModel.onIntent(EditorIntent.OnFlushRequest)
         flushed.receive()
     }
 }
@@ -132,14 +132,14 @@ private fun EditorEffects(
     callbacks: EditorCallbacks,
     onRevealHeading: (OutlineHeading) -> Unit
 ) {
-    val current by rememberUpdatedState(newValue = callbacks)
-    val currentOnRevealHeading by rememberUpdatedState(newValue = onRevealHeading)
+    val current by rememberUpdatedState(callbacks)
+    val currentOnRevealHeading by rememberUpdatedState(onRevealHeading)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 EditorEffect.Closed -> current.onClosed()
-                EditorEffect.Flushed -> flushed.trySend(element = Unit)
+                EditorEffect.Flushed -> flushed.trySend(Unit)
                 is EditorEffect.OpenLink -> current.onOpenLink(effect)
                 is EditorEffect.OpenFile -> current.onOpenFile(effect.path)
                 is EditorEffect.Renamed -> current.onRenamed(effect)
@@ -151,7 +151,7 @@ private fun EditorEffects(
                 is EditorEffect.ToggleBookmark -> current.onBookmarkToggle(effect.path)
                 is EditorEffect.RevealFolder -> current.onRevealFolder(effect.path)
                 is EditorEffect.UnsavedKept -> current.onUnsavedKept(effect)
-                EditorEffect.FocusText -> focusText(requester = textFocusRequester)
+                EditorEffect.FocusText -> focusText(textFocusRequester)
                 is EditorEffect.RevealHeading -> currentOnRevealHeading(effect.heading)
                 is EditorEffect.DayStep -> current.onDayStep(effect.step)
             }
@@ -161,7 +161,7 @@ private fun EditorEffects(
 
 /** Gives the keyboard to the note's text once the text field that replaced the loading skeleton is laid out. */
 private suspend fun focusText(requester: FocusRequester) {
-    requester.requestFocusWhenLaidOut(frames = FOCUS_FRAMES)
+    requester.requestFocusWhenLaidOut(FOCUS_FRAMES)
 }
 
 /** Save, Find in note, Source and toggling a task work whatever has focus while the editor's pane is active. */
@@ -170,19 +170,19 @@ private fun EditorShortcuts(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ) {
-    WindowShortcut(shortcut = platformConventions.saveShortcut) {
+    WindowShortcut(platformConventions.saveShortcut) {
         onIntent(EditorIntent.OnSaveShortcut)
     }
 
-    WindowShortcut(shortcut = platformConventions.findShortcut) {
+    WindowShortcut(platformConventions.findShortcut) {
         onIntent(EditorIntent.OnFindOpen)
     }
 
-    WindowShortcut(shortcut = platformConventions.toggleSourceShortcut) {
+    WindowShortcut(platformConventions.toggleSourceShortcut) {
         onIntent(EditorIntent.OnSourceModeToggle)
     }
 
-    WindowShortcut(shortcut = platformConventions.toggleTaskShortcut) {
+    WindowShortcut(platformConventions.toggleTaskShortcut) {
         onIntent(EditorIntent.OnTaskToggleShortcut)
     }
 }
@@ -192,13 +192,13 @@ private fun EditorShortcuts(
 private fun EditorScreenPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             EditorContent(
-                state = EditorPreviewData.state(),
-                buffer = EditorPreviewData.buffer(),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {}
+                EditorPreviewData.state(),
+                EditorPreviewData.buffer(),
+                EditorPreviewData.platformConventions,
+                {}
             )
         }
     }

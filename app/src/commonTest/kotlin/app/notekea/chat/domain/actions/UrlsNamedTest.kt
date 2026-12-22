@@ -8,13 +8,13 @@ class UrlsNamedTest {
     @Test
     fun `an address keeps none of the punctuation or ellipsis written after it`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "https://kotlinlang.org/docs/kmp-overview.html",
                 "https://x.com/a",
                 "https://x.com/b"
             ),
-            actual = UrlsNamed.writtenIn(
-                text = "https://kotlinlang.org/docs/kmp-overview.html… and https://x.com/a. or (https://x.com/b)"
+            UrlsNamed.writtenIn(
+                "https://kotlinlang.org/docs/kmp-overview.html… and https://x.com/a. or (https://x.com/b)"
             )
         )
     }
@@ -23,12 +23,12 @@ class UrlsNamedTest {
     @Test
     fun `an address keeps a closing bracket it opens itself`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "https://en.wikipedia.org/wiki/Kotlin_(programming_language)",
                 "https://en.wikipedia.org/wiki/Dune_(novel)"
             ),
-            actual = UrlsNamed.writtenIn(
-                text = "Clip https://en.wikipedia.org/wiki/Kotlin_(programming_language). " +
+            UrlsNamed.writtenIn(
+                "Clip https://en.wikipedia.org/wiki/Kotlin_(programming_language). " +
                     "And (see https://en.wikipedia.org/wiki/Dune_(novel))."
             )
         )

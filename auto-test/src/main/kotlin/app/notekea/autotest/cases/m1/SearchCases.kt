@@ -30,127 +30,127 @@ fun SuiteBuilder.searchCases() {
 }
 
 private fun SuiteBuilder.contentSearch() {
-    automated(id = "1.6-04", title = "Searching the notes' text lists matches as plain lines") {
+    automated("1.6-04", "Searching the notes' text lists matches as plain lines") {
         openPersonalNotes()
-        pressInWindow(shortcut = Mod + Shift + Key.F)
-        expectText(text = SEARCH_TEXT)
-        type(text = "tomato")
-        expectText(text = "Planted the last tomato seedlings", substring = true)
-        listOf("2026-10-20", "Pasta e fagioli", "Tomato plan").forEach { expectText(text = it) }
-        expectNoText(text = "[[Tomato plan", substring = true)
+        pressInWindow(Mod + Shift + Key.F)
+        expectText(SEARCH_TEXT)
+        type("tomato")
+        expectText("Planted the last tomato seedlings", true)
+        listOf("2026-10-20", "Pasta e fagioli", "Tomato plan").forEach { expectText(it) }
+        expectNoText("[[Tomato plan", true)
     }
 }
 
 private fun SuiteBuilder.tagSearch() {
-    automated(id = "1.6-05", title = "Searching a tag finds the notes that have it") {
+    automated("1.6-05", "Searching a tag finds the notes that have it") {
         openPersonalNotes()
-        pressInWindow(shortcut = Mod + Shift + Key.F)
-        type(text = "#recipe")
-        listOf("Arepas", "Café con leche", "Pasta e fagioli").forEach { waitForResult(name = it) }
-        expectText(text = "#recipe/drinks", substring = true)
-        expectNoText(text = "Tomato plan")
+        pressInWindow(Mod + Shift + Key.F)
+        type("#recipe")
+        listOf("Arepas", "Café con leche", "Pasta e fagioli").forEach { waitForResult(it) }
+        expectText("#recipe/drinks", true)
+        expectNoText("Tomato plan")
     }
 }
 
 private fun SuiteBuilder.paletteKeyboard() {
-    automated(id = "1.6-06", title = "Tab switches the palette's search, Esc closes it") {
+    automated("1.6-06", "Tab switches the palette's search, Esc closes it") {
         openPersonalNotes()
-        pressInWindow(shortcut = Mod + Key.P)
-        type(text = "a")
-        press(key = Key.Tab)
-        expectText(text = "a")
-        press(key = Key.Tab)
-        expectText(text = "a")
-        repeat(times = 3) { press(key = Key.DirectionDown) }
-        repeat(times = 4) { press(key = Key.DirectionUp) }
-        press(key = Key.Escape)
-        expectNoText(text = "a")
-        expectText(text = WELCOME)
+        pressInWindow(Mod + Key.P)
+        type("a")
+        press(Key.Tab)
+        expectText("a")
+        press(Key.Tab)
+        expectText("a")
+        repeat(3) { press(Key.DirectionDown) }
+        repeat(4) { press(Key.DirectionUp) }
+        press(Key.Escape)
+        expectNoText("a")
+        expectText(WELCOME)
     }
 }
 
 private fun SuiteBuilder.tagLink() {
-    automated(id = "1.6-07", title = "A tag in a note opens the search for it") {
+    automated("1.6-07", "A tag in a note opens the search for it") {
         openPersonalNotes()
-        openNote(name = "2026-10-21", shownText = "#travel")
+        openNote("2026-10-21", "#travel")
 
         // In the cursor's block the words are the editor's text, not a link.
         cursorToNoteStart()
-        expectText(text = "#travel", substring = true)
-        clickWords(words = "#travel")
-        waitForResult(name = "Lisbon trip")
-        expectText(text = "#journal #travel", substring = true)
+        expectText("#travel", true)
+        clickWords("#travel")
+        waitForResult("Lisbon trip")
+        expectText("#journal #travel", true)
     }
 }
 
 private fun SuiteBuilder.emptyResults() {
-    automated(id = "1.6-08", title = "No match, and an empty Content search, explain themselves") {
+    automated("1.6-08", "No match, and an empty Content search, explain themselves") {
         openPersonalNotes()
-        pressInWindow(shortcut = Mod + Key.P)
-        type(text = "zzz")
-        expectText(text = "No notes match")
-        expectText(text = "Try fewer letters, or press Tab to search inside notes.")
-        press(key = Key.Tab)
+        pressInWindow(Mod + Key.P)
+        type("zzz")
+        expectText("No notes match")
+        expectText("Try fewer letters, or press Tab to search inside notes.")
+        press(Key.Tab)
         clearText()
-        expectText(text = "Search inside your notes")
-        expectText(text = "Type words or a #tag.")
+        expectText("Search inside your notes")
+        expectText("Type words or a #tag.")
     }
 }
 
 private fun SuiteBuilder.outsideEditFound() {
-    automated(id = "1.6-09", title = "A note changed by another app is found by its new text") {
+    automated("1.6-09", "A note changed by another app is found by its new text") {
         openPlayground()
-        SmokeScenarios(smokeData = folders.data, scratch = folders.data).editNote(time = "10:00:00")
-        pressInWindow(shortcut = Mod + Shift + Key.F)
-        type(text = "edited outside")
-        waitForResult(name = "Shared note")
-        expectText(text = "Edited outside Notekea at 10:00:00", substring = true)
+        SmokeScenarios(smokeData = folders.data, scratch = folders.data).editNote("10:00:00")
+        pressInWindow(Mod + Shift + Key.F)
+        type("edited outside")
+        waitForResult("Shared note")
+        expectText("Edited outside Notekea at 10:00:00", true)
     }
 }
 
 private fun SuiteBuilder.largeVaultSearch() {
-    automated(id = "1.6-10", title = "Searching the large vault by name and by text") {
-        openVault(name = "Ghost Serializer", shownText = "ghost-compiler", waitsForIndex = false)
-        pressInWindow(shortcut = Mod + Key.P)
-        type(text = "flatreader")
-        waitForResult(name = "GhostJsonFlatReader")
-        press(key = Key.Escape)
-        pressInWindow(shortcut = Mod + Shift + Key.F)
-        type(text = "perfect hash")
-        waitForResult(name = "PerfectHashFinder")
+    automated("1.6-10", "Searching the large vault by name and by text") {
+        openVault("Ghost Serializer", "ghost-compiler", false)
+        pressInWindow(Mod + Key.P)
+        type("flatreader")
+        waitForResult("GhostJsonFlatReader")
+        press(Key.Escape)
+        pressInWindow(Mod + Shift + Key.F)
+        type("perfect hash")
+        waitForResult("PerfectHashFinder")
     }
 }
 
 private fun SuiteBuilder.typingAfterThePalette() {
-    automated(id = "1.6-11", title = "After the palette, typing goes on in the note") {
-        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
-        noteText(part = AREPAS_FLOUR).clickWhenStill()
-        press(shortcut = Mod + Key.P)
-        press(key = Key.Escape)
-        type(text = "First")
-        press(shortcut = Mod + Key.P)
-        type(text = "pasta")
-        waitForResult(name = "Pasta e fagioli")
-        press(key = Key.Enter)
-        expectText(text = "Pasta e fagioli")
-        type(text = "Second")
-        expectFile(path = "$PLAYGROUND/Recipes/Arepas.md", containing = "First")
-        expectFile(path = "$PLAYGROUND/Recipes/Pasta e fagioli.md", containing = "Second")
+    automated("1.6-11", "After the palette, typing goes on in the note") {
+        openPlaygroundNote("Arepas", AREPAS_FLOUR)
+        noteText(AREPAS_FLOUR).clickWhenStill()
+        press(Mod + Key.P)
+        press(Key.Escape)
+        type("First")
+        press(Mod + Key.P)
+        type("pasta")
+        waitForResult("Pasta e fagioli")
+        press(Key.Enter)
+        expectText("Pasta e fagioli")
+        type("Second")
+        expectFile("$PLAYGROUND/Recipes/Arepas.md", containing = "First")
+        expectFile("$PLAYGROUND/Recipes/Pasta e fagioli.md", containing = "Second")
     }
 }
 
 private fun SuiteBuilder.railSearchButton() {
-    automated(id = "1.6-12", title = "The tool rail's magnifier opens the palette") {
+    automated("1.6-12", "The tool rail's magnifier opens the palette") {
         openPersonalNotes()
         openPaletteFromRail()
-        press(shortcut = Mod + Key.Backslash)
+        press(Mod + Key.Backslash)
         openPaletteFromRail()
     }
 }
 
 private fun CaseScope.openPaletteFromRail() {
-    clickIcon(label = "Search notes")
-    expectText(text = FIND_NOTE)
-    press(key = Key.Escape)
-    expectNoText(text = FIND_NOTE)
+    clickIcon("Search notes")
+    expectText(FIND_NOTE)
+    press(Key.Escape)
+    expectNoText(FIND_NOTE)
 }

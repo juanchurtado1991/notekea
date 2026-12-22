@@ -20,22 +20,22 @@ internal class UpdatedSection(
     suspend fun run(onPage: suspend (url: String) -> Unit): UpdateStep.Done {
         val clips = section.notes.associateWith { note ->
             onPage(note.source)
-            tools.clipOf(url = note.source)
+            tools.clipOf(note.source)
         }
 
         val fresh = newPages(
-            read = clips.values.filterNotNull(),
-            onPage = onPage
+            clips.values.filterNotNull(),
+            onPage
         )
 
         val read = clips.values.filterNotNull() + fresh
 
         // The code review of 2026-12-11: a section cleaned of the site's menus when clipped, with too few of its
         // pages read now to clean them again, would rewrite each note with the menus. It waits for the next update.
-        val isUncleanable = WebClipSection.isCleanable(pages = section.notes.size) &&
-            !WebClipSection.isCleanable(pages = read.size)
+        val isUncleanable = WebClipSection.isCleanable(section.notes.size) &&
+            !WebClipSection.isCleanable(read.size)
 
-        val cleaned = cleaned(clips = read)
+        val cleaned = cleaned(read)
         var result = UpdateStep.Done()
 
         clips.forEach { (note, clip) ->
@@ -43,12 +43,11 @@ internal class UpdatedSection(
                 ?.takeUnless { isUncleanable }
                 ?.let {
                     cleaned[it.url] ?: it
-                }
-                ?.article
+                }?.article
                 ?.text
 
-            result = when (rewritten(note = note, article = article)) {
-                true -> result.copy(updated = result.updated + note.path)
+            result = when (rewritten(note, article)) {
+                true -> result.copy(result.updated + note.path)
                 false -> result.copy(unchanged = result.unchanged + 1)
                 null -> result.copy(failed = result.failed + 1)
             }
@@ -57,7 +56,7 @@ internal class UpdatedSection(
         return result.copy(
             originals = originals.toMap(),
             added = added(
-                clips = fresh
+                fresh
                     .takeUnless { isUncleanable }
                     .orEmpty()
                     .map {
@@ -71,10 +70,10 @@ internal class UpdatedSection(
     suspend fun add(urls: List<String>, onPage: suspend (url: String) -> Unit): List<RelativePath> {
         val clips = urls.mapNotNull { url ->
             onPage(url)
-            tools.clipOf(url = url)
+            tools.clipOf(url)
         }
 
-        return added(clips = clips)
+        return added(clips)
     }
 
     // Whether the note was rewritten with [article]; null when its page could not be read, or reads as gone. The
@@ -82,20 +81,20 @@ internal class UpdatedSection(
     private suspend fun rewritten(note: SourceNote, article: String?): Boolean? {
         article ?: return null
 
-        val latest = tools.read(vaultPath = vaultPath, path = note.path) ?: return null
+        val latest = tools.read(vaultPath, note.path) ?: return null
 
-        val isGone = WebSourceNote.looksGone(text = latest, article = article)
+        val isGone = WebSourceNote.looksGone(latest, article)
 
         if (isGone) return null
 
-        val isSame = WebSourceNote.isSame(text = latest, article = article)
+        val isSame = WebSourceNote.isSame(latest, article)
 
         if (isSame) return false
 
         val isWritten = tools.write(
-            vaultPath = vaultPath,
-            path = note.path,
-            text = WebSourceNote.updated(text = latest, article = article, today = today)
+            vaultPath,
+            note.path,
+            WebSourceNote.updated(latest, article, today)
         )
 
         if (!isWritten) return null
@@ -113,30 +112,28 @@ internal class UpdatedSection(
         val index = section.index ?: return emptyList()
 
         // A page clipped alone stays alone: only a section, clipped with its pages, gets the new ones.
-        val isSection = section.notes.size > 1 || WebSourceNote.hasPages(text = index.text)
+        val isSection = section.notes.size > 1 || WebSourceNote.hasPages(index.text)
         if (!isSection) return emptyList()
 
         val known = (section.notes.map { it.source } + read.map { it.url })
-            .map { PageAddress.keyOf(address = it) }
+            .map { PageAddress.keyOf(it) }
             .toMutableSet()
 
         val linked = tools
             .pagesOf(
                 url = index.source,
-                levels = WebSourceNote.levelsOf(text = index.text)
-            )
-            .filter {
+                levels = WebSourceNote.levelsOf(index.text)
+            ).filter {
                 PageAddress.keyOf(address = it) !in known
-            }
-            .distinctBy { PageAddress.keyOf(address = it) }
+            }.distinctBy { PageAddress.keyOf(it) }
 
         return linked.mapNotNull { url ->
             onPage(url)
-            val clip = tools.clipOf(url = url) ?: return@mapNotNull null
+            val clip = tools.clipOf(url) ?: return@mapNotNull null
 
             // Where the link ended, once followed: a page a note already has, or one two links led to.
-            val isNew = known.add(PageAddress.keyOf(address = clip.url))
-            known += PageAddress.keyOf(address = url)
+            val isNew = known.add(PageAddress.keyOf(clip.url))
+            known += PageAddress.keyOf(url)
             clip.takeIf { isNew }
         }
     }
@@ -146,10 +143,10 @@ internal class UpdatedSection(
         val main = clips.firstOrNull() ?: return emptyMap()
 
         val done = WebClipSection.cleaned(
-            done = SectionStep.Done(
-                main = main,
-                pages = clips.drop(n = 1),
-                skipped = emptyList()
+            SectionStep.Done(
+                main,
+                clips.drop(1),
+                emptyList()
             )
         )
 
@@ -169,19 +166,18 @@ internal class UpdatedSection(
             .map { it.lowercase() }
             .filter {
                 it !in section.names
-            }
-            .toSet()
+            }.toSet()
 
         val written = clips.mapNotNull { clip ->
-            val wanted = WebClipNote.nameOf(title = clip.title)
+            val wanted = WebClipNote.nameOf(clip.title)
             if (wanted.lowercase() in deleted) return@mapNotNull null
-            val name = WebClipSection.uniqueName(wanted = wanted, taken = taken)
-            val path = section.folder.child(name = "$name${RelativePath.MARKDOWN_EXTENSION}")
+            val name = WebClipSection.uniqueName(wanted, taken)
+            val path = section.folder.child("$name${RelativePath.MARKDOWN_EXTENSION}")
 
             val isWritten = tools.create(
-                vaultPath = vaultPath,
-                path = path,
-                text = WebClipNote.textOf(clip = clip, today = today)
+                vaultPath,
+                path,
+                WebClipNote.textOf(clip, today)
             )
 
             (path to name).takeIf { isWritten }
@@ -190,14 +186,14 @@ internal class UpdatedSection(
         val links = written.map { (_, name) -> "${section.folder.name}/$name|$name" }
 
         val latest = tools.read(
-            vaultPath = vaultPath,
-            path = index.path
+            vaultPath,
+            index.path
         ) ?: return written.map { it.first }
 
         tools.write(
-            vaultPath = vaultPath,
-            path = index.path,
-            text = WebSourceNote.withPages(text = latest, links = links)
+            vaultPath,
+            index.path,
+            WebSourceNote.withPages(latest, links)
         )
 
         return written.map { it.first }

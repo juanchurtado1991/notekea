@@ -42,7 +42,6 @@ data class ActionStep(
 
     companion object {
         /** The folder [notes] share, where a note written from them goes; null when they share none. */
-        fun besideOf(notes: List<RelativePath>): RelativePath? =
-            notes.map { it.parent }.distinct().singleOrNull()
+        fun besideOf(notes: List<RelativePath>): RelativePath? = notes.map { it.parent }.distinct().singleOrNull()
     }
 }

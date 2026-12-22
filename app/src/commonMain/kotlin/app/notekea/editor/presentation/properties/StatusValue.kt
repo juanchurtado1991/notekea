@@ -49,20 +49,20 @@ internal fun StatusValue(
     statuses: List<String>,
     onIntent: (EditorIntent) -> Unit
 ) {
-    var isAdding by remember(key) { mutableStateOf(value = false) }
+    var isAdding by remember(key) { mutableStateOf(false) }
 
     fun added(typed: String) {
         isAdding = false
 
         if (typed.isNotBlank()) {
             onIntent(
-                PropertyIntent.OnStatusAdd(key = key, status = typed)
+                PropertyIntent.OnStatusAdd(key, typed)
             )
         }
     }
 
     if (isAdding) {
-        NewStatusField(onDone = { added(typed = it) })
+        NewStatusField({ added(it) })
         return
     }
 
@@ -70,19 +70,19 @@ internal fun StatusValue(
 
     val belowRow = with(LocalDensity.current) {
         Offset(
-            x = 0f,
-            y = NotekeaDimensions.MenuItemHeight.toPx()
+            0f,
+            NotekeaDimensions.MenuItemHeight.toPx()
         )
     }
 
     val choices = statuses.map {
         NotekeaMenuItem(
-            label = it,
-            onClick = {
+            it,
+            {
                 onIntent(
                     PropertyIntent.OnValueChange(
-                        key = key,
-                        value = PropertyValue.Text(text = it)
+                        key,
+                        PropertyValue.Text(it)
                     )
                 )
             },
@@ -91,23 +91,23 @@ internal fun StatusValue(
     }
 
     val add = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.properties_status_add),
-        onClick = { isAdding = true },
-        icon = NotekeaIcons.AddRow
+        stringResource(Res.string.properties_status_add),
+        { isAdding = true },
+        NotekeaIcons.AddRow
     )
 
     NotekeaContextMenuArea(
-        sections = listOf(choices, listOf(add)),
+        listOf(choices, listOf(add)),
         state = menuState,
         takesFocus = false
     ) {
         NotekeaStatusPill(
-            text = status.ifEmpty { stringResource(resource = Res.string.properties_empty) },
-            color = NotekeaColors.statusAt(index = statuses.indexOf(status)),
-            modifier = Modifier
+            status.ifEmpty { stringResource(Res.string.properties_empty) },
+            NotekeaColors.statusAt(statuses.indexOf(status)),
+            Modifier
                 .focusProperties { canFocus = false }
-                .clickable(role = Role.DropdownList) { menuState.open(at = belowRow) }
-                .pointerHoverIcon(icon = PointerIcon.Hand)
+                .clickable(role = Role.DropdownList) { menuState.open(belowRow) }
+                .pointerHoverIcon(PointerIcon.Hand)
         )
     }
 }
@@ -116,19 +116,19 @@ internal fun StatusValue(
 @Composable
 private fun NewStatusField(onDone: (String) -> Unit) {
     val focus = remember { FocusRequester() }
-    var wasFocused by remember { mutableStateOf(value = false) }
+    var wasFocused by remember { mutableStateOf(false) }
 
     NotekeaPropertyField(
-        value = "",
-        onCommit = onDone,
-        modifier = Modifier
+        "",
+        onDone,
+        Modifier
             .focusRequester(focusRequester = focus)
             .onFocusChanged {
                 // Leaving it empty commits nothing, so it closes here; a name typed is given by onCommit.
                 if (wasFocused && !it.isFocused) onDone("")
                 wasFocused = it.isFocused
             },
-        placeholder = stringResource(resource = Res.string.properties_status_new)
+        stringResource(Res.string.properties_status_new)
     )
 
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -139,10 +139,10 @@ private fun NewStatusField(onDone: (String) -> Unit) {
 private fun StatusValuePreview() {
     NotekeaPreviewThemes {
         StatusValue(
-            key = KnownProperty.STATUS.key,
-            status = PropertyPreferences.DEFAULT_STATUSES.first(),
-            statuses = PropertyPreferences.DEFAULT_STATUSES,
-            onIntent = {}
+            KnownProperty.STATUS.key,
+            PropertyPreferences.DEFAULT_STATUSES.first(),
+            PropertyPreferences.DEFAULT_STATUSES,
+            {}
         )
     }
 }

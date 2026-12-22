@@ -37,69 +37,69 @@ class TreeRecompositionTest {
         val rows = TreePreviewData.state().rows
 
         var state by mutableStateOf(
-            value = TreePreviewData.state().copy(selectedPath = rows.first().path)
+            TreePreviewData.state().copy(selectedPath = rows.first().path)
         )
 
         val traced = mutableListOf<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) { TreeList(state = state, onIntent = {}) }
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) { TreeList(state, {}) }
             }.use { scene ->
-                clock.settle(scene = scene)
+                clock.settle(scene)
 
-                tracing(into = traced) {
+                tracing(traced) {
                     state = state.copy(selectedPath = rows.last().path)
-                    clock.settle(scene = scene)
+                    clock.settle(scene)
                 }
             }
         }
 
         assertTrue(
-            actual = rows.size > 2,
-            message = "the preview tree has ${rows.size} rows"
+            rows.size > 2,
+            "the preview tree has ${rows.size} rows"
         )
 
         assertEquals(
-            expected = 2,
-            actual = traced.count { it.contains(other = ".TreeEntryRow (") }
+            2,
+            traced.count { it.contains(".TreeEntryRow (") }
         )
     }
 
     @Test
     fun `the view scrolling to another heading never recomposes the outline`() {
-        var current by mutableIntStateOf(value = 0)
+        var current by mutableIntStateOf(0)
         val traced = mutableListOf<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
-                    Box(modifier = Modifier.fillMaxSize()) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
+                    Box(Modifier.fillMaxSize()) {
                         OutlineRail(
-                            content = OutlineContent(
-                                headings = OutlineFinder().headings(text = BODY),
-                                current = { current },
-                                onHeadingClick = {},
-                                onLeave = {}
+                            OutlineContent(
+                                OutlineFinder().headings(BODY),
+                                { current },
+                                {},
+                                {}
                             ),
-                            focus = null
+                            null
                         )
                     }
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
+                clock.settle(scene)
 
-                tracing(into = traced) {
+                tracing(traced) {
                     current = 1
-                    clock.settle(scene = scene)
+                    clock.settle(scene)
                 }
             }
         }
 
         assertEquals(
-            expected = emptyList(),
-            actual = traced.filter {
-                it.contains(other = ".OutlineRail (") || it.contains(other = ".OutlineTicks (")
+            emptyList(),
+            traced.filter {
+                it.contains(".OutlineRail (") || it.contains(".OutlineTicks (")
             }
         )
     }

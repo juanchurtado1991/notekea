@@ -24,96 +24,96 @@ class RenameAndUpdateLinksUseCaseTest {
     private val operations = FakeNoteFileOperations()
     private val store = FakeNoteContentStore()
     private val renameAndUpdateLinks = RenameAndUpdateLinksUseCase(
-        noteScanner = scanner,
-        renameEntry = RenameEntryUseCase(
-            noteFileOperations = operations,
-            validateFileName = ValidateFileNameUseCase()
+        scanner,
+        RenameEntryUseCase(
+            operations,
+            ValidateFileNameUseCase()
         ),
-        updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-            planLinkUpdates = PlanLinkUpdatesUseCase(
-                noteContentStore = store,
-                linkFinder = JetBrainsMarkdownLinkFinder()
+        UpdateLinksAfterRenameUseCase(
+            PlanLinkUpdatesUseCase(
+                store,
+                JetBrainsMarkdownLinkFinder()
             ),
-            applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+            ApplyLinkUpdatesUseCase(store)
         )
     )
 
     @Test
     fun `the note is renamed and the notes that link to it follow`() = runTest {
-        addNote(path = AREPAS, text = "# Arepas")
+        addNote(AREPAS, "# Arepas")
 
-        addNote(path = WELCOME, text = "Cook [[Arepas]].")
+        addNote(WELCOME, "Cook [[Arepas]].")
 
         val outcome = renameAndUpdateLinks(
-            vaultPath = VAULT,
-            path = RelativePath(value = AREPAS),
-            newName = "Arepas reina"
+            VAULT,
+            RelativePath(AREPAS),
+            "Arepas reina"
         )
 
         assertEquals(
-            expected = Outcome.Success(
-                value = RenamedEntry(
-                    path = RelativePath(value = "Recipes/Arepas reina.md"),
-                    links = LinkUpdateResult(
-                        updated = listOf(RelativePath(value = WELCOME)),
-                        skipped = emptyList(),
-                        originals = mapOf(RelativePath(value = WELCOME) to "Cook [[Arepas]].")
+            Outcome.Success(
+                RenamedEntry(
+                    RelativePath("Recipes/Arepas reina.md"),
+                    LinkUpdateResult(
+                        listOf(RelativePath(WELCOME)),
+                        emptyList(),
+                        mapOf(RelativePath(value = WELCOME) to "Cook [[Arepas]].")
                     )
                 )
             ),
-            actual = outcome
+            outcome
         )
 
         assertEquals(
-            expected = "Cook [[Arepas reina]].",
-            actual = store.texts.getValue(RelativePath(value = WELCOME))
+            "Cook [[Arepas reina]].",
+            store.texts.getValue(RelativePath(WELCOME))
         )
     }
 
     @Test
     fun `the same name changes nothing, and a refused or unlisted rename is reported`() = runTest {
-        addNote(path = AREPAS, text = "# Arepas")
+        addNote(AREPAS, "# Arepas")
 
-        addNote(path = WELCOME, text = "Cook [[Arepas]].")
+        addNote(WELCOME, "Cook [[Arepas]].")
 
         val same = renameAndUpdateLinks(
-            vaultPath = VAULT,
-            path = RelativePath(value = AREPAS),
-            newName = "Arepas"
+            VAULT,
+            RelativePath(AREPAS),
+            "Arepas"
         )
 
         val hidden = renameAndUpdateLinks(
-            vaultPath = VAULT,
-            path = RelativePath(value = AREPAS),
-            newName = ".Arepas"
+            VAULT,
+            RelativePath(AREPAS),
+            ".Arepas"
         )
 
-        scanner.failure = NotesError.VaultMissing(path = VAULT)
+        scanner.failure = NotesError.VaultMissing(VAULT)
 
         val missing = renameAndUpdateLinks(
-            vaultPath = VAULT,
-            path = RelativePath(value = AREPAS),
-            newName = "Other"
+            VAULT,
+            RelativePath(AREPAS),
+            "Other"
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 Outcome.Success(
-                    value = RenamedEntry(path = RelativePath(value = AREPAS), links = null)
+                    RenamedEntry(RelativePath(AREPAS), null)
                 ),
-                Outcome.Failure(error = NotesError.HiddenName),
-                Outcome.Failure(error = NotesError.VaultMissing(path = VAULT))
+                Outcome.Failure(NotesError.HiddenName),
+                Outcome.Failure(NotesError.VaultMissing(VAULT))
             ),
-            actual = listOf(same, hidden, missing)
+            listOf(same, hidden, missing)
         )
 
-        assertEquals(expected = emptyList(), actual = operations.moves)
+        assertEquals(emptyList(), operations.moves)
     }
 
     private fun addNote(path: String, text: String) {
-        scanner.addNote(file = file(path = path))
-        operations.existing += RelativePath(value = path)
-        store.texts[RelativePath(value = path)] = text
+        scanner.addNote(file(path))
+        operations.existing += RelativePath(path)
+        store.texts[RelativePath(path)] = text
     }
 
     companion object {

@@ -13,8 +13,7 @@ class ShortAskedTest {
                     task = "Dune auf zehn Wörter",
                     found = listOf("read \"Dune\": one word"),
                     short = short
-                )
-                .last()
+                ).last()
                 .text
                 .let {
                     "how bare the answer is: \"auf zehn Wörter\"" in it
@@ -22,8 +21,8 @@ class ShortAskedTest {
         }
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = told
+            listOf(true, false),
+            told
         )
     }
 }

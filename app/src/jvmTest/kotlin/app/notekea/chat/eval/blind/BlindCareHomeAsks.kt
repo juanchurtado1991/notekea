@@ -6,82 +6,82 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindCareHomeAsks {
     val all = listOf(
         ask(
-            task = "push the family meeting back a week",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Kaye", "Booth")
+            "push the family meeting back a week",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Kaye", "Booth")
         ),
         ask(
-            task = "add to Margaret's note that she's joined the choir",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Booth", "Kaye")
+            "add to Margaret's note that she's joined the choir",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Booth", "Kaye")
         ),
         ask(
-            task = "add £18 for refreshments to the budget",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("activities", "outings")
+            "add £18 for refreshments to the budget",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("activities", "outings")
         ),
         ask(
-            task = "log 3 more hours for Tom this month",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Ashby", "Reyes")
+            "log 3 more hours for Tom this month",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Ashby", "Reyes")
         ),
         ask(
-            task = "mark the pending order as delivered",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("PlayWell", "Greenleaf")
+            "mark the pending order as delivered",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("PlayWell", "Greenleaf")
         ),
         ask(
-            task = "move the music booking to 3pm",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Ukuleles", "Delia")
+            "move the music booking to 3pm",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Ukuleles", "Delia")
         ),
         ask(
-            task = "set the minibus booking to confirmed",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("garden centre", "christmas market")
+            "set the minibus booking to confirmed",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("garden centre", "christmas market")
         ),
         ask(
-            task = "rename the budget note to Budget 2026-27",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("activities", "outings")
+            "rename the budget note to Budget 2026-27",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("activities", "outings")
         ),
         answer(
-            task = "how much is left in the activities budget?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "calculate", "answer"),
+            "how much is left in the activities budget?",
+            Kind.AMBIGUOUS,
+            listOf("read", "calculate", "answer"),
             computed = listOf("2635")
         ),
         answer(
-            task = "what do both Margarets like doing?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "read", "answer"),
-            holds = listOf("knitting", "gardening")
+            "what do both Margarets like doing?",
+            Kind.AMBIGUOUS,
+            listOf("read", "read", "answer"),
+            listOf("knitting", "gardening")
         ),
         change(
-            task = "mark the Brightcraft order that's still pending as delivered",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("SO-105", "delivered")
+            "mark the Brightcraft order that's still pending as delivered",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("SO-105", "delivered")
         ),
         change(
-            task = "move Margaret Kaye's family meeting to 14:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Kaye", "14:00")
+            "move Margaret Kaye's family meeting to 14:00",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Kaye", "14:00")
         ),
         change(
-            task = "add a task to both Margarets' notes: follow up on the flu jab",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_task", "add_task", "propose"),
-            holds = listOf("Margaret Booth", "Margaret Kaye")
+            "add a task to both Margarets' notes: follow up on the flu jab",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_task", "add_task", "propose"),
+            listOf("Margaret Booth", "Margaret Kaye")
         )
     )
 }

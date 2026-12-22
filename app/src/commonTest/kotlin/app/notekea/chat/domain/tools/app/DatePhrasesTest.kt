@@ -7,21 +7,21 @@ import kotlin.test.assertEquals
 class DatePhrasesTest {
     @Test
     fun `a count beyond any calendar is no day, and one within it still is`() {
-        val today = CalendarDate(year = 2026, month = 12, day = 8)
+        val today = CalendarDate(2026, 12, 8)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 null,
                 null,
-                CalendarDate(year = 2300, month = 12, day = 8),
-                CalendarDate(year = 2026, month = 11, day = 8)
+                CalendarDate(2300, 12, 8),
+                CalendarDate(2026, 11, 8)
             ),
-            actual = listOf(
+            listOf(
                 "in 99999999999 days",
                 "99999999999 years ago",
                 "in 274 years",
                 "1 month ago"
-            ).map { DatePhrases.of(phrase = it, today = today) }
+            ).map { DatePhrases.of(it, today) }
         )
     }
 }

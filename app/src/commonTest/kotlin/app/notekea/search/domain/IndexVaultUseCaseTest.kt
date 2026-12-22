@@ -31,114 +31,111 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
     fun `the first run indexes every note, telling its progress after each one`() = runTest {
         val notes = write(AREPAS to "# Arepas\nCorn dough.", DUNE to "# Dune\nDesert and water.")
 
-        val progress = indexVault(vaultPath = VAULT, notes = notes).toList()
+        val progress = indexVault(VAULT, notes).toList()
 
         assertEquals(
-            expected = listOf(0, 1, 2, 2) to IndexProgress(
-                total = 2,
-                done = 2,
-                indexed = 2,
+            listOf(0, 1, 2, 2) to IndexProgress(
+                2,
+                2,
+                2,
                 isFinished = true
             ),
-            actual = progress.map { it.done } to progress.last()
+            progress.map { it.done } to progress.last()
         )
 
         assertEquals(
-            expected = setOf(AREPAS, DUNE),
-            actual = index.notes.getValue(VAULT).keys
+            setOf(AREPAS, DUNE),
+            index.notes.getValue(VAULT).keys
         )
 
         assertEquals(
-            expected = listOf("Dune › Dune\n# Dune\nDesert and water."),
-            actual = embedder.embedded.take(n = 1)
+            listOf("Dune › Dune\n# Dune\nDesert and water."),
+            embedder.embedded.take(1)
         )
     }
 
     @Test
-    fun `the next run indexes only the note whose text changed, and a touched note keeps its vectors`() =
-        runTest {
-            val first =
-                write(AREPAS to "# Arepas\nCorn dough.", DUNE to "# Dune\nDesert and water.")
+    fun `the next run indexes only the note whose text changed, and a touched note keeps its vectors`() = runTest {
+        val first = write(AREPAS to "# Arepas\nCorn dough.", DUNE to "# Dune\nDesert and water.")
 
-            indexVault(vaultPath = VAULT, notes = first).last()
+        indexVault(VAULT, first).last()
 
-            index.puts.clear()
+        index.puts.clear()
 
-            val changed = write(AREPAS to "# Arepas\nCorn dough and salt.", size = 2) +
-                touched(file = first.last())
+        val changed = write(AREPAS to "# Arepas\nCorn dough and salt.", size = 2) +
+            touched(first.last())
 
-            val last = indexVault(vaultPath = VAULT, notes = changed).last()
+        val last = indexVault(VAULT, changed).last()
 
-            assertEquals(expected = listOf(AREPAS), actual = index.puts)
+        assertEquals(listOf(AREPAS), index.puts)
 
-            assertEquals(
-                expected = IndexProgress(total = 2, done = 2, indexed = 1, isFinished = true),
-                actual = last
-            )
-        }
+        assertEquals(
+            IndexProgress(2, 2, 1, isFinished = true),
+            last
+        )
+    }
 
     @Test
     fun `a note gone from the vault leaves the index and its state`() = runTest {
         indexVault(
-            vaultPath = VAULT,
-            notes = write(AREPAS to "Corn.", DUNE to "Water.")
+            VAULT,
+            write(AREPAS to "Corn.", DUNE to "Water.")
         ).last()
 
         indexVault(
-            vaultPath = VAULT,
-            notes = write(DUNE to "Water.")
+            VAULT,
+            write(DUNE to "Water.")
         ).last()
 
         assertEquals(
-            expected = setOf(DUNE) to setOf(DUNE),
-            actual = index.notes.getValue(VAULT).keys to states.states.getValue(VAULT).keys
+            setOf(DUNE) to setOf(DUNE),
+            index.notes.getValue(VAULT).keys to states.states.getValue(VAULT).keys
         )
     }
 
     // A run stopped by closing Notekea goes on with the notes left, counted from those already indexed: from zero it
     // would look as if indexing started over.
     @Test
-    fun `a run stopped after its first note goes on with the notes left, counted from those done`() =
-        runTest {
-            val notes = write(AREPAS to "Corn.", DUNE to "Water.", LISBON to "River.")
+    fun `a run stopped after its first note goes on with the notes left, counted from those done`() = runTest {
+        val notes = write(AREPAS to "Corn.", DUNE to "Water.", LISBON to "River.")
 
-            indexVault(vaultPath = VAULT, notes = notes).first { it.done == 1 }
+        indexVault(vaultPath = VAULT, notes = notes).first { it.done == 1 }
 
-            index.puts.clear()
+        index.puts.clear()
 
-            val resumed = indexVault(vaultPath = VAULT, notes = notes).toList()
+        val resumed = indexVault(VAULT, notes).toList()
 
-            assertEquals(
-                expected = listOf(AREPAS, LISBON),
-                actual = index.puts
-            )
+        assertEquals(
+            listOf(AREPAS, LISBON),
+            index.puts
+        )
 
-            assertEquals(
-                expected = (1 to 3) to IndexProgress(
-                    total = 3,
-                    done = 3,
-                    indexed = 2,
-                    isFinished = true
-                ),
-                actual = (resumed.first().done to resumed.first().total) to resumed.last()
-            )
-        }
+        assertEquals(
+            (1 to 3) to IndexProgress(
+                3,
+                3,
+                2,
+                isFinished = true
+            ),
+            (resumed.first().done to resumed.first().total) to resumed.last()
+        )
+    }
 
     @Test
     fun `a failing model or a busy index stops the run, and nothing is marked done`() = runTest {
         val notes = write(AREPAS to "Corn.")
         embedder.failure = EmbeddingError.EngineFailed
 
-        val model = indexVault(vaultPath = VAULT, notes = notes).last()
+        val model = indexVault(VAULT, notes).last()
 
         embedder.failure = null
         index.isBusy = true
 
-        val busy = indexVault(vaultPath = VAULT, notes = notes).last()
+        val busy = indexVault(VAULT, notes).last()
 
         assertEquals(
-            expected = listOf(IndexRunError.Model, IndexRunError.Index) to emptyList(),
-            actual = listOf(model.error, busy.error) to states.read(vaultPath = VAULT)
+            listOf(IndexRunError.Model, IndexRunError.Index) to emptyList(),
+            listOf(model.error, busy.error) to states.read(VAULT)
         )
     }
 
@@ -146,13 +143,13 @@ class IndexVaultUseCaseTest : IndexVaultTestBase() {
     fun `another model indexes every note again`() = runTest {
         val notes = write(AREPAS to "Corn.", DUNE to "Water.")
 
-        indexVault(vaultPath = VAULT, notes = notes).last()
+        indexVault(VAULT, notes).last()
 
-        val last = indexVault(embedder = FakeTextEmbedder(modelId = "another-model"))(
-            vaultPath = VAULT,
-            notes = notes
+        val last = indexVault(embedder = FakeTextEmbedder("another-model"))(
+            VAULT,
+            notes
         ).last()
 
-        assertEquals(expected = 2, actual = last.indexed)
+        assertEquals(2, last.indexed)
     }
 }

@@ -14,54 +14,52 @@ class SettingsSuggestionPreferencesStore(
     private val settings: Settings,
     dispatchers: AppDispatchers
 ) : SuggestionPreferencesStore {
-    private val held = HeldSetting(dispatchers = dispatchers, read = ::read, write = ::write)
+    private val held = HeldSetting(dispatchers, ::read, ::write)
 
     override fun observe(): Flow<SuggestionPreferences> = held.observe()
 
-    override suspend fun update(change: (SuggestionPreferences) -> SuggestionPreferences) =
-        held.update(change = change)
+    override suspend fun update(change: (SuggestionPreferences) -> SuggestionPreferences) = held.update(change)
 
     private fun write(preferences: SuggestionPreferences) {
         val off = SuggestionKind.entries - preferences.kinds
 
         settings.putString(
-            key = KINDS_OFF_KEY,
-            value = off.joinToString(separator = LINE) { it.name }
+            KINDS_OFF_KEY,
+            off.joinToString(LINE) { it.name }
         )
 
-        settings.putBoolean(key = SHOWS_TIPS_KEY, value = preferences.showsTips)
+        settings.putBoolean(SHOWS_TIPS_KEY, preferences.showsTips)
 
         settings.putString(
-            key = LEARNT_KEY,
-            value = preferences.learnt.joinToString(separator = LINE)
-        )
-
-        settings.putString(
-            key = TIP_KEY,
-            value = preferences.tip.orEmpty()
+            LEARNT_KEY,
+            preferences.learnt.joinToString(LINE)
         )
 
         settings.putString(
-            key = TIP_SINCE_KEY,
-            value = preferences.tipSince?.iso.orEmpty()
+            TIP_KEY,
+            preferences.tip.orEmpty()
+        )
+
+        settings.putString(
+            TIP_SINCE_KEY,
+            preferences.tipSince?.iso.orEmpty()
         )
     }
 
     private fun read(): SuggestionPreferences {
-        val off = linesOf(key = KINDS_OFF_KEY)
+        val off = linesOf(KINDS_OFF_KEY)
 
         return SuggestionPreferences(
-            kinds = SuggestionKind
+            SuggestionKind
                 .entries
                 .filterNot {
                     it.name in off
-                }
-                .toSet(),
-            showsTips = settings.getBoolean(key = SHOWS_TIPS_KEY, defaultValue = true),
-            learnt = linesOf(key = LEARNT_KEY),
-            tip = settings.getStringOrNull(key = TIP_KEY)?.takeIf { it.isNotEmpty() },
-            tipSince = settings.getStringOrNull(key = TIP_SINCE_KEY)?.let {
-                CalendarDate.ofIso(text = it)
+                }.toSet(),
+            settings.getBoolean(SHOWS_TIPS_KEY, true),
+            linesOf(LEARNT_KEY),
+            settings.getStringOrNull(TIP_KEY)?.takeIf { it.isNotEmpty() },
+            settings.getStringOrNull(TIP_SINCE_KEY)?.let {
+                CalendarDate.ofIso(it)
             }
         )
     }

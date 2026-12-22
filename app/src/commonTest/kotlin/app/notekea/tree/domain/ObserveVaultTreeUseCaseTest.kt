@@ -21,48 +21,48 @@ class ObserveVaultTreeUseCaseTest {
     private val watcher = FakeFileWatcher()
     private val cache = FakeNoteMetadataCache()
     private val observeVaultTree = ObserveVaultTreeUseCase(
-        noteScanner = scanner,
-        noteMetadataReader = reader,
-        fileWatcher = watcher,
-        noteMetadataCache = cache
+        scanner,
+        reader,
+        watcher,
+        cache
     )
 
     @Test
     fun `the first tree has every note with its frontmatter`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
-        scanner.folders += RelativePath(value = RECIPES)
-        reader.metadata[RelativePath(value = AREPAS)] = tags("recipe")
+        scanner.addNote(file(AREPAS))
+        scanner.folders += RelativePath(RECIPES)
+        reader.metadata[RelativePath(AREPAS)] = tags("recipe")
 
         observeVaultTree(vaultPath = VAULT).test {
             assertEquals(
-                expected = success(
-                    tree = VaultTree(
-                        folders = setOf(RelativePath(value = RECIPES)),
-                        notes = mapOf(
+                success(
+                    VaultTree(
+                        setOf(RelativePath(RECIPES)),
+                        mapOf(
                             RelativePath(value = AREPAS) to entry(
-                                path = AREPAS,
+                                AREPAS,
                                 metadata = tags("recipe")
                             )
                         )
                     )
                 ),
-                actual = awaitItem()
+                awaitItem()
             )
         }
     }
 
     @Test
     fun `a note that cannot be read is listed without metadata`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
-        reader.metadata[RelativePath(value = AREPAS)] = null
+        scanner.addNote(file(AREPAS))
+        reader.metadata[RelativePath(AREPAS)] = null
 
         observeVaultTree(vaultPath = VAULT).test {
             assertEquals(
-                expected = NoteMetadata.NONE,
-                actual = (awaitItem() as Outcome.Success)
+                NoteMetadata.NONE,
+                (awaitItem() as Outcome.Success)
                     .value
                     .notes
-                    .getValue(RelativePath(value = AREPAS))
+                    .getValue(RelativePath(AREPAS))
                     .metadata
             )
         }
@@ -70,12 +70,12 @@ class ObserveVaultTreeUseCaseTest {
 
     @Test
     fun `a failing scan reports the error and ends`() = runTest {
-        scanner.failure = NotesError.VaultMissing(path = VAULT)
+        scanner.failure = NotesError.VaultMissing(VAULT)
 
         observeVaultTree(vaultPath = VAULT).test {
             assertEquals(
-                expected = Outcome.Failure(error = NotesError.VaultMissing(path = VAULT)),
-                actual = awaitItem()
+                Outcome.Failure(NotesError.VaultMissing(VAULT)),
+                awaitItem()
             )
 
             awaitComplete()
@@ -85,64 +85,63 @@ class ObserveVaultTreeUseCaseTest {
     // The code review of 2026-11-13: where the disk tells no case apart, the old name still answers after a rename
     // that only changes case, and stayed in the tree beside the new one.
     @Test
-    fun `a rename that only changes case leaves the new name alone, even when the old one still answers`() =
-        runTest {
-            scanner.addNote(file = file(path = AREPAS))
-
-            observeVaultTree(vaultPath = VAULT).test {
-                awaitItem()
-                val renamed = AREPAS.lowercase()
-                scanner.addNote(file = file(path = renamed))
-                watcher.emit(change = VaultChange.Deleted(path = RelativePath(value = AREPAS)))
-
-                watcher.emit(
-                    change = VaultChange.Created(
-                        path = RelativePath(value = renamed),
-                        isFolder = false
-                    )
-                )
-
-                assertEquals(
-                    expected = setOf(RelativePath(value = renamed)),
-                    actual = (awaitItem() as Outcome.Success).value.notes.keys
-                )
-
-                cancelAndIgnoreRemainingEvents()
-            }
-        }
-
-    @Test
-    fun `changes that arrive together are applied in one update`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
-        scanner.addNote(file = file(path = LISBON))
+    fun `a rename that only changes case leaves the new name alone, even when the old one still answers`() = runTest {
+        scanner.addNote(file(AREPAS))
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
-            scanner.files.remove(RelativePath(value = LISBON))
-
-            scanner.addNote(
-                file = file(path = AREPAS, modifiedOffsetMillis = 1L)
-            )
-
-            scanner.addNote(file = file(path = NEW_NOTE))
-            watcher.emit(change = VaultChange.Deleted(path = RelativePath(value = LISBON)))
-            watcher.emit(change = VaultChange.Modified(path = RelativePath(value = AREPAS)))
+            val renamed = AREPAS.lowercase()
+            scanner.addNote(file(renamed))
+            watcher.emit(VaultChange.Deleted(RelativePath(AREPAS)))
 
             watcher.emit(
-                change = VaultChange.Created(
-                    path = RelativePath(value = NEW_NOTE),
-                    isFolder = false
+                VaultChange.Created(
+                    RelativePath(renamed),
+                    false
                 )
             )
 
             assertEquals(
-                expected = setOf(RelativePath(value = AREPAS), RelativePath(value = NEW_NOTE)),
-                actual = (awaitItem() as Outcome.Success).value.notes.keys
+                setOf(RelativePath(renamed)),
+                (awaitItem() as Outcome.Success).value.notes.keys
+            )
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `changes that arrive together are applied in one update`() = runTest {
+        scanner.addNote(file(AREPAS))
+        scanner.addNote(file(LISBON))
+
+        observeVaultTree(vaultPath = VAULT).test {
+            awaitItem()
+            scanner.files.remove(RelativePath(LISBON))
+
+            scanner.addNote(
+                file(AREPAS, 1L)
+            )
+
+            scanner.addNote(file(NEW_NOTE))
+            watcher.emit(VaultChange.Deleted(RelativePath(LISBON)))
+            watcher.emit(VaultChange.Modified(RelativePath(AREPAS)))
+
+            watcher.emit(
+                VaultChange.Created(
+                    RelativePath(NEW_NOTE),
+                    false
+                )
             )
 
             assertEquals(
-                expected = file(path = AREPAS, modifiedOffsetMillis = 1L),
-                actual = scanner.files.getValue(RelativePath(value = AREPAS))
+                setOf(RelativePath(AREPAS), RelativePath(NEW_NOTE)),
+                (awaitItem() as Outcome.Success).value.notes.keys
+            )
+
+            assertEquals(
+                file(AREPAS, 1L),
+                scanner.files.getValue(RelativePath(AREPAS))
             )
 
             expectNoEvents()
@@ -151,116 +150,116 @@ class ObserveVaultTreeUseCaseTest {
 
     @Test
     fun `files that are not notes are listed, and added and removed as they change`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
-        scanner.addAttachment(file = file(path = PLATE))
+        scanner.addNote(file(AREPAS))
+        scanner.addAttachment(file(PLATE))
 
         observeVaultTree(vaultPath = VAULT).test {
             val first = (awaitItem() as Outcome.Success).value
-            scanner.attachments.remove(RelativePath(value = PLATE))
-            scanner.addAttachment(file = file(path = MENU))
-            watcher.emit(change = VaultChange.Deleted(path = RelativePath(value = PLATE)))
+            scanner.attachments.remove(RelativePath(PLATE))
+            scanner.addAttachment(file(MENU))
+            watcher.emit(VaultChange.Deleted(RelativePath(PLATE)))
 
             watcher.emit(
-                change = VaultChange.Created(path = RelativePath(value = MENU), isFolder = false)
+                VaultChange.Created(RelativePath(MENU), false)
             )
 
             assertEquals(
-                expected = listOf(
-                    setOf(RelativePath(value = PLATE)),
-                    setOf(RelativePath(value = MENU))
+                listOf(
+                    setOf(RelativePath(PLATE)),
+                    setOf(RelativePath(MENU))
                 ),
-                actual = listOf(
+                listOf(
                     first.attachments.keys,
                     (awaitItem() as Outcome.Success).value.attachments.keys
                 )
             )
 
-            assertEquals(expected = setOf(RelativePath(value = AREPAS)), actual = first.notes.keys)
+            assertEquals(setOf(RelativePath(AREPAS)), first.notes.keys)
         }
     }
 
     @Test
     fun `a deleted folder takes its notes with it`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
-        scanner.folders += RelativePath(value = RECIPES)
+        scanner.addNote(file(AREPAS))
+        scanner.folders += RelativePath(RECIPES)
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
             scanner.files.clear()
-            watcher.emit(change = VaultChange.Deleted(path = RelativePath(value = RECIPES)))
-            assertEquals(expected = success(tree = VaultTree.EMPTY), actual = awaitItem())
+            watcher.emit(VaultChange.Deleted(RelativePath(RECIPES)))
+            assertEquals(success(VaultTree.EMPTY), awaitItem())
         }
     }
 
     @Test
     fun `a new folder or lost events rescan, reading only notes that changed`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
-        scanner.addNote(file = file(path = LISBON))
+        scanner.addNote(file(AREPAS))
+        scanner.addNote(file(LISBON))
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
             reader.reads.clear()
 
             scanner.addNote(
-                file = file(path = LISBON, modifiedOffsetMillis = 1L)
+                file(LISBON, 1L)
             )
 
-            scanner.addNote(file = file(path = "Moved in/Packing checklist.md"))
-            scanner.folders += RelativePath(value = "Moved in")
+            scanner.addNote(file("Moved in/Packing checklist.md"))
+            scanner.folders += RelativePath("Moved in")
 
             watcher.emit(
-                change = VaultChange.Created(
-                    path = RelativePath(value = "Moved in"),
-                    isFolder = true
+                VaultChange.Created(
+                    RelativePath("Moved in"),
+                    true
                 )
             )
 
             awaitItem()
-            watcher.emit(change = VaultChange.Overflow)
+            watcher.emit(VaultChange.Overflow)
             awaitItem()
 
             assertEquals(
-                expected = listOf(
-                    RelativePath(value = "Moved in/Packing checklist.md"),
-                    RelativePath(value = LISBON)
+                listOf(
+                    RelativePath("Moved in/Packing checklist.md"),
+                    RelativePath(LISBON)
                 ),
-                actual = reader.reads.sortedBy { it.value }
+                reader.reads.sortedBy { it.value }
             )
 
-            assertEquals(expected = 3, actual = scanner.scanCount)
+            assertEquals(3, scanner.scanCount)
         }
     }
 
     @Test
     fun `a note without size or date is always read again on a rescan`() = runTest {
         scanner.addNote(
-            file = file(path = AREPAS, size = null)
+            file(AREPAS, size = null)
         )
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
-            watcher.emit(change = VaultChange.Overflow)
+            watcher.emit(VaultChange.Overflow)
             awaitItem()
 
             assertEquals(
-                expected = listOf(RelativePath(value = AREPAS), RelativePath(value = AREPAS)),
-                actual = reader.reads
+                listOf(RelativePath(AREPAS), RelativePath(AREPAS)),
+                reader.reads
             )
         }
     }
 
     @Test
     fun `a rescan that fails reports the error and ends`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
+        scanner.addNote(file(AREPAS))
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
-            scanner.failure = NotesError.PermissionDenied(path = VAULT)
-            watcher.emit(change = VaultChange.Overflow)
+            scanner.failure = NotesError.PermissionDenied(VAULT)
+            watcher.emit(VaultChange.Overflow)
 
             assertEquals(
-                expected = Outcome.Failure(error = NotesError.PermissionDenied(path = VAULT)),
-                actual = awaitItem()
+                Outcome.Failure(NotesError.PermissionDenied(VAULT)),
+                awaitItem()
             )
 
             awaitComplete()
@@ -269,63 +268,63 @@ class ObserveVaultTreeUseCaseTest {
 
     @Test
     fun `the cached tree shows first and only notes that changed are read again`() = runTest {
-        cache.entries[RelativePath(value = AREPAS)] = entry(
-            path = AREPAS,
+        cache.entries[RelativePath(AREPAS)] = entry(
+            AREPAS,
             metadata = tags("recipe")
         )
 
-        cache.entries[RelativePath(value = LISBON)] = entry(path = LISBON)
-        scanner.addNote(file = file(path = AREPAS))
+        cache.entries[RelativePath(LISBON)] = entry(LISBON)
+        scanner.addNote(file(AREPAS))
 
         scanner.addNote(
-            file = file(path = LISBON, modifiedOffsetMillis = 1L)
+            file(LISBON, 1L)
         )
 
         observeVaultTree(vaultPath = VAULT).test {
             val cached = (awaitItem() as Outcome.Success).value
             val scanned = (awaitItem() as Outcome.Success).value
 
-            assertEquals(expected = listOf(RelativePath(value = LISBON)), actual = reader.reads)
+            assertEquals(listOf(RelativePath(LISBON)), reader.reads)
 
-            val arepas = scanned.notes.getValue(RelativePath(value = AREPAS))
-            val lisbon = scanned.notes.getValue(RelativePath(value = LISBON))
+            val arepas = scanned.notes.getValue(RelativePath(AREPAS))
+            val lisbon = scanned.notes.getValue(RelativePath(LISBON))
 
             assertEquals(
-                expected = tags("recipe") to file(path = LISBON, modifiedOffsetMillis = 1L),
-                actual = arepas.metadata to lisbon.file
+                tags("recipe") to file(LISBON, 1L),
+                arepas.metadata to lisbon.file
             )
 
             assertEquals(
-                expected = setOf(RelativePath(value = "Recipes"), RelativePath(value = "Travel")),
-                actual = cached.folders
+                setOf(RelativePath("Recipes"), RelativePath("Travel")),
+                cached.folders
             )
 
             // Only the cached tree says so: it may still list files deleted while Notekea was closed.
             assertEquals(
-                expected = true to false,
-                actual = cached.isFromCache to scanned.isFromCache
+                true to false,
+                cached.isFromCache to scanned.isFromCache
             )
         }
     }
 
     @Test
     fun `only what changed is saved to the cache`() = runTest {
-        scanner.addNote(file = file(path = AREPAS))
-        scanner.addNote(file = file(path = LISBON))
+        scanner.addNote(file(AREPAS))
+        scanner.addNote(file(LISBON))
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
-            scanner.files.remove(RelativePath(value = LISBON))
-            watcher.emit(change = VaultChange.Deleted(path = RelativePath(value = LISBON)))
+            scanner.files.remove(RelativePath(LISBON))
+            watcher.emit(VaultChange.Deleted(RelativePath(LISBON)))
             awaitItem()
 
             assertEquals(
-                expected = listOf(
-                    listOf(RelativePath(value = AREPAS), RelativePath(value = LISBON)) to
+                listOf(
+                    listOf(RelativePath(AREPAS), RelativePath(LISBON)) to
                         emptyList(),
-                    emptyList<RelativePath>() to listOf(RelativePath(value = LISBON))
+                    emptyList<RelativePath>() to listOf(RelativePath(LISBON))
                 ),
-                actual = cache.updates.map { (upserted, removed) ->
+                cache.updates.map { (upserted, removed) ->
                     upserted.sortedBy { it.value } to removed
                 }
             )
@@ -333,23 +332,24 @@ class ObserveVaultTreeUseCaseTest {
     }
 
     @Test
-    fun `a note that cannot be read is cached without its size, so it is read again next time`() =
-        runTest {
-            scanner.addNote(file = file(path = AREPAS))
-            reader.metadata[RelativePath(value = AREPAS)] = null
+    fun `a note that cannot be read is cached without its size, so it is read again next time`() = runTest {
+        scanner.addNote(file(AREPAS))
+        reader.metadata[RelativePath(AREPAS)] = null
 
-            observeVaultTree(vaultPath = VAULT).test {
-                awaitItem()
+        observeVaultTree(vaultPath = VAULT).test {
+            awaitItem()
 
-                assertEquals(
-                    expected = null,
-                    actual = cache.entries.getValue(RelativePath(value = AREPAS)).file.size
-                )
-            }
+            assertEquals(
+                null,
+                cache.entries
+                    .getValue(RelativePath(AREPAS))
+                    .file.size
+            )
         }
+    }
 
     private fun success(tree: VaultTree): Outcome<VaultTree, NotesError> = Outcome.Success(
-        value = tree
+        tree
     )
 
     companion object {

@@ -45,7 +45,7 @@ internal class JGitRepair(private val git: Git) {
             branch = branch
         ) + git.status().call().conflicting
 
-        return UnfinishedSync(changedHere = changed.sorted().map { RelativePath(value = it) })
+        return UnfinishedSync(changed.sorted().map { RelativePath(it) })
     }
 
     fun repair(choice: RepairChoice) {
@@ -68,14 +68,14 @@ internal class JGitRepair(private val git: Git) {
         val aside = Files.createTempDirectory(ASIDE)
 
         if (clashing.isNotEmpty()) {
-            trashed(paths = clashing, trash = freeTrashFolder())
+            trashed(clashing, freeTrashFolder())
         }
 
         try {
             written.forEach {
                 copy(
-                    from = File(vault, it),
-                    to = aside.resolve(it).toFile()
+                    File(vault, it),
+                    aside.resolve(it).toFile()
                 )
             }
 
@@ -83,8 +83,8 @@ internal class JGitRepair(private val git: Git) {
 
             written.forEach {
                 copy(
-                    from = aside.resolve(it).toFile(),
-                    to = File(vault, it)
+                    aside.resolve(it).toFile(),
+                    File(vault, it)
                 )
             }
         } finally {
@@ -100,19 +100,18 @@ internal class JGitRepair(private val git: Git) {
         val status = git.status().call()
 
         trashed(
-            paths = status.modified + status.untracked + status.conflicting,
-            trash = trash
+            status.modified + status.untracked + status.conflicting,
+            trash
         )
 
         undo()
 
         trashed(
-            paths = JGitPending.namesOf(git = git),
-            trash = trash
+            JGitPending.namesOf(git),
+            trash
         )
 
-        val remote =
-            repository.resolve("${JGitPending.REMOTE_PREFIX}${repository.branch}") ?: return
+        val remote = repository.resolve("${JGitPending.REMOTE_PREFIX}${repository.branch}") ?: return
 
         git
             .reset()
@@ -126,7 +125,7 @@ internal class JGitRepair(private val git: Git) {
     private fun trashed(paths: Collection<String>, trash: File) {
         paths
             .filter { File(vault, it).isFile }
-            .forEach { keep(path = it, trash = trash) }
+            .forEach { keep(it, trash) }
     }
 
     private fun keep(path: String, trash: File) {
@@ -136,22 +135,20 @@ internal class JGitRepair(private val git: Git) {
         if (isKept) return
 
         copy(
-            from = file,
-            to = FreeFile.beside(file = wanted)
+            file,
+            FreeFile.beside(wanted)
         )
     }
 
     // "Sync repair" in the vault's trash, numbered when an earlier repair left one: never one written over.
     private fun freeTrashFolder(): File = generateSequence(seed = 1) {
         it + 1
+    }.map { number ->
+        val suffix = if (number == 1) "" else " $number"
+        File(vault, "$TRASH/$REPAIR_FOLDER$suffix")
+    }.first {
+        !it.exists()
     }
-        .map { number ->
-            val suffix = if (number == 1) "" else " $number"
-            File(vault, "$TRASH/$REPAIR_FOLDER$suffix")
-        }
-        .first {
-            !it.exists()
-        }
 
     // Back to the last commit made here, out of the merge or the rebase.
     private fun undo() {

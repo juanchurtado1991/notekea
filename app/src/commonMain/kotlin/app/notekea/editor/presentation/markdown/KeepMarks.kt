@@ -19,10 +19,10 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
         val hasMarks = shown.elements.isNotEmpty() || shown.lineMarks.isNotEmpty()
 
         if (!hasMarks) return
-        val editing = MarkEditing(shown = shown)
+        val editing = MarkEditing(shown)
 
         if (changes.changeCount == 0) {
-            selection = editing.settled(selection = selection)
+            selection = editing.settled(selection)
             return
         }
 
@@ -32,18 +32,18 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
         var newEnd = 0
 
         for (change in 0 until changes.changeCount) {
-            val before = changes.getOriginalRange(changeIndex = change)
-            val after = changes.getRange(changeIndex = change)
-            start = min(a = start, b = before.min)
-            end = max(a = end, b = before.max)
-            newStart = min(a = newStart, b = after.min)
-            newEnd = max(a = newEnd, b = after.max)
+            val before = changes.getOriginalRange(change)
+            val after = changes.getRange(change)
+            start = min(start, before.min)
+            end = max(end, before.max)
+            newStart = min(newStart, after.min)
+            newEnd = max(newEnd, after.max)
         }
 
-        val text = asCharSequence().substring(startIndex = newStart, endIndex = newEnd)
+        val text = asCharSequence().substring(newStart, newEnd)
 
         val edit = if (start == end) {
-            editing.insertion(offset = start, text = text)
+            editing.insertion(start, text)
         } else {
             editing
                 .replacement(
@@ -51,14 +51,13 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
                     end = end,
                     text = text,
                     isSelection = !originalSelection.collapsed
-                )
-                .takeIf {
+                ).takeIf {
                     it.deleted != listOf(start until end) || it.insertAt != start
                 }
         } ?: return
 
         revertAllChanges()
-        apply(edit = edit)
+        apply(edit)
     }
 
     private fun TextFieldBuffer.apply(edit: MarkEdit) {
@@ -66,17 +65,17 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
 
         after.asReversed().forEach {
             delete(
-                start = it.first,
-                end = it.last + 1
+                it.first,
+                it.last + 1
             )
         }
 
-        replace(start = edit.insertAt, end = edit.insertAt, text = edit.inserted)
+        replace(edit.insertAt, edit.insertAt, edit.inserted)
 
         before.asReversed().forEach {
             delete(
-                start = it.first,
-                end = it.last + 1
+                it.first,
+                it.last + 1
             )
         }
 
@@ -84,6 +83,6 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
             range.count { it < edit.cursorAfter }
         }
 
-        selection = TextRange(index = edit.cursorAfter - removed + edit.inserted.length)
+        selection = TextRange(edit.cursorAfter - removed + edit.inserted.length)
     }
 }

@@ -57,7 +57,7 @@ class CompactionOnceTest {
             options: GenerationOptions
         ): Flow<String> = flow {
             gate.await()
-            emitAll(fake.generate(messages = messages, options = options))
+            emitAll(fake.generate(messages, options))
         }
     }
 
@@ -66,53 +66,53 @@ class CompactionOnceTest {
         val history = FakeChatHistoryStore()
 
         history.save(
-            vaultPath = VAULT,
-            conversation = Conversation(
-                turns = entries().map { it.toTurn() }
+            VAULT,
+            Conversation(
+                entries().map { it.toTurn() }
             )
         )
 
-        val host = Host(scope = this)
+        val host = Host(this)
 
         val keeping = ChatKeeping(
-            vaultPath = VAULT,
-            historyStore = history,
-            memory = ConversationMemory(compactChat = CompactChatUseCase(llmEngine = engine)),
-            clock = Clock.System,
-            host = host
+            VAULT,
+            history,
+            ConversationMemory(CompactChatUseCase(engine)),
+            Clock.System,
+            host
         )
 
-        host.state.value = ChatState(entries = keeping.load())
+        host.state.value = ChatState(keeping.load())
 
         launch { keeping.compactIfIdle() }
         runCurrent()
-        keeping.remember(isAsked = true)
+        keeping.remember(true)
         runCurrent()
-        gate.complete(value = Unit)
+        gate.complete(Unit)
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf<Any>(1, false),
-            actual = listOf(fake.generated.size, host.state.value.isCompacting)
+            listOf<Any>(1, false),
+            listOf(fake.generated.size, host.state.value.isCompacting)
         )
     }
 
     private fun entries(): List<ChatEntry> = (1L..COUNT).map {
         ChatEntry(
-            id = it,
-            question = "question $it",
-            scope = ChatScope.VAULT,
-            step = ChatStep.DONE,
-            answer = "A long answer about the notes. ".repeat(n = 20),
-            sources = emptyList(),
-            scopeName = null,
-            outcome = TurnOutcome.ANSWERED,
-            error = null
+            it,
+            "question $it",
+            ChatScope.VAULT,
+            ChatStep.DONE,
+            "A long answer about the notes. ".repeat(20),
+            emptyList(),
+            null,
+            TurnOutcome.ANSWERED,
+            null
         )
     }
 
     private class Host(private val scope: CoroutineScope) : ChatHost {
-        override val state = MutableStateFlow(value = ChatState())
+        override val state = MutableStateFlow(ChatState())
         override val notes: Collection<NoteEntry> = emptyList()
         override val charts: Collection<RelativePath> = emptyList()
         override val activeNote: RelativePath? = null
@@ -120,7 +120,7 @@ class CompactionOnceTest {
 
         override fun reduce(
             transform: (ChatState) -> ChatState
-        ) = state.update(function = transform)
+        ) = state.update(transform)
 
         override fun emit(effect: ChatEffect) = Unit
 

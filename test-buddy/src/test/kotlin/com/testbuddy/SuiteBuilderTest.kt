@@ -10,21 +10,21 @@ class SuiteBuilderTest {
     @Test
     fun `the suite keeps its cases in order with what each declares`() {
         val suite = sampleSuite {
-            automated(id = "1.1-01", title = "Opens") {}
+            automated("1.1-01", "Opens") {}
 
             automated(
-                id = "1.1-02",
-                title = "Saves",
-                timeout = 30.seconds,
-                window = WindowSize(width = 400, height = 300)
+                "1.1-02",
+                "Saves",
+                30.seconds,
+                WindowSize(400, 300)
             ) {
             }
 
-            manual(id = "1.1-03", reason = ManualReason.EYES) {
+            manual("1.1-03", ManualReason.EYES) {
                 prepare("Personal Notes", "Work")
-                title(text = "Looks right")
-                steps(text = "Open it")
-                expected(text = "It looks right")
+                title("Looks right")
+                steps("Open it")
+                expected("It looks right")
             }
         }
 
@@ -34,7 +34,7 @@ class SuiteBuilderTest {
         assertEquals(
             listOf(
                 null,
-                WindowSize(width = 400, height = 300)
+                WindowSize(400, 300)
             ),
             suite.automated.map { it.window }
         )
@@ -50,7 +50,7 @@ class SuiteBuilderTest {
         assertEquals("Sample", suite.appName)
 
         assertEquals(
-            WindowSize(width = 640, height = 480),
+            WindowSize(640, 480),
             suite.window
         )
     }
@@ -59,8 +59,8 @@ class SuiteBuilderTest {
     fun `an ID is used once, across automated and manual cases`() {
         val error = assertFailsWith<IllegalArgumentException> {
             sampleSuite {
-                automated(id = "1.1-01", title = "Opens") {}
-                manual(id = "1.1-01", reason = ManualReason.SYSTEM) {}
+                automated("1.1-01", "Opens") {}
+                manual("1.1-01", ManualReason.SYSTEM) {}
             }
         }
 
@@ -70,7 +70,7 @@ class SuiteBuilderTest {
     @Test
     fun `an ID has no spaces`() {
         val error = assertFailsWith<IllegalArgumentException> {
-            sampleSuite { automated(id = "1.1 01", title = "Opens") {} }
+            sampleSuite { automated("1.1 01", "Opens") {} }
         }
 
         assertEquals("A case ID has no spaces: \"1.1 01\"", error.message)
@@ -80,7 +80,7 @@ class SuiteBuilderTest {
     fun `a manual case needs its three texts`() {
         val error = assertFailsWith<IllegalArgumentException> {
             sampleSuite {
-                manual(id = "1.1-03", reason = ManualReason.EYES) { title(text = "T") }
+                manual("1.1-03", ManualReason.EYES) { title("T") }
             }
         }
 
@@ -90,7 +90,7 @@ class SuiteBuilderTest {
     @Test
     fun `a suite says how to launch the app`() {
         val error = assertFailsWith<IllegalArgumentException> {
-            testBuddy(appName = "Lost", version = "1") {}
+            testBuddy("Lost", "1") {}
         }
 
         assertEquals("The suite of Lost does not say how to launch it", error.message)
@@ -99,18 +99,18 @@ class SuiteBuilderTest {
     @Test
     fun `a manual case answers Passed or Failed unless it names its own answers, and can set a variable`() {
         val suite = sampleSuite {
-            manual(id = "G-01", reason = ManualReason.PACKAGED) {
-                title(text = "T")
-                steps(text = "S")
-                expected(text = "E")
+            manual("G-01", ManualReason.PACKAGED) {
+                title("T")
+                steps("S")
+                expected("E")
             }
 
-            manual(id = "G-09", reason = ManualReason.EYES) {
-                title(text = "T")
-                steps(text = "S")
-                expected(text = "E")
-                answers(passed = "Nothing odd", failed = "I found something")
-                launchWith(name = "SAMPLE_CRASH_TEST", value = "1")
+            manual("G-09", ManualReason.EYES) {
+                title("T")
+                steps("S")
+                expected("E")
+                answers("Nothing odd", "I found something")
+                launchWith("SAMPLE_CRASH_TEST", "1")
             }
         }
 
@@ -129,16 +129,16 @@ class SuiteBuilderTest {
     @Test
     fun `a suite in Spanish answers in Spanish unless a case says otherwise`() {
         val suite = testBuddy(
-            appName = "Sample",
-            version = "1.0",
-            language = TesterLanguage.SPANISH
+            "Sample",
+            "1.0",
+            TesterLanguage.SPANISH
         ) {
-            launch { folders -> SampleApp(folders = folders) }
+            launch { folders -> SampleApp(folders) }
 
-            manual(id = "G-01", reason = ManualReason.EYES) {
-                title(text = "T")
-                steps(text = "S")
-                expected(text = "E")
+            manual("G-01", ManualReason.EYES) {
+                title("T")
+                steps("S")
+                expected("E")
             }
         }
 
@@ -160,7 +160,7 @@ class SuiteBuilderTest {
 
         assertEquals(
             "Recent log: saved",
-            suite.shard(index = 0, count = 2).diagnostics()
+            suite.shard(0, 2).diagnostics()
         )
     }
 

@@ -30,7 +30,7 @@ class SearchIndexViewModel(
     private val indexStateStore: IndexStateStore,
     private val describeElapsedTime: DescribeElapsedTimeUseCase,
     private val clock: Clock
-) : BaseViewModel<SearchIndexState, SearchIndexIntent, Nothing>(initialState = SearchIndexState()) {
+) : BaseViewModel<SearchIndexState, SearchIndexIntent, Nothing>(SearchIndexState()) {
     private var notes: List<NoteFile>? = null
     private var run: Job? = null
     private var lastRunAt: Instant? = null
@@ -41,7 +41,7 @@ class SearchIndexViewModel(
             is SearchIndexIntent.OnNotesChange -> {
                 if (intent.isLoaded) {
                     notes = intent.notes
-                    start(after = CHANGE_DELAY)
+                    start(CHANGE_DELAY)
                 }
             }
 
@@ -65,7 +65,7 @@ class SearchIndexViewModel(
 
     /** Opens or closes the details, telling how long ago the last run was when they open. */
     private fun toggleDetails() {
-        val lastRun = lastRunAt?.let { describeElapsedTime(since = it) }
+        val lastRun = lastRunAt?.let { describeElapsedTime(it) }
 
         reduce {
             it.copy(
@@ -80,8 +80,8 @@ class SearchIndexViewModel(
         val current = notes ?: return
 
         replaceRun {
-            delay(duration = after)
-            if (isRebuildAsked) rebuildNow() else runOnce(notes = current)
+            delay(after)
+            if (isRebuildAsked) rebuildNow() else runOnce(current)
         }
     }
 
@@ -90,17 +90,17 @@ class SearchIndexViewModel(
         val previous = run
         previous?.cancel()
 
-        run = launchGuarded(onError = ::logUnexpectedError) {
+        run = launchGuarded(::logUnexpectedError) {
             previous?.join()
             work()
         }
     }
 
     private suspend fun runOnce(notes: List<NoteFile>) {
-        val isFirstRun = indexStateStore.read(vaultPath = vaultPath).isEmpty()
+        val isFirstRun = indexStateStore.read(vaultPath).isEmpty()
         val startedAt = clock.now()
 
-        reduce { it.copy(isRunning = true, isFirstRun = isFirstRun, error = null) }
+        reduce { it.copy(true, isFirstRun = isFirstRun, error = null) }
 
         var last: IndexProgress? = null
         var doneBefore: Int? = null
@@ -108,11 +108,11 @@ class SearchIndexViewModel(
         indexVault(vaultPath = vaultPath, notes = notes).collect { progress ->
             last = progress
             val before = doneBefore ?: progress.done.also { doneBefore = it }
-            val remaining = remaining(progress = progress, doneBefore = before, since = startedAt)
+            val remaining = remaining(progress, before, startedAt)
             reduce { it.copy(progress = progress, remaining = remaining) }
         }
 
-        finish(startedAt = startedAt, notes = notes.size, progress = last)
+        finish(startedAt, notes.size, last)
     }
 
     private fun finish(startedAt: Instant, notes: Int, progress: IndexProgress?) {
@@ -121,7 +121,7 @@ class SearchIndexViewModel(
 
         progress?.skipped.orEmpty().forEach { note ->
             note.cause?.let {
-                logger.e(throwable = it) { UNEXPECTED_ERROR_MESSAGE }
+                logger.e(it) { UNEXPECTED_ERROR_MESSAGE }
             }
         }
 
@@ -129,7 +129,7 @@ class SearchIndexViewModel(
 
         reduce {
             it.copy(
-                isRunning = false,
+                false,
                 remaining = null,
                 error = progress?.error,
                 readyNotes = notes - progress?.skipped.orEmpty().size,
@@ -137,7 +137,7 @@ class SearchIndexViewModel(
             )
         }
 
-        if (progress?.error == IndexRunError.Index) start(after = RETRY_DELAY)
+        if (progress?.error == IndexRunError.Index) start(RETRY_DELAY)
     }
 
     /**
@@ -160,9 +160,9 @@ class SearchIndexViewModel(
 
     private suspend fun rebuildNow() {
         if (forgetIndex()) {
-            notes?.let { runOnce(notes = it) }
+            notes?.let { runOnce(it) }
         } else {
-            reduce { it.copy(isRunning = false, error = IndexRunError.Index) }
+            reduce { it.copy(false, error = IndexRunError.Index) }
         }
     }
 
@@ -171,16 +171,16 @@ class SearchIndexViewModel(
      * halfway: notes the index still holds are only replaced by the next run, but a state left saying "done" over an
      * empty index would keep them out of it for good, so the index is not emptied unless the state was.
      */
-    private suspend fun forgetIndex(): Boolean = withContext(context = NonCancellable) {
+    private suspend fun forgetIndex(): Boolean = withContext(NonCancellable) {
         isRebuildAsked = false
 
-        indexStateStore.clear(vaultPath = vaultPath) &&
+        indexStateStore.clear(vaultPath) &&
             vectorIndex.clear(vaultPath = vaultPath) is Outcome.Success
     }
 
     private fun logUnexpectedError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-        reduce { it.copy(isRunning = false, error = IndexRunError.Index) }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
+        reduce { it.copy(false, error = IndexRunError.Index) }
     }
 
     private companion object {

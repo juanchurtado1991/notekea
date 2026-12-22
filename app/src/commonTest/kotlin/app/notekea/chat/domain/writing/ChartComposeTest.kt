@@ -25,45 +25,44 @@ class ChartComposeTest {
     private val files = FakeNoteFileOperations()
 
     private val composer = ComposeNotesUseCase(
-        llmEngine = FakeLlmEngine(),
-        noteTextCache = NoteTextCache(contentStore = store),
-        notesReader = GhostTextNotesReader(),
-        chartMaker = ChartsForChat(codec = codec, contentStore = store, files = files)
+        FakeLlmEngine(),
+        NoteTextCache(store),
+        GhostTextNotesReader(),
+        chartMaker = ChartsForChat(codec, store, files)
     )
 
     private suspend fun drafted(
         text: String,
         drawn: Set<RelativePath> = emptySet()
     ): Outcome<ActionStep, ActionProblem> = composer(
-        step = ActionStep(
-            kind = ActionKind.CREATE_CHART,
-            folder = RelativePath(value = "Tienda"),
+        ActionStep(
+            ActionKind.CREATE_CHART,
+            folder = RelativePath("Tienda"),
             title = "Pedidos",
             text = text
         ),
-        request = "haz un diagrama de los pedidos",
-        vaultPath = VAULT,
-        notes = emptyList(),
+        "haz un diagrama de los pedidos",
+        VAULT,
+        emptyList(),
         drawn = drawn
     )
 
     @Test
     fun `the chart's file is drawn from its steps and arrows, under its title`() = runTest {
-        val step =
-            (drafted(text = "Pedido -> ¿Pagó?\n¿Pagó? -> Enviar: sí") as Outcome.Success).value
+        val step = (drafted(text = "Pedido -> ¿Pagó?\n¿Pagó? -> Enviar: sí") as Outcome.Success).value
 
         val draft = step.content.single()
 
         val boxes = codec
-            .read(json = draft.text)
+            .read(draft.text)
             ?.nodes
             ?.map { it.text }
 
         val shown = listOf(draft.path.value) + boxes.orEmpty()
 
         assertEquals(
-            expected = listOf("Tienda/Pedidos.canvas", "Pedido", "¿Pagó?", "Enviar"),
-            actual = shown
+            listOf("Tienda/Pedidos.canvas", "Pedido", "¿Pagó?", "Enviar"),
+            shown
         )
     }
 
@@ -71,47 +70,48 @@ class ChartComposeTest {
     fun `a chart with no step is said to miss its text`() = runTest {
         val problem = (drafted(text = " ") as Outcome.Failure).error
         val missing = ActionProblem.Missing(ActionKind.CREATE_CHART, ActionField.TEXT)
-        assertEquals(expected = missing, actual = problem)
+        assertEquals(missing, problem)
     }
 
     // "Improve the chart" made "FODA 1" beside the first (dogfood 2026-12-07): the chart of that name and place is the
     // one changed, written over only as it is now; a new chart changes none.
     @Test
-    fun `a chart drawn under the name and folder of one there changes that one, as it is now`() =
-        runTest {
-            val first = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
-            val path = RelativePath(value = "Tienda/Pedidos.canvas")
-            store.texts[path] = BEFORE
+    fun `a chart drawn under the name and folder of one there changes that one, as it is now`() = runTest {
+        val first = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
+        val path = RelativePath("Tienda/Pedidos.canvas")
+        store.texts[path] = BEFORE
 
-            val again = (
-                drafted(text = "Pedido -> Cobrar -> Enviar", drawn = setOf(path)) as Outcome.Success
-                ).value
+        val again = (
+            drafted(text = "Pedido -> Cobrar -> Enviar", drawn = setOf(path)) as Outcome.Success
+        ).value
 
-            assertEquals(
-                expected = listOf(emptyList<RelativePath>(), null, listOf(path), BEFORE, path),
-                actual = listOf(
-                    first.notes,
-                    first.line,
-                    again.notes,
-                    again.line,
-                    again.content.single().path
-                )
+        assertEquals(
+            listOf(emptyList<RelativePath>(), null, listOf(path), BEFORE, path),
+            listOf(
+                first.notes,
+                first.line,
+                again.notes,
+                again.line,
+                again.content.single().path
             )
-        }
+        )
+    }
 
     // A chart of that name the chat did not draw is the person's own: drawn over, it would be a change nobody asked for
     // (review of #196). The new chart takes the next free name and changes none.
     @Test
     fun `a chart named as one the chat did not draw takes the next free name`() = runTest {
-        val path = RelativePath(value = "Tienda/Pedidos.canvas")
+        val path = RelativePath("Tienda/Pedidos.canvas")
         store.texts[path] = BEFORE
         files.existing += path
         val step = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
 
         assertEquals(
-            expected = listOf("Tienda/Pedidos 1.canvas", "[]", "null"),
-            actual = listOf(
-                step.content.single().path.value,
+            listOf("Tienda/Pedidos 1.canvas", "[]", "null"),
+            listOf(
+                step.content
+                    .single()
+                    .path.value,
                 step.notes.toString(),
                 step.line.toString()
             )
@@ -121,14 +121,19 @@ class ChartComposeTest {
     // A file of the chart's name that cannot be read is no chart to change: the new one takes the next free name.
     @Test
     fun `a chart named as a file that cannot be read takes the next free name`() = runTest {
-        val path = RelativePath(value = "Tienda/Pedidos.canvas")
+        val path = RelativePath("Tienda/Pedidos.canvas")
         store.unreadable += path
         files.existing += path
         val step = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
 
         assertEquals(
-            expected = listOf("Tienda/Pedidos 1.canvas", "[]"),
-            actual = listOf(step.content.single().path.value, step.notes.toString())
+            listOf("Tienda/Pedidos 1.canvas", "[]"),
+            listOf(
+                step.content
+                    .single()
+                    .path.value,
+                step.notes.toString()
+            )
         )
     }
 

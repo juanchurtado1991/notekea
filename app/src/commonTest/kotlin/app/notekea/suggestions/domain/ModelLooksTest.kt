@@ -17,14 +17,14 @@ class ModelLooksTest {
     private val kinds = setOf(SuggestionKind.CONTRADICTIONS)
 
     private val looks = ModelLooks(
-        factLines = FactLines(linkFinder = JetBrainsMarkdownLinkFinder()),
-        factCheck = FactCheck(llmEngine = engine),
-        folderChoice = FolderChoice(llmEngine = engine),
-        llmEngine = engine
+        FactLines(JetBrainsMarkdownLinkFinder()),
+        FactCheck(engine),
+        FolderChoice(engine),
+        engine
     )
 
     private val look = lookOf(
-        texts = mapOf(
+        mapOf(
             "Money/Budget.md" to "$RENT\nBought [[Flat]] curtains.",
             "Homes/Flat.md" to "The flat's rent is 1350 euros a month, paid on the 1st.",
             "Homes/Garden.md" to "A garden."
@@ -32,36 +32,35 @@ class ModelLooksTest {
     )
 
     @Test
-    fun `nothing is asked until asked, then a line once, kept and told when the model says yes`() =
-        runTest {
-            engine.reply = { "Yes" }
+    fun `nothing is asked until asked, then a line once, kept and told when the model says yes`() = runTest {
+        engine.reply = { "Yes" }
 
-            val before = looks.of(
-                look = look,
-                kinds = kinds
-            ) to looks.hasQuestions(look = look, kinds = kinds)
+        val before = looks.of(
+            look = look,
+            kinds = kinds
+        ) to looks.hasQuestions(look, kinds)
 
-            looks.ask(look = look, kinds = kinds) {}
-            looks.ask(look = look, kinds = kinds) {}
+        looks.ask(look, kinds) {}
+        looks.ask(look, kinds) {}
 
-            val told = looks.of(look = look, kinds = kinds).map {
-                (it as Suggestion.Contradiction).words
-            }
-
-            assertEquals(
-                expected = listOf<Any>(emptyList<Suggestion>() to true, listOf(RENT), 1),
-                actual = listOf(before, told, engine.generated.size)
-            )
+        val told = looks.of(look = look, kinds = kinds).map {
+            (it as Suggestion.Contradiction).words
         }
+
+        assertEquals(
+            listOf<Any>(emptyList<Suggestion>() to true, listOf(RENT), 1),
+            listOf(before, told, engine.generated.size)
+        )
+    }
 
     @Test
     fun `a failing model keeps nothing`() = runTest {
         engine.failure = LlmError.NoModel
-        val failed = looks.ask(look = look, kinds = kinds) {}
+        val failed = looks.ask(look, kinds) {}
 
         assertEquals(
-            expected = listOf<Any>(ModelLook.FAILED, true),
-            actual = listOf(failed, looks.hasQuestions(look = look, kinds = kinds))
+            listOf<Any>(ModelLook.FAILED, true),
+            listOf(failed, looks.hasQuestions(look, kinds))
         )
     }
 

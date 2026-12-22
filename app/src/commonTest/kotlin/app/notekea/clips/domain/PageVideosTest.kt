@@ -7,41 +7,45 @@ import kotlin.test.assertEquals
 class PageVideosTest {
     @Test
     fun `YouTube players and lite-youtube are found with their titles, once each, other players are not`() {
-        val html = """
+        val html =
+            """
             <iframe width="560" src="https://www.youtube.com/embed/$ID?si=x" title="How to make arepas"></iframe>
             <iframe src='//www.youtube-nocookie.com/embed/$ID'></iframe>
             <lite-youtube videoid="$OTHER" playlabel="Masa al punto"></lite-youtube>
             <iframe src="https://player.vimeo.com/video/123" title="Vimeo"></iframe>
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = listOf(
-                PageVideo(id = ID, title = "How to make arepas"),
-                PageVideo(id = OTHER, title = "Masa al punto")
+            listOf(
+                PageVideo(ID, "How to make arepas"),
+                PageVideo(OTHER, "Masa al punto")
             ),
-            actual = PageVideos.of(html = html)
+            PageVideos.of(html)
         )
     }
 
     @Test
     fun `the note lists the videos as cards above the original text`() {
         val clip = WebClip(
-            url = "https://example.com/arepas",
-            title = "Arepas",
-            notes = "",
-            article = Article(title = "Arepas", paragraphs = listOf("Mix the flour.")),
-            videos = listOf(
-                PageVideo(id = ID, title = "How [to] make arepas"),
-                PageVideo(id = OTHER, title = null)
+            "https://example.com/arepas",
+            "Arepas",
+            "",
+            Article("Arepas", listOf("Mix the flour.")),
+            listOf(
+                PageVideo(ID, "How [to] make arepas"),
+                PageVideo(OTHER, null)
             )
         )
 
-        val text = WebClipNote.textOf(clip = clip, today = "2026-11-11")
+        val text = WebClipNote.textOf(clip, "2026-11-11")
 
         assertEquals(
-            expected = "## Videos\n\n![How  to  make arepas](https://www.youtube.com/watch?v=$ID)\n\n" +
+            "## Videos\n\n![How  to  make arepas](https://www.youtube.com/watch?v=$ID)\n\n" +
                 "![](https://www.youtube.com/watch?v=$OTHER)\n\n## Original text",
-            actual = text.substring(text.indexOf("## Videos"), text.indexOf("## Original text") + "## Original text".length)
+            text.substring(
+                text.indexOf("## Videos"),
+                text.indexOf("## Original text") + "## Original text".length
+            )
         )
     }
 

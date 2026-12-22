@@ -21,17 +21,17 @@ class FolderChoice(private val llmEngine: LlmEngine) {
         if (folders.isEmpty()) return null
 
         val first = chosen(
-            title = title,
-            text = text,
-            listed = folders.entries.toList()
+            title,
+            text,
+            folders.entries.toList()
         )
 
         if (first == null) return null
 
         val second = chosen(
-            title = title,
-            text = text,
-            listed = folders.entries.toList().reversed()
+            title,
+            text,
+            folders.entries.toList().reversed()
         )
 
         return first.takeIf { it == second }
@@ -43,28 +43,28 @@ class FolderChoice(private val llmEngine: LlmEngine) {
         listed: List<Map.Entry<RelativePath, List<String>>>
     ): RelativePath? {
         val choices = listed.mapIndexed { index, (folder, names) ->
-            "${index + 1}. ${folder.value} (notes: ${names.take(n = EXAMPLES).joinToString(separator = ", ")})"
+            "${index + 1}. ${folder.value} (notes: ${names.take(n = EXAMPLES).joinToString(", ")})"
         }
 
-        val question = "A note titled \"$title\":\n\n${text.take(n = MOST_CHARACTERS)}\n\n" +
-            "Folders of the vault:\n${choices.joinToString(separator = "\n")}\n\n" +
+        val question = "A note titled \"$title\":\n\n${text.take(MOST_CHARACTERS)}\n\n" +
+            "Folders of the vault:\n${choices.joinToString("\n")}\n\n" +
             "In which folder does this note belong, with notes like it? Answer only the folder's number, " +
             "or 0 when none fits well."
 
         val reply = ReplyText.of(
-            llmEngine = llmEngine,
-            messages = listOf(ChatMessage(role = ChatRole.USER, text = question)),
-            options = GenerationOptions(maxTokens = MOST_TOKENS, temperature = 0f)
+            llmEngine,
+            listOf(ChatMessage(ChatRole.USER, question)),
+            GenerationOptions(MOST_TOKENS, 0f)
         )
 
-        val number = NUMBER.find(input = reply)?.value?.toIntOrNull() ?: return null
-        return listed.getOrNull(index = number - 1)?.key
+        val number = NUMBER.find(reply)?.value?.toIntOrNull() ?: return null
+        return listed.getOrNull(number - 1)?.key
     }
 
     private companion object {
         const val EXAMPLES = 4
         const val MOST_CHARACTERS = 1_500
         const val MOST_TOKENS = 8
-        val NUMBER = Regex(pattern = "\\d+")
+        val NUMBER = Regex("\\d+")
     }
 }

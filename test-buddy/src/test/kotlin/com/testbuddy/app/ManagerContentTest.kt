@@ -18,33 +18,33 @@ import kotlin.test.assertTrue
  */
 class ManagerContentTest {
     private val suite = sampleSuite {
-        manual(id = "1.2-01", reason = ManualReason.SYSTEM) {
+        manual("1.2-01", ManualReason.SYSTEM) {
             prepare("notes")
-            title(text = "Opens the note")
+            title("Opens the note")
 
             steps(
-                text = (1..STEPS).joinToString(separator = "\n") {
+                (1..STEPS).joinToString("\n") {
                     "$it. Do a long step number $it of the case."
                 }
             )
 
-            expected(text = "It opens")
+            expected("It opens")
         }
     }
     private val actions = ManagerActions(
-        onTab = {},
-        onStart = {},
-        onStop = {},
-        onNextStep = {},
-        onPreviousStep = {},
-        onPass = {},
-        onFail = { _, _ -> },
-        onSkip = {},
-        onPreviousCase = {},
-        onRestart = {},
-        onPickScreenshot = { null },
-        onCopy = {},
-        onOpenReport = {}
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        { _, _ -> },
+        {},
+        {},
+        {},
+        { null },
+        {},
+        {}
     )
 
     @Test
@@ -52,14 +52,14 @@ class ManagerContentTest {
         setContent {
             AutoTestTheme {
                 Box(
-                    modifier = Modifier.size(width = WIDTH_DP.dp, height = SHORT_HEIGHT_DP.dp)
+                    Modifier.size(WIDTH_DP.dp, SHORT_HEIGHT_DP.dp)
                 ) {
                     ManagerContent(
-                        suite = suite,
-                        machine = "Linux · 1920×1080",
-                        dataFolder = Path.of("/home/ana/Documents/Sample QA/Test data"),
-                        state = ManagerState(tab = ManagerTab.MANUAL),
-                        actions = actions
+                        suite,
+                        "Linux · 1920×1080",
+                        Path.of("/home/ana/Documents/Sample QA/Test data"),
+                        ManagerState(ManagerTab.MANUAL),
+                        actions
                     )
                 }
             }

@@ -21,113 +21,111 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class TreeDragTest {
     @Test
-    fun `a note dragged onto a folder is moved into it, and a plain click still only clicks`() =
-        runComposeUiTest {
-            val intents = mutableListOf<VaultTreeIntent>()
+    fun `a note dragged onto a folder is moved into it, and a plain click still only clicks`() = runComposeUiTest {
+        val intents = mutableListOf<VaultTreeIntent>()
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    Box(
-                        modifier = Modifier.size(width = 300.dp, height = 500.dp)
-                    ) {
-                        TreeList(
-                            state = TreePreviewData.state(),
-                            onIntent = { intents += it }
-                        )
-                    }
-                }
-            }
-
-            waitForIdle()
-
-            val from = onNodeWithText(text = "Welcome").fetchSemanticsNode().boundsInRoot.center
-
-            val to = onNodeWithText(text = "Recipes").fetchSemanticsNode().boundsInRoot.center
-
-            onNodeWithText(text = "Welcome").performMouseInput {
-                val start = center
-                moveTo(position = start)
-                press()
-
-                (1..STEPS).forEach { step ->
-                    moveTo(
-                        position = start + Offset(
-                            x = 0f,
-                            y = (to.y - from.y) * step / STEPS
-                        )
+        setContent {
+            NotekeaTheme(false) {
+                Box(
+                    Modifier.size(300.dp, 500.dp)
+                ) {
+                    TreeList(
+                        TreePreviewData.state(),
+                        { intents += it }
                     )
                 }
-
-                release()
             }
-
-            waitForIdle()
-
-            assertEquals(
-                expected = listOf(
-                    VaultTreeIntent.OnMoveInto(
-                        path = RelativePath(value = "Welcome.md"),
-                        folder = RelativePath(value = "Recipes")
-                    )
-                ),
-                actual = intents.filterIsInstance<VaultTreeIntent.OnMoveInto>()
-            )
         }
+
+        waitForIdle()
+
+        val from = onNodeWithText("Welcome").fetchSemanticsNode().boundsInRoot.center
+
+        val to = onNodeWithText("Recipes").fetchSemanticsNode().boundsInRoot.center
+
+        onNodeWithText(text = "Welcome").performMouseInput {
+            val start = center
+            moveTo(start)
+            press()
+
+            (1..STEPS).forEach { step ->
+                moveTo(
+                    start + Offset(
+                        0f,
+                        (to.y - from.y) * step / STEPS
+                    )
+                )
+            }
+
+            release()
+        }
+
+        waitForIdle()
+
+        assertEquals(
+            listOf(
+                VaultTreeIntent.OnMoveInto(
+                    RelativePath("Welcome.md"),
+                    RelativePath("Recipes")
+                )
+            ),
+            intents.filterIsInstance<VaultTreeIntent.OnMoveInto>()
+        )
+    }
 
     // Code review, 2026-11-14: a mouse moves a pixel or two during a click, and that was taken for a drag, which
     // swallowed the click.
     @Test
-    fun `a click during which the mouse moves a little still opens the note, and moves nothing`() =
-        runComposeUiTest {
-            val intents = mutableListOf<VaultTreeIntent>()
+    fun `a click during which the mouse moves a little still opens the note, and moves nothing`() = runComposeUiTest {
+        val intents = mutableListOf<VaultTreeIntent>()
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    Box(
-                        modifier = Modifier.size(width = 300.dp, height = 500.dp)
-                    ) {
-                        TreeList(
-                            state = TreePreviewData.state(),
-                            onIntent = { intents += it }
-                        )
-                    }
+        setContent {
+            NotekeaTheme(false) {
+                Box(
+                    Modifier.size(300.dp, 500.dp)
+                ) {
+                    TreeList(
+                        TreePreviewData.state(),
+                        { intents += it }
+                    )
                 }
             }
-
-            waitForIdle()
-
-            onNodeWithText(text = "Welcome").performMouseInput {
-                moveTo(position = center)
-                press()
-
-                moveTo(
-                    position = center + Offset(x = 1f, y = 2f)
-                )
-
-                release()
-            }
-
-            waitForIdle()
-
-            assertEquals(
-                expected = listOf(1, 0),
-                actual = listOf(
-                    intents.filterIsInstance<VaultTreeIntent.OnRowClick>().size,
-                    intents.filterIsInstance<VaultTreeIntent.OnMoveInto>().size
-                )
-            )
         }
+
+        waitForIdle()
+
+        onNodeWithText(text = "Welcome").performMouseInput {
+            moveTo(center)
+            press()
+
+            moveTo(
+                center + Offset(1f, 2f)
+            )
+
+            release()
+        }
+
+        waitForIdle()
+
+        assertEquals(
+            listOf(1, 0),
+            listOf(
+                intents.filterIsInstance<VaultTreeIntent.OnRowClick>().size,
+                intents.filterIsInstance<VaultTreeIntent.OnMoveInto>().size
+            )
+        )
+    }
 
     @Test
     fun `a right click on a row still opens its menu`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 Box(
-                    modifier = Modifier.size(width = 300.dp, height = 500.dp)
+                    Modifier.size(300.dp, 500.dp)
                 ) {
                     TreeList(
-                        state = TreePreviewData.state(),
-                        onIntent = {}
+                        TreePreviewData.state(),
+                        {}
                     )
                 }
             }
@@ -136,7 +134,7 @@ class TreeDragTest {
         waitForIdle()
         onNodeWithText(text = "Recipes").performMouseInput { rightClick() }
         waitForIdle()
-        onNodeWithText(text = "New note from template").assertExists()
+        onNodeWithText("New note from template").assertExists()
     }
 
     private companion object {

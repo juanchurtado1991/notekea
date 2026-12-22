@@ -15,7 +15,7 @@ class PageBodyTest {
         declaredCharset: Charset? = null,
         maxBytes: Int = MAX
     ): String? = PageBody.read(
-        channel = ByteReadChannel(bytes),
+        ByteReadChannel(bytes),
         declaredLength = null,
         declaredCharset = declaredCharset,
         maxBytes = maxBytes
@@ -24,63 +24,60 @@ class PageBodyTest {
     // E5: the cap was checked after `get` had the whole body in memory. A length declared over it is refused before
     // reading, and a stream over it stops there, without waiting for its end (this one never ends).
     @Test
-    fun `a body over the cap is refused by its declared length, or as soon as the stream passes it`() =
-        runTest {
-            val endless = ByteChannel(autoFlush = true)
-            endless.writeFully(ByteArray(size = MAX + 1))
+    fun `a body over the cap is refused by its declared length, or as soon as the stream passes it`() = runTest {
+        val endless = ByteChannel(true)
+        endless.writeFully(ByteArray(MAX + 1))
 
-            val declared = PageBody.read(
-                channel = ByteReadChannel(ByteArray(size = 0)),
-                declaredLength = MAX + 1L,
-                declaredCharset = null,
-                maxBytes = MAX
-            )
+        val declared = PageBody.read(
+            ByteReadChannel(ByteArray(0)),
+            declaredLength = MAX + 1L,
+            declaredCharset = null,
+            maxBytes = MAX
+        )
 
-            val streamed = PageBody.read(
-                channel = endless,
-                declaredLength = null,
-                declaredCharset = null,
-                maxBytes = MAX
-            )
+        val streamed = PageBody.read(
+            endless,
+            declaredLength = null,
+            declaredCharset = null,
+            maxBytes = MAX
+        )
 
-            assertEquals(
-                expected = listOf(null, null, "x".repeat(n = MAX)),
-                actual = listOf(
-                    declared,
-                    streamed,
-                    read(bytes = "x".repeat(n = MAX).toByteArray())
-                )
+        assertEquals(
+            listOf(null, null, "x".repeat(MAX)),
+            listOf(
+                declared,
+                streamed,
+                read("x".repeat(MAX).toByteArray())
             )
-        }
+        )
+    }
 
     // E11: with no charset in the HTTP header, an older site's Latin-1 page lost its accents to UTF-8.
     @Test
-    fun `with no charset in the header the page's meta names it, the header wins, UTF-8 is the default`() =
-        runTest {
-            val meta = "<meta charset=\"iso-8859-1\"><p>café</p>"
+    fun `with no charset in the header the page's meta names it, the header wins, UTF-8 is the default`() = runTest {
+        val meta = "<meta charset=\"iso-8859-1\"><p>café</p>"
 
-            val equiv =
-                "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=windows-1252\">ñ"
+        val equiv = "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=windows-1252\">ñ"
 
-            assertEquals(
-                expected = listOf(meta, equiv, "<p>café</p>", "<p>café</p>"),
-                actual = listOf(
-                    read(
-                        bytes = meta.toByteArray(charset = Charsets.ISO_8859_1),
-                        maxBytes = PAGE
-                    ),
-                    read(
-                        bytes = equiv.toByteArray(charset = Charsets.ISO_8859_1),
-                        maxBytes = PAGE
-                    ),
-                    read(
-                        bytes = "<p>café</p>".toByteArray(charset = Charsets.ISO_8859_1),
-                        declaredCharset = Charsets.ISO_8859_1
-                    ),
-                    read(bytes = "<p>café</p>".toByteArray(charset = Charsets.UTF_8))
-                )
+        assertEquals(
+            listOf(meta, equiv, "<p>café</p>", "<p>café</p>"),
+            listOf(
+                read(
+                    meta.toByteArray(Charsets.ISO_8859_1),
+                    maxBytes = PAGE
+                ),
+                read(
+                    equiv.toByteArray(Charsets.ISO_8859_1),
+                    maxBytes = PAGE
+                ),
+                read(
+                    "<p>café</p>".toByteArray(Charsets.ISO_8859_1),
+                    Charsets.ISO_8859_1
+                ),
+                read("<p>café</p>".toByteArray(Charsets.UTF_8))
             )
-        }
+        )
+    }
 
     private companion object {
         const val MAX = 16

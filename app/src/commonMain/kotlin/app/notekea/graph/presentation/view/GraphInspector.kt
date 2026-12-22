@@ -59,33 +59,33 @@ fun GraphInspector(
 ) {
     val preview = state.preview
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier
+            Modifier
                 .weight(weight = 1f, fill = false)
                 .fillMaxWidth()
-                .verticalScroll(state = rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                .verticalScroll(rememberScrollState()),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             if (preview == null) {
                 NotekeaMutedText(
-                    text = stringResource(resource = Res.string.graph_inspector_empty),
-                    modifier = InsetModifier
+                    stringResource(Res.string.graph_inspector_empty),
+                    InsetModifier
                 )
             } else {
-                Summary(preview = preview)
-                Connected(preview = preview, onIntent = onIntent)
-                Suggested(preview = preview, onIntent = onIntent)
-                LinkResult(state = state, onIntent = onIntent)
+                Summary(preview)
+                Connected(preview, onIntent)
+                Suggested(preview, onIntent)
+                LinkResult(state, onIntent)
             }
         }
 
         if (preview != null) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.graph_open),
-                onClick = { onIntent(GraphIntent.OnOpenSelected) },
-                modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
-                style = NotekeaButtonStyle.SECONDARY
+                stringResource(Res.string.graph_open),
+                { onIntent(GraphIntent.OnOpenSelected) },
+                Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+                NotekeaButtonStyle.SECONDARY
             )
         }
     }
@@ -93,22 +93,22 @@ fun GraphInspector(
 
 /** Where a section header's title starts and its count ends, so the text lines up under them. */
 private val InsetModifier = Modifier.padding(
-    start = NotekeaDimensions.SpacingM * 2,
+    NotekeaDimensions.SpacingM * 2,
     end = NotekeaDimensions.SpacingS
 )
 
 @Composable
 private fun Summary(preview: GraphPreview) {
     Column(
-        modifier = InsetModifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        InsetModifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
-        Text(text = preview.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+        Text(preview.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
 
-        if (preview.folder.isNotEmpty()) NotekeaMutedText(text = preview.folder)
+        if (preview.folder.isNotEmpty()) NotekeaMutedText(preview.folder)
 
         Text(
-            text = preview.snippet,
+            preview.snippet,
             style = MaterialTheme.typography.bodySmall,
             maxLines = SNIPPET_LINES,
             overflow = TextOverflow.Ellipsis
@@ -121,7 +121,7 @@ private fun Connected(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
     if (preview.connected.isEmpty()) return
 
     NotekeaSectionHeader(
-        title = stringResource(resource = Res.string.graph_connected_to),
+        stringResource(Res.string.graph_connected_to),
         count = preview.connected.size
     )
 
@@ -129,7 +129,7 @@ private fun Connected(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
         .connected
         .take(n = MAX_CONNECTED)
         .forEach { path ->
-            NoteRow(path = path, color = MaterialTheme.colorScheme.primary, onIntent = onIntent)
+            NoteRow(path, MaterialTheme.colorScheme.primary, onIntent)
         }
 }
 
@@ -138,7 +138,7 @@ private fun Suggested(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
     if (preview.suggested.isEmpty()) return
 
     NotekeaSectionHeader(
-        title = stringResource(resource = Res.string.graph_suggested),
+        stringResource(Res.string.graph_suggested),
         count = preview.suggested.size
     )
 
@@ -146,10 +146,10 @@ private fun Suggested(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
         .suggested
         .take(n = MAX_SUGGESTED)
         .forEach { path ->
-            NoteRow(path = path, color = MaterialTheme.colorScheme.onSurface, onIntent = onIntent) {
+            NoteRow(path, MaterialTheme.colorScheme.onSurface, onIntent) {
                 TextAction(
-                    text = stringResource(resource = Res.string.graph_link),
-                    onClick = { onIntent(GraphIntent.OnLink(path = path)) }
+                    stringResource(Res.string.graph_link),
+                    { onIntent(GraphIntent.OnLink(path)) }
                 )
             }
         }
@@ -164,15 +164,15 @@ private fun NoteRow(
     action: @Composable () -> Unit = {}
 ) {
     Row(
-        modifier = InsetModifier.fillMaxWidth(),
+        InsetModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = path.nameWithoutExtension,
-            modifier = Modifier
+            path.nameWithoutExtension,
+            Modifier
                 .weight(weight = 1f)
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .clickable(role = Role.Button) { onIntent(GraphIntent.OnNoteSelect(path = path)) },
+                .clickable(role = Role.Button) { onIntent(GraphIntent.OnNoteSelect(path)) },
             style = MaterialTheme.typography.bodySmall,
             color = color,
             maxLines = 1,
@@ -187,8 +187,8 @@ private fun NoteRow(
 @Composable
 private fun TextAction(text: String, onClick: () -> Unit) {
     Text(
-        text = text,
-        modifier = Modifier
+        text,
+        Modifier
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = NotekeaDimensions.SpacingS),
@@ -204,24 +204,24 @@ private fun LinkResult(state: GraphState, onIntent: (GraphIntent) -> Unit) {
 
     if (state.linkFailed) {
         Text(
-            text = stringResource(resource = Res.string.graph_link_failed),
-            modifier = InsetModifier,
+            stringResource(Res.string.graph_link_failed),
+            InsetModifier,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
         )
     } else if (linked != null) {
         Row(
-            modifier = InsetModifier.fillMaxWidth(),
+            InsetModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             NotekeaMutedText(
-                text = stringResource(Res.string.graph_linked, linked.nameWithoutExtension),
-                modifier = Modifier.weight(weight = 1f)
+                stringResource(Res.string.graph_linked, linked.nameWithoutExtension),
+                Modifier.weight(1f)
             )
 
             TextAction(
-                text = stringResource(resource = Res.string.graph_link_undo),
-                onClick = { onIntent(GraphIntent.OnLinkUndo) }
+                stringResource(Res.string.graph_link_undo),
+                { onIntent(GraphIntent.OnLinkUndo) }
             )
         }
     }
@@ -230,7 +230,7 @@ private fun LinkResult(state: GraphState, onIntent: (GraphIntent) -> Unit) {
 @Preview
 @Composable
 private fun GraphInspectorPreview() {
-    NotekeaPreviewThemes { GraphInspector(state = GraphPreviewData.state, onIntent = {}) }
+    NotekeaPreviewThemes { GraphInspector(GraphPreviewData.state, {}) }
 }
 
 @Preview
@@ -238,8 +238,8 @@ private fun GraphInspectorPreview() {
 private fun GraphInspectorEmptyPreview() {
     NotekeaPreviewThemes {
         GraphInspector(
-            state = GraphPreviewData.state.copy(preview = null),
-            onIntent = {}
+            GraphPreviewData.state.copy(preview = null),
+            {}
         )
     }
 }

@@ -40,7 +40,7 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
 
         return kept
             .sortedWith(compareBy<IntRange> { it.first }.thenByDescending { it.last })
-            .fold(initial = emptyList()) { taken, place ->
+            .fold(emptyList()) { taken, place ->
                 if (taken.lastOrNull()?.let { place.first <= it.last } == true) {
                     taken
                 } else {
@@ -57,7 +57,7 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
             MarkdownPatterns.MARKDOWN_LINK,
             // Autolinks, <https://x.com> and <a@b.c>, and web addresses written alone, of any scheme.
             WebAddress.BRACKETED_ANY,
-            Regex(pattern = """\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s>)]+""")
+            Regex("""\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s>)]+""")
         )
     }
 }

@@ -19,15 +19,15 @@ class NotekeaConfirmDialogTest {
         val answers = mutableListOf<String>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 NotekeaConfirmDialog(
-                    title = "Delete this note?",
-                    message = "It moves to the trash.",
-                    confirmLabel = DELETE,
-                    cancelLabel = CANCEL,
-                    buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-                    onConfirm = { answers += DELETE },
-                    onDismiss = { answers += CANCEL },
+                    "Delete this note?",
+                    "It moves to the trash.",
+                    DELETE,
+                    CANCEL,
+                    DialogButtonOrder.CANCEL_THEN_PRIMARY,
+                    { answers += DELETE },
+                    { answers += CANCEL },
                     isDestructive = true,
                     isStacked = true
                 )
@@ -35,11 +35,11 @@ class NotekeaConfirmDialogTest {
         }
 
         waitForIdle()
-        onNodeWithText(text = DELETE).assertExists()
-        onNodeWithText(text = CANCEL).performKeyInput { pressKey(key = Key.Enter) }
+        onNodeWithText(DELETE).assertExists()
+        onNodeWithText(text = CANCEL).performKeyInput { pressKey(Key.Enter) }
         waitForIdle()
 
-        assertEquals(expected = listOf(CANCEL), actual = answers)
+        assertEquals(listOf(CANCEL), answers)
     }
 
     private companion object {

@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.stringResource
  * Obsidian's formats keep MomentFormat, whose month names are Obsidian's English ones.
  */
 
-private val PREVIEW_DATE = CalendarDate(year = 2026, month = 11, day = 11)
+private val PREVIEW_DATE = CalendarDate(2026, 11, 11)
 
 /** [date] with its year, or without it when [withYear] is false: a task's due date this year. */
 @Composable
@@ -38,14 +38,14 @@ fun readableDate(date: CalendarDate, withYear: Boolean = true): String {
 @Composable
 fun readableMoment(moment: LocalMoment): String = stringResource(
     Res.string.date_with_time,
-    readableDate(date = moment.date),
+    readableDate(moment.date),
     "${moment.hour.twoDigits()}:${moment.minute.twoDigits()}"
 )
 
 @Preview
 @Composable
 private fun readableDatePreview() {
-    NotekeaPreviewThemes { Text(text = readableDate(date = PREVIEW_DATE)) }
+    NotekeaPreviewThemes { Text(readableDate(PREVIEW_DATE)) }
 }
 
 @Preview
@@ -53,8 +53,8 @@ private fun readableDatePreview() {
 private fun readableMomentPreview() {
     NotekeaPreviewThemes {
         Text(
-            text = readableMoment(
-                moment = LocalMoment(date = PREVIEW_DATE, hour = 15, minute = 58)
+            readableMoment(
+                LocalMoment(PREVIEW_DATE, 15, 58)
             )
         )
     }

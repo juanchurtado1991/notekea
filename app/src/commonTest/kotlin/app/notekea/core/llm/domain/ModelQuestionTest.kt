@@ -10,56 +10,55 @@ class ModelQuestionTest {
     private val engine = FakeLlmEngine().apply {
         reply = { "{\"a\": 1}" }
     }
-    private val messages = listOf(ChatMessage(role = ChatRole.USER, text = "Which?"))
+    private val messages = listOf(ChatMessage(ChatRole.USER, "Which?"))
 
     @Test
-    fun `a JSON question is written under its schema at temperature 0 unless the asker names another`() =
-        runTest {
-            val first = ModelQuestion.jsonOf(
-                llmEngine = engine,
-                messages = messages,
-                maxTokens = 9,
-                schema = "{}"
-            )
+    fun `a JSON question is written under its schema at temperature 0 unless the asker names another`() = runTest {
+        val first = ModelQuestion.jsonOf(
+            engine,
+            messages,
+            9,
+            "{}"
+        )
 
-            val second = ModelQuestion.jsonOf(
-                llmEngine = engine,
-                messages = messages,
-                maxTokens = 9,
-                schema = "{}",
-                temperature = 0.7f
-            )
+        val second = ModelQuestion.jsonOf(
+            engine,
+            messages,
+            9,
+            "{}",
+            0.7f
+        )
 
-            assertEquals(expected = "{\"a\": 1}", actual = first)
-            assertEquals(expected = "{\"a\": 1}", actual = second)
+        assertEquals("{\"a\": 1}", first)
+        assertEquals("{\"a\": 1}", second)
 
-            assertEquals(
-                expected = listOf(
-                    GenerationOptions(maxTokens = 9, temperature = 0f, jsonSchema = "{}"),
-                    GenerationOptions(maxTokens = 9, temperature = 0.7f, jsonSchema = "{}")
-                ),
-                actual = engine.options
-            )
-        }
+        assertEquals(
+            listOf(
+                GenerationOptions(9, 0f, jsonSchema = "{}"),
+                GenerationOptions(9, 0.7f, jsonSchema = "{}")
+            ),
+            engine.options
+        )
+    }
 
     @Test
     fun `a failed model is null to the asker, and its reason to one that tells why`() = runTest {
         engine.failure = LlmError.NoModel
 
         assertNull(
-            actual = ModelQuestion.replyOf(
-                llmEngine = engine,
-                messages = messages,
-                options = GenerationOptions()
+            ModelQuestion.replyOf(
+                engine,
+                messages,
+                GenerationOptions()
             )
         )
 
         assertEquals(
-            expected = Outcome.Failure(error = LlmError.NoModel),
-            actual = ModelQuestion.outcomeOf(
-                llmEngine = engine,
-                messages = messages,
-                options = GenerationOptions()
+            Outcome.Failure(LlmError.NoModel),
+            ModelQuestion.outcomeOf(
+                engine,
+                messages,
+                GenerationOptions()
             )
         )
     }

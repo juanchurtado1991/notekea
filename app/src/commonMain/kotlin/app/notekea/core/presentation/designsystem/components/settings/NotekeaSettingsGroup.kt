@@ -38,36 +38,36 @@ fun NotekeaSettingsGroup(
     val colors = MaterialTheme.colorScheme
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         header?.let {
             Text(
-                text = it,
-                modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
+                it,
+                Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.onSurfaceVariant
             )
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            color = colors.surface,
+            Modifier.fillMaxWidth(),
+            MaterialTheme.shapes.medium,
+            colors.surface,
             border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = colors.outlineVariant
+                NotekeaDimensions.BorderWidth,
+                colors.outlineVariant
             )
         ) {
             Column {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) {
                         Box(
-                            modifier = Modifier
+                            Modifier
                                 .padding(start = NotekeaDimensions.SpacingM)
                                 .fillMaxWidth()
                                 .height(height = NotekeaDimensions.BorderWidth)
-                                .background(color = colors.outlineVariant)
+                                .background(colors.outlineVariant)
                         )
                     }
 
@@ -78,8 +78,8 @@ fun NotekeaSettingsGroup(
 
         footnote?.let {
             Text(
-                text = it,
-                modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
+                it,
+                Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant
             )
@@ -92,18 +92,18 @@ fun NotekeaSettingsGroup(
 private fun NotekeaSettingsGroupPreview() {
     NotekeaPreviewThemes {
         NotekeaSettingsGroup(
-            rows = listOf(
+            listOf(
                 {
-                    NotekeaSettingsRow(label = "Language") { Text(text = "Español") }
+                    NotekeaSettingsRow("Language") { Text("Español") }
                 },
                 {
                     NotekeaSettingsRow(
-                        label = "Open the last vault at startup",
+                        "Open the last vault at startup",
                         detail = "Or the welcome screen"
                     )
                 }
             ),
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
             footnote = "System follows your computer's language."
         )
     }

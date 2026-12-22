@@ -9,12 +9,11 @@ import com.testbuddy.SuiteBuilder
  * a proposal ended, and knows it when asked. By hand: it needs the model and the app closed in the middle.
  */
 internal fun SuiteBuilder.chatReopenedCases() {
-    manual(id = "3.3-15", reason = ManualReason.COSTLY) {
+    manual("3.3-15", ManualReason.COSTLY) {
         prepare(PLAYGROUND)
-        title(text = "El chat reabierto muestra lo que buscó y propuso, y lo recuerda")
+        title("El chat reabierto muestra lo que buscó y propuso, y lo recuerda")
 
         steps(
-            text =
             "1. Con un modelo de chat, pide: haz una nota con una tabla de mis " +
                 "recetas.\n2. Cuando aparezca la tarjeta, haz clic en Cancelar.\n3. Pregunta " +
                 "otra cosa y, mientras responde, cierra Notekea.\n4. Abre Notekea y el chat " +
@@ -22,7 +21,6 @@ internal fun SuiteBuilder.chatReopenedCases() {
         )
 
         expected(
-            text =
             "Al reabrir, la primera petición muestra sus pasos (lo que buscó y leyó) y la " +
                 "línea Cancelado. No se cambió nada, en lugar de la tarjeta. La pregunta que " +
                 "se cortó al cerrar está en el chat, marcada Detenida. La última respuesta " +

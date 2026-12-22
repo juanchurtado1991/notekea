@@ -20,8 +20,8 @@ import kotlin.test.assertEquals
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class BookmarksOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
-    private val appData = createTempDirectory(prefix = TEMP_PREFIX)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
+    private val appData = createTempDirectory(TEMP_PREFIX)
 
     @AfterTest
     fun tearDown() {
@@ -30,23 +30,21 @@ class BookmarksOnDiskTest {
 
     @Test
     fun `the bookmarks of one run are back in the next, in their order`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val bookmarks = Bookmarks(
-            paths = listOf(
+            listOf(
                 "Recipes/Café con leche.md",
                 "Projects",
                 "attachments/Arepas plate.png",
                 "Notes with spaces.md"
-            )
-                .map { RelativePath(value = it) }
+            ).map { RelativePath(it) }
         )
 
-        store().write(vaultPath = VAULT, bookmarks = bookmarks)
+        store().write(VAULT, bookmarks)
 
         assertEquals(
-            expected = bookmarks to listOf("settings.properties"),
-            actual =
+            bookmarks to listOf("settings.properties"),
             store().read(vaultPath = VAULT) to
                 appData.listDirectoryEntries().map { it.fileName.toString() }
         )
@@ -54,8 +52,8 @@ class BookmarksOnDiskTest {
 
     /** A store over the settings file as a new run of the app opens it. */
     private fun store(): SettingsBookmarkStore = SettingsBookmarkStore(
-        settings = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create(),
-        dispatchers = dispatchers
+        PropertiesFileSettingsFactory(appData.toString()).create(),
+        dispatchers
     )
 
     companion object {

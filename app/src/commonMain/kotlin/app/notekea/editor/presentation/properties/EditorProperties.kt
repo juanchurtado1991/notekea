@@ -44,11 +44,11 @@ internal class EditorProperties(
     fun onIntent(intent: PropertyIntent) {
         when (intent) {
             is PropertyIntent.OnStatusAdd -> {
-                addStatus(intent = intent)
+                addStatus(intent)
             }
 
             PropertyIntent.OnCustomSettings -> {
-                host.emit(effect = EditorEffect.OpenPropertySettings)
+                host.emit(EditorEffect.OpenPropertySettings)
             }
 
             PropertyIntent.OnSourceToggle -> {
@@ -56,12 +56,12 @@ internal class EditorProperties(
             }
 
             is PropertyIntent.OnSourceEdit -> {
-                editSourceLater(intent = intent)
+                editSourceLater(intent)
             }
 
             else -> {
                 cancelSourceEdit()
-                saving.runSave { edit(intent = intent) }
+                saving.runSave { edit(intent) }
             }
         }
     }
@@ -75,7 +75,7 @@ internal class EditorProperties(
         sourceJob = null
         val intent = pendingSource ?: return
         if (host.state.value.isSaveBlocked) return
-        edit(intent = intent)
+        edit(intent)
         val isWritten = !host.state.value.isSaveBlocked && host.state.value.saveError == null
         // A write that failed or met an outside change leaves the YAML pending, to be written or kept later.
         if (isWritten) pendingSource = null
@@ -121,7 +121,7 @@ internal class EditorProperties(
             }
         }
 
-        saving.runSave { edit(intent = intent.copy(status = status)) }
+        saving.runSave { edit(intent.copy(status = status)) }
     }
 
     /** Typed YAML is written once typing pauses, like the note's text; the next keystroke waits again. */
@@ -130,7 +130,7 @@ internal class EditorProperties(
         pendingSource = intent
 
         sourceJob = host.launch {
-            delay(duration = EditorViewModel.AUTOSAVE_DELAY)
+            delay(EditorViewModel.AUTOSAVE_DELAY)
             sourceJob = null
             saving.alone { writePendingSource() }
         }
@@ -149,8 +149,7 @@ internal class EditorProperties(
 
         if (sourcePathOf(intent = intent).let { it != null && it != path }) return
 
-        val lineBreak =
-            if (document.usesCrLf) StringPatterns.WINDOWS_NEW_LINE else StringPatterns.NEW_LINE
+        val lineBreak = if (document.usesCrLf) StringPatterns.WINDOWS_NEW_LINE else StringPatterns.NEW_LINE
 
         val header = propertyEditing.headerAfter(
             intent,
@@ -164,10 +163,10 @@ internal class EditorProperties(
         if (header == null || header == document.header) return
 
         saving.write(
-            path = path,
-            document = document.copy(
-                header = header,
-                body = host.buffer.text.toString()
+            path,
+            document.copy(
+                header,
+                host.buffer.text.toString()
             )
         )
     }

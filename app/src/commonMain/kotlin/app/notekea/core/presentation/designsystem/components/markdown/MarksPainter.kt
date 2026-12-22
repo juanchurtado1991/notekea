@@ -35,11 +35,11 @@ internal class MarksPainter(private val marks: TextMarks) : ExtendedSpanPainter(
         return SpanDrawInstructions {
             marks.rangesIn(text).forEach {
                 drawPath(
-                    path = layoutResult.getPathForRange(
-                        start = it.first,
-                        end = it.last + 1
+                    layoutResult.getPathForRange(
+                        it.first,
+                        it.last + 1
                     ),
-                    color = marks.color
+                    marks.color
                 )
             }
         }

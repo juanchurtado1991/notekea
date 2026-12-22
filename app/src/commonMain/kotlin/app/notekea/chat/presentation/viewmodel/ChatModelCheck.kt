@@ -19,7 +19,7 @@ internal class ChatModelCheck(
             }
 
             is Outcome.Failure -> {
-                ModelReadiness.of(error = ready.error)
+                ModelReadiness.of(ready.error)
             }
         }
 
@@ -29,7 +29,7 @@ internal class ChatModelCheck(
     /** What a failed answer says of the model, when it is the model's failure. */
     fun noteOf(error: ChatError) {
         val model = (error as? ChatError.Model)?.error ?: return
-        host.reduce { it.copy(model = ModelReadiness.of(error = model)) }
+        host.reduce { it.copy(model = ModelReadiness.of(model)) }
     }
 
     /**

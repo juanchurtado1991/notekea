@@ -23,10 +23,10 @@ internal object OfferedTools {
 
     // The first call of a turn routed to the web's work, with no page it may read.
     private fun isSearchFirst(state: TurnState): Boolean {
-        val isPageless = UnreadPage.pagesOf(state = state).isEmpty()
+        val isPageless = UnreadPage.pagesOf(state).isEmpty()
 
         return state.kind == WorkKind.WEB &&
-            isFirst(state = state) &&
+            isFirst(state) &&
             isPageless
     }
 
@@ -39,7 +39,7 @@ internal object OfferedTools {
         val asking = state
             .tools
             .only(name = AskUserTool.NAME)
-            .takeIf { UnsettledEnd.mustAsk(state = state) }
+            .takeIf { UnsettledEnd.mustAsk(state) }
 
         if (asking != null) return asking
 
@@ -48,7 +48,7 @@ internal object OfferedTools {
         val searching = state
             .tools
             .only(name = WebSearchTool.NAME)
-            .takeIf { isSearchFirst(state = state) }
+            .takeIf { isSearchFirst(state) }
 
         if (searching != null) return searching
 
@@ -57,7 +57,7 @@ internal object OfferedTools {
             .tools
             .only(name = ChangeTools.clip.name)
             .takeIf {
-                isFirst(state = state) && KeptPage.isAsked(state = state)
+                isFirst(state) && KeptPage.isAsked(state)
             }
 
         if (clipping != null) return clipping
@@ -66,14 +66,16 @@ internal object OfferedTools {
         val again = state
             .repeated
             .lastOrNull()
-            ?.substringBefore(delimiter = ':')
+            ?.substringBefore(':')
             ?.takeIf {
-                state.found.lastOrNull()?.text?.contains(other = AGAIN) == true
+                state.found
+                    .lastOrNull()
+                    ?.text
+                    ?.contains(other = AGAIN) == true
             }
 
         // Recall is offered once something is no longer shown: before, there is nothing to ask back.
-        val looking =
-            if (state.hidden.isEmpty()) state.tools.without(name = RecallTool.NAME) else state.tools
+        val looking = if (state.hidden.isEmpty()) state.tools.without(RecallTool.NAME) else state.tools
 
         val offered = when {
             state.mustStop -> state.tools.ends()

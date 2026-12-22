@@ -7,11 +7,11 @@ internal object CardWords {
     /** The words of [text], folded; a number with decimals ("3,5") one word when [isDecimalWhole]. */
     fun of(text: String, isDecimalWhole: Boolean = false): List<String> = if (isDecimalWhole) {
         DECIMAL
-            .findAll(input = TextFolder.fold(text = text))
+            .findAll(input = TextFolder.fold(text))
             .map { it.value }
             .toList()
     } else {
-        TextFolder.words(text = text)
+        TextFolder.words(text)
     }
 
     /**
@@ -19,7 +19,7 @@ internal object CardWords {
      * name nothing. A text of short words only, "Ana", is named by all of them.
      */
     fun namingOf(text: String): List<String> {
-        val words = of(text = text)
+        val words = of(text)
 
         val naming = words.filter { word ->
             word.length >= NAMING || word.any { it.isDigit() }
@@ -29,13 +29,12 @@ internal object CardWords {
     }
 
     /** Whether [text] writes [word], or a form of it. */
-    fun writes(text: String, word: String): Boolean =
-        of(text = text).any { isFormOf(one = it, other = word) }
+    fun writes(text: String, word: String): Boolean = of(text = text).any { isFormOf(it, word) }
 
     // Two forms of one word share their start and differ only in their ending, two letters at most: "entregado" is
     // "entregada" and "vendidos" is "vendido"; "contrato" is not "contraseña".
     private fun isFormOf(one: String, other: String): Boolean {
-        val shared = one.commonPrefixWith(other = other).length
+        val shared = one.commonPrefixWith(other).length
         val isEnding = one.length - shared <= ENDING && other.length - shared <= ENDING
         return one == other || (shared >= STEM && isEnding)
     }
@@ -43,5 +42,5 @@ internal object CardWords {
     private const val NAMING = 4
     private const val STEM = 5
     private const val ENDING = 2
-    private val DECIMAL = Regex(pattern = "${CardPatterns.WORD.pattern}(?:[.,][\\p{N}]+)*")
+    private val DECIMAL = Regex("${CardPatterns.WORD.pattern}(?:[.,][\\p{N}]+)*")
 }

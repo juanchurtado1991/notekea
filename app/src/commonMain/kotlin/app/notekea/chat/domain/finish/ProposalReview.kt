@@ -26,10 +26,10 @@ internal class ProposalReview(
      * any was taken out.
      */
     suspend fun review(state: TurnState, found: List<String>): Boolean {
-        val notes = notesOf(state = state)
+        val notes = notesOf(state)
         if (notes.size !in MANY..MOST) return false
 
-        val marks = marksOf(notes = notes, state = state, found = found) ?: return false
+        val marks = marksOf(notes, state, found) ?: return false
 
         val unasked = notes.filterIndexed { at, _ ->
             marks["$ID${at + 1}"] == FramePrompts.NO
@@ -39,7 +39,7 @@ internal class ProposalReview(
         val saysNothing = unasked.isEmpty() || unasked.size == notes.size
         if (saysNothing) return false
 
-        val dropped = unasked.map { noteOf(name = it, state = state) }.toSet()
+        val dropped = unasked.map { noteOf(it, state) }.toSet()
 
         state.turn.work.drop {
             noteOf(name = it, state = state) in dropped
@@ -54,27 +54,27 @@ internal class ProposalReview(
         found: List<String>
     ): Map<String, String>? {
         val listed = notes
-            .mapIndexed { at, name -> "$ID${at + 1} $name: ${heldBy(name = name, state = state)}" }
-            .joinToString(separator = "\n")
+            .mapIndexed { at, name -> "$ID${at + 1} $name: ${heldBy(name, state)}" }
+            .joinToString("\n")
 
         val ids = notes.indices.map { "\"$ID${it + 1}\"" }
         val mark = "{\"enum\":[\"${FramePrompts.YES}\",\"${FramePrompts.NO}\"]}"
 
         return ModelQuestion.fieldsOf(
-            llmEngine = llmEngine,
-            modelJson = modelJson,
-            messages = listOf(
-                ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
+            llmEngine,
+            modelJson,
+            listOf(
+                ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
                 ChatMessage(
-                    role = ChatRole.USER,
-                    text = "What was found:\n${found.joinToString(separator = "\n\n")}\n\n" +
+                    ChatRole.USER,
+                    "What was found:\n${found.joinToString("\n\n")}\n\n" +
                         "Request: ${state.task}\n\nNotes:\n$listed"
                 )
             ),
-            maxTokens = TOKENS + MARK_TOKENS * notes.size,
-            schema = "{\"type\":\"object\",\"properties\":{" +
-                ids.joinToString(separator = ",") { "$it:$mark" } +
-                "},\"required\":[${ids.joinToString(separator = ",")}]}"
+            TOKENS + MARK_TOKENS * notes.size,
+            "{\"type\":\"object\",\"properties\":{" +
+                ids.joinToString(",") { "$it:$mark" } +
+                "},\"required\":[${ids.joinToString(",")}]}"
         )
     }
 
@@ -87,22 +87,20 @@ internal class ProposalReview(
         .filter { it.kind != ActionKind.WRITE_FROM_NOTES }
         .flatMap {
             it.notes + listOfNotNull(it[ActionField.NOTE])
-        }
-        .distinctBy { noteOf(name = it, state = state) }
+        }.distinctBy { noteOf(it, state) }
 
     // The note [name] names, by its path; a new note, not in the vault yet, by its name.
-    private fun noteOf(name: String, state: TurnState): String =
-        state.turn.noteNamed(name = name)?.value ?: name
+    private fun noteOf(name: String, state: TurnState): String = state.turn.noteNamed(name)?.value ?: name
 
     // Its properties, tags and open tasks, then what it says: what a condition of the task is checked on.
     private fun heldBy(name: String, state: TurnState): String {
-        val path = state.turn.noteNamed(name = name)
+        val path = state.turn.noteNamed(name)
 
         val note = state.turn.notes.firstOrNull {
             it.file.path == path
         } ?: return "not in the vault"
 
-        val properties = NoteProperties.of(note = note)
+        val properties = NoteProperties.of(note)
 
         val open = note.metadata.tasks.count { !it.isDone }
 

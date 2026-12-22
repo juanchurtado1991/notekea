@@ -36,8 +36,8 @@ import kotlin.test.assertTrue
 class RetrievalEvalRealModelTest {
     private val dispatchers = JvmAppDispatchers()
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty(MODEL_PROPERTY),
-        nativeFolder = Files.createTempDirectory("notekea-natives").toString()
+        System.getProperty(MODEL_PROPERTY),
+        Files.createTempDirectory("notekea-natives").toString()
     )
 
     @AfterTest
@@ -48,14 +48,14 @@ class RetrievalEvalRealModelTest {
         val questions = RetrievalEvalSet.read().questions
 
         val measured = questions.groupBy { it.vault }.map { (vault, asked) ->
-            measure(vault = vault, asked = asked)
+            measure(vault, asked)
         }
 
         File(REPORT).run {
             parentFile.mkdirs()
 
             writeText(
-                text = measured.joinToString(separator = "\n\n") { it.report() } + "\n"
+                measured.joinToString(separator = "\n\n") { it.report() } + "\n"
             )
         }
 
@@ -65,44 +65,43 @@ class RetrievalEvalRealModelTest {
             val baseline = BASELINES.getValue(result.vault)
 
             assertTrue(
-                actual = result.recall >= baseline,
-                message = "${result.vault}: ${result.recall} < $baseline"
+                result.recall >= baseline,
+                "${result.vault}: ${result.recall} < $baseline"
             )
         }
     }
 
     private suspend fun measure(vault: String, asked: List<RetrievalQuestion>): RetrievalMeasure {
-        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
+        val indexed = EvalVault.of(vault, embedder, dispatchers)
 
         val cache = NoteTextCache(
-            contentStore = indexed.store
+            indexed.store
         )
 
         val stripper = MarkdownLineStripper()
 
         val search = SearchPassagesUseCase(
-            textEmbedder = embedder,
-            vectorIndex = indexed.index,
-            noteTextCache = cache,
-            markdownLineStripper = stripper,
-            searchNoteContent = SearchNoteContentUseCase(
-                noteTextCache = cache,
-                naturalNameComparator = NaturalNameComparator(),
-                markdownLineStripper = stripper,
-                dispatchers = dispatchers
+            embedder,
+            indexed.index,
+            cache,
+            stripper,
+            SearchNoteContentUseCase(
+                cache,
+                NaturalNameComparator(),
+                stripper,
+                dispatchers
             )
         )
 
         val missed = asked.filterNot { question ->
-            val found =
-                (search(indexed.path, indexed.notes, question.question) as Outcome.Success).value
+            val found = (search(indexed.path, indexed.notes, question.question) as Outcome.Success).value
 
             found.take(n = RECALL_AT).any {
                 it.note.file.path.value in question.notes
             }
         }
 
-        return RetrievalMeasure(vault = vault, asked = asked.size, missed = missed)
+        return RetrievalMeasure(vault, asked.size, missed)
     }
 
     private companion object {

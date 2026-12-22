@@ -36,10 +36,11 @@ val jvmCoreNotesModule = module {
     // The search indexes, one per vault, in the app data's `index` folder: never inside a vault.
     single<VectorIndex> {
         LuceneVectorIndex(
-            indexRoot = Path.of(
-                get<PlatformConventions>().appDataDirectory,
-                INDEX_FOLDER
-            ).toString(),
+            indexRoot = Path
+                .of(
+                    get<PlatformConventions>().appDataDirectory,
+                    INDEX_FOLDER
+                ).toString(),
             dispatchers = get()
         )
     }

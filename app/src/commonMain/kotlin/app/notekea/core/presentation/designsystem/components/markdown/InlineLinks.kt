@@ -22,12 +22,12 @@ object InlineLinks {
         if (child.type != MarkdownElementTypes.INLINE_LINK) return false
 
         val destination = child
-            .findChildOfType(type = MarkdownElementTypes.LINK_DESTINATION)
+            .findChildOfType(MarkdownElementTypes.LINK_DESTINATION)
             ?.getTextInNode(allFileText = content)
             ?.toString()
             .orEmpty()
 
-        if (!destination.startsWith(prefix = PREFIX)) return false
+        if (!destination.startsWith(PREFIX)) return false
 
         val text = child
             .findChildOfType(type = MarkdownElementTypes.LINK_TEXT)
@@ -35,11 +35,11 @@ object InlineLinks {
             ?.toString()
             .orEmpty()
             .removeSurrounding(prefix = "[", suffix = "]")
-            .replace(oldValue = "\\", newValue = "")
+            .replace("\\", "")
 
         builder.appendInlineContent(
-            id = destination.removePrefix(prefix = PREFIX),
-            alternateText = text.ifEmpty { " " }
+            destination.removePrefix(PREFIX),
+            text.ifEmpty { " " }
         )
 
         return true

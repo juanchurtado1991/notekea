@@ -11,10 +11,10 @@ import co.touchlab.kermit.Severity
  */
 class PreferencesViewModel(
     private val store: AppPreferencesStore
-) : BaseViewModel<AppPreferences, PreferencesIntent, Nothing>(initialState = AppPreferences()) {
+) : BaseViewModel<AppPreferences, PreferencesIntent, Nothing>(AppPreferences()) {
 
     init {
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             store.observe().collect { saved ->
                 reduce { saved }
             }
@@ -24,7 +24,7 @@ class PreferencesViewModel(
     override fun handleIntent(intent: PreferencesIntent) {
         when (intent) {
             is PreferencesIntent.OnLanguageChoose -> {
-                save { it.copy(language = intent.language) }
+                save { it.copy(intent.language) }
             }
 
             PreferencesIntent.OnOpenLastVaultToggle -> {
@@ -54,9 +54,9 @@ class PreferencesViewModel(
         reduce { changed }
 
         launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) { store.save(preferences = changed) }
+            FAILED_MESSAGE,
+            Severity.Warn
+        ) { store.save(changed) }
     }
 
     private companion object {

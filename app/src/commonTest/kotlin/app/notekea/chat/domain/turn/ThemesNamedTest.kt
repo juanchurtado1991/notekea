@@ -21,10 +21,10 @@ import kotlin.test.assertEquals
  */
 class ThemesNamedTest {
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WRITE to listOf(AnswerTool()),
             WorkKind.APP to ShowTools.of(setTheme = { true }) + AnswerTool()
         )
@@ -33,12 +33,12 @@ class ThemesNamedTest {
     @Test
     fun `the themes are named to the work that sets one, never to a note's`() = runTest {
         val named = listOf("write", "app").map { work ->
-            "Themes: sky" in promptOf(work = work)
+            "Themes: sky" in promptOf(work)
         }
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = named
+            listOf(false, true),
+            named
         )
     }
 
@@ -49,24 +49,24 @@ class ThemesNamedTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Done."}"""
+                asked.startsWith("You say how a request") -> """{"work":"$work","skill":"none"}"""
+                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Done."}"""
                 else -> "no"
             }
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            task = "crea una carpeta",
-            vaultPath = VAULT,
-            notes = emptyList(),
-            context = ActionContext(
-                today = "2026-12-07",
+            "crea una carpeta",
+            VAULT,
+            emptyList(),
+            ActionContext(
+                "2026-12-07",
                 themes = listOf("sky", "harbor")
             ),
-            openNote = null
+            null
         ).toList()
 
-        val prompt = engine.generated.first { it.first().text.startsWith(prefix = CALLS) }
+        val prompt = engine.generated.first { it.first().text.startsWith(CALLS) }
         return prompt.last().text
     }
 

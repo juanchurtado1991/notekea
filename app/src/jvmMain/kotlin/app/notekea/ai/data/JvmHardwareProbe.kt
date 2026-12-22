@@ -34,9 +34,9 @@ class JvmHardwareProbe(
             val bean = ManagementFactory.getOperatingSystemMXBean() as OperatingSystemMXBean
 
             Hardware(
-                memoryGb = installedGb(visibleBytes = bean.totalMemorySize),
-                videoMemoryGb = videoMemoryGb(),
-                sharesMemoryWithGpu = operatingSystem == OperatingSystem.MACOS
+                installedGb(bean.totalMemorySize),
+                videoMemoryGb(),
+                operatingSystem == OperatingSystem.MACOS
             )
         }.also { probed = it }
     }
@@ -52,7 +52,7 @@ class JvmHardwareProbe(
         ?.lines()
         ?.mapNotNull { it.trim().toLongOrNull() }
         ?.maxOrNull()
-        ?.let { mebibytes -> roundedGb(bytes = mebibytes * MEBIBYTE) }
+        ?.let { mebibytes -> roundedGb(mebibytes * MEBIBYTE) }
 
     private fun amdGb(): Int? = runCatching {
         drmFolder
@@ -61,9 +61,8 @@ class JvmHardwareProbe(
             .filter { Files.isRegularFile(it) }
             .mapNotNull { Files.readString(it).trim().toLongOrNull() }
             .maxOrNull()
-    }
-        .getOrNull()
-        ?.let { roundedGb(bytes = it) }
+    }.getOrNull()
+        ?.let { roundedGb(it) }
         ?.takeIf { it > 0 }
 
     private fun roundedGb(bytes: Long): Int = Math.round(bytes.toDouble() / GIBIBYTE).toInt()
@@ -74,8 +73,7 @@ class JvmHardwareProbe(
         private const val DRM_FOLDER = "/sys/class/drm"
         private const val GIBIBYTE = 1073741824.0
         private const val MEBIBYTE = 1048576L
-        private val NVIDIA_QUERY =
-            listOf("nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits")
+        private val NVIDIA_QUERY = listOf("nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits")
         private val USUAL_SIZES_GB = listOf(4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128)
 
         /** The usual RAM size at or above [visibleBytes], or the gibibytes rounded up past the largest one. */

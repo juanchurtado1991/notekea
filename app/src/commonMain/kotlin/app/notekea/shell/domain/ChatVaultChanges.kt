@@ -14,7 +14,7 @@ class ChatVaultChanges {
     val changes: SharedFlow<ChatVaultChange> = reported.asSharedFlow()
 
     suspend fun report(change: ChatVaultChange) {
-        reported.emit(value = change)
+        reported.emit(change)
     }
 
     private companion object {

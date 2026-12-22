@@ -11,12 +11,12 @@ class OutlineFinderTest {
         val text = "# Arepas\n\nIntro\n## **Dough** and [[Fillings|fillings]]\n### 1. Mix ###\n"
 
         assertEquals(
-            expected = listOf(
-                OutlineHeading(level = 1, text = "Arepas", offset = 0, depth = 0),
-                OutlineHeading(level = 2, text = "Dough and fillings", offset = 16, depth = 1),
-                OutlineHeading(level = 3, text = "1. Mix", offset = 55, depth = 2)
+            listOf(
+                OutlineHeading(1, "Arepas", 0, 0),
+                OutlineHeading(2, "Dough and fillings", 16, 1),
+                OutlineHeading(3, "1. Mix", 55, 2)
             ),
-            actual = finder.headings(text = text)
+            finder.headings(text)
         )
     }
 
@@ -25,29 +25,28 @@ class OutlineFinderTest {
         val text = "### Notes\n# Title\n### Skipped a level\n## Section\n#### Deep\n# Next"
 
         assertEquals(
-            expected = listOf(0, 0, 1, 1, 2, 0),
-            actual = finder.headings(text = text).map { it.depth }
+            listOf(0, 0, 1, 1, 2, 0),
+            finder.headings(text = text).map { it.depth }
         )
     }
 
     @Test
     fun `code blocks, tags, empty headings and seven marks are not headings`() {
-        val text =
-            "```\n# not a heading\n```\n#tag\n#\n## \n####### seven\n~~~~\n# still code\n~~~\n~~~~\n## After"
+        val text = "```\n# not a heading\n```\n#tag\n#\n## \n####### seven\n~~~~\n# still code\n~~~\n~~~~\n## After"
 
         assertEquals(
-            expected = listOf("After"),
-            actual = finder.headings(text = text).map { it.text }
+            listOf("After"),
+            finder.headings(text = text).map { it.text }
         )
     }
 
     @Test
     fun `windows line endings are read like the others`() {
         assertEquals(
-            expected = listOf(
-                OutlineHeading(level = 2, text = "Dairy", offset = 7, depth = 0)
+            listOf(
+                OutlineHeading(2, "Dairy", 7, 0)
             ),
-            actual = finder.headings(text = "Intro\r\n## Dairy\r\nCheese")
+            finder.headings("Intro\r\n## Dairy\r\nCheese")
         )
     }
 }

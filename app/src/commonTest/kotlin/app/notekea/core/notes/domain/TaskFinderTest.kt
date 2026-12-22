@@ -9,17 +9,16 @@ class TaskFinderTest {
 
     @Test
     fun `tasks are found in every kind of list, quotes included, checked or not`() {
-        val text =
-            "- [ ] Buy flour\n* [x] Soak beans\n+ [X] Done\n1. [ ] First\n  - [ ] Nested\n> - [ ] In a quote\n"
+        val text = "- [ ] Buy flour\n* [x] Soak beans\n+ [X] Done\n1. [ ] First\n  - [ ] Nested\n> - [ ] In a quote\n"
 
         assertEquals(
-            expected = listOf(false, true, true, false, false, false),
-            actual = finder.tasks(text = text).map { it.isDone }
+            listOf(false, true, true, false, false, false),
+            finder.tasks(text = text).map { it.isDone }
         )
 
         assertEquals(
-            expected = List(size = 6) { '[' },
-            actual = finder.tasks(text = text).map {
+            List(6) { '[' },
+            finder.tasks(text = text).map {
                 text[it.stateIndex - 1]
             }
         )
@@ -27,12 +26,11 @@ class TaskFinderTest {
 
     @Test
     fun `brackets that are not a task, and tasks in code, are left alone`() {
-        val text =
-            "[ ] Not a list item\n- [link](url)\n- [ ]no space\n```\n- [ ] In code\n```\n- [ ] Real\n"
+        val text = "[ ] Not a list item\n- [link](url)\n- [ ]no space\n```\n- [ ] In code\n```\n- [ ] Real\n"
 
         assertEquals(
-            expected = listOf(text.indexOf(string = "- [ ] Real") + 3),
-            actual = finder.tasks(text = text).map { it.stateIndex }
+            listOf(text.indexOf(string = "- [ ] Real") + 3),
+            finder.tasks(text = text).map { it.stateIndex }
         )
     }
 
@@ -41,9 +39,9 @@ class TaskFinderTest {
         val text = "Intro\n- [ ] Buy flour\n- [x] Soak beans"
 
         assertEquals(
-            expected = listOf(null, 'x', ' '),
-            actual = listOf(2, text.indexOf(string = "flour"), text.length).map { offset ->
-                finder.taskAt(text = text, offset = offset)?.toggledState
+            listOf(null, 'x', ' '),
+            listOf(2, text.indexOf("flour"), text.length).map { offset ->
+                finder.taskAt(text, offset)?.toggledState
             }
         )
     }
@@ -53,8 +51,8 @@ class TaskFinderTest {
         val text = "````\n```\n- [ ] inside\n````\n- [ ] outside"
 
         assertEquals(
-            expected = listOf(text.lastIndexOf(string = "[ ]") + 1),
-            actual = finder.tasks(text = text).map { it.stateIndex }
+            listOf(text.lastIndexOf(string = "[ ]") + 1),
+            finder.tasks(text = text).map { it.stateIndex }
         )
     }
 }

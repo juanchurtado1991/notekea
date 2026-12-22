@@ -55,7 +55,7 @@ internal fun PropertiesView(
     val content = state.properties
 
     // The source stays while it is being typed in, even once its YAML is valid, empty or saved: it never vanishes.
-    var isEditingSource by remember(state.notePath) { mutableStateOf(value = false) }
+    var isEditingSource by remember(state.notePath) { mutableStateOf(false) }
 
     val isHidden =
         content == FrontmatterContent.None &&
@@ -72,11 +72,11 @@ internal fun PropertiesView(
             isEditingSource
 
     if (isSourceVisible) {
-        Column(modifier = modifier.fillMaxWidth()) {
-            SourceHeader(state = state, isEditingSource = isEditingSource, onIntent = onIntent)
+        Column(modifier.fillMaxWidth()) {
+            SourceHeader(state, isEditingSource, onIntent)
 
             PropertiesSource(
-                state = state,
+                state,
                 invalidLine = (content as? FrontmatterContent.Invalid)?.line,
                 onEditingChange = { isEditingSource = it },
                 onIntent = onIntent
@@ -90,28 +90,28 @@ internal fun PropertiesView(
     val keys = properties.map(NoteProperty::key)
 
     FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        itemVerticalAlignment = Alignment.CenterVertically
+        modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         // Keyed by name, so an open chip stays with its property when another is added or removed.
         properties.forEach {
             key(it.key) {
                 PropertyChip(
-                    property = it,
-                    keys = keys,
-                    statuses = state.statuses,
-                    onIntent = onIntent,
-                    today = state.today
+                    it,
+                    keys,
+                    state.statuses,
+                    onIntent,
+                    state.today
                 )
             }
         }
 
         AddPropertyRow(
-            choices = state.propertyChoices,
-            onIntent = onIntent,
-            onSourceShow = { onIntent(PropertyIntent.OnSourceToggle) }
+            state.propertyChoices,
+            onIntent,
+            { onIntent(PropertyIntent.OnSourceToggle) }
         )
     }
 }
@@ -129,12 +129,12 @@ private fun SourceHeader(
     val focusManager = LocalFocusManager.current
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(resource = Res.string.properties_title),
-            modifier = Modifier.weight(weight = 1f),
+            stringResource(Res.string.properties_title),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -145,7 +145,7 @@ private fun SourceHeader(
         }
 
         if (state.properties !is FrontmatterContent.Invalid) {
-            SourceToggle(onToggle = { toggleSource() })
+            SourceToggle({ toggleSource() })
         }
     }
 }
@@ -153,9 +153,9 @@ private fun SourceHeader(
 @Composable
 private fun SourceToggle(onToggle: () -> Unit) {
     NotekeaIconButton(
-        icon = NotekeaIcons.Properties,
-        label = stringResource(resource = Res.string.properties_show_form),
-        onClick = onToggle,
+        NotekeaIcons.Properties,
+        stringResource(Res.string.properties_show_form),
+        onToggle,
         takesFocus = false
     )
 }
@@ -164,13 +164,13 @@ private fun SourceToggle(onToggle: () -> Unit) {
 @Composable
 private fun PropertiesViewPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             PropertiesView(
-                state = EditorState(
-                    notePath = EditorPreviewData.path,
+                EditorState(
+                    EditorPreviewData.path,
                     properties = EditorPreviewData.typedProperties
                 ),
-                onIntent = {}
+                {}
             )
         }
     }
@@ -180,13 +180,13 @@ private fun PropertiesViewPreview() {
 @Composable
 private fun PropertiesViewSourcePreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             PropertiesView(
-                state = EditorState(
-                    properties = FrontmatterContent.Invalid(line = 1),
+                EditorState(
+                    properties = FrontmatterContent.Invalid(1),
                     propertiesSource = SOURCE_LINE
                 ),
-                onIntent = {}
+                {}
             )
         }
     }

@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
 internal fun quoteMargins(quote: ShownQuote?): PaddingValues = when {
     quote == null -> PaddingValues()
     quote.header == null -> PaddingValues(start = NotekeaDimensions.SpacingM)
-    else -> PaddingValues(all = NotekeaDimensions.SpacingM)
+    else -> PaddingValues(NotekeaDimensions.SpacingM)
 }
 
 /**
@@ -56,38 +56,38 @@ internal fun BoxScope.QuoteBackgrounds(layout: () -> TextLayoutResult?, shown: (
     val isWhole = text.wholeQuote != null
     val margin = if (isWhole) NotekeaDimensions.SpacingM else NotekeaDimensions.SpacingS
 
-    Canvas(modifier = Modifier.matchParentSize()) {
+    Canvas(Modifier.matchParentSize()) {
         text.quotes.forEach { quote ->
-            val (top, bottom) = result.linesOf(shown = text, quote = quote)
+            val (top, bottom) = result.linesOf(text, quote)
             val kind = quote.header?.kind
 
             if (kind == null) {
                 drawRect(
-                    color = colors.outline,
-                    topLeft = Offset(
-                        x = -margin.toPx(),
-                        y = top
+                    colors.outline,
+                    Offset(
+                        -margin.toPx(),
+                        top
                     ),
-                    size = Size(
-                        width = QUOTE_BAR_DP.dp.toPx(),
-                        height = bottom - top
+                    Size(
+                        QUOTE_BAR_DP.dp.toPx(),
+                        bottom - top
                     )
                 )
             } else {
                 val above = if (isWhole) margin.toPx() else 0f
 
                 drawRoundRect(
-                    color = calloutColor(kind = kind, colors = colors)
-                        .copy(alpha = CALLOUT_BACKGROUND_ALPHA),
-                    topLeft = Offset(
-                        x = -margin.toPx(),
-                        y = top - above
+                    calloutColor(kind = kind, colors = colors)
+                        .copy(CALLOUT_BACKGROUND_ALPHA),
+                    Offset(
+                        -margin.toPx(),
+                        top - above
                     ),
-                    size = Size(
-                        width = size.width + 2 * margin.toPx(),
-                        height = bottom - top + 2 * above
+                    Size(
+                        size.width + 2 * margin.toPx(),
+                        bottom - top + 2 * above
                     ),
-                    cornerRadius = CornerRadius(x = NotekeaDimensions.ControlRadius.toPx())
+                    CornerRadius(NotekeaDimensions.ControlRadius.toPx())
                 )
             }
         }
@@ -102,12 +102,12 @@ internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownTe
 
     text.quotes.forEach { quote ->
         val header = quote.header ?: return@forEach
-        val color = calloutColor(kind = header.kind, colors = MaterialTheme.colorScheme)
-        val place = text.toShown(offset = quote.iconAt)
-        val line = result.getLineForOffset(offset = place)
+        val color = calloutColor(header.kind, MaterialTheme.colorScheme)
+        val place = text.toShown(quote.iconAt)
+        val line = result.getLineForOffset(place)
 
-        val x = result.getHorizontalPosition(offset = place, usePrimaryDirection = true)
-        val top = result.getLineTop(lineIndex = line)
+        val x = result.getHorizontalPosition(place, true)
+        val top = result.getLineTop(line)
         val height = result.getLineBottom(lineIndex = line) - top
 
         val iconTop = with(LocalDensity.current) {
@@ -115,26 +115,25 @@ internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownTe
         }
 
         Icon(
-            imageVector = calloutIcon(kind = header.kind),
-            contentDescription = null,
-            modifier = Modifier
+            calloutIcon(header.kind),
+            null,
+            Modifier
                 .offset {
                     IntOffset(
-                        x = x.roundToInt(),
-                        y = iconTop.roundToInt()
+                        x.roundToInt(),
+                        iconTop.roundToInt()
                     )
-                }
-                .size(size = NotekeaDimensions.IconSize),
-            tint = color
+                }.size(NotekeaDimensions.IconSize),
+            color
         )
 
         if (!quote.isTitled) {
             Text(
-                text = header.title,
-                modifier = Modifier.offset {
+                header.title,
+                Modifier.offset {
                     IntOffset(
-                        x = (x + TITLE_START.toPx()).roundToInt(),
-                        y = top.roundToInt()
+                        (x + TITLE_START.toPx()).roundToInt(),
+                        top.roundToInt()
                     )
                 },
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -146,18 +145,18 @@ internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownTe
 
 /** Where the lines of [quote] start and end, from the top of the text. */
 private fun TextLayoutResult.linesOf(shown: ShownText, quote: ShownQuote): Pair<Float, Float> {
-    val first = getLineForOffset(offset = shown.toShown(offset = quote.start))
-    val last = getLineForOffset(offset = shown.toShown(offset = quote.end))
-    return getLineTop(lineIndex = first) to getLineBottom(lineIndex = last)
+    val first = getLineForOffset(shown.toShown(quote.start))
+    val last = getLineForOffset(shown.toShown(quote.end))
+    return getLineTop(lineIndex = first) to getLineBottom(last)
 }
 
 @Preview
 @Composable
-private fun QuoteBackgroundsPreview() = QuotePreview(text = PREVIEW_QUOTE)
+private fun QuoteBackgroundsPreview() = QuotePreview(PREVIEW_QUOTE)
 
 @Preview
 @Composable
-private fun CalloutTitlesPreview() = QuotePreview(text = PREVIEW_CALLOUT)
+private fun CalloutTitlesPreview() = QuotePreview(PREVIEW_CALLOUT)
 
 @Composable
 private fun QuotePreview(text: String) {
@@ -165,16 +164,16 @@ private fun QuotePreview(text: String) {
 
     val page = remember {
         EditorPageState(
-            buffer = TextFieldState(initialText = text),
-            listState = listState,
-            focusRequester = FocusRequester(),
-            isSource = { false }
+            TextFieldState(text),
+            listState,
+            FocusRequester(),
+            { false }
         )
     }
 
     NotekeaPreviewThemes {
         EditorWindow(
-            page = page,
+            page,
             find = null,
             attachments = emptyList(),
             platformConventions = EditorPreviewData.platformConventions,

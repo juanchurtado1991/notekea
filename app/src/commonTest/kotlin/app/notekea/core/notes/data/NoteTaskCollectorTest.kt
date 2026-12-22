@@ -7,60 +7,61 @@ import kotlin.test.assertEquals
 
 /** The tasks a note's lines give the cache. */
 class NoteTaskCollectorTest {
-    private fun tasksOf(text: String): List<NoteTask> = NoteTaskCollector().apply {
-        text.lines().forEach { read(line = it) }
-    }.tasks
+    private fun tasksOf(text: String): List<NoteTask> = NoteTaskCollector()
+        .apply {
+            text.lines().forEach { read(it) }
+        }.tasks
 
     @Test
     fun `a task knows where it is, its heading and whether it is done`() {
         val text = "# Plan\n\n- [ ] Write\n## Later\n- [x] Ship\n"
 
-        val tasks = tasksOf(text = text)
+        val tasks = tasksOf(text)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 NoteTask(
-                    stateIndex = 11,
-                    endIndex = 19,
-                    text = "Write",
-                    isDone = false,
-                    heading = "Plan"
+                    11,
+                    19,
+                    "Write",
+                    false,
+                    "Plan"
                 ),
                 NoteTask(
-                    stateIndex = 32,
-                    endIndex = 39,
-                    text = "Ship",
-                    isDone = true,
-                    heading = "Later"
+                    32,
+                    39,
+                    "Ship",
+                    true,
+                    "Later"
                 )
             ),
-            actual = tasks
+            tasks
         )
 
         assertEquals(
-            expected = 'x',
-            actual = text[tasks.last().stateIndex]
+            'x',
+            text[tasks.last().stateIndex]
         )
     }
 
     @Test
     fun `the Tasks plugin's date wins over a date in the text, and leaves the text`() {
         val tasks = tasksOf(
-            text = "- [ ] Call 2026-01-01 📅 2026-11-02\n- [ ] Pay 2026-12-24\n- [ ] Nothing\n"
+            "- [ ] Call 2026-01-01 📅 2026-11-02\n- [ ] Pay 2026-12-24\n- [ ] Nothing\n"
         )
 
         assertEquals(
-            expected = listOf(
-                CalendarDate(year = 2026, month = 11, day = 2),
-                CalendarDate(year = 2026, month = 12, day = 24),
+            listOf(
+                CalendarDate(2026, 11, 2),
+                CalendarDate(2026, 12, 24),
                 null
             ),
-            actual = tasks.map { it.date }
+            tasks.map { it.date }
         )
 
         assertEquals(
-            expected = "Call 2026-01-01",
-            actual = tasks.first().text
+            "Call 2026-01-01",
+            tasks.first().text
         )
     }
 
@@ -68,72 +69,72 @@ class NoteTaskCollectorTest {
     @Test
     fun `the Tasks plugin's created, start, scheduled, done and cancelled dates are no due date`() {
         val tasks = tasksOf(
-            text = "- [ ] Plan ➕ 2026-01-01 🛫 2026-01-02 ⏳ 2026-01-03\n" +
+            "- [ ] Plan ➕ 2026-01-01 🛫 2026-01-02 ⏳ 2026-01-03\n" +
                 "- [x] Ship ✅ 2026-01-04\n- [ ] Drop ❌ 2026-01-05 by 2026-02-01\n"
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 null,
                 null,
-                CalendarDate(year = 2026, month = 2, day = 1)
+                CalendarDate(2026, 2, 1)
             ),
-            actual = tasks.map { it.date }
+            tasks.map { it.date }
         )
     }
 
     @Test
     fun `a date that is no date is none, and a task reads as text`() {
         val tasks = tasksOf(
-            text = "- [ ] Read [[Dune|the book]] **now** ^shopping\n- [ ] Later 2026-13-45\n"
+            "- [ ] Read [[Dune|the book]] **now** ^shopping\n- [ ] Later 2026-13-45\n"
         )
 
         assertEquals(
-            expected = listOf("Read the book now", "Later 2026-13-45"),
-            actual = tasks.map { it.text }
+            listOf("Read the book now", "Later 2026-13-45"),
+            tasks.map { it.text }
         )
 
         assertEquals(
-            expected = listOf(null, null),
-            actual = tasks.map { it.date }
+            listOf(null, null),
+            tasks.map { it.date }
         )
     }
 
     @Test
     fun `a date in a link, an address or code is no date of the task`() {
         val tasks = tasksOf(
-            text = "- [ ] See [[2026-10-24 Budget]]\n- [ ] Read [post](https://a.b/2026-10-24)\n" +
+            "- [ ] See [[2026-10-24 Budget]]\n- [ ] Read [post](https://a.b/2026-10-24)\n" +
                 "- [ ] Run `2026-10-24`\n- [ ] Visit https://a.b/2026-10-24\n"
         )
 
         assertEquals(
-            expected = listOf(null, null, null, null),
-            actual = tasks.map { it.date }
+            listOf(null, null, null, null),
+            tasks.map { it.date }
         )
     }
 
     @Test
     fun `a task in a quote or a numbered list reads as its text`() {
-        val tasks = tasksOf(text = "> - [ ] Quoted\n1. [ ] Numbered\n")
+        val tasks = tasksOf("> - [ ] Quoted\n1. [ ] Numbered\n")
 
         assertEquals(
-            expected = listOf("Quoted", "Numbered"),
-            actual = tasks.map { it.text }
+            listOf("Quoted", "Numbered"),
+            tasks.map { it.text }
         )
     }
 
     @Test
     fun `code is not a task, nor a heading`() {
-        val tasks = tasksOf(text = "# Real\n```\n# Fake\n- [ ] Code\n```\n- [ ] Text\n")
+        val tasks = tasksOf("# Real\n```\n# Fake\n- [ ] Code\n```\n- [ ] Text\n")
 
         assertEquals(
-            expected = listOf("Text"),
-            actual = tasks.map { it.text }
+            listOf("Text"),
+            tasks.map { it.text }
         )
 
         assertEquals(
-            expected = "Real",
-            actual = tasks.single().heading
+            "Real",
+            tasks.single().heading
         )
     }
 }

@@ -16,8 +16,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_WIDTH_DP = 420
 private const val PREVIEW_TITLE = "Files too large to sync"
-private const val PREVIEW_EXPLANATION =
-    "These files stay on this computer and are no longer synced."
+private const val PREVIEW_EXPLANATION = "These files stay on this computer and are no longer synced."
 private const val PREVIEW_FILE = "Videos/Lisbon trip.mp4"
 
 /**
@@ -32,16 +31,16 @@ fun NotekeaFormDialog(
     explanation: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    NotekeaDialog(onDismiss = onDismiss, modifier = modifier) {
+    NotekeaDialog(onDismiss, modifier) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingL),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+            Modifier.padding(NotekeaDimensions.SpacingL),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium)
 
             explanation?.let {
                 Text(
-                    text = it,
+                    it,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -57,10 +56,10 @@ fun NotekeaFormDialog(
 private fun NotekeaFormDialogPreview() {
     NotekeaPreviewThemes {
         NotekeaFormDialog(
-            title = PREVIEW_TITLE,
-            onDismiss = {},
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            explanation = PREVIEW_EXPLANATION
-        ) { Text(text = PREVIEW_FILE, style = MaterialTheme.typography.bodyMedium) }
+            PREVIEW_TITLE,
+            {},
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            PREVIEW_EXPLANATION
+        ) { Text(PREVIEW_FILE, style = MaterialTheme.typography.bodyMedium) }
     }
 }

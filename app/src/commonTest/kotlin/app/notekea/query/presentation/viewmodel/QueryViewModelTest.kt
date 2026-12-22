@@ -57,22 +57,22 @@ class QueryViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val preferences = KeptQuery()
     private val viewModel by lazy {
-        val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
+        val apply = ApplyLinkUpdatesUseCase(store)
 
         QueryViewModel(
-            vaultPath = VAULT,
-            runQuery = RunQueryUseCase(),
-            buildCatalog = BuildQueryCatalogUseCase(),
-            setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply),
-            saveQuery = SaveQueryUseCase(store, apply, QueryYaml()),
-            preferencesStore = preferences,
-            translateQuery = TranslateQueryUseCase(FakeLlmEngine(), GhostQueryJsonReader()),
-            localCalendar = FakeLocalCalendar(),
-            clock = Clock.System,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-            propertyPreferences = FakePropertyPreferencesStore(),
-            createNote = CreateNotes.withoutProperties(operations = FakeNoteFileOperations()),
-            modelReadiness = FakeModelReadinessSource()
+            VAULT,
+            RunQueryUseCase(),
+            BuildQueryCatalogUseCase(),
+            SetPropertyUseCase(store, apply),
+            SaveQueryUseCase(store, apply, QueryYaml()),
+            preferences,
+            TranslateQueryUseCase(FakeLlmEngine(), GhostQueryJsonReader()),
+            FakeLocalCalendar(),
+            Clock.System,
+            FakeAppDispatchers(testDispatcher),
+            FakePropertyPreferencesStore(),
+            CreateNotes.withoutProperties(FakeNoteFileOperations()),
+            FakeModelReadinessSource()
         )
     }
 
@@ -82,13 +82,13 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher,
+        testDispatcher,
         testBody = block
     )
 
     private fun TestScope.show() {
-        viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES))
-        viewModel.onIntent(intent = QueryIntent.OnShownChange(isShown = true))
+        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES))
+        viewModel.onIntent(QueryIntent.OnShownChange(true))
         advanceUntilIdle()
     }
 
@@ -100,56 +100,55 @@ class QueryViewModelTest : ViewModelTestBase() {
         .map { it.path.nameWithoutExtension }
 
     @Test
-    fun `nothing runs until the tab shows, and then it lists the notes and what they offer`() =
-        test {
-            viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES))
-            advanceUntilIdle()
-            val before = viewModel.state.value.isLoading
+    fun `nothing runs until the tab shows, and then it lists the notes and what they offer`() = test {
+        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES))
+        advanceUntilIdle()
+        val before = viewModel.state.value.isLoading
 
-            show()
+        show()
 
-            assertTrue(actual = before)
+        assertTrue(before)
 
-            assertEquals(
-                expected = listOf("Dune", "Emma"),
-                actual = names()
-            )
+        assertEquals(
+            listOf("Dune", "Emma"),
+            names()
+        )
 
-            assertEquals(
-                expected = listOf(
-                    QueryKey(name = "rating", kind = QueryValueKind.NUMBER)
-                ),
-                actual = viewModel.state.value.catalog.keys
-            )
-        }
+        assertEquals(
+            listOf(
+                QueryKey("rating", QueryValueKind.NUMBER)
+            ),
+            viewModel.state.value.catalog.keys
+        )
+    }
 
     @Test
     fun `a closed tab stops following the vault`() = test {
         show()
-        viewModel.onIntent(intent = QueryIntent.OnShownChange(isShown = false))
-        viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES.take(n = 1)))
+        viewModel.onIntent(QueryIntent.OnShownChange(false))
+        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES.take(1)))
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf("Dune", "Emma"),
-            actual = names()
+            listOf("Dune", "Emma"),
+            names()
         )
     }
 
     @Test
     fun `the last column shown can be hidden`() = test {
         val rated = QueryFilter(
-            condition = QueryCondition.MORE_THAN,
-            property = "rating",
-            value = "1"
+            QueryCondition.MORE_THAN,
+            "rating",
+            "1"
         )
 
         show()
-        viewModel.onIntent(intent = QueryIntent.OnFilterAdd(filter = rated))
-        viewModel.onIntent(intent = QueryIntent.OnColumnToggle(column = "rating"))
+        viewModel.onIntent(QueryIntent.OnFilterAdd(rated))
+        viewModel.onIntent(QueryIntent.OnColumnToggle("rating"))
         advanceUntilIdle()
 
-        assertEquals(expected = emptyList(), actual = viewModel.state.value.result.columns)
+        assertEquals(emptyList(), viewModel.state.value.result.columns)
     }
 
     @Test
@@ -159,29 +158,29 @@ class QueryViewModelTest : ViewModelTestBase() {
         val version = viewModel.state.value.notesVersion
 
         viewModel.onIntent(
-            intent = QueryIntent.OnCellChange(path = DUNE, property = rating(text = "1"))
+            QueryIntent.OnCellChange(DUNE, rating("1"))
         )
 
         advanceUntilIdle()
 
-        val first = viewModel.resultOf(query = VaultQuery(columns = listOf("rating"))).rows.first()
+        val first = viewModel.resultOf(VaultQuery(columns = listOf("rating"))).rows.first()
 
-        assertTrue(actual = viewModel.state.value.notesVersion > version)
+        assertTrue(viewModel.state.value.notesVersion > version)
 
         assertEquals(
-            expected = rating(text = "1"),
-            actual = first.cells.single()
+            rating("1"),
+            first.cells.single()
         )
     }
 
     @Test
     fun `the vault's root is no folder to choose`() = test {
-        val file = NoteFile(path = RelativePath(value = "Inbox.md"), size = null, modifiedAt = null)
-        val inbox = NoteEntry(file = file, metadata = NoteMetadata.NONE)
-        viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES + inbox))
-        viewModel.onIntent(intent = QueryIntent.OnShownChange(isShown = true))
+        val file = NoteFile(RelativePath("Inbox.md"), null, null)
+        val inbox = NoteEntry(file, NoteMetadata.NONE)
+        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES + inbox))
+        viewModel.onIntent(QueryIntent.OnShownChange(true))
         advanceUntilIdle()
-        assertEquals(expected = listOf("Books"), actual = viewModel.state.value.catalog.folders)
+        assertEquals(listOf("Books"), viewModel.state.value.catalog.folders)
     }
 
     @Test
@@ -189,13 +188,13 @@ class QueryViewModelTest : ViewModelTestBase() {
         store.texts[DUNE] = "Dune\n"
         show()
 
-        repeat(times = 5) { viewModel.onIntent(intent = QueryIntent.OnSave(path = DUNE)) }
+        repeat(5) { viewModel.onIntent(QueryIntent.OnSave(DUNE)) }
 
         advanceUntilIdle()
 
         assertEquals(
-            expected = 1,
-            actual = store
+            1,
+            store
                 .texts
                 .getValue(DUNE)
                 .split("```query")
@@ -203,8 +202,8 @@ class QueryViewModelTest : ViewModelTestBase() {
         )
 
         assertEquals(
-            expected = QueryNotice.AlreadySaved(path = DUNE),
-            actual = viewModel.state.value.notice
+            QueryNotice.AlreadySaved(DUNE),
+            viewModel.state.value.notice
         )
     }
 
@@ -212,11 +211,11 @@ class QueryViewModelTest : ViewModelTestBase() {
     fun `a note about a save goes once the query changes`() = test {
         store.texts[DUNE] = "Dune\n"
         show()
-        viewModel.onIntent(intent = QueryIntent.OnSave(path = DUNE))
+        viewModel.onIntent(QueryIntent.OnSave(DUNE))
         advanceUntilIdle()
-        viewModel.onIntent(intent = QueryIntent.OnColumnToggle(column = "rating"))
+        viewModel.onIntent(QueryIntent.OnColumnToggle("rating"))
         advanceUntilIdle()
-        assertEquals(expected = null, actual = viewModel.state.value.notice)
+        assertEquals(null, viewModel.state.value.notice)
     }
 
     @Test
@@ -224,11 +223,11 @@ class QueryViewModelTest : ViewModelTestBase() {
         show()
 
         viewModel.onIntent(
-            intent = QueryIntent.OnFilterAdd(
-                filter = QueryFilter(
-                    condition = QueryCondition.MORE_THAN,
-                    property = "rating",
-                    value = "3"
+            QueryIntent.OnFilterAdd(
+                QueryFilter(
+                    QueryCondition.MORE_THAN,
+                    "rating",
+                    "3"
                 )
             )
         )
@@ -236,8 +235,8 @@ class QueryViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(
-            expected = 1 to 2,
-            actual = viewModel.state.value.result.let {
+            1 to 2,
+            viewModel.state.value.result.let {
                 it.rows.size to it.total
             }
         )
@@ -246,9 +245,9 @@ class QueryViewModelTest : ViewModelTestBase() {
     @Test
     fun `the vault's change reaches the table`() = test {
         show()
-        viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES.take(n = 1)))
+        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES.take(1)))
         advanceUntilIdle()
-        assertEquals(expected = listOf("Dune"), actual = names())
+        assertEquals(listOf("Dune"), names())
     }
 
     @Test
@@ -256,34 +255,34 @@ class QueryViewModelTest : ViewModelTestBase() {
         show()
 
         val more = QueryFilter(
-            condition = QueryCondition.MORE_THAN,
-            property = "rating",
-            value = "3"
+            QueryCondition.MORE_THAN,
+            "rating",
+            "3"
         )
 
-        viewModel.onIntent(intent = QueryIntent.OnFilterAdd(filter = more))
+        viewModel.onIntent(QueryIntent.OnFilterAdd(more))
         advanceUntilIdle()
         val added = names()
 
         viewModel.onIntent(
-            intent = QueryIntent.OnFilterChange(
-                index = 0,
-                filter = more.copy(value = "9")
+            QueryIntent.OnFilterChange(
+                0,
+                more.copy(value = "9")
             )
         )
 
         advanceUntilIdle()
         val changed = names()
-        viewModel.onIntent(intent = QueryIntent.OnFilterRemove(index = 0))
+        viewModel.onIntent(QueryIntent.OnFilterRemove(0))
         advanceUntilIdle()
 
-        assertEquals(expected = listOf("Dune"), actual = added)
+        assertEquals(listOf("Dune"), added)
 
-        assertEquals(expected = emptyList(), actual = changed)
+        assertEquals(emptyList(), changed)
 
         assertEquals(
-            expected = listOf("Dune", "Emma"),
-            actual = names()
+            listOf("Dune", "Emma"),
+            names()
         )
     }
 
@@ -292,42 +291,41 @@ class QueryViewModelTest : ViewModelTestBase() {
         preferences.query = VaultQuery(columns = listOf("rating"))
         show()
 
-        viewModel.onIntent(intent = QueryIntent.OnSortChange(sort = QuerySort(property = "rating")))
+        viewModel.onIntent(QueryIntent.OnSortChange(QuerySort("rating")))
         advanceUntilIdle()
 
         assertEquals(
-            expected = VaultQuery(
-                sort = QuerySort(property = "rating"),
+            VaultQuery(
+                sort = QuerySort("rating"),
                 columns = listOf("rating")
             ),
-            actual = preferences.query
+            preferences.query
         )
 
         assertEquals(
-            expected = listOf("Emma", "Dune"),
-            actual = names()
+            listOf("Emma", "Dune"),
+            names()
         )
     }
 
     @Test
-    fun `choosing a column keeps the ones shown until then, and choosing it again hides it`() =
-        test {
-            preferences.query = VaultQuery(sort = QuerySort(property = "rating"))
-            show()
+    fun `choosing a column keeps the ones shown until then, and choosing it again hides it`() = test {
+        preferences.query = VaultQuery(sort = QuerySort("rating"))
+        show()
 
-            viewModel.onIntent(intent = QueryIntent.OnColumnToggle(column = "author"))
-            advanceUntilIdle()
-            val shown = viewModel.state.value.query.columns
-            viewModel.onIntent(intent = QueryIntent.OnColumnToggle(column = "author"))
-            advanceUntilIdle()
+        viewModel.onIntent(QueryIntent.OnColumnToggle("author"))
+        advanceUntilIdle()
+        val shown = viewModel.state.value.query.columns
+        viewModel.onIntent(QueryIntent.OnColumnToggle("author"))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf("rating", "author"),
-                actual = shown
-            )
+        assertEquals(
+            listOf("rating", "author"),
+            shown
+        )
 
-            assertEquals(expected = listOf("rating"), actual = viewModel.state.value.query.columns)
-        }
+        assertEquals(listOf("rating"), viewModel.state.value.query.columns)
+    }
 
     @Test
     fun `a cell writes its note, tells its editors and shows the value at once`() = test {
@@ -341,25 +339,28 @@ class QueryViewModelTest : ViewModelTestBase() {
         }
 
         val changed = NoteProperty(
-            key = "rating",
-            value = PropertyValue.Number(text = "4")
+            "rating",
+            PropertyValue.Number("4")
         )
 
         viewModel.onIntent(
-            intent = QueryIntent.OnCellChange(path = DUNE, property = changed)
+            QueryIntent.OnCellChange(DUNE, changed)
         )
 
         advanceUntilIdle()
         collector.cancel()
 
         assertEquals(
-            expected = listOf("---\nrating: 4\n---\nDune\n", BEFORE),
-            actual = listOf(store.texts[DUNE], (effects.single() as NoteRewritten).original)
+            listOf("---\nrating: 4\n---\nDune\n", BEFORE),
+            listOf(store.texts[DUNE], (effects.single() as NoteRewritten).original)
         )
 
         assertEquals(
-            expected = changed,
-            actual = viewModel.state.value.result.rows.first().cells.single()
+            changed,
+            viewModel.state.value.result.rows
+                .first()
+                .cells
+                .single()
         )
     }
 
@@ -370,20 +371,20 @@ class QueryViewModelTest : ViewModelTestBase() {
         val before = viewModel.state.value.result
 
         viewModel.onIntent(
-            intent = QueryIntent.OnCellChange(
-                path = DUNE,
-                property = NoteProperty(
-                    key = "rating",
-                    value = PropertyValue.Number(text = "4")
+            QueryIntent.OnCellChange(
+                DUNE,
+                NoteProperty(
+                    "rating",
+                    PropertyValue.Number("4")
                 )
             )
         )
 
         advanceUntilIdle()
 
-        assertEquals(expected = QueryNotice.WriteFailed, actual = viewModel.state.value.notice)
+        assertEquals(QueryNotice.WriteFailed, viewModel.state.value.notice)
 
-        assertEquals(expected = before, actual = viewModel.state.value.result)
+        assertEquals(before, viewModel.state.value.result)
     }
 
     @Test
@@ -392,22 +393,22 @@ class QueryViewModelTest : ViewModelTestBase() {
         store.texts[DUNE] = "Dune\n"
         show()
 
-        viewModel.onIntent(intent = QueryIntent.OnSave(path = DUNE))
+        viewModel.onIntent(QueryIntent.OnSave(DUNE))
         advanceUntilIdle()
         val notice = viewModel.state.value.notice
-        viewModel.onIntent(intent = QueryIntent.OnNoticeDismiss)
+        viewModel.onIntent(QueryIntent.OnNoticeDismiss)
 
         assertEquals(
-            expected = "Dune\n\n```query\ncolumns: [rating]\n```\n",
-            actual = store.texts[DUNE]
+            "Dune\n\n```query\ncolumns: [rating]\n```\n",
+            store.texts[DUNE]
         )
 
         assertEquals(
-            expected = QueryNotice.Saved(path = DUNE),
-            actual = notice
+            QueryNotice.Saved(DUNE),
+            notice
         )
 
-        assertEquals(expected = null, actual = viewModel.state.value.notice)
+        assertEquals(null, viewModel.state.value.notice)
     }
 
     @Test
@@ -418,13 +419,13 @@ class QueryViewModelTest : ViewModelTestBase() {
             viewModel.effects.collect { effects += it }
         }
 
-        viewModel.onIntent(intent = QueryIntent.OnNoteOpen(path = DUNE))
+        viewModel.onIntent(QueryIntent.OnNoteOpen(DUNE))
         advanceUntilIdle()
         collector.cancel()
 
         assertEquals(
-            expected = listOf<QueryEffect>(QueryEffect.OpenNote(path = DUNE)),
-            actual = effects
+            listOf<QueryEffect>(QueryEffect.OpenNote(DUNE)),
+            effects
         )
     }
 

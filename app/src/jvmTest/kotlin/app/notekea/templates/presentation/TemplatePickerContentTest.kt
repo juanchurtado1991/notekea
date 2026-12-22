@@ -21,36 +21,34 @@ class TemplatePickerContentTest {
     @Test
     fun `clicking a template chooses it, and create asks for the folder with its example`() {
         val rows = listOf("Meeting notes", "Weekly review").map {
-            TemplatePickerRow(path = RelativePath(value = "Templates/$it.md"), name = it)
+            TemplatePickerRow(RelativePath("Templates/$it.md"), it)
         }
 
         val listed = clicks(
-            state = TemplatePickerState(isOpen = true, rows = rows, hasTemplates = true),
-            act = {
-                pressAt(position = FIRST)
-                pressAt(position = SECOND)
+            TemplatePickerState(true, rows = rows, hasTemplates = true),
+            {
+                pressAt(FIRST)
+                pressAt(SECOND)
             }
         )
 
         val created = clicks(
-            state = TemplatePickerState(isOpen = true, hasFolder = false),
+            TemplatePickerState(true, hasFolder = false),
             // Create by its word, wherever the layout puts the button.
-            act = {
-                clickText(text = CREATE) { render(nanoTime = SETTLE_FRAMES * FRAME_NANOS) }
+            {
+                clickText(CREATE) { render(SETTLE_FRAMES * FRAME_NANOS) }
             }
         )
 
         assertEquals(
-            expected =
             listOf(
-                TemplatePickerIntent.OnRowClick(index = 0),
-                TemplatePickerIntent.OnRowClick(index = 1)
+                TemplatePickerIntent.OnRowClick(0),
+                TemplatePickerIntent.OnRowClick(1)
             ) to
                 listOf("Meeting notes" to true),
-            actual =
             listed to created.filterIsInstance<TemplatePickerIntent.OnCreateFolderClick>().map {
                 it.exampleName to
-                    it.exampleText.startsWith(prefix = "---\ntags: meeting\n---\n# {{title}}\n")
+                    it.exampleText.startsWith("---\ntags: meeting\n---\n# {{title}}\n")
             }
         )
     }
@@ -65,19 +63,19 @@ class TemplatePickerContentTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     TemplatePickerContent(
-                        state = state,
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {
+                        state,
+                        PreviewPlatformConventions.linux,
+                        {
                             if (it !is TemplatePickerIntent.OnQueryChange) intents += it
                         }
                     )
                 }
             }.use { scene ->
-                repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
                 scene.act()
             }
         }
@@ -86,9 +84,9 @@ class TemplatePickerContentTest {
     }
 
     private fun ImageComposeScene.pressAt(position: Offset) {
-        sendPointerEvent(eventType = PointerEventType.Press, position = position)
-        sendPointerEvent(eventType = PointerEventType.Release, position = position)
-        render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
+        sendPointerEvent(PointerEventType.Press, position)
+        sendPointerEvent(PointerEventType.Release, position)
+        render(SETTLE_FRAMES * FRAME_NANOS)
     }
 
     companion object {
@@ -98,7 +96,7 @@ class TemplatePickerContentTest {
         private const val WINDOW_HEIGHT = 640
         private const val WINDOW_WIDTH = 1200
         private const val CREATE = "Create"
-        private val FIRST = Offset(x = 600f, y = 227f)
-        private val SECOND = Offset(x = 600f, y = 287f)
+        private val FIRST = Offset(600f, 227f)
+        private val SECOND = Offset(600f, 287f)
     }
 }

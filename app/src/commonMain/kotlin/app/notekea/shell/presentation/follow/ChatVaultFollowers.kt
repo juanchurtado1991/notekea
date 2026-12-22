@@ -22,13 +22,13 @@ internal fun FollowChatVaultChanges(vaultPath: String, viewModels: WorkspaceView
     val changes = koinInject<ChatVaultChanges>()
 
     // The window's view models are built again on each change of the tabs: the latest ones follow.
-    val current by rememberUpdatedState(newValue = viewModels)
+    val current by rememberUpdatedState(viewModels)
 
     LaunchedEffect(changes, vaultPath) {
         changes
             .changes
             .filter { it.vaultPath == vaultPath }
-            .collect { followChatVaultChange(change = it, viewModels = current) }
+            .collect { followChatVaultChange(it, current) }
     }
 }
 
@@ -37,30 +37,30 @@ internal fun followChatVaultChange(change: ChatVaultChange, viewModels: Workspac
     when (change) {
         is ChatVaultChange.Moved -> {
             followTreeEffect(
-                effect = VaultTreeEffect.EntryRenamed(from = change.from, to = change.to),
-                viewModels = viewModels
+                VaultTreeEffect.EntryRenamed(change.from, change.to),
+                viewModels
             )
 
             if (change.rewritten.isNotEmpty()) {
                 followTreeEffect(
-                    effect = VaultTreeEffect.LinksRewritten(
-                        notes = change.rewritten,
-                        originals = change.originals
+                    VaultTreeEffect.LinksRewritten(
+                        change.rewritten,
+                        change.originals
                     ),
-                    viewModels = viewModels
+                    viewModels
                 )
             }
         }
 
         is ChatVaultChange.Trashed -> {
             followTreeEffect(
-                effect = VaultTreeEffect.EntryDeleted(path = change.path),
-                viewModels = viewModels
+                VaultTreeEffect.EntryDeleted(change.path),
+                viewModels
             )
         }
 
         is ChatVaultChange.BookmarksChanged -> {
-            viewModels.tree.onIntent(intent = BookmarkIntent.OnStoreChange)
+            viewModels.tree.onIntent(BookmarkIntent.OnStoreChange)
         }
     }
 }

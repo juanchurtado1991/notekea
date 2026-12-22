@@ -43,14 +43,14 @@ internal object SavedAnswer {
         val sources = entry
             .sources
             .distinctBy { it.number }
-            .joinToString(separator = "\n") { "[${it.number}] [[${it.note.nameWithoutExtension}]]" }
+            .joinToString("\n") { "[${it.number}] [[${it.note.nameWithoutExtension}]]" }
 
         val cited = if (sources.isEmpty()) "" else "\n\n$sources"
 
-        val answer = MARKERS.fold(initial = entry.answer.trim()) { text, marker ->
+        val answer = MARKERS.fold(entry.answer.trim()) { text, marker ->
             text.replace(
-                oldValue = marker,
-                newValue = marker.removePrefix(prefix = "\n")
+                marker,
+                marker.removePrefix("\n")
             )
         }
 

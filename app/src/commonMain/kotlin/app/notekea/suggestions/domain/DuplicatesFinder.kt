@@ -13,28 +13,28 @@ internal class DuplicatesFinder {
             .written
             .filter {
                 (look.texts[it.file.path]?.folded?.length ?: 0) >= LEAST_CHARACTERS
-            }
-            .sortedBy { nameOf(note = it) }
+            }.sortedBy { nameOf(it) }
 
         return named.flatMapIndexed { index, note ->
-            val name = nameOf(note = note)
+            val name = nameOf(note)
 
             named
                 .drop(n = index + 1)
-                .takeWhile { nameOf(note = it).startsWith(prefix = name) }
-                .filter { isAlike(first = note.file.path, second = it.file.path, look = look) }
-                .map { Suggestion.Duplicate(path = note.file.path, copy = it.file.path) }
+                .takeWhile { nameOf(note = it).startsWith(name) }
+                .filter { isAlike(note.file.path, it.file.path, look) }
+                .map { Suggestion.Duplicate(note.file.path, it.file.path) }
         }
     }
 
-    private fun nameOf(note: NoteEntry): String = note.file.path.nameWithoutExtension.lowercase()
+    private fun nameOf(note: NoteEntry): String = note.file.path.nameWithoutExtension
+        .lowercase()
 
     // Nine in ten of the lines either has are in both.
     private fun isAlike(first: RelativePath, second: RelativePath, look: VaultLook): Boolean {
-        val one = linesOf(path = first, look = look)
-        val other = linesOf(path = second, look = look)
-        val shared = one.intersect(other = other).size
-        val all = one.union(other = other).size
+        val one = linesOf(first, look)
+        val other = linesOf(second, look)
+        val shared = one.intersect(other).size
+        val all = one.union(other).size
         return all > 0 && shared * TENTHS >= all * ALIKE_TENTHS
     }
 

@@ -14,9 +14,9 @@ data class GraphEdge(
             other: RelativePath,
             isRelated: Boolean = false
         ): GraphEdge = if (one.value <= other.value) {
-            GraphEdge(first = one, second = other, isRelated = isRelated)
+            GraphEdge(one, other, isRelated)
         } else {
-            GraphEdge(first = other, second = one, isRelated = isRelated)
+            GraphEdge(other, one, isRelated)
         }
     }
 }

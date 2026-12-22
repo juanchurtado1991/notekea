@@ -14,27 +14,26 @@ import kotlin.test.assertEquals
  */
 class HelpGuideFileTest {
     private val text = File("src/commonMain/composeResources/files/guide/guide.md").readText()
-    private val guide = HelpGuide.of(markdown = text)
+    private val guide = HelpGuide.of(text)
 
     @Test
     fun `every shortcut the guide names is one of the app's, written as each system writes it`() {
         val (linux, macOs) = listOf("Linux", "Mac OS X").map { name ->
             val conventions = ResolvePlatformConventionsUseCase(
-                systemEnvironment = FakeSystemEnvironment(
-                    operatingSystemName = name,
-                    userHome = "/home/ana"
+                FakeSystemEnvironment(
+                    name,
+                    "/home/ana"
                 )
             ).invoke()
 
-            HelpShortcuts.of(conventions = conventions)
+            HelpShortcuts.of(conventions)
         }
 
-        val unknown =
-            HelpGuide.shortcutsIn(text = guide.topics.joinToString { it.text }) - linux.keys
+        val unknown = HelpGuide.shortcutsIn(text = guide.topics.joinToString { it.text }) - linux.keys
 
         assertEquals(
-            expected = emptySet<String>() to listOf("Ctrl+N", "⌘N"),
-            actual = unknown to listOf(linux, macOs).map {
+            emptySet<String>() to listOf("Ctrl+N", "⌘N"),
+            unknown to listOf(linux, macOs).map {
                 it["newNote"]
             }
         )
@@ -49,8 +48,11 @@ class HelpGuideFileTest {
         }
 
         assertEquals(
-            expected = emptyList<String>() to guide.topics.size,
-            actual = incomplete.map { it.title } to guide.topics.map { it.title }.distinct().size
+            emptyList<String>() to guide.topics.size,
+            incomplete.map { it.title } to guide.topics
+                .map { it.title }
+                .distinct()
+                .size
         )
     }
 
@@ -77,9 +79,9 @@ class HelpGuideFileTest {
         )
 
         assertEquals(
-            expected = asked.values.toList(),
-            actual = asked.keys.map { question ->
-                guide.about(question = question).firstOrNull()?.title
+            asked.values.toList(),
+            asked.keys.map { question ->
+                guide.about(question).firstOrNull()?.title
             }
         )
     }

@@ -27,20 +27,20 @@ internal class EditorUnsaved(
         val text = document.toText()
         if (lastKept == path to text) return
 
-        when (val outcome = keepUnsavedText(vaultPath = vaultPath, note = path, text = text)) {
+        when (val outcome = keepUnsavedText(vaultPath, path, text)) {
             is Outcome.Success -> {
                 lastKept = path to text
 
                 host.emit(
-                    effect = EditorEffect.UnsavedKept(note = path, copy = outcome.value)
+                    EditorEffect.UnsavedKept(path, outcome.value)
                 )
             }
 
             is Outcome.Failure -> {
-                drafts[path] = Draft(body = document.body, basedOn = basedOn)
+                drafts[path] = Draft(document.body, basedOn)
 
                 host.emit(
-                    effect = EditorEffect.UnsavedKept(note = path, copy = null)
+                    EditorEffect.UnsavedKept(path, null)
                 )
             }
         }
@@ -51,7 +51,7 @@ internal class EditorUnsaved(
      * longer holds the text the draft was kept over, it changed outside: the conflict is raised so no save replaces it.
      */
     fun takeDraft(path: RelativePath, onDisk: String?): String? {
-        val draft = drafts.remove(key = path) ?: return null
+        val draft = drafts.remove(path) ?: return null
 
         if (draft.basedOn != onDisk) {
             host.reduce { it.copy(hasConflict = true) }

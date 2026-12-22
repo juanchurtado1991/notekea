@@ -38,31 +38,30 @@ import kotlin.test.Test
  */
 class FrameSnapshotChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-        nativeFolder = natives
+        System.getProperty("notekea.embedding.model").orEmpty(),
+        natives
     )
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val llama = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
-    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
+    private val engine = ReplyCache.around(llama, setup.modelPath)
 
     @AfterTest
     fun tearDown() {
@@ -79,9 +78,9 @@ class FrameSnapshotChatModelTest {
 
         exams.forEach { (vault, list) ->
             FrameSnapshots.write(
-                vault = recorded(
-                    vault = vault,
-                    cases = list.flatMap { it.cases }
+                recorded(
+                    vault,
+                    list.flatMap { it.cases }
                 )
             )
         }
@@ -89,14 +88,14 @@ class FrameSnapshotChatModelTest {
 
     // Each task's frame on [vault], built as a turn builds it, with its inputs and the model's replies.
     private suspend fun recorded(vault: String, cases: List<AgentWideCase>): FrameSnapshots.Vault {
-        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
+        val indexed = EvalVault.of(vault, embedder, dispatchers)
         val notes = AgentEvalSetup.withMetadata(indexed, dispatchers)
-        val cache = NoteTextCache(contentStore = indexed.store)
-        val vaultGuide = VaultGuide(noteTextCache = cache)
-        val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+        val cache = NoteTextCache(indexed.store)
+        val vaultGuide = VaultGuide(cache)
+        val router = TurnRouter(engine, GhostModelJson())
         val search = PassageSearch(embedder, indexed.index, cache, engine)
-        val today = AgentEvalSetup.contextOf(notes = notes).today
-        val slots = Semaphore(permits = SLOTS)
+        val today = AgentEvalSetup.contextOf(notes).today
+        val slots = Semaphore(SLOTS)
 
         val records = coroutineScope {
             cases
@@ -105,38 +104,37 @@ class FrameSnapshotChatModelTest {
                     async {
                         slots.withPermit {
                             val route = router.route(
-                                task = case.task,
-                                skills = vaultGuide.skillsOf(indexed.path, notes)
+                                case.task,
+                                vaultGuide.skillsOf(indexed.path, notes)
                             )
 
                             if (route.kind.isReply) return@withPermit null
 
-                            val replies = RecordedReplies(engine = engine)
+                            val replies = RecordedReplies(engine)
 
                             val framer = TaskFramer(
-                                llmEngine = replies,
-                                modelJson = GhostModelJson()
+                                replies,
+                                GhostModelJson()
                             )
 
                             val frames = TurnFrames(
-                                framer = framer,
-                                passageSearch = search,
-                                vaultGuide = vaultGuide
+                                framer,
+                                search,
+                                vaultGuide
                             )
 
                             val remembered = vaultGuide.memoryOf(indexed.path, notes)
 
-                            val isChange =
-                                route.kind == WorkKind.ORGANIZE || route.kind == WorkKind.WRITE
+                            val isChange = route.kind == WorkKind.ORGANIZE || route.kind == WorkKind.WRITE
 
                             val inputs = frames.inputsOf(
-                                task = case.task,
-                                vaultPath = indexed.path,
-                                notes = notes,
-                                memory = TurnSetup.relevantOf(case.task, remembered, route.isWeb),
-                                isChange = isChange,
-                                near = emptyList(),
-                                today = today
+                                case.task,
+                                indexed.path,
+                                notes,
+                                TurnSetup.relevantOf(case.task, remembered, route.isWeb),
+                                isChange,
+                                emptyList(),
+                                today
                             )
 
                             val frame = FrameInputs.frameOf(framer, inputs, notes) { shown ->
@@ -144,21 +142,20 @@ class FrameSnapshotChatModelTest {
                             }
 
                             FrameSnapshots.Record(
-                                inputs = inputs,
-                                replies = replies.replies.toMap(),
-                                decision = FrameSnapshots.decisionOf(frame = frame)
+                                inputs,
+                                replies.replies.toMap(),
+                                FrameSnapshots.decisionOf(frame)
                             )
                         }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
                 .filterNotNull()
         }
 
         return FrameSnapshots.Vault(
-            name = vault,
-            notes = notes.map { it.file.path },
-            records = records
+            vault,
+            notes.map { it.file.path },
+            records
         )
     }
 

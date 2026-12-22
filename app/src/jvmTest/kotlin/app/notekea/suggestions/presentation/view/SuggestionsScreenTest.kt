@@ -18,10 +18,10 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class SuggestionsScreenTest {
     private val link = Suggestion.BrokenLink(
-        path = RelativePath(value = "Recipes/Arepas.md"),
-        line = 12,
-        target = "Hogao",
-        place = 0..5
+        RelativePath("Recipes/Arepas.md"),
+        12,
+        "Hogao",
+        0..5
     )
 
     @Test
@@ -30,43 +30,43 @@ class SuggestionsScreenTest {
             val intents = mutableListOf<SuggestionsIntent>()
 
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     SuggestionsContent(
-                        state = SuggestionsState(
-                            suggestions = listOf(link),
-                            tip = Tip.TAGS,
+                        SuggestionsState(
+                            listOf(link),
+                            Tip.TAGS,
                             isLoading = false
                         ),
-                        onIntent = { intents += it }
+                        { intents += it }
                     )
                 }
             }
 
-            onNodeWithText(text = "Arepas · line 12", substring = true).assertExists()
-            onNodeWithText(text = "Create the note").performClick()
-            onNodeWithText(text = "Not now").performClick()
-            onNodeWithContentDescription(label = "Don't suggest this again").performClick()
-            onNodeWithText(text = "Got it").performClick()
+            onNodeWithText("Arepas · line 12", true).assertExists()
+            onNodeWithText("Create the note").performClick()
+            onNodeWithText("Not now").performClick()
+            onNodeWithContentDescription("Don't suggest this again").performClick()
+            onNodeWithText("Got it").performClick()
 
             assertEquals(
-                expected = listOf(
-                    SuggestionsIntent.OnAct(id = link.id),
-                    SuggestionsIntent.OnSnooze(id = link.id),
-                    SuggestionsIntent.OnDismiss(id = link.id),
+                listOf(
+                    SuggestionsIntent.OnAct(link.id),
+                    SuggestionsIntent.OnSnooze(link.id),
+                    SuggestionsIntent.OnDismiss(link.id),
                     SuggestionsIntent.OnTipDone
                 ),
-                actual = intents
+                intents
             )
         }
 
     @Test
     fun `with nothing found the tab is all caught up`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
-                SuggestionsContent(state = SuggestionsState(isLoading = false), onIntent = {})
+            NotekeaTheme(false) {
+                SuggestionsContent(SuggestionsState(isLoading = false), {})
             }
         }
 
-        onNodeWithText(text = "All caught up").assertExists()
+        onNodeWithText("All caught up").assertExists()
     }
 }

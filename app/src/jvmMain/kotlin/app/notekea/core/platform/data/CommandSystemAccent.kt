@@ -16,11 +16,11 @@ class CommandSystemAccent(
     // Internal so `ReadCommandTextTest` pins the default: a reader that never gives up blocks an IO thread.
     internal val run: (List<String>) -> String? = ::readCommandText
 ) : SystemAccent {
-    override suspend fun read(): Long? = withContext(context = dispatchers.io) {
+    override suspend fun read(): Long? = withContext(dispatchers.io) {
         when (operatingSystem) {
             OperatingSystem.LINUX -> null
-            OperatingSystem.MACOS -> macAccent(output = run(MACOS_COMMAND))
-            OperatingSystem.WINDOWS -> windowsAccent(output = run(WINDOWS_COMMAND))
+            OperatingSystem.MACOS -> macAccent(run(MACOS_COMMAND))
+            OperatingSystem.WINDOWS -> windowsAccent(run(WINDOWS_COMMAND))
         }
     }
 
@@ -33,7 +33,7 @@ class CommandSystemAccent(
     // "AccentColor    REG_DWORD    0xffd77800": alpha, blue, green, red.
     private fun windowsAccent(output: String?): Long? {
         val abgr = output
-            ?.let { WINDOWS_VALUE.find(input = it) }
+            ?.let { WINDOWS_VALUE.find(it) }
             ?.groupValues
             ?.get(1)
             ?.toLongOrNull(radix = HEX) ?: return null
@@ -62,8 +62,7 @@ class CommandSystemAccent(
             6 to 0xFFF74F9EL
         )
         val MACOS_COMMAND = listOf("defaults", "read", "-g", "AppleAccentColor")
-        val WINDOWS_COMMAND =
-            listOf("reg", "query", "HKCU\\Software\\Microsoft\\Windows\\DWM", "/v", "AccentColor")
-        val WINDOWS_VALUE = Regex(pattern = "REG_DWORD\\s+0x([0-9a-fA-F]+)")
+        val WINDOWS_COMMAND = listOf("reg", "query", "HKCU\\Software\\Microsoft\\Windows\\DWM", "/v", "AccentColor")
+        val WINDOWS_VALUE = Regex("REG_DWORD\\s+0x([0-9a-fA-F]+)")
     }
 }

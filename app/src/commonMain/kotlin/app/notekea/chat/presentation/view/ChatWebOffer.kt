@@ -19,14 +19,14 @@ internal fun ChatWebOffer(question: String, onSearch: (String) -> Unit, topic: S
     val request = replyString(Res.string.chat_web_search_request, question)
 
     NotekeaOptionRow(
-        title = replyString(Res.string.chat_web_search, topic),
-        onClick = { onSearch(request) },
-        supportingText = replyString(resource = Res.string.chat_web_search_hint)
+        replyString(Res.string.chat_web_search, topic),
+        { onSearch(request) },
+        supportingText = replyString(Res.string.chat_web_search_hint)
     )
 }
 
 @Preview
 @Composable
 private fun ChatWebOfferPreview() {
-    NotekeaPreviewThemes { ChatWebOffer(question = "que es ghost serializer", onSearch = {}) }
+    NotekeaPreviewThemes { ChatWebOffer("que es ghost serializer", {}) }
 }

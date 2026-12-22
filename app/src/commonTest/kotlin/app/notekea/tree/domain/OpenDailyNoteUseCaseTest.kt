@@ -22,34 +22,33 @@ class OpenDailyNoteUseCaseTest {
     private val operations = FakeNoteFileOperations()
     private val store = FakeNoteContentStore()
     private val calendar = FakeLocalCalendar()
-    private val clock = FakeClock(currentTime = Instant.parse(input = "2026-10-26T23:30:00Z"))
+    private val clock = FakeClock(Instant.parse("2026-10-26T23:30:00Z"))
     private val openDailyNote = OpenDailyNoteUseCase(
-        vaultSettingsReader = settings,
-        noteFileOperations = operations,
-        noteContentStore = store,
-        localCalendar = calendar,
-        clock = clock
+        settings,
+        operations,
+        store,
+        calendar,
+        clock
     )
 
     @Test
-    fun `without Obsidian's settings today's note is created empty in Journal, then opened as it is`() =
-        runTest {
-            val first = openDailyNote(vaultPath = VAULT)
-            val second = openDailyNote(vaultPath = VAULT)
+    fun `without Obsidian's settings today's note is created empty in Journal, then opened as it is`() = runTest {
+        val first = openDailyNote(VAULT)
+        val second = openDailyNote(VAULT)
 
-            assertEquals(
-                expected = Triple(
-                    Outcome.Success(
-                        value = FollowedLink(path = TODAY, isNew = true)
-                    ),
-                    Outcome.Success(
-                        value = FollowedLink(path = TODAY, isNew = false)
-                    ),
-                    setOf(RelativePath(value = "journal"), TODAY)
+        assertEquals(
+            Triple(
+                Outcome.Success(
+                    FollowedLink(TODAY, true)
                 ),
-                actual = Triple(first, second, operations.existing.toSet())
-            )
-        }
+                Outcome.Success(
+                    FollowedLink(TODAY, false)
+                ),
+                setOf(RelativePath("journal"), TODAY)
+            ),
+            Triple(first, second, operations.existing.toSet())
+        )
+    }
 
     @Test
     fun `today is the date where the user is, on either side of midnight in UTC`() = runTest {
@@ -59,84 +58,82 @@ class OpenDailyNoteUseCaseTest {
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "journal/2026-10-26.md",
                 "journal/2026-10-26.md",
                 "journal/2026-10-27.md"
             ),
-            actual = dates
+            dates
         )
     }
 
     @Test
-    fun `the vault's folder, format and template are followed, folders in the name created too`() =
-        runTest {
-            settings.dailyNotes =
-                DailyNoteSettings(
-                    folder = "Diary",
-                    format = "YYYY/MMMM/dddd D",
-                    template = "templates/Day"
-                )
-
-            store.texts[RelativePath(value = "templates/Day.md")] =
-                "# {{title}}\nWritten at {{time}} on {{date:YYYY-MM-DD}}\n"
-
-            val opened = openDailyNote(
-                vaultPath = VAULT,
-                date = CalendarDate(year = 2026, month = 10, day = 20)
+    fun `the vault's folder, format and template are followed, folders in the name created too`() = runTest {
+        settings.dailyNotes =
+            DailyNoteSettings(
+                "Diary",
+                "YYYY/MMMM/dddd D",
+                "templates/Day"
             )
 
-            val path = RelativePath(value = "Diary/2026/October/Tuesday 20.md")
+        store.texts[RelativePath("templates/Day.md")] =
+            "# {{title}}\nWritten at {{time}} on {{date:YYYY-MM-DD}}\n"
 
-            assertEquals(
-                expected = Triple(
-                    Outcome.Success(
-                        value = FollowedLink(path = path, isNew = true)
-                    ),
-                    setOf("Diary", "Diary/2026", "Diary/2026/October", path.value),
-                    "# Tuesday 20\nWritten at 23:30 on 2026-10-20\n"
+        val opened = openDailyNote(
+            VAULT,
+            CalendarDate(2026, 10, 20)
+        )
+
+        val path = RelativePath("Diary/2026/October/Tuesday 20.md")
+
+        assertEquals(
+            Triple(
+                Outcome.Success(
+                    FollowedLink(path, true)
                 ),
-                actual = Triple(
-                    opened,
-                    operations.existing.map { it.value }.toSet(),
-                    store.texts[path]
-                )
+                setOf("Diary", "Diary/2026", "Diary/2026/October", path.value),
+                "# Tuesday 20\nWritten at 23:30 on 2026-10-20\n"
+            ),
+            Triple(
+                opened,
+                operations.existing.map { it.value }.toSet(),
+                store.texts[path]
             )
-        }
+        )
+    }
 
     @Test
-    fun `a template that cannot be read leaves the note empty, and a refused creation is reported`() =
-        runTest {
-            settings.dailyNotes = DailyNoteSettings(
-                folder = "",
-                format = "YYYY-MM-DD",
-                template = "Missing"
-            )
+    fun `a template that cannot be read leaves the note empty, and a refused creation is reported`() = runTest {
+        settings.dailyNotes = DailyNoteSettings(
+            "",
+            "YYYY-MM-DD",
+            "Missing"
+        )
 
-            val empty = openDailyNote(vaultPath = VAULT)
-            operations.failure = NotesError.OperationFailed(path = "2026-10-27.md")
+        val empty = openDailyNote(VAULT)
+        operations.failure = NotesError.OperationFailed("2026-10-27.md")
 
-            val refused = openDailyNote(
-                vaultPath = VAULT,
-                date = CalendarDate(year = 2026, month = 10, day = 27)
-            )
+        val refused = openDailyNote(
+            VAULT,
+            CalendarDate(2026, 10, 27)
+        )
 
-            assertEquals(
-                expected = Triple(
-                    Outcome.Success(
-                        value = FollowedLink(
-                            path = RelativePath(value = "2026-10-26.md"),
-                            isNew = true
-                        )
-                    ),
-                    null,
-                    Outcome.Failure(error = NotesError.OperationFailed(path = "2026-10-27.md"))
+        assertEquals(
+            Triple(
+                Outcome.Success(
+                    FollowedLink(
+                        RelativePath("2026-10-26.md"),
+                        true
+                    )
                 ),
-                actual = Triple(empty, store.texts[RelativePath(value = "2026-10-26.md")], refused)
-            )
-        }
+                null,
+                Outcome.Failure(NotesError.OperationFailed("2026-10-27.md"))
+            ),
+            Triple(empty, store.texts[RelativePath("2026-10-26.md")], refused)
+        )
+    }
 
     companion object {
-        private val TODAY = RelativePath(value = "journal/2026-10-26.md")
+        private val TODAY = RelativePath("journal/2026-10-26.md")
     }
 }

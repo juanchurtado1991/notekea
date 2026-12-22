@@ -23,15 +23,15 @@ import kotlin.test.assertTrue
 class AnswerLanguageTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
     private val toolsets = Toolsets(
-        byKind = mapOf(WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool()))
+        mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))
     )
 
     @Test
     fun `the answer is asked in the chat's language`() = runTest {
-        val ghost = RelativePath(value = "Ghost.md")
+        val ghost = RelativePath("Ghost.md")
         store.texts[ghost] = "# Ghost\n\nThe code is on GitHub."
 
         var calls = 0
@@ -40,30 +40,30 @@ class AnswerLanguageTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(prefix = "Say how much of what the task asks") -> """{"holds":"all"}"""
-                asked.startsWith(prefix = WRITE) -> "Sí, está en GitHub."
-                !asked.startsWith(prefix = CALLS) -> "no"
+                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith("Say how much of what the task asks") -> """{"holds":"all"}"""
+                asked.startsWith(WRITE) -> "Sí, está en GitHub."
+                !asked.startsWith(CALLS) -> "no"
                 calls++ == 0 -> """{"tool":"read","note":"Ghost"}"""
                 else -> """{"tool":"answer","text":"Sí."}"""
             }
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            task = "viste en github?",
-            vaultPath = VAULT,
-            notes = listOf(entry(path = ghost.value)),
-            context = ActionContext(today = "2026-12-07", language = "Spanish"),
-            openNote = null
+            "viste en github?",
+            VAULT,
+            listOf(entry(ghost.value)),
+            ActionContext("2026-12-07", language = "Spanish"),
+            null
         ).toList()
 
         val written = engine
             .generated
-            .first { it.first().text.startsWith(prefix = WRITE) }
+            .first { it.first().text.startsWith(WRITE) }
             .first()
             .text
 
-        assertTrue(actual = "in Spanish." in written)
+        assertTrue("in Spanish." in written)
     }
 
     private companion object {

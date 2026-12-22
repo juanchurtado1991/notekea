@@ -18,12 +18,12 @@ internal object WebPerson {
 
         while (asked != null && turns.size < MOST_TURNS) {
             val steps = run(asked)
-            turns += WebEvalResult.Turn(asked = asked, steps = steps)
+            turns += WebEvalResult.Turn(asked, steps)
 
             asked = nextOf(
-                task = task,
-                asked = asked,
-                end = steps.last()
+                task,
+                asked,
+                steps.last()
             )
         }
 
@@ -33,9 +33,9 @@ internal object WebPerson {
     /** What the person asks after [end], the end of the turn that [asked] began; null: they stop there. */
     private fun nextOf(task: String, asked: String, end: AgentStep): String? = when {
         end is AgentStep.Finished &&
-            WordedNotFound.isNotFound(text = end.summary) &&
+            WordedNotFound.isNotFound(end.summary) &&
             asked == task -> {
-            if (SPANISH.containsMatchIn(input = task)) {
+            if (SPANISH.containsMatchIn(task)) {
                 "Busca en internet: $task"
             } else {
                 "Search the web: $task"
@@ -48,9 +48,9 @@ internal object WebPerson {
             val new = end
                 .sources
                 .filter { it.trust == SourceTrust.Trust.NEW }
-                .take(n = NEW_TICKED)
+                .take(NEW_TICKED)
 
-            "$asked\n\n${(trusted + new).joinToString(separator = "\n") { it.result.url }}"
+            "$asked\n\n${(trusted + new).joinToString("\n") { it.result.url }}"
         }
 
         else -> {
@@ -60,6 +60,5 @@ internal object WebPerson {
 
     private const val MOST_TURNS = 3
     private const val NEW_TICKED = 3
-    private val SPANISH =
-        Regex(pattern = "[¿¡ñáéíóú]|\\b(dónde|qué|cuál|cuánto|busca|investiga|haz|guarda)\\b")
+    private val SPANISH = Regex("[¿¡ñáéíóú]|\\b(dónde|qué|cuál|cuánto|busca|investiga|haz|guarda)\\b")
 }

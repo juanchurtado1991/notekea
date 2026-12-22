@@ -30,17 +30,17 @@ class NoteTaskCollector {
         field = mutableListOf<NoteTask>()
 
     fun read(line: String) {
-        if (!fences.read(text = line)) {
-            if (LineMarks.of(line = line).isSectionHeading) {
+        if (!fences.read(line)) {
+            if (LineMarks.of(line).isSectionHeading) {
                 outline
-                    .headings(text = line)
+                    .headings(line)
                     .firstOrNull()
                     ?.let { heading = it.text }
             }
 
             if (TASK_MARK in line) {
-                finder.markerIn(line = line, lineStart = offset)?.let {
-                    tasks += taskOf(line = line, marker = it)
+                finder.markerIn(line, offset)?.let {
+                    tasks += taskOf(line, it)
                 }
             }
         }
@@ -49,27 +49,28 @@ class NoteTaskCollector {
     }
 
     private fun taskOf(line: String, marker: TaskMarker): NoteTask {
-        val plain = PLUGIN_DATE.replace(input = line, replacement = StringPatterns.EMPTY)
-            .replace(regex = BLOCK_ID, replacement = StringPatterns.EMPTY)
+        val plain = PLUGIN_DATE
+            .replace(input = line, replacement = StringPatterns.EMPTY)
+            .replace(BLOCK_ID, StringPatterns.EMPTY)
 
         return NoteTask(
-            stateIndex = marker.stateIndex,
-            endIndex = offset + line.length,
-            text = stripper.strip(line = plain, ranges = emptyList()).text.trim(),
-            isDone = marker.isDone,
-            heading = heading,
-            date = dateOf(line = line)
+            marker.stateIndex,
+            offset + line.length,
+            stripper.strip(plain, emptyList()).text.trim(),
+            marker.isDone,
+            heading,
+            dateOf(line)
         )
     }
 
     private fun dateOf(line: String): CalendarDate? {
         val written = PLUGIN_DATE
-            .find(input = line)
+            .find(line)
             ?.groupValues
             ?.get(index = 1)
-            ?: PLAIN_DATE.find(input = plainTextOf(line = line))?.value
+            ?: PLAIN_DATE.find(plainTextOf(line))?.value
 
-        return written?.let { momentFormat.parseDate(text = it, pattern = MomentFormat.ISO_DATE) }
+        return written?.let { momentFormat.parseDate(it, MomentFormat.ISO_DATE) }
     }
 
     /**
@@ -79,14 +80,14 @@ class NoteTaskCollector {
     private fun plainTextOf(line: String): String = MarkdownPatterns
         .proseOf(line = line)
         .replace(regex = ADDRESS, replacement = StringPatterns.EMPTY)
-        .replace(regex = OTHER_PLUGIN_DATE, replacement = StringPatterns.EMPTY)
+        .replace(OTHER_PLUGIN_DATE, StringPatterns.EMPTY)
 
     private companion object {
         const val TASK_MARK = '['
-        val ADDRESS = Regex(pattern = "\\S+://\\S+")
-        val BLOCK_ID = Regex(pattern = "\\s+\\^[\\w-]+\\s*$")
-        val OTHER_PLUGIN_DATE = Regex(pattern = "(?:➕|🛫|⏳|✅|❌)\\uFE0F?\\s*\\d{4}-\\d{2}-\\d{2}")
-        val PLAIN_DATE = Regex(pattern = "(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
-        val PLUGIN_DATE = Regex(pattern = "\\s*📅\\s*(\\d{4}-\\d{2}-\\d{2})")
+        val ADDRESS = Regex("\\S+://\\S+")
+        val BLOCK_ID = Regex("\\s+\\^[\\w-]+\\s*$")
+        val OTHER_PLUGIN_DATE = Regex("(?:➕|🛫|⏳|✅|❌)\\uFE0F?\\s*\\d{4}-\\d{2}-\\d{2}")
+        val PLAIN_DATE = Regex("(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
+        val PLUGIN_DATE = Regex("\\s*📅\\s*(\\d{4}-\\d{2}-\\d{2})")
     }
 }

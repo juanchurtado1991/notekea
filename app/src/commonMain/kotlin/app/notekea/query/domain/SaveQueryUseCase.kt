@@ -23,32 +23,31 @@ class SaveQueryUseCase(
         query: VaultQuery
     ): QuerySave {
         val original = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = path
+            vaultPath,
+            path
         ) ?: return QuerySave.Failed
 
-        val document = NoteDocument.fromText(text = original)
-        val block = blockOf(query = query)
+        val document = NoteDocument.fromText(original)
+        val block = blockOf(query)
         if (block.trimEnd() in document.body) return QuerySave.AlreadyThere
         val written = document.body.trimEnd()
         val gap = if (written.isEmpty()) StringPatterns.EMPTY else StringPatterns.BLANK_LINE
 
         val rewrite = NoteRewrite(
-            path = path,
-            original = original,
-            updated = document.copy(body = written + gap + block).toText()
+            path,
+            original,
+            document.copy(body = written + gap + block).toText()
         )
 
-        val saved = applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+        val saved = applyLinkUpdates.ifUnchanged(vaultPath, rewrite)
 
-        return saved?.let { QuerySave.Written(rewrite = it) } ?: QuerySave.Failed
+        return saved?.let { QuerySave.Written(it) } ?: QuerySave.Failed
     }
 
     private fun blockOf(query: VaultQuery): String = listOf(
         MarkdownSyntax.QUERY_FENCE,
-        queryYaml.write(query = query),
+        queryYaml.write(query),
         MarkdownSyntax.FENCE
-    )
-        .filter { it.isNotEmpty() }
-        .joinToString(separator = StringPatterns.NEW_LINE, postfix = StringPatterns.NEW_LINE)
+    ).filter { it.isNotEmpty() }
+        .joinToString(StringPatterns.NEW_LINE, postfix = StringPatterns.NEW_LINE)
 }

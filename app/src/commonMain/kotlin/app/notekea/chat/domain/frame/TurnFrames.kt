@@ -29,7 +29,7 @@ class TurnFrames(
     ): TaskFrame? {
         val inputs = inputsOf(task, vaultPath, notes, memory, isChange, near, today)
 
-        return FrameInputs.frameOf(framer = framer, inputs = inputs, notes = notes) { shown ->
+        return FrameInputs.frameOf(framer, inputs, notes) { shown ->
             vaultGuide.textsOf(vaultPath, shown)
         }
     }
@@ -54,13 +54,13 @@ class TurnFrames(
         val first = rememberedOf(task = task, notes = notes, memory = memory) + near
 
         return FrameInputs(
-            task = task,
-            found = found,
-            first = first,
-            memory = memory,
-            isChange = isChange,
-            today = today,
-            near = near
+            task,
+            found,
+            first,
+            memory,
+            isChange,
+            today,
+            near
         )
     }
 
@@ -71,9 +71,9 @@ class TurnFrames(
         memory: List<MemoryLine>
     ): List<RelativePath> = memory
         .flatMap { it.names }
-        .filter { MemoryLines.says(text = task, said = it.said) }
+        .filter { MemoryLines.says(task, it.said) }
         .mapNotNull { named ->
-            val link = named.note.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION).lowercase()
+            val link = named.note.removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
 
             notes
                 .map { it.file.path }

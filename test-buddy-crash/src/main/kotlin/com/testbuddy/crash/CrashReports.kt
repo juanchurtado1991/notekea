@@ -32,15 +32,15 @@ public object CrashReports {
 
         val path = try {
             save(
-                folder = config.reportFolder,
-                stem = "crash-${time.replace(':', '-')}",
-                text = text
+                config.reportFolder,
+                "crash-${time.replace(':', '-')}",
+                text
             )
         } catch (_: IOException) {
             null
         }
 
-        return CrashReport(text = text, path = path)
+        return CrashReport(text, path)
     }
 
     private fun text(
@@ -51,9 +51,8 @@ public object CrashReports {
         environment: AppEnvironment,
         steps: List<String>
     ): String {
-        val header =
-            listOf("${config.appName} crash report", "Version: ${config.version}", "Time: $time") +
-                environment.lines() + "Thread: $threadName"
+        val header = listOf("${config.appName} crash report", "Version: ${config.version}", "Time: $time") +
+            environment.lines() + "Thread: $threadName"
 
         val lastSteps = listOf("", "Last steps:") + steps.ifEmpty { listOf("(none recorded)") }
 
@@ -61,7 +60,7 @@ public object CrashReports {
 
         return (header + lastSteps + trace)
             .take(n = MAX_LINES)
-            .joinToString(separator = "\n", postfix = "\n") {
+            .joinToString("\n", postfix = "\n") {
                 if (it.length > MAX_LINE_LENGTH) {
                     it.take(MAX_LINE_LENGTH) + "…"
                 } else {
@@ -77,9 +76,8 @@ public object CrashReports {
 
         val file = generateSequence(seed = 1) {
             it + 1
-        }
-            .map { folder.resolve(if (it == 1) "$stem.txt" else "$stem-$it.txt") }
-            .first { isCreated(file = it, text = text) }
+        }.map { folder.resolve(if (it == 1) "$stem.txt" else "$stem-$it.txt") }
+            .first { isCreated(it, text) }
 
         Files.list(folder).use { files ->
             files

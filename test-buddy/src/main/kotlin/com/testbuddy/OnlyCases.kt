@@ -27,7 +27,7 @@ public fun Suite.only(prefixes: List<String>): Suite {
     }
 
     return withCases(
-        automated = automated.filter { isKept(id = it.id) },
-        manual = manual.filter { isKept(id = it.id) }
+        automated.filter { isKept(it.id) },
+        manual.filter { isKept(it.id) }
     )
 }

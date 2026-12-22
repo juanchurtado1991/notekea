@@ -8,18 +8,18 @@ object StudyDeck {
     /** The deck's tag, without its `#`. */
     const val TAG = "flashcards"
 
-    fun isDeck(note: NoteEntry): Boolean = note.hasTag(tag = TAG)
+    fun isDeck(note: NoteEntry): Boolean = note.hasTag(TAG)
 
     /**
      * Whether a note's [text] tags it as a deck, or a tag nested under it, in its words or its properties, read as
      * every tag is read: `[[Decks#Flashcards]]` is a link, no tag.
      */
     fun isTagged(text: String): Boolean {
-        val document = NoteDocument.fromText(text = text)
+        val document = NoteDocument.fromText(text)
 
         val tags = FrontmatterReader().metadataOf(header = document.header).tags +
-            TextTagFinder().tags(lines = document.body.lineSequence())
+            TextTagFinder().tags(document.body.lineSequence())
 
-        return tags.any { MarkdownSyntax.isTagUnder(name = it, wanted = TAG) }
+        return tags.any { MarkdownSyntax.isTagUnder(it, TAG) }
     }
 }

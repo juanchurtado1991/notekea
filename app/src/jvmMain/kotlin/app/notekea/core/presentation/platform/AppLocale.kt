@@ -11,7 +11,7 @@ object AppLocale {
     private val system: Locale = Locale.getDefault()
 
     fun apply(language: AppLanguage) {
-        val locale = localeOf(language = language)
+        val locale = localeOf(language)
         if (Locale.getDefault() != locale) Locale.setDefault(locale)
     }
 

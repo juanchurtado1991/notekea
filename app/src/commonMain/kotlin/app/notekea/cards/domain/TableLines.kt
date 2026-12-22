@@ -19,9 +19,9 @@ internal class TableLines private constructor(
             var columns = emptyList<String>()
 
             lines.forEachIndexed { index, line ->
-                val cells = TableRow.cellsOf(line = line)
-                val below = lines.getOrNull(index = index + 1).orEmpty()
-                val isRuled = TableRow.isDelimiterRow(line = below)
+                val cells = TableRow.cellsOf(line)
+                val below = lines.getOrNull(index + 1).orEmpty()
+                val isRuled = TableRow.isDelimiterRow(below)
 
                 when {
                     cells == null -> {
@@ -33,18 +33,18 @@ internal class TableLines private constructor(
                         heads += index
                     }
 
-                    TableRow.isDelimiterRow(line = line) -> {
+                    TableRow.isDelimiterRow(line) -> {
                         heads += index
                     }
 
                     else -> {
-                        val row = named(cells = cells, columns = columns)
+                        val row = named(cells, columns)
                         if (row != null) rows[index] = row
                     }
                 }
             }
 
-            return TableLines(heads = heads, rows = rows)
+            return TableLines(heads, rows)
         }
 
         // Each of [cells] after its column's name; null for a row of a table with no header, or of other columns.
@@ -54,7 +54,7 @@ internal class TableLines private constructor(
 
             return columns
                 .zip(other = cells)
-                .joinToString(separator = " | ") { (column, cell) ->
+                .joinToString(" | ") { (column, cell) ->
                     if (column.isEmpty()) cell else "$column: $cell"
                 }
         }

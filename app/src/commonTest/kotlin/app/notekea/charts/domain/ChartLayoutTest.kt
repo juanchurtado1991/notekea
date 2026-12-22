@@ -9,12 +9,12 @@ import kotlin.test.assertEquals
 /** A flowchart the chat describes, laid out by the code: rows by the arrows, shapes by the words. */
 class ChartLayoutTest {
     private val chart = ChartLayout.of(
-        steps = listOf(ORDER, PAID, SEND, REMIND),
-        arrows = listOf(
-            ChartArrow(from = ORDER, to = PAID),
-            ChartArrow(from = PAID, to = SEND, label = "sí"),
-            ChartArrow(from = PAID, to = REMIND, label = "no"),
-            ChartArrow(from = REMIND, to = PAID)
+        listOf(ORDER, PAID, SEND, REMIND),
+        listOf(
+            ChartArrow(ORDER, PAID),
+            ChartArrow(PAID, SEND, "sí"),
+            ChartArrow(PAID, REMIND, "no"),
+            ChartArrow(REMIND, PAID)
         )
     )
 
@@ -30,21 +30,21 @@ class ChartLayoutTest {
         }
 
         assertEquals(
-            expected = listOf(0, 1, 2, 2),
-            actual = rows
+            listOf(0, 1, 2, 2),
+            rows
         )
     }
 
     @Test
     fun `a box is under the box its arrow comes from, its children side by side, and no two boxes overlap`() {
         val tree = ChartLayout.of(
-            steps = listOf("Animales", "Mamíferos", "Aves", "Perro", "Gato", "Águila"),
-            arrows = listOf(
-                ChartArrow(from = "Animales", to = "Mamíferos"),
-                ChartArrow(from = "Animales", to = "Aves"),
-                ChartArrow(from = "Mamíferos", to = "Perro"),
-                ChartArrow(from = "Mamíferos", to = "Gato"),
-                ChartArrow(from = "Aves", to = "Águila")
+            listOf("Animales", "Mamíferos", "Aves", "Perro", "Gato", "Águila"),
+            listOf(
+                ChartArrow("Animales", "Mamíferos"),
+                ChartArrow("Animales", "Aves"),
+                ChartArrow("Mamíferos", "Perro"),
+                ChartArrow("Mamíferos", "Gato"),
+                ChartArrow("Aves", "Águila")
             )
         )
 
@@ -53,11 +53,11 @@ class ChartLayoutTest {
         }
 
         assertEquals(
-            expected = listOf(true, true, true),
-            actual = listOf(
+            listOf(true, true, true),
+            listOf(
                 middles.getValue("Mamíferos") == (middles.getValue("Perro") + middles.getValue("Gato")) / 2,
                 middles.getValue("Aves") == middles.getValue("Águila"),
-                !overlaps(chart = tree)
+                !overlaps(tree)
             )
         )
     }
@@ -67,22 +67,22 @@ class ChartLayoutTest {
         val leaves = (1..6).map { "Una variación hereditaria bastante larga número $it" }
 
         val wide = ChartLayout.of(
-            steps = listOf("Selección natural") + leaves,
-            arrows = leaves.map { ChartArrow(from = "Selección natural", to = it) }
+            listOf("Selección natural") + leaves,
+            leaves.map { ChartArrow("Selección natural", it) }
         )
 
         val root = wide.nodes.first()
-        val leafBoxes = wide.nodes.drop(n = 1)
+        val leafBoxes = wide.nodes.drop(1)
 
         assertEquals(
-            expected = listOf(true, true, true, false),
-            actual = listOf(
+            listOf(true, true, true, false),
+            listOf(
                 leafBoxes.all {
                     it.x > root.x + root.width
                 },
                 leafBoxes.map { it.x }.distinct().size == 1,
                 leafBoxes.all { it.height > root.height },
-                overlaps(chart = wide)
+                overlaps(wide)
             )
         )
     }
@@ -101,7 +101,7 @@ class ChartLayoutTest {
     fun `a question is a decision, the first box and a box no arrow leaves are ends`() {
         val shapes = chart.nodes.map { it.shape }
         val expected = listOf(ROUNDED, DIAMOND, ROUNDED, BOX)
-        assertEquals(expected = expected, actual = shapes)
+        assertEquals(expected, shapes)
     }
 
     @Test
@@ -115,7 +115,7 @@ class ChartLayoutTest {
             listOf("n4", "n2", "")
         )
 
-        assertEquals(expected = expected, actual = arrows)
+        assertEquals(expected, arrows)
     }
 
     private companion object {

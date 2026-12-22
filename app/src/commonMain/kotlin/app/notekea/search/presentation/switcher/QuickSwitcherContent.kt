@@ -67,7 +67,7 @@ fun QuickSwitcherContent(
     val header: (@Composable () -> Unit)? = if (isLinking) {
         null
     } else {
-        { ModeTabs(mode = state.mode, isSearching = state.isSearching, onIntent = onIntent) }
+        { ModeTabs(state.mode, state.isSearching, onIntent) }
     }
 
     val onTab = if (isLinking) {
@@ -75,14 +75,14 @@ fun QuickSwitcherContent(
     } else {
         (
             { onIntent(QuickSwitcherIntent.OnModeSwitch) }
-            )
+        )
     }
 
     NotekeaPalette(
-        query = state.query,
-        onQueryChange = { onIntent(QuickSwitcherIntent.OnQueryChange(query = it)) },
-        placeholder = stringResource(resource = placeholderOf(state = state)),
-        onMove = { step ->
+        state.query,
+        { onIntent(QuickSwitcherIntent.OnQueryChange(it)) },
+        stringResource(placeholderOf(state)),
+        { step ->
             onIntent(
                 if (step > 0) {
                     QuickSwitcherIntent.OnSelectNext
@@ -91,12 +91,12 @@ fun QuickSwitcherContent(
                 }
             )
         },
-        onConfirm = { onIntent(QuickSwitcherIntent.OnConfirm) },
-        onDismiss = { onIntent(QuickSwitcherIntent.OnClose) },
-        modifier = modifier,
-        onTab = onTab,
-        header = header
-    ) { SwitcherBody(state = state, onIntent = onIntent) }
+        { onIntent(QuickSwitcherIntent.OnConfirm) },
+        { onIntent(QuickSwitcherIntent.OnClose) },
+        modifier,
+        onTab,
+        header
+    ) { SwitcherBody(state, onIntent) }
 }
 
 /** What the search field invites to type: a note to link, a note name, or text inside notes. */
@@ -111,8 +111,8 @@ private fun SwitcherBody(state: QuickSwitcherState, onIntent: (QuickSwitcherInte
     when {
         state.hasUnexpectedError -> {
             Text(
-                text = stringResource(resource = Res.string.switcher_error),
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
+                stringResource(Res.string.switcher_error),
+                Modifier.padding(NotekeaDimensions.SpacingM),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error
             )
@@ -120,7 +120,7 @@ private fun SwitcherBody(state: QuickSwitcherState, onIntent: (QuickSwitcherInte
 
         state.rows.isNotEmpty() -> {
             Column {
-                Results(rows = state.rows, selectedIndex = state.selectedIndex, onIntent = onIntent)
+                Results(state.rows, state.selectedIndex, onIntent)
                 if (state.showsExactWords) ExactWordsNote()
             }
         }
@@ -128,7 +128,7 @@ private fun SwitcherBody(state: QuickSwitcherState, onIntent: (QuickSwitcherInte
         state.isSearching -> {}
 
         else -> {
-            NoResults(state = state)
+            NoResults(state)
         }
     }
 }
@@ -136,8 +136,8 @@ private fun SwitcherBody(state: QuickSwitcherState, onIntent: (QuickSwitcherInte
 @Composable
 private fun ExactWordsNote() {
     Text(
-        text = stringResource(resource = Res.string.switcher_exact_words),
-        modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
+        stringResource(Res.string.switcher_exact_words),
+        Modifier.padding(NotekeaDimensions.SpacingS),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -155,28 +155,29 @@ private fun ModeTabs(
 
     Box {
         NotekeaTabRow(
-            selectedTabIndex = mode.ordinal,
-            modifier = Modifier.fillMaxWidth()
+            mode.ordinal,
+            Modifier.fillMaxWidth()
         ) {
             NotekeaTab(
-                text = stringResource(resource = Res.string.switcher_mode_notes),
-                selected = mode == QuickSwitcherMode.NOTES,
-                onClick = { switchTo(QuickSwitcherMode.NOTES) }
+                stringResource(Res.string.switcher_mode_notes),
+                mode == QuickSwitcherMode.NOTES,
+                { switchTo(QuickSwitcherMode.NOTES) }
             )
 
             NotekeaTab(
-                text = stringResource(resource = Res.string.switcher_mode_content),
-                selected = mode == QuickSwitcherMode.CONTENT,
-                onClick = { switchTo(QuickSwitcherMode.CONTENT) }
+                stringResource(Res.string.switcher_mode_content),
+                mode == QuickSwitcherMode.CONTENT,
+                { switchTo(QuickSwitcherMode.CONTENT) }
             )
         }
 
         if (isSearching) {
             NotekeaProgressIndicator(
-                label = stringResource(resource = Res.string.switcher_searching),
-                modifier = Modifier.align(
-                    alignment = Alignment.CenterEnd
-                ).padding(end = NotekeaDimensions.SpacingM)
+                stringResource(Res.string.switcher_searching),
+                Modifier
+                    .align(
+                        alignment = Alignment.CenterEnd
+                    ).padding(end = NotekeaDimensions.SpacingM)
             )
         }
     }
@@ -199,22 +200,22 @@ private fun Results(
                 item.offset + item.size <= listState.layoutInfo.viewportEndOffset
         }
 
-        if (!isFullyVisible) listState.scrollToItem(index = selectedIndex)
+        if (!isFullyVisible) listState.scrollToItem(selectedIndex)
     }
 
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxWidth().heightIn(max = RESULTS_MAX_HEIGHT_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         itemsIndexed(
-            items = rows,
-            key = { _, row -> row.path.value },
-            contentType = { _, _ -> ROW_CONTENT_TYPE }
+            rows,
+            { _, row -> row.path.value },
+            { _, _ -> ROW_CONTENT_TYPE }
         ) { index, row ->
             NotekeaPaletteItem(
-                title = row.name,
-                onClick = { onIntent(QuickSwitcherIntent.OnRowClick(path = row.path)) },
+                row.name,
+                { onIntent(QuickSwitcherIntent.OnRowClick(row.path)) },
                 titleHighlights = row.nameRanges,
                 detailHighlights = row.detailRanges,
                 selected = index == selectedIndex,
@@ -230,8 +231,7 @@ private fun NoResults(state: QuickSwitcherState) {
     val isNotes = state.mode == QuickSwitcherMode.NOTES
     val strings = Res.string
 
-    val noMatch =
-        if (isNotes) strings.switcher_no_match_notes else strings.switcher_no_match_content
+    val noMatch = if (isNotes) strings.switcher_no_match_notes else strings.switcher_no_match_content
 
     val (title, message) = when {
         state.query.isNotBlank() -> Res.string.switcher_no_match_title to noMatch
@@ -240,9 +240,9 @@ private fun NoResults(state: QuickSwitcherState) {
     }
 
     EmptyState(
-        title = stringResource(resource = title),
-        message = stringResource(resource = message),
-        modifier = Modifier.fillMaxWidth()
+        stringResource(title),
+        stringResource(message),
+        Modifier.fillMaxWidth()
     )
 }
 
@@ -250,34 +250,34 @@ private fun NoResults(state: QuickSwitcherState) {
 private fun QuickSwitcherPreviewFrame(state: QuickSwitcherState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
-        ) { QuickSwitcherContent(state = state, onIntent = {}) }
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
+        ) { QuickSwitcherContent(state, {}) }
     }
 }
 
 @Preview
 @Composable
 private fun QuickSwitcherNotesPreview() {
-    QuickSwitcherPreviewFrame(state = QuickSwitcherPreviewData.notes())
+    QuickSwitcherPreviewFrame(QuickSwitcherPreviewData.notes())
 }
 
 @Preview
 @Composable
 private fun QuickSwitcherContentPreview() {
-    QuickSwitcherPreviewFrame(state = QuickSwitcherPreviewData.content())
+    QuickSwitcherPreviewFrame(QuickSwitcherPreviewData.content())
 }
 
 @Preview
 @Composable
 private fun QuickSwitcherSearchingPreview() {
-    QuickSwitcherPreviewFrame(state = QuickSwitcherPreviewData.content().copy(isSearching = true))
+    QuickSwitcherPreviewFrame(QuickSwitcherPreviewData.content().copy(isSearching = true))
 }
 
 @Preview
 @Composable
 private fun QuickSwitcherNoMatchPreview() {
     QuickSwitcherPreviewFrame(
-        state = QuickSwitcherState(isOpen = true, query = "zzz")
+        QuickSwitcherState(true, query = "zzz")
     )
 }
 
@@ -285,20 +285,20 @@ private fun QuickSwitcherNoMatchPreview() {
 @Composable
 private fun QuickSwitcherContentHintPreview() {
     QuickSwitcherPreviewFrame(
-        state = QuickSwitcherState(isOpen = true, mode = QuickSwitcherMode.CONTENT)
+        QuickSwitcherState(true, QuickSwitcherMode.CONTENT)
     )
 }
 
 @Preview
 @Composable
 private fun QuickSwitcherEmptyVaultPreview() {
-    QuickSwitcherPreviewFrame(state = QuickSwitcherState(isOpen = true))
+    QuickSwitcherPreviewFrame(QuickSwitcherState(true))
 }
 
 @Preview
 @Composable
 private fun QuickSwitcherErrorPreview() {
     QuickSwitcherPreviewFrame(
-        state = QuickSwitcherState(isOpen = true, query = "corn", hasUnexpectedError = true)
+        QuickSwitcherState(true, query = "corn", hasUnexpectedError = true)
     )
 }

@@ -16,36 +16,36 @@ fun SuiteBuilder.quickSwitcherCases() {
 }
 
 private fun SuiteBuilder.openByPartOfName() {
-    automated(id = "1.6-01", title = "The quick switcher opens a note by part of its name") {
+    automated("1.6-01", "The quick switcher opens a note by part of its name") {
         openPersonalNotes()
-        press(shortcut = Mod + Key.P)
-        expectText(text = "Find a note by name or alias")
-        type(text = "are")
-        waitForResult(name = "Arepas")
-        press(key = Key.Enter)
-        expectText(text = "2 cups pre-cooked white corn flour", substring = true)
+        press(Mod + Key.P)
+        expectText("Find a note by name or alias")
+        type("are")
+        waitForResult("Arepas")
+        press(Key.Enter)
+        expectText("2 cups pre-cooked white corn flour", true)
     }
 }
 
 private fun SuiteBuilder.aliasesAndAccents() {
-    automated(id = "1.6-02", title = "The quick switcher finds aliases and names with accents") {
+    automated("1.6-02", "The quick switcher finds aliases and names with accents") {
         openPersonalNotes()
-        press(shortcut = Mod + Key.P)
-        type(text = "corn cakes")
-        waitForResult(name = "Arepas")
-        expectText(text = "Corn cakes")
-        ui.onNode(matcher = isFocused() and hasSetTextAction()).performTextClearance()
-        type(text = "cafe")
-        waitForResult(name = "Café con leche")
+        press(Mod + Key.P)
+        type("corn cakes")
+        waitForResult("Arepas")
+        expectText("Corn cakes")
+        ui.onNode(isFocused() and hasSetTextAction()).performTextClearance()
+        type("cafe")
+        waitForResult("Café con leche")
     }
 }
 
 private fun SuiteBuilder.folderPath() {
-    automated(id = "1.6-03", title = "The quick switcher matches a folder path") {
+    automated("1.6-03", "The quick switcher matches a folder path") {
         openPersonalNotes()
-        press(shortcut = Mod + Key.P)
-        type(text = "gard/tom")
-        waitForResult(name = "Tomato plan")
-        expectText(text = "Projects/Garden/Tomato plan")
+        press(Mod + Key.P)
+        type("gard/tom")
+        waitForResult("Tomato plan")
+        expectText("Projects/Garden/Tomato plan")
     }
 }

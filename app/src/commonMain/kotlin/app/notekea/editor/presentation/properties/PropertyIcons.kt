@@ -9,7 +9,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 /** The icon of a property's type, the same on its chip and in its row. */
 internal object PropertyIcons {
     /** Tags keep the `#` of the tags written in the text (the toolbar's Tag); other lists show a list. */
-    private fun listIconOf(key: String) = if (PropertyKeys.isTags(key = key)) {
+    private fun listIconOf(key: String) = if (PropertyKeys.isTags(key)) {
         NotekeaIcons.Tag
     } else {
         NotekeaIcons.PropertyList
@@ -17,11 +17,11 @@ internal object PropertyIcons {
 
     fun of(property: NoteProperty) = when (val value = property.value) {
         is PropertyValue.Items -> {
-            listIconOf(key = property.key)
+            listIconOf(property.key)
         }
 
         is PropertyValue.Text -> {
-            if (KnownProperty.isStatus(key = property.key)) {
+            if (KnownProperty.isStatus(property.key)) {
                 NotekeaIcons.PropertyStatus
             } else {
                 NotekeaIcons.PropertyText

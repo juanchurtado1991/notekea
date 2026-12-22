@@ -6,24 +6,24 @@ import kotlin.test.assertEquals
 
 /** The one rule a chart's name meets, in the Charts tab and in a note's More › Chart alike. */
 class ChartNameTest {
-    private val charts = listOf(RelativePath(value = "Shop/Orders.canvas"))
+    private val charts = listOf(RelativePath("Shop/Orders.canvas"))
 
     private fun refusalOf(name: String) = ChartName.refusal(
-        name = name,
-        charts = charts,
-        validateFileName = ValidateFileNameUseCase()
+        name,
+        charts,
+        ValidateFileNameUseCase()
     )
 
     @Test
     fun `a name no file may have, or a chart's of any folder and case, is refused`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 NotesError.InvalidName,
                 NotesError.InvalidName,
-                NotesError.NameTaken(name = "orders"),
+                NotesError.NameTaken("orders"),
                 null
             ),
-            actual = listOf("", "a/b", "orders", "Stock").map { refusalOf(name = it) }
+            listOf("", "a/b", "orders", "Stock").map { refusalOf(it) }
         )
     }
 }

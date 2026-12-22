@@ -25,40 +25,40 @@ class SettingsAppearanceStoreTest {
     private val settings = MapSettings()
 
     private fun store() = SettingsAppearanceStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `the app starts in Sky following the system, and a choice is kept for the next run`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val firstRun = store().observe().first()
 
-            assertEquals(expected = ColorTheme.SKY, actual = firstRun.theme)
+            assertEquals(ColorTheme.SKY, firstRun.theme)
 
             store().save(
-                appearance = Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK)
+                Appearance(ColorTheme.FOREST, ThemeMode.DARK)
             )
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     Appearance(),
-                    Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK)
+                    Appearance(ColorTheme.FOREST, ThemeMode.DARK)
                 ),
-                actual = listOf(firstRun, store().observe().first())
+                listOf(firstRun, store().observe().first())
             )
         }
 
     @Test
     fun `reduce motion starts off and a choice is kept for the next run`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val firstRun = store().observe().first()
-        store().save(appearance = Appearance(reduceMotion = true))
+        store().save(Appearance(reduceMotion = true))
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = listOf(
+            listOf(false, true),
+            listOf(
                 firstRun.reduceMotion,
                 store().observe().first().reduceMotion
             )
@@ -67,22 +67,22 @@ class SettingsAppearanceStoreTest {
 
     @Test
     fun `whoever kept a theme that is gone gets Sky, and Workspace Blue's id is Harbor`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val kept = (GONE_THEMES + "workspace_blue").map {
-            settings.putString(key = "app.theme", value = it)
+            settings.putString("app.theme", it)
             store().observe().first().theme
         }
 
         assertEquals(
-            expected = List(size = GONE_THEMES.size) { ColorTheme.SKY } + ColorTheme.HARBOR,
-            actual = kept
+            List(size = GONE_THEMES.size) { ColorTheme.SKY } + ColorTheme.HARBOR,
+            kept
         )
     }
 
     @Test
     fun `a window following the appearance sees each choice at once`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val store = store()
         val seen = mutableListOf<Appearance>()
@@ -91,18 +91,18 @@ class SettingsAppearanceStoreTest {
             store
                 .observe()
                 .take(count = 2)
-                .toList(destination = seen)
+                .toList(seen)
         }
 
         advanceUntilIdle()
 
-        store.save(appearance = Appearance(theme = ColorTheme.PAPER))
+        store.save(Appearance(ColorTheme.PAPER))
         advanceUntilIdle()
         following.join()
 
         assertEquals(
-            expected = listOf(Appearance(), Appearance(theme = ColorTheme.PAPER)),
-            actual = seen
+            listOf(Appearance(), Appearance(ColorTheme.PAPER)),
+            seen
         )
     }
 
@@ -110,27 +110,27 @@ class SettingsAppearanceStoreTest {
     // appearance over it in the windows while the file kept the second.
     @Test
     fun `two saves at once end with the file and the windows on the one asked last`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val store = store()
         val elsewhere = HeldDispatcher()
 
         // The first save comes from a dispatcher of its own, held between its steps.
-        launch(context = elsewhere) {
-            store.save(appearance = Appearance(theme = ColorTheme.FOREST))
+        launch(elsewhere) {
+            store.save(Appearance(ColorTheme.FOREST))
         }
 
         elsewhere.runHeld()
 
-        launch { store.save(appearance = Appearance(theme = ColorTheme.PAPER)) }
+        launch { store.save(Appearance(ColorTheme.PAPER)) }
 
         advanceUntilIdle()
         elsewhere.runHeld()
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(ColorTheme.PAPER, ColorTheme.PAPER),
-            actual = listOf(store, store()).map { it.observe().first().theme }
+            listOf(ColorTheme.PAPER, ColorTheme.PAPER),
+            listOf(store, store()).map { it.observe().first().theme }
         )
     }
 
@@ -143,26 +143,25 @@ class SettingsAppearanceStoreTest {
         }
 
         fun runHeld() {
-            while (held.isNotEmpty()) held.removeAt(index = 0).run()
+            while (held.isNotEmpty()) held.removeAt(0).run()
         }
     }
 
     @Test
     fun `a theme or mode this version does not know falls back to the default`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        settings.putString(key = "app.theme", value = "a_later_theme")
+        settings.putString("app.theme", "a_later_theme")
 
-        settings.putString(key = "app.theme_mode", value = "dusk")
+        settings.putString("app.theme_mode", "dusk")
 
         assertEquals(
-            expected = Appearance(),
-            actual = store().observe().first()
+            Appearance(),
+            store().observe().first()
         )
     }
 
     private companion object {
-        val GONE_THEMES =
-            listOf("polar", "desert", "storm", "ocean", "lavender", "lagoon", "default")
+        val GONE_THEMES = listOf("polar", "desert", "storm", "ocean", "lavender", "lagoon", "default")
     }
 }

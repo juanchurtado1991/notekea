@@ -15,10 +15,10 @@ object ModelQuestion {
         options: GenerationOptions
     ): Outcome<String, LlmError> = try {
         Outcome.Success(
-            value = ReplyText.of(llmEngine = llmEngine, messages = messages, options = options)
+            ReplyText.of(llmEngine, messages, options)
         )
     } catch (failed: LlmException) {
-        Outcome.Failure(error = failed.error)
+        Outcome.Failure(failed.error)
     }
 
     /** The model's whole reply to [messages] written with [options], or null when the model failed. */
@@ -27,9 +27,9 @@ object ModelQuestion {
         messages: List<ChatMessage>,
         options: GenerationOptions
     ): String? = outcomeOf(
-        llmEngine = llmEngine,
-        messages = messages,
-        options = options
+        llmEngine,
+        messages,
+        options
     ).valueOrNull()
 
     /** The reply to [messages] under [schema] in [maxTokens] at most, at [temperature]; null when the model failed. */
@@ -40,11 +40,11 @@ object ModelQuestion {
         schema: String,
         temperature: Float = 0f
     ): String? = replyOf(
-        llmEngine = llmEngine,
-        messages = messages,
-        options = GenerationOptions(
-            maxTokens = maxTokens,
-            temperature = temperature,
+        llmEngine,
+        messages,
+        GenerationOptions(
+            maxTokens,
+            temperature,
             jsonSchema = schema
         )
     )

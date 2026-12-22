@@ -23,8 +23,7 @@ data class Asked(
     val isTimed: Boolean = timed.isNotEmpty()
 
     /** The reading once the changes [done] of the messages before are made: what those asked is not asked again. */
-    fun after(done: List<ActionStep>): Asked =
-        if (done.isEmpty()) this else copy(earlier = emptySet())
+    fun after(done: List<ActionStep>): Asked = if (done.isEmpty()) this else copy(earlier = emptySet())
 
     /** What it asks written in the notes: a note to tag, link, move, rename or delete has nothing written in it. */
     val writes: Writes = when {

@@ -28,50 +28,49 @@ fun SuiteBuilder.agentCases() {
 
 private fun SuiteBuilder.agentWorks() {
     automated(
-        id = "4.7-01",
-        title = "The agent lists its steps, ends on the card, and changes nothing before Do it",
-        timeout = MODEL_CASE_TIMEOUT,
+        "4.7-01",
+        "The agent lists its steps, ends on the card, and changes nothing before Do it",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat()
-        ask(question = TASK)
+        ask(TASK)
 
         // Its steps vary (a search, notes listed, the recipe read): one of them is listed before the card.
         ui.waitUntil(timeoutMillis = STEP_MILLIS) {
             STEPS.any { step ->
                 ui
                     .onAllNodes(
-                        matcher = hasText(text = step, substring = true)
-                    )
-                    .fetchSemanticsNodes()
+                        hasText(step, true)
+                    ).fetchSemanticsNodes()
                     .isNotEmpty()
             }
         }
 
-        expectText(text = "Do it")
+        expectText("Do it")
 
         expectFileStays(
-            path = AREPAS,
-            content = file(path = AREPAS).toFile().readText()
+            AREPAS,
+            file(AREPAS).toFile().readText()
         )
 
-        click(text = "Do it")
+        click("Do it")
 
-        expectFile(path = AREPAS, containing = "latin")
+        expectFile(AREPAS, containing = "latin")
     }
 }
 
 // The developer's chat of 2026-11-11: with the agent "what are my notes about?" was searched for the word "notes".
 private fun SuiteBuilder.overviewByTheLoop() {
     automated(
-        id = "4.7-03",
-        title = "What the notes are about is told from the vault's folders, not searched",
-        timeout = MODEL_CASE_TIMEOUT,
+        "4.7-03",
+        "What the notes are about is told from the vault's folders, not searched",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        openChat(withArepas = false)
-        ask(question = NOTES_ABOUT)
-        val reply = replyTo(chat = copiedChat(), question = NOTES_ABOUT)
+        openChat(false)
+        ask(NOTES_ABOUT)
+        val reply = replyTo(copiedChat(), NOTES_ABOUT)
         expectInChat(reply, "Recipes", "Recetas", "recetas")
     }
 }

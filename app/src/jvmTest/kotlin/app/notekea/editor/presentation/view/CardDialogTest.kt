@@ -19,21 +19,21 @@ class CardDialogTest {
         val added = mutableListOf<Pair<String, String>>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 CardDialog(
-                    draft = CardDraft(answer = ANSWER),
-                    onAdd = { question, answer -> added.add(question to answer) },
-                    onClose = {}
+                    CardDraft(ANSWER),
+                    { question, answer -> added.add(question to answer) },
+                    {}
                 )
             }
         }
 
-        onNodeWithText(text = ADD).performClick()
-        onNodeWithText(text = MISSING).assertExists()
-        onAllNodes(matcher = hasSetTextAction())[0].performTextInput(text = QUESTION)
-        onNodeWithText(text = ADD).performClick()
+        onNodeWithText(ADD).performClick()
+        onNodeWithText(MISSING).assertExists()
+        onAllNodes(matcher = hasSetTextAction())[0].performTextInput(QUESTION)
+        onNodeWithText(ADD).performClick()
         val expected = listOf(QUESTION to ANSWER)
-        assertEquals(expected = expected, actual = added)
+        assertEquals(expected, added)
     }
 
     private companion object {

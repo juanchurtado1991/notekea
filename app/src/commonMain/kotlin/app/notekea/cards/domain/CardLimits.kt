@@ -7,14 +7,14 @@ package app.notekea.cards.domain
 internal object CardLimits {
     /** The limits of [sentence], near what [answer] copies from it, that [answer] leaves out. */
     fun droppedIn(answer: String, sentence: String): List<String> {
-        val said = wordsOf(text = sentence)
-        val answered = wordsOf(text = answer)
+        val said = wordsOf(sentence)
+        val answered = wordsOf(answer)
 
         val copied = said.indices.filter {
             said[it] in answered && said[it].any { char -> char.isDigit() }
         }
 
-        val written = " ${answered.joinToString(separator = " ")} "
+        val written = " ${answered.joinToString(" ")} "
 
         return LIMITS
             .filter { limit ->
@@ -22,8 +22,7 @@ internal object CardLimits {
                 LIMITS.none { kept ->
                     " $kept " in " $limit " && " $kept " in written
                 }
-            }
-            .filter { limit ->
+            }.filter { limit ->
                 startsOf(limit = limit, words = said).any { start -> isNear(start, copied) }
             }
     }
@@ -44,8 +43,8 @@ internal object CardLimits {
     }
 
     private fun wordsOf(text: String): List<String> = CardWords.of(
-        text = text,
-        isDecimalWhole = true
+        text,
+        true
     )
 
     private const val NEAR = 3
@@ -54,7 +53,23 @@ internal object CardLimits {
     // part of each language, not words of any task. Folded, as the words they meet; "por" limits nothing in "pago por
     // transferencia".
     private val LIMITS = listOf(
-        "hasta", "cada", "maximo", "minimo", "al menos", "como maximo", "como minimo", "menos de", "mas de",
-        "up to", "each", "every", "per", "at most", "at least", "no more than", "less than", "more than"
+        "hasta",
+        "cada",
+        "maximo",
+        "minimo",
+        "al menos",
+        "como maximo",
+        "como minimo",
+        "menos de",
+        "mas de",
+        "up to",
+        "each",
+        "every",
+        "per",
+        "at most",
+        "at least",
+        "no more than",
+        "less than",
+        "more than"
     )
 }

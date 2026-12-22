@@ -63,7 +63,7 @@ fun ChartNameDialog(
     error: NotesError?,
     current: String? = null
 ) {
-    var name by remember(current) { mutableStateOf(value = current.orEmpty()) }
+    var name by remember(current) { mutableStateOf(current.orEmpty()) }
     val focus = remember { FocusRequester() }
     val isPicking = charts.isNotEmpty()
     val isRenaming = current != null
@@ -76,46 +76,46 @@ fun ChartNameDialog(
     }
 
     val confirm = if (isRenaming) Res.string.chart_rename_confirm else Res.string.chart_name_create
-    val explanation = stringResource(resource = Res.string.chart_name_explain)
+    val explanation = stringResource(Res.string.chart_name_explain)
 
     NotekeaFormDialog(
-        title = stringResource(resource = title),
-        onDismiss = onDismiss,
-        modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = explanation.takeUnless {
+        stringResource(title),
+        onDismiss,
+        Modifier.width(DIALOG_WIDTH_DP.dp),
+        explanation.takeUnless {
             isPicking || isRenaming
         }
     ) {
-        if (isPicking) SavedCharts(charts = charts, onPick = onPick)
+        if (isPicking) SavedCharts(charts, onPick)
 
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
-            if (isPicking) Subtitle(text = stringResource(resource = Res.string.chart_name_new))
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
+            if (isPicking) Subtitle(stringResource(Res.string.chart_name_new))
 
             NotekeaTextField(
-                value = name,
-                onValueChange = { name = it },
-                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester = focus),
-                placeholder = stringResource(resource = Res.string.chart_name_hint),
+                name,
+                { name = it },
+                Modifier.fillMaxWidth().focusRequester(focus),
+                stringResource(Res.string.chart_name_hint),
                 errorText = error?.let {
-                    notesErrorMessage(error = it, platformConventions = platformConventions)
+                    notesErrorMessage(it, platformConventions)
                 },
                 onSubmit = named
             )
         }
 
         NotekeaDialogButtons(
-            buttonOrder = platformConventions.dialogButtonOrder,
-            buttons = listOf(
+            platformConventions.dialogButtonOrder,
+            listOf(
                 {
                     NotekeaButton(
-                        text = stringResource(resource = Res.string.chart_name_cancel),
-                        onClick = onDismiss,
+                        stringResource(Res.string.chart_name_cancel),
+                        onDismiss,
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 },
-                { NotekeaButton(text = stringResource(resource = confirm), onClick = named) }
+                { NotekeaButton(stringResource(confirm), named) }
             ),
-            modifier = Modifier.fillMaxWidth()
+            Modifier.fillMaxWidth()
         )
     }
 
@@ -125,18 +125,18 @@ fun ChartNameDialog(
 // The vault's charts, by name and folder: a click embeds one.
 @Composable
 private fun SavedCharts(charts: List<RelativePath>, onPick: (RelativePath) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
-        Subtitle(text = stringResource(resource = Res.string.chart_name_saved))
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
+        Subtitle(stringResource(Res.string.chart_name_saved))
 
         Column(
-            modifier = Modifier
+            Modifier
                 .heightIn(max = LIST_MAX_DP.dp)
-                .verticalScroll(state = rememberScrollState())
+                .verticalScroll(rememberScrollState())
         ) {
             charts.forEach { path ->
                 NotekeaListItem(
-                    title = path.name.removeSuffix(suffix = ChartFile.EXTENSION),
-                    onClick = { onPick(path) },
+                    path.name.removeSuffix(ChartFile.EXTENSION),
+                    { onPick(path) },
                     supportingText = path.parent?.takeUnless { it.isRoot }?.value
                 )
             }
@@ -147,7 +147,7 @@ private fun SavedCharts(charts: List<RelativePath>, onPick: (RelativePath) -> Un
 @Composable
 private fun Subtitle(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -158,9 +158,9 @@ private fun Subtitle(text: String) {
 private fun ChartNameDialogPreview() {
     NotekeaPreviewThemes {
         ChartNameDialog(
-            charts = listOf(
-                RelativePath(value = "Shop/Orders.canvas"),
-                RelativePath(value = "Plan.canvas")
+            listOf(
+                RelativePath("Shop/Orders.canvas"),
+                RelativePath("Plan.canvas")
             ),
             error = null,
             platformConventions = PreviewPlatformConventions.linux,

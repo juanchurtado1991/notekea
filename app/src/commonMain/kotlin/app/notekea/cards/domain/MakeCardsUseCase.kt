@@ -19,8 +19,8 @@ class MakeCardsUseCase(
     private val noteContentStore: NoteContentStore,
     private val noteSections: NoteSections
 ) {
-    private val checks = CardChecks(llmEngine = llmEngine)
-    private val kinds = CardKinds(llmEngine = llmEngine, reader = reader)
+    private val checks = CardChecks(llmEngine)
+    private val kinds = CardKinds(llmEngine, reader)
 
     suspend operator fun invoke(
         vaultPath: String,
@@ -29,22 +29,22 @@ class MakeCardsUseCase(
     ): Outcome<List<ProposedCard>, CardsProblem> {
         val judged = when (
             val made = judged(
-                vaultPath = vaultPath,
-                note = note,
-                studied = studied
+                vaultPath,
+                note,
+                studied
             )
         ) {
             is Outcome.Success -> made.value
-            is Outcome.Failure -> return Outcome.Failure(error = made.error)
+            is Outcome.Failure -> return Outcome.Failure(made.error)
         }
 
         val kept = judged
             .filter { it.verdict == CardVerdict.KEPT }
             .map { it.card }
 
-        if (kept.isEmpty()) return failed(problem = CardsProblem.NONE_BACKED)
+        if (kept.isEmpty()) return failed(CardsProblem.NONE_BACKED)
 
-        return Outcome.Success(value = kept)
+        return Outcome.Success(kept)
     }
 
     /**
@@ -57,38 +57,38 @@ class MakeCardsUseCase(
         studied: String? = null
     ): Outcome<List<JudgedCard>, CardsProblem> {
         // A note the turn writes is not there yet: what it will be written with is what it has.
-        val text = noteContentStore.read(vaultPath = vaultPath, path = note)
+        val text = noteContentStore.read(vaultPath, note)
             ?: studied
-            ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
+            ?: return Outcome.Failure(CardsProblem.NOTE_UNREADABLE)
 
         // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
         val title = note.bare()
 
         val numbered = StudiedText.of(
-            text = studied ?: text,
-            subject = note.nameWithoutExtension
+            studied ?: text,
+            note.nameWithoutExtension
         )
 
         val parts = NoteParts.of(
-            text = numbered.text,
-            sections = noteSections.of(body = numbered.text),
-            max = WorthPrompt.MAX_NOTE_CHARS
+            numbered.text,
+            noteSections.of(numbered.text),
+            WorthPrompt.MAX_NOTE_CHARS
         )
 
         val chosen = parts.mapIndexed { index, part ->
             chosenOf(
-                title = title,
-                part = part,
-                place = if (parts.size == 1) null else "part ${index + 1} of ${parts.size}"
+                title,
+                part,
+                if (parts.size == 1) null else "part ${index + 1} of ${parts.size}"
             )
         }
 
-        if (chosen.all { it == null }) return Outcome.Failure(error = CardsProblem.MODEL_FAILED)
+        if (chosen.all { it == null }) return Outcome.Failure(CardsProblem.MODEL_FAILED)
 
         val judging = Judging(
-            note = note,
-            title = title,
-            known = CardFormat
+            note,
+            title,
+            CardFormat
                 .cardsOf(note = note, text = text)
                 .map { it.question.lowercase() }
                 .toSet()
@@ -106,27 +106,27 @@ class MakeCardsUseCase(
             part
                 .lines
                 .distinct()
-                .mapNotNull { numbered.lineOf(number = it) }
+                .mapNotNull { numbered.lineOf(it) }
                 .flatMap { line ->
-                    val written = writtenOf(title = title, line = line, language = part.language)
-                    written.map { judgedOf(written = it, line = line, judging = judging) }
+                    val written = writtenOf(title, line, part.language)
+                    written.map { judgedOf(it, line, judging) }
                 }
         }
 
-        return Outcome.Success(value = judged)
+        return Outcome.Success(judged)
     }
 
     // The lines the model finds worth a card in one [part] of the note, at its [place] when the note has several;
     // null when its reply is not their JSON.
     private suspend fun chosenOf(title: String, part: String, place: String?): ChosenLines? {
         val json = ModelQuestion.jsonOf(
-            llmEngine = llmEngine,
-            messages = WorthPrompt.messages(title = title, text = part, place = place),
-            maxTokens = WORTH_TOKENS,
-            schema = WorthPrompt.SCHEMA
+            llmEngine,
+            WorthPrompt.messages(title, part, place),
+            WORTH_TOKENS,
+            WorthPrompt.SCHEMA
         )
 
-        return json?.let { reader.chosen(json = it) }
+        return json?.let { reader.chosen(it) }
     }
 
     // The cards the model writes from one [line] of the note; none when it fails or its reply is not their JSON.
@@ -136,13 +136,13 @@ class MakeCardsUseCase(
         language: String
     ): List<WrittenCard> {
         val json = ModelQuestion.jsonOf(
-            llmEngine = llmEngine,
-            messages = CardsPrompt.messages(title = title, line = line, language = language),
-            maxTokens = CARDS_TOKENS,
-            schema = CardsPrompt.SCHEMA
+            llmEngine,
+            CardsPrompt.messages(title, line, language),
+            CARDS_TOKENS,
+            CardsPrompt.SCHEMA
         )
 
-        return json?.let { reader.read(json = it) }.orEmpty()
+        return json?.let { reader.read(it) }.orEmpty()
     }
 
     // [written] as the card it proposes, and the first check it fails, in the order they cost: the model sorts last,
@@ -154,13 +154,13 @@ class MakeCardsUseCase(
         judging: Judging
     ): JudgedCard {
         val asked = ProposedCard(
-            question = written.question,
-            answer = written.answer,
-            sentence = line.sentenceOf(answer = written.answer),
-            subject = written.subject
+            written.question,
+            written.answer,
+            line.sentenceOf(written.answer),
+            written.subject
         )
 
-        val named = NamedCard.of(card = asked, note = judging.note)
+        val named = NamedCard.of(asked, judging.note)
         val question = asked.question.lowercase()
 
         // A card the note has from when its cards were written named has the name before it.
@@ -173,33 +173,32 @@ class MakeCardsUseCase(
             listOf(judging.note.nameWithoutExtension) + line.headings
         }
 
-        val isNamed = checks.isNamed(card = named, headings = headings, asked = asked.question)
+        val isNamed = checks.isNamed(named, headings, asked.question)
 
         val verdict = when {
             asked.question.isBlank() || asked.answer.isBlank() -> CardVerdict.BLANK
-            checks.isEcho(card = asked) -> CardVerdict.ECHO
+            checks.isEcho(asked) -> CardVerdict.ECHO
             isKnown -> CardVerdict.KNOWN
             !isNamed -> CardVerdict.UNNAMED
-            !checks.isSourced(card = asked) -> CardVerdict.UNSOURCED
-            !checks.isFigured(card = asked) -> CardVerdict.UNFIGURED
-            !checks.isLimited(card = asked) -> CardVerdict.UNLIMITED
-            !checks.isBacked(card = asked) -> CardVerdict.UNBACKED
+            !checks.isSourced(asked) -> CardVerdict.UNSOURCED
+            !checks.isFigured(asked) -> CardVerdict.UNFIGURED
+            !checks.isLimited(asked) -> CardVerdict.UNLIMITED
+            !checks.isBacked(asked) -> CardVerdict.UNBACKED
             question in judging.kept -> CardVerdict.REPEATED
-            !isStudied(card = named, judging = judging) -> CardVerdict.UNSTUDIED
+            !isStudied(named, judging) -> CardVerdict.UNSTUDIED
             else -> CardVerdict.KEPT
         }
 
         if (verdict == CardVerdict.KEPT) judging.kept += question
 
-        return JudgedCard(card = asked, verdict = verdict)
+        return JudgedCard(asked, verdict)
     }
 
     // Whether [card] asks what is worth studying, as the model sorts it; a card it could not sort stays.
     private suspend fun isStudied(card: ProposedCard, judging: Judging): Boolean =
         kinds.of(title = judging.title, card = card)?.isStudied != false
 
-    private fun failed(problem: CardsProblem): Outcome<List<ProposedCard>, CardsProblem> =
-        Outcome.Failure(error = problem)
+    private fun failed(problem: CardsProblem): Outcome<List<ProposedCard>, CardsProblem> = Outcome.Failure(problem)
 
     // What a note's cards are judged against: the questions it already has as cards ([known]) and the questions kept
     // so far ([kept]). Its [title] is its folders and name, as the model is told it. The lines chosen are the cap.

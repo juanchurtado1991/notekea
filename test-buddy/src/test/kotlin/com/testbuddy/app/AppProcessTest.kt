@@ -9,13 +9,13 @@ class AppProcessTest {
     @Test
     fun `the automatic run turns App Nap off on macOS and adds nothing elsewhere`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(AppProcess.RUNNER_FLAG, "-NSAppSleepDisabled", "YES"),
                 listOf(AppProcess.RUNNER_FLAG),
                 listOf(AppProcess.RUNNER_FLAG)
             ),
-            actual = listOf(HostSystem.MACOS, HostSystem.WINDOWS, HostSystem.LINUX).map {
-                AppProcess.runnerArguments(system = it)
+            listOf(HostSystem.MACOS, HostSystem.WINDOWS, HostSystem.LINUX).map {
+                AppProcess.runnerArguments(it)
             }
         )
     }

@@ -40,27 +40,26 @@ import kotlin.test.Test
  */
 class CardsEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val llama = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
-    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
+    private val engine = ReplyCache.around(llama, setup.modelPath)
 
     @AfterTest
     fun tearDown() {
@@ -74,8 +73,8 @@ class CardsEvalChatModelTest {
 
         val dev = BlindExams.all.flatMap { exam ->
             made(
-                vault = exam.vault,
-                texts = EvalVault
+                exam.vault,
+                EvalVault
                     .committed(vault = exam.vault)
                     .filterValues { it.length >= MIN_CHARS }
             )
@@ -83,8 +82,8 @@ class CardsEvalChatModelTest {
 
         val long = LONG.flatMap { (vault, notes) ->
             made(
-                vault = vault,
-                texts = EvalVault
+                vault,
+                EvalVault
                     .committed(vault = vault)
                     .filterKeys {
                         it.value in notes
@@ -92,9 +91,9 @@ class CardsEvalChatModelTest {
             )
         }
 
-        write(name = "cards-dev", notes = dev)
+        write("cards-dev", dev)
 
-        write(name = "cards-long", notes = long)
+        write("cards-long", long)
     }
 
     // The cards made from each of [texts], as the app makes them.
@@ -103,19 +102,19 @@ class CardsEvalChatModelTest {
         store.texts.putAll(texts)
 
         val cards = MakeCardsUseCase(
-            llmEngine = engine,
-            reader = GhostCardsReader(),
-            noteContentStore = store,
-            noteSections = NoteSections(outlineFinder = OutlineFinder())
+            engine,
+            GhostCardsReader(),
+            store,
+            NoteSections(OutlineFinder())
         )
 
         val choices = MakeChoicesUseCase(
-            llmEngine = engine,
-            reader = GhostChoicesReader(),
-            random = Random(seed = 1)
+            engine,
+            GhostChoicesReader(),
+            Random(1)
         )
 
-        val slots = Semaphore(permits = SLOTS)
+        val slots = Semaphore(SLOTS)
 
         return coroutineScope {
             texts
@@ -124,7 +123,7 @@ class CardsEvalChatModelTest {
                 .map { (path, text) ->
                     async {
                         slots.withPermit {
-                            val judged = cards.judged(vaultPath = vault, note = path)
+                            val judged = cards.judged(vault, path)
 
                             val made = (judged as? Outcome.Success)?.value.orEmpty()
 
@@ -134,26 +133,25 @@ class CardsEvalChatModelTest {
                             val chosen = first?.let {
                                 choices(
                                     card = StudyCard(
-                                        note = path,
-                                        line = 0,
-                                        question = it.card.question,
-                                        answer = it.card.answer
+                                        path,
+                                        0,
+                                        it.card.question,
+                                        it.card.answer
                                     )
                                 ) != null
                             }
 
                             NoteCards(
-                                vault = vault,
-                                note = path.bare(),
-                                text = text,
-                                judged = made,
-                                problem = (judged as? Outcome.Failure)?.error?.name,
-                                choices = chosen
+                                vault,
+                                path.bare(),
+                                text,
+                                made,
+                                (judged as? Outcome.Failure)?.error?.name,
+                                chosen
                             )
                         }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
     }
 
@@ -161,33 +159,34 @@ class CardsEvalChatModelTest {
         val report = CardsEvalReport(
             notes = notes,
             cut = CUT
-        ).of(title = "The study cards, $name (${size.id})")
+        ).of("The study cards, $name (${size.id})")
 
         File("build/reports/$name-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
         // The cards kept, a line each, for the cards' judge (`CardsJudgeChatModelTest`).
         File("build/reports/$name-${size.id}.tsv").writeText(
-            text = notes.flatMap { note ->
-                note.kept.map {
-                    MadeCard(
-                        vault = note.vault,
-                        note = note.note,
-                        sentence = it.card.sentence,
-                        question = it.card.question,
-                        answer = it.card.answer
-                    ).line()
-                }
-            }.joinToString(separator = "\n")
+            notes
+                .flatMap { note ->
+                    note.kept.map {
+                        MadeCard(
+                            note.vault,
+                            note.note,
+                            it.card.sentence,
+                            it.card.question,
+                            it.card.answer
+                        ).line()
+                    }
+                }.joinToString("\n")
         )
 
         println(
             report
                 .lines()
                 .take(n = 3)
-                .joinToString(separator = "\n")
+                .joinToString("\n")
         )
     }
 

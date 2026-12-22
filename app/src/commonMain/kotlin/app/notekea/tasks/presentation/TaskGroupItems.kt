@@ -50,24 +50,24 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun TaskGroupHead(group: TaskGroup, isFirst: Boolean, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         if (!isFirst) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        HeadRow(group = group)
+        HeadRow(group)
     }
 }
 
 @Composable
 private fun HeadRow(group: TaskGroup) {
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .padding(top = NotekeaDimensions.SpacingM, bottom = NotekeaDimensions.SpacingXs),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         when (group) {
-            is TaskGroup.OfNote -> NoteHead(group = group)
-            is TaskGroup.OfDate -> DateHead(group = group)
+            is TaskGroup.OfNote -> NoteHead(group)
+            is TaskGroup.OfDate -> DateHead(group)
         }
     }
 }
@@ -86,21 +86,21 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
     )
 
     Icon(
-        imageVector = looks.iconOf(path = path),
-        contentDescription = null,
-        modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-        tint = colors.onSurfaceVariant
+        looks.iconOf(path),
+        null,
+        Modifier.size(NotekeaDimensions.IconSize),
+        colors.onSurfaceVariant
     )
 
     // The name and the folder take the room left, so the progress stays at the card's end.
     Row(
-        modifier = Modifier.weight(weight = 1f),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.weight(1f),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         Text(
-            text = group.path.nameWithoutExtension,
-            modifier = Modifier.weight(weight = 1f, fill = false),
+            group.path.nameWithoutExtension,
+            Modifier.weight(1f, false),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = colors.onSurface,
@@ -109,11 +109,11 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
         )
 
         if (!folder.isNullOrEmpty()) {
-            NotekeaMutedText(text = folder, maxLines = 1)
+            NotekeaMutedText(folder, maxLines = 1)
         }
     }
 
-    NotekeaMutedText(text = progress, maxLines = 1)
+    NotekeaMutedText(progress, maxLines = 1)
 }
 
 @Composable
@@ -130,17 +130,17 @@ private fun RowScope.DateHead(group: TaskGroup.OfDate) {
     }
 
     Text(
-        text = stringResource(resource = titleResource),
-        modifier = Modifier.weight(weight = 1f),
+        stringResource(titleResource),
+        Modifier.weight(1f),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
-        color = dueColor(due = group.date) ?: colors.onSurface,
+        color = dueColor(group.date) ?: colors.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
 
     NotekeaMutedText(
-        text = group.rows.size.toString(),
+        group.rows.size.toString(),
         maxLines = 1
     )
 }
@@ -170,25 +170,25 @@ internal fun TaskGroupRow(
     val place = if (isInNote) task.heading else row.path.nameWithoutExtension
 
     Row(
-        modifier = modifier.fillMaxWidth().padding(
+        modifier.fillMaxWidth().padding(
             top = NotekeaDimensions.SpacingXs,
             bottom = if (isLast) NotekeaDimensions.SpacingM else NotekeaDimensions.SpacingXs
         ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         NotekeaCheckbox(
-            checked = task.isDone,
-            onClick = { onIntent(TasksIntent.OnTaskToggle(row = row)) },
-            label = stringResource(resource = Res.string.tasks_done_label, task.text)
+            task.isDone,
+            { onIntent(TasksIntent.OnTaskToggle(row)) },
+            stringResource(resource = Res.string.tasks_done_label, task.text)
         )
 
         Text(
-            text = task.text,
-            modifier = Modifier
+            task.text,
+            Modifier
                 .weight(weight = 1f)
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .clickable(role = Role.Button) { onIntent(TasksIntent.OnTaskOpen(row = row)) },
+                .clickable(role = Role.Button) { onIntent(TasksIntent.OnTaskOpen(row)) },
             style = MaterialTheme.typography.bodyMedium,
             color = if (task.isDone) colors.onSurfaceVariant else colors.onSurface,
             textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
@@ -198,14 +198,14 @@ internal fun TaskGroupRow(
 
         task.date?.let { date ->
             Text(
-                text = readableDate(date = date, withYear = false),
+                readableDate(date, false),
                 style = MaterialTheme.typography.bodySmall,
-                color = dueColor(due = row.due) ?: colors.onSurfaceVariant,
+                color = dueColor(row.due) ?: colors.onSurfaceVariant,
                 maxLines = 1
             )
         }
 
-        place?.let { NotekeaMutedText(text = it, maxLines = 1) }
+        place?.let { NotekeaMutedText(it, maxLines = 1) }
     }
 }
 
@@ -214,14 +214,15 @@ internal fun TaskGroupRow(
 private fun TaskGroupHeadPreview() {
     NotekeaPreviewThemes {
         Column {
-            TasksPreviewData.state.list.groups.forEach { TaskGroupHead(group = it, isFirst = true) }
+            TasksPreviewData.state.list.groups
+                .forEach { TaskGroupHead(it, true) }
 
             TaskGroupHead(
-                group = TaskGroup.OfDate(
-                    date = TaskWhen.OVERDUE,
-                    rows = listOf(TasksPreviewData.row)
+                TaskGroup.OfDate(
+                    TaskWhen.OVERDUE,
+                    listOf(TasksPreviewData.row)
                 ),
-                isFirst = false
+                false
             )
         }
     }
@@ -231,6 +232,6 @@ private fun TaskGroupHeadPreview() {
 @Composable
 private fun TaskGroupRowPreview() {
     NotekeaPreviewThemes {
-        TaskGroupRow(row = TasksPreviewData.row, isInNote = true, isLast = true, onIntent = {})
+        TaskGroupRow(TasksPreviewData.row, true, true, {})
     }
 }

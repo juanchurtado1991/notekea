@@ -12,62 +12,62 @@ import kotlin.test.assertEquals
  */
 class FrameMemoryTest {
     private fun candidate(path: String) = FrameCandidates.Candidate(
-        path = RelativePath(value = path),
-        gist = "",
-        entries = emptyList()
+        RelativePath(path),
+        "",
+        emptyList()
     )
 
     private fun line(text: String) = MemoryLine(
-        section = MemorySection.PEOPLE,
-        text = text,
-        origin = null
+        MemorySection.PEOPLE,
+        text,
+        null
     )
 
-    private val castro = candidate(path = "People/Laura Castro.md")
-    private val mendez = candidate(path = "People/Laura Méndez.md")
-    private val home = candidate(path = "Home/Budget 2026.md")
-    private val work = candidate(path = "Work/Budget 2026.md")
+    private val castro = candidate("People/Laura Castro.md")
+    private val mendez = candidate("People/Laura Méndez.md")
+    private val home = candidate("Home/Budget 2026.md")
+    private val work = candidate("Work/Budget 2026.md")
 
     private val memory = listOf(
-        line(text = "\"Laura\" is [[Laura Méndez]]"),
-        line(text = "\"José\" is [[Laura Castro]]"),
-        line(text = "\"the budget\" and \"el presupuesto\" are [[Work/Budget 2026]]")
+        line("\"Laura\" is [[Laura Méndez]]"),
+        line("\"José\" is [[Laura Castro]]"),
+        line("\"the budget\" and \"el presupuesto\" are [[Work/Budget 2026]]")
     )
 
     @Test
     fun `a line naming one note of the set settles it, by title or path, and none leaves it open`() {
         assertEquals(
-            expected = listOf(mendez, work, work, null, castro, null),
-            actual = listOf(
+            listOf(mendez, work, work, null, castro, null),
+            listOf(
                 FrameMemory.settledOf(
-                    task = "what is Laura's phone number?",
-                    group = listOf(castro, mendez),
-                    memory = memory
+                    "what is Laura's phone number?",
+                    listOf(castro, mendez),
+                    memory
                 ),
                 FrameMemory.settledOf(
-                    task = "what is the total of the budget?",
-                    group = listOf(home, work),
-                    memory = memory
+                    "what is the total of the budget?",
+                    listOf(home, work),
+                    memory
                 ),
                 FrameMemory.settledOf(
-                    task = "¿cuánto suma el presupuesto 2026?",
-                    group = listOf(home, work),
-                    memory = memory
+                    "¿cuánto suma el presupuesto 2026?",
+                    listOf(home, work),
+                    memory
                 ),
                 FrameMemory.settledOf(
-                    task = "what is the total of the budgets?",
-                    group = listOf(home, work),
-                    memory = memory
+                    "what is the total of the budgets?",
+                    listOf(home, work),
+                    memory
                 ),
                 FrameMemory.settledOf(
-                    task = "José's email",
-                    group = listOf(castro, mendez),
-                    memory = memory
+                    "José's email",
+                    listOf(castro, mendez),
+                    memory
                 ),
                 FrameMemory.settledOf(
-                    task = "Joséfina's email",
-                    group = listOf(castro, mendez),
-                    memory = memory
+                    "Joséfina's email",
+                    listOf(castro, mendez),
+                    memory
                 )
             )
         )
@@ -77,11 +77,11 @@ class FrameMemoryTest {
     @Test
     fun `the memory's words are matched with their accents folded`() {
         assertEquals(
-            expected = castro,
-            actual = FrameMemory.settledOf(
-                task = "Jose's email",
-                group = listOf(castro, mendez),
-                memory = memory
+            castro,
+            FrameMemory.settledOf(
+                "Jose's email",
+                listOf(castro, mendez),
+                memory
             )
         )
     }

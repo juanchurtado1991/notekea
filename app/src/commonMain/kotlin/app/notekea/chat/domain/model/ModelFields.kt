@@ -13,11 +13,11 @@ internal suspend fun ModelQuestion.fieldsOf(
     schema: String
 ): Map<String, String>? {
     val json = jsonOf(
-        llmEngine = llmEngine,
-        messages = messages,
-        maxTokens = maxTokens,
-        schema = schema
+        llmEngine,
+        messages,
+        maxTokens,
+        schema
     ) ?: return null
 
-    return modelJson.fields(json = json)
+    return modelJson.fields(json)
 }

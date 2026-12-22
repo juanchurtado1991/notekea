@@ -22,13 +22,12 @@ class DropdownPositionProvider(private val gap: Int = 0) : PopupPositionProvider
         val y = if (fitsBelow) below else anchorBounds.top - gap - popupContentSize.height
 
         val x = anchorBounds.left.coerceAtMost(
-            maximumValue =
             windowSize.width - popupContentSize.width
         )
 
         return IntOffset(
-            x = x.coerceAtLeast(minimumValue = 0),
-            y = y.coerceAtLeast(minimumValue = 0)
+            x.coerceAtLeast(0),
+            y.coerceAtLeast(0)
         )
     }
 }

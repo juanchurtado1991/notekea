@@ -10,9 +10,9 @@ class ReadDeckUseCase(private val noteContentStore: NoteContentStore) {
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): List<StudyCard> = notes
-        .filter { StudyDeck.isDeck(note = it) }
+        .filter { StudyDeck.isDeck(it) }
         .flatMap { note ->
-            val text = noteContentStore.read(vaultPath = vaultPath, path = note.file.path).orEmpty()
-            CardFormat.cardsOf(note = note.file.path, text = text)
+            val text = noteContentStore.read(vaultPath, note.file.path).orEmpty()
+            CardFormat.cardsOf(note.file.path, text)
         }
 }

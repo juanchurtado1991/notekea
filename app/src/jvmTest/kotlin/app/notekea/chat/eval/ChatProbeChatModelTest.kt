@@ -92,31 +92,30 @@ import kotlin.time.Clock
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatProbeChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
     private val fileSystem = FileSystem.SYSTEM
     private val main = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-        nativeFolder = natives
+        System.getProperty("notekea.embedding.model").orEmpty(),
+        natives
     )
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = GPU_SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        GPU_SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
     // The calls the loop's model wrote for each conversation, written under it in the report to tell why a reply went
@@ -130,13 +129,13 @@ class ChatProbeChatModelTest {
             options: GenerationOptions
         ): Flow<String> = flow {
             val call = StringBuilder()
-            replies.next(messages = messages)?.let { calls += "reply: $it" }
+            replies.next(messages)?.let { calls += "reply: $it" }
 
             engine
                 .generate(messages, options)
                 .collect {
                     call.append(it)
-                    emit(value = it)
+                    emit(it)
                 }
 
             calls += call.toString()
@@ -154,13 +153,12 @@ class ChatProbeChatModelTest {
     @Test
     fun `the probe conversations are written out as the chat answers them`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
-        Dispatchers.setMain(dispatcher = main)
+        Dispatchers.setMain(main)
 
         val probes = File(
             System.getProperty(PROBES_PROPERTY)?.takeIf { it.isNotBlank() } ?: DEFAULT_PROBES
-        )
-            .readText()
-            .split(Regex(pattern = "(?m)^---\\s*$"))
+        ).readText()
+            .split(Regex("(?m)^---\\s*$"))
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
@@ -182,42 +180,44 @@ class ChatProbeChatModelTest {
                 ?.trim()
                 ?.toInt() ?: 0
 
-            val chat = chatOf(vault = vault, earlier = earlier)
+            val chat = chatOf(vault, earlier)
 
             val started = System.currentTimeMillis()
             val start = System.nanoTime()
 
             lines.filterNot { it.startsWith(HISTORY) }.forEach { line ->
-                play(chat = chat, line = line)
+                play(chat, line)
             }
 
             val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
 
-            chat.second.onIntent(intent = ChatIntent.OnCopyChat)
-            awaitIdle(chat = chat.second)
+            chat.second.onIntent(ChatIntent.OnCopyChat)
+            awaitIdle(chat.second)
 
             report.append("\n\n<!-- probe ${index + 1}, $seconds s -->\n")
 
             report.append(
-                chat.third.copied.lastOrNull().orEmpty()
+                chat.third.copied
+                    .lastOrNull()
+                    .orEmpty()
             )
 
-            report.append("\n<!-- ${ProbeMemory.of(chat = chat.second)} -->")
+            report.append("\n<!-- ${ProbeMemory.of(chat.second)} -->")
             calls.forEach { report.append("\n<!-- call: $it -->") }
 
             report.append(
-                CommittedVault.writtenSince(vault = vault, started = started)
+                CommittedVault.writtenSince(vault, started)
             )
 
             // The audit compares with the committed Sample Vault: a vault of one's own has nothing to compare with.
-            if (CommittedVault.own() == null) report.append("\n<!-- audit: ${VaultAudit.of(vault = vault)} -->")
+            if (CommittedVault.own() == null) report.append("\n<!-- audit: ${VaultAudit.of(vault)} -->")
 
             vault.deleteRecursively()
         }
 
         File("build/reports/chat-probe-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report.toString())
+            writeText(report.toString())
         }
     }
 
@@ -225,48 +225,51 @@ class ChatProbeChatModelTest {
         val viewModel = chat.second
 
         when {
-            line.startsWith(OPEN) -> viewModel.onIntent(
-                intent = ChatIntent.OnActiveNoteChange(
-                    path = RelativePath(value = line.removePrefix(OPEN).trim())
+            line.startsWith(OPEN) -> {
+                viewModel.onIntent(
+                    ChatIntent.OnActiveNoteChange(
+                        RelativePath(line.removePrefix(OPEN).trim())
+                    )
                 )
-            )
+            }
 
-            line == CONFIRM ->
+            line == CONFIRM -> {
                 viewModel
                     .state
                     .value
                     .entries
                     .lastOrNull()
-                    ?.let { viewModel.onIntent(intent = ChatIntent.OnActionConfirm(id = it.id)) }
+                    ?.let { viewModel.onIntent(ChatIntent.OnActionConfirm(it.id)) }
+            }
 
             else -> {
                 // A backslash and an n written in a line are a line break: a pasted message of several lines.
-                viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = line.replace("\\n", "\n")))
-                viewModel.onIntent(intent = ChatIntent.OnSend)
+                viewModel.onIntent(ChatIntent.OnQuestionChange(line.replace("\\n", "\n")))
+                viewModel.onIntent(ChatIntent.OnSend)
             }
         }
 
-        awaitIdle(chat = viewModel)
+        awaitIdle(viewModel)
 
         // As the app's index, the vault read again once a change is done: a note just written can be the next one's.
         if (line == CONFIRM) {
             val notes = notesOf(
-                vault = chat.first,
-                scanner = OkioNoteScanner(fileSystem, dispatchers)
+                chat.first,
+                OkioNoteScanner(fileSystem, dispatchers)
             )
 
             viewModel.onIntent(
-                intent = CommittedVault.notesChange(notes = notes, vault = chat.first)
+                CommittedVault.notesChange(notes, chat.first)
             )
 
-            awaitIdle(chat = viewModel)
+            awaitIdle(viewModel)
         }
     }
 
     private suspend fun awaitIdle(chat: ChatViewModel) {
-        delay(timeMillis = SETTLE_MILLIS)
-        while (chat.state.value.isAnswering) delay(timeMillis = SETTLE_MILLIS)
-        delay(timeMillis = SETTLE_MILLIS)
+        delay(SETTLE_MILLIS)
+        while (chat.state.value.isAnswering) delay(SETTLE_MILLIS)
+        delay(SETTLE_MILLIS)
     }
 
     private suspend fun chatOf(
@@ -275,60 +278,60 @@ class ChatProbeChatModelTest {
     ): Triple<File, ChatViewModel, FakeTextClipboard> {
         val store = OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes())
         val scanner = OkioNoteScanner(fileSystem, dispatchers)
-        val texts = DocumentAwareContentStore(store, TikaDocumentReader(dispatchers = dispatchers))
-        val cache = NoteTextCache(contentStore = texts)
+        val texts = DocumentAwareContentStore(store, TikaDocumentReader(dispatchers))
+        val cache = NoteTextCache(texts)
 
-        val notes = notesOf(vault = vault, scanner = scanner)
+        val notes = notesOf(vault, scanner)
 
         val indexFolder = Files.createTempDirectory("notekea-probe-index").toString()
         val index = LuceneVectorIndex(indexFolder, dispatchers)
-        val sections = NoteSections(outlineFinder = OutlineFinder())
+        val sections = NoteSections(OutlineFinder())
 
         IndexVaultUseCase(
             planIndex = PlanIndexUseCase(),
-            chunkNote = ChunkNoteUseCase(noteSections = sections),
+            chunkNote = ChunkNoteUseCase(sections),
             noteContentStore = texts,
             textEmbedder = embedder,
             vectorIndex = index,
             indexStateStore = FakeIndexStateStore()
         )(
-            vaultPath = vault.path,
-            notes = notes.map { it.file }
+            vault.path,
+            notes.map { it.file }
         ).last()
 
         val clipboard = FakeTextClipboard()
 
         val viewModel = viewModelOf(
-            vault = vault,
-            runner = ProbeRunner.of(
-                store = store,
-                scanner = scanner,
-                cache = cache,
-                engine = engine,
-                fileSystem = fileSystem,
-                dispatchers = dispatchers
+            vault,
+            ProbeRunner.of(
+                store,
+                scanner,
+                cache,
+                engine,
+                fileSystem,
+                dispatchers
             ),
-            answer = PassageSearch(embedder, index, cache, engine),
-            cache = cache,
+            PassageSearch(embedder, index, cache, engine),
+            cache,
             // The app's study cards, as the chat makes them: without them every request of cards ended NoCards.
-            cards = CardsForChat(
-                makeCards = MakeCardsUseCase(
-                    llmEngine = engine,
-                    reader = GhostCardsReader(),
-                    noteContentStore = texts,
-                    noteSections = sections
+            CardsForChat(
+                MakeCardsUseCase(
+                    engine,
+                    GhostCardsReader(),
+                    texts,
+                    sections
                 )
             ),
-            clipboard = clipboard,
-            history = CommittedVault.earlierChat(vault = vault, earlier = earlier)
+            clipboard,
+            CommittedVault.earlierChat(vault, earlier)
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnShown)
+        viewModel.onIntent(ChatIntent.OnShown)
 
-        viewModel.onIntent(intent = CommittedVault.notesChange(notes = notes, vault = vault))
+        viewModel.onIntent(CommittedVault.notesChange(notes, vault))
 
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
-        awaitIdle(chat = viewModel)
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
+        awaitIdle(viewModel)
 
         return Triple(vault, viewModel, clipboard)
     }
@@ -342,35 +345,35 @@ class ChatProbeChatModelTest {
         clipboard: FakeTextClipboard,
         history: FakeChatHistoryStore
     ): ChatViewModel {
-        val guide = HelpGuide.of(markdown = File(GUIDE).readText())
+        val guide = HelpGuide.of(File(GUIDE).readText())
 
         return ChatViewModel(
-            vaultPath = vault.path,
-            converse = ConverseUseCase(engine, cache),
-            answerHelp = AnswerHelpUseCase(
-                llmEngine = engine,
-                guideSource = { guide }
+            vault.path,
+            ConverseUseCase(engine, cache),
+            AnswerHelpUseCase(
+                engine,
+                { guide }
             ),
-            describeVault = DescribeVaultUseCase(
-                llmEngine = engine,
-                noteTextCache = cache,
-                vaultFindings = ProbeFindings.of()
+            DescribeVaultUseCase(
+                engine,
+                cache,
+                ProbeFindings.of()
             ),
-            conventions = PreviewPlatformConventions.linux,
-            compactChat = CompactChatUseCase(llmEngine = engine),
-            actionRunner = runner,
-            localCalendar = JvmLocalCalendar(),
-            clock = Clock.System,
-            historyStore = history,
-            clipboard = clipboard,
-            llmEngine = engine,
-            sources = ChatSources(
-                answerFromPages = AnswerFromPagesUseCase(llmEngine = engine),
-                sourceSites = null
+            PreviewPlatformConventions.linux,
+            CompactChatUseCase(engine),
+            runner,
+            JvmLocalCalendar(),
+            Clock.System,
+            history,
+            clipboard,
+            engine,
+            ChatSources(
+                AnswerFromPagesUseCase(engine),
+                null
             ),
-            runTurn = loopOf(runner = runner, answer = answer, cache = cache, cards = cards),
-            router = TurnRouter(llmEngine = calling, modelJson = GhostModelJson()),
-            preferencesStore = FakeAppPreferencesStore()
+            loopOf(runner, answer, cache, cards),
+            TurnRouter(calling, GhostModelJson()),
+            FakeAppPreferencesStore()
         )
     }
 
@@ -381,9 +384,9 @@ class ChatProbeChatModelTest {
         cache: NoteTextCache,
         cards: CardMaker
     ): RunTurnUseCase {
-        val vaultGuide = VaultGuide(noteTextCache = cache)
+        val vaultGuide = VaultGuide(cache)
 
-        val pages = pagePassagesOf(engine = calling, embedder = embedder)
+        val pages = pagePassagesOf(calling, embedder)
 
         // The web the web's evaluation reads, its pages kept in -PwebPages: research is probed as a person sees it.
         val web = WebEvalTools(engine = calling, embedder = embedder, dispatchers = dispatchers)
@@ -392,38 +395,38 @@ class ChatProbeChatModelTest {
             }
 
         val tools = LoopTools(
-            llmEngine = calling,
-            passageSearch = answer,
-            noteTextCache = cache,
-            actionRunner = runner,
-            pageReader = web?.clips ?: PageReader { Outcome.Failure(error = PageProblem.OFFLINE) },
-            pagePassages = pages,
-            linkFinder = JetBrainsMarkdownLinkFinder(),
-            webSearch = web?.search ?: WebSearchProvider { _, _ ->
-                Outcome.Failure(error = WebSearchProblem.OFFLINE)
+            calling,
+            answer,
+            cache,
+            runner,
+            web?.clips ?: PageReader { Outcome.Failure(PageProblem.OFFLINE) },
+            pages,
+            JetBrainsMarkdownLinkFinder(),
+            web?.search ?: WebSearchProvider { _, _ ->
+                Outcome.Failure(WebSearchProblem.OFFLINE)
             }
         )
 
         return RunTurnUseCase(
-            llmEngine = calling,
-            toolsets = tools.toolsets(),
-            vaultGuide = vaultGuide,
-            proposal = ProposalCheck(
-                checkPlan = CheckPlanUseCase(),
-                composeNotes = ComposeNotesUseCase(
-                    llmEngine = engine,
-                    noteTextCache = cache,
-                    notesReader = GhostTextNotesReader(),
+            calling,
+            tools.toolsets(),
+            vaultGuide,
+            ProposalCheck(
+                CheckPlanUseCase(),
+                ComposeNotesUseCase(
+                    engine,
+                    cache,
+                    GhostTextNotesReader(),
                     cardMaker = cards,
-                    chartMaker = probeCharts(fileSystem = fileSystem, dispatchers = dispatchers)
+                    chartMaker = probeCharts(fileSystem, dispatchers)
                 )
             ),
-            clock = Clock.System,
-            modelJson = GhostModelJson(),
+            Clock.System,
+            GhostModelJson(),
             frames = TurnFrames(
-                framer = TaskFramer(llmEngine = calling, modelJson = GhostModelJson()),
-                passageSearch = answer,
-                vaultGuide = vaultGuide
+                TaskFramer(calling, GhostModelJson()),
+                answer,
+                vaultGuide
             )
         )
     }

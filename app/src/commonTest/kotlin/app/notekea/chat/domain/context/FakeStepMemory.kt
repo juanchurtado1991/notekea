@@ -7,7 +7,7 @@ class FakeStepMemory : StepMemory {
     override suspend fun keep(space: String, entry: Int, chunks: List<String>) {
         chunks.forEachIndexed { index, text ->
             kept.getOrPut(key = space) { mutableMapOf() }[
-                StepChunk(entry = entry, chunk = index)
+                StepChunk(entry, index)
             ] = text
         }
     }
@@ -20,27 +20,25 @@ class FakeStepMemory : StepMemory {
     ): List<StepChunk> {
         val words = need
             .lowercase()
-            .split(Regex(pattern = "[^\\p{L}]+"))
+            .split(Regex("[^\\p{L}]+"))
             .filter { it.length >= 3 }
 
         return kept[space]
             .orEmpty()
             .filterKeys {
                 it.entry in entries
-            }
-            .mapValues { (_, text) ->
+            }.mapValues { (_, text) ->
                 words.count {
                     it in text.lowercase()
                 }
-            }
-            .filterValues { it > 0 }
+            }.filterValues { it > 0 }
             .entries
             .sortedByDescending { it.value }
             .map { it.key }
-            .take(n = most)
+            .take(most)
     }
 
     override suspend fun forget(space: String) {
-        kept.remove(key = space)
+        kept.remove(space)
     }
 }

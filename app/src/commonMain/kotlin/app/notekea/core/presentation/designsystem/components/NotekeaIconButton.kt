@@ -65,20 +65,19 @@ fun NotekeaIconButton(
         isColoredOnHover &&
             isHovered &&
             enabled
-        )
+    )
 
-    val wash = if (isMarked) colors.primary.copy(alpha = MARKED_ALPHA) else Color.Transparent
+    val wash = if (isMarked) colors.primary.copy(MARKED_ALPHA) else Color.Transparent
 
-    NotekeaTooltip(label = label, shortcutHint = shortcutHint, isBeside = isTooltipBeside) {
+    NotekeaTooltip(label, shortcutHint, isTooltipBeside) {
         Box(
-            modifier = modifier
+            modifier
                 .size(size = NotekeaDimensions.CompactControlSize)
                 .focusProperties { canFocus = takesFocus }
                 .focusBorder(
                     color = MaterialTheme.colorScheme.primary,
                     shape = MaterialTheme.shapes.small
-                )
-                .clip(shape = MaterialTheme.shapes.small)
+                ).clip(shape = MaterialTheme.shapes.small)
                 .background(color = wash)
                 .semantics { selected = isMarked }
                 .clickable(
@@ -88,19 +87,18 @@ fun NotekeaIconButton(
                     onClickLabel = label,
                     role = Role.Button,
                     onClick = onClick
-                )
-                .pointerHoverIcon(icon = PointerIcon.Hand),
-            contentAlignment = Alignment.Center
+                ).pointerHoverIcon(PointerIcon.Hand),
+            Alignment.Center
         ) {
             val color = if (isColored) colors.primary else tint ?: colors.onSurfaceVariant
 
-            val iconTint = if (enabled) color else color.copy(alpha = DISABLED_ALPHA)
+            val iconTint = if (enabled) color else color.copy(DISABLED_ALPHA)
 
             Icon(
-                imageVector = icon,
-                contentDescription = label,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = iconTint
+                icon,
+                label,
+                Modifier.size(NotekeaDimensions.IconSize),
+                iconTint
             )
         }
     }
@@ -110,25 +108,25 @@ fun NotekeaIconButton(
 @Composable
 private fun NotekeaIconButtonPreview() {
     NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             NotekeaIconButton(
-                icon = NotekeaIcons.NewNote,
-                label = PREVIEW_NEW_NOTE,
-                onClick = {},
+                NotekeaIcons.NewNote,
+                PREVIEW_NEW_NOTE,
+                {},
                 shortcutHint = PREVIEW_SHORTCUT
             )
 
             NotekeaIconButton(
-                icon = NotekeaIcons.NewFolder,
-                label = PREVIEW_NEW_FOLDER,
-                onClick = {},
+                NotekeaIcons.NewFolder,
+                PREVIEW_NEW_FOLDER,
+                {},
                 isMarked = true
             )
 
             NotekeaIconButton(
-                icon = NotekeaIcons.SortByName,
-                label = PREVIEW_SORT,
-                onClick = {},
+                NotekeaIcons.SortByName,
+                PREVIEW_SORT,
+                {},
                 enabled = false
             )
         }

@@ -14,26 +14,25 @@ class CardsForChat(private val makeCards: MakeCardsUseCase) : CardMaker {
         vaultPath: String,
         note: RelativePath,
         studied: String?
-    ): Outcome<String, ActionProblem> =
-        when (val made = makeCards(vaultPath = vaultPath, note = note, studied = studied)) {
-            is Outcome.Success -> {
-                Outcome.Success(
-                    value = CardFormat.blockOf(cards = made.value)
-                )
-            }
-
-            is Outcome.Failure -> {
-                Outcome.Failure(
-                    error = problemOf(problem = made.error, note = note)
-                )
-            }
+    ): Outcome<String, ActionProblem> = when (val made = makeCards(vaultPath, note, studied)) {
+        is Outcome.Success -> {
+            Outcome.Success(
+                CardFormat.blockOf(made.value)
+            )
         }
+
+        is Outcome.Failure -> {
+            Outcome.Failure(
+                problemOf(made.error, note)
+            )
+        }
+    }
 
     private fun problemOf(
         problem: CardsProblem,
         note: RelativePath
     ): ActionProblem = when (problem) {
-        CardsProblem.NOTE_UNREADABLE -> ActionProblem.UnknownNote(name = note.nameWithoutExtension)
+        CardsProblem.NOTE_UNREADABLE -> ActionProblem.UnknownNote(note.nameWithoutExtension)
         CardsProblem.MODEL_FAILED, CardsProblem.NONE_BACKED -> ActionProblem.NoCards
     }
 }

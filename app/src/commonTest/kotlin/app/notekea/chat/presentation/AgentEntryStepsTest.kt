@@ -18,19 +18,19 @@ import kotlin.test.assertEquals
 /** How the entry of a turn of the loop ends: whether its answer is shown or the not found reply. */
 class AgentEntryStepsTest {
     private val asked = ChatEntry(
-        id = 1,
-        question = "How much did the garden cost?",
-        scope = ChatScope.VAULT,
-        step = ChatStep.WRITING,
-        answer = "",
-        sources = emptyList(),
-        scopeName = null,
-        outcome = null,
-        error = null
+        1,
+        "How much did the garden cost?",
+        ChatScope.VAULT,
+        ChatStep.WRITING,
+        "",
+        emptyList(),
+        null,
+        null,
+        null
     )
 
     private fun endedOn(summary: String): List<Any?> {
-        val entry = asked.after(step = AgentStep.Finished(summary = summary))
+        val entry = asked.after(AgentStep.Finished(summary))
         return listOf(entry.outcome, entry.answer)
     }
 
@@ -41,16 +41,16 @@ class AgentEntryStepsTest {
         val partial = "The notes do not give the price, but Garden budget lists $120."
 
         assertEquals(
-            expected = listOf(TurnOutcome.ANSWERED, partial),
-            actual = endedOn(summary = partial)
+            listOf(TurnOutcome.ANSWERED, partial),
+            endedOn(partial)
         )
     }
 
     @Test
     fun `no answer, or the not found reply, ends on not found`() {
         assertEquals(
-            expected = listOf(TurnOutcome.NOT_FOUND, "", TurnOutcome.NOT_FOUND, ""),
-            actual = endedOn(summary = " ") + endedOn(summary = AnswerPrompt.NOT_FOUND)
+            listOf(TurnOutcome.NOT_FOUND, "", TurnOutcome.NOT_FOUND, ""),
+            endedOn(summary = " ") + endedOn(AnswerPrompt.NOT_FOUND)
         )
     }
 
@@ -58,14 +58,14 @@ class AgentEntryStepsTest {
     @Test
     fun `a routed turn takes its goal from its work and its skill's tools`() {
         val goals = listOf(
-            AgentStep.Routed(kind = WorkKind.WRITE, tools = setOf("make_cards")),
-            AgentStep.Routed(kind = WorkKind.WRITE),
-            AgentStep.Routed(kind = WorkKind.ASK)
-        ).map { asked.after(step = it).goal }
+            AgentStep.Routed(WorkKind.WRITE, setOf("make_cards")),
+            AgentStep.Routed(WorkKind.WRITE),
+            AgentStep.Routed(WorkKind.ASK)
+        ).map { asked.after(it).goal }
 
         assertEquals(
-            expected = listOf(ChatGoal.CARDS, ChatGoal.WRITE, ChatGoal.LOOK),
-            actual = goals
+            listOf(ChatGoal.CARDS, ChatGoal.WRITE, ChatGoal.LOOK),
+            goals
         )
     }
 
@@ -74,28 +74,28 @@ class AgentEntryStepsTest {
     @Test
     fun `an answer shows the web offer its turn decided, and keeps its pages apart`() {
         val note = AnswerSource(
-            number = 1,
-            note = RelativePath(value = "Ghost.md"),
-            headingPath = emptyList(),
-            range = IntRange.EMPTY,
-            text = ""
+            1,
+            RelativePath("Ghost.md"),
+            emptyList(),
+            IntRange.EMPTY,
+            ""
         )
 
-        val page = ReadPage(address = "https://ghost.dev", text = "Ghost")
+        val page = ReadPage("https://ghost.dev", "Ghost")
 
         val entries = listOf(
-            AgentStep.Finished(summary = "A serializer.", sources = listOf(note)),
-            AgentStep.Finished(summary = "The notes do not say who wrote it.", isWebOffered = true),
+            AgentStep.Finished("A serializer.", sources = listOf(note)),
+            AgentStep.Finished("The notes do not say who wrote it.", isWebOffered = true),
             AgentStep.Finished(
-                summary = "A serializer.",
+                "A serializer.",
                 sources = listOf(note),
                 pages = listOf(page)
             )
-        ).map { asked.after(step = it) }
+        ).map { asked.after(it) }
 
         assertEquals(
-            expected = listOf(false to emptyList(), true to emptyList(), false to listOf(page)),
-            actual = entries.map {
+            listOf(false to emptyList(), true to emptyList(), false to listOf(page)),
+            entries.map {
                 it.canSearchWeb to it.pages
             }
         )
@@ -106,13 +106,13 @@ class AgentEntryStepsTest {
     @Test
     fun `the not found reply shows the web offer its turn decided`() {
         val offered = listOf(
-            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND),
-            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isWebOffered = true)
-        ).map { asked.after(step = it).canSearchWeb }
+            AgentStep.Finished(AnswerPrompt.NOT_FOUND),
+            AgentStep.Finished(AnswerPrompt.NOT_FOUND, isWebOffered = true)
+        ).map { asked.after(it).canSearchWeb }
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = offered
+            listOf(false, true),
+            offered
         )
     }
 
@@ -121,14 +121,14 @@ class AgentEntryStepsTest {
     @Test
     fun `a turn whose web was a private person's carries that to the chat`() {
         val withheld = listOf(
-            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isPersonWithheld = true),
-            AgentStep.Finished(summary = "A serializer.", isPersonWithheld = true),
-            AgentStep.Finished(summary = "A serializer.")
-        ).map { asked.after(step = it).isPersonWithheld }
+            AgentStep.Finished(AnswerPrompt.NOT_FOUND, isPersonWithheld = true),
+            AgentStep.Finished("A serializer.", isPersonWithheld = true),
+            AgentStep.Finished("A serializer.")
+        ).map { asked.after(it).isPersonWithheld }
 
         assertEquals(
-            expected = listOf(true, true, false),
-            actual = withheld
+            listOf(true, true, false),
+            withheld
         )
     }
 }

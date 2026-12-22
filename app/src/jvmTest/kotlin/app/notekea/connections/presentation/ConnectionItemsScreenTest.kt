@@ -32,41 +32,41 @@ import kotlin.test.assertTrue
  * their rows, and what their clicks and hover actions send.
  */
 class ConnectionItemsScreenTest {
-    private val clock = SceneClock(frames = 5)
+    private val clock = SceneClock(5)
     private val sent = mutableListOf<String>()
 
     /** The keys of the rows the last [render] showed. */
     private var keys = emptyList<Any>()
 
     private val actions = ConnectionActions(
-        onOpen = { sent += "open ${it.value}" },
-        onReveal = { path, range -> sent += "reveal ${path.value} $range" },
-        onOpenBeside = { sent += "beside ${it.value}" },
-        onInsertLink = { sent += "link ${it.value}" }
+        { sent += "open ${it.value}" },
+        { path, range -> sent += "reveal ${path.value} $range" },
+        { sent += "beside ${it.value}" },
+        { sent += "link ${it.value}" }
     )
 
     @Test
     fun `each section shows with its count only when it has notes, and Related says an error`() {
         val shown = render(mentions = MENTIONS)
-        val empty = render(related = RelatedNotesState(isIndexReady = true))
+        val empty = render(RelatedNotesState(isIndexReady = true))
 
         val failed = render(
-            related = RelatedNotesState(isIndexReady = true, error = IndexRunError.Model)
+            RelatedNotesState(isIndexReady = true, error = IndexRunError.Model)
         )
 
         val titles = listOf("Linked from", "Mentioned without a link", "Related")
 
         assertTrue(
-            actual = shown.containsAll(elements = titles) && shown.count { it == "1" } == 3,
-            message = shown.toString()
+            shown.containsAll(titles) && shown.count { it == "1" } == 3,
+            shown.toString()
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 emptyList(),
                 listOf("Related", "Related notes need the search model, which could not be loaded.")
             ),
-            actual = listOf(empty, failed)
+            listOf(empty, failed)
         )
     }
 
@@ -74,11 +74,11 @@ class ConnectionItemsScreenTest {
     fun `a line ends the note above its connections, and there is none without them`() {
         render(mentions = MENTIONS)
         val withConnections = keys
-        render(related = RelatedNotesState(isIndexReady = true))
+        render(RelatedNotesState(isIndexReady = true))
 
         assertEquals(
-            expected = Pair<Any?, List<Any>>(FOOT_LINE_KEY, emptyList()),
-            actual = withConnections.firstOrNull() to keys
+            Pair<Any?, List<Any>>(FOOT_LINE_KEY, emptyList()),
+            withConnections.firstOrNull() to keys
         )
     }
 
@@ -91,27 +91,27 @@ class ConnectionItemsScreenTest {
         )
 
         assertEquals(
-            expected = listOf("link $SOUP", "beside $SOUP", "open $SOUP"),
-            actual = sent
+            listOf("link $SOUP", "beside $SOUP", "open $SOUP"),
+            sent
         )
     }
 
     @Test
     fun `a linked row reveals the mention in its note and says how many times it names the note`() {
         val shown = render(
-            related = RelatedNotesState(),
-            mentions = MENTIONS,
+            RelatedNotesState(),
+            MENTIONS,
             textClicks = listOf("Weekly menu")
         )
 
         assertTrue(
-            actual = listOf("Weekly menu", "Recipes · 2 mentions", "Monday: Arepas and soup.").all {
+            listOf("Weekly menu", "Recipes · 2 mentions", "Monday: Arepas and soup.").all {
                 it in shown
             },
-            message = shown.toString()
+            shown.toString()
         )
 
-        assertEquals(expected = listOf("reveal $MENU 8..17"), actual = sent)
+        assertEquals(listOf("reveal $MENU 8..17"), sent)
     }
 
     @Test
@@ -126,8 +126,8 @@ class ConnectionItemsScreenTest {
         )
 
         assertEquals(
-            expected = listOf<NoteMentionsIntent>(NoteMentionsIntent.OnLink(mention = UNLINKED)),
-            actual = intents
+            listOf<NoteMentionsIntent>(NoteMentionsIntent.OnLink(UNLINKED)),
+            intents
         )
     }
 
@@ -136,16 +136,16 @@ class ConnectionItemsScreenTest {
         render(mentions = MENTIONS, onScene = ::openThenOpenBeside)
 
         render(
-            related = RELATED.copy(
-                linked = listOf(RelativePath(value = MENU)),
+            RELATED.copy(
+                linked = listOf(RelativePath(MENU)),
                 isLinkedOpen = true
             ),
             onScene = ::openBeside
         )
 
         assertEquals(
-            expected = listOf("reveal $MENU 8..17", "beside $MENU", "beside $MENU"),
-            actual = sent
+            listOf("reveal $MENU 8..17", "beside $MENU", "beside $MENU"),
+            sent
         )
     }
 
@@ -154,8 +154,8 @@ class ConnectionItemsScreenTest {
         val shown = render(mentions = MENTIONS)
 
         assertTrue(
-            actual = "Link" in shown,
-            message = shown.toString()
+            "Link" in shown,
+            shown.toString()
         )
     }
 
@@ -166,7 +166,7 @@ class ConnectionItemsScreenTest {
 
         render(
             mentions = MENTIONS.copy(
-                mentions = NoteMentions(linked = emptyList(), unlinked = listOf(UNLINKED))
+                mentions = NoteMentions(emptyList(), listOf(UNLINKED))
             ),
             related = RelatedNotesState(),
             onScene = { unlinked = it.customActionLabels() }
@@ -175,8 +175,8 @@ class ConnectionItemsScreenTest {
         val shown = render(onScene = { related = it.customActionLabels() })
 
         assertEquals(
-            expected = Triple(listOf("Link"), listOf("Open to the side", "Insert link"), false),
-            actual = Triple(unlinked, related, "Insert link" in shown)
+            Triple(listOf("Link"), listOf("Open to the side", "Insert link"), false),
+            Triple(unlinked, related, "Insert link" in shown)
         )
     }
 
@@ -193,14 +193,14 @@ class ConnectionItemsScreenTest {
         val intents = mutableListOf<NoteMentionsIntent>()
 
         val shown = render(
-            mentions = NoteMentionsState(note = RelativePath(value = AREPAS), searchFailed = true),
+            mentions = NoteMentionsState(RelativePath(AREPAS), searchFailed = true),
             onMentionsIntent = { intents += it },
             textClicks = listOf("Try again")
         )
 
         assertEquals(
-            expected = Triple(true, true, listOf<NoteMentionsIntent>(NoteMentionsIntent.OnRetry)),
-            actual = Triple(
+            Triple(true, true, listOf<NoteMentionsIntent>(NoteMentionsIntent.OnRetry)),
+            Triple(
                 "The notes could not be searched." in shown,
                 "Linked from" in shown,
                 intents
@@ -211,37 +211,37 @@ class ConnectionItemsScreenTest {
     @Test
     fun `a long list of mentions composes only its visible rows`() {
         val many = (1..MANY_MENTIONS).map { index ->
-            UNLINKED.copy(source = RelativePath(value = "Note $index.md"))
+            UNLINKED.copy(RelativePath("Note $index.md"))
         }
 
         val shown = render(
-            related = RelatedNotesState(),
-            mentions = NoteMentionsState(
-                mentions = NoteMentions(linked = many, unlinked = emptyList())
+            RelatedNotesState(),
+            NoteMentionsState(
+                mentions = NoteMentions(many, emptyList())
             )
         )
 
-        val rows = shown.count { it.startsWith(prefix = "Note ") }
+        val rows = shown.count { it.startsWith("Note ") }
 
         assertTrue(
-            actual = rows in 1..MAX_COMPOSED_ROWS,
-            message = "$rows rows"
+            rows in 1..MAX_COMPOSED_ROWS,
+            "$rows rows"
         )
     }
 
     private fun openThenOpenBeside(scene: ImageComposeScene) {
-        scene.rightClickText(text = "Weekly menu") { clock.settle(scene = scene) }
+        scene.rightClickText("Weekly menu") { clock.settle(scene) }
 
-        scene.clickText(text = "Open") {
-            repeat(times = MENU_CLOSE_SETTLES) { clock.settle(scene = scene) }
+        scene.clickText("Open") {
+            repeat(MENU_CLOSE_SETTLES) { clock.settle(scene) }
         }
 
-        openBeside(scene = scene)
+        openBeside(scene)
     }
 
     private fun openBeside(scene: ImageComposeScene) {
-        scene.rightClickText(text = "Weekly menu") { clock.settle(scene = scene) }
-        scene.clickText(text = "Open to the side") { clock.settle(scene = scene) }
+        scene.rightClickText("Weekly menu") { clock.settle(scene) }
+        scene.clickText("Open to the side") { clock.settle(scene) }
     }
 
     private fun render(
@@ -257,33 +257,33 @@ class ConnectionItemsScreenTest {
         val list = LazyListState()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     LazyColumn(state = list) {
                         connectionItems(
-                            related = related,
-                            mentions = mentions,
-                            onRelatedIntent = {},
-                            onMentionsIntent = onMentionsIntent,
-                            actions = actions
+                            related,
+                            mentions,
+                            {},
+                            onMentionsIntent,
+                            actions
                         ) { it() }
                     }
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
+                clock.settle(scene)
 
-                hoverText?.let { hover(scene = scene, text = it) }
+                hoverText?.let { hover(scene, it) }
 
                 texts = scene.texts()
                 keys = list.layoutInfo.visibleItemsInfo.map { it.key }
                 onScene(scene)
 
                 clicks.forEach {
-                    scene.clickDescription(description = it) { clock.settle(scene = scene) }
+                    scene.clickDescription(it) { clock.settle(scene) }
                 }
 
                 textClicks.forEach {
-                    scene.clickText(text = it) { clock.settle(scene = scene) }
+                    scene.clickText(it) { clock.settle(scene) }
                 }
             }
         }
@@ -300,11 +300,11 @@ class ConnectionItemsScreenTest {
         }
 
         scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = node.boundsInRoot.center
+            PointerEventType.Move,
+            node.boundsInRoot.center
         )
 
-        clock.settle(scene = scene)
+        clock.settle(scene)
     }
 
     private companion object {
@@ -320,33 +320,33 @@ class ConnectionItemsScreenTest {
         val RELATED = RelatedNotesState(
             related = listOf(
                 RelatedNote(
-                    path = RelativePath(value = SOUP),
-                    score = 1f,
-                    snippet = PassageSnippet(text = PASSAGE, highlight = PASSAGE.indices)
+                    RelativePath(SOUP),
+                    1f,
+                    PassageSnippet(PASSAGE, PASSAGE.indices)
                 )
             ),
             isIndexReady = true
         )
         val UNLINKED = NoteMention(
-            source = RelativePath(value = "Travel/Lisbon trip.md"),
-            range = 9..14,
-            count = 1,
-            passage = "We found arepas by the river.",
-            highlight = 9..14
+            RelativePath("Travel/Lisbon trip.md"),
+            9..14,
+            1,
+            "We found arepas by the river.",
+            9..14
         )
         val MENTIONS = NoteMentionsState(
-            note = RelativePath(value = AREPAS),
-            mentions = NoteMentions(
-                linked = listOf(
+            RelativePath(AREPAS),
+            NoteMentions(
+                listOf(
                     NoteMention(
-                        source = RelativePath(value = MENU),
-                        range = 8..17,
-                        count = 2,
-                        passage = "Monday: Arepas and soup.",
-                        highlight = 8..13
+                        RelativePath(MENU),
+                        8..17,
+                        2,
+                        "Monday: Arepas and soup.",
+                        8..13
                     )
                 ),
-                unlinked = listOf(UNLINKED)
+                listOf(UNLINKED)
             )
         )
     }

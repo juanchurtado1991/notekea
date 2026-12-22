@@ -37,16 +37,16 @@ internal fun EditorSettings(
     modifier: Modifier = Modifier
 ) {
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_editor),
-        modifier = modifier
+        stringResource(Res.string.settings_section_editor),
+        modifier
     ) {
         NotekeaSettingsGroup(
-            header = stringResource(resource = Res.string.settings_editor_group),
+            header = stringResource(Res.string.settings_editor_group),
             rows = listOf(
-                { TextSize(preferences = preferences, onIntent = onIntent, spotlight = spotlight) },
-                { Width(preferences = preferences, onIntent = onIntent, spotlight = spotlight) }
+                { TextSize(preferences, onIntent, spotlight) },
+                { Width(preferences, onIntent, spotlight) }
             ),
-            footnote = stringResource(resource = Res.string.settings_editor_hint)
+            footnote = stringResource(Res.string.settings_editor_hint)
         )
     }
 }
@@ -57,22 +57,22 @@ private fun TextSize(
     onIntent: (PreferencesIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    val label = stringResource(resource = Res.string.settings_text_size)
+    val label = stringResource(Res.string.settings_text_size)
 
     NotekeaSettingsChoiceRow(
-        label = label,
-        choice = stringResource(
+        label,
+        stringResource(
             resource = Res.string.settings_text_size_points,
             preferences.textSize
         ),
-        choices = AppPreferences.TEXT_SIZES.map {
+        AppPreferences.TEXT_SIZES.map {
             NotekeaMenuItem(
-                label = stringResource(resource = Res.string.settings_text_size_points, it),
-                onClick = { onIntent(PreferencesIntent.OnTextSizeChoose(size = it)) },
+                stringResource(resource = Res.string.settings_text_size_points, it),
+                { onIntent(PreferencesIntent.OnTextSizeChoose(it)) },
                 isChecked = it == preferences.textSize
             )
         },
-        spotlitAt = spotlight?.serialFor(place = SettingsPlace.EDITOR_TEXT_SIZE)
+        spotlitAt = spotlight?.serialFor(SettingsPlace.EDITOR_TEXT_SIZE)
     )
 }
 
@@ -82,19 +82,19 @@ private fun Width(
     onIntent: (PreferencesIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    val label = stringResource(resource = Res.string.settings_line_width)
+    val label = stringResource(Res.string.settings_line_width)
 
     NotekeaSettingsChoiceRow(
-        label = label,
-        choice = stringResource(resource = nameOf(width = preferences.lineWidth)),
-        choices = LineWidth.entries.map {
+        label,
+        stringResource(nameOf(preferences.lineWidth)),
+        LineWidth.entries.map {
             NotekeaMenuItem(
-                label = stringResource(resource = nameOf(width = it)),
-                onClick = { onIntent(PreferencesIntent.OnLineWidthChoose(width = it)) },
+                stringResource(nameOf(it)),
+                { onIntent(PreferencesIntent.OnLineWidthChoose(it)) },
                 isChecked = it == preferences.lineWidth
             )
         },
-        spotlitAt = spotlight?.serialFor(place = SettingsPlace.EDITOR_LINE_WIDTH)
+        spotlitAt = spotlight?.serialFor(SettingsPlace.EDITOR_LINE_WIDTH)
     )
 }
 
@@ -108,6 +108,6 @@ private fun nameOf(width: LineWidth): StringResource = when (width) {
 @Composable
 private fun EditorSettingsPreview() {
     NotekeaPreviewThemes {
-        EditorSettings(preferences = AppPreferences(), onIntent = {}, spotlight = null)
+        EditorSettings(AppPreferences(), {}, null)
     }
 }

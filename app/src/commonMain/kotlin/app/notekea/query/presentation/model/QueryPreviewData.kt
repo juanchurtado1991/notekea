@@ -16,48 +16,48 @@ import app.notekea.query.domain.VaultQuery
 /** A few books for the Query tab's previews. */
 internal object QueryPreviewData {
     val ratingFilter = QueryFilter(
-        condition = QueryCondition.MORE_THAN,
-        property = "rating",
-        value = "3"
+        QueryCondition.MORE_THAN,
+        "rating",
+        "3"
     )
 
     val state = QueryState(
-        query = VaultQuery(
-            filters = listOf(
-                QueryFilter(condition = QueryCondition.IN_FOLDER, value = "Books"),
+        VaultQuery(
+            listOf(
+                QueryFilter(QueryCondition.IN_FOLDER, value = "Books"),
                 ratingFilter
             ),
-            sort = QuerySort(property = "rating", isDescending = true),
-            columns = listOf("author", "rating")
+            QuerySort("rating", true),
+            listOf("author", "rating")
         ),
-        result = QueryResult(
-            rows = listOf(
-                row(name = "Dune", author = "Frank Herbert", rating = "5")
+        QueryResult(
+            listOf(
+                row("Dune", "Frank Herbert", "5")
             ),
-            columns = listOf("author", "rating"),
+            listOf("author", "rating"),
             total = 40
         ),
-        catalog = QueryCatalog(
-            keys = listOf(
-                QueryKey(name = "author", kind = QueryValueKind.TEXT),
-                QueryKey(name = "rating", kind = QueryValueKind.NUMBER)
+        QueryCatalog(
+            listOf(
+                QueryKey("author", QueryValueKind.TEXT),
+                QueryKey("rating", QueryValueKind.NUMBER)
             ),
-            folders = listOf("Books"),
-            tags = listOf("book")
+            listOf("Books"),
+            listOf("book")
         ),
-        isLoading = false
+        false
     )
 
     private fun row(name: String, author: String, rating: String) = QueryRow(
-        path = RelativePath(value = "Books/$name.md"),
-        cells = listOf(
+        RelativePath("Books/$name.md"),
+        listOf(
             NoteProperty(
-                key = "author",
-                value = PropertyValue.Text(text = author)
+                "author",
+                PropertyValue.Text(author)
             ),
             NoteProperty(
-                key = "rating",
-                value = PropertyValue.Number(text = rating)
+                "rating",
+                PropertyValue.Number(rating)
             )
         )
     )

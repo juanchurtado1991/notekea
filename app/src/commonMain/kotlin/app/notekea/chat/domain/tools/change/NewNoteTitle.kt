@@ -16,22 +16,22 @@ internal object NewNoteTitle {
     private const val SEPARATOR = '/'
 
     fun placed(step: PlannedStep, notes: Collection<NoteEntry>): PlannedStep {
-        if (step.kind == ActionKind.RENAME) return renamed(step = step, notes = notes)
+        if (step.kind == ActionKind.RENAME) return renamed(step, notes)
 
         val title = step[ActionField.TITLE]?.trim(SEPARATOR).orEmpty()
         val isPath = step.kind in TITLED && SEPARATOR in title
         if (!isPath) return step
 
-        val folder = title.substringBeforeLast(delimiter = SEPARATOR).trim()
-        val name = title.substringAfterLast(delimiter = SEPARATOR).trim()
+        val folder = title.substringBeforeLast(SEPARATOR).trim()
+        val name = title.substringAfterLast(SEPARATOR).trim()
         val said = step[ActionField.FOLDER]?.trim(SEPARATOR)
 
         // A folder that says another place is the one asked for, and "AC/DC tabs" is in no folder of the vault.
         val isFolder = if (said != null) {
-            said.endsWith(suffix = folder, ignoreCase = true)
+            said.endsWith(folder, true)
         } else {
             NewNotePlace.foldersOf(notes = notes).any {
-                it.value.equals(other = folder, ignoreCase = true)
+                it.value.equals(folder, true)
             }
         }
 
@@ -48,7 +48,7 @@ internal object NewNoteTitle {
     // Co call" is no file's name, and the card would fail at Do it.
     private fun renamed(step: PlannedStep, notes: Collection<NoteEntry>): PlannedStep {
         val title = step[ActionField.TITLE] ?: return step
-        val folder = title.substringBeforeLast(delimiter = SEPARATOR, missingDelimiterValue = "")
+        val folder = title.substringBeforeLast(SEPARATOR, "")
 
         val named = step[ActionField.NOTE]
             ?.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
@@ -57,9 +57,9 @@ internal object NewNoteTitle {
         val isItsOwn = folder.isNotEmpty() &&
             notes.any {
                 val path = it.file.path.bare()
-                val isNamed = "/$path".endsWith(suffix = "/$named", ignoreCase = true)
+                val isNamed = "/$path".endsWith("/$named", true)
                 val own = "/${path.substringBeforeLast(SEPARATOR, "")}"
-                isNamed && own.endsWith(suffix = "/$folder", ignoreCase = true)
+                isNamed && own.endsWith("/$folder", true)
             }
 
         if (named.isEmpty() || !isItsOwn) return step

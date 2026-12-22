@@ -37,37 +37,37 @@ class EditorTaskCheckboxTest {
         val toggles = mutableListOf<Int>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(notePath = RelativePath(value = NOTE)),
-                    buffer = TextFieldState(
-                        initialText = DRAWN_BODY,
-                        initialSelection = TextRange(index = 0)
+                    EditorState(RelativePath(NOTE)),
+                    TextFieldState(
+                        DRAWN_BODY,
+                        TextRange(0)
                     ),
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = {
+                    PreviewPlatformConventions.linux,
+                    {
                         if (it is EditorIntent.OnTaskToggle) toggles += it.stateIndex
                     }
                 )
             }
         }
 
-        val boxes = onAllNodes(matcher = hasContentDescription(value = "Task"))
+        val boxes = onAllNodes(hasContentDescription("Task"))
 
         assertEquals(
-            expected = listOf("not checked", "checked", "not checked", "checked"),
-            actual = boxes.fetchSemanticsNodes().map {
-                it.config.getOrNull(key = SemanticsProperties.StateDescription)
+            listOf("not checked", "checked", "not checked", "checked"),
+            boxes.fetchSemanticsNodes().map {
+                it.config.getOrNull(SemanticsProperties.StateDescription)
             }
         )
 
-        repeat(times = DRAWN_TASKS.size) { boxes[it].performClick() }
+        repeat(DRAWN_TASKS.size) { boxes[it].performClick() }
 
         assertEquals(
-            expected = DRAWN_TASKS.map {
+            DRAWN_TASKS.map {
                 DRAWN_BODY.indexOf(string = it) + 1
             },
-            actual = toggles
+            toggles
         )
     }
 
@@ -75,30 +75,29 @@ class EditorTaskCheckboxTest {
     @Test
     fun `a drawn task's checkbox is at the middle of its text's line`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(notePath = RelativePath(value = NOTE)),
-                    buffer = TextFieldState(
-                        initialText = "# Tasks\n\n- [ ] Buy flour\n",
-                        initialSelection = TextRange(index = 0)
+                    EditorState(RelativePath(NOTE)),
+                    TextFieldState(
+                        "# Tasks\n\n- [ ] Buy flour\n",
+                        TextRange(0)
                     ),
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = {}
+                    PreviewPlatformConventions.linux,
+                    {}
                 )
             }
         }
 
-        val box = onAllNodes(matcher = hasContentDescription(value = "Task"))[0]
+        val box = onAllNodes(matcher = hasContentDescription("Task"))[0]
             .fetchSemanticsNode()
             .boundsInRoot
 
         val text = onNode(
-            matcher = hasText(text = "Buy flour", substring = true) and !hasSetTextAction()
-        )
-            .fetchSemanticsNode()
+            hasText(text = "Buy flour", substring = true) and !hasSetTextAction()
+        ).fetchSemanticsNode()
             .boundsInRoot
 
-        assertEquals(expected = text.center.y, actual = box.center.y, absoluteTolerance = 1.5f)
+        assertEquals(text.center.y, box.center.y, 1.5f)
     }
 
     @Test
@@ -107,15 +106,15 @@ class EditorTaskCheckboxTest {
             val toggles = mutableListOf<Int>()
 
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     EditorContent(
-                        state = EditorState(notePath = RelativePath(value = NOTE)),
-                        buffer = TextFieldState(
-                            initialText = BODY,
-                            initialSelection = TextRange(index = BODY.indexOf(string = "Buy"))
+                        EditorState(RelativePath(NOTE)),
+                        TextFieldState(
+                            BODY,
+                            TextRange(BODY.indexOf("Buy"))
                         ),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {
+                        PreviewPlatformConventions.linux,
+                        {
                             if (it is EditorIntent.OnTaskToggle) toggles += it.stateIndex
                         }
                     )
@@ -127,11 +126,11 @@ class EditorTaskCheckboxTest {
             onAllNodes(matcher = hasSetTextAction())[1].requestFocus()
             onAllNodes(matcher = hasSetTextAction())[1].assertIsFocused()
 
-            onAllNodes(matcher = hasContentDescription(value = "Task"))[0].performClick()
+            onAllNodes(matcher = hasContentDescription("Task"))[0].performClick()
 
             assertEquals(
-                expected = listOf(BODY.indexOf(string = "[ ] Buy flour") + 1),
-                actual = toggles
+                listOf(BODY.indexOf(string = "[ ] Buy flour") + 1),
+                toggles
             )
 
             onAllNodes(matcher = hasSetTextAction())[1].assertIsFocused()
@@ -145,52 +144,49 @@ class EditorTaskCheckboxTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     EditorContent(
-                        state = EditorState(notePath = RelativePath(value = NOTE)),
-                        buffer = TextFieldState(initialText = BODY),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {
+                        EditorState(RelativePath(NOTE)),
+                        TextFieldState(BODY),
+                        PreviewPlatformConventions.linux,
+                        {
                             if (it is EditorIntent.OnTaskToggle) toggles += it
                         }
                     )
                 }
             }.use { scene ->
                 // The checkboxes follow the text's layout, which exists from the second frame.
-                repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
 
                 listOf(FLOUR_CHECKBOX, FLOUR_TEXT).forEachIndexed { index, position ->
-                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+                    scene.sendPointerEvent(PointerEventType.Press, position)
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = position
+                        PointerEventType.Release,
+                        position
                     )
 
-                    scene.render(nanoTime = (SETTLE_FRAMES + index) * FRAME_NANOS)
+                    scene.render((SETTLE_FRAMES + index) * FRAME_NANOS)
                 }
             }
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 EditorIntent.OnTaskToggle(
-                    stateIndex =
                     BODY.indexOf(string = "[ ] Buy flour") + 1
                 )
             ),
-            actual = toggles
+            toggles
         )
     }
 
     companion object {
-        private val DRAWN_TASKS =
-            listOf("[ ] Buy flour", "[X] Soak the beans", "[ ] Call the baker", "[x] Pay")
-        private const val DRAWN_BODY =
-            "# Groceries\n\n- [ ] Buy flour\n- [X] Soak the beans\n\n## Later\n\nSoon.\n\n" +
-                "> [!todo] To do\n> - [ ] Call the baker\n\n1. [x] Pay\n"
+        private val DRAWN_TASKS = listOf("[ ] Buy flour", "[X] Soak the beans", "[ ] Call the baker", "[x] Pay")
+        private const val DRAWN_BODY = "# Groceries\n\n- [ ] Buy flour\n- [X] Soak the beans\n\n## Later\n\nSoon.\n\n" +
+            "> [!todo] To do\n> - [ ] Call the baker\n\n1. [x] Pay\n"
         private const val BODY = "# Groceries\n\n- [ ] Buy flour\n- [x] Soak the beans\n"
         private const val DENSITY = 1.5f
         private const val FRAME_NANOS = 16_000_000L
@@ -200,7 +196,7 @@ class EditorTaskCheckboxTest {
         private const val NOTE = "Projects/Shopping.md"
         private const val WINDOW_HEIGHT = 520
         private const val WINDOW_WIDTH = 900
-        private val FLOUR_CHECKBOX = Offset(x = 61f, y = 317f)
-        private val FLOUR_TEXT = Offset(x = 160f, y = 317f)
+        private val FLOUR_CHECKBOX = Offset(61f, 317f)
+        private val FLOUR_TEXT = Offset(160f, 317f)
     }
 }

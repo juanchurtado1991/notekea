@@ -19,17 +19,17 @@ import kotlin.test.assertEquals
  */
 class NamedApartTest {
     private val budgets = listOf(
-        titled(path = "Lab/Budget.md", title = "Lab consumables budget 2026-27"),
-        titled(path = "Travel/Budget.md", title = "Travel budget 2026-27")
+        titled("Lab/Budget.md", "Lab consumables budget 2026-27"),
+        titled("Travel/Budget.md", "Travel budget 2026-27")
     )
 
     private val team = listOf(
-        titled(path = "Admin/Budget.md", title = "Team budget 2026: conferences and tools"),
-        titled(path = "Hiring/Budget.md", title = "Hiring budget")
+        titled("Admin/Budget.md", "Team budget 2026: conferences and tools"),
+        titled("Hiring/Budget.md", "Hiring budget")
     )
 
     private fun titled(path: String, title: String): NoteEntry = entry(
-        path = path,
+        path,
         metadata = NoteMetadata.NONE.copy(title = title)
     )
 
@@ -41,31 +41,30 @@ class NamedApartTest {
         .setProperty
         .run(
             call = ToolCall(
-                name = ChangeTools.setProperty.name,
-                arguments = mapOf(
+                ChangeTools.setProperty.name,
+                mapOf(
                     "notes" to note,
                     "property" to "status",
                     "value" to "paid"
                 )
             ),
             context = ToolContext(
-                vaultPath = VAULT,
-                notes = notes,
-                task = task,
-                openNote = null,
+                VAULT,
+                notes,
+                task,
+                null,
                 frame = TaskFrame(
-                    targets = emptyList(),
-                    count = FrameCount.ONE,
-                    candidates = emptyList()
+                    emptyList(),
+                    FrameCount.ONE,
+                    emptyList()
                 )
             )
-        )
-        .forModel
-        .substringBefore(delimiter = ".")
+        ).forModel
+        .substringBefore(".")
 
     // The path of the note NamedApart tells apart in [task], if one.
     private fun toldOf(task: String, notes: List<NoteEntry>): String? = NamedApart
-        .of(task = task, notes = notes)
+        .of(task, notes)
         ?.file
         ?.path
         ?.value
@@ -74,29 +73,29 @@ class NamedApartTest {
     fun `a note the task tells apart by its folder or its title is changed, and one it does not is asked about`() =
         runTest {
             assertEquals(
-                expected = listOf(
+                listOf(
                     "set_property: added",
                     "set_property: added",
                     "set_property: not added yet",
                     "set_property: not added yet"
                 ),
-                actual = listOf(
+                listOf(
                     said(
-                        task = "set the formalin's status to paid in the lab budget",
-                        note = "Lab/Budget"
+                        "set the formalin's status to paid in the lab budget",
+                        "Lab/Budget"
                     ),
                     said(
-                        task = "set the Lintora invoice's status to paid in the team budget",
-                        note = "Admin/Budget",
-                        notes = team
+                        "set the Lintora invoice's status to paid in the team budget",
+                        "Admin/Budget",
+                        team
                     ),
                     said(
-                        task = "set the formalin's status to paid in the budget",
-                        note = "Lab/Budget"
+                        "set the formalin's status to paid in the budget",
+                        "Lab/Budget"
                     ),
                     said(
-                        task = "set the formalin's status to paid in the lab budget",
-                        note = "Travel/Budget"
+                        "set the formalin's status to paid in the lab budget",
+                        "Travel/Budget"
                     )
                 )
             )
@@ -105,15 +104,15 @@ class NamedApartTest {
     @Test
     fun `a short word of a title tells no note apart, only one of a folder`() {
         val notes = listOf(
-            titled(path = "Old/Plan.md", title = "Plan and the rest"),
-            titled(path = "New/Plan.md", title = "Plan")
+            titled("Old/Plan.md", "Plan and the rest"),
+            titled("New/Plan.md", "Plan")
         )
 
         assertEquals(
-            expected = listOf("New/Plan.md", null),
-            actual = listOf(
-                toldOf(task = "add a line to the new plan", notes = notes),
-                toldOf(task = "add this and that to the plan", notes = notes)
+            listOf("New/Plan.md", null),
+            listOf(
+                toldOf("add a line to the new plan", notes),
+                toldOf("add this and that to the plan", notes)
             )
         )
     }

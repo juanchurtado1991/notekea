@@ -9,8 +9,9 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The notes on the topic of a note read (`docs/agent-figures.md`): those it links or that share a tag with it, when
- * they write a word of the task, as papá's allergy sat in a second note of the same tag. No word list decides it.
+ * The notes on the topic of a note read (`docs/agent-loop.md`, "Figures and topics"): those it links or that share a
+ * tag with it, when they write a word of the task, as papá's allergy sat in a second note of the same tag. No word list
+ * decides it.
  */
 internal object TopicNotes {
     suspend fun of(
@@ -19,8 +20,8 @@ internal object TopicNotes {
         context: ToolContext,
         cache: NoteTextCache
     ): List<RelativePath> {
-        val words = FrameWords.of(text = context.task)
-        val isAboutNothing = words.isEmpty() || isBlank(text = text)
+        val words = FrameWords.of(context.task)
+        val isAboutNothing = words.isEmpty() || isBlank(text)
         if (isAboutNothing) return emptyList()
 
         val read = context.reads.read.toSet() + note.file.path
@@ -29,7 +30,7 @@ internal object TopicNotes {
 
         val linked = MarkdownPatterns
             .notesLinkedIn(text = text)
-            .mapNotNull { context.noteNamed(name = it) }
+            .mapNotNull { context.noteNamed(it) }
             .toSet()
 
         val near = context.looked.filter { other ->
@@ -46,22 +47,21 @@ internal object TopicNotes {
         return cache
             .textsOf(vaultPath = context.vaultPath, notes = near)
             .filter { (_, near) ->
-                val written = FrameWords.of(text = near.body)
+                val written = FrameWords.of(near.body)
 
                 words.any { word ->
                     written.any { FrameWords.isAlike(word, it) }
                 }
-            }
-            .keys
-            .take(n = MOST)
+            }.keys
+            .take(MOST)
     }
 
     // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet, or
     // told to read the other meetings, a model puts their decisions in it.
     // A heading that links a note says something: an index's "## [[Basil]]".
     private fun isBlank(text: String): Boolean = text.lines().all { line ->
-        val isLinked = MarkdownPatterns.WIKI_LINK.containsMatchIn(input = line)
-        val isBareHeading = LineMarks.of(line = line).isHeading && !isLinked
+        val isLinked = MarkdownPatterns.WIKI_LINK.containsMatchIn(line)
+        val isBareHeading = LineMarks.of(line).isHeading && !isLinked
         isBareHeading || line.none { it.isLetterOrDigit() }
     }
 

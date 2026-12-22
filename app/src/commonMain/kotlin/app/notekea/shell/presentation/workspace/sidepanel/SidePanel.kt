@@ -44,11 +44,11 @@ fun SidePanel(
     chat: @Composable () -> Unit = {}
 ) {
     Surface(
-        modifier = modifier.fillMaxSize(),
+        modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.sidebarSurface
     ) {
-        Column(modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) {
-            PanelHeader(platformConventions = platformConventions, onHide = onHide)
+        Column(Modifier.padding(vertical = NotekeaDimensions.SpacingXs)) {
+            PanelHeader(platformConventions, onHide)
             chat()
         }
     }
@@ -58,27 +58,27 @@ fun SidePanel(
 @Composable
 private fun PanelHeader(platformConventions: PlatformConventions, onHide: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            start = NotekeaDimensions.SpacingM,
+        Modifier.fillMaxWidth().padding(
+            NotekeaDimensions.SpacingM,
             end = NotekeaDimensions.SpacingXs,
             bottom = NotekeaDimensions.SpacingXs
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(resource = Res.string.side_panel_chat),
+            stringResource(Res.string.side_panel_chat),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Minimize,
-            label = stringResource(resource = Res.string.side_panel_minimize),
-            onClick = onHide,
+            NotekeaIcons.Minimize,
+            stringResource(Res.string.side_panel_minimize),
+            onHide,
             shortcutHint = platformConventions.toggleSidePanelShortcut.label(
-                operatingSystem = platformConventions.operatingSystem
+                platformConventions.operatingSystem
             ),
             takesFocus = false
         )
@@ -90,12 +90,12 @@ private fun PanelHeader(platformConventions: PlatformConventions, onHide: () -> 
 private fun SidePanelPreview() {
     NotekeaPreviewThemes {
         Surface(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             SidePanel(
-                platformConventions = EditorPreviewData.platformConventions,
-                onHide = {},
-                chat = { Text(text = PREVIEW_CHAT) }
+                EditorPreviewData.platformConventions,
+                {},
+                chat = { Text(PREVIEW_CHAT) }
             )
         }
     }

@@ -42,42 +42,42 @@ import app.notekea.resources.chat_stopped
 internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val pages = entry.sitePages
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-        NotekeaMutedText(text = replyString(resource = Res.string.chat_not_found))
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+        NotekeaMutedText(replyString(Res.string.chat_not_found))
 
         if (entry.isPersonWithheld) {
-            NotekeaMutedText(text = replyString(resource = Res.string.chat_person_withheld))
+            NotekeaMutedText(replyString(Res.string.chat_person_withheld))
         }
 
         when {
             entry.isLookingInSites -> {
-                Looking(found = entry.progress?.found ?: 0)
+                Looking(entry.progress?.found ?: 0)
             }
 
             pages == null && entry.sites.isNotEmpty() -> {
                 NotekeaOptionRow(
-                    title = replyString(Res.string.chat_site_search, siteOf(sites = entry.sites)),
-                    onClick = { onIntent(ChatIntent.OnSiteSearch(id = entry.id)) },
-                    supportingText = replyString(resource = Res.string.chat_site_search_hint)
+                    replyString(Res.string.chat_site_search, siteOf(entry.sites)),
+                    { onIntent(ChatIntent.OnSiteSearch(entry.id)) },
+                    supportingText = replyString(Res.string.chat_site_search_hint)
                 )
             }
 
             pages != null && pages.isEmpty() -> {
                 NotekeaMutedText(
-                    text = replyString(Res.string.chat_site_none, siteOf(sites = entry.sites))
+                    replyString(Res.string.chat_site_none, siteOf(entry.sites))
                 )
             }
 
             pages != null -> {
-                Pages(entry = entry, pages = pages, onIntent = onIntent)
+                Pages(entry, pages, onIntent)
             }
         }
 
         if (entry.canSearchWeb) {
             ChatWebOffer(
-                question = entry.question,
-                onSearch = { onIntent(ChatIntent.OnFollowUp(id = entry.id, text = it)) },
-                topic = entry.webTopic ?: entry.question
+                entry.question,
+                { onIntent(ChatIntent.OnFollowUp(entry.id, it)) },
+                entry.webTopic ?: entry.question
             )
         }
     }
@@ -86,16 +86,16 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 /** A clip stopped before it answered: said so, with the pages it was clipping to clip again. */
 @Composable
 internal fun ChatStoppedClip(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaMutedText(
-            text = replyString(resource = Res.string.chat_stopped),
+            replyString(Res.string.chat_stopped),
             style = MaterialTheme.typography.bodyMedium
         )
 
         Pages(
-            entry = entry,
-            pages = entry.sitePages.orEmpty(),
-            onIntent = onIntent
+            entry,
+            entry.sitePages.orEmpty(),
+            onIntent
         )
     }
 }
@@ -103,28 +103,28 @@ internal fun ChatStoppedClip(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 @Composable
 private fun Pages(entry: ChatEntry, pages: List<SourcePage>, onIntent: (ChatIntent) -> Unit) {
     Text(
-        text = replyString(resource = Res.string.chat_site_found),
+        replyString(Res.string.chat_site_found),
         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface
     )
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         pages.forEach { page ->
             NotekeaCheckbox(
-                checked = page.url in entry.pickedPages,
-                onClick = {
+                page.url in entry.pickedPages,
+                {
                     onIntent(
-                        ChatIntent.OnSitePageToggle(id = entry.id, url = page.url)
+                        ChatIntent.OnSitePageToggle(entry.id, page.url)
                     )
                 },
-                label = page.about
+                page.about
             )
         }
     }
 
     NotekeaButton(
-        text = replyString(Res.string.chat_site_clip, entry.pickedPages.size),
-        onClick = { onIntent(ChatIntent.OnSiteClip(id = entry.id)) },
+        replyString(Res.string.chat_site_clip, entry.pickedPages.size),
+        { onIntent(ChatIntent.OnSiteClip(entry.id)) },
         enabled = entry.pickedPages.isNotEmpty()
     )
 }
@@ -132,53 +132,52 @@ private fun Pages(entry: ChatEntry, pages: List<SourcePage>, onIntent: (ChatInte
 @Composable
 private fun Looking(found: Int) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NotekeaStatusRing(fraction = null)
-        NotekeaMutedText(text = replyString(Res.string.chat_site_looking, found))
+        NotekeaStatusRing(null)
+        NotekeaMutedText(replyString(Res.string.chat_site_looking, found))
     }
 }
 
 // "wordpress.org", or "your web sources" when they come from several sites.
 @Composable
-private fun siteOf(sites: List<String>): String =
-    sites.singleOrNull() ?: replyString(resource = Res.string.chat_site_sources)
+private fun siteOf(sites: List<String>): String = sites.singleOrNull() ?: replyString(Res.string.chat_site_sources)
 
 @Preview
 @Composable
 private fun ChatNotFoundPreview() {
     val pages = listOf(
         SourcePage(
-            url = "https://example.com/docs/store",
-            about = "Set up an online store",
-            section = "Web sources/Docs.md"
+            "https://example.com/docs/store",
+            "Set up an online store",
+            "Web sources/Docs.md"
         ),
         SourcePage(
-            url = "https://example.com/docs/payments",
-            about = "Take payments",
-            section = "Web sources/Docs.md"
+            "https://example.com/docs/payments",
+            "Take payments",
+            "Web sources/Docs.md"
         )
     )
 
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
             ChatNotFound(
-                entry = ChatPreviewData.answered.copy(
+                ChatPreviewData.answered.copy(
                     outcome = TurnOutcome.NOT_FOUND,
                     sites = listOf("example.com")
                 ),
-                onIntent = {}
+                {}
             )
 
             ChatNotFound(
-                entry = ChatPreviewData.answered.copy(
+                ChatPreviewData.answered.copy(
                     outcome = TurnOutcome.NOT_FOUND,
                     sites = listOf("example.com"),
                     sitePages = pages,
                     pickedPages = setOf(pages.first().url)
                 ),
-                onIntent = {}
+                {}
             )
         }
     }
@@ -188,19 +187,19 @@ private fun ChatNotFoundPreview() {
 @Composable
 private fun ChatStoppedClipPreview() {
     val page = SourcePage(
-        url = "https://example.com/docs/store",
-        about = "Set up an online store",
-        section = "Web sources/Docs.md"
+        "https://example.com/docs/store",
+        "Set up an online store",
+        "Web sources/Docs.md"
     )
 
     NotekeaPreviewThemes {
         ChatStoppedClip(
-            entry = ChatPreviewData.answered.copy(
+            ChatPreviewData.answered.copy(
                 sites = listOf("example.com"),
                 sitePages = listOf(page),
                 pickedPages = setOf(page.url)
             ),
-            onIntent = {}
+            {}
         )
     }
 }

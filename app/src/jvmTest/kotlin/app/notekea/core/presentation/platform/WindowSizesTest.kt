@@ -14,19 +14,19 @@ class WindowSizesTest {
     @Test
     fun `the window opens at the workspace size, cut to a small screen, and as it is without a screen`() {
         assertEquals(
-            expected = listOf(
-                DpSize(width = 1440.dp, height = 900.dp),
-                DpSize(width = 1024.dp, height = 600.dp),
-                DpSize(width = 1440.dp, height = 900.dp)
+            listOf(
+                DpSize(1440.dp, 900.dp),
+                DpSize(1024.dp, 600.dp),
+                DpSize(1440.dp, 900.dp)
             ),
-            actual = listOf(LARGE_SCREEN, SMALL_SCREEN, null).map {
-                WindowSizes(usableArea = { it }).initial
+            listOf(LARGE_SCREEN, SMALL_SCREEN, null).map {
+                WindowSizes({ it }).initial
             }
         )
     }
 
     companion object {
-        private val LARGE_SCREEN = DpSize(width = 2560.dp, height = 1400.dp)
-        private val SMALL_SCREEN = DpSize(width = 1024.dp, height = 600.dp)
+        private val LARGE_SCREEN = DpSize(2560.dp, 1400.dp)
+        private val SMALL_SCREEN = DpSize(1024.dp, 600.dp)
     }
 }

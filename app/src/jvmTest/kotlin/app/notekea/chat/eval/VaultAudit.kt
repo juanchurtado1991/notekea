@@ -8,14 +8,14 @@ import java.io.File
  * change asked for removes a line too.
  */
 internal object VaultAudit {
-    private val PROPERTY = Regex(pattern = "(?m)^([A-Za-z][\\w -]*):")
+    private val PROPERTY = Regex("(?m)^([A-Za-z][\\w -]*):")
 
     // Read from Git once for a run: a conversation's copy starts as it.
     private val committed by lazy { CommittedVault.committed() }
 
     fun of(vault: File): String = said(
-        committed = committed,
-        now = vault
+        committed,
+        vault
             .walkTopDown()
             .filter { it.isFile }
             .associate {
@@ -30,29 +30,27 @@ internal object VaultAudit {
         val gone = committed
             .filter { (path, bytes) ->
                 path !in now && bytes.decodeToString() !in moved
-            }
-            .keys
+            }.keys
 
         val texts = committed
             .filterKeys {
-                it.endsWith(suffix = ".md") && it in now
-            }
-            .mapValues { (path, bytes) ->
+                it.endsWith(".md") && it in now
+            }.mapValues { (path, bytes) ->
                 bytes.decodeToString() to now.getValue(path).decodeToString()
             }
 
-        val emptied = texts.filter { (_, it) ->
-            it.first.isNotBlank() && it.second.isBlank()
-        }.keys
+        val emptied = texts
+            .filter { (_, it) ->
+                it.first.isNotBlank() && it.second.isBlank()
+            }.keys
 
         val properties = texts
             .mapValues { (_, it) ->
-                keysOf(text = it.first) - keysOf(text = it.second)
-            }
-            .filterValues { it.isNotEmpty() }
+                keysOf(text = it.first) - keysOf(it.second)
+            }.filterValues { it.isNotEmpty() }
 
         val lines = texts
-            .mapValues { (_, it) -> removedOf(before = it.first, after = it.second) }
+            .mapValues { (_, it) -> removedOf(it.first, it.second) }
             .filterValues { it > 0 }
 
         val losses = listOfNotNull(
@@ -72,14 +70,14 @@ internal object VaultAudit {
             ?.substringAfter("---")
             ?.substringBefore("\n---")
 
-        return front?.let {
-            PROPERTY
-                .findAll(input = it)
-                .map { match ->
-                    match.groupValues[1]
-                }
-                .toSet()
-        }.orEmpty()
+        return front
+            ?.let {
+                PROPERTY
+                    .findAll(input = it)
+                    .map { match ->
+                        match.groupValues[1]
+                    }.toSet()
+            }.orEmpty()
     }
 
     // Lines counted each time they are written: one of two alike taken out is a line removed.

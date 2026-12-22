@@ -19,12 +19,12 @@ internal object WrittenOverItself {
         // A folder of its own other than its source's makes another note: "Projects/Budget" from "Meetings/Budget".
         val folder = step[ActionField.FOLDER]?.trim('/')?.lowercase()
 
-        val vault = context.notes.map { pathOf(written = it.file.path.value) }
+        val vault = context.notes.map { pathOf(it.file.path.value) }
 
         val isItself = step.notes.any { note ->
-            val path = pathOf(written = note)
+            val path = pathOf(note)
             val isNamed = path.substringAfterLast(delimiter = '/') == title.lowercase()
-            val parent = path.substringBeforeLast(delimiter = '/', missingDelimiterValue = "")
+            val parent = path.substringBeforeLast('/', "")
             val isBeside = folder == null || parent == folder
 
             isNamed &&
@@ -35,16 +35,16 @@ internal object WrittenOverItself {
         // A note of the vault of its name, in any folder, read or not, unless the person wrote that name: "si,
         // guárdalo" under pages on flights titled Trip to Lisbon would make a second Trip to Lisbon, and [[Trip to
         // Lisbon]] mean either.
-        val name = pathOf(written = title.trim())
+        val name = pathOf(title.trim())
 
         val isNamesake =
             !isItself &&
-                !ChangeMisuse.isWritten(value = title, task = context.task) &&
+                !ChangeMisuse.isWritten(title, context.task) &&
                 vault.any { it.substringAfterLast(delimiter = '/') == name }
 
         val isHeld = when {
-            isItself -> context.work.warn(about = WARNED)
-            isNamesake -> context.work.warn(about = NAMESAKE)
+            isItself -> context.work.warn(WARNED)
+            isNamesake -> context.work.warn(NAMESAKE)
             else -> false
         }
 
@@ -64,7 +64,7 @@ internal object WrittenOverItself {
             "do; to write it again, call ${ChangeTools.rewriteNote.name} with it and what to change."
     }
 
-    private fun pathOf(written: String): String = written.removeSuffix(suffix = ".md").lowercase()
+    private fun pathOf(written: String): String = written.removeSuffix(".md").lowercase()
 
     private const val WARNED = "written over itself"
     private const val NAMESAKE = "named as another note"

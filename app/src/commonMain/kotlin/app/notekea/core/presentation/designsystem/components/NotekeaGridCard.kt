@@ -62,7 +62,7 @@ fun NotekeaGridCard(
     val shape = MaterialTheme.shapes.medium
 
     Box(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .aspectRatio(ratio = ASPECT_RATIO)
             .clip(shape = shape)
@@ -70,43 +70,43 @@ fun NotekeaGridCard(
                 width = NotekeaDimensions.BorderWidth,
                 color = colors.outlineVariant,
                 shape = shape
-            )
-            .focusBorder(color = colors.primary, shape = shape)
+            ).focusBorder(color = colors.primary, shape = shape)
             .clickable(role = Role.Button, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .background(color = colors.surfaceVariant)
+            .background(colors.surfaceVariant)
     ) {
         if (image != null) {
             Image(
-                bitmap = image,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                image,
+                null,
+                Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
 
             Box(
-                modifier = Modifier.fillMaxSize().background(
-                    brush = Brush.verticalGradient(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
                         SCRIM_START to Color.Transparent,
-                        1f to colors.scrim.copy(alpha = SCRIM_ALPHA)
+                        1f to colors.scrim.copy(SCRIM_ALPHA)
                     )
                 )
             )
         } else {
             Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.align(
-                    alignment = Alignment.Center
-                ).size(size = ICON_SIZE_DP.dp),
-                tint = colors.onSurfaceVariant
+                icon,
+                null,
+                Modifier
+                    .align(
+                        alignment = Alignment.Center
+                    ).size(ICON_SIZE_DP.dp),
+                colors.onSurfaceVariant
             )
         }
 
         CardLabel(
-            label = label,
-            icon = icon,
-            isOnImage = image != null
+            label,
+            icon,
+            image != null
         )
     }
 }
@@ -116,25 +116,25 @@ private fun BoxScope.CardLabel(label: String, icon: ImageVector, isOnImage: Bool
     val color = if (isOnImage) NotekeaColors.onImage else MaterialTheme.colorScheme.onSurface
 
     Row(
-        modifier = Modifier
+        Modifier
             .align(alignment = Alignment.BottomStart)
             .fillMaxWidth()
-            .padding(all = NotekeaDimensions.SpacingS),
+            .padding(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isOnImage) {
             Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = color
+                icon,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                color
             )
 
-            Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingXs))
+            Spacer(Modifier.width(NotekeaDimensions.SpacingXs))
         }
 
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.bodyMedium,
             color = color,
             maxLines = 2,
@@ -147,8 +147,8 @@ private fun BoxScope.CardLabel(label: String, icon: ImageVector, isOnImage: Bool
 @Composable
 private fun NotekeaGridCardPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaGridCard(label = PREVIEW_NOTE, icon = NotekeaIcons.Note, onClick = {})
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
+            NotekeaGridCard(PREVIEW_NOTE, NotekeaIcons.Note, {})
         }
     }
 }

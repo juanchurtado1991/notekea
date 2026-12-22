@@ -57,8 +57,7 @@ private const val TEXT_START_DP = 22
 private const val SUBTITLE_MAX_DP = 150
 private const val PREVIEW_TITLE = "Tomato soup"
 private const val PREVIEW_FOLDER = "Recipes"
-private const val PREVIEW_TEXT =
-    "Ripe tomatoes roasted with garlic. Summer tomatoes from the beds make it sweeter."
+private const val PREVIEW_TEXT = "Ripe tomatoes roasted with garlic. Summer tomatoes from the beds make it sweeter."
 private const val PREVIEW_HIGHLIGHT_START = 35
 
 /**
@@ -86,16 +85,16 @@ fun NotekeaPassageRow(
 
     val isHovered by interaction.collectIsHoveredAsState()
 
-    var hasFocus by remember { mutableStateOf(value = false) }
+    var hasFocus by remember { mutableStateOf(false) }
 
     val hoverColor = if (isHovered || hasFocus) {
-        colors.onSurface.copy(alpha = HOVER_ALPHA)
+        colors.onSurface.copy(HOVER_ALPHA)
     } else {
         Color.Transparent
     }
 
     Column(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .onFocusChanged { hasFocus = it.hasFocus }
             .clip(shape = shape)
@@ -107,21 +106,20 @@ fun NotekeaPassageRow(
                 indication = null,
                 role = Role.Button,
                 onClick = onClick
-            )
-            .pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(horizontal = NotekeaDimensions.SpacingM, vertical = NotekeaDimensions.SpacingS)
+            ).pointerHoverIcon(icon = PointerIcon.Hand)
+            .padding(NotekeaDimensions.SpacingM, NotekeaDimensions.SpacingS)
     ) {
         TitleRow(
-            title = title,
-            subtitle = subtitle,
-            icon = icon,
-            showsActions = showsActions ||
+            title,
+            subtitle,
+            icon,
+            showsActions ||
                 isHovered ||
                 hasFocus,
-            actions = actions
+            actions
         )
 
-        Passage(text = text, highlights = highlights)
+        Passage(text, highlights)
     }
 }
 
@@ -137,25 +135,25 @@ private fun TitleRow(
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier.height(height = TITLE_ROW_DP.dp),
+        Modifier.height(TITLE_ROW_DP.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = ICON_DP.dp),
-            tint = colors.onSurfaceVariant
+            icon,
+            null,
+            Modifier.size(ICON_DP.dp),
+            colors.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+        Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 
         Row(
-            modifier = Modifier.weight(weight = 1f),
+            Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = title,
-                modifier = Modifier.weight(weight = 1f, fill = false),
+                title,
+                Modifier.weight(1f, false),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onSurface,
                 maxLines = 1,
@@ -163,7 +161,7 @@ private fun TitleRow(
             )
 
             if (subtitle.isNotEmpty()) {
-                Subtitle(text = subtitle)
+                Subtitle(subtitle)
             }
         }
 
@@ -175,15 +173,14 @@ private fun TitleRow(
 @Composable
 private fun Subtitle(text: String) {
     Text(
-        text = text,
-        modifier = Modifier
+        text,
+        Modifier
             .padding(start = NotekeaDimensions.SpacingS)
             .widthIn(max = SUBTITLE_MAX_DP.dp)
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = MaterialTheme.shapes.extraSmall
-            )
-            .padding(horizontal = NotekeaDimensions.SpacingXs),
+            ).padding(horizontal = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
@@ -196,9 +193,9 @@ private fun Passage(text: String, highlights: List<IntRange>) {
     val colors = MaterialTheme.colorScheme
 
     Text(
-        text = marked(text = text, ranges = highlights, ink = colors.primary),
-        modifier = Modifier.padding(start = TEXT_START_DP.dp, top = PASSAGE_GAP_DP.dp),
-        color = colors.onSurfaceVariant,
+        marked(text, highlights, colors.primary),
+        Modifier.padding(start = TEXT_START_DP.dp, top = PASSAGE_GAP_DP.dp),
+        colors.onSurfaceVariant,
         maxLines = TEXT_LINES,
         overflow = TextOverflow.Ellipsis
     )
@@ -212,15 +209,16 @@ private fun marked(
 ): AnnotatedString = buildAnnotatedString {
     append(text)
 
-    ranges.filter {
-        it.first in text.indices && it.last in text.indices
-    }.forEach { range ->
-        addStyle(
-            style = SpanStyle(color = ink, fontWeight = FontWeight.SemiBold),
-            start = range.first,
-            end = range.last + 1
-        )
-    }
+    ranges
+        .filter {
+            it.first in text.indices && it.last in text.indices
+        }.forEach { range ->
+            addStyle(
+                SpanStyle(ink, fontWeight = FontWeight.SemiBold),
+                range.first,
+                range.last + 1
+            )
+        }
 }
 
 @Preview
@@ -228,12 +226,12 @@ private fun marked(
 private fun NotekeaPassageRowPreview() {
     NotekeaPreviewThemes {
         NotekeaPassageRow(
-            title = PREVIEW_TITLE,
-            subtitle = PREVIEW_FOLDER,
-            text = PREVIEW_TEXT,
-            highlights = listOf(PREVIEW_HIGHLIGHT_START..PREVIEW_TEXT.lastIndex),
-            icon = NotekeaIcons.Note,
-            onClick = {}
+            PREVIEW_TITLE,
+            PREVIEW_FOLDER,
+            PREVIEW_TEXT,
+            listOf(PREVIEW_HIGHLIGHT_START..PREVIEW_TEXT.lastIndex),
+            NotekeaIcons.Note,
+            {}
         )
     }
 }

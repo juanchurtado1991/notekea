@@ -9,13 +9,13 @@ class LineCompletionTest {
     @Test
     fun `a fence, a table's header and a video's address start an element`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 LineCompletion.CODE,
                 LineCompletion.CODE,
                 LineCompletion.TABLE,
                 LineCompletion.VIDEO
             ),
-            actual = listOf("```kotlin", "~~~", "| Name | Price |", VIDEO).map { atEnd(text = it) }
+            listOf("```kotlin", "~~~", "| Name | Price |", VIDEO).map { atEnd(it) }
         )
     }
 
@@ -32,27 +32,27 @@ class LineCompletionTest {
         )
 
         assertEquals(
-            expected = texts.map { null },
-            actual = texts.map { atEnd(text = it) }
+            texts.map { null },
+            texts.map { atEnd(it) }
         )
     }
 
     @Test
     fun `a line is completed only from its end`() {
-        assertNull(actual = LineCompletion.of(text = "```kotlin", cursor = 3))
+        assertNull(LineCompletion.of("```kotlin", 3))
     }
 
     @Test
     fun `a header gets its divider and an empty row, an escaped pipe in its cell`() {
         assertEquals(
-            expected = "| a\\|b | c |\n| --- | --- |\n|  |  |",
-            actual = LineCompletion.tableOf(header = "| a\\|b | c |")
+            "| a\\|b | c |\n| --- | --- |\n|  |  |",
+            LineCompletion.tableOf("| a\\|b | c |")
         )
     }
 
     private fun atEnd(text: String): LineCompletion? = LineCompletion.of(
-        text = text,
-        cursor = text.length
+        text,
+        text.length
     )
 
     private companion object {

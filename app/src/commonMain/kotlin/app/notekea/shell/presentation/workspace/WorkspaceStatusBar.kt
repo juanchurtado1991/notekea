@@ -64,31 +64,31 @@ internal fun WorkspaceStatusBar(
     searchIndex: @Composable () -> Unit = {}
 ) {
     NotekeaStatusBar(
-        start = {
-            NotekeaStatusLabel(text = vaultName, icon = NotekeaIcons.SwitchVault)
-            path?.let { Breadcrumbs(path = it, kind = kind, onReveal = onReveal) }
+        {
+            NotekeaStatusLabel(vaultName, icon = NotekeaIcons.SwitchVault)
+            path?.let { Breadcrumbs(it, kind, onReveal) }
         },
-        end = {
+        {
             if (isLoading) {
                 NotekeaStatusProgress(
-                    label = stringResource(resource = Res.string.status_loading)
+                    stringResource(Res.string.status_loading)
                 )
             }
 
             searchIndex()
 
-            editor?.let { NoteFacts(editor = it, buffer = buffer) }
+            editor?.let { NoteFacts(it, buffer) }
 
             ZoomFact()
         },
-        modifier = modifier
+        modifier
     )
 }
 
 /** Each folder of [path], then its file, with the icon of its [kind]; a click on one shows it in Files. */
 @Composable
 private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativePath) -> Unit) {
-    val reveal = stringResource(resource = Res.string.status_reveal)
+    val reveal = stringResource(Res.string.status_reveal)
 
     generateSequence(seed = path.parent) { it.parent }
         .filterNot { it.isRoot }
@@ -98,7 +98,7 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
             Chevron()
 
             NotekeaStatusLabel(
-                text = it.name,
+                it.name,
                 tooltip = reveal,
                 onClick = { onReveal(it) }
             )
@@ -120,12 +120,12 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
 
     val text = when (kind) {
         TabKind.NOTE -> path.nameWithoutExtension
-        TabKind.GRAPH -> stringResource(resource = Res.string.tab_graph)
-        TabKind.QUERY -> stringResource(resource = Res.string.tab_kanban)
-        TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
-        TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
-        TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
-        TabKind.SUGGESTIONS -> stringResource(resource = Res.string.tab_suggestions)
+        TabKind.GRAPH -> stringResource(Res.string.tab_graph)
+        TabKind.QUERY -> stringResource(Res.string.tab_kanban)
+        TabKind.TASKS -> stringResource(Res.string.tab_tasks)
+        TabKind.STUDY -> stringResource(Res.string.tab_study)
+        TabKind.CHARTS -> stringResource(Res.string.charts_title)
+        TabKind.SUGGESTIONS -> stringResource(Res.string.tab_suggestions)
         TabKind.CHART -> path.chartName
         else -> path.name
     }
@@ -141,10 +141,10 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
 @Composable
 private fun Chevron() {
     Icon(
-        imageVector = NotekeaIcons.Expand,
-        contentDescription = null,
-        modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
+        NotekeaIcons.Expand,
+        null,
+        Modifier.size(NotekeaDimensions.BadgeIconSize),
+        MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
@@ -155,12 +155,12 @@ private fun Chevron() {
 @Composable
 private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     if (buffer != null) {
-        val (line, column) = cursorOf(text = buffer.text, offset = buffer.selection.start)
+        val (line, column) = cursorOf(buffer.text, buffer.selection.start)
 
         val fileLine = line + editor.bodyStartLine
 
         NotekeaStatusLabel(
-            text = stringResource(Res.string.status_cursor, fileLine, column),
+            stringResource(Res.string.status_cursor, fileLine, column),
             tooltip = stringResource(Res.string.status_cursor_tooltip, fileLine, column)
         )
 
@@ -169,7 +169,7 @@ private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
 
     editor.info.stats?.let { stats ->
         NotekeaStatusLabel(
-            text = pluralStringResource(Res.plurals.status_words, stats.words, stats.words)
+            pluralStringResource(Res.plurals.status_words, stats.words, stats.words)
         )
 
         NotekeaStatusSeparator()
@@ -178,8 +178,8 @@ private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     val isUnsaved = editor.saveStatus == SaveStatus.UNSAVED
 
     NotekeaStatusLabel(
-        text = stringResource(
-            resource = if (isUnsaved) Res.string.editor_unsaved else Res.string.editor_saved
+        stringResource(
+            if (isUnsaved) Res.string.editor_unsaved else Res.string.editor_saved
         ),
         icon = if (isUnsaved) NotekeaIcons.InfoModified else NotekeaIcons.Checked,
         iconTint = if (isUnsaved) NotekeaColors.warning else NotekeaColors.success
@@ -194,7 +194,7 @@ private fun ZoomFact() {
     NotekeaStatusSeparator()
 
     NotekeaStatusLabel(
-        text = stringResource(Res.string.status_zoom, (zoom.scale * PERCENT).roundToInt()),
+        stringResource(Res.string.status_zoom, (zoom.scale * PERCENT).roundToInt()),
         icon = NotekeaIcons.Zoom,
         tooltip = stringResource(Res.string.status_zoom_tooltip, zoom.resetHint),
         onClick = zoom.onReset
@@ -204,7 +204,7 @@ private fun ZoomFact() {
 /** The 1-based line and column of [offset] in [text]. */
 internal fun cursorOf(text: CharSequence, offset: Int): Pair<Int, Int> {
     // Counted in place: it runs on every keystroke and caret move, so the text before the cursor is never copied.
-    val end = offset.coerceIn(minimumValue = 0, maximumValue = text.length)
+    val end = offset.coerceIn(0, text.length)
 
     var lines = 1
     var lineStart = 0
@@ -224,10 +224,10 @@ internal fun cursorOf(text: CharSequence, offset: Int): Pair<Int, Int> {
 private fun WorkspaceStatusBarPreview() {
     NotekeaPreviewThemes {
         WorkspaceStatusBar(
-            vaultName = PREVIEW_VAULT,
-            isLoading = true,
-            onReveal = {},
-            path = RelativePath(value = PREVIEW_PATH),
+            PREVIEW_VAULT,
+            true,
+            {},
+            path = RelativePath(PREVIEW_PATH),
             kind = TabKind.NOTE,
             editor = EditorState(),
             buffer = TextFieldState()

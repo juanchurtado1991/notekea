@@ -31,16 +31,16 @@ class SyncEngineTest {
     private val edits = MutableSharedFlow<Unit>()
 
     private fun TestScope.engine(): SyncEngine = SyncEngine(
-        vaultPath = VAULT,
-        repository = repository,
-        tokens = tokens,
-        settingsStore = settings,
-        edits = { edits },
-        scope = backgroundScope
+        VAULT,
+        repository,
+        tokens,
+        settings,
+        { edits },
+        backgroundScope
     )
 
     private fun TestScope.settle() {
-        advanceTimeBy(delayTime = 100.milliseconds)
+        advanceTimeBy(100.milliseconds)
         runCurrent()
     }
 
@@ -51,8 +51,8 @@ class SyncEngineTest {
         settle()
 
         assertEquals(
-            expected = listOf<Any?>(SyncStatus.NotConfigured, emptyList<String>()),
-            actual = listOf(engine.status.value, repository.calls)
+            listOf<Any?>(SyncStatus.NotConfigured, emptyList<String>()),
+            listOf(engine.status.value, repository.calls)
         )
     }
 
@@ -61,28 +61,33 @@ class SyncEngineTest {
         runTest {
             val engine = engine()
 
-            engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+            engine.connect(SyncSettings(URL), TOKEN)
 
             settle()
             repository.calls.clear()
 
-            edits.emit(value = Unit)
-            advanceTimeBy(delayTime = 9.seconds)
+            edits.emit(Unit)
+            advanceTimeBy(9.seconds)
             runCurrent()
             val early = repository.calls.toList()
-            advanceTimeBy(delayTime = 2.seconds)
+            advanceTimeBy(2.seconds)
             runCurrent()
             settle()
 
             assertEquals(
-                expected = listOf<Any?>(TOKEN, emptyList<String>(), listOf("commit", "pull $TOKEN", "push"), UP_TO_DATE),
-                actual = listOf(tokens.tokens[URL], early, repository.calls, engine.status.value)
+                listOf<Any?>(
+                    TOKEN,
+                    emptyList<String>(),
+                    listOf("commit", "pull $TOKEN", "push"),
+                    UP_TO_DATE
+                ),
+                listOf(tokens.tokens[URL], early, repository.calls, engine.status.value)
             )
         }
 
     @Test
     fun `with auto-sync off an edit is only counted, and Sync now sends it`() = runTest {
-        settings.settings[VAULT] = SyncSettings(remoteUrl = URL, isAuto = false)
+        settings.settings[VAULT] = SyncSettings(URL, false)
 
         val engine = engine()
         engine.start()
@@ -90,58 +95,57 @@ class SyncEngineTest {
         repository.calls.clear()
         repository.pending = 2
 
-        edits.emit(value = Unit)
-        advanceTimeBy(delayTime = 11.seconds)
+        edits.emit(Unit)
+        advanceTimeBy(11.seconds)
         settle()
         val counted = engine.status.value to repository.calls.toList()
 
         engine.syncNow()
 
         assertEquals(
-            expected = (SyncStatus.Pending(changes = 2) to emptyList<String>()) to UP_TO_DATE,
-            actual = counted to engine.status.value
+            (SyncStatus.Pending(changes = 2) to emptyList<String>()) to UP_TO_DATE,
+            counted to engine.status.value
         )
     }
 
     @Test
-    fun `offline is shown and tried again on the next interval, a refused token is shown`() =
-        runTest {
-            settings.settings[VAULT] = SyncSettings(remoteUrl = URL, intervalMinutes = 1)
+    fun `offline is shown and tried again on the next interval, a refused token is shown`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, intervalMinutes = 1)
 
-            repository.pullError = SyncError.Offline
-            val engine = engine()
-            engine.start()
-            settle()
-            val offline = engine.status.value
+        repository.pullError = SyncError.Offline
+        val engine = engine()
+        engine.start()
+        settle()
+        val offline = engine.status.value
 
-            repository.pullError = null
-            advanceTimeBy(delayTime = 1.minutes)
-            settle()
-            val back = engine.status.value
+        repository.pullError = null
+        advanceTimeBy(1.minutes)
+        settle()
+        val back = engine.status.value
 
-            repository.pullError = SyncError.AuthFailed
-            engine.syncNow()
+        repository.pullError = SyncError.AuthFailed
+        engine.syncNow()
 
-            assertEquals(
-                expected = listOf(SyncStatus.Offline, UP_TO_DATE, SyncStatus.AuthFailed),
-                actual = listOf(offline, back, engine.status.value)
-            )
-        }
+        assertEquals(
+            listOf(SyncStatus.Offline, UP_TO_DATE, SyncStatus.AuthFailed),
+            listOf(offline, back, engine.status.value)
+        )
+    }
 
     @Test
     fun `a conflict stays in the status until it is settled`() = runTest {
-        settings.settings[VAULT] = SyncSettings(remoteUrl = URL)
+        settings.settings[VAULT] = SyncSettings(URL)
         repository.conflictsAfterPull = listOf(PLAN)
         val engine = engine()
         engine.start()
         settle()
         val conflict = engine.status.value
 
-        engine.resolve(note = PLAN, choice = ConflictChoice.BOTH)
+        engine.resolve(PLAN, ConflictChoice.BOTH)
 
         assertEquals(
-            expected = listOf<Any?>(SyncStatus.Conflict(notes = listOf(PLAN)), UP_TO_DATE, true),
-            actual = listOf(
+            listOf<Any?>(SyncStatus.Conflict(listOf(PLAN)), UP_TO_DATE, true),
+            listOf(
                 conflict,
                 engine.status.value,
                 "resolve ${PLAN.value} BOTH" in repository.calls
@@ -151,17 +155,17 @@ class SyncEngineTest {
 
     @Test
     fun `a push refused because the remote moved is pulled and pushed again`() = runTest {
-        settings.settings[VAULT] = SyncSettings(remoteUrl = URL)
-        repository.pushErrors += SyncError.Failed(message = "rejected")
+        settings.settings[VAULT] = SyncSettings(URL)
+        repository.pushErrors += SyncError.Failed("rejected")
         val engine = engine()
         engine.syncNow()
 
         assertEquals(
-            expected = listOf<Any?>(
+            listOf<Any?>(
                 listOf("commit", "pull null", "push", "pull null", "push"),
                 UP_TO_DATE
             ),
-            actual = listOf(repository.calls, engine.status.value)
+            listOf(repository.calls, engine.status.value)
         )
     }
 
@@ -171,60 +175,59 @@ class SyncEngineTest {
         val engine = engine()
         repository.connectError = SyncError.AuthFailed
 
-        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        engine.connect(SyncSettings(URL), TOKEN)
 
         val refused = tokens.tokens[URL]
         repository.connectError = SyncError.Offline
 
-        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        engine.connect(SyncSettings(URL), TOKEN)
 
         assertEquals(
-            expected = null to TOKEN,
-            actual = refused to tokens.tokens[URL]
+            null to TOKEN,
+            refused to tokens.tokens[URL]
         )
     }
 
     // Left open on 2026-11-13, done on 2026-11-14: a vault left in the middle of a merge by a crash.
     @Test
-    fun `a vault left in the middle of a merge syncs nothing until it is repaired, then syncs`() =
-        runTest {
-            val engine = engine()
+    fun `a vault left in the middle of a merge syncs nothing until it is repaired, then syncs`() = runTest {
+        val engine = engine()
 
-            engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        engine.connect(SyncSettings(URL), TOKEN)
 
-            repository.calls.clear()
-            repository.unfinished = UnfinishedSync(changedHere = listOf(PLAN))
-            engine.syncNow()
-            val interrupted = engine.status.value to repository.calls.toList()
+        repository.calls.clear()
+        repository.unfinished = UnfinishedSync(listOf(PLAN))
+        engine.syncNow()
+        val interrupted = engine.status.value to repository.calls.toList()
 
-            engine.repair(choice = RepairChoice.KEEP_MINE)
+        engine.repair(RepairChoice.KEEP_MINE)
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    SyncStatus.Interrupted(changedHere = listOf(PLAN)) to emptyList<String>(),
-                    "repair KEEP_MINE",
-                    UP_TO_DATE
-                ),
-                actual = listOf<Any?>(interrupted, repository.calls.first(), engine.status.value)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(
+                SyncStatus.Interrupted(changedHere = listOf(PLAN)) to emptyList<String>(),
+                "repair KEEP_MINE",
+                UP_TO_DATE
+            ),
+            listOf<Any?>(interrupted, repository.calls.first(), engine.status.value)
+        )
+    }
 
     // Code review, 2026-11-15: a failed repair was dropped, and the vault showed as interrupted again with no reason.
     @Test
     fun `a repair that fails says why, and nothing is synced`() = runTest {
         val engine = engine()
 
-        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        engine.connect(SyncSettings(URL), TOKEN)
 
-        repository.unfinished = UnfinishedSync(changedHere = listOf(PLAN))
-        repository.repairError = SyncError.Failed(message = LOCKED)
+        repository.unfinished = UnfinishedSync(listOf(PLAN))
+        repository.repairError = SyncError.Failed(LOCKED)
         repository.calls.clear()
 
-        engine.repair(choice = RepairChoice.KEEP_MINE)
+        engine.repair(RepairChoice.KEEP_MINE)
 
         assertEquals(
-            expected = SyncStatus.Failed(message = LOCKED) to listOf("repair KEEP_MINE"),
-            actual = engine.status.value to repository.calls.toList()
+            SyncStatus.Failed(message = LOCKED) to listOf("repair KEEP_MINE"),
+            engine.status.value to repository.calls.toList()
         )
     }
 
@@ -232,20 +235,20 @@ class SyncEngineTest {
     fun `disconnecting forgets the settings and the token`() = runTest {
         val engine = engine()
 
-        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        engine.connect(SyncSettings(URL), TOKEN)
 
         engine.disconnect()
 
         assertEquals(
-            expected = listOf<Any?>(null, null, SyncStatus.NotConfigured),
-            actual = listOf(settings.settings[VAULT], tokens.tokens[URL], engine.status.value)
+            listOf<Any?>(null, null, SyncStatus.NotConfigured),
+            listOf(settings.settings[VAULT], tokens.tokens[URL], engine.status.value)
         )
     }
 
     // The code review of 2026-11-22: a file that grew past 100 MB left the repository without a word.
     @Test
     fun `the files a commit left out are kept until the person read them`() = runTest {
-        settings.settings[VAULT] = SyncSettings(remoteUrl = URL)
+        settings.settings[VAULT] = SyncSettings(URL)
         val engine = engine()
         repository.waiting = listOf(FILM)
         engine.syncNow()
@@ -256,8 +259,8 @@ class SyncEngineTest {
         engine.syncNow()
 
         assertEquals(
-            expected = listOf(listOf(FILM), emptyList(), emptyList()),
-            actual = listOf(told, engine.leftOut.value, repository.waiting)
+            listOf(listOf(FILM), emptyList(), emptyList()),
+            listOf(told, engine.leftOut.value, repository.waiting)
         )
     }
 
@@ -266,8 +269,8 @@ class SyncEngineTest {
     fun `the files connecting left out are told too`() = runTest {
         val engine = engine()
         repository.waiting = listOf(FILM)
-        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
-        assertEquals(expected = listOf(FILM), actual = engine.leftOut.value)
+        engine.connect(SyncSettings(URL), TOKEN)
+        assertEquals(listOf(FILM), engine.leftOut.value)
     }
 
     // The review of 2026-12-20: a keychain that refused the token left the status bar turning, "Syncing", for good.
@@ -277,12 +280,12 @@ class SyncEngineTest {
         tokens.isLocked = true
 
         val thrown = runCatching {
-            engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+            engine.connect(SyncSettings(URL), TOKEN)
         }
 
         assertEquals(
-            expected = listOf<Any?>(true, SyncStatus.NotConfigured, emptyList<String>()),
-            actual = listOf(thrown.isFailure, engine.status.value, repository.calls.toList())
+            listOf<Any?>(true, SyncStatus.NotConfigured, emptyList<String>()),
+            listOf(thrown.isFailure, engine.status.value, repository.calls.toList())
         )
     }
 
@@ -291,8 +294,8 @@ class SyncEngineTest {
         const val URL = "https://example.com/notes.git"
         const val TOKEN = "secret"
         const val LOCKED = "The index is locked"
-        val PLAN = RelativePath(value = "Plan.md")
-        val FILM = RelativePath(value = "Film.mp4")
+        val PLAN = RelativePath("Plan.md")
+        val FILM = RelativePath("Film.mp4")
         val UP_TO_DATE = SyncStatus.UpToDate
     }
 }

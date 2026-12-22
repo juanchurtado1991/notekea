@@ -7,51 +7,50 @@ import kotlin.time.Instant
 
 /** Real vault use cases wired to the fakes, shared by the domain and ViewModel tests. */
 class VaultFixture {
-    val clock =
-        FakeClock(currentTime = Instant.fromEpochMilliseconds(epochMilliseconds = NOW_MILLIS))
+    val clock = FakeClock(Instant.fromEpochMilliseconds(NOW_MILLIS))
     val fileSystem = FakeVaultFileSystem()
     val folderPicker = FakeFolderPicker()
     val store = FakeRecentVaultsStore()
 
     val openVault = OpenVaultUseCase(
-        vaultFileSystem = fileSystem,
-        recentVaultsStore = store,
-        clock = clock
+        fileSystem,
+        store,
+        clock
     )
     val validateFileName = ValidateFileNameUseCase()
     val createVault = CreateVaultUseCase(
-        vaultFileSystem = fileSystem,
-        validateFileName = validateFileName,
-        openVault = openVault
+        fileSystem,
+        validateFileName,
+        openVault
     )
     val getRecentVaults = GetRecentVaultsUseCase(
-        recentVaultsStore = store,
-        vaultFileSystem = fileSystem,
-        describeElapsedTime = DescribeElapsedTimeUseCase(clock = clock)
+        store,
+        fileSystem,
+        DescribeElapsedTimeUseCase(clock)
     )
-    val removeRecentVault = RemoveRecentVaultUseCase(recentVaultsStore = store)
+    val removeRecentVault = RemoveRecentVaultUseCase(store)
     val locateVault = LocateVaultUseCase(
-        openVault = openVault,
-        removeRecentVault = removeRecentVault
+        openVault,
+        removeRecentVault
     )
 
     /** Import from a repository over this fixture's folders, [importer] standing for the sync feature. */
     fun importVault(importer: VaultImporter): ImportVaultUseCase = ImportVaultUseCase(
-        vaultFileSystem = fileSystem,
-        validateFileName = validateFileName,
-        importer = importer,
-        openVault = openVault
+        fileSystem,
+        validateFileName,
+        importer,
+        openVault
     )
 
-    val restoreLastVault = RestoreLastVaultUseCase(recentVaultsStore = store, openVault = openVault)
+    val restoreLastVault = RestoreLastVaultUseCase(store, openVault)
 
     fun addFolder(path: String, access: FolderAccess = FolderAccess.AVAILABLE) {
         fileSystem.folders[path] = access
     }
 
     fun recent(path: String): RecentVault = RecentVault(
-        path = path,
-        lastOpenedAt = clock.currentTime
+        path,
+        clock.currentTime
     )
 
     companion object {

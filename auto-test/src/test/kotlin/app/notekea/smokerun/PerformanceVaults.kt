@@ -16,10 +16,9 @@ internal object PerformanceVaults {
             (1..LONG_NOTE_SECTIONS).forEach { section ->
                 append("## Section $section\n\n")
 
-                val paragraph =
-                    "Paragraph $section with **bold**, *italic*, `code` and a [[Welcome]] link. "
+                val paragraph = "Paragraph $section with **bold**, *italic*, `code` and a [[Welcome]] link. "
 
-                append(paragraph.repeat(n = 3))
+                append(paragraph.repeat(3))
 
                 append("\n\n- Item one\n- Item two\n- [ ] A task of section $section\n\n")
                 append("```kotlin\nval section = $section\n```\n\n")
@@ -28,6 +27,6 @@ internal object PerformanceVaults {
             append(LONG_NOTE_END).append('\n')
         }
 
-        File(vault, "$LONG_NOTE.md").writeText(text = text)
+        File(vault, "$LONG_NOTE.md").writeText(text)
     }
 }

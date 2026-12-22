@@ -19,24 +19,24 @@ sealed interface TaskMatch {
     data object None : TaskMatch
 
     companion object {
-        private val DATE = Regex(pattern = "[📅⏳🛫✅➕]\\s*\\d{4}-\\d{2}-\\d{2}")
-        private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+\\s*$")
-        private val MARKS = InlineMarks.dropped(isSingleDropped = true)
-        private val SPACES = Regex(pattern = "\\s+")
+        private val DATE = Regex("[📅⏳🛫✅➕]\\s*\\d{4}-\\d{2}-\\d{2}")
+        private val BLOCK_ID = Regex("\\s\\^[\\w-]+\\s*$")
+        private val MARKS = InlineMarks.dropped(true)
+        private val SPACES = Regex("\\s+")
 
         fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
             val open = tasks.filterNot { it.isDone }
 
-            val tier = closest(items = open, wanted = wanted, isShown = isShown) { it.text }
+            val tier = closest(open, wanted, isShown) { it.text }
 
             val texts = tier
                 .map { it.text.trim() }
-                .distinctBy { plain(text = it) }
+                .distinctBy { plain(it) }
 
             return when {
                 tier.isEmpty() -> None
-                texts.size > 1 -> Several(texts = texts)
-                else -> One(task = tier.first())
+                texts.size > 1 -> Several(texts)
+                else -> One(tier.first())
             }
         }
 
@@ -46,18 +46,21 @@ sealed interface TaskMatch {
             notes: Collection<NoteEntry>,
             before: List<ActionStep>
         ): List<NoteTask> {
-            val indexed = notes.firstOrNull { it.file.path == note }?.metadata?.tasks.orEmpty()
+            val indexed = notes
+                .firstOrNull { it.file.path == note }
+                ?.metadata
+                ?.tasks
+                .orEmpty()
 
             val added = before
                 .filter {
                     it.kind == ActionKind.ADD_TASK && note in it.notes
-                }
-                .map {
+                }.map {
                     NoteTask(
-                        stateIndex = -1,
-                        endIndex = -1,
-                        text = it.text.orEmpty(),
-                        isDone = false
+                        -1,
+                        -1,
+                        it.text.orEmpty(),
+                        false
                     )
                 }
 
@@ -74,22 +77,21 @@ sealed interface TaskMatch {
             isShown: Boolean,
             textOf: (T) -> String
         ): List<T> {
-            val words = plain(text = wanted)
+            val words = plain(wanted)
             if (words.isEmpty()) return emptyList()
 
             val plains = items
                 .map {
-                    it to plain(text = textOf(it))
-                }
-                .filter { (_, text) -> text.isNotEmpty() }
+                    it to plain(textOf(it))
+                }.filter { (_, text) -> text.isNotEmpty() }
 
             val same = plains.filter { (_, text) -> text == words }
 
-            val holding = plains.filter { (_, text) -> holdsWhole(text = text, part = words) }
+            val holding = plains.filter { (_, text) -> holdsWhole(text, words) }
 
             // A line saying only some of what a card showed is another ("Pay rent" for "Pay rent and utilities").
             val held = plains.filter { (_, text) ->
-                !isShown && holdsWhole(text = words, part = text)
+                !isShown && holdsWhole(words, text)
             }
 
             val longest = held.maxOfOrNull { (_, text) -> text.length }
@@ -98,8 +100,7 @@ sealed interface TaskMatch {
                 .ifEmpty { holding }
                 .ifEmpty {
                     held.filter { (_, text) -> text.length == longest }
-                }
-                .map { (item, _) -> item }
+                }.map { (item, _) -> item }
         }
 
         /**
@@ -109,7 +110,7 @@ sealed interface TaskMatch {
         private fun holdsWhole(text: String, part: String): Boolean {
             val opensWord = part.first().isLetterOrDigit()
             val closesWord = part.last().isLetterOrDigit()
-            var start = text.indexOf(string = part)
+            var start = text.indexOf(part)
 
             while (start >= 0) {
                 val end = start + part.length
@@ -127,8 +128,8 @@ sealed interface TaskMatch {
                 if (isOpen && isClosed) return true
 
                 start = text.indexOf(
-                    string = part,
-                    startIndex = start + 1
+                    part,
+                    start + 1
                 )
             }
 
@@ -141,7 +142,7 @@ sealed interface TaskMatch {
             .replace(regex = BLOCK_ID, replacement = "")
             .let(MarkdownPatterns::withLinksShown)
             .replace(regex = MARKS, replacement = "")
-            .replace(regex = SPACES, replacement = " ")
+            .replace(SPACES, " ")
             .trim()
             .lowercase()
     }

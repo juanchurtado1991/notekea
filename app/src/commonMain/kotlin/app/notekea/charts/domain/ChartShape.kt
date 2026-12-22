@@ -5,18 +5,18 @@ package app.notekea.charts.domain
  * document, a database, a preparation, words alone, or a sticky note.
  */
 enum class ChartShape(val written: String) {
-    BOX(written = "rectangle"),
-    ROUNDED(written = "rounded"),
-    DIAMOND(written = "diamond"),
-    ELLIPSE(written = "ellipse"),
-    DATA(written = "parallelogram"),
-    DOCUMENT(written = "document"),
-    DATABASE(written = "cylinder"),
-    PREPARATION(written = "hexagon"),
-    SUBPROCESS(written = "predefined-process"),
-    TRIANGLE(written = "triangle"),
-    TEXT(written = "text"),
-    STICKY(written = "sticky");
+    BOX("rectangle"),
+    ROUNDED("rounded"),
+    DIAMOND("diamond"),
+    ELLIPSE("ellipse"),
+    DATA("parallelogram"),
+    DOCUMENT("document"),
+    DATABASE("cylinder"),
+    PREPARATION("hexagon"),
+    SUBPROCESS("predefined-process"),
+    TRIANGLE("triangle"),
+    TEXT("text"),
+    STICKY("sticky");
 
     companion object {
         /** The shape [written] in a file; a box for none, or for a shape another app wrote. */

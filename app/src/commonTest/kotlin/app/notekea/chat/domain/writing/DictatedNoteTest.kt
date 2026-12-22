@@ -25,51 +25,49 @@ class DictatedNoteTest {
     private val request = "anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1"
 
     private val composeNotes = ComposeNotesUseCase(
-        llmEngine = engine,
-        noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()),
-        notesReader = GhostTextNotesReader()
+        engine,
+        NoteTextCache(FakeNoteContentStore()),
+        GhostTextNotesReader()
     )
 
     private suspend fun composed(text: String): Outcome<ActionStep, ActionProblem> = composeNotes(
-        step = ActionStep(
-            kind = ActionKind.WRITE_FROM_NOTES,
-            folder = RelativePath(value = "Diario"),
+        ActionStep(
+            ActionKind.WRITE_FROM_NOTES,
+            folder = RelativePath("Diario"),
             title = "2026-11-11",
             text = text
         ),
-        request = request,
-        vaultPath = VAULT,
-        notes = listOf(entry(path = "Diario/2026-11-10.md"))
+        request,
+        VAULT,
+        listOf(entry("Diario/2026-11-10.md"))
     )
 
     @Test
-    fun `a note with nothing to be written from is the text the person dictated, the model not asked`() =
-        runTest {
-            val written = composed(text = "Samuel ganó el partido de fútbol 3 a 1.")
+    fun `a note with nothing to be written from is the text the person dictated, the model not asked`() = runTest {
+        val written = composed("Samuel ganó el partido de fútbol 3 a 1.")
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    NoteDraft(
-                        path = RelativePath(value = "Diario/2026-11-11.md"),
-                        text = "# 2026-11-11\n\nSamuel ganó el partido de fútbol 3 a 1.\n"
-                    ),
-                    0
+        assertEquals(
+            listOf<Any?>(
+                NoteDraft(
+                    RelativePath("Diario/2026-11-11.md"),
+                    "# 2026-11-11\n\nSamuel ganó el partido de fútbol 3 a 1.\n"
                 ),
-                actual = listOf(
-                    (written as Outcome.Success).value.content.single(),
-                    engine.generated.size
-                )
+                0
+            ),
+            listOf(
+                (written as Outcome.Success).value.content.single(),
+                engine.generated.size
             )
-        }
+        )
+    }
 
     @Test
-    fun `a text of words the person did not say is not dictated, and the note still lacks its notes`() =
-        runTest {
-            assertEquals(
-                expected = Outcome.Failure(
-                    error = ActionProblem.Missing(ActionKind.WRITE_FROM_NOTES, ActionField.NOTES)
-                ),
-                actual = composed(text = "Samuel ganó el partido y metió dos goles")
-            )
-        }
+    fun `a text of words the person did not say is not dictated, and the note still lacks its notes`() = runTest {
+        assertEquals(
+            Outcome.Failure(
+                ActionProblem.Missing(ActionKind.WRITE_FROM_NOTES, ActionField.NOTES)
+            ),
+            composed("Samuel ganó el partido y metió dos goles")
+        )
+    }
 }

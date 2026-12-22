@@ -19,31 +19,29 @@ import kotlin.test.assertEquals
  * dropped its `# ` lines (its headings, a comment in its code) and unlinked its links to notes not written yet.
  */
 class PastedNoteTest {
-    private val pasted =
-        "# Setup\n\n```sh\n# install it first\nmake install\n```\n\nSee [[Deploy guide]]."
+    private val pasted = "# Setup\n\n```sh\n# install it first\nmake install\n```\n\nSee [[Deploy guide]]."
 
     private val composeNotes = ComposeNotesUseCase(
-        llmEngine = FakeLlmEngine(),
-        noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()),
-        notesReader = GhostTextNotesReader()
+        FakeLlmEngine(),
+        NoteTextCache(FakeNoteContentStore()),
+        GhostTextNotesReader()
     )
 
     @Test
-    fun `a pasted text is the note's text as written, its headings, code and links kept`() =
-        runTest {
-            val written = composeNotes(
-                step = ActionStep(kind = ActionKind.CREATE_NOTE, title = "Install notes"),
-                request = "make a note Install notes with this:\n$pasted",
-                vaultPath = VAULT,
-                notes = listOf(entry(path = "Home.md"))
-            )
+    fun `a pasted text is the note's text as written, its headings, code and links kept`() = runTest {
+        val written = composeNotes(
+            ActionStep(ActionKind.CREATE_NOTE, title = "Install notes"),
+            "make a note Install notes with this:\n$pasted",
+            VAULT,
+            listOf(entry("Home.md"))
+        )
 
-            assertEquals(
-                expected = NoteDraft(
-                    path = RelativePath(value = "Install notes.md"),
-                    text = "# Install notes\n\n$pasted\n"
-                ),
-                actual = (written as Outcome.Success).value.content.single()
-            )
-        }
+        assertEquals(
+            NoteDraft(
+                RelativePath("Install notes.md"),
+                "# Install notes\n\n$pasted\n"
+            ),
+            (written as Outcome.Success).value.content.single()
+        )
+    }
 }

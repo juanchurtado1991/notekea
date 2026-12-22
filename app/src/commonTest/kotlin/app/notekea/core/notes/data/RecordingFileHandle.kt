@@ -6,17 +6,17 @@ import okio.FileHandle
 class RecordingFileHandle(
     private val delegate: FileHandle,
     private val onFlush: () -> Unit
-) : FileHandle(readWrite = true) {
+) : FileHandle(true) {
     override fun protectedRead(
         fileOffset: Long,
         array: ByteArray,
         arrayOffset: Int,
         byteCount: Int
     ): Int = delegate.read(
-        fileOffset = fileOffset,
-        array = array,
-        arrayOffset = arrayOffset,
-        byteCount = byteCount
+        fileOffset,
+        array,
+        arrayOffset,
+        byteCount
     )
 
     override fun protectedWrite(
@@ -25,10 +25,10 @@ class RecordingFileHandle(
         arrayOffset: Int,
         byteCount: Int
     ) = delegate.write(
-        fileOffset = fileOffset,
-        array = array,
-        arrayOffset = arrayOffset,
-        byteCount = byteCount
+        fileOffset,
+        array,
+        arrayOffset,
+        byteCount
     )
 
     override fun protectedFlush() {
@@ -36,7 +36,7 @@ class RecordingFileHandle(
         onFlush()
     }
 
-    override fun protectedResize(size: Long) = delegate.resize(size = size)
+    override fun protectedResize(size: Long) = delegate.resize(size)
 
     override fun protectedSize(): Long = delegate.size()
 

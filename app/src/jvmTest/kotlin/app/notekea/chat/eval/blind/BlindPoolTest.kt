@@ -16,17 +16,17 @@ class BlindPoolTest {
             .map { it.id }
 
         assertEquals(
-            expected = whole.take(n = QUICK),
-            actual = quick
+            whole.take(QUICK),
+            quick
         )
     }
 
     @Test
     fun `the count stays between one and ten`() {
-        val none = BlindPool.sampleOf(seed = SEED, exams = 0)
-        val all = BlindPool.sampleOf(seed = SEED, exams = BlindPool.unsealed.size)
-        assertEquals(expected = 1, actual = none.size)
-        assertEquals(expected = BlindPool.SAMPLE, actual = all.size)
+        val none = BlindPool.sampleOf(SEED, 0)
+        val all = BlindPool.sampleOf(SEED, BlindPool.unsealed.size)
+        assertEquals(1, none.size)
+        assertEquals(BlindPool.SAMPLE, all.size)
     }
 
     private companion object {

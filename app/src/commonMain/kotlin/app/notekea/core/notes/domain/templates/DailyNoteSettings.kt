@@ -15,9 +15,9 @@ data class DailyNoteSettings(
     companion object {
         const val DEFAULT_FOLDER = "journal"
         val DEFAULT = DailyNoteSettings(
-            folder = DEFAULT_FOLDER,
-            format = MomentFormat.ISO_DATE,
-            template = null
+            DEFAULT_FOLDER,
+            MomentFormat.ISO_DATE,
+            null
         )
     }
 }

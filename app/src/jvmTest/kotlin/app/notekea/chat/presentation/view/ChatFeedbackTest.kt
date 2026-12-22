@@ -21,22 +21,22 @@ class ChatFeedbackTest {
 
         runComposeUiTest {
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     ChatFeedback(
-                        onRate = { rated += it },
-                        onExpected = { expected += it },
-                        feedback = AnswerFeedback(isGood = false)
+                        { rated += it },
+                        { expected += it },
+                        AnswerFeedback(false)
                     )
                 }
             }
 
-            onNodeWithContentDescription(label = "Bad answer").performClick()
-            onNodeWithText(text = "Wrong note").performClick()
+            onNodeWithContentDescription("Bad answer").performClick()
+            onNodeWithText("Wrong note").performClick()
         }
 
         assertEquals(
-            expected = listOf<Any>(false, FeedbackExpected.WRONG_NOTE),
-            actual = rated + expected
+            listOf<Any>(false, FeedbackExpected.WRONG_NOTE),
+            rated + expected
         )
     }
 }

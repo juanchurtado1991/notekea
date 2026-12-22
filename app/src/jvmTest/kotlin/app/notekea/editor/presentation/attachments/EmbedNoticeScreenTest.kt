@@ -32,93 +32,94 @@ class EmbedNoticeScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     Column {
                         listOf(nested, missing, noHeading, circular).forEach {
                             AttachmentBlock(
-                                view = it,
-                                onIntent = { intent -> intents += intent }
+                                it,
+                                { intent -> intents += intent }
                             )
                         }
                     }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 texts = scene.texts()
-                scene.clickText(text = CREATE) { scene.render(nanoTime = 0L) }
+                scene.clickText(CREATE) { scene.render(0L) }
 
                 // The frames' titles say Open note too; the missing heading's button is the last one.
                 scene.clickText(
-                    text = OPEN_NOTE,
-                    occurrence = OPEN_NOTE_BUTTON
-                ) { scene.render(nanoTime = 0L) }
+                    OPEN_NOTE,
+                    OPEN_NOTE_BUTTON
+                ) { scene.render(0L) }
             }
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Pantry",
                 "Shelf",
                 "This note does not exist yet.",
                 "Arepas has no heading “Dessert”.",
                 "Circular embed: this note is already shown above, so it stops here."
             ),
-            actual = texts.filter {
-                it in EXPECTED_TEXTS
-            }.distinct()
+            texts
+                .filter {
+                    it in EXPECTED_TEXTS
+                }.distinct()
         )
 
         assertEquals(
-            expected = listOf<EditorIntent>(
+            listOf<EditorIntent>(
                 EditorIntent.OnLinkClick(
-                    link = ReadLink.Note(target = "Weekend menu", kind = LinkKind.WIKI)
+                    ReadLink.Note("Weekend menu", LinkKind.WIKI)
                 ),
                 EditorIntent.OnLinkClick(
-                    link = ReadLink.Note(target = "Recipes/Arepas", kind = LinkKind.WIKI)
+                    ReadLink.Note("Recipes/Arepas", LinkKind.WIKI)
                 )
             ),
-            actual = intents
+            intents
         )
     }
 
     private val nested = note(
-        target = "Pantry",
-        path = "Pantry.md",
-        text = "Corn flour\n![[plate.png]]\n![[Shelf]]",
+        "Pantry",
+        "Pantry.md",
+        "Corn flour\n![[plate.png]]\n![[Shelf]]",
         nested = listOf(
             AttachmentView(
-                embed = Embed(
-                    range = 11..24,
-                    target = "plate.png",
-                    kind = EmbedKind.WIKI,
-                    isOwnLine = true
+                Embed(
+                    11..24,
+                    "plate.png",
+                    EmbedKind.WIKI,
+                    true
                 ),
-                kind = AttachmentKind.IMAGE,
-                path = RelativePath(value = "attachments/plate.png"),
-                image = ImageBitmap(width = PLATE_WIDTH, height = PLATE_HEIGHT)
+                AttachmentKind.IMAGE,
+                RelativePath("attachments/plate.png"),
+                ImageBitmap(PLATE_WIDTH, PLATE_HEIGHT)
             ),
             note(
-                target = "Shelf",
-                path = "Shelf.md",
-                text = "Top shelf",
+                "Shelf",
+                "Shelf.md",
+                "Top shelf",
                 range = 26..35
             )
         )
     )
     private val missing = note(
-        target = "Weekend menu",
-        path = null,
+        "Weekend menu",
+        null,
         problem = EmbedProblem.MISSING_NOTE
     )
     private val noHeading = note(
-        target = "Arepas#Dessert",
-        path = "Recipes/Arepas.md",
+        "Arepas#Dessert",
+        "Recipes/Arepas.md",
         problem = EmbedProblem.MISSING_SECTION
     )
     private val circular = note(
-        target = "Pantry",
-        path = "Pantry.md",
+        "Pantry",
+        "Pantry.md",
         problem = EmbedProblem.CIRCULAR
     )
 
@@ -130,15 +131,15 @@ class EmbedNoticeScreenTest {
         nested: List<AttachmentView> = emptyList(),
         range: IntRange = 0..0
     ) = AttachmentView(
-        embed = Embed(
-            range = range,
-            target = target,
-            kind = EmbedKind.WIKI,
-            isOwnLine = true,
+        Embed(
+            range,
+            target,
+            EmbedKind.WIKI,
+            true,
             isNote = true
         ),
-        kind = AttachmentKind.NOTE,
-        path = path?.let { RelativePath(value = it) },
+        AttachmentKind.NOTE,
+        path?.let { RelativePath(it) },
         noteText = text,
         nested = nested,
         problem = problem

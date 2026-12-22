@@ -13,35 +13,35 @@ class DoneAgainTest {
     // Fresh 8, batch 20c: "ponlo también en la nota del launch" added the task to 1-1 Ana a second time.
     @Test
     fun `a step already made is left out of the card that goes on with it`() {
-        val toAna = taskOn(note = ANA)
-        val toLaunch = taskOn(note = LAUNCH)
+        val toAna = taskOn(ANA)
+        val toLaunch = taskOn(LAUNCH)
 
         val both = AgentStep.Proposed(
-            steps = listOf(toAna, toLaunch),
-            summary = ""
+            listOf(toAna, toLaunch),
+            ""
         )
 
-        val again = both.copy(steps = listOf(toAna))
+        val again = both.copy(listOf(toAna))
 
         assertEquals(
-            expected = listOf(listOf(toLaunch), listOf(toAna)),
-            actual = listOf(stepsOf(step = both, done = toAna), stepsOf(step = again, done = toAna))
+            listOf(listOf(toLaunch), listOf(toAna)),
+            listOf(stepsOf(both, toAna), stepsOf(again, toAna))
         )
     }
 
     private fun stepsOf(step: AgentStep, done: ActionStep): List<ActionStep> {
-        val left = DoneAgain.of(step = step, done = listOf(done))
+        val left = DoneAgain.of(step, listOf(done))
         return (left as AgentStep.Proposed).steps
     }
 
     private fun taskOn(note: RelativePath) = ActionStep(
-        kind = ActionKind.ADD_TASK,
-        notes = listOf(note),
+        ActionKind.ADD_TASK,
+        listOf(note),
         text = "Ask Ana about the demo video"
     )
 
     private companion object {
-        val ANA = RelativePath(value = "Meetings/1-1 Ana.md")
-        val LAUNCH = RelativePath(value = "Projects/Notekea launch.md")
+        val ANA = RelativePath("Meetings/1-1 Ana.md")
+        val LAUNCH = RelativePath("Projects/Notekea launch.md")
     }
 }

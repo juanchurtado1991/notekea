@@ -18,19 +18,19 @@ class OkioNoteTimesReader(
     override suspend fun times(
         vaultPath: String,
         path: RelativePath
-    ): NoteTimes = withContext(context = dispatchers.io) {
+    ): NoteTimes = withContext(dispatchers.io) {
         val metadata = try {
-            fileSystem.metadataOrNull(path = vaultPath.toPath() / path.value)
+            fileSystem.metadataOrNull(vaultPath.toPath() / path.value)
         } catch (_: IOException) {
             null
         }
 
         NoteTimes(
-            createdAt = metadata?.createdAtMillis?.let {
-                Instant.fromEpochMilliseconds(epochMilliseconds = it)
+            metadata?.createdAtMillis?.let {
+                Instant.fromEpochMilliseconds(it)
             },
-            modifiedAt = metadata?.lastModifiedAtMillis?.let {
-                Instant.fromEpochMilliseconds(epochMilliseconds = it)
+            metadata?.lastModifiedAtMillis?.let {
+                Instant.fromEpochMilliseconds(it)
             }
         )
     }

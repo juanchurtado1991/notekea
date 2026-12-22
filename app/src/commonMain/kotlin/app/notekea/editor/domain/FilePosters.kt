@@ -11,7 +11,6 @@ fun interface FilePosters {
 
     companion object {
         /** Whether [path] is a file a poster is made of. */
-        fun has(path: RelativePath): Boolean =
-            FilesShownHere.isVideo(path = path) || FilesShownHere.isPdf(path = path)
+        fun has(path: RelativePath): Boolean = FilesShownHere.isVideo(path) || FilesShownHere.isPdf(path)
     }
 }

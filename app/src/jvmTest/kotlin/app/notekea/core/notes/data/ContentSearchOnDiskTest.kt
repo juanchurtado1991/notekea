@@ -34,23 +34,23 @@ import kotlin.test.assertEquals
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ContentSearchOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault: Path = Files.createTempDirectory(TEMP_PREFIX)
     private val reads = mutableListOf<RelativePath>()
     private val store = counting(
-        real = OkioNoteContentStore(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers,
-            attributes = NioNoteFileAttributes()
+        OkioNoteContentStore(
+            FileSystem.SYSTEM,
+            dispatchers,
+            NioNoteFileAttributes()
         )
     )
     private val search = SearchNoteContentUseCase(
-        noteTextCache = NoteTextCache(
-            contentStore = store
+        NoteTextCache(
+            store
         ),
-        naturalNameComparator = NaturalNameComparator(),
-        markdownLineStripper = MarkdownLineStripper(),
-        dispatchers = dispatchers
+        NaturalNameComparator(),
+        MarkdownLineStripper(),
+        dispatchers
     )
 
     @AfterTest
@@ -60,35 +60,35 @@ class ContentSearchOnDiskTest {
 
     @Test
     fun `real notes are found by words and tags, with clean snippets`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         write(
-            path = AREPAS,
-            text = "---\r\ntags: [recipe, venezuelan]\r\n---\r\nMix the corn flour.\r\n"
+            AREPAS,
+            "---\r\ntags: [recipe, venezuelan]\r\n---\r\nMix the corn flour.\r\n"
         )
 
-        write(path = CAFE, text = "Café for breakfast #recipe/drinks\n")
+        write(CAFE, "Café for breakfast #recipe/drinks\n")
 
-        write(path = CODE, text = "```\n#recipe\n```\n")
+        write(CODE, "```\n#recipe\n```\n")
 
         val notes = loadTree().notes.values
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 AREPAS to null,
                 CAFE to "Café for breakfast #recipe/drinks"
             ),
-            actual = search(vault.toString(), notes, "#recipe").map {
+            search(vault.toString(), notes, "#recipe").map {
                 it.note.file.path.value to it.snippet
             }
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 AREPAS to "Mix the corn flour.",
                 CAFE to "Café for breakfast #recipe/drinks"
             ),
-            actual = listOf("corn", "cafe").map { query ->
+            listOf("corn", "cafe").map { query ->
                 search(vault.toString(), notes, query).single().let {
                     it.note.file.path.value to it.snippet
                 }
@@ -98,29 +98,29 @@ class ContentSearchOnDiskTest {
 
     @Test
     fun `a note changed on disk is read again, the others come from memory`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        write(path = AREPAS, text = "Corn\n")
+        write(AREPAS, "Corn\n")
 
-        write(path = CAFE, text = "Coffee\n")
+        write(CAFE, "Coffee\n")
 
         search(vault.toString(), loadTree().notes.values, "corn")
         reads.clear()
 
-        write(path = CAFE, text = "Coffee with corn bread\n", modifiedLater = true)
+        write(CAFE, "Coffee with corn bread\n", true)
 
         val results = search(vault.toString(), loadTree().notes.values, "corn")
 
         assertEquals(
-            expected = listOf(RelativePath(value = CAFE)) to listOf(AREPAS, CAFE),
-            actual = reads.toList() to results.map { it.note.file.path.value }
+            listOf(RelativePath(CAFE)) to listOf(AREPAS, CAFE),
+            reads.toList() to results.map { it.note.file.path.value }
         )
     }
 
     private fun write(path: String, text: String, modifiedLater: Boolean = false) {
         val file = vault.resolve(path)
         file.parent.createDirectories()
-        file.writeText(text = text)
+        file.writeText(text)
 
         if (modifiedLater) {
             Files.setLastModifiedTime(
@@ -132,29 +132,28 @@ class ContentSearchOnDiskTest {
 
     private suspend fun loadTree(): VaultTree {
         val observeVaultTree = ObserveVaultTreeUseCase(
-            noteScanner = OkioNoteScanner(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+            OkioNoteScanner(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            noteMetadataReader = OkioNoteMetadataReader(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+            OkioNoteMetadataReader(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            fileWatcher = FakeFileWatcher(),
-            noteMetadataCache = FakeNoteMetadataCache()
+            FakeFileWatcher(),
+            FakeNoteMetadataCache()
         )
 
         return (observeVaultTree(vaultPath = vault.toString()).first() as Outcome.Success).value
     }
 
     /** The real store, recording which notes it reads. */
-    private fun counting(real: NoteContentStore): NoteContentStore =
-        object : NoteContentStore by real {
-            override suspend fun read(
-                vaultPath: String,
-                path: RelativePath
-            ): String? = real.read(vaultPath = vaultPath, path = path).also { reads += path }
-        }
+    private fun counting(real: NoteContentStore): NoteContentStore = object : NoteContentStore by real {
+        override suspend fun read(
+            vaultPath: String,
+            path: RelativePath
+        ): String? = real.read(vaultPath = vaultPath, path = path).also { reads += path }
+    }
 
     companion object {
         private const val AREPAS = "Recipes/Arepas.md"

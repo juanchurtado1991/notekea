@@ -42,7 +42,7 @@ fun NotekeaSpotlight(
     content: @Composable () -> Unit
 ) {
     val requester = remember { BringIntoViewRequester() }
-    val glow = remember { Animatable(initialValue = 0f) }
+    val glow = remember { Animatable(0f) }
     val isMotionReduced = LocalReduceMotion.current
     val color = MaterialTheme.colorScheme.primary
 
@@ -51,27 +51,27 @@ fun NotekeaSpotlight(
         requester.bringIntoView()
 
         if (isMotionReduced) {
-            glow.snapTo(targetValue = 1f)
-            delay(timeMillis = BLINKS * 2L * BLINK_HALF_MILLIS)
+            glow.snapTo(1f)
+            delay(BLINKS * 2L * BLINK_HALF_MILLIS)
         } else {
-            repeat(times = BLINKS) {
+            repeat(BLINKS) {
                 glow.animateTo(
-                    targetValue = 1f,
-                    animationSpec = tween(durationMillis = BLINK_HALF_MILLIS)
+                    1f,
+                    tween(BLINK_HALF_MILLIS)
                 )
 
                 glow.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(durationMillis = BLINK_HALF_MILLIS)
+                    0f,
+                    tween(BLINK_HALF_MILLIS)
                 )
             }
         }
 
-        glow.snapTo(targetValue = 0f)
+        glow.snapTo(0f)
     }
 
     Box(
-        modifier = modifier
+        modifier
             .bringIntoViewRequester(bringIntoViewRequester = requester)
             .drawWithContent {
                 drawContent()
@@ -80,31 +80,31 @@ fun NotekeaSpotlight(
 
                 // Around the setting, a little outside it, so its own border stays visible.
                 val outside = NotekeaDimensions.SpacingXs.toPx()
-                val corner = CornerRadius(x = NotekeaDimensions.ControlRadius.toPx())
+                val corner = CornerRadius(NotekeaDimensions.ControlRadius.toPx())
 
                 val topLeft = Offset(
-                    x = -outside,
-                    y = -outside
+                    -outside,
+                    -outside
                 )
 
                 val area = Size(
-                    width = size.width + 2 * outside,
-                    height = size.height + 2 * outside
+                    size.width + 2 * outside,
+                    size.height + 2 * outside
                 )
 
                 drawRoundRect(
-                    color = color.copy(alpha = FILL_ALPHA * amount),
-                    topLeft = topLeft,
-                    size = area,
-                    cornerRadius = corner
+                    color.copy(FILL_ALPHA * amount),
+                    topLeft,
+                    area,
+                    corner
                 )
 
                 drawRoundRect(
-                    color = color.copy(alpha = amount),
-                    topLeft = topLeft,
-                    size = area,
-                    cornerRadius = corner,
-                    style = Stroke(width = NotekeaDimensions.BorderWidth.toPx() * 2)
+                    color.copy(amount),
+                    topLeft,
+                    area,
+                    corner,
+                    Stroke(NotekeaDimensions.BorderWidth.toPx() * 2)
                 )
             }
     ) { content() }
@@ -114,8 +114,8 @@ fun NotekeaSpotlight(
 @Composable
 private fun NotekeaSpotlightPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.padding(all = NotekeaDimensions.SpacingL)) {
-            NotekeaSpotlight(shownAt = PREVIEW_SERIAL) { Text(text = PREVIEW_TEXT) }
+        Column(Modifier.padding(NotekeaDimensions.SpacingL)) {
+            NotekeaSpotlight(PREVIEW_SERIAL) { Text(PREVIEW_TEXT) }
         }
     }
 }

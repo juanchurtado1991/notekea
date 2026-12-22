@@ -18,30 +18,30 @@ import kotlin.test.assertEquals
  */
 class SavedAnswerTest {
     private val answered = ChatEntry(
-        id = 1,
-        question = "q libros tengo?",
-        scope = ChatScope.VAULT,
-        step = ChatStep.DONE,
-        answer = "Tienes 2 libros: Dune [1] y Sapiens [2].",
-        sources = listOf(
-            source(number = 1, note = "Books/Dune.md"),
-            source(number = 2, note = "Books/Sapiens.md")
+        1,
+        "q libros tengo?",
+        ChatScope.VAULT,
+        ChatStep.DONE,
+        "Tienes 2 libros: Dune [1] y Sapiens [2].",
+        listOf(
+            source(1, "Books/Dune.md"),
+            source(2, "Books/Sapiens.md")
         ),
-        scopeName = null,
-        outcome = TurnOutcome.ANSWERED,
-        error = null
+        null,
+        TurnOutcome.ANSWERED,
+        null
     )
 
     @Test
     fun `the answer under the request is the new note's text, its citations named as links`() {
-        val request = SavedAnswer.requestOf(request = REQUEST, entry = answered)
+        val request = SavedAnswer.requestOf(REQUEST, answered)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Tienes 2 libros: Dune [1] y Sapiens [2].\n\n[1] [[Dune]]\n[2] [[Sapiens]]",
                 REQUEST
             ),
-            actual = listOf(PastedText.of(request = request), PastedText.wordsOf(request = request))
+            listOf(PastedText.of(request), PastedText.wordsOf(request))
         )
     }
 
@@ -51,53 +51,53 @@ class SavedAnswerTest {
         val marked = "Uno.${PastedText.GOES_ON}dos.${PastedText.ASKED_BACK}tres."
         val entry = answered.copy(answer = marked, sources = emptyList())
 
-        val kept = PastedText.of(request = SavedAnswer.requestOf(request = REQUEST, entry = entry))
+        val kept = PastedText.of(SavedAnswer.requestOf(REQUEST, entry))
 
         assertEquals(
-            expected = marked.replace(oldValue = "\n\n", newValue = "\n"),
-            actual = kept
+            marked.replace("\n\n", "\n"),
+            kept
         )
     }
 
     // The review of #249: a question back is no answer to keep, nor a web page's answer or a reply of no note.
     @Test
     fun `only a finished answer from the notes may be saved`() {
-        val page = ReadPage(address = "https://example.org", text = "Dune")
+        val page = ReadPage("https://example.org", "Dune")
 
         assertEquals(
-            expected = listOf(true, false, false, false, false),
-            actual = listOf(
+            listOf(true, false, false, false, false),
+            listOf(
                 answered,
                 answered.copy(askedBack = "Which note?"),
                 answered.copy(options = listOf("Dune", "Sapiens")),
                 answered.copy(pages = listOf(page)),
                 answered.copy(sources = emptyList())
-            ).map { SavedAnswer.isSavable(entry = it) }
+            ).map { SavedAnswer.isSavable(it) }
         )
     }
 
     // Practice web 11 (2026-12-15): "save that to a new note in ideas with the link" after a web answer saved nothing.
     @Test
     fun `a typed message may ask to keep an answer from the web, never a question back`() {
-        val page = ReadPage(address = "https://example.org", text = "Dune")
+        val page = ReadPage("https://example.org", "Dune")
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf(
+            listOf(true, false, false),
+            listOf(
                 answered.copy(pages = listOf(page), sources = emptyList()),
                 // The first batch's web 3: "guárdala" kept a recipe "no encontrada".
                 answered.copy(outcome = TurnOutcome.NOT_FOUND),
                 answered.copy(askedBack = "Which note?")
-            ).map { SavedAnswer.isKeepable(entry = it) }
+            ).map { SavedAnswer.isKeepable(it) }
         )
     }
 
     private fun source(number: Int, note: String) = AnswerSource(
-        number = number,
-        note = RelativePath(value = note),
-        headingPath = emptyList(),
-        range = IntRange.EMPTY,
-        text = ""
+        number,
+        RelativePath(note),
+        emptyList(),
+        IntRange.EMPTY,
+        ""
     )
 
     private companion object {

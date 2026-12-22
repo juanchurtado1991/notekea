@@ -19,11 +19,11 @@ class SmokeScenariosTest {
     fun `prepare builds what smoke sh prepare builds`() {
         if (isWindows) return
         val scratchName = "scratch-autotest"
-        val script = runScript(scratchName = scratchName, command = "prepare")
+        val script = runScript(scratchName, "prepare")
         val kotlin = Files.createTempDirectory("scenarios").resolve("scratch")
-        SmokeScenarios(smokeData = smokeData, scratch = kotlin).prepare()
-        assertEquals(tree(root = script), tree(root = kotlin))
-        runScript(scratchName = scratchName, command = "clean")
+        SmokeScenarios(smokeData, kotlin).prepare()
+        assertEquals(tree(script), tree(kotlin))
+        runScript(scratchName, "clean")
     }
 
     @Test
@@ -31,9 +31,9 @@ class SmokeScenariosTest {
         if (isWindows) return
         val scratchName = "scratch-autotestout"
 
-        runScript(scratchName = scratchName, command = "prepare")
+        runScript(scratchName, "prepare")
 
-        val script = runScript(scratchName = scratchName, command = "outside")
+        val script = runScript(scratchName, "outside")
 
         val kotlin = Files.createTempDirectory("scenarios").resolve("scratch")
 
@@ -42,9 +42,9 @@ class SmokeScenariosTest {
             outside()
         }
 
-        assertEquals(tree(root = script), tree(root = kotlin))
+        assertEquals(tree(script), tree(kotlin))
 
-        runScript(scratchName = scratchName, command = "clean")
+        runScript(scratchName, "clean")
     }
 
     @Test
@@ -53,7 +53,7 @@ class SmokeScenariosTest {
 
         val scenarios = SmokeScenarios(smokeData = smokeData, scratch = scratch).apply { prepare() }
 
-        scenarios.editNote(time = "10:00:00")
+        scenarios.editNote("10:00:00")
         val shared = scratch.resolve("Playground Vault/Editor/Shared note.md")
 
         assertEquals(
@@ -88,8 +88,7 @@ class SmokeScenariosTest {
         paths
             .filter {
                 Files.isRegularFile(it) || Files.isDirectory(it)
-            }
-            .toList()
+            }.toList()
             .associate { path ->
                 val relative = root
                     .relativize(path)

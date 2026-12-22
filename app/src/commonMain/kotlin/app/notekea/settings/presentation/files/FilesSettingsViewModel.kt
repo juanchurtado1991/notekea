@@ -27,15 +27,15 @@ class FilesSettingsViewModel(
     private val clock: Clock,
     private val vaultPath: String?
 ) : BaseViewModel<FilesSettingsState, FilesSettingsIntent, Nothing>(
-    initialState = FilesSettingsState(hasVault = vaultPath != null)
-) {
+        FilesSettingsState(vaultPath != null)
+    ) {
 
     // Each field waits for its own pause, so typing in one never drops another's write.
     private val saving = mutableMapOf<Field, Job>()
 
     init {
         vaultPath?.let { vault ->
-            launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) { load(vault = vault) }
+            launchLogged(FAILED_MESSAGE, Severity.Warn) { load(vault) }
         }
     }
 
@@ -44,26 +44,26 @@ class FilesSettingsViewModel(
             FilesSettingsIntent.OnShown -> {
                 vaultPath?.let { vault ->
                     launchLogged(
-                        message = FAILED_MESSAGE,
-                        severity = Severity.Warn
-                    ) { load(vault = vault) }
+                        FAILED_MESSAGE,
+                        Severity.Warn
+                    ) { load(vault) }
                 }
             }
 
             is FilesSettingsIntent.OnAttachmentsChange -> {
-                change(field = Field.ATTACHMENTS) { it.copy(attachments = intent.folder) }
+                change(Field.ATTACHMENTS) { it.copy(attachments = intent.folder) }
             }
 
             is FilesSettingsIntent.OnDailyFolderChange -> {
-                change(field = Field.DAILY) { it.copy(dailyFolder = intent.folder) }
+                change(Field.DAILY) { it.copy(dailyFolder = intent.folder) }
             }
 
             is FilesSettingsIntent.OnDailyFormatChange -> {
-                change(field = Field.DAILY) { it.copy(dailyFormat = intent.format) }
+                change(Field.DAILY) { it.copy(dailyFormat = intent.format) }
             }
 
             is FilesSettingsIntent.OnTemplatesFolderChange -> {
-                change(field = Field.TEMPLATES) { it.copy(templatesFolder = intent.folder) }
+                change(Field.TEMPLATES) { it.copy(templatesFolder = intent.folder) }
             }
         }
     }
@@ -73,12 +73,12 @@ class FilesSettingsViewModel(
     private suspend fun load(vault: String) {
         val jobs = saving.toMap()
         val unsaved = jobs.filterValues { it.isActive }.keys
-        val attachments = reader.attachmentFolderPath(vaultPath = vault).orEmpty()
-        val daily = reader.dailyNotes(vaultPath = vault)
-        val templates = reader.templates(vaultPath = vault)
+        val attachments = reader.attachmentFolderPath(vault).orEmpty()
+        val daily = reader.dailyNotes(vault)
+        val templates = reader.templates(vault)
 
         // Every folder, the empty ones too: a new folder made for the attachments could not be chosen.
-        val folders = attachmentStore.folders(vaultPath = vault)
+        val folders = attachmentStore.folders(vault)
 
         reduce { current ->
             val kept = unsaved + Field.entries.filter {
@@ -89,8 +89,7 @@ class FilesSettingsViewModel(
             val format = if (isDailyKept) current.dailyFormat else daily?.format.orEmpty()
             val dailyFolder = if (isDailyKept) current.dailyFolder else daily?.folder.orEmpty()
 
-            val shownAttachments =
-                if (Field.ATTACHMENTS in kept) current.attachments else attachments
+            val shownAttachments = if (Field.ATTACHMENTS in kept) current.attachments else attachments
 
             val templatesFolder = if (Field.TEMPLATES in kept) {
                 current.templatesFolder
@@ -105,8 +104,8 @@ class FilesSettingsViewModel(
                 templatesFolder = templatesFolder,
                 folders = folders.map { it.value }.sorted(),
                 formats = DateFormatChoice.choicesOf(
-                    today = CalendarDate.today(localCalendar = localCalendar, clock = clock),
-                    current = format
+                    CalendarDate.today(localCalendar, clock),
+                    format
                 )
             )
         }
@@ -117,9 +116,9 @@ class FilesSettingsViewModel(
         reduce { transform(it).copy(hasFailed = false) }
         saving[field]?.cancel()
 
-        saving[field] = launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
-            delay(duration = PAUSE)
-            val saved = save(vault = vault, field = field, state = state.value)
+        saving[field] = launchLogged(FAILED_MESSAGE, Severity.Warn) {
+            delay(PAUSE)
+            val saved = save(vault, field, state.value)
             if (saved is Outcome.Failure) reduce { it.copy(hasFailed = true) }
         }
     }
@@ -131,23 +130,23 @@ class FilesSettingsViewModel(
     ): Outcome<Unit, *> = when (field) {
         Field.ATTACHMENTS -> {
             writer.setAttachmentFolder(
-                vaultPath = vault,
-                folder = state.attachments.trim()
+                vault,
+                state.attachments.trim()
             )
         }
 
         Field.DAILY -> {
             writer.setDailyNotes(
-                vaultPath = vault,
-                folder = state.dailyFolder.trim(),
-                format = state.dailyFormat.trim()
+                vault,
+                state.dailyFolder.trim(),
+                state.dailyFormat.trim()
             )
         }
 
         Field.TEMPLATES -> {
             writer.setTemplatesFolder(
-                vaultPath = vault,
-                folder = state.templatesFolder.trim()
+                vault,
+                state.templatesFolder.trim()
             )
         }
     }

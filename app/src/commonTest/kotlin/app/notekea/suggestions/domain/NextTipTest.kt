@@ -10,8 +10,8 @@ class NextTipTest {
     @Test
     fun `the first tip is the first not learnt, from the basics up`() {
         val learnt = setOf(Tip.NOTE_WITH_CHAT.name)
-        val tip = NextTip.of(preferences = SuggestionPreferences(learnt = learnt), today = TODAY)
-        assertEquals(expected = Tip.LINK_NOTES, actual = tip)
+        val tip = NextTip.of(SuggestionPreferences(learnt = learnt), TODAY)
+        assertEquals(Tip.LINK_NOTES, tip)
     }
 
     @Test
@@ -23,12 +23,12 @@ class NextTipTest {
         )
 
         assertEquals(
-            expected = listOf(null, Tip.LINK_NOTES),
-            actual = listOf(
-                NextTip.of(preferences = shown, today = TODAY),
+            listOf(null, Tip.LINK_NOTES),
+            listOf(
+                NextTip.of(shown, TODAY),
                 NextTip.of(
-                    preferences = shown,
-                    today = TODAY.plusDays(days = 1)
+                    shown,
+                    TODAY.plusDays(1)
                 )
             )
         )
@@ -38,12 +38,12 @@ class NextTipTest {
     fun `a tip shown since an earlier day stays while it is not learnt`() {
         val shown = SuggestionPreferences(
             tip = Tip.TAGS.name,
-            tipSince = TODAY.plusDays(days = -3)
+            tipSince = TODAY.plusDays(-3)
         )
 
         assertEquals(
-            expected = Tip.TAGS,
-            actual = NextTip.of(preferences = shown, today = TODAY)
+            Tip.TAGS,
+            NextTip.of(shown, TODAY)
         )
     }
 }

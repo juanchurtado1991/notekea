@@ -43,25 +43,25 @@ internal fun EditorPageArea(
     footer: NoteFooter? = null,
     foot: FootReveal? = null
 ) {
-    val currentOnIntent = rememberUpdatedState(newValue = onIntent)
+    val currentOnIntent = rememberUpdatedState(onIntent)
 
     val outline = remember(state.outline, tracker) {
         OutlineContent(
-            headings = state.outline,
-            current = { tracker.current },
-            onHeadingClick = { currentOnIntent.value(EditorIntent.OnHeadingClick(index = it)) },
-            onLeave = { currentOnIntent.value(EditorIntent.OnFocusRequest()) }
+            state.outline,
+            { tracker.current },
+            { currentOnIntent.value(EditorIntent.OnHeadingClick(it)) },
+            { currentOnIntent.value(EditorIntent.OnFocusRequest()) }
         )
     }
 
-    Box(modifier = modifier) {
+    Box(modifier) {
         NoteTextSize {
             EditorList(
-                state = state,
-                page = page,
-                header = header,
-                platformConventions = platformConventions,
-                onIntent = onIntent,
+                state,
+                page,
+                header,
+                platformConventions,
+                onIntent,
                 footer = footer,
                 foot = foot
             )
@@ -69,9 +69,9 @@ internal fun EditorPageArea(
 
         if (outline.headings.isNotEmpty()) {
             OutlineRail(
-                content = outline,
-                focus = outlineFocus,
-                modifier = Modifier.align(alignment = Alignment.CenterEnd)
+                outline,
+                outlineFocus,
+                Modifier.align(Alignment.CenterEnd)
             )
         }
     }
@@ -86,24 +86,24 @@ private fun EditorPageAreaPreview() {
 
     val page = remember {
         EditorPageState(
-            buffer = buffer,
-            listState = listState,
-            focusRequester = FocusRequester(),
-            isSource = { false },
-            isDeck = { false }
+            buffer,
+            listState,
+            FocusRequester(),
+            { false },
+            { false }
         )
     }
 
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)) {
+        Box(Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)) {
             EditorPageArea(
-                state = state,
-                page = page,
-                header = EditorHeaderData(dayNeighbors = null),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {},
-                tracker = remember { OutlineTracker() },
-                outlineFocus = null
+                state,
+                page,
+                EditorHeaderData(null),
+                EditorPreviewData.platformConventions,
+                {},
+                remember { OutlineTracker() },
+                null
             )
         }
     }

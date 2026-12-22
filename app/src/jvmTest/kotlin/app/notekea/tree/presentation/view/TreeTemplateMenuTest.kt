@@ -21,51 +21,51 @@ class TreeTemplateMenuTest {
         val intents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     VaultTreeContent(
-                        state = TreePreviewData.state(),
-                        vaultName = TreePreviewData.VAULT_NAME,
-                        onIntent = { intents += it },
-                        rail = SidebarRailActions()
+                        TreePreviewData.state(),
+                        TreePreviewData.VAULT_NAME,
+                        { intents += it },
+                        SidebarRailActions()
                     ) {}
                 }
             }.use { scene ->
                 var frame = 0L
 
                 val settle = {
-                    repeat(times = SETTLE_FRAMES) {
-                        scene.render(nanoTime = (frame++) * FRAME_NANOS)
+                    repeat(SETTLE_FRAMES) {
+                        scene.render((frame++) * FRAME_NANOS)
                     }
                 }
 
                 settle()
 
-                scene.sendPointerEvent(eventType = PointerEventType.Move, position = ROW)
+                scene.sendPointerEvent(PointerEventType.Move, ROW)
 
                 settle()
 
                 click(
-                    scene = scene,
-                    position = ROW,
-                    button = PointerButton.Secondary,
-                    settle = settle
+                    scene,
+                    ROW,
+                    PointerButton.Secondary,
+                    settle
                 )
 
-                scene.sendPointerEvent(eventType = PointerEventType.Move, position = MENU_ITEM)
+                scene.sendPointerEvent(PointerEventType.Move, MENU_ITEM)
 
                 click(
-                    scene = scene,
-                    position = MENU_ITEM,
-                    button = PointerButton.Primary,
-                    settle = settle
+                    scene,
+                    MENU_ITEM,
+                    PointerButton.Primary,
+                    settle
                 )
             }
         }
 
         assertEquals(
-            expected = listOf<VaultTreeIntent>(VaultTreeIntent.OnNewNoteFromTemplateClick),
-            actual = intents.filterIsInstance<VaultTreeIntent.OnNewNoteFromTemplateClick>()
+            listOf<VaultTreeIntent>(VaultTreeIntent.OnNewNoteFromTemplateClick),
+            intents.filterIsInstance<VaultTreeIntent.OnNewNoteFromTemplateClick>()
         )
     }
 
@@ -80,11 +80,11 @@ class TreeTemplateMenuTest {
             val isPressed = type == PointerEventType.Press
 
             scene.sendPointerEvent(
-                eventType = type,
-                position = position,
+                type,
+                position,
                 buttons = PointerButtons(
-                    isPrimaryPressed = isPressed && button == PointerButton.Primary,
-                    isSecondaryPressed = isPressed && button == PointerButton.Secondary
+                    isPressed && button == PointerButton.Primary,
+                    isPressed && button == PointerButton.Secondary
                 ),
                 button = button
             )
@@ -98,7 +98,7 @@ class TreeTemplateMenuTest {
         private const val HEIGHT = 420
         private const val SETTLE_FRAMES = 10
         private const val WIDTH = 1000
-        private val MENU_ITEM = Offset(x = 260f, y = 121f)
-        private val ROW = Offset(x = 150f, y = 75f)
+        private val MENU_ITEM = Offset(260f, 121f)
+        private val ROW = Offset(150f, 75f)
     }
 }

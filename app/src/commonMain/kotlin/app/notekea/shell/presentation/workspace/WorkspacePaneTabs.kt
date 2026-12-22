@@ -53,20 +53,20 @@ internal fun PaneTabs(
     val operatingSystem = platformConventions.operatingSystem
 
     val menu = tabMenu(
-        state = state,
-        pane = index,
-        platformConventions = platformConventions,
-        onIntent = onIntent
+        state,
+        index,
+        platformConventions,
+        onIntent
     )
 
-    val unsaved = stringResource(resource = Res.string.tab_unsaved)
+    val unsaved = stringResource(Res.string.tab_unsaved)
 
     NotekeaTabStrip(
-        tabs = pane.tabs.map { path ->
+        pane.tabs.map { path ->
             NotekeaTabStripItem(
-                key = path.value,
-                label = labelOf(path = path, state = state),
-                icon = iconOf(path, state),
+                path.value,
+                labelOf(path, state),
+                iconOf(path, state),
                 iconTint = fileTintOf(path = path).takeIf {
                     state.kindOf(path = path) == TabKind.FILE
                 },
@@ -75,38 +75,38 @@ internal fun PaneTabs(
                 }
             )
         },
-        selectedIndex = pane.active,
-        isActive = state.workspace.activePane == index,
-        closeLabel = stringResource(resource = Res.string.tab_close),
-        allTabsLabel = stringResource(resource = Res.string.tab_all),
+        pane.active,
+        state.workspace.activePane == index,
+        stringResource(Res.string.tab_close),
+        allTabsLabel = stringResource(Res.string.tab_all),
         onSelect = {
             onIntent(
-                WorkspaceIntent.OnTabSelect(pane = index, tab = it)
+                WorkspaceIntent.OnTabSelect(index, it)
             )
         },
         onClose = {
             onIntent(
-                WorkspaceIntent.OnTabClose(pane = index, tab = it)
+                WorkspaceIntent.OnTabClose(index, it)
             )
         },
         onDrop = { tab, position -> onDrop(pane.tabs[tab], position) },
         onReorder = { from, to ->
             onIntent(
                 WorkspaceIntent.OnTabMove(
-                    path = pane.tabs[from],
-                    toPane = index,
-                    toIndex = to
+                    pane.tabs[from],
+                    index,
+                    to
                 )
             )
         },
         menuOf = menu
     ) {
         NotekeaIconButton(
-            icon = NotekeaIcons.NewTab,
-            label = stringResource(resource = Res.string.tab_new),
-            onClick = onNewTab,
+            NotekeaIcons.NewTab,
+            stringResource(Res.string.tab_new),
+            onNewTab,
             shortcutHint = platformConventions.quickSwitcherShortcut.label(
-                operatingSystem = operatingSystem
+                operatingSystem
             ),
             takesFocus = false
         )
@@ -125,12 +125,12 @@ private fun tabMenu(
     onIntent: (WorkspaceIntent) -> Unit
 ): (Int) -> List<List<NotekeaMenuItem>> {
     val operatingSystem = platformConventions.operatingSystem
-    val close = stringResource(resource = Res.string.tab_close)
-    val closeOthers = stringResource(resource = Res.string.tab_close_others)
-    val split = stringResource(resource = Res.string.tab_split_right)
-    val moveToOther = stringResource(resource = Res.string.tab_move_to_other_pane)
+    val close = stringResource(Res.string.tab_close)
+    val closeOthers = stringResource(Res.string.tab_close_others)
+    val split = stringResource(Res.string.tab_split_right)
+    val moveToOther = stringResource(Res.string.tab_move_to_other_pane)
     val openGraph = LocalGraphOpener.current
-    val graphLabel = stringResource(resource = Res.string.graph_open_note)
+    val graphLabel = stringResource(Res.string.graph_open_note)
     val workspace = state.workspace
 
     return { tab ->
@@ -138,27 +138,27 @@ private fun tabMenu(
 
         val move = if (workspace.isSplit) {
             NotekeaMenuItem(
-                label = moveToOther,
-                onClick = {
+                moveToOther,
+                {
                     onIntent(
                         WorkspaceIntent.OnTabMove(
-                            path = path,
-                            toPane = 1 - pane,
-                            toIndex = Int.MAX_VALUE
+                            path,
+                            1 - pane,
+                            Int.MAX_VALUE
                         )
                     )
                 }
             )
         } else {
             NotekeaMenuItem(
-                label = split,
-                onClick = {
+                split,
+                {
                     onIntent(
-                        WorkspaceIntent.OnTabMove(path = path, toPane = 1, toIndex = 0)
+                        WorkspaceIntent.OnTabMove(path, 1, 0)
                     )
                 },
                 shortcutHint = platformConventions.splitRightShortcut.label(
-                    operatingSystem = operatingSystem
+                    operatingSystem
                 )
             )
         }
@@ -166,21 +166,21 @@ private fun tabMenu(
         listOf(
             listOf(
                 NotekeaMenuItem(
-                    label = close,
-                    onClick = {
+                    close,
+                    {
                         onIntent(
-                            WorkspaceIntent.OnTabClose(pane = pane, tab = tab)
+                            WorkspaceIntent.OnTabClose(pane, tab)
                         )
                     },
                     shortcutHint = platformConventions.closeTabShortcut.label(
-                        operatingSystem = operatingSystem
+                        operatingSystem
                     )
                 ),
                 NotekeaMenuItem(
-                    label = closeOthers,
-                    onClick = {
+                    closeOthers,
+                    {
                         onIntent(
-                            WorkspaceIntent.OnCloseOthers(pane = pane, tab = tab)
+                            WorkspaceIntent.OnCloseOthers(pane, tab)
                         )
                     },
                     enabled = workspace.panes[pane].tabs.size > 1
@@ -188,15 +188,16 @@ private fun tabMenu(
             ),
             listOf(move),
             listOfNotNull(
-                openGraph?.takeIf {
-                    state.kindOf(path = path) == TabKind.NOTE
-                }?.let { open ->
-                    NotekeaMenuItem(
-                        label = graphLabel,
-                        onClick = { open(path) },
-                        icon = NotekeaIcons.Graph
-                    )
-                }
+                openGraph
+                    ?.takeIf {
+                        state.kindOf(path = path) == TabKind.NOTE
+                    }?.let { open ->
+                        NotekeaMenuItem(
+                            graphLabel,
+                            { open(path) },
+                            NotekeaIcons.Graph
+                        )
+                    }
             )
         ).filter { it.isNotEmpty() }
     }
@@ -206,14 +207,14 @@ private fun tabMenu(
 private fun labelOf(
     path: RelativePath,
     state: WorkspaceState
-): String = when (state.kindOf(path = path)) {
+): String = when (state.kindOf(path)) {
     TabKind.NOTE -> path.nameWithoutExtension
-    TabKind.GRAPH -> stringResource(resource = Res.string.tab_graph)
-    TabKind.QUERY -> stringResource(resource = Res.string.tab_kanban)
-    TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
-    TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
-    TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
-    TabKind.SUGGESTIONS -> stringResource(resource = Res.string.tab_suggestions)
+    TabKind.GRAPH -> stringResource(Res.string.tab_graph)
+    TabKind.QUERY -> stringResource(Res.string.tab_kanban)
+    TabKind.TASKS -> stringResource(Res.string.tab_tasks)
+    TabKind.STUDY -> stringResource(Res.string.tab_study)
+    TabKind.CHARTS -> stringResource(Res.string.charts_title)
+    TabKind.SUGGESTIONS -> stringResource(Res.string.tab_suggestions)
     TabKind.CHART -> path.chartName
     else -> path.name
 }
@@ -221,7 +222,7 @@ private fun labelOf(
 private fun iconOf(
     path: RelativePath,
     state: WorkspaceState
-): ImageVector = when (state.kindOf(path = path)) {
+): ImageVector = when (state.kindOf(path)) {
     TabKind.NOTE -> NotekeaIcons.Note
     TabKind.FOLDER -> NotekeaIcons.Folder
     TabKind.GRAPH -> NotekeaIcons.Graph
@@ -231,25 +232,25 @@ private fun iconOf(
     TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart
     TabKind.SUGGESTIONS -> NotekeaIcons.Suggestions
     TabKind.MISSING -> NotekeaIcons.MissingFile
-    TabKind.FILE -> fileIconOf(path = path)
+    TabKind.FILE -> fileIconOf(path)
 }
 
 @Preview
 @Composable
 private fun PaneTabsPreview() {
-    val notes = listOf("Recipes/Arepas.md", "Welcome.md").map { RelativePath(value = it) }
-    val workspace = notes.fold(initial = Workspace.EMPTY) { it, path -> it.open(path = path) }
+    val notes = listOf("Recipes/Arepas.md", "Welcome.md").map { RelativePath(it) }
+    val workspace = notes.fold(Workspace.EMPTY) { it, path -> it.open(path) }
 
     NotekeaPreviewThemes {
         PaneTabs(
-            pane = workspace.panes.first(),
-            index = 0,
-            state = WorkspaceState(workspace = workspace, tree = VaultTree.EMPTY),
-            platformConventions = PreviewPlatformConventions.linux,
-            onIntent = {},
-            onNewTab = {},
-            unsavedPaths = setOf(notes.last()),
-            onDrop = { _, _ -> }
+            workspace.panes.first(),
+            0,
+            WorkspaceState(workspace, tree = VaultTree.EMPTY),
+            PreviewPlatformConventions.linux,
+            {},
+            {},
+            setOf(notes.last()),
+            { _, _ -> }
         )
     }
 }

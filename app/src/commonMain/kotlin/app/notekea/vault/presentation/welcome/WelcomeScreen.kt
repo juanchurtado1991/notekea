@@ -26,18 +26,18 @@ fun WelcomeScreen(
     val state by viewModel.state.collectAsState()
     val vaultName = state.openedVault?.name
 
-    LaunchedEffect(key1 = vaultName) { onVaultNameChange(vaultName) }
+    LaunchedEffect(vaultName) { onVaultNameChange(vaultName) }
 
     WindowShortcut(
-        shortcut = state.platformConventions.openFolderShortcut,
-        onTrigger = { viewModel.onIntent(intent = WelcomeIntent.OnOpenFolderClick) }
+        state.platformConventions.openFolderShortcut,
+        { viewModel.onIntent(WelcomeIntent.OnOpenFolderClick) }
     )
 
     WelcomeContent(
-        state = state,
-        onIntent = viewModel::onIntent,
-        openedVaultContent = openedVaultContent,
-        modifier = modifier
+        state,
+        viewModel::onIntent,
+        openedVaultContent,
+        modifier
     )
 }
 
@@ -46,9 +46,9 @@ fun WelcomeScreen(
 private fun WelcomeScreenPreview() {
     NotekeaPreviewThemes {
         WelcomeContent(
-            state = WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults),
-            onIntent = {},
-            openedVaultContent = { _, _ -> }
+            WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults),
+            {},
+            { _, _ -> }
         )
     }
 }

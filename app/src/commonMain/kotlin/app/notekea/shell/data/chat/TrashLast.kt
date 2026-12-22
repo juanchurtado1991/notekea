@@ -16,18 +16,17 @@ internal object TrashLast {
             .indices
             .filter {
                 steps[it].kind == ActionKind.TRASH
-            }
-            .filterNot { isNamedLater(steps, it) }
+            }.filterNot { isNamedLater(steps, it) }
             .toSet()
 
         if (deferred.isEmpty()) return steps
 
-        val trashed = deferred.flatMap { trashedBy(step = steps[it]) }
+        val trashed = deferred.flatMap { trashedBy(steps[it]) }
 
         // An entry inside a folder trashed too goes with the folder; trashing it again would fail.
         val outermost = trashed.distinct().filterNot { path ->
             trashed.any {
-                it != path && path.isWithin(folder = it)
+                it != path && path.isWithin(it)
             }
         }
 
@@ -35,31 +34,29 @@ internal object TrashLast {
             index !in deferred
         }
 
-        return kept + ActionStep(kind = ActionKind.TRASH, notes = outermost)
+        return kept + ActionStep(ActionKind.TRASH, outermost)
     }
 
     private fun isNamedLater(steps: List<ActionStep>, index: Int): Boolean {
-        val trashed = trashedBy(step = steps[index])
+        val trashed = trashedBy(steps[index])
 
         return steps
             .drop(n = index + 1)
             .filter { it.kind != ActionKind.TRASH }
-            .flatMap { namedBy(step = it) }
+            .flatMap { namedBy(it) }
             .any { named ->
-                trashed.any { it.overlaps(other = named) }
+                trashed.any { it.overlaps(named) }
             }
     }
 
-    private fun RelativePath.overlaps(other: RelativePath): Boolean =
-        isWithin(folder = other) || other.isWithin(folder = this)
+    private fun RelativePath.overlaps(other: RelativePath): Boolean = isWithin(other) || other.isWithin(this)
 
-    private fun trashedBy(step: ActionStep): List<RelativePath> =
-        listOfNotNull(step.folder).ifEmpty { step.notes }
+    private fun trashedBy(step: ActionStep): List<RelativePath> = listOfNotNull(step.folder).ifEmpty { step.notes }
 
     // The vault's root holds everything, so naming it says nothing about the trashed entry.
     private fun namedBy(step: ActionStep): List<RelativePath> {
         val drafts = step.content.map { it.path }
-        val places = listOfNotNull(step.folder, step.target, step.template, renamedTo(step = step))
+        val places = listOfNotNull(step.folder, step.target, step.template, renamedTo(step))
         return (step.notes + drafts + places).filterNot { it.isRoot }
     }
 
@@ -69,6 +66,6 @@ internal object TrashLast {
         if (step.kind != ActionKind.RENAME) return null
         val from = step.folder ?: step.notes.singleOrNull() ?: return null
         val title = step.title?.takeIf { it.isNotBlank() } ?: return null
-        return RenameEntryUseCase.targetOf(path = from, newName = title)
+        return RenameEntryUseCase.targetOf(from, title)
     }
 }

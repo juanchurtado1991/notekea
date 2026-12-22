@@ -7,11 +7,11 @@ import kotlin.math.pow
  * A comma or a point followed by exactly three digits groups thousands (2.500 €, 12,000); else it marks decimals.
  */
 internal object FigureValues {
-    private val FIGURE = Regex(pattern = "\\d[\\d.,]*")
+    private val FIGURE = Regex("\\d[\\d.,]*")
 
     /** Every figure [text] writes, as values: what a line of a note holds. */
     fun allIn(text: String): List<Double> = writtenIn(text = text).mapNotNull {
-        valueOf(written = it)
+        valueOf(it)
     }
 
     /** Every figure [text] writes, as it writes it, without the point or comma that ends a sentence after it. */
@@ -22,31 +22,32 @@ internal object FigureValues {
 
     /** The first figure [text] writes; null when it writes none. */
     fun firstIn(text: String): Double? = FIGURE
-        .find(input = text)
-        ?.let { valueOf(written = it.value) }
+        .find(text)
+        ?.let { valueOf(it.value) }
 
     fun valueOf(written: String): Double? {
         val figure = written.trimEnd('.', ',')
-        val lastComma = figure.lastIndexOf(char = ',')
-        val lastPoint = figure.lastIndexOf(char = '.')
+        val lastComma = figure.lastIndexOf(',')
+        val lastPoint = figure.lastIndexOf('.')
 
         val plain = when {
             lastComma >= 0 && lastPoint >= 0 -> {
                 val decimal = if (lastComma > lastPoint) ',' else '.'
                 val grouping = if (decimal == ',') '.' else ','
 
-                figure.replace(
-                    oldValue = grouping.toString(),
-                    newValue = ""
-                ).replace(decimal, '.')
+                figure
+                    .replace(
+                        oldValue = grouping.toString(),
+                        newValue = ""
+                    ).replace(decimal, '.')
             }
 
             lastComma >= 0 -> {
-                separated(figure = figure, mark = ',')
+                separated(figure, ',')
             }
 
             lastPoint >= 0 -> {
-                separated(figure = figure, mark = '.')
+                separated(figure, '.')
             }
 
             else -> {
@@ -65,12 +66,12 @@ internal object FigureValues {
 
         val isGrouped =
             first.length in 1..THOUSANDS &&
-                !first.startsWith(prefix = "0") &&
+                !first.startsWith("0") &&
                 parts.drop(n = 1).all { it.length == THOUSANDS }
 
         val joint = if (isGrouped) "" else "."
 
-        return parts.joinToString(separator = joint)
+        return parts.joinToString(joint)
     }
 
     /** Whether [one] and [other] are the same value, as a figure and its copy are. */
@@ -78,7 +79,7 @@ internal object FigureValues {
 
     /** Whether [written] is [value] rounded to the decimals it is written with: "67" of 66.67, "38,5" of 38.46. */
     fun isRounded(value: Double, written: String): Boolean {
-        val said = valueOf(written = written) ?: return false
+        val said = valueOf(written) ?: return false
         val isWhole = said == kotlin.math.floor(said)
 
         val decimals = if (isWhole) {
@@ -89,7 +90,7 @@ internal object FigureValues {
             }
         }
 
-        val half = HALF / 10.0.pow(n = decimals)
+        val half = HALF / 10.0.pow(decimals)
 
         return kotlin.math.abs(value - said) <= half + EPSILON
     }

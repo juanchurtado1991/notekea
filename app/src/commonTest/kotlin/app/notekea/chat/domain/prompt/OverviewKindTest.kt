@@ -13,14 +13,14 @@ class OverviewKindTest {
     // the app's findings, unasked (suite3 32, batch 18z).
     @Test
     fun `an overview tells each note in its own words, and a layout makes a change`() {
-        val summary = askedOf(kind = OverviewKind.SUMMARY)
-        val short = askedOf(kind = OverviewKind.SHORT)
-        val better = askedOf(kind = OverviewKind.BETTER)
-        val folders = askedOf(kind = OverviewKind.FOLDERS)
+        val summary = askedOf(OverviewKind.SUMMARY)
+        val short = askedOf(OverviewKind.SHORT)
+        val better = askedOf(OverviewKind.BETTER)
+        val folders = askedOf(OverviewKind.FOLDERS)
 
         assertEquals(
-            expected = List(size = 7) { true },
-            actual = listOf(
+            List(7) { true },
+            listOf(
                 "never the map's words copied out" in summary,
                 "A property goes by its own name as the map gives it" in summary,
                 "each of its notes that has a due date, a status or a goal" in short,
@@ -42,12 +42,12 @@ class OverviewKindTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(OverviewKind.SHORT),
                 listOf(OverviewKind.SUMMARY, OverviewKind.BETTER),
                 listOf(OverviewKind.SUMMARY)
             ),
-            actual = replies.map { OverviewKind.of(reply = it) }
+            replies.map { OverviewKind.of(it) }
         )
     }
 
@@ -55,20 +55,19 @@ class OverviewKindTest {
     @Test
     fun `what the app found is given only to be told`() {
         val given = OverviewKind.entries.filter { kind ->
-            FOUND in askedOf(kind = kind)
+            FOUND in askedOf(kind)
         }
 
-        assertEquals(expected = listOf(OverviewKind.BETTER), actual = given)
+        assertEquals(listOf(OverviewKind.BETTER), given)
     }
 
     private fun askedOf(kind: OverviewKind): String = OverviewPrompt
         .messages(
-            question = "my vault",
-            kinds = listOf(kind),
-            notes = emptyList(),
+            "my vault",
+            listOf(kind),
+            emptyList(),
             found = listOf(FOUND)
-        )
-        .first()
+        ).first()
         .text
 
     private companion object {

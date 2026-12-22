@@ -56,18 +56,18 @@ public class CaseScope internal constructor(
     }
 
     private val files = CaseFiles(
-        folders = folders,
-        waitFor = { holdsInTime(condition = it) }
+        folders,
+        { holdsInTime(condition = it) }
     )
 
     /** Clicks the first element that shows [text] (or contains it, with [substring]), once it shows. */
     public fun click(text: String, substring: Boolean = false) {
-        step(description = "Click “$text”")
+        step("Click “$text”")
 
-        awaitText(text = text, substring = substring)
+        awaitText(text, substring)
 
         firstShown(
-            matcher = hasText(text = text, substring = substring)
+            matcher = hasText(text, substring)
         ).apply {
             runCatching { performScrollTo() }
             clickWhenStill()
@@ -76,10 +76,10 @@ public class CaseScope internal constructor(
 
     /** Right-clicks the first element that shows [text], once it shows, to open its context menu. */
     public fun rightClick(text: String) {
-        step(description = "Right-click “$text”")
-        awaitText(text = text, substring = false)
+        step("Right-click “$text”")
+        awaitText(text, false)
         ui.waitForIdle()
-        firstShown(matcher = hasText(text = text)).performMouseInput { rightClick() }
+        firstShown(matcher = hasText(text)).performMouseInput { rightClick() }
     }
 
     /**
@@ -87,42 +87,42 @@ public class CaseScope internal constructor(
      * The first shown text that draws them is used: a text field can say more text than it draws.
      */
     public fun clickWords(words: String) {
-        step(description = "Click “$words”")
+        step("Click “$words”")
 
-        awaitText(text = words, substring = true)
+        awaitText(words, true)
 
         // A text's links can follow it by a frame: a click before they settle lands on plain words.
         ui.waitForIdle()
 
-        val drawn = drawing(text = words, substring = true)
+        val drawn = drawing(words, true)
 
         // A lazy list has not made a row far below the window: a person scrolls until they see the words.
-        val isOutOfSight = ui.onAllNodes(matcher = drawn).fetchSemanticsNodes().isEmpty()
+        val isOutOfSight = ui.onAllNodes(drawn).fetchSemanticsNodes().isEmpty()
 
-        if (isOutOfSight) scrollLists(target = drawn, isBackedOff = true)
+        if (isOutOfSight) scrollLists(drawn, true)
 
-        val nodes = ui.onAllNodes(matcher = drawn)
+        val nodes = ui.onAllNodes(drawn)
 
         val node = List(size = nodes.fetchSemanticsNodes().size) {
             nodes[it]
         }.sortedByDescending { it.isShown() }.firstOrNull {
             layoutOf(node = it.fetchSemanticsNode()) != null
-        } ?: throw CaseFailure(message = "\"$words\" is not in a text that can be clicked")
+        } ?: throw CaseFailure("\"$words\" is not in a text that can be clicked")
 
         // A person scrolls to what they click; a text in a scrolling view may be below the window.
         runCatching { node.performScrollTo() }
 
-        val layout = layoutOf(node = node.fetchSemanticsNode())
-            ?: throw CaseFailure(message = "\"$words\" is not in a text that can be clicked")
+        val layout = layoutOf(node.fetchSemanticsNode())
+            ?: throw CaseFailure("\"$words\" is not in a text that can be clicked")
 
         // The middle of the first word: words that wrap onto two lines have a line's end between them, not the link.
-        val firstWord = words.substringBefore(delimiter = ' ')
+        val firstWord = words.substringBefore(' ')
 
-        val start = layout.layoutInput.text.indexOf(string = words)
+        val start = layout.layoutInput.text.indexOf(words)
 
-        val box = layout.getBoundingBox(offset = start + firstWord.length / 2)
+        val box = layout.getBoundingBox(start + firstWord.length / 2)
 
-        node.performMouseInput { click(position = box.center) }
+        node.performMouseInput { click(box.center) }
     }
 
     /**
@@ -132,8 +132,8 @@ public class CaseScope internal constructor(
     private fun drawing(text: String, substring: Boolean): SemanticsMatcher = hasText(
         text = text,
         substring = substring
-    ) and SemanticsMatcher(description = "draws \"$text\"") { node ->
-        layoutOf(node = node)
+    ) and SemanticsMatcher("draws \"$text\"") { node ->
+        layoutOf(node)
             ?.layoutInput
             ?.text
             ?.contains(other = text) ?: true
@@ -156,12 +156,12 @@ public class CaseScope internal constructor(
      * a little back, as a person stops with words in view, not at the top edge where a sticky header covers them.
      */
     private fun scrollLists(target: SemanticsMatcher, isBackedOff: Boolean = false): Boolean {
-        val lists = ui.onAllNodes(matcher = hasScrollToNodeAction())
+        val lists = ui.onAllNodes(hasScrollToNodeAction())
         val count = lists.fetchSemanticsNodes().size
 
         return (0 until count).any { index ->
             val list = lists[index]
-            val isMade = runCatching { list.performScrollToNode(matcher = target) }.isSuccess
+            val isMade = runCatching { list.performScrollToNode(target) }.isSuccess
             if (isMade && isBackedOff) list.scrollBack()
             isMade
         }
@@ -169,16 +169,16 @@ public class CaseScope internal constructor(
 
     private fun SemanticsNodeInteraction.scrollBack() {
         val back = -fetchSemanticsNode().size.height * SCROLL_BACK_SHARE
-        performSemanticsAction(key = SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, back) }
+        performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, back) }
         ui.waitForIdle()
     }
 
     /** Clicks the first icon button labeled [label] for screen readers (its content description), once it shows. */
     public fun clickIcon(label: String) {
-        step(description = "Click the $label button")
-        val icon = hasContentDescription(value = label)
-        expect(matcher = icon, failure = "expected a button labeled \"$label\", it did not appear")
-        firstShown(matcher = icon).clickWhenStill()
+        step("Click the $label button")
+        val icon = hasContentDescription(label)
+        expect(icon, "expected a button labeled \"$label\", it did not appear")
+        firstShown(icon).clickWhenStill()
     }
 
     /**
@@ -186,43 +186,43 @@ public class CaseScope internal constructor(
      * own field keeps its focus, as the keyboard then goes to the dialog.
      */
     public fun type(text: String) {
-        step(description = "Type “$text”")
+        step("Type “$text”")
         val field = isFocused() and hasSetTextAction()
 
         expect(
-            matcher = field,
-            failure = "nothing was ready to type \"$text\" in: click a text field first"
+            field,
+            "nothing was ready to type \"$text\" in: click a text field first"
         )
 
-        val inDialog = field and hasAnyAncestor(matcher = isDialog())
-        val isInDialog = ui.onAllNodes(matcher = inDialog).fetchSemanticsNodes().isNotEmpty()
+        val inDialog = field and hasAnyAncestor(isDialog())
+        val isInDialog = ui.onAllNodes(inDialog).fetchSemanticsNodes().isNotEmpty()
         val typed = if (isInDialog) inDialog else field
-        ui.onNode(matcher = typed).performTextInput(text = text)
+        ui.onNode(matcher = typed).performTextInput(text)
     }
 
     /** Empties the focused text field. */
     public fun clearText() {
-        step(description = "Clear the field")
+        step("Clear the field")
         val field = isFocused() and hasSetTextAction()
-        expect(matcher = field, failure = "nothing was ready to clear: click a text field first")
-        ui.onNode(matcher = field).performTextClearance()
+        expect(field, "nothing was ready to clear: click a text field first")
+        ui.onNode(field).performTextClearance()
     }
 
     /** Presses [shortcut] with this system's keys (`Mod` is Cmd on macOS, Ctrl elsewhere). */
     public fun press(shortcut: Shortcut) {
-        step(description = "Press ${shortcut.describe(system = system)}")
+        step("Press ${shortcut.describe(system)}")
 
         keyboardTarget().performKeyInput {
-            withKeysDown(keys = shortcut.modifierKeysOn(system = system)) {
-                pressKey(key = shortcut.key)
+            withKeysDown(shortcut.modifierKeysOn(system)) {
+                pressKey(shortcut.key)
             }
         }
     }
 
     /** Presses [key] alone: Enter, Escape, an arrow. */
     public fun press(key: Key) {
-        step(description = "Press ${keyName(key = key)}")
-        keyboardTarget().performKeyInput { pressKey(key = key) }
+        step("Press ${keyName(key)}")
+        keyboardTarget().performKeyInput { pressKey(key) }
     }
 
     /**
@@ -230,46 +230,46 @@ public class CaseScope internal constructor(
      * lazy list has not made its row yet.
      */
     public fun scrollTo(text: String, substring: Boolean = false) {
-        step(description = "Scroll to “$text”")
+        step("Scroll to “$text”")
 
-        val target = drawing(text = text, substring = substring)
+        val target = drawing(text, substring)
 
-        val isMade = ui.onAllNodes(matcher = target).fetchSemanticsNodes().isNotEmpty()
+        val isMade = ui.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()
 
         if (isMade) {
-            ui.onAllNodes(matcher = target).onFirst().performScrollTo()
+            ui.onAllNodes(target).onFirst().performScrollTo()
             return
         }
 
-        if (!scrollLists(target = target)) {
-            throw CaseFailure(message = "expected a list holding \"$text\", none had it")
+        if (!scrollLists(target)) {
+            throw CaseFailure("expected a list holding \"$text\", none had it")
         }
 
-        awaitText(text = text, substring = substring)
+        awaitText(text, substring)
     }
 
     /** Waits until something shows [text] (or contains it, with [substring]). */
     public fun expectText(text: String, substring: Boolean = false) {
-        step(description = "Expect “$text”")
-        awaitText(text = text, substring = substring)
+        step("Expect “$text”")
+        awaitText(text, substring)
     }
 
     /** Waits until [text] shows, without naming a step: what a verb does before acting on the text. */
     private fun awaitText(text: String, substring: Boolean) {
         expect(
-            matcher = hasText(text = text, substring = substring),
-            failure = "expected to see \"$text\", it did not appear"
+            hasText(text, substring),
+            "expected to see \"$text\", it did not appear"
         )
     }
 
     public fun expectNoText(text: String, substring: Boolean = false) {
-        step(description = "Expect no “$text”")
+        step("Expect no “$text”")
 
         val holds = holdsInTime {
-            !isTextShown(text = text, substring = substring)
+            !isTextShown(text, substring)
         }
 
-        if (!holds) throw CaseFailure(message = "expected \"$text\" to go away, it stayed")
+        if (!holds) throw CaseFailure("expected \"$text\" to go away, it stayed")
     }
 
     /**
@@ -281,18 +281,18 @@ public class CaseScope internal constructor(
         substring: Boolean = false,
         settleMillis: Long = DEFAULT_SETTLE_MILLIS
     ) {
-        step(description = "Expect “$text” never to show")
+        step("Expect “$text” never to show")
 
-        val appeared = holdsInTime(timeoutMillis = settleMillis) {
-            isTextShown(text = text, substring = substring)
+        val appeared = holdsInTime(settleMillis) {
+            isTextShown(text, substring)
         }
 
-        if (appeared) throw CaseFailure(message = "expected \"$text\" to stay away, it appeared")
+        if (appeared) throw CaseFailure("expected \"$text\" to stay away, it appeared")
     }
 
     private fun isTextShown(text: String, substring: Boolean): Boolean {
         val nodes = ui.onAllNodes(
-            matcher = hasText(text = text, substring = substring)
+            hasText(text, substring)
         )
 
         val count = nodes.fetchSemanticsNodes().size
@@ -302,12 +302,12 @@ public class CaseScope internal constructor(
     }
 
     /** The file at [path] in the case's data folder (`"Personal Notes/Welcome.md"`), to read or change. */
-    public fun file(path: String): Path = files.resolve(path = path)
+    public fun file(path: String): Path = files.resolve(path)
 
     /** Waits until the file at [path] exists and, when given, has exactly [content] or contains [containing]. */
     public fun expectFile(path: String, content: String? = null, containing: String? = null) {
-        step(description = "Expect the file “$path”")
-        files.expectFile(path = path, content = content, containing = containing)
+        step("Expect the file “$path”")
+        files.expectFile(path, content, containing)
     }
 
     /**
@@ -319,30 +319,30 @@ public class CaseScope internal constructor(
         content: String,
         settleMillis: Long = DEFAULT_SETTLE_MILLIS
     ) {
-        step(description = "Expect the file “$path” to stay as it is")
-        val file = files.resolve(path = path)
+        step("Expect the file “$path” to stay as it is")
+        val file = files.resolve(path)
 
-        val changed = holdsInTime(timeoutMillis = settleMillis) {
+        val changed = holdsInTime(settleMillis) {
             Files.readString(file) != content
         }
 
-        if (changed) throw CaseFailure(message = "expected \"$path\" to stay as it was, it changed")
+        if (changed) throw CaseFailure("expected \"$path\" to stay as it was, it changed")
     }
 
     /** Lets the app run for [millis], for what no text tells has ended, as a scroll coming back to its place. */
     public fun settle(millis: Long = DEFAULT_SETTLE_MILLIS) {
-        holdsInTime(timeoutMillis = millis) { false }
+        holdsInTime(millis) { false }
     }
 
     /** Waits until no file is at [path]. */
     public fun expectNoFile(path: String) {
-        step(description = "Expect no file “$path”")
-        files.expectNoFile(path = path)
+        step("Expect no file “$path”")
+        files.expectNoFile(path)
     }
 
     private fun expect(matcher: SemanticsMatcher, failure: String) {
         try {
-            ui.waitUntilAtLeastOneExists(matcher = matcher, timeoutMillis = waitMillis)
+            ui.waitUntilAtLeastOneExists(matcher, waitMillis)
         } catch (exception: ComposeTimeoutException) {
             throw CaseFailure(message = failure).apply { initCause(exception) }
         }
@@ -375,12 +375,13 @@ public class CaseScope internal constructor(
     }
 
     private fun firstShown(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-        val nodes = ui.onAllNodes(matcher = matcher)
+        val nodes = ui.onAllNodes(matcher)
         val count = nodes.fetchSemanticsNodes().size
 
-        return (0 until count).map {
-            nodes[it]
-        }.firstOrNull { it.isShown() } ?: nodes.onFirst()
+        return (0 until count)
+            .map {
+                nodes[it]
+            }.firstOrNull { it.isShown() } ?: nodes.onFirst()
     }
 
     private fun holdsInTime(
@@ -397,10 +398,10 @@ public class CaseScope internal constructor(
     // it), and a key sent to the field it leaves is lost.
     private fun keyboardTarget(): SemanticsNodeInteraction {
         ui.waitForIdle()
-        val focused = ui.onAllNodes(matcher = isFocused())
+        val focused = ui.onAllNodes(isFocused())
         val hasFocus = focused.fetchSemanticsNodes().isNotEmpty()
         // Each window and popup keeps its own focus: keys go to the topmost, the last one.
-        return if (hasFocus) focused.onLast() else ui.onAllNodes(matcher = isRoot()).onFirst()
+        return if (hasFocus) focused.onLast() else ui.onAllNodes(isRoot()).onFirst()
     }
 
     private companion object {

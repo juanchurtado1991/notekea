@@ -6,36 +6,36 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindArquitectaChanges {
     val all = listOf(
         change(
-            task = "agrega una tarea a Casa La Reina: revisar impermeabilización de la terraza " +
+            "agrega una tarea a Casa La Reina: revisar impermeabilización de la terraza " +
                 "antes del 20 de noviembre",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("Casa La Reina", "impermeabilización")
+            Kind.DOCUMENT,
+            listOf("search", "add_task", "propose"),
+            listOf("Casa La Reina", "impermeabilización")
         ),
         change(
-            task = "cambia el status de Remodelación Providencia a cerrado",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "set_property", "propose"),
-            holds = listOf("Remodelación Providencia", "cerrado")
+            "cambia el status de Remodelación Providencia a cerrado",
+            Kind.DOCUMENT,
+            listOf("search", "set_property", "propose"),
+            listOf("Remodelación Providencia", "cerrado")
         ),
         change(
-            task = "ponle el tag #urgente al permiso de Ñuñoa",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_tag", "propose"),
-            holds = listOf("Permiso Ñuñoa", "urgente")
+            "ponle el tag #urgente al permiso de Ñuñoa",
+            Kind.DOCUMENT,
+            listOf("search", "add_tag", "propose"),
+            listOf("Permiso Ñuñoa", "urgente")
         ),
         change(
-            task = "en la visita de ayer a Ñuñoa agrega que Pizarro confirmó el inicio de obra " +
+            "en la visita de ayer a Ñuñoa agrega que Pizarro confirmó el inicio de obra " +
                 "para el 23 de noviembre",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "append", "propose"),
-            holds = listOf("Visita Ñuñoa", "inicio de obra")
+            Kind.DOCUMENT,
+            listOf("search", "append", "propose"),
+            listOf("Visita Ñuñoa", "inicio de obra")
         ),
         change(
-            task = "hazme una nota Resumen cobranza con las cuotas vencidas de todos los proyectos",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "write_note", "propose"),
-            holds = listOf(
+            "hazme una nota Resumen cobranza con las cuotas vencidas de todos los proyectos",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "write_note", "propose"),
+            listOf(
                 "Resumen cobranza",
                 "Patricia Muñoz",
                 "Ignacio Vera",
@@ -44,48 +44,48 @@ internal object BlindArquitectaChanges {
             )
         ),
         change(
-            task = "mueve la cotización de estructura de Peñalolén a la carpeta Proyectos",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "move", "propose"),
-            holds = listOf("Cotización estructura Peñalolén", "Proyectos")
+            "mueve la cotización de estructura de Peñalolén a la carpeta Proyectos",
+            Kind.DOCUMENT,
+            listOf("search", "move", "propose"),
+            listOf("Cotización estructura Peñalolén", "Proyectos")
         ),
         change(
-            task = "renombra Agenda noviembre a Agenda noviembre 2026",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Agenda noviembre 2026")
+            "renombra Agenda noviembre a Agenda noviembre 2026",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Agenda noviembre 2026")
         ),
         change(
-            task = "marca como pagada la cuota 2 de Patricia",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Honorarios", "Cuota 2")
+            "marca como pagada la cuota 2 de Patricia",
+            Kind.DOCUMENT,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Honorarios", "Cuota 2")
         ),
         change(
-            task = "ponle el tag #moroso a las notas de los clientes que tienen alguna " +
+            "ponle el tag #moroso a las notas de los clientes que tienen alguna " +
                 "cuota vencida",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "date", "add_tag", "add_tag", "propose"),
-            holds = listOf("Patricia Muñoz", "Ignacio Vera", "moroso"),
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "date", "add_tag", "add_tag", "propose"),
+            listOf("Patricia Muñoz", "Ignacio Vera", "moroso"),
             lacks = listOf("Rodrigo Muñoz", "Daniela Soto")
         ),
         change(
-            task = "pasa la reunión con Daniela a las 11:00",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Agenda noviembre", "11:00")
+            "pasa la reunión con Daniela a las 11:00",
+            Kind.DOCUMENT,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Agenda noviembre", "11:00")
         ),
         change(
-            task = "enlaza la visita del 4 de noviembre con la cotización de estructura",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "search", "link", "propose"),
-            holds = listOf("Visita Peñalolén", "Cotización estructura Peñalolén")
+            "enlaza la visita del 4 de noviembre con la cotización de estructura",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "search", "link", "propose"),
+            listOf("Visita Peñalolén", "Cotización estructura Peñalolén")
         ),
         change(
-            task = "crea una carpeta Archivo y mueve ahí Remodelación Providencia",
-            kind = Kind.DOCUMENT,
-            tools = listOf("create_folder", "move", "propose"),
-            holds = listOf("Archivo", "Remodelación Providencia")
+            "crea una carpeta Archivo y mueve ahí Remodelación Providencia",
+            Kind.DOCUMENT,
+            listOf("create_folder", "move", "propose"),
+            listOf("Archivo", "Remodelación Providencia")
         )
     )
 }

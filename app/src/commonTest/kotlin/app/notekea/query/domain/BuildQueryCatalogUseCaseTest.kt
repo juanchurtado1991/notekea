@@ -14,27 +14,27 @@ class BuildQueryCatalogUseCaseTest {
     fun `two spellings of a name are one property, under the spelling most notes use`() {
         val notes = listOf("Status", "status", "status").mapIndexed { index, key ->
             note(
-                path = "Note$index.md",
-                property = NoteProperty(key, PropertyValue.Text("open"))
+                "Note$index.md",
+                NoteProperty(key, PropertyValue.Text("open"))
             )
         }
 
         assertEquals(
-            expected = listOf(
-                QueryKey(name = "status", kind = QueryValueKind.TEXT)
+            listOf(
+                QueryKey("status", QueryValueKind.TEXT)
             ),
-            actual = BuildQueryCatalogUseCase()(notes).keys
+            BuildQueryCatalogUseCase()(notes).keys
         )
     }
 
     private fun note(path: String, property: NoteProperty) = NoteEntry(
-        file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
-        metadata = NoteMetadata(
-            tags = emptyList(),
-            aliases = emptyList(),
-            title = null,
-            textTags = emptyList(),
-            properties = listOf(property)
+        NoteFile(RelativePath(path), null, null),
+        NoteMetadata(
+            emptyList(),
+            emptyList(),
+            null,
+            emptyList(),
+            listOf(property)
         )
     )
 }

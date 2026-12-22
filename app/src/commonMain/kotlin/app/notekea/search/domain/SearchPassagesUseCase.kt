@@ -37,37 +37,37 @@ class SearchPassagesUseCase(
             .trim()
             .split(WHITESPACE)
             .filter { it.isNotEmpty() }
-            .partition { MarkdownSyntax.isTagWritten(word = it) }
+            .partition { MarkdownSyntax.isTagWritten(it) }
 
-        if (words.isEmpty()) return Outcome.Success(value = emptyList())
-        val text = words.joinToString(separator = WORD_SEPARATOR)
+        if (words.isEmpty()) return Outcome.Success(emptyList())
+        val text = words.joinToString(WORD_SEPARATOR)
 
-        val vector = textEmbedder.embed(texts = listOf(text)).valueOrNull()?.single()
-            ?: return Outcome.Failure(error = IndexRunError.Model)
+        val vector = textEmbedder.embed(listOf(text)).valueOrNull()?.single()
+            ?: return Outcome.Failure(IndexRunError.Model)
 
-        val allowed = allowedNotes(vaultPath = vaultPath, notes = notes, tags = tags)
+        val allowed = allowedNotes(vaultPath, notes, tags)
 
         val only = allowed.keys.takeIf { tags.isNotEmpty() }
 
-        val hits = vectorIndex.search(
-            vaultPath,
-            text,
-            vector,
-            CANDIDATES,
-            only
-        ).valueOrNull()
-            ?: return Outcome.Failure(error = IndexRunError.Index)
+        val hits = vectorIndex
+            .search(
+                vaultPath,
+                text,
+                vector,
+                CANDIDATES,
+                only
+            ).valueOrNull()
+            ?: return Outcome.Failure(IndexRunError.Index)
 
-        val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = allowed.values)
+        val texts = noteTextCache.textsOf(vaultPath, allowed.values)
 
-        val folded = words.map { TextFolder.fold(text = it) }
+        val folded = words.map { TextFolder.fold(it) }
 
         val results = hits
             .asSequence()
             .filter {
                 it.hasWords || it.closeness >= MIN_CLOSENESS
-            }
-            .mapNotNull { hit ->
+            }.mapNotNull { hit ->
                 val note = allowed[hit.note]
 
                 val body = texts[hit.note]?.body?.takeIf { hit.range.last < it.length }
@@ -75,14 +75,13 @@ class SearchPassagesUseCase(
                 if (note == null || body == null) {
                     null
                 } else {
-                    resultOf(note = note, hit = hit, body = body, words = folded)
+                    resultOf(note, hit, body, folded)
                 }
-            }
-            .distinctBy { it.note.file.path }
-            .take(n = SearchNoteContentUseCase.DEFAULT_LIMIT)
+            }.distinctBy { it.note.file.path }
+            .take(SearchNoteContentUseCase.DEFAULT_LIMIT)
             .toList()
 
-        return Outcome.Success(value = results)
+        return Outcome.Success(results)
     }
 
     /** The notes that have every one of [tags], by path; all of them with no tag in the query. */
@@ -97,7 +96,7 @@ class SearchPassagesUseCase(
             searchNoteContent(
                 vaultPath = vaultPath,
                 notes = notes,
-                query = tags.joinToString(separator = WORD_SEPARATOR),
+                query = tags.joinToString(WORD_SEPARATOR),
                 limit = notes.size
             ).map { it.note }
         }
@@ -112,7 +111,7 @@ class SearchPassagesUseCase(
         body: String,
         words: List<String>
     ): PassageResult? {
-        val passage = body.substring(range = hit.range)
+        val passage = body.substring(hit.range)
 
         val lines = LINE
             .findAll(input = passage)
@@ -122,16 +121,15 @@ class SearchPassagesUseCase(
                 return null
             }
 
-        val headings = headingsIn(body = body, start = hit.range.first, lines = lines)
+        val headings = headingsIn(body, hit.range.first, lines)
 
         val best = lines
             .filterNot {
                 it in headings
-            }
-            .maxByOrNull { range ->
+            }.maxByOrNull { range ->
                 sharedWords(
-                    line = passage.substring(range = range),
-                    words = words
+                    passage.substring(range),
+                    words
                 )
             }
             ?: lines.first()
@@ -140,23 +138,22 @@ class SearchPassagesUseCase(
             .takeWhile { it.first < best.first }
             .lastOrNull {
                 it in headings
-            }
-            ?.let { LineMarks.of(line = passage.substring(range = it)).headingTitle }
+            }?.let { LineMarks.of(passage.substring(it)).headingTitle }
             ?: hit.headingPath.lastOrNull()
 
         val offset = hit.range.first
 
         val (snippet, ranges) = snippetOf(
-            line = passage.substring(range = best),
-            words = words
+            passage.substring(best),
+            words
         )
 
         return PassageResult(
-            note = note,
-            snippet = snippet,
-            ranges = ranges,
-            range = offset + best.first..offset + best.last,
-            heading = heading?.takeUnless { it == note.file.path.nameWithoutExtension }
+            note,
+            snippet,
+            ranges,
+            offset + best.first..offset + best.last,
+            heading?.takeUnless { it == note.file.path.nameWithoutExtension }
         )
     }
 
@@ -175,7 +172,7 @@ class SearchPassagesUseCase(
                     it in 0 until start
                 } ?: start
 
-            fences.read(text = body, start = lineStart, end = lineEnd)
+            fences.read(body, lineStart, lineEnd)
 
             lineStart = lineEnd + 1
         }
@@ -186,13 +183,12 @@ class SearchPassagesUseCase(
             val line = start + range.first..start + range.last
 
             val isCode = fences.read(
-                text = body,
-                start = line.first,
-                end = line.last + 1
+                body,
+                line.first,
+                line.last + 1
             )
 
-            val isHeading =
-                !isCode && MarkdownSyntax.HEADING.matches(input = body.substring(range = line))
+            val isHeading = !isCode && MarkdownSyntax.HEADING.matches(body.substring(line))
 
             if (isHeading) headings += range
         }
@@ -214,29 +210,29 @@ class SearchPassagesUseCase(
      * [MAX_ENDING] last letters, at least [MIN_STEM] long), so "planting" finds "plants" and is marked in the row.
      */
     private fun foundPart(folded: String, word: String): String? {
-        if (folded.contains(other = word)) return word
+        if (folded.contains(word)) return word
 
         val shortest = maxOf(MIN_STEM, word.length - MAX_ENDING)
 
         return (word.length - 1 downTo shortest)
-            .map { word.take(n = it) }
-            .firstOrNull { folded.contains(other = it) }
+            .map { word.take(it) }
+            .firstOrNull { folded.contains(it) }
     }
 
     /** [line] as plain text, from its sentence with most of [words], as long as a row shows, with those words found. */
     private fun snippetOf(line: String, words: List<String>): Pair<String, List<IntRange>> {
-        val plain = markdownLineStripper.strip(line = line, ranges = emptyList()).text
+        val plain = markdownLineStripper.strip(line, emptyList()).text
 
         // The sentence is chosen as the line was, by the words it holds in part too: a short word, a prefix or
         // another form of a word found no sentence, and the row showed none of them (bug hunt S3).
         val found = PassageSnippet.of(
-            passage = plain,
-            words = words.toSet(),
-            normalized = TextFolder::fold,
-            scores = { sharedWords(line = it, words = words) }
+            plain,
+            words.toSet(),
+            TextFolder::fold,
+            scores = { sharedWords(it, words) }
         )
 
-        val cut = found.text.drop(n = found.highlight.first).trimStart()
+        val cut = found.text.drop(found.highlight.first).trimStart()
 
         val snippet = if (cut.length > MAX_SNIPPET) {
             cut.take(n = MAX_SNIPPET).trimEnd() + ELLIPSIS
@@ -244,15 +240,15 @@ class SearchPassagesUseCase(
             cut
         }
 
-        val folded = TextFolder.fold(text = snippet)
+        val folded = TextFolder.fold(snippet)
 
-        val parts = words.mapNotNull { foundPart(folded = folded, word = it) }
+        val parts = words.mapNotNull { foundPart(folded, it) }
 
         val ranges = parts.flatMap { word ->
-            generateSequence(seed = folded.indexOf(string = word)) {
+            generateSequence(seed = folded.indexOf(word)) {
                 folded.indexOf(
-                    string = word,
-                    startIndex = it + word.length
+                    word,
+                    it + word.length
                 )
             }.takeWhile { it >= 0 }.map {
                 it until it + word.length
@@ -276,7 +272,7 @@ class SearchPassagesUseCase(
         const val MIN_STEM = 4
         const val ELLIPSIS = "…"
         const val WORD_SEPARATOR = " "
-        val LINE = Regex(pattern = ".+")
-        val WHITESPACE = Regex(pattern = "\\s+")
+        val LINE = Regex(".+")
+        val WHITESPACE = Regex("\\s+")
     }
 }

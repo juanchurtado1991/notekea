@@ -2,14 +2,14 @@ package app.notekea.core.appearance.domain
 
 /** Whether the app is light or dark: as the operating system is ([SYSTEM]), or always one of them. */
 enum class ThemeMode(val id: String) {
-    SYSTEM(id = "system"),
-    LIGHT(id = "light"),
-    DARK(id = "dark");
+    SYSTEM("system"),
+    LIGHT("light"),
+    DARK("dark");
 
     companion object {
         /** The mode a person names by its own word ("dark", "light mode"), as the chat passes it; null for none. */
         fun named(words: String): ThemeMode? {
-            val named = AppearanceWords.of(text = words)
+            val named = AppearanceWords.of(words)
 
             return entries.firstOrNull {
                 it.id in named

@@ -35,12 +35,12 @@ import kotlin.time.Instant
 @OptIn(ExperimentalPathApi::class)
 class DailyNotesOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
     private val vaultPath = vault.toString()
     private val settings = ObsidianVaultSettingsReader(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers
+        FileSystem.SYSTEM,
+        dispatchers
     )
 
     @AfterTest
@@ -50,100 +50,100 @@ class DailyNotesOnDiskTest {
 
     @Test
     fun `daily-notes json is read as Obsidian writes it, blank fields and a missing file falling back`() =
-        runTest(context = testDispatcher) {
-            val missing = settings.dailyNotes(vaultPath = vaultPath)
+        runTest(testDispatcher) {
+            val missing = settings.dailyNotes(vaultPath)
             vault.resolve(".obsidian").createDirectories()
 
             vault.resolve(".obsidian/daily-notes.json").writeText(
-                text = """{"folder":"/Diary/","format":"DD-MM-YYYY","template":"Templates/Day.md","autorun":false}"""
+                """{"folder":"/Diary/","format":"DD-MM-YYYY","template":"Templates/Day.md","autorun":false}"""
             )
 
-            val full = settings.dailyNotes(vaultPath = vaultPath)
+            val full = settings.dailyNotes(vaultPath)
 
-            vault.resolve(
-                ".obsidian/daily-notes.json"
-            ).writeText(text = """{"folder":"","format":""}""")
+            vault
+                .resolve(
+                    ".obsidian/daily-notes.json"
+                ).writeText("""{"folder":"","format":""}""")
 
-            val blank = settings.dailyNotes(vaultPath = vaultPath)
-            vault.resolve(".obsidian/daily-notes.json").writeText(text = "{not json")
+            val blank = settings.dailyNotes(vaultPath)
+            vault.resolve(".obsidian/daily-notes.json").writeText("{not json")
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     null,
                     DailyNoteSettings(
-                        folder = "Diary",
-                        format = "DD-MM-YYYY",
-                        template = "Templates/Day"
+                        "Diary",
+                        "DD-MM-YYYY",
+                        "Templates/Day"
                     ),
-                    DailyNoteSettings(folder = "", format = "YYYY-MM-DD", template = null),
+                    DailyNoteSettings("", "YYYY-MM-DD", null),
                     null
                 ),
-                actual = listOf(missing, full, blank, settings.dailyNotes(vaultPath = vaultPath))
+                listOf(missing, full, blank, settings.dailyNotes(vaultPath))
             )
         }
 
     @Test
-    fun `a vault without its settings, or with them unreadable, gets Notekea's defaults`() =
-        runTest(context = testDispatcher) {
-            val missing = settings.dailyNotesOrDefault(vaultPath = vaultPath) to
-                settings.templatesOrDefault(vaultPath = vaultPath)
+    fun `a vault without its settings, or with them unreadable, gets Notekea's defaults`() = runTest(testDispatcher) {
+        val missing = settings.dailyNotesOrDefault(vaultPath = vaultPath) to
+            settings.templatesOrDefault(vaultPath)
 
-            vault.resolve(".obsidian").createDirectories()
-            vault.resolve(".obsidian/daily-notes.json").writeText(text = "{not json")
-            vault.resolve(".obsidian/templates.json").writeText(text = """{"folder":"Molds"}""")
+        vault.resolve(".obsidian").createDirectories()
+        vault.resolve(".obsidian/daily-notes.json").writeText("{not json")
+        vault.resolve(".obsidian/templates.json").writeText("""{"folder":"Molds"}""")
 
-            assertEquals(
-                expected = listOf(
-                    DailyNoteSettings.DEFAULT to TemplateSettings.DEFAULT,
-                    DailyNoteSettings.DEFAULT to TemplateSettings.DEFAULT.copy(folder = "Molds")
-                ),
-                actual = listOf(
-                    missing,
-                    settings.dailyNotesOrDefault(vaultPath = vaultPath) to
-                        settings.templatesOrDefault(vaultPath = vaultPath)
-                )
+        assertEquals(
+            listOf(
+                DailyNoteSettings.DEFAULT to TemplateSettings.DEFAULT,
+                DailyNoteSettings.DEFAULT to TemplateSettings.DEFAULT.copy("Molds")
+            ),
+            listOf(
+                missing,
+                settings.dailyNotesOrDefault(vaultPath = vaultPath) to
+                    settings.templatesOrDefault(vaultPath)
             )
-        }
+        )
+    }
 
     @Test
     fun `today's note is created from the template in the user's time zone, in folders made for it`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             vault.resolve(".obsidian").createDirectories()
 
             vault.resolve(".obsidian/daily-notes.json").writeText(
-                text = """{"folder":"Journal","format":"YYYY/YYYY-MM-DD","template":"Templates/Day"}"""
+                """{"folder":"Journal","format":"YYYY/YYYY-MM-DD","template":"Templates/Day"}"""
             )
 
             vault.resolve("Templates").createDirectories()
-            vault.resolve("Templates/Day.md").writeText(text = "# {{date:dddd, MMMM Do}}\n")
-            val tokyo = openDailyNote(zone = "Asia/Tokyo")
+            vault.resolve("Templates/Day.md").writeText("# {{date:dddd, MMMM Do}}\n")
+            val tokyo = openDailyNote("Asia/Tokyo")
 
-            val opened = tokyo(vaultPath = vaultPath, date = null)
+            val opened = tokyo(vaultPath, null)
 
             assertEquals(
-                expected = Outcome.Success(
+                Outcome.Success(
                     value = FollowedLink(
-                        path = RelativePath(value = "Journal/2026/2026-10-27.md"),
-                        isNew = true
+                        RelativePath("Journal/2026/2026-10-27.md"),
+                        true
                     )
                 ) to "# Tuesday, October 27th\n",
-                actual = opened to vault.resolve("Journal/2026/2026-10-27.md").readText()
+                opened to vault.resolve("Journal/2026/2026-10-27.md").readText()
             )
         }
 
     private fun openDailyNote(zone: String): OpenDailyNoteUseCase = OpenDailyNoteUseCase(
-        vaultSettingsReader = settings,
-        noteFileOperations = OkioNoteFileOperations(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers
+        settings,
+        OkioNoteFileOperations(
+            FileSystem.SYSTEM,
+            dispatchers
         ),
-        noteContentStore = OkioNoteContentStore(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers,
-            attributes = NioNoteFileAttributes()
+        OkioNoteContentStore(
+            FileSystem.SYSTEM,
+            dispatchers,
+            NioNoteFileAttributes()
         ),
-        localCalendar = JvmLocalCalendar(zone = { ZoneId.of(zone) }),
-        clock = FakeClock(currentTime = Instant.parse(input = "2026-10-26T20:00:00Z"))
+        JvmLocalCalendar({ ZoneId.of(zone) }),
+        FakeClock(Instant.parse("2026-10-26T20:00:00Z"))
     )
 
     companion object {

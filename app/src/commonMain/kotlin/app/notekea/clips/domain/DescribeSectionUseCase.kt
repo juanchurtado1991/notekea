@@ -13,18 +13,18 @@ import app.notekea.core.llm.domain.ModelQuestion
  */
 class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
     suspend operator fun invoke(links: SectionLinks, language: String? = null): String? {
-        val listed = links.urls.joinToString(separator = "\n") { "- ${links.aboutOf(url = it)}" }
+        val listed = links.urls.joinToString("\n") { "- ${links.aboutOf(it)}" }
 
         val written = ModelQuestion.replyOf(
-            llmEngine = llmEngine,
-            messages = listOf(
+            llmEngine,
+            listOf(
                 ChatMessage(
-                    role = ChatRole.SYSTEM,
-                    text = INSTRUCTIONS + (language?.let { " Write it in $it." } ?: "")
+                    ChatRole.SYSTEM,
+                    INSTRUCTIONS + (language?.let { " Write it in $it." } ?: "")
                 ),
-                ChatMessage(role = ChatRole.USER, text = "Pages under ${links.prefix}:\n$listed")
+                ChatMessage(ChatRole.USER, "Pages under ${links.prefix}:\n$listed")
             ),
-            options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
+            GenerationOptions(MAX_TOKENS, 0f)
         )
 
         return written?.trim()?.takeIf { it.isNotEmpty() }

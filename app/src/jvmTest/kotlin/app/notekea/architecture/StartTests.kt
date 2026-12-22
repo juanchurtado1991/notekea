@@ -16,7 +16,7 @@ internal class StartTests(private val operands: TokenOperands) {
     private val tests = mutableListOf<Tested>()
 
     fun add(start: Int, end: Int, subject: String, chars: List<String>) {
-        tests += Tested(start = start, end = end, subject = subject, chars = chars)
+        tests += Tested(start, end, subject, chars)
     }
 
     /**
@@ -25,7 +25,7 @@ internal class StartTests(private val operands: TokenOperands) {
      */
     fun markerSets(): List<Pair<Int, List<String>>> = chainsOf().mapNotNull { chain ->
         val chars = chain.flatMap { it.chars }
-        val isList = chain.size > 1 && TextReads.isMarkerSet(chars = chars, isBlankRead = false)
+        val isList = chain.size > 1 && TextReads.isMarkerSet(chars, false)
         if (isList) chain.first().start to chars.distinct() else null
     }
 
@@ -39,7 +39,7 @@ internal class StartTests(private val operands: TokenOperands) {
             val isNext =
                 last != null &&
                     test.subject == last.subject &&
-                    isJoined(end = last.end, start = test.start)
+                    isJoined(last.end, test.start)
 
             if (isNext) chains.last() += test else chains += mutableListOf(test)
         }

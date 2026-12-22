@@ -20,24 +20,24 @@ private const val PREVIEW_FRACTION = 0.28f
  */
 @Composable
 fun NotekeaStatusRing(fraction: Float?, modifier: Modifier = Modifier) {
-    val ring = modifier.size(size = RING_DP.dp)
+    val ring = modifier.size(RING_DP.dp)
     val colors = MaterialTheme.colorScheme
 
     if (fraction == null) {
         return CircularProgressIndicator(
-            modifier = ring,
-            color = colors.primary,
-            strokeWidth = STROKE_DP.dp,
-            trackColor = colors.outlineVariant
+            ring,
+            colors.primary,
+            STROKE_DP.dp,
+            colors.outlineVariant
         )
     }
 
     CircularProgressIndicator(
-        progress = { fraction.coerceIn(minimumValue = 0f, maximumValue = 1f) },
-        modifier = ring,
-        color = colors.primary,
-        strokeWidth = STROKE_DP.dp,
-        trackColor = colors.outlineVariant,
+        { fraction.coerceIn(0f, 1f) },
+        ring,
+        colors.primary,
+        STROKE_DP.dp,
+        colors.outlineVariant,
         gapSize = 0.dp
     )
 }
@@ -45,5 +45,5 @@ fun NotekeaStatusRing(fraction: Float?, modifier: Modifier = Modifier) {
 @Preview
 @Composable
 private fun NotekeaStatusRingPreview() {
-    NotekeaPreviewThemes { NotekeaStatusRing(fraction = PREVIEW_FRACTION) }
+    NotekeaPreviewThemes { NotekeaStatusRing(PREVIEW_FRACTION) }
 }

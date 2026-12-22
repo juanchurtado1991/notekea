@@ -34,7 +34,11 @@ tasks.test {
 
 // The custom rules of ktlint-rules/ are built by the main build, so they cannot reach the code that builds it.
 ktlint {
-    version.set(libs.versions.ktlint.cli.get())
+    version.set(
+        libs.versions.ktlint.cli
+            .get()
+    )
+    android.set(true)
     verbose.set(true)
     ignoreFailures.set(false)
 

@@ -24,31 +24,32 @@ class FindSectionUseCase(
         most: Int = SectionLinks.MAX_DEEP_PAGES,
         onFound: suspend (pages: Int) -> Unit = {}
     ): Outcome<SectionLinks, ClipError> {
-        val page = when (val fetched = fetcher.fetch(url = url.trim())) {
+        val page = when (val fetched = fetcher.fetch(url.trim())) {
             is Outcome.Success -> fetched.value
             is Outcome.Failure -> return fetched
         }
 
-        val linked = SectionLinks.linksIn(page = page)
+        val linked = SectionLinks.linksIn(page)
 
-        val listed = indexed(url = page.url, name = LLMS, index = LLMS_INDEX, linked = linked)
-            ?: indexed(url = page.url, name = SITEMAP, index = SITEMAP_INDEX, linked = linked)
+        val listed = indexed(page.url, LLMS, LLMS_INDEX, linked)
+            ?: indexed(page.url, SITEMAP, SITEMAP_INDEX, linked)
 
-        val ownLinks = SectionLinks.within(
-            url = page.url,
-            candidates = linked
-        ).copy(canGoDeeper = true)
+        val ownLinks = SectionLinks
+            .within(
+                url = page.url,
+                candidates = linked
+            ).copy(canGoDeeper = true)
 
         // A page with nothing under it that links hundreds beside it is an article of an encyclopedia or a shop's
         // product: those are other subjects, not its section (Wikipedia's 395 pages). A docs
         // site's flat folder (TypeScript's handbook) lists its pages the same way, deeper in the site and fewer.
-        val mostBeside = SectionLinks.mostBeside(prefix = ownLinks.prefix)
+        val mostBeside = SectionLinks.mostBeside(ownLinks.prefix)
         val isLoose = !ownLinks.isUnderPage && ownLinks.urls.size > mostBeside
 
         val shown = if (isLoose) ownLinks.copy(urls = emptyList()) else ownLinks
 
         val fromLinks = shown.copy(
-            isIndex = isIndex(html = page.html, links = shown.urls.size)
+            isIndex = isIndex(page.html, shown.urls.size)
         )
 
         // An index of the site counts when it lists pages under this page. WordPress's llms.txt lists the site's
@@ -68,22 +69,22 @@ class FindSectionUseCase(
 
         if (isDeepened) {
             return Outcome.Success(
-                value = deepened(
-                    start = page.url,
-                    found = found,
-                    levels = levels,
-                    most = most,
-                    onFound = onFound
+                deepened(
+                    page.url,
+                    found,
+                    levels,
+                    most,
+                    onFound
                 )
             )
         }
 
-        if (found.urls.size <= SectionLinks.MAX_PAGES) return Outcome.Success(value = found)
+        if (found.urls.size <= SectionLinks.MAX_PAGES) return Outcome.Success(found)
 
         // More than can be clipped: the pages closest to the one pasted first (500 of Kotlin's, its Android ones).
-        val ranked = ranker?.ranked(page = page, links = found) ?: found.urls
+        val ranked = ranker?.ranked(page, found) ?: found.urls
 
-        return Outcome.Success(value = found.capped(chosen = ranked))
+        return Outcome.Success(found.capped(ranked))
     }
 
     // The section one level at a time: each page of a level read for the pages it links under the section, a few at
@@ -98,25 +99,24 @@ class FindSectionUseCase(
         val all = found.urls.toMutableList()
         var level = found.urls
 
-        repeat(times = levels - 1) {
+        repeat(levels - 1) {
             val next = mutableListOf<String>()
 
-            for (batch in level.chunked(size = AT_ONCE)) {
+            for (batch in level.chunked(AT_ONCE)) {
                 if (all.size >= most) break
 
                 val pages = coroutineScope {
                     batch
                         .map {
-                            async { fetcher.fetch(url = it).valueOrNull() }
-                        }
-                        .awaitAll()
+                            async { fetcher.fetch(it).valueOrNull() }
+                        }.awaitAll()
                 }
 
                 pages.filterNotNull().forEach { read ->
                     val added = SectionLinks.newUnder(
-                        prefix = found.prefix,
-                        page = read,
-                        known = all + start
+                        found.prefix,
+                        read,
+                        all + start
                     )
 
                     all += added
@@ -130,9 +130,9 @@ class FindSectionUseCase(
         }
 
         return found.copy(
-            urls = all.take(n = most),
-            more = (all.size - most).coerceAtLeast(minimumValue = 0),
-            rest = all.drop(n = most)
+            urls = all.take(most),
+            more = (all.size - most).coerceAtLeast(0),
+            rest = all.drop(most)
         )
     }
 
@@ -157,22 +157,22 @@ class FindSectionUseCase(
         linked: List<String>
     ): SectionLinks? {
         SectionLinks.placesAbove(url = url, name = name).forEach { place ->
-            val text = fetcher.fetch(url = place).valueOrNull()?.html ?: return@forEach
+            val text = fetcher.fetch(place).valueOrNull()?.html ?: return@forEach
 
             // A site answers a missing file with its web page: that is no index.
-            val isPage = !MarkdownArticle.isMarkdown(text = text) && "<urlset" !in text
+            val isPage = !MarkdownArticle.isMarkdown(text) && "<urlset" !in text
             if (isPage) return@forEach
 
-            val about = if (index == LLMS_INDEX) aboutIn(text = text) else emptyMap()
+            val about = if (index == LLMS_INDEX) aboutIn(text) else emptyMap()
 
             val found = SectionLinks.within(
-                url = url,
-                candidates = index
+                url,
+                index
                     .links
                     .findAll(input = text)
                     .map { it.groupValues[index.addressGroup].trim() }
                     .toList(),
-                linked = linked
+                linked
             )
 
             if (found.urls.isNotEmpty()) {
@@ -193,9 +193,10 @@ class FindSectionUseCase(
         .associate { match ->
             val (title, url, description) = match.destructured
 
-            url.trim() to listOf(title.trim(), description.trim()).filter {
-                it.isNotEmpty()
-            }.joinToString(separator = ": ")
+            url.trim() to listOf(title.trim(), description.trim())
+                .filter {
+                    it.isNotEmpty()
+                }.joinToString(": ")
         }
 
     // How an index file writes its pages' addresses: [links] finds them, each address in [addressGroup].
@@ -211,27 +212,27 @@ class FindSectionUseCase(
         const val WORDS_A_LINK = 60
 
         val NOT_TEXT = Regex(
-            pattern = "<(script|style|nav|header|footer|svg)\\b.*?</\\1>",
-            options = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+            "<(script|style|nav|header|footer|svg)\\b.*?</\\1>",
+            setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
         )
 
-        val TAG = Regex(pattern = "<[^>]+>")
-        val SPACES = Regex(pattern = "\\s+")
+        val TAG = Regex("<[^>]+>")
+        val SPACES = Regex("\\s+")
 
         // "- [Axiom](https://x.com/axiom.md): Send traces to Axiom": its text, address and what follows its colon.
-        val ENTRY = Regex(pattern = "${MarkdownPatterns.WEB_LINK.pattern}(?::[ \\t]*([^\\n]*))?")
+        val ENTRY = Regex("${MarkdownPatterns.WEB_LINK.pattern}(?::[ \\t]*([^\\n]*))?")
         const val LLMS = "llms.txt"
         const val SITEMAP = "sitemap.xml"
 
         // An llms.txt lists its pages as Markdown links, a sitemap as <loc> addresses.
         val LLMS_INDEX = Index(
-            links = MarkdownPatterns.WEB_LINK,
-            addressGroup = MarkdownPatterns.WEB_ADDRESS_GROUP
+            MarkdownPatterns.WEB_LINK,
+            MarkdownPatterns.WEB_ADDRESS_GROUP
         )
 
         val SITEMAP_INDEX = Index(
-            links = Regex(pattern = "<loc>\\s*(https?://[^<\\s]+)\\s*</loc>"),
-            addressGroup = 1
+            Regex("<loc>\\s*(https?://[^<\\s]+)\\s*</loc>"),
+            1
         )
     }
 }

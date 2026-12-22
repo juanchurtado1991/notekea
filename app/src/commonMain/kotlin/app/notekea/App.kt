@@ -15,7 +15,7 @@ import app.notekea.vault.presentation.welcome.WelcomePreviewData
 fun App(content: @Composable () -> Unit) {
     NotekeaTheme {
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
             content = content
         )
@@ -27,9 +27,9 @@ fun App(content: @Composable () -> Unit) {
 private fun AppPreview() {
     App {
         WelcomeContent(
-            state = WelcomePreviewData.state(),
-            onIntent = {},
-            openedVaultContent = { _, _ -> }
+            WelcomePreviewData.state(),
+            {},
+            { _, _ -> }
         )
     }
 }

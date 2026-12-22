@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 
 class NoteEditingUseCasesTest {
     private val store = FakeNoteContentStore()
-    private val saveNote = SaveNoteUseCase(noteContentStore = store)
+    private val saveNote = SaveNoteUseCase(store)
 
     @Test
     fun `saving writes the header untouched and returns the text written`() = runTest {
@@ -20,20 +20,20 @@ class NoteEditingUseCasesTest {
         val document = NoteDocument.fromText(text = ORIGINAL).copy(body = "# Arepas reina\n")
 
         val saved = saveNote(
-            vaultPath = VAULT,
-            path = NOTE,
-            document = document,
-            expectedOnDisk = ORIGINAL
+            VAULT,
+            NOTE,
+            document,
+            ORIGINAL
         )
 
         assertEquals(
-            expected = Outcome.Success(value = "---\ntags: [recipe]\n---\n# Arepas reina\n"),
-            actual = saved
+            Outcome.Success("---\ntags: [recipe]\n---\n# Arepas reina\n"),
+            saved
         )
 
         assertEquals(
-            expected = "---\ntags: [recipe]\n---\n# Arepas reina\n",
-            actual = store.texts.getValue(NOTE)
+            "---\ntags: [recipe]\n---\n# Arepas reina\n",
+            store.texts.getValue(NOTE)
         )
     }
 
@@ -43,76 +43,76 @@ class NoteEditingUseCasesTest {
         val document = NoteDocument.fromText(text = ORIGINAL).copy(body = "Mine")
 
         val refused = saveNote(
-            vaultPath = VAULT,
-            path = NOTE,
-            document = document,
-            expectedOnDisk = ORIGINAL
+            VAULT,
+            NOTE,
+            document,
+            ORIGINAL
         )
 
         val kept = saveNote(
-            vaultPath = VAULT,
-            path = NOTE,
-            document = document,
-            expectedOnDisk = "Edited in another app"
+            VAULT,
+            NOTE,
+            document,
+            "Edited in another app"
         )
 
         assertEquals(
-            expected = listOf(
-                Outcome.Failure(error = NotesError.ChangedOnDisk(path = NOTE.value)),
-                Outcome.Success(value = "---\ntags: [recipe]\n---\nMine")
+            listOf(
+                Outcome.Failure(NotesError.ChangedOnDisk(NOTE.value)),
+                Outcome.Success("---\ntags: [recipe]\n---\nMine")
             ),
-            actual = listOf(refused, kept)
+            listOf(refused, kept)
         )
     }
 
     @Test
     fun `a save never brings back a note that was moved or deleted meanwhile`() = runTest {
-        val document = NoteDocument.fromText(text = ORIGINAL)
+        val document = NoteDocument.fromText(ORIGINAL)
 
         val saved = saveNote(
-            vaultPath = VAULT,
-            path = NOTE,
-            document = document,
-            expectedOnDisk = ORIGINAL
+            VAULT,
+            NOTE,
+            document,
+            ORIGINAL
         )
 
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.EntryMissing(path = NOTE.value)),
-            actual = saved
+            Outcome.Failure(NotesError.EntryMissing(NOTE.value)),
+            saved
         )
 
         assertEquals(
-            expected = null,
-            actual = store.texts[NOTE]
+            null,
+            store.texts[NOTE]
         )
     }
 
     @Test
     fun `a deleted note can be written again, and a refused write is reported`() = runTest {
-        val document = NoteDocument.fromText(text = ORIGINAL)
+        val document = NoteDocument.fromText(ORIGINAL)
 
         val restored = saveNote(
-            vaultPath = VAULT,
-            path = NOTE,
-            document = document,
-            expectedOnDisk = null
+            VAULT,
+            NOTE,
+            document,
+            null
         )
 
         store.refused += NOTE
 
         val refused = saveNote(
-            vaultPath = VAULT,
-            path = NOTE,
-            document = document,
-            expectedOnDisk = ORIGINAL
+            VAULT,
+            NOTE,
+            document,
+            ORIGINAL
         )
 
         assertEquals(
-            expected = listOf(
-                Outcome.Success(value = ORIGINAL),
-                Outcome.Failure(error = NotesError.OperationFailed(path = NOTE.value))
+            listOf(
+                Outcome.Success(ORIGINAL),
+                Outcome.Failure(NotesError.OperationFailed(NOTE.value))
             ),
-            actual = listOf(restored, refused)
+            listOf(restored, refused)
         )
     }
 
@@ -120,21 +120,21 @@ class NoteEditingUseCasesTest {
     fun `a note that cannot be read is neither opened nor replaced by a save`() = runTest {
         store.texts[NOTE] = ORIGINAL
         store.unreadable += NOTE
-        val failure = Outcome.Failure(error = NotesError.Unreadable(path = NOTE.value))
+        val failure = Outcome.Failure(NotesError.Unreadable(NOTE.value))
 
-        val document = NoteDocument.fromText(text = "Edited")
+        val document = NoteDocument.fromText("Edited")
 
         val saved = saveNote(
-            vaultPath = VAULT,
-            path = NOTE,
-            document = document,
-            expectedOnDisk = ORIGINAL
+            VAULT,
+            NOTE,
+            document,
+            ORIGINAL
         )
 
         assertEquals(
-            expected = Triple<Any, Any, Any>(failure, failure, ORIGINAL),
-            actual = Triple(
-                store.readText(vaultPath = VAULT, path = NOTE),
+            Triple<Any, Any, Any>(failure, failure, ORIGINAL),
+            Triple(
+                store.readText(VAULT, NOTE),
                 saved,
                 store.texts.getValue(NOTE)
             )
@@ -143,6 +143,6 @@ class NoteEditingUseCasesTest {
 
     companion object {
         private const val ORIGINAL = "---\ntags: [recipe]\n---\n# Arepas\n"
-        private val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        private val NOTE = RelativePath("Recipes/Arepas.md")
     }
 }

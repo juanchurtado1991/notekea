@@ -22,18 +22,18 @@ internal object FolderWhole {
 
         return isChanged &&
             step.notes.size > 1 &&
-            !isNamed(step = step, context = context)
+            !isNamed(step, context)
     }
 
     // Every note of one folder, and no other, and the task writes that folder's name.
     private fun isNamed(step: PlannedStep, context: ToolContext): Boolean {
         val named = step
             .notes
-            .map { it.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION) }
+            .map { it.removeSuffix(RelativePath.MARKDOWN_EXTENSION) }
             .toSet()
 
         val folder = named
-            .map { it.substringBeforeLast(delimiter = '/', missingDelimiterValue = "") }
+            .map { it.substringBeforeLast('/', "") }
             .distinct()
             .singleOrNull()
             ?.takeIf { it.isNotEmpty() }
@@ -47,8 +47,8 @@ internal object FolderWhole {
             .toSet()
 
         // Its name, in the task's words as a run of them, accents and case aside: "Diseño", "Recetas de cocina".
-        val name = TextFolder.words(text = folder.substringAfterLast(delimiter = '/'))
-        val said = TextFolder.words(text = context.task)
+        val name = TextFolder.words(folder.substringAfterLast('/'))
+        val said = TextFolder.words(context.task)
         val isWritten = name.isNotEmpty() && said.windowed(size = name.size).any { it == name }
 
         // A folder the notes go to is no folder they are taken from: "move the note to Ideas".

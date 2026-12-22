@@ -29,24 +29,24 @@ import kotlin.test.Test
  */
 class RouterEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())
-    private val size = ModelSize.fromId(id = System.getProperty(SIZE_PROPERTY)) ?: ModelSize.COMPACT
+    private val size = ModelSize.fromId(System.getProperty(SIZE_PROPERTY)) ?: ModelSize.COMPACT
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve(EvalModels.RERANKER_FILE).toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = Files.createTempDirectory("notekea-natives").toString(),
-        dispatchers = JvmAppDispatchers()
+        { Outcome.Success(setup) },
+        Files.createTempDirectory("notekea-natives").toString(),
+        JvmAppDispatchers()
     )
 
-    private val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+    private val router = TurnRouter(engine, GhostModelJson())
 
     @AfterTest
     fun tearDown() {
@@ -54,66 +54,64 @@ class RouterEvalChatModelTest {
     }
 
     @Test
-    fun `the router sends each request of the action evaluation to work whose tools can do it`() =
-        runBlocking {
-            assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
+    fun `the router sends each request of the action evaluation to work whose tools can do it`() = runBlocking {
+        assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-            val requests = ObjectMapper()
-                .readTree(File(SET_FILE))
-                .toList()
-                .filter {
-                    it.get("steps").size() > 0
-                }
+        val requests = ObjectMapper()
+            .readTree(File(SET_FILE))
+            .toList()
+            .filter {
+                it.get("steps").size() > 0
+            }
 
-            val slots = Semaphore(permits = SLOTS)
+        val slots = Semaphore(SLOTS)
 
-            val rows = coroutineScope {
-                requests
-                    .map { request ->
-                        async {
-                            slots.withPermit {
-                                val asked = request.get("request").asText()
-                                val action = request.get("steps")[0].get("action").asText()
-                                val kind = router.route(task = asked, skills = emptyList()).kind
-                                Triple(asked, action, kind)
-                            }
+        val rows = coroutineScope {
+            requests
+                .map { request ->
+                    async {
+                        slots.withPermit {
+                            val asked = request.get("request").asText()
+                            val action = request.get("steps")[0].get("action").asText()
+                            val kind = router.route(asked, emptyList()).kind
+                            Triple(asked, action, kind)
                         }
                     }
-                    .awaitAll()
-            }
-
-            val graded = rows.filter {
-                it.second in WANTED
-            }
-
-            val right = graded.count { (_, action, kind) ->
-                kind in WANTED.getValue(action)
-            }
-
-            val report = buildString {
-                appendLine("# The router on the action evaluation (${size.id})")
-                appendLine()
-                appendLine("$right of ${graded.size} routed right (refusals not graded)")
-                appendLine()
-
-                rows.forEach { (asked, action, kind) ->
-                    val mark = when {
-                        action !in WANTED -> "·"
-                        kind in WANTED.getValue(action) -> "✓"
-                        else -> "✗"
-                    }
-
-                    appendLine("- $mark $action → ${kind.written}: ${asked.lines().first().take(n = 90)}")
-                }
-            }
-
-            File(REPORTS, "router-eval-${size.id}.md").run {
-                parentFile.mkdirs()
-                writeText(text = report)
-            }
-
-            println(report.lines()[2])
+                }.awaitAll()
         }
+
+        val graded = rows.filter {
+            it.second in WANTED
+        }
+
+        val right = graded.count { (_, action, kind) ->
+            kind in WANTED.getValue(action)
+        }
+
+        val report = buildString {
+            appendLine("# The router on the action evaluation (${size.id})")
+            appendLine()
+            appendLine("$right of ${graded.size} routed right (refusals not graded)")
+            appendLine()
+
+            rows.forEach { (asked, action, kind) ->
+                val mark = when {
+                    action !in WANTED -> "·"
+                    kind in WANTED.getValue(action) -> "✓"
+                    else -> "✗"
+                }
+
+                appendLine("- $mark $action → ${kind.written}: ${asked.lines().first().take(90)}")
+            }
+        }
+
+        File(REPORTS, "router-eval-${size.id}.md").run {
+            parentFile.mkdirs()
+            writeText(report)
+        }
+
+        println(report.lines()[2])
+    }
 
     private companion object {
         const val SET_FILE = "../smoke-data/eval/actions.json"
@@ -131,31 +129,38 @@ class RouterEvalChatModelTest {
 
         // The kinds whose tools can do each first action; a refusal is not graded, the loop has none yet. A search
         // may be answered with the notes found as well as shown in the app's search; app has help's tool.
-        val WANTED: Map<String, Set<WorkKind>> =
-            listOf("answer").associateWith { setOf(WorkKind.ASK) } +
-                listOf("find_notes", "show_tasks", "list_untagged", "list_broken_links")
-                    .associateWith { LISTS } +
-                listOf("write_from_notes", "create_note", "append_text").associateWith { WRITES } +
-                listOf("make_cards", "notes_from_text").associateWith { setOf(WorkKind.WRITE) } +
-                listOf(
-                    "set_property", "add_tag", "add_task", "complete_task", "link_notes", "move", "rename",
-                    "create_folder", "bookmark", "trash"
-                ).associateWith { ORGANIZES } +
-                listOf(
-                    "open_note",
-                    "open_today",
-                    "show_panel",
-                    "split_pane",
-                    "close_other_tabs",
-                    "toggle_source",
-                    "set_theme"
-                ).associateWith { SHOWS } +
-                mapOf(
-                    "search" to SHOWS + WorkKind.ASK,
-                    "clip_url" to setOf(WorkKind.WEB),
-                    "chat" to setOf(WorkKind.TALK),
-                    "help" to setOf(WorkKind.HELP, WorkKind.APP),
-                    "overview" to setOf(WorkKind.OVERVIEW)
-                )
+        val WANTED: Map<String, Set<WorkKind>> = listOf("answer").associateWith { setOf(WorkKind.ASK) } +
+            listOf("find_notes", "show_tasks", "list_untagged", "list_broken_links")
+                .associateWith { LISTS } +
+            listOf("write_from_notes", "create_note", "append_text").associateWith { WRITES } +
+            listOf("make_cards", "notes_from_text").associateWith { setOf(WorkKind.WRITE) } +
+            listOf(
+                "set_property",
+                "add_tag",
+                "add_task",
+                "complete_task",
+                "link_notes",
+                "move",
+                "rename",
+                "create_folder",
+                "bookmark",
+                "trash"
+            ).associateWith { ORGANIZES } +
+            listOf(
+                "open_note",
+                "open_today",
+                "show_panel",
+                "split_pane",
+                "close_other_tabs",
+                "toggle_source",
+                "set_theme"
+            ).associateWith { SHOWS } +
+            mapOf(
+                "search" to SHOWS + WorkKind.ASK,
+                "clip_url" to setOf(WorkKind.WEB),
+                "chat" to setOf(WorkKind.TALK),
+                "help" to setOf(WorkKind.HELP, WorkKind.APP),
+                "overview" to setOf(WorkKind.OVERVIEW)
+            )
     }
 }

@@ -16,6 +16,6 @@ class TextMarks(
 ) {
     /** What the renderer asks for, once for each text it draws, to paint the marks behind it. */
     internal fun spans(): @Composable () -> ExtendedSpans = {
-        remember(this) { ExtendedSpans(MarksPainter(marks = this)) }
+        remember(this) { ExtendedSpans(MarksPainter(this)) }
     }
 }

@@ -12,7 +12,7 @@ internal object NoteProperties {
         if (value is PropertyValue.Other) {
             value.source
         } else {
-            "${property.key}: ${writtenOf(value = value)}"
+            "${property.key}: ${writtenOf(value)}"
         }
     }
 
@@ -21,7 +21,7 @@ internal object NoteProperties {
         is PropertyValue.Number -> value.text
         is PropertyValue.Checkbox -> value.isChecked.toString()
         is PropertyValue.Date -> value.date.iso
-        is PropertyValue.Items -> value.items.joinToString(separator = ", ")
+        is PropertyValue.Items -> value.items.joinToString(", ")
         is PropertyValue.Other -> value.source
     }
 }

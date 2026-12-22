@@ -33,32 +33,32 @@ class OpenDailyNoteUseCase(
         vaultPath: String,
         date: CalendarDate? = null
     ): Outcome<FollowedLink, NotesError> {
-        val settings = vaultSettingsReader.dailyNotesOrDefault(vaultPath = vaultPath)
+        val settings = vaultSettingsReader.dailyNotesOrDefault(vaultPath)
 
-        val now = localCalendar.momentOf(instant = clock.now())
+        val now = localCalendar.momentOf(clock.now())
         val day = date ?: now.date
 
-        val path = dailyNotes.pathOf(date = day, settings = settings)
+        val path = dailyNotes.pathOf(day, settings)
 
-        if (noteFileOperations.exists(vaultPath = vaultPath, path = path)) {
+        if (noteFileOperations.exists(vaultPath, path)) {
             return Outcome.Success(
-                value = FollowedLink(path = path, isNew = false)
+                FollowedLink(path, false)
             )
         }
 
         createMissingFolders(
-            noteFileOperations = noteFileOperations,
-            vaultPath = vaultPath,
-            folder = path.folder
+            noteFileOperations,
+            vaultPath,
+            path.folder
         )?.let {
             return it
         }
 
-        when (val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)) {
+        when (val created = noteFileOperations.createFile(vaultPath, path)) {
             is Outcome.Failure -> {
                 return if (created.error is NotesError.NameTaken) {
                     Outcome.Success(
-                        value = FollowedLink(path = path, isNew = false)
+                        FollowedLink(path, false)
                     )
                 } else {
                     created
@@ -72,26 +72,25 @@ class OpenDailyNoteUseCase(
             .template
             ?.let {
                 noteContentStore.read(
-                    vaultPath = vaultPath,
-                    path = RelativePath(value = it + MARKDOWN)
+                    vaultPath,
+                    RelativePath(it + MARKDOWN)
                 )
-            }
-            ?.let {
+            }?.let {
                 template.fill(
-                    template = it,
-                    moment = now.copy(date = day),
-                    title = path.nameWithoutExtension,
-                    dateFormat = settings.format
+                    it,
+                    now.copy(day),
+                    path.nameWithoutExtension,
+                    settings.format
                 )
             }
 
         if (!text.isNullOrEmpty()) {
-            val written = noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
+            val written = noteContentStore.write(vaultPath, path, text)
             if (written is Outcome.Failure) return written
         }
 
         return Outcome.Success(
-            value = FollowedLink(path = path, isNew = true)
+            FollowedLink(path, true)
         )
     }
 

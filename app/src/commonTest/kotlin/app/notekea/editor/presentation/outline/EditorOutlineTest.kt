@@ -25,203 +25,202 @@ import kotlin.test.assertEquals
 /** The open note's outline, over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorOutlineTest : ViewModelTestBase() {
-    private val fixture = EditorViewModels(dispatcher = testDispatcher)
+    private val fixture = EditorViewModels(testDispatcher)
     private val viewModel by lazy { fixture.create() }
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(path = AREPAS, text = "---\ntags: [recipe]\n---\n# Arepas\n\n## Dough\nMix.\n")
-        putOnDisk(path = PLAIN, text = "No headings here.\n")
+        putOnDisk(AREPAS, "---\ntags: [recipe]\n---\n# Arepas\n\n## Dough\nMix.\n")
+        putOnDisk(PLAIN, "No headings here.\n")
     }
 
     @Test
-    fun `the outline lists the body's headings and follows typing, and another note brings its own`() =
-        runOutlineTest {
-            open(path = AREPAS)
-            val opened = viewModel.state.value.outline
-            type(text = "# Arepas\n\n## Dough\nMix.\n### Rest\n")
+    fun `the outline lists the body's headings and follows typing, and another note brings its own`() = runOutlineTest {
+        open(AREPAS)
+        val opened = viewModel.state.value.outline
+        type("# Arepas\n\n## Dough\nMix.\n### Rest\n")
 
-            val typed = viewModel.state.value.outline.map { it.text }
+        val typed = viewModel.state.value.outline
+            .map { it.text }
 
-            open(path = PLAIN)
+        open(PLAIN)
 
-            assertEquals(
-                expected = Triple(
-                    listOf(
-                        OutlineHeading(level = 1, text = "Arepas", offset = 0, depth = 0),
-                        OutlineHeading(level = 2, text = "Dough", offset = 10, depth = 1)
-                    ),
-                    listOf("Arepas", "Dough", "Rest"),
-                    emptyList()
+        assertEquals(
+            Triple(
+                listOf(
+                    OutlineHeading(1, "Arepas", 0, 0),
+                    OutlineHeading(2, "Dough", 10, 1)
                 ),
-                actual = Triple(opened, typed, viewModel.state.value.outline)
-            )
-        }
+                listOf("Arepas", "Dough", "Rest"),
+                emptyList()
+            ),
+            Triple(opened, typed, viewModel.state.value.outline)
+        )
+    }
 
     @Test
     fun `a note tagged as a deck, in its properties or its text, shows its cards as cards, and another does not`() =
         runOutlineTest {
-            putOnDisk(path = DECK, text = "---\ntags: [flashcards]\n---\nQ::A\n")
-            open(path = DECK)
+            putOnDisk(DECK, "---\ntags: [flashcards]\n---\nQ::A\n")
+            open(DECK)
             val tagged = viewModel.state.value.isDeck
-            open(path = PLAIN)
+            open(PLAIN)
             val plain = viewModel.state.value.isDeck
-            type(text = "#flashcards\n\nQ::A\n")
+            type("#flashcards\n\nQ::A\n")
 
             assertEquals(
-                expected = Triple(true, false, true),
-                actual = Triple(tagged, plain, viewModel.state.value.isDeck)
+                Triple(true, false, true),
+                Triple(tagged, plain, viewModel.state.value.isDeck)
             )
         }
 
     @Test
     fun `choosing a heading in edit mode puts the cursor at its end, scrolls to it and gives the text the keyboard`() =
         runOutlineTest {
-            open(path = AREPAS)
-            val effects = effectsOf(viewModel = viewModel)
+            open(AREPAS)
+            val effects = effectsOf(viewModel)
 
-            send(intent = EditorIntent.OnHeadingClick(index = 1))
+            send(EditorIntent.OnHeadingClick(1))
 
             assertEquals(
-                expected = TextRange(index = 18) to listOf(
-                    EditorEffect.RevealHeading(heading = viewModel.state.value.outline[1]),
+                TextRange(index = 18) to listOf(
+                    EditorEffect.RevealHeading(viewModel.state.value.outline[1]),
                     EditorEffect.FocusText
                 ),
-                actual = viewModel.buffer.selection to effects.toList()
+                viewModel.buffer.selection to effects.toList()
             )
         }
 
     @Test
     fun `choosing a heading that is gone does nothing`() = runOutlineTest {
-        open(path = AREPAS)
+        open(AREPAS)
         val opened = viewModel.buffer.selection
-        val effects = effectsOf(viewModel = viewModel)
+        val effects = effectsOf(viewModel)
 
-        send(intent = EditorIntent.OnHeadingClick(index = 5))
+        send(EditorIntent.OnHeadingClick(5))
 
         assertEquals(
-            expected = opened to emptyList<EditorEffect>(),
-            actual = viewModel.buffer.selection to effects.toList()
+            opened to emptyList<EditorEffect>(),
+            viewModel.buffer.selection to effects.toList()
         )
     }
 
     @Test
     fun `a mention chosen in Connections is selected once its note opens, or at once in the open note`() =
         runOutlineTest {
-            open(path = PLAIN)
+            open(PLAIN)
 
             send(
-                intent = EditorIntent.OnRevealRequest(
-                    path = AREPAS,
-                    range = 10..17
+                EditorIntent.OnRevealRequest(
+                    AREPAS,
+                    10..17
                 )
             )
 
             val waiting = viewModel.buffer.selection
-            open(path = AREPAS)
+            open(AREPAS)
             val opened = viewModel.buffer.selection
 
             send(
-                intent = EditorIntent.OnRevealRequest(
-                    path = AREPAS,
-                    range = 2..7
+                EditorIntent.OnRevealRequest(
+                    AREPAS,
+                    2..7
                 )
             )
 
             assertEquals(
-                expected = Triple(
-                    TextRange(index = 0),
-                    TextRange(start = 10, end = 18),
-                    TextRange(start = 2, end = 8)
+                Triple(
+                    TextRange(0),
+                    TextRange(10, 18),
+                    TextRange(2, 8)
                 ),
-                actual = Triple(waiting, opened, viewModel.buffer.selection)
+                Triple(waiting, opened, viewModel.buffer.selection)
             )
         }
 
     // The developer's request of 2026-11-14: a source clicked in the chat took the keyboard from it.
     @Test
-    fun `a passage only shown is selected without the keyboard, any other takes it`() =
-        runOutlineTest {
-            open(path = AREPAS)
-            val effects = effectsOf(viewModel = viewModel)
+    fun `a passage only shown is selected without the keyboard, any other takes it`() = runOutlineTest {
+        open(AREPAS)
+        val effects = effectsOf(viewModel)
 
-            send(
-                intent = EditorIntent.OnRevealRequest(
-                    path = AREPAS,
-                    range = 2..7,
-                    isShownOnly = true
-                )
+        send(
+            EditorIntent.OnRevealRequest(
+                AREPAS,
+                2..7,
+                true
             )
+        )
 
-            val quiet = effects.toList()
+        val quiet = effects.toList()
 
-            send(
-                intent = EditorIntent.OnRevealRequest(
-                    path = AREPAS,
-                    range = 2..7
-                )
+        send(
+            EditorIntent.OnRevealRequest(
+                AREPAS,
+                2..7
             )
+        )
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    TextRange(start = 2, end = 8),
-                    emptyList<EditorEffect>(),
-                    true
-                ),
-                actual = listOf<Any?>(
-                    viewModel.buffer.selection,
-                    quiet,
-                    effects.isNotEmpty()
-                )
+        assertEquals(
+            listOf<Any?>(
+                TextRange(2, 8),
+                emptyList<EditorEffect>(),
+                true
+            ),
+            listOf<Any?>(
+                viewModel.buffer.selection,
+                quiet,
+                effects.isNotEmpty()
             )
-        }
+        )
+    }
 
     @Test
     fun `going back to a note puts the cursor where it was left`() = runOutlineTest {
-        open(path = AREPAS)
+        open(AREPAS)
 
-        viewModel.buffer.edit { selection = TextRange(start = 2, end = 8) }
+        viewModel.buffer.edit { selection = TextRange(2, 8) }
 
-        open(path = PLAIN)
+        open(PLAIN)
         val plain = viewModel.buffer.selection
-        open(path = AREPAS)
+        open(AREPAS)
 
         assertEquals(
-            expected = TextRange(index = 0) to TextRange(start = 2, end = 8),
-            actual = plain to viewModel.buffer.selection
+            TextRange(index = 0) to TextRange(2, 8),
+            plain to viewModel.buffer.selection
         )
     }
 
     private fun TestScope.open(path: RelativePath) {
-        send(intent = EditorIntent.OnOpen(path = path))
+        send(EditorIntent.OnOpen(path))
     }
 
     private fun TestScope.type(text: String) {
-        viewModel.buffer.edit { replace(start = 0, end = length, text = text) }
+        viewModel.buffer.edit { replace(0, length, text) }
         settle()
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and the outline be found again. */
     private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent = intent)
+        viewModel.onIntent(intent)
         settle()
     }
 
     private fun TestScope.settle() {
         runCurrent()
         Snapshot.sendApplyNotifications()
-        advanceTimeBy(delayTimeMillis = SETTLE_MILLIS)
+        advanceTimeBy(SETTLE_MILLIS)
         runCurrent()
     }
 
     private fun putOnDisk(path: RelativePath, text: String) {
         fixture.store.texts[path] = text
-        fixture.scanner.addNote(file = file(path = path.value))
+        fixture.scanner.addNote(file(path.value))
         fixture.operations.existing += path
     }
 
     private fun runOutlineTest(body: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         try {
             body()
@@ -232,8 +231,8 @@ class EditorOutlineTest : ViewModelTestBase() {
 
     companion object {
         private const val SETTLE_MILLIS = 400L
-        private val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        private val PLAIN = RelativePath(value = "Plain.md")
-        private val DECK = RelativePath(value = "Deck.md")
+        private val AREPAS = RelativePath("Recipes/Arepas.md")
+        private val PLAIN = RelativePath("Plain.md")
+        private val DECK = RelativePath("Deck.md")
     }
 }

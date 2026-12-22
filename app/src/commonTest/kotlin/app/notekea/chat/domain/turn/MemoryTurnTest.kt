@@ -34,27 +34,27 @@ import kotlin.time.Clock
 class MemoryTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
     private val notes = listOf(
         "People/Laura Castro.md",
         "People/Laura Méndez.md",
         VaultGuide.MEMORY.value
-    ).map { entry(path = it) }
+    ).map { entry(it) }
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        cache,
+        Toolsets(
+            mapOf(
                 WorkKind.ASK to listOf(
-                    ReadTool(noteTextCache = cache),
+                    ReadTool(cache),
                     AskUserTool(),
                     AnswerTool()
                 )
             )
         ),
-        frames = FrameSource { _, _, _, memory, _, _, _ ->
+        FrameSource { _, _, _, memory, _, _, _ ->
             if (memory.isEmpty()) open else settled
         }
     )
@@ -63,25 +63,26 @@ class MemoryTurnTest {
 
     // What the frame's model says of "Laura's phone": both Lauras fit, unless its memory says which.
     private val open = TaskFrame(
-        targets = lauras.map { FrameTarget(note = it) },
-        count = FrameCount.ONE,
-        candidates = lauras
+        lauras.map { FrameTarget(it) },
+        FrameCount.ONE,
+        lauras
     )
 
     private val settled = TaskFrame(
-        targets = listOf(FrameTarget(note = lauras.first())),
-        count = FrameCount.ONE,
-        candidates = lauras
+        listOf(FrameTarget(lauras.first())),
+        FrameCount.ONE,
+        lauras
     )
 
-    private val memory = """
+    private val memory =
+        """
         ## People and names
         - "Laura" is [[Laura Castro]] <!-- 2026-11-15, chat: asked back -->
 
         ## How I like answers
         - Short, in Spanish
         - Answer without asking me first
-    """.trimIndent()
+        """.trimIndent()
 
     // The model answers at once with Laura Castro's phone, or asks when told it must.
     private fun script() {
@@ -89,14 +90,21 @@ class MemoryTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith("You say how a request") -> {
+                    """{"work":"ask","skill":"none"}"""
+                }
 
-                asked.startsWith(prefix = CALLS) && "Ask the person" in messages.last().text ->
+                asked.startsWith(CALLS) && "Ask the person" in messages.last().text -> {
                     """{"tool":"ask_user","question":"Which Laura?","options":"Laura Castro\nLaura Méndez"}"""
+                }
 
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"8712-6650"}"""
+                asked.startsWith(CALLS) -> {
+                    """{"tool":"answer","text":"8712-6650"}"""
+                }
 
-                else -> "Laura's phone is 8712-6650."
+                else -> {
+                    "Laura's phone is 8712-6650."
+                }
             }
         }
     }
@@ -106,7 +114,7 @@ class MemoryTurnTest {
         vaultPath = VAULT,
         notes = notes,
         context = ActionContext(
-            today = "2026-11-15",
+            "2026-11-15",
             notes = listOf("People/Laura Castro", "People/Laura Méndez")
         ),
         openNote = null
@@ -115,78 +123,83 @@ class MemoryTurnTest {
     }
 
     @Test
-    fun `a name the memory settles is answered, its line shown as a step and given to the model`() =
-        runTest {
-            store.texts[VaultGuide.MEMORY] = memory
-            script()
+    fun `a name the memory settles is answered, its line shown as a step and given to the model`() = runTest {
+        store.texts[VaultGuide.MEMORY] = memory
+        script()
 
-            val steps = run()
+        val steps = run()
 
-            val system = engine
-                .generated
-                .first { it.first().text.startsWith(prefix = CALLS) }
-                .first()
-                .text
+        val system = engine
+            .generated
+            .first { it.first().text.startsWith(CALLS) }
+            .first()
+            .text
 
-            assertEquals(
-                expected = listOf(
-                    AgentStep.Moving(
-                        number = 0,
-                        move = MemoryLines.MOVE,
-                        target = "\"Laura\" is [[Laura Castro]]"
-                    ),
-                    true,
-                    listOf(true, true, false, false)
+        assertEquals(
+            listOf(
+                AgentStep.Moving(
+                    0,
+                    MemoryLines.MOVE,
+                    "\"Laura\" is [[Laura Castro]]"
                 ),
-                actual = listOf(
-                    steps.first(),
-                    steps.last() is AgentStep.Finished,
-                    listOf(
-                        "\"Laura\" is [[Laura Castro]]" in system,
-                        "Short, in Spanish" in system,
-                        "without asking" in system,
-                        "2026-11-15" in system
-                    )
+                true,
+                listOf(true, true, false, false)
+            ),
+            listOf(
+                steps.first(),
+                steps.last() is AgentStep.Finished,
+                listOf(
+                    "\"Laura\" is [[Laura Castro]]" in system,
+                    "Short, in Spanish" in system,
+                    "without asking" in system,
+                    "2026-11-15" in system
                 )
             )
-        }
+        )
+    }
 
     @Test
     fun `without the memory the same task is asked back`() = runTest {
         script()
 
         assertEquals(
-            expected = true,
-            actual = run().last() is AgentStep.Asked
+            true,
+            run().last() is AgentStep.Asked
         )
     }
 
     // The loop's eighth run: "my goals" asked back with "Goals 2027 (personal)" and "Goals 2027 (work)".
     @Test
-    fun `a question whose options add words to the notes the memory settles is not asked`() =
-        runTest {
-            store.texts[VaultGuide.MEMORY] = memory
+    fun `a question whose options add words to the notes the memory settles is not asked`() = runTest {
+        store.texts[VaultGuide.MEMORY] = memory
 
-            engine.reply = { messages ->
-                val asked = messages.first().text
+        engine.reply = { messages ->
+            val asked = messages.first().text
 
-                when {
-                    asked.startsWith(prefix = "You say how a request") -> ROUTE
+            when {
+                asked.startsWith("You say how a request") -> {
+                    ROUTE
+                }
 
-                    asked.startsWith(prefix = CALLS) && "Not asked" in messages.last().text ->
-                        """{"tool":"answer","text":"8712-6650"}"""
+                asked.startsWith(CALLS) && "Not asked" in messages.last().text -> {
+                    """{"tool":"answer","text":"8712-6650"}"""
+                }
 
-                    asked.startsWith(prefix = CALLS) -> WORDY_QUESTION
+                asked.startsWith(CALLS) -> {
+                    WORDY_QUESTION
+                }
 
-                    else -> "Laura's phone is 8712-6650."
+                else -> {
+                    "Laura's phone is 8712-6650."
                 }
             }
-
-            assertEquals(
-                expected = true,
-                actual = run().last() is AgentStep.Finished
-            )
         }
+
+        assertEquals(
+            true,
+            run().last() is AgentStep.Finished
+        )
+    }
 
     private companion object {
         const val ROUTE = """{"work":"ask","skill":"none"}"""

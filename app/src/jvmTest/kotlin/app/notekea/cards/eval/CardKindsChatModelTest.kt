@@ -31,29 +31,28 @@ import kotlin.test.Test
  */
 class CardKindsChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val llama = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
-    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
-    private val kinds = CardKinds(llmEngine = engine, reader = GhostCardsReader())
-    private val slots = Semaphore(permits = SLOTS)
+    private val engine = ReplyCache.around(llama, setup.modelPath)
+    private val kinds = CardKinds(engine, GhostCardsReader())
+    private val slots = Semaphore(SLOTS)
 
     @AfterTest
     fun tearDown() {
@@ -62,42 +61,40 @@ class CardKindsChatModelTest {
     }
 
     @Test
-    fun `the kinds given to the reviewed cards are measured against the developer's word on each`() =
-        runBlocking {
-            assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
+    fun `the kinds given to the reviewed cards are measured against the developer's word on each`() = runBlocking {
+        assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-            val cards = reviewed()
+        val cards = reviewed()
 
-            val given = coroutineScope {
-                cards
-                    .map { card ->
-                        async {
-                            slots.withPermit { kinds.of(title = card.note, card = card.card) }
-                        }
+        val given = coroutineScope {
+            cards
+                .map { card ->
+                    async {
+                        slots.withPermit { kinds.of(card.note, card.card) }
                     }
-                    .awaitAll()
-            }
-
-            val report = reportOf(sorted = cards.zip(other = given))
-
-            File("build/reports/cards-kinds-${size.id}.md").run {
-                parentFile.mkdirs()
-                writeText(text = report)
-            }
-
-            println(
-                report
-                    .lines()
-                    .take(n = SUMMARY_LINES)
-                    .joinToString(separator = "\n")
-            )
+                }.awaitAll()
         }
+
+        val report = reportOf(cards.zip(given))
+
+        File("build/reports/cards-kinds-${size.id}.md").run {
+            parentFile.mkdirs()
+            writeText(report)
+        }
+
+        println(
+            report
+                .lines()
+                .take(n = SUMMARY_LINES)
+                .joinToString("\n")
+        )
+    }
 
     // Every card of the reviews that say whether it is worth studying, with the developer's word on it.
     private fun reviewed(): List<ReviewedCard> = File(REVIEWS)
         .listFiles()
         .orEmpty()
-        .filter { it.name.startsWith(prefix = "review-") }
+        .filter { it.name.startsWith("review-") }
         .sortedBy { it.name }
         .flatMap { review ->
             val lines = review.readLines()
@@ -105,14 +102,14 @@ class CardKindsChatModelTest {
 
             lines
                 .drop(n = 1)
-                .map { header.zip(other = it.split('\t')).toMap() }
-                .filter { it.containsKey(key = WORTH) }
-                .map { ReviewedCard.of(review = review.name, row = it) }
+                .map { header.zip(it.split('\t')).toMap() }
+                .filter { it.containsKey(WORTH) }
+                .map { ReviewedCard.of(review.name, it) }
         }
 
     // How the kinds given agree with the developer: the counts, each kind's cards by his word, and where they differ.
     private fun reportOf(sorted: List<Pair<ReviewedCard, CardKind?>>): String {
-        val kept = sorted.filter { isKept(kind = it.second) }
+        val kept = sorted.filter { isKept(it.second) }
         val worth = sorted.count { it.first.isWorth }
         val keptWorth = kept.count { it.first.isWorth }
         val left = sorted.size - kept.size
@@ -126,9 +123,8 @@ class CardKindsChatModelTest {
 
         val missed = sorted
             .filter { (card, kind) ->
-                card.isWorth != isKept(kind = kind)
-            }
-            .map { (card, kind) ->
+                card.isWorth != isKept(kind)
+            }.map { (card, kind) ->
                 "- ${card.review} ${card.number}, he ${if (card.isWorth) "yes" else "no"}, " +
                     "${kind?.id ?: "unread"}: ${card.card.question} → ${card.card.answer}"
             }
@@ -141,7 +137,7 @@ class CardKindsChatModelTest {
                 "Agree $agreed of ${sorted.size}: of the $worth cards he finds worth studying $keptWorth are " +
                     "kept, of the ${sorted.size - worth} he does not $leftRightly are left out; " +
                     "${sorted.count { it.second == null }} unread. Of the ${kept.size} kept he finds " +
-                    "$keptWorth worth it (${percent(part = keptWorth, whole = kept.size)} %)."
+                    "$keptWorth worth it (${percent(keptWorth, kept.size)} %)."
             )
 
             appendLine()
@@ -170,15 +166,15 @@ class CardKindsChatModelTest {
     ) {
         companion object {
             fun of(review: String, row: Map<String, String>): ReviewedCard = ReviewedCard(
-                review = review,
-                number = row["number"].orEmpty(),
-                note = row["note"].orEmpty(),
-                card = ProposedCard(
-                    question = row["question"].orEmpty(),
-                    answer = row["answer"].orEmpty(),
-                    sentence = row["sentence"].orEmpty()
+                review,
+                row["number"].orEmpty(),
+                row["note"].orEmpty(),
+                ProposedCard(
+                    row["question"].orEmpty(),
+                    row["answer"].orEmpty(),
+                    row["sentence"].orEmpty()
                 ),
-                isWorth = row[WORTH] == "yes"
+                row[WORTH] == "yes"
             )
         }
     }

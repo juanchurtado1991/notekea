@@ -11,6 +11,6 @@ data class Chart(
     fun nodeOf(id: String): ChartNode? = nodes.firstOrNull { it.id == id }
 
     companion object {
-        val EMPTY = Chart(nodes = emptyList(), edges = emptyList())
+        val EMPTY = Chart(emptyList(), emptyList())
     }
 }

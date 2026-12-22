@@ -6,7 +6,8 @@ import kotlin.test.assertEquals
 class TextTagFinderTest {
     @Test
     fun `tags of the text are found once each, outside code, links and headings`() {
-        val text = """
+        val text =
+            """
             # Weekend arepas #recipe
             Fry them #recipe #weekend-plan and #recipe/drinks, not #2026 nor a#b.
             See [[Arepas#Ingredients]], [[#Top]], [the top](#top) and `#not-a-tag`.
@@ -17,11 +18,11 @@ class TextTagFinderTest {
             #inside-tildes
             ~~~
             Served with #café.
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = listOf("recipe", "weekend-plan", "recipe/drinks", "café"),
-            actual = TextTagFinder().tags(lines = text.lineSequence())
+            listOf("recipe", "weekend-plan", "recipe/drinks", "café"),
+            TextTagFinder().tags(text.lineSequence())
         )
     }
 
@@ -30,8 +31,8 @@ class TextTagFinderTest {
         val lines = sequenceOf("````", "```", "#inside", "````", "#outside")
 
         assertEquals(
-            expected = listOf("outside"),
-            actual = TextTagFinder().tags(lines = lines)
+            listOf("outside"),
+            TextTagFinder().tags(lines)
         )
     }
 
@@ -45,8 +46,8 @@ class TextTagFinderTest {
         )
 
         assertEquals(
-            expected = listOf("book"),
-            actual = TextTagFinder().tags(lines = lines)
+            listOf("book"),
+            TextTagFinder().tags(lines)
         )
     }
 }

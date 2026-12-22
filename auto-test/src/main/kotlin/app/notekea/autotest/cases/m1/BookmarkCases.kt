@@ -44,55 +44,55 @@ fun SuiteBuilder.bookmarkCases() {
 
 private fun SuiteBuilder.starBookmarks() {
     automated(
-        id = "1.13-01",
-        title = "The star bookmarks the note, and a second click removes it"
+        "1.13-01",
+        "The star bookmarks the note, and a second click removes it"
     ) {
         openPlayground()
-        clickInTree(text = WELCOME)
-        clickIcon(label = "Bookmark this note")
-        expectText(text = BOOKMARKS)
-        clickIcon(label = "Remove the bookmark")
-        expectNoText(text = BOOKMARKS)
-        clickIcon(label = "Bookmark this note")
-        expectText(text = BOOKMARKS)
+        clickInTree(WELCOME)
+        clickIcon("Bookmark this note")
+        expectText(BOOKMARKS)
+        clickIcon("Remove the bookmark")
+        expectNoText(BOOKMARKS)
+        clickIcon("Bookmark this note")
+        expectText(BOOKMARKS)
     }
 }
 
 private fun SuiteBuilder.menuBookmarks() {
     automated(
-        id = "1.13-02",
-        title = "Folders, files and the open note are bookmarked in that order"
+        "1.13-02",
+        "Folders, files and the open note are bookmarked in that order"
     ) {
         bookmarkFour()
-        expectBookmarkOrder(names = listOf(WELCOME, "Recipes", PLATE, "Ideas"))
-        rightClickLowest(name = "Recipes")
-        expectText(text = "Remove bookmark")
-        press(key = Key.Escape)
+        expectBookmarkOrder(listOf(WELCOME, "Recipes", PLATE, "Ideas"))
+        rightClickLowest("Recipes")
+        expectText("Remove bookmark")
+        press(Key.Escape)
     }
 }
 
 private fun SuiteBuilder.bookmarksOpen() {
     automated(
-        id = "1.13-03",
-        title = "A bookmark opens its file with its folders open, and the header folds the list"
+        "1.13-03",
+        "A bookmark opens its file with its folders open, and the header folds the list"
     ) {
         bookmarkFour()
-        clickIcon(label = "Collapse all folders")
-        highest(name = PLATE).clickWhenStill()
+        clickIcon("Collapse all folders")
+        highest(PLATE).clickWhenStill()
 
-        expectText(text = "Image · 480 × 240", substring = true)
+        expectText("Image · 480 × 240", true)
 
-        expectText(text = "Weekly menu.pdf")
-        highest(name = "Recipes").clickWhenStill()
-        expectText(text = "3 files")
+        expectText("Weekly menu.pdf")
+        highest("Recipes").clickWhenStill()
+        expectText("3 files")
         // The plate shows twice in the sidebar, as a bookmark and in the tree; folded, only the tree's is left.
-        click(text = BOOKMARKS)
+        click(BOOKMARKS)
 
         ui.waitUntil(timeoutMillis = 10_000) {
             shownCount(name = PLATE) == 1
         }
 
-        click(text = BOOKMARKS)
+        click(BOOKMARKS)
 
         ui.waitUntil(timeoutMillis = 10_000) {
             shownCount(name = PLATE) == 2
@@ -102,26 +102,28 @@ private fun SuiteBuilder.bookmarksOpen() {
 
 private fun SuiteBuilder.bookmarksReorder() {
     automated(
-        id = "1.13-04",
-        title = "Bookmarks are reordered by dragging, per vault, kept after a relaunch"
+        "1.13-04",
+        "Bookmarks are reordered by dragging, per vault, kept after a relaunch"
     ) {
         bookmarkFour()
 
-        val welcomeTop = highest(name = WELCOME).fetchSemanticsNode().boundsInRoot.top
+        val welcomeTop = highest(WELCOME).fetchSemanticsNode().boundsInRoot.top
 
-        val ideas = highest(name = "Ideas")
+        val ideas = highest("Ideas")
 
-        val dy = welcomeTop - ideas.fetchSemanticsNode().boundsInRoot.center.y + DRAG_MARGIN
+        val dy = welcomeTop - ideas
+            .fetchSemanticsNode()
+            .boundsInRoot.center.y + DRAG_MARGIN
 
         ideas.performMouseInput {
-            moveTo(position = center)
+            moveTo(center)
             press()
 
-            repeat(times = DRAG_STEPS) {
+            repeat(DRAG_STEPS) {
                 moveBy(
-                    delta = Offset(
-                        x = 0f,
-                        y = dy / DRAG_STEPS
+                    Offset(
+                        0f,
+                        dy / DRAG_STEPS
                     )
                 )
             }
@@ -129,80 +131,80 @@ private fun SuiteBuilder.bookmarksReorder() {
             release()
         }
 
-        expectBookmarkOrder(names = listOf("Ideas", WELCOME, "Recipes", PLATE))
+        expectBookmarkOrder(listOf("Ideas", WELCOME, "Recipes", PLATE))
         relaunch()
-        expectBookmarkOrder(names = listOf("Ideas", WELCOME, "Recipes", PLATE))
+        expectBookmarkOrder(listOf("Ideas", WELCOME, "Recipes", PLATE))
         leaveVault()
 
-        openVault(name = "Work Obsidian", shownText = "Projects")
+        openVault("Work Obsidian", "Projects")
 
-        expectNoText(text = BOOKMARKS)
+        expectNoText(BOOKMARKS)
     }
 }
 
 private fun SuiteBuilder.bookmarksFollow() {
-    automated(id = "1.13-05", title = "Bookmarks follow renames and go with what is deleted") {
+    automated("1.13-05", "Bookmarks follow renames and go with what is deleted") {
         bookmarkFour()
 
-        rightClickLowest(name = "Recipes")
+        rightClickLowest("Recipes")
 
-        click(text = "Rename")
-        type(text = "Cooking")
-        press(key = Key.Enter)
-        expectBookmarkOrder(names = listOf(WELCOME, "Cooking", PLATE, "Ideas"))
-        clickInTree(text = WELCOME)
+        click("Rename")
+        type("Cooking")
+        press(Key.Enter)
+        expectBookmarkOrder(listOf(WELCOME, "Cooking", PLATE, "Ideas"))
+        clickInTree(WELCOME)
 
         titleField(name = WELCOME).apply {
             clickWhenStill()
-            performTextReplacement(text = "Start here")
+            performTextReplacement("Start here")
         }
 
-        titleField(name = "Start here").performKeyInput { pressKey(key = Key.Enter) }
+        titleField(name = "Start here").performKeyInput { pressKey(Key.Enter) }
 
-        expectBookmarkOrder(names = listOf("Start here", "Cooking", PLATE, "Ideas"))
+        expectBookmarkOrder(listOf("Start here", "Cooking", PLATE, "Ideas"))
 
         // The tree's menu, not the Delete key: after renaming, the key could still reach the title on a slow runner.
-        rightClickLowest(name = "Ideas")
+        rightClickLowest("Ideas")
 
-        clickLast(text = "Delete folder")
-        expectText(text = "Delete this folder?")
-        clickLast(text = "Delete folder")
+        clickLast("Delete folder")
+        expectText("Delete this folder?")
+        clickLast("Delete folder")
 
         ui.waitUntil(timeoutMillis = 10_000) {
             shownCount(name = "Ideas") == 0
         }
 
-        expectBookmarkOrder(names = listOf("Start here", "Cooking", PLATE))
+        expectBookmarkOrder(listOf("Start here", "Cooking", PLATE))
     }
 }
 
 private fun SuiteBuilder.missingBookmark() {
     automated(
-        id = "1.13-06",
-        title = "A bookmark of a deleted note is greyed out and can be removed"
+        "1.13-06",
+        "A bookmark of a deleted note is greyed out and can be removed"
     ) {
         openPlayground()
-        clickInTree(text = "Editor")
-        clickInTree(text = "Shared note")
-        clickIcon(label = "Bookmark this note")
-        expectText(text = BOOKMARKS)
-        relaunch { SmokeScenarios(smokeData = folders.data, scratch = folders.data).deleteNote() }
-        clickIcon(label = "Remove: it is no longer in the vault")
-        expectNoText(text = BOOKMARKS)
+        clickInTree("Editor")
+        clickInTree("Shared note")
+        clickIcon("Bookmark this note")
+        expectText(BOOKMARKS)
+        relaunch { SmokeScenarios(folders.data, folders.data).deleteNote() }
+        clickIcon("Remove: it is no longer in the vault")
+        expectNoText(BOOKMARKS)
     }
 }
 
 private fun SuiteBuilder.bookmarksStayOut() {
-    automated(id = "1.13-07", title = "Bookmarks write nothing into the vault") {
-        val before = snapshot(folder = folders.data.resolve(PLAYGROUND))
+    automated("1.13-07", "Bookmarks write nothing into the vault") {
+        val before = snapshot(folders.data.resolve(PLAYGROUND))
         bookmarkFour()
         relaunch()
-        expectText(text = BOOKMARKS)
-        val after = snapshot(folder = folders.data.resolve(PLAYGROUND))
+        expectText(BOOKMARKS)
+        val after = snapshot(folders.data.resolve(PLAYGROUND))
 
         if (after != before) {
             throw CaseFailure(
-                message = "expected the vault unchanged, ${after - before} changed"
+                "expected the vault unchanged, ${after - before} changed"
             )
         }
     }
@@ -211,21 +213,21 @@ private fun SuiteBuilder.bookmarksStayOut() {
 /** Opens the Playground Vault and bookmarks Welcome, Recipes, Arepas plate.png and Ideas, as 1.13-02 does. */
 private fun CaseScope.bookmarkFour() {
     openPlayground()
-    clickInTree(text = WELCOME)
-    clickIcon(label = "Bookmark this note")
-    bookmarkFromMenu(name = "Recipes")
-    clickInTree(text = "attachments")
-    bookmarkFromMenu(name = PLATE)
-    clickInTree(text = "Ideas")
+    clickInTree(WELCOME)
+    clickIcon("Bookmark this note")
+    bookmarkFromMenu("Recipes")
+    clickInTree("attachments")
+    bookmarkFromMenu(PLATE)
+    clickInTree("Ideas")
     // The shortcut bookmarks what is open: wait until the Ideas folder is, or it goes to the tab before.
-    expectText(text = "2 files")
-    pressInWindow(shortcut = Mod + Shift + Key.B)
-    expectBookmarkOrder(names = listOf(WELCOME, "Recipes", PLATE, "Ideas"))
+    expectText("2 files")
+    pressInWindow(Mod + Shift + Key.B)
+    expectBookmarkOrder(listOf(WELCOME, "Recipes", PLATE, "Ideas"))
 }
 
 private fun CaseScope.bookmarkFromMenu(name: String) {
-    rightClickLowest(name = name)
-    click(text = "Bookmark")
+    rightClickLowest(name)
+    click("Bookmark")
 }
 
 /** The bookmarks list sits above the tree, so a bookmark is the highest row showing its name, the tree's the lowest. */
@@ -253,11 +255,11 @@ private fun CaseScope.lowest(name: String): SemanticsNodeInteraction = shown(nam
 
 // The tree is drawn anew after a rename, so its rows can be gone for a moment: this waits until they are back.
 private fun CaseScope.shown(name: String): List<SemanticsNodeInteraction> {
-    expectText(text = name)
+    expectText(name)
     var rows = emptyList<SemanticsNodeInteraction>()
 
     ui.waitUntil(timeoutMillis = 10_000) {
-        rows = shownNow(name = name)
+        rows = shownNow(name)
         rows.isNotEmpty()
     }
 
@@ -269,22 +271,22 @@ private fun CaseScope.shown(name: String): List<SemanticsNodeInteraction> {
  * while the rest of the window changes: the same name in a tab or in Connections, which loads again after a rename,
  * moved the places and a row was looked for where none was left (1.13-05 failed that way on Linux and macOS).
  */
-private fun inSidebar(name: String): SemanticsMatcher =
-    hasText(text = name) and SemanticsMatcher(description = "in the sidebar") {
-        it.boundsInRoot.left < SIDEBAR_RIGHT
-    }
+private fun inSidebar(name: String): SemanticsMatcher = hasText(text = name) and SemanticsMatcher("in the sidebar") {
+    it.boundsInRoot.left < SIDEBAR_RIGHT
+}
 
 // No waiting inside: it runs within the waits of expectBookmarkOrder, which cannot hold other waits.
 private fun CaseScope.shownNow(name: String): List<SemanticsNodeInteraction> {
-    val nodes = ui.onAllNodes(matcher = inSidebar(name = name))
+    val nodes = ui.onAllNodes(inSidebar(name))
     val count = nodes.fetchSemanticsNodes().size
 
-    return (0 until count).map {
-        nodes[it]
-    }.filter { it.isShown() }
+    return (0 until count)
+        .map {
+            nodes[it]
+        }.filter { it.isShown() }
 }
 
-private fun CaseScope.shownCount(name: String): Int = shownNow(name = name).size
+private fun CaseScope.shownCount(name: String): Int = shownNow(name).size
 
 private fun CaseScope.expectBookmarkOrder(names: List<String>) {
     ui.waitUntil(timeoutMillis = 10_000) {
@@ -295,7 +297,7 @@ private fun CaseScope.expectBookmarkOrder(names: List<String>) {
             }
 
             tops.none { it == Float.MAX_VALUE } && tops == tops.sorted()
-        }.getOrDefault(defaultValue = false)
+        }.getOrDefault(false)
     }
 }
 

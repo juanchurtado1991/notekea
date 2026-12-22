@@ -55,7 +55,7 @@ fun NotekeaPropertyField(
     textColor: Color = Color.Unspecified,
     isValid: (String) -> Boolean = { true }
 ) {
-    var text by remember(value) { mutableStateOf(value = value) }
+    var text by remember(value) { mutableStateOf(value) }
 
     val interactions = remember { MutableInteractionSource() }
 
@@ -78,31 +78,30 @@ fun NotekeaPropertyField(
             text == value
 
     BasicTextField(
-        value = if (isShowingDisplay) displayValue else text,
-        onValueChange = {
+        if (isShowingDisplay) displayValue else text,
+        {
             if (!isShowingDisplay) text = it
         },
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .onFocusChanged {
                 if (!it.isFocused) commit()
-            }
-            .submitOrCancelOnKeys(
-                onSubmit = { focusManager.clearFocus() },
-                onCancel = cancel
+            }.submitOrCancelOnKeys(
+                { focusManager.clearFocus() },
+                cancel
             ),
         textStyle = MaterialTheme
             .typography
             .bodyMedium
-            .copy(color = textColor.takeOrElse { MaterialTheme.colorScheme.onSurface }),
+            .copy(textColor.takeOrElse { MaterialTheme.colorScheme.onSurface }),
         singleLine = true,
         interactionSource = interactions,
-        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { field ->
-            FieldFrame(isFocused = isFocused, isError = isError, interactions = interactions) {
+            FieldFrame(isFocused, isError, interactions) {
                 if (text.isEmpty() && placeholder != null) {
                     NotekeaMutedText(
-                        text = placeholder,
+                        placeholder,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -132,15 +131,14 @@ private fun FieldFrame(
     }
 
     Box(
-        modifier = Modifier
+        Modifier
             .border(
                 width = NotekeaDimensions.BorderWidth,
                 color = border,
                 shape = MaterialTheme.shapes.extraSmall
-            )
-            .padding(
-                horizontal = NotekeaDimensions.SpacingXs,
-                vertical = FIELD_VERTICAL_PADDING_DP.dp
+            ).padding(
+                NotekeaDimensions.SpacingXs,
+                FIELD_VERTICAL_PADDING_DP.dp
             )
     ) { content() }
 }
@@ -149,10 +147,10 @@ private fun FieldFrame(
 @Composable
 private fun NotekeaPropertyFieldPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaPropertyField(
-                value = PREVIEW_VALUE,
-                onCommit = {},
+                PREVIEW_VALUE,
+                {},
                 placeholder = PREVIEW_PLACEHOLDER
             )
         }
@@ -163,8 +161,8 @@ private fun NotekeaPropertyFieldPreview() {
 @Composable
 private fun NotekeaPropertyFieldEmptyPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaPropertyField(value = "", onCommit = {}, placeholder = PREVIEW_PLACEHOLDER)
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
+            NotekeaPropertyField("", {}, placeholder = PREVIEW_PLACEHOLDER)
         }
     }
 }

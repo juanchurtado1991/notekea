@@ -24,16 +24,16 @@ class WelcomeFirstLaunchScreenTest {
             var seen = emptyList<Boolean>()
 
             UiThread.run {
-                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                    NotekeaTheme(darkTheme = false) {
+                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                    NotekeaTheme(false) {
                         WelcomeContent(
-                            state = WelcomePreviewData.state().copy(recentVaults = recents),
-                            onIntent = {},
-                            openedVaultContent = { _, _ -> }
+                            WelcomePreviewData.state().copy(recentVaults = recents),
+                            {},
+                            { _, _ -> }
                         )
                     }
                 }.use { scene ->
-                    clock.settle(scene = scene)
+                    clock.settle(scene)
                     seen = listOf(FEATURE in scene.texts(), SAMPLE in scene.descriptions())
                 }
             }
@@ -42,8 +42,8 @@ class WelcomeFirstLaunchScreenTest {
         }
 
         assertEquals(
-            expected = listOf(listOf(true, true), listOf(false, false)),
-            actual = shown
+            listOf(listOf(true, true), listOf(false, false)),
+            shown
         )
     }
 

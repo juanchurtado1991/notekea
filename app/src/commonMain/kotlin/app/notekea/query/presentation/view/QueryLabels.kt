@@ -32,20 +32,33 @@ import org.jetbrains.compose.resources.stringResource
 /** How a person reads [condition]; a folder and a tag are just "is". */
 @Composable
 internal fun conditionLabel(condition: QueryCondition): String = when (condition) {
-    QueryCondition.IS, QueryCondition.IN_FOLDER, QueryCondition.HAS_TAG ->
-        stringResource(resource = Res.string.query_condition_is)
+    QueryCondition.IS, QueryCondition.IN_FOLDER, QueryCondition.HAS_TAG -> {
+        stringResource(Res.string.query_condition_is)
+    }
 
-    QueryCondition.CONTAINS -> stringResource(resource = Res.string.query_condition_contains)
+    QueryCondition.CONTAINS -> {
+        stringResource(Res.string.query_condition_contains)
+    }
 
-    QueryCondition.MORE_THAN -> stringResource(resource = Res.string.query_condition_more_than)
+    QueryCondition.MORE_THAN -> {
+        stringResource(Res.string.query_condition_more_than)
+    }
 
-    QueryCondition.LESS_THAN -> stringResource(resource = Res.string.query_condition_less_than)
+    QueryCondition.LESS_THAN -> {
+        stringResource(Res.string.query_condition_less_than)
+    }
 
-    QueryCondition.BEFORE -> stringResource(resource = Res.string.query_condition_before)
+    QueryCondition.BEFORE -> {
+        stringResource(Res.string.query_condition_before)
+    }
 
-    QueryCondition.AFTER -> stringResource(resource = Res.string.query_condition_after)
+    QueryCondition.AFTER -> {
+        stringResource(Res.string.query_condition_after)
+    }
 
-    QueryCondition.IS_EMPTY -> stringResource(resource = Res.string.query_condition_is_empty)
+    QueryCondition.IS_EMPTY -> {
+        stringResource(Res.string.query_condition_is_empty)
+    }
 }
 
 /** What a chip says about [filter]. */
@@ -61,7 +74,7 @@ internal fun filterLabel(filter: QueryFilter): String = when (filter.condition) 
     QueryCondition.HAS_TAG -> {
         stringResource(
             resource = Res.string.query_chip_tag,
-            MarkdownSyntax.tagNameOf(written = filter.value)
+            MarkdownSyntax.tagNameOf(filter.value)
         )
     }
 
@@ -69,7 +82,7 @@ internal fun filterLabel(filter: QueryFilter): String = when (filter.condition) 
         stringResource(
             resource = Res.string.query_chip_filter,
             filter.property,
-            conditionLabel(condition = filter.condition),
+            conditionLabel(filter.condition),
             filter.value
         ).trim()
     }
@@ -77,7 +90,7 @@ internal fun filterLabel(filter: QueryFilter): String = when (filter.condition) 
 
 @Composable
 internal fun noteCountLabel(count: Int): String = if (count == 1) {
-    stringResource(resource = Res.string.query_count_one)
+    stringResource(Res.string.query_count_one)
 } else {
     stringResource(resource = Res.string.query_count_many, count)
 }
@@ -117,19 +130,19 @@ internal fun invalidLabel(invalid: QueryParse.Invalid): String = when (invalid.p
 @Preview
 @Composable
 private fun conditionLabelPreview() {
-    NotekeaPreviewThemes { Text(text = conditionLabel(condition = QueryCondition.MORE_THAN)) }
+    NotekeaPreviewThemes { Text(conditionLabel(QueryCondition.MORE_THAN)) }
 }
 
 @Preview
 @Composable
 private fun filterLabelPreview() {
-    NotekeaPreviewThemes { Text(text = filterLabel(filter = QueryPreviewData.ratingFilter)) }
+    NotekeaPreviewThemes { Text(filterLabel(QueryPreviewData.ratingFilter)) }
 }
 
 @Preview
 @Composable
 private fun noteCountLabelPreview() {
-    NotekeaPreviewThemes { Text(text = noteCountLabel(count = 2)) }
+    NotekeaPreviewThemes { Text(noteCountLabel(2)) }
 }
 
 @Preview
@@ -137,8 +150,8 @@ private fun noteCountLabelPreview() {
 private fun invalidLabelPreview() {
     NotekeaPreviewThemes {
         Text(
-            text = invalidLabel(
-                invalid = QueryParse.Invalid(line = 2, problem = QueryProblem.MISSING_PART)
+            invalidLabel(
+                QueryParse.Invalid(2, QueryProblem.MISSING_PART)
             )
         )
     }

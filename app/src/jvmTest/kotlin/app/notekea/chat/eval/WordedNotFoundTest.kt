@@ -9,14 +9,14 @@ class WordedNotFoundTest {
     fun `a reply that says what was asked was not found in the notes is not found`() {
         assertEquals(
             // The code review of 2026-11-13: "No hay…", "There is no…" also begin answers, which cite.
-            expected = listOf(true, true, false, false, false, true),
-            actual = listOf(
-                WordedNotFound.isNotFound(text = "No dentist appointment was found in your notes or tasks."),
-                WordedNotFound.isNotFound(text = "No trips are mentioned in the notes."),
-                WordedNotFound.isNotFound(text = "No, the dough rests for five minutes [1]."),
-                WordedNotFound.isNotFound(text = "No hay azúcar en la lista de ingredientes [1]."),
-                WordedNotFound.isNotFound(text = "There is no sugar in the list of ingredients [2]."),
-                WordedNotFound.isNotFound(text = "No hay nada sobre el dentista en tus notas.")
+            listOf(true, true, false, false, false, true),
+            listOf(
+                WordedNotFound.isNotFound("No dentist appointment was found in your notes or tasks."),
+                WordedNotFound.isNotFound("No trips are mentioned in the notes."),
+                WordedNotFound.isNotFound("No, the dough rests for five minutes [1]."),
+                WordedNotFound.isNotFound("No hay azúcar en la lista de ingredientes [1]."),
+                WordedNotFound.isNotFound("There is no sugar in the list of ingredients [2]."),
+                WordedNotFound.isNotFound("No hay nada sobre el dentista en tus notas.")
             )
         )
     }
@@ -26,11 +26,11 @@ class WordedNotFoundTest {
     @Test
     fun `a reply that says the notes lack what was asked is not found`() {
         assertEquals(
-            expected = listOf(true, true, false),
-            actual = listOf(
-                WordedNotFound.isNotFound(text = "The notes do not contain the cost of a metro ride in Lisbon."),
-                WordedNotFound.isNotFound(text = "Las notas no mencionan el precio del metro de Lisboa."),
-                WordedNotFound.isNotFound(text = "The notes do not give a fare, but the trip budget is 940 USD [1].")
+            listOf(true, true, false),
+            listOf(
+                WordedNotFound.isNotFound("The notes do not contain the cost of a metro ride in Lisbon."),
+                WordedNotFound.isNotFound("Las notas no mencionan el precio del metro de Lisboa."),
+                WordedNotFound.isNotFound("The notes do not give a fare, but the trip budget is 940 USD [1].")
             )
         )
     }
@@ -39,16 +39,16 @@ class WordedNotFoundTest {
     @Test
     fun `a paraphrase is not found too`() {
         assertEquals(
-            expected = listOf(true, true, true, true, false, false),
-            actual = listOf(
-                WordedNotFound.isNotFound(text = "No se menciona en los extractos cuántos libros terminaste."),
-                WordedNotFound.isNotFound(text = "No se encontró información en los extractos sobre las recetas."),
-                WordedNotFound.isNotFound(text = "The excerpts do not mention the owner."),
+            listOf(true, true, true, true, false, false),
+            listOf(
+                WordedNotFound.isNotFound("No se menciona en los extractos cuántos libros terminaste."),
+                WordedNotFound.isNotFound("No se encontró información en los extractos sobre las recetas."),
+                WordedNotFound.isNotFound("The excerpts do not mention the owner."),
                 WordedNotFound.isNotFound(
-                    text = "No se puede determinar cuántos libros terminaste porque los fragmentos no lo indican [1]."
+                    "No se puede determinar cuántos libros terminaste porque los fragmentos no lo indican [1]."
                 ),
-                WordedNotFound.isNotFound(text = "Ningún proyecto está atrasado según los fragmentos [1]."),
-                WordedNotFound.isNotFound(text = "You wrote that the arepas need 2½ cups of water [1].")
+                WordedNotFound.isNotFound("Ningún proyecto está atrasado según los fragmentos [1]."),
+                WordedNotFound.isNotFound("You wrote that the arepas need 2½ cups of water [1].")
             )
         )
     }
@@ -56,9 +56,9 @@ class WordedNotFoundTest {
     @Test
     fun `a long reply that says the list does not tell is not found`() {
         assertEquals(
-            expected = true,
-            actual = WordedNotFound.isNotFound(
-                text = "No se puede determinar cuántos libros terminaste ni cuál te gustó más, ya que la lista solo " +
+            true,
+            WordedNotFound.isNotFound(
+                "No se puede determinar cuántos libros terminaste ni cuál te gustó más, ya que la lista solo " +
                     "muestra los títulos y su estado de completado, pero no incluye información sobre tus " +
                     "preferencias personales [1]."
             )

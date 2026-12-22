@@ -10,14 +10,14 @@ import kotlin.test.assertTrue
  * topic matched, and the one on what the chat can do left the web out. Asked so, the guide tells it does.
  */
 class HelpWebTopicTest {
-    private val guide = HelpGuide.of(markdown = File(GUIDE).readText())
+    private val guide = HelpGuide.of(File(GUIDE).readText())
 
     @Test
     fun `asked whether the chat searches the web, the guide's topics say it does`() {
-        val found = guide.about(question = "ok podes hacer busquedas en internet?")
+        val found = guide.about("ok podes hacer busquedas en internet?")
 
         assertTrue(
-            actual = found.any {
+            found.any {
                 "searches the web when" in it.text || it.title == "Search the web"
             }
         )

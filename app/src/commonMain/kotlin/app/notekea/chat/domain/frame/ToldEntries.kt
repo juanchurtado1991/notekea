@@ -23,10 +23,10 @@ internal object ToldEntries {
         if (entries.size < 2) return entries
 
         // In order, each keeps the entries it tells apart, or all of them: the month, then the code, the task writes.
-        val told = listOf(monthOf(task = task), codeOf(task = task))
-            .fold(initial = entries) { left, keeps -> narrowed(entries = left, keeps = keeps) }
+        val told = listOf(monthOf(task), codeOf(task))
+            .fold(entries) { left, keeps -> narrowed(left, keeps) }
 
-        return comingOf(task = task, entries = told, marked = marked, today = today)
+        return comingOf(task, told, marked, today)
     }
 
     // Whether an entry is dated in a month the task names. The month of a day the task writes by its word is the new
@@ -34,8 +34,8 @@ internal object ToldEntries {
     // "december session to 2026-12-12".
     private fun monthOf(task: String): (String) -> Boolean {
         val new = DatePhrases
-            .of(phrase = task, today = null)
-            ?.takeUnless { ISO.containsMatchIn(input = task) }
+            .of(task, null)
+            ?.takeUnless { ISO.containsMatchIn(task) }
             ?.month
 
         val months = DatePhrases.monthsOf(text = task) - setOfNotNull(new)
@@ -49,14 +49,14 @@ internal object ToldEntries {
 
     // Whether an entry writes a code of letters and digits the task writes: "the leak in 1A"; "5pm" is a time.
     private fun codeOf(task: String): (String) -> Boolean {
-        val untimed = task.replace(regex = TIME, replacement = " ")
+        val untimed = task.replace(TIME, " ")
 
         val codes = FrameWords.codesOf(text = untimed).filter { code ->
             code.any { it.isLetter() }
         }
 
         return { entry ->
-            val written = FrameWords.codesOf(text = entry)
+            val written = FrameWords.codesOf(entry)
 
             codes.any {
                 it in written
@@ -82,10 +82,10 @@ internal object ToldEntries {
         val open = entries.filterNot(::isTicked)
         if (open.size == 1 && !isDoneMarked) return open
 
-        val day = today?.let { DAY.find(input = it) } ?: return entries
+        val day = today?.let { DAY.find(it) } ?: return entries
         val (year, month, date) = day.destructured
 
-        val isNew = TIME.containsMatchIn(input = task) ||
+        val isNew = TIME.containsMatchIn(task) ||
             DatePhrases.of(
                 phrase = task,
                 today = CalendarDate(year.toInt(), month.toInt(), date.toInt())
@@ -105,19 +105,19 @@ internal object ToldEntries {
 
     // Those of [entries] that [keeps], when some are and some are not; else [entries].
     private fun narrowed(entries: List<String>, keeps: (String) -> Boolean): List<String> {
-        val kept = entries.filter(predicate = keeps)
+        val kept = entries.filter(keeps)
         val isTold = kept.isNotEmpty() && kept.size < entries.size
         return if (isTold) kept else entries
     }
 
-    private val ISO = Regex(pattern = "\\b\\d{4}-(\\d{2})-\\d{2}\\b")
-    private val DAY = Regex(pattern = "(\\d{4})-(\\d{2})-(\\d{2})")
+    private val ISO = Regex("\\b\\d{4}-(\\d{2})-\\d{2}\\b")
+    private val DAY = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
 
     // A time of day, on a 24-hour or a 12-hour clock: "17:00", "5pm", "10 a.m.".
     private val TIME = Regex(
-        pattern = "(?<![\\p{L}\\p{N}])\\d{1,2}(?::\\d{2})?\\s?[ap]\\.?m\\.?(?!\\p{L})|\\b\\d{1,2}:\\d{2}\\b",
-        option = RegexOption.IGNORE_CASE
+        "(?<![\\p{L}\\p{N}])\\d{1,2}(?::\\d{2})?\\s?[ap]\\.?m\\.?(?!\\p{L})|\\b\\d{1,2}:\\d{2}\\b",
+        RegexOption.IGNORE_CASE
     )
 
-    private fun isTicked(entry: String): Boolean = LineMarks.of(line = entry).isDone
+    private fun isTicked(entry: String): Boolean = LineMarks.of(entry).isDone
 }

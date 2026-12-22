@@ -24,20 +24,20 @@ private const val STUDY_WIDTH_DP = 360
 /** A study card's options: click one to see it marked right or wrong. */
 @Composable
 internal fun StudySection() {
-    Text(text = STUDY_TITLE, style = MaterialTheme.typography.titleMedium)
+    Text(STUDY_TITLE, style = MaterialTheme.typography.titleMedium)
 
-    var chosen by remember { mutableStateOf<Int?>(value = null) }
+    var chosen by remember { mutableStateOf<Int?>(null) }
 
     Column(
-        modifier = Modifier.width(width = STUDY_WIDTH_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Modifier.width(STUDY_WIDTH_DP.dp),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         STUDY_OPTIONS.forEachIndexed { index, option ->
             NotekeaChoiceRow(
-                letter = "${'A' + index}",
-                text = option,
-                state = ChoiceState.of(index = index, correct = STUDY_CORRECT, chosen = chosen),
-                onClick = { chosen = index }
+                "${'A' + index}",
+                option,
+                ChoiceState.of(index, STUDY_CORRECT, chosen),
+                { chosen = index }
             )
         }
     }

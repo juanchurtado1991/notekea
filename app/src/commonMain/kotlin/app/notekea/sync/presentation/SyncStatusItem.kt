@@ -31,45 +31,45 @@ import org.jetbrains.compose.resources.stringResource
 fun SyncStatusItem(status: SyncStatus, onClick: () -> Unit) {
     if (status == SyncStatus.NotConfigured) return
 
-    val (icon, isProblem) = lookOf(status = status)
+    val (icon, isProblem) = lookOf(status)
 
     // While it syncs a ring turns in the icon's place: work shows as work.
     val isSyncing = status == SyncStatus.Syncing
 
     NotekeaStatusLabel(
-        text = textOf(status = status),
+        textOf(status),
         icon = icon.takeUnless { isSyncing },
         iconTint = if (isProblem) MaterialTheme.colorScheme.error else null,
-        tooltip = stringResource(resource = Res.string.sync_status_tooltip),
+        tooltip = stringResource(Res.string.sync_status_tooltip),
         onClick = onClick,
-        leading = if (isSyncing) ({ NotekeaStatusRing(fraction = null) }) else null
+        leading = if (isSyncing) ({ NotekeaStatusRing(null) }) else null
     )
 }
 
 @Composable
 private fun textOf(status: SyncStatus): String = when (status) {
     SyncStatus.NotConfigured, SyncStatus.UpToDate -> {
-        stringResource(resource = Res.string.sync_status_up_to_date)
+        stringResource(Res.string.sync_status_up_to_date)
     }
 
     SyncStatus.Syncing -> {
-        stringResource(resource = Res.string.sync_status_syncing)
+        stringResource(Res.string.sync_status_syncing)
     }
 
     SyncStatus.Offline -> {
-        stringResource(resource = Res.string.sync_status_offline)
+        stringResource(Res.string.sync_status_offline)
     }
 
     SyncStatus.AuthFailed -> {
-        stringResource(resource = Res.string.sync_status_auth)
+        stringResource(Res.string.sync_status_auth)
     }
 
     is SyncStatus.Failed -> {
-        stringResource(resource = Res.string.sync_status_failed)
+        stringResource(Res.string.sync_status_failed)
     }
 
     is SyncStatus.Interrupted -> {
-        stringResource(resource = Res.string.sync_status_interrupted)
+        stringResource(Res.string.sync_status_interrupted)
     }
 
     is SyncStatus.Pending -> {
@@ -90,18 +90,29 @@ private fun textOf(status: SyncStatus): String = when (status) {
 }
 
 private fun lookOf(status: SyncStatus): Pair<ImageVector, Boolean> = when (status) {
-    SyncStatus.NotConfigured, SyncStatus.UpToDate -> NotekeaIcons.SyncUpToDate to false
+    SyncStatus.NotConfigured, SyncStatus.UpToDate -> {
+        NotekeaIcons.SyncUpToDate to false
+    }
 
-    SyncStatus.Syncing -> NotekeaIcons.Syncing to false
+    SyncStatus.Syncing -> {
+        NotekeaIcons.Syncing to false
+    }
 
-    is SyncStatus.Pending -> NotekeaIcons.SyncPending to false
+    is SyncStatus.Pending -> {
+        NotekeaIcons.SyncPending to false
+    }
 
-    SyncStatus.Offline -> NotekeaIcons.SyncOffline to false
+    SyncStatus.Offline -> {
+        NotekeaIcons.SyncOffline to false
+    }
 
-    SyncStatus.AuthFailed, is SyncStatus.Failed, is SyncStatus.Interrupted ->
+    SyncStatus.AuthFailed, is SyncStatus.Failed, is SyncStatus.Interrupted -> {
         NotekeaIcons.SyncProblem to true
+    }
 
-    is SyncStatus.Conflict -> NotekeaIcons.SyncConflict to true
+    is SyncStatus.Conflict -> {
+        NotekeaIcons.SyncConflict to true
+    }
 }
 
 @Preview
@@ -109,8 +120,8 @@ private fun lookOf(status: SyncStatus): Pair<ImageVector, Boolean> = when (statu
 private fun SyncStatusItemPreview() {
     NotekeaPreviewThemes {
         SyncStatusItem(
-            status = SyncStatus.Conflict(notes = listOf(RelativePath(value = "Plan.md"))),
-            onClick = {}
+            SyncStatus.Conflict(listOf(RelativePath("Plan.md"))),
+            {}
         )
     }
 }

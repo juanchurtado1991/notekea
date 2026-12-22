@@ -44,22 +44,22 @@ internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: Scr
             it >= LEADING_ITEMS + page.items.count
         }
 
-        page.showCursor(margin = margin)
+        page.showCursor(margin)
 
         // A place just selected is the one shown, and the place remembered must not pull the list back.
         if (!state.isRevealing) {
-            val place = memory?.of(path = path) ?: ScrollMemory.Place()
-            list.scrollToItem(index = place.item, scrollOffset = place.offset)
+            val place = memory?.of(path) ?: ScrollMemory.Place()
+            list.scrollToItem(place.item, place.offset)
         }
 
         launch {
             snapshotFlow { page.items.window.first }.drop(count = 1).collect {
-                page.showCursor(margin = margin)
+                page.showCursor(margin)
             }
         }
 
         if (memory != null) {
-            snapshotFlow { page.place() }.collect { memory.keep(path = path, place = it) }
+            snapshotFlow { page.place() }.collect { memory.keep(path, it) }
         }
     }
 }
@@ -71,7 +71,7 @@ internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: Scr
 @Composable
 internal fun FollowWindow(page: EditorPageState) {
     val items = page.items
-    val last = remember(page) { mutableStateOf(value = items) }
+    val last = remember(page) { mutableStateOf(items) }
 
     SideEffect {
         val before = last.value
@@ -80,7 +80,7 @@ internal fun FollowWindow(page: EditorPageState) {
         val list = page.listState
         val block = before.window.first
 
-        val isFieldFirst = before.isWindow(item = list.firstVisibleItemIndex - LEADING_ITEMS)
+        val isFieldFirst = before.isWindow(list.firstVisibleItemIndex - LEADING_ITEMS)
 
         val isFieldMoved =
             isFieldFirst &&
@@ -89,8 +89,8 @@ internal fun FollowWindow(page: EditorPageState) {
 
         if (isFieldMoved) {
             list.requestScrollToItem(
-                index = LEADING_ITEMS + items.itemOf(block = block),
-                scrollOffset = list.firstVisibleItemScrollOffset
+                LEADING_ITEMS + items.itemOf(block),
+                list.firstVisibleItemScrollOffset
             )
         }
     }
@@ -104,16 +104,16 @@ internal fun FollowWindow(page: EditorPageState) {
 @Composable
 internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: OutlineTracker) {
     val margin = with(LocalDensity.current) { HEADING_MARGIN_DP.dp.toPx() }
-    val currentState = rememberUpdatedState(newValue = state)
-    val revealed = remember(page) { mutableStateOf<Pair<Int, ScrollMemory.Place>?>(value = null) }
+    val currentState = rememberUpdatedState(state)
+    val revealed = remember(page) { mutableStateOf<Pair<Int, ScrollMemory.Place>?>(null) }
 
     LaunchedEffect(tracker, page) {
         tracker.onReveal { heading ->
             if (heading.offset > page.buffer.text.length) return@onReveal
 
             page.show(
-                offset = heading.offset,
-                top = page.toolbarHeight + margin
+                heading.offset,
+                page.toolbarHeight + margin
             )
 
             revealed.value = currentState.value.outline.indexOf(element = heading) to page.place()
@@ -128,11 +128,10 @@ internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: O
                 .value
                 ?.takeIf {
                     it.second == page.place() && it.first in outline.indices
-                }
-                ?.first
+                }?.first
                 ?: page.headingAt(
-                    outline = outline,
-                    line = page.toolbarHeight + margin + 1
+                    outline,
+                    page.toolbarHeight + margin + 1
                 )
         }.collect { tracker.current = it }
     }
@@ -145,18 +144,18 @@ internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: O
 @Composable
 internal fun FollowMatch(page: EditorPageState, find: FindState?) {
     val margin = with(LocalDensity.current) { MATCH_SCROLL_MARGIN_DP.dp.toPx() }
-    val match = find?.current?.let { find.matches.getOrNull(index = it) }
+    val match = find?.current?.let { find.matches.getOrNull(it) }
     val isAnimated = !LocalReduceMotion.current
 
     LaunchedEffect(page, match) {
         if (match == null || match.first > page.buffer.text.length) return@LaunchedEffect
-        page.show(offset = match.first, top = margin, isAnimated = isAnimated)
+        page.show(match.first, margin, isAnimated)
     }
 }
 
 private fun EditorPageState.place(): ScrollMemory.Place = ScrollMemory.Place(
-    item = listState.firstVisibleItemIndex,
-    offset = listState.firstVisibleItemScrollOffset
+    listState.firstVisibleItemIndex,
+    listState.firstVisibleItemScrollOffset
 )
 
 /**
@@ -176,28 +175,28 @@ private fun EditorPageState.seen(top: Float = 0f): List<LazyListItemInfo> {
 
 /** Scrolls so the character at [offset] of the note is [top] pixels below the top of the list. */
 private suspend fun EditorPageState.show(offset: Int, top: Float, isAnimated: Boolean = false) {
-    val item = items.itemOf(block = items.blocks.at(offset = offset))
+    val item = items.itemOf(items.blocks.at(offset))
     val index = LEADING_ITEMS + item
     val padding = listState.layoutInfo.beforeContentPadding
 
     // The text field out of view has no layout to tell where its lines are: it is brought in first.
-    val isFieldOutOfView = items.isWindow(item = item) && currentLayout() == null
+    val isFieldOutOfView = items.isWindow(item) && currentLayout() == null
 
     if (isFieldOutOfView) {
         listState.scrollToItem(
-            index = index,
-            scrollOffset = (padding - top).roundToInt()
+            index,
+            (padding - top).roundToInt()
         )
     }
 
-    val inItem = topIn(item = item, offset = offset)
+    val inItem = topIn(item, offset)
 
     val scrollOffset = (inItem + padding - top).roundToInt()
 
     if (isAnimated) {
-        listState.animateScrollToItem(index = index, scrollOffset = scrollOffset)
+        listState.animateScrollToItem(index, scrollOffset)
     } else {
-        listState.scrollToItem(index = index, scrollOffset = scrollOffset)
+        listState.scrollToItem(index, scrollOffset)
     }
 }
 
@@ -211,7 +210,7 @@ private suspend fun EditorPageState.showCursor(margin: Float) {
 
     val window = items.window
     val index = LEADING_ITEMS + window.first
-    val seen = seen(top = toolbarHeight)
+    val seen = seen(toolbarHeight)
 
     if (seen.any { it.index == index }) return
 
@@ -220,13 +219,13 @@ private suspend fun EditorPageState.showCursor(margin: Float) {
         val offset = info.beforeContentPadding - info.viewportSize.height + margin
 
         listState.scrollToItem(
-            index = index,
-            scrollOffset = offset.roundToInt()
+            index,
+            offset.roundToInt()
         )
     } else {
         show(
-            offset = buffer.selection.start,
-            top = toolbarHeight + margin
+            buffer.selection.start,
+            toolbarHeight + margin
         )
     }
 }
@@ -240,37 +239,36 @@ private fun EditorPageState.headingAt(outline: List<OutlineHeading>, line: Float
     val padding = listState.layoutInfo.beforeContentPadding
     val seen = seen()
 
-    val above = seen.lastOrNull {
-        it.offset + padding <= line
-    }?.let { info ->
-        val item = info.index - LEADING_ITEMS
+    val above = seen
+        .lastOrNull {
+            it.offset + padding <= line
+        }?.let { info ->
+            val item = info.index - LEADING_ITEMS
 
-        val limit = if (items.isWindow(item = item)) {
-            val inField = currentLayout()?.let {
-                val lineIndex = it.getLineForVerticalPosition(
-                    vertical = line - info.offset - padding
-                )
+            val limit = if (items.isWindow(item)) {
+                val inField = currentLayout()?.let {
+                    val lineIndex = it.getLineForVerticalPosition(
+                        line - info.offset - padding
+                    )
 
-                it.getLineEnd(lineIndex = lineIndex)
+                    it.getLineEnd(lineIndex)
+                }
+
+                inField?.let { shown.toNote(it) } ?: shown.window.min
+            } else {
+                items.blocks.end(index = items.blockOf(item)) - 1
             }
 
-            inField?.let { shown.toNote(offset = it) } ?: shown.window.min
-        } else {
-            items.blocks.end(index = items.blockOf(item = item)) - 1
+            outline.indexOfLast { it.offset <= limit }
         }
-
-        outline.indexOfLast { it.offset <= limit }
-    }
 
     return above?.takeIf { it >= 0 }
         ?: outline
             .firstOrNull()
             ?.takeIf { first ->
-                val item =
-                    LEADING_ITEMS + items.itemOf(block = items.blocks.at(offset = first.offset))
+                val item = LEADING_ITEMS + items.itemOf(items.blocks.at(first.offset))
 
                 first.offset <= buffer.text.length && seen.any { it.index == item }
-            }
-            ?.let { 0 }
+            }?.let { 0 }
         ?: OutlineTracker.NONE
 }

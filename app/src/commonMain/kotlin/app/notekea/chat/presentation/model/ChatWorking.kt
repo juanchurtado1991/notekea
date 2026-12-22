@@ -30,8 +30,8 @@ fun ChatState.withPlace(): ChatState = copy(isPlaceShared = true)
 
 /** The state after an intent of where the person is: moving, adding the place's chip or removing a chip. */
 fun ChatState.working(intent: ChatIntent): ChatState = when (intent) {
-    is ChatIntent.OnWorkChange -> at(working = intent.working)
-    is ChatIntent.OnWorkRemove -> without(part = intent.part)
+    is ChatIntent.OnWorkChange -> at(intent.working)
+    is ChatIntent.OnWorkRemove -> without(intent.part)
     ChatIntent.OnWorkShare -> withPlace()
     else -> this
 }

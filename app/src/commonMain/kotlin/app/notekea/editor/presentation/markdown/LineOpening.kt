@@ -17,11 +17,11 @@ internal data class LineOpening(
 
     /** Its place in a text where the line starts [offset] characters in. */
     fun mark(offset: Int): LineMark = LineMark(
-        start = offset,
-        quoteEnd = offset + quoteLength,
-        end = offset + length,
-        isHeading = headingLevel != null,
-        callout = callout
+        offset,
+        offset + quoteLength,
+        offset + length,
+        headingLevel != null,
+        callout
     )
 
     /** How the line looks for its opening: a heading's size, a callout's title, its muted marks. */
@@ -29,29 +29,29 @@ internal data class LineOpening(
         if (headingLevel != null) {
             return listOf(
                 HighlightSpan(
-                    kind = HighlightKind.HEADINGS[headingLevel - 1],
-                    start = offset,
-                    end = offset + line.length
+                    HighlightKind.HEADINGS[headingLevel - 1],
+                    offset,
+                    offset + line.length
                 ),
                 HighlightSpan(
-                    kind = HighlightKind.SYNTAX,
-                    start = offset,
-                    end = offset + length
+                    HighlightKind.SYNTAX,
+                    offset,
+                    offset + length
                 )
             )
         }
 
         val mark = HighlightSpan(
-            kind = HighlightKind.MARKER,
-            start = offset,
-            end = offset + length
+            HighlightKind.MARKER,
+            offset,
+            offset + length
         )
 
         val title = callout?.let {
             HighlightSpan(
-                kind = HighlightKind.CALLOUT_TITLE,
-                start = offset + length,
-                end = offset + line.length
+                HighlightKind.CALLOUT_TITLE,
+                offset + length,
+                offset + line.length
             )
         }
 
@@ -64,35 +64,41 @@ internal data class LineOpening(
          * only on its quote's first line ([isInQuote] false).
          */
         fun of(line: String, isCode: Boolean, isInQuote: Boolean): LineOpening? {
-            val quote = MarkdownSyntax.QUOTE_MARKS.find(input = line)?.value.orEmpty()
-            val rest = line.substring(startIndex = quote.length)
+            val quote = MarkdownSyntax.QUOTE_MARKS
+                .find(line)
+                ?.value
+                .orEmpty()
+            val rest = line.substring(quote.length)
 
             if (isCode) {
                 return quote.takeIf { it.isNotEmpty() }?.let {
-                    LineOpening(length = it.length, quoteLength = it.length)
+                    LineOpening(it.length, it.length)
                 }
             }
 
-            val heading = MarkdownSyntax.HEADING.find(input = line)
+            val heading = MarkdownSyntax.HEADING.find(line)
 
             if (heading != null) {
                 return LineOpening(
-                    length = heading.groups[2]?.range?.first ?: line.length,
+                    heading.groups[2]?.range?.first ?: line.length,
                     headingLevel = heading.groupValues[1].length
                 )
             }
 
-            val callout = MarkdownSyntax.CALLOUT_OPENING.find(input = rest)?.takeIf {
+            val callout = MarkdownSyntax.CALLOUT_OPENING.find(rest)?.takeIf {
                 quote.isNotEmpty() && !isInQuote
             }
 
-            val list = MarkdownSyntax.LIST_ITEM.find(input = rest)?.value.orEmpty()
+            val list = MarkdownSyntax.LIST_ITEM
+                .find(rest)
+                ?.value
+                .orEmpty()
             val length = quote.length + (callout?.value ?: list).length
 
             return LineOpening(
                 length = length,
                 quoteLength = quote.length,
-                callout = callout?.groupValues?.get(index = 1)
+                callout = callout?.groupValues?.get(1)
             ).takeIf { length > 0 }
         }
     }

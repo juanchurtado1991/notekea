@@ -30,7 +30,7 @@ internal class JsonFence {
         held.clear()
 
         return if (isOpen) {
-            MarkdownBlocks.withoutClosingFence(text = left)
+            MarkdownBlocks.withoutClosingFence(left)
         } else {
             left.trim()
         }
@@ -40,26 +40,26 @@ internal class JsonFence {
     // a thought before it is whole and dropped, as a reply may begin with an empty thought.
     private fun opened(): Boolean {
         val written = held.trimStart()
-        val isThought = written.startsWith(prefix = THOUGHT) || THOUGHT.startsWith(prefix = written)
-        val thoughtEnd = written.indexOf(string = THOUGHT_END)
+        val isThought = written.startsWith(THOUGHT) || THOUGHT.startsWith(written)
+        val thoughtEnd = written.indexOf(THOUGHT_END)
 
         if (isThought && thoughtEnd < 0) return false
 
         val start = if (isThought) {
-            written.substring(startIndex = thoughtEnd + THOUGHT_END.length).trimStart()
+            written.substring(thoughtEnd + THOUGHT_END.length).trimStart()
         } else {
             written
         }
 
-        val isFenced = MarkdownBlocks.opensFence(text = start)
-        val line = start.indexOf(char = '\n')
+        val isFenced = MarkdownBlocks.opensFence(start)
+        val line = start.indexOf('\n')
         val isFirstLineCut = isFenced && line < 0
-        val isUnsettled = MarkdownBlocks.mayBecomeFence(text = start) || isFirstLineCut
+        val isUnsettled = MarkdownBlocks.mayBecomeFence(start) || isFirstLineCut
 
         if (isUnsettled) return false
 
         held.clear()
-        held.append(if (isFenced) start.substring(startIndex = line + 1) else start)
+        held.append(if (isFenced) start.substring(line + 1) else start)
         isOpen = true
 
         return true

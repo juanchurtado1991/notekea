@@ -7,58 +7,58 @@ import kotlin.test.assertTrue
 
 class BlockItemsTest {
     private val text = "one\n\ntwo\n\nthree\n\nfour\n\nfive"
-    private val blocks = NoteBlocks.of(text = text)
+    private val blocks = NoteBlocks.of(text)
 
     @Test
     fun `the blocks of the window share one item`() {
         val items = BlockItems(
-            blocks = blocks,
-            window = 1..3
+            blocks,
+            1..3
         )
 
-        assertEquals(expected = 3, actual = items.count)
+        assertEquals(3, items.count)
 
-        assertTrue(actual = items.isWindow(item = 1))
+        assertTrue(items.isWindow(1))
 
         assertEquals(
-            expected = listOf(0, 1, 4),
-            actual = (0 until 3).map { items.blockOf(item = it) }
+            listOf(0, 1, 4),
+            (0 until 3).map { items.blockOf(it) }
         )
 
         assertEquals(
-            expected = listOf(0, 1, 1, 1, 2),
-            actual = (0 until 5).map { items.itemOf(block = it) }
+            listOf(0, 1, 1, 1, 2),
+            (0 until 5).map { items.itemOf(it) }
         )
     }
 
     @Test
     fun `the window shows its blocks without the line break ending the last blank line`() {
         val items = BlockItems(
-            blocks = blocks,
-            window = 1..2
+            blocks,
+            1..2
         )
 
         assertEquals(
-            expected = "two\n\nthree\n",
-            actual = text.substring(startIndex = items.shown.min, endIndex = items.shown.max)
+            "two\n\nthree\n",
+            text.substring(items.shown.min, items.shown.max)
         )
     }
 
     @Test
     fun `a block's text leaves out the line break ending its blank line, but the last block has none`() {
         val items = BlockItems(
-            blocks = blocks,
-            window = 0..0
+            blocks,
+            0..0
         )
 
         assertEquals(
-            expected = "one\n",
-            actual = items.textOf(text = text, block = 0)
+            "one\n",
+            items.textOf(text, 0)
         )
 
         assertEquals(
-            expected = "five",
-            actual = items.textOf(text = text, block = 4)
+            "five",
+            items.textOf(text, 4)
         )
     }
 }

@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.com.intellij.lang.ASTNode
  * `actual` declarations are skipped because their signature is dictated by another declaration.
  * No autocorrect: reordering parameters would break positional call sites.
  */
-class ParameterOrderRule : NotekeaRule(id = RULE_ID) {
+class ParameterOrderRule : NotekeaRule(RULE_ID) {
     private val checkedOwners = setOf(
         FUN,
         PRIMARY_CONSTRUCTOR,
@@ -39,15 +39,15 @@ class ParameterOrderRule : NotekeaRule(id = RULE_ID) {
         val owner = node.treeParent
         val isCheckedParameterList = node.elementType == VALUE_PARAMETER_LIST &&
             owner?.elementType in checkedOwners &&
-            !hasFixedSignature(owner = owner)
+            !hasFixedSignature(owner)
         if (!isCheckedParameterList) return
         val parameters = node.getChildren(null).filter { it.elementType == VALUE_PARAMETER }
         val isTrailingLambda =
-            parameters.lastOrNull()?.let { isFunctionTyped(parameter = it) } == true
-        val checkedParameters = if (isTrailingLambda) parameters.dropLast(n = 1) else parameters
+            parameters.lastOrNull()?.let { isFunctionTyped(it) } == true
+        val checkedParameters = if (isTrailingLambda) parameters.dropLast(1) else parameters
         var highestKind = ParameterKind.MANDATORY
         checkedParameters.forEach { parameter ->
-            val kind = kindOf(parameter = parameter)
+            val kind = kindOf(parameter)
             if (kind < highestKind) {
                 emit(parameter.startOffset, ERROR_MESSAGE, false)
             } else {

@@ -15,37 +15,42 @@ import org.jetbrains.compose.desktop.application.tasks.AbstractSuggestModulesTas
 fun JvmApplication.notekeaDesktopApp(project: Project) {
     // Package the toolchain's JDK, not the one that runs Gradle, so the installers ship the JDK the app is built and
     // tested on.
-    javaHome = project.extensions.getByType<JavaToolchainService>()
+    javaHome = project.extensions
+        .getByType<JavaToolchainService>()
         .launcherFor {
-            languageVersion.set(JavaLanguageVersion.of(NotekeaVersions.jdk(project = project)))
-        }
-        .get().metadata.installationPath.asFile.absolutePath
+            languageVersion.set(JavaLanguageVersion.of(NotekeaVersions.jdk(project)))
+        }.get()
+        .metadata.installationPath.asFile.absolutePath
     // Skiko and java-llama.cpp load native libraries; without this the JVM warns on every launch.
     jvmArgs += "--enable-native-access=ALL-UNNAMED"
     jvmArgs += memoryJvmArgs()
-    jvmArgs += "-Dnotekea.version=${NotekeaVersions.displayVersion(project = project)}"
+    jvmArgs += "-Dnotekea.version=${NotekeaVersions.displayVersion(project)}"
     jvmArgs += VideoPlayerNatives.LIBRARY_PATH
     nativeDistributions {
         // The embedding model goes with the app, read from compose.application.resources.dir.
         appResourcesRootDir.set(project.layout.buildDirectory.dir("app-resources"))
         targetFormats(TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
-        packageVersion = NotekeaVersions.packageVersion(project = project)
+        packageVersion = NotekeaVersions.packageVersion(project)
         // The JDK modules the installers keep (gradle.properties).
         modules(
-            *project.providers.gradleProperty(
-                "notekea.runtimeModules"
-            ).get().split(",").toTypedArray()
+            *project.providers
+                .gradleProperty(
+                    "notekea.runtimeModules"
+                ).get()
+                .split(",")
+                .toTypedArray()
         )
     }
     val modelResources = EmbeddingModel.appResources(project)
     val videoNatives = VideoPlayerNatives.appResources(
-        project = project,
-        classpath = if (project.name == "app") "jvmRuntimeClasspath" else "runtimeClasspath"
+        project,
+        if (project.name == "app") "jvmRuntimeClasspath" else "runtimeClasspath"
     )
-    project.tasks.matching {
-        it.name == "prepareAppResources"
-    }.configureEach { dependsOn(modelResources, videoNatives) }
-    registerRuntimeCheck(project = project)
+    project.tasks
+        .matching {
+            it.name == "prepareAppResources"
+        }.configureEach { dependsOn(modelResources, videoNatives) }
+    registerRuntimeCheck(project)
 }
 
 /**

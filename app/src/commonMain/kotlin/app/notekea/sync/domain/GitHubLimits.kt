@@ -23,5 +23,5 @@ object GitHubLimits {
     fun isOver(url: String, bytes: Long?): Boolean =
         bytes != null &&
             bytes > REPOSITORY_BYTES &&
-            isGitHub(url = url.trim())
+            isGitHub(url.trim())
 }

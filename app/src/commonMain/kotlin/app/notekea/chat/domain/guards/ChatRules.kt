@@ -117,14 +117,14 @@ internal object ChatRules {
         members: ConditionMembers,
         unanswered: UnansweredPages
     ): TurnRules = TurnRules(
-        rules = questions + proposals + web + meant + written + looked(otherTargets, members),
-        reads = readsFirst(unanswered = unanswered)
+        questions + proposals + web + meant + written + looked(otherTargets, members),
+        readsFirst(unanswered)
     )
 
     // A conclusion from text not read whole has the note read first; an answer that nothing found answers, the next
     // page the turn may read.
     private fun readsFirst(unanswered: UnansweredPages): List<ReadsFirst> = listOf(
-        ReadsFirst { call, state -> UnreadConclusion.readOf(call = call, state = state) },
+        ReadsFirst { call, state -> UnreadConclusion.readOf(call, state) },
         unanswered
     )
 

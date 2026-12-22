@@ -6,88 +6,88 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindPanaderiaAsks {
     val all = listOf(
         ask(
-            task = "ya pagaron la factura pendiente de Quispe, márcala como pagada",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Julio", "Marleny")
+            "ya pagaron la factura pendiente de Quispe, márcala como pagada",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Julio", "Marleny")
         ),
         ask(
-            task = "cambia el turno del sábado de Luis a la tarde",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Condori", "Apaza")
+            "cambia el turno del sábado de Luis a la tarde",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Condori", "Apaza")
         ),
         ask(
-            task = "cancela el pedido de Valle Sur",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("mantequilla", "azúcar")
+            "cancela el pedido de Valle Sur",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("mantequilla", "azúcar")
         ),
         ask(
-            task = "pasa la cita del sábado con Saúl a las 11",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("horno", "amasadora")
+            "pasa la cita del sábado con Saúl a las 11",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("horno", "amasadora")
         ),
         ask(
-            task = "en Presupuesto ponle status aprobado",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("insumos", "planilla")
+            "en Presupuesto ponle status aprobado",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("insumos", "planilla")
         ),
         ask(
-            task = "agrega a Pendientes: revisar todo el lunes",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Pedidos", "Clientes")
+            "agrega a Pendientes: revisar todo el lunes",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Pedidos", "Clientes")
         ),
         ask(
-            task = "a Quispe súbele el crédito a 45 días",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Julio", "Marleny")
+            "a Quispe súbele el crédito a 45 días",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Julio", "Marleny")
         ),
         ask(
-            task = "adelanta el pedido pendiente al jueves",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("harina", "azúcar")
+            "adelanta el pedido pendiente al jueves",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("harina", "azúcar")
         ),
         ask(
-            task = "corrige el monto de la factura del Hostal Los Tunales a 480",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("512", "448")
+            "corrige el monto de la factura del Hostal Los Tunales a 480",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("512", "448")
         ),
         change(
-            task = "Marleny ya me pagó su factura pendiente, márcala como pagada",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("0233", "pagada")
+            "Marleny ya me pagó su factura pendiente, márcala como pagada",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("0233", "pagada")
         ),
         change(
-            task = "pasa la entrega de la mantequilla al viernes",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("P-119", "mantequilla")
+            "pasa la entrega de la mantequilla al viernes",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("P-119", "mantequilla")
         ),
         answer(
-            task = "cuánto suma el presupuesto de insumos de noviembre?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "cuánto suma el presupuesto de insumos de noviembre?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("9210")
         ),
         change(
-            task = "en los pendientes de clientes agrega: cotizar 50 panetones para Julio Quispe",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Clientes", "cotizar 50 panetones")
+            "en los pendientes de clientes agrega: cotizar 50 panetones para Julio Quispe",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Clientes", "cotizar 50 panetones")
         ),
         answer(
-            task = "qué día descansa Luis el repartidor?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("martes")
+            "qué día descansa Luis el repartidor?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("martes")
         )
     )
 }

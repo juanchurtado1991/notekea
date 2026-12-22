@@ -13,8 +13,8 @@ import kotlin.test.assertEquals
  */
 class UnaskedDueTest {
     private val task = PlannedStep(
-        kind = ActionKind.ADD_TASK,
-        fields = mapOf(
+        ActionKind.ADD_TASK,
+        mapOf(
             ActionField.NOTE to "Meetings/1-1",
             ActionField.TEXT to "Ask about the demo video",
             ActionField.DUE to "2026-12-13"
@@ -26,8 +26,8 @@ class UnaskedDueTest {
     @Test
     fun `a due day the request never names is left out, one it names is kept`() {
         assertEquals(
-            expected = listOf(null, "2026-12-13"),
-            actual = listOf("", "today").map { time ->
+            listOf(null, "2026-12-13"),
+            listOf("", "today").map { time ->
                 UnaskedDue
                     .of(steps = listOf(task), time = time, today = TODAY)
                     .single()[ActionField.DUE]
@@ -41,8 +41,8 @@ class UnaskedDueTest {
         val copied = task.copy(fields = task.fields + (ActionField.DUE to "2026-12-20"))
 
         assertEquals(
-            expected = "2026-12-20",
-            actual = UnaskedDue
+            "2026-12-20",
+            UnaskedDue
                 .of(steps = listOf(copied), time = "", today = TODAY)
                 .single()[ActionField.DUE]
         )
@@ -60,15 +60,14 @@ class UnaskedDueTest {
         )
 
         assertEquals(
-            expected = listOf("2027-03-01", "2026-03-01", "2026-11-30", "2026-12-20"),
-            actual = requests.map { (request, due) ->
+            listOf("2027-03-01", "2026-03-01", "2026-11-30", "2026-12-20"),
+            requests.map { (request, due) ->
                 UnaskedDue
                     .of(
                         steps = listOf(task.copy(fields = task.fields + (ActionField.DUE to due))),
                         time = request,
                         today = TODAY
-                    )
-                    .single()[ActionField.DUE]
+                    ).single()[ActionField.DUE]
             }
         )
     }
@@ -81,8 +80,8 @@ class UnaskedDueTest {
         val march = task.copy(fields = task.fields + (ActionField.DUE to "2026-03-01"))
 
         assertEquals(
-            expected = listOf("2026-03-01", "2027-03-01"),
-            actual = listOf("for friday", "for march 1").map { time ->
+            listOf("2026-03-01", "2027-03-01"),
+            listOf("for friday", "for march 1").map { time ->
                 UnaskedDue
                     .of(steps = listOf(march), time = time, today = TODAY)
                     .single()[ActionField.DUE]
@@ -91,6 +90,6 @@ class UnaskedDueTest {
     }
 
     private companion object {
-        val TODAY = CalendarDate(year = 2026, month = 12, day = 13)
+        val TODAY = CalendarDate(2026, 12, 13)
     }
 }

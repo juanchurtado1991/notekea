@@ -8,8 +8,8 @@ package app.notekea.architecture
 internal object MarkdownTokens {
     /** The tokens of [text], read as written and as the text it matches as a regex ([RegexText]). */
     fun of(text: String, isAnchored: Boolean = false): List<String> {
-        val written = inText(text = text, isAnchored = isAnchored)
-        return (written + inRegex(pattern = text, isAnchored = isAnchored)).distinct()
+        val written = inText(text, isAnchored)
+        return (written + inRegex(text, isAnchored)).distinct()
     }
 
     /**
@@ -27,12 +27,12 @@ internal object MarkdownTokens {
         val rest = lines.drop(n = 1).map { it.trimStart(' ', '\t') }
 
         // A setext underline read from a line's start: `startsWith("===")`, `l == "====="`.
-        val underline = first.filter { SETEXT_LINE.matches(input = it) }.map { "===" }
+        val underline = first.filter { SETEXT_LINE.matches(it) }.map { "===" }
 
-        return first.flatMap { headTokens(head = it, isPipeAlone = isPipeAlone) } +
-            rest.flatMap { headTokens(head = it, isPipeAlone = false) } +
+        return first.flatMap { headTokens(it, isPipeAlone) } +
+            rest.flatMap { headTokens(it, false) } +
             underline +
-            anywhere(text = text)
+            anywhere(text)
     }
 
     /**
@@ -41,11 +41,11 @@ internal object MarkdownTokens {
      */
     fun inRegex(pattern: String, isAnchored: Boolean = false): List<String> {
         val read = runCatching {
-            RegexText.normalized(pattern = pattern)
+            RegexText.normalized(pattern)
         }.getOrNull() ?: return emptyList()
 
-        val ways = alternativesOf(read = "${RegexText.GROUP_START}$read${RegexText.GROUP_END}")
-        val isLineEnding = isAnchored || RegexText.isLineEnding(pattern = pattern)
+        val ways = alternativesOf("${RegexText.GROUP_START}$read${RegexText.GROUP_END}")
+        val isLineEnding = isAnchored || RegexText.isLineEnding(pattern)
 
         val tokens = ways.flatMap { way ->
             val pieces = way.split(RegexText.LINE_START)
@@ -55,8 +55,8 @@ internal object MarkdownTokens {
 
             heads.flatMap { head ->
                 headTokens(head = head, isPipeAlone = true) +
-                    lineTokens(line = head, isLineEnding = isLineEnding)
-            } + anywhere(text = way.replace(RegexText.LINE_START, '\n'))
+                    lineTokens(head, isLineEnding)
+            } + anywhere(way.replace(RegexText.LINE_START, '\n'))
         }
 
         val rest = listOfNotNull(
@@ -64,8 +64,8 @@ internal object MarkdownTokens {
                 RegexText.TAG_BOUNDARY in read
             },
             "===".takeIf {
-                val decoded = RegexText.decoded(pattern = pattern)
-                SETEXT_RUN.containsMatchIn(input = if (isAnchored) "^$decoded" else decoded)
+                val decoded = RegexText.decoded(pattern)
+                SETEXT_RUN.containsMatchIn(if (isAnchored) "^$decoded" else decoded)
             }
         )
 
@@ -73,29 +73,29 @@ internal object MarkdownTokens {
     }
 
     private fun alternativesOf(read: String): List<String> {
-        val open = read.indexOf(char = RegexText.GROUP_START)
+        val open = read.indexOf(RegexText.GROUP_START)
 
         if (open < 0) {
             return listOf(
                 read.replace(
-                    oldValue = RegexText.OR.toString(),
-                    newValue = ""
+                    RegexText.OR.toString(),
+                    ""
                 )
             )
         }
 
-        val close = closeOf(read = read, open = open)
-        val before = read.substring(startIndex = 0, endIndex = open)
-        val rest = read.substring(startIndex = minOf(close + 1, read.length))
+        val close = closeOf(read, open)
+        val before = read.substring(0, open)
+        val rest = read.substring(minOf(close + 1, read.length))
 
         val inner = read.substring(
-            startIndex = open + 1,
-            endIndex = close
+            open + 1,
+            close
         )
 
         return splitOuter(inner = inner)
-            .flatMap { alternativesOf(read = before + it + rest) }
-            .take(n = MAX_WAYS)
+            .flatMap { alternativesOf(before + it + rest) }
+            .take(MAX_WAYS)
     }
 
     private fun closeOf(read: String, open: Int): Int {
@@ -120,19 +120,19 @@ internal object MarkdownTokens {
             if (char == RegexText.GROUP_END) depth--
 
             if (char == RegexText.OR && depth == 0) {
-                parts += inner.substring(startIndex = start, endIndex = at)
+                parts += inner.substring(start, at)
                 start = at + 1
             }
         }
 
-        return parts + inner.substring(startIndex = start)
+        return parts + inner.substring(start)
     }
 
     // What opens a line: a list's marker, a table's pipe (alone only in a regex: a `'|'` alone is any pipe).
     private fun headTokens(head: String, isPipeAlone: Boolean): List<String> = listOfNotNull(
-        "list".takeIf { LIST_MARKER.containsMatchIn(input = head) },
+        "list".takeIf { LIST_MARKER.containsMatchIn(head) },
         "|".takeIf {
-            head.startsWith(prefix = "|") && (isPipeAlone || head.length > 1)
+            head.startsWith("|") && (isPipeAlone || head.length > 1)
         }
     )
 
@@ -154,15 +154,15 @@ internal object MarkdownTokens {
     private fun anywhere(text: String): List<String> = HELD.filter {
         it in text
     } + listOfNotNull(
-        "==".takeIf { HIGHLIGHT.containsMatchIn(input = text) },
-        "#".takeIf { HASH.containsMatchIn(input = text) },
-        ">".takeIf { QUOTE.containsMatchIn(input = text) },
+        "==".takeIf { HIGHLIGHT.containsMatchIn(text) },
+        "#".takeIf { HASH.containsMatchIn(text) },
+        ">".takeIf { QUOTE.containsMatchIn(text) },
         "`".takeIf {
             '`' in text
         },
-        "box".takeIf { BOX.containsMatchIn(input = text) },
-        "---".takeIf { RULE.containsMatchIn(input = text) },
-        "|0".takeIf { EMBED_WIDTH.containsMatchIn(input = text) }
+        "box".takeIf { BOX.containsMatchIn(text) },
+        "---".takeIf { RULE.containsMatchIn(text) },
+        "|0".takeIf { EMBED_WIDTH.containsMatchIn(text) }
     )
 
     private const val MAX_WAYS = 64
@@ -172,30 +172,29 @@ internal object MarkdownTokens {
 
     // A highlight's `==` touching its words (`==x`, `x==`), never an operator's (` == `, `endsWith("==")`) nor a
     // padding's (`={0,2}`); a word a regex reads (`\w`) is [RegexText.OTHER].
-    private val HIGHLIGHT = Regex(pattern = "==[\\p{L}\\p{N}\u0005]|[\\p{L}\\p{N}\u0005]==")
-    private val SETEXT_LINE = Regex(pattern = " {0,3}={3,}[ \\t]*")
+    private val HIGHLIGHT = Regex("==[\\p{L}\\p{N}\u0005]|[\\p{L}\\p{N}\u0005]==")
+    private val SETEXT_LINE = Regex(" {0,3}={3,}[ \\t]*")
 
     // A `#` that is no shebang's (`#!`).
-    private val HASH = Regex(pattern = "#(?!!)")
+    private val HASH = Regex("#(?!!)")
 
     // A `>` that is no `>=`, `=>`, `>>`, arrow's (`->`) or regex group name's end (`(?<year>`), nor one between blanks.
-    private val QUOTE = Regex(pattern = "(?<!\\(\\?<\\w{1,32}|[-=>])(?:(?<! )>|>(?! ))(?![=>])")
+    private val QUOTE = Regex("(?<!\\(\\?<\\w{1,32}|[-=>])(?:(?<! )>|>(?! ))(?![=>])")
 
     // `-`, `*`, `+` or an ordered marker opening a line, a blank after it.
-    private val LIST_MARKER = Regex(pattern = "^(?:[-*+\u000F]|\\d{1,9}[.)])[ \\t]")
+    private val LIST_MARKER = Regex("^(?:[-*+\u000F]|\\d{1,9}[.)])[ \\t]")
 
-    private val RULE = Regex(pattern = "-{3}|\\*{3}|_{3}|\u000F{3}")
+    private val RULE = Regex("-{3}|\\*{3}|_{3}|\u000F{3}")
 
     // A task's box; any one character between brackets before a blank (`[1] `, `\[(.)\] `) or after a marker.
-    private val BOX =
-        Regex(pattern = "\\[[ xX]]|\\[[^\\]\\n]][ \\t]|[-*+\u000F][ \\t]\\[[^\\]\\n]]")
+    private val BOX = Regex("\\[[ xX]]|\\[[^\\]\\n]][ \\t]|[-*+\u000F][ \\t]\\[[^\\]\\n]]")
 
     // An embed's width after its `|`: `![[map.png|300]]`.
-    private val EMBED_WIDTH = Regex(pattern = "\\|[ \\t]*\\d")
+    private val EMBED_WIDTH = Regex("\\|[ \\t]*\\d")
 
     // A run of `=` a regex repeats where a line opens, as a setext underline, read decoded ([RegexText.decoded]):
     // `^=+`, `^\s*={3,}`, `\n==*`; a run elsewhere is a padding's or an operator's (`[A-Za-z0-9+/]+={0,2}`).
     private val SETEXT_RUN = Regex(
-        pattern = "(?:(?<!\\\\)\\^|\\\\[nAR]|\n)(?:[ \\t]|\\\\[sh]|[*+?]|\\{\\d*,?\\d*})*(?:==?[+*{]|===)"
+        "(?:(?<!\\\\)\\^|\\\\[nAR]|\n)(?:[ \\t]|\\\\[sh]|[*+?]|\\{\\d*,?\\d*})*(?:==?[+*{]|===)"
     )
 }

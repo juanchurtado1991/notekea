@@ -15,26 +15,26 @@ class AddTagUseCase(
     private val setProperty: SetPropertyUseCase
 ) {
     suspend operator fun invoke(vaultPath: String, path: RelativePath, tag: String): NoteRewrite? {
-        val original = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return null
+        val original = noteContentStore.read(vaultPath, path) ?: return null
 
         val block = FrontmatterBlocks
-            .of(header = NoteDocument.fromText(text = original).header)
+            .of(NoteDocument.fromText(original).header)
             ?.blockNamed(key = KnownProperty.TAGS.key)
 
-        val held = when (val value = block?.let { FrontmatterReader().valueOf(block = it) }) {
+        val held = when (val value = block?.let { FrontmatterReader().valueOf(it) }) {
             is PropertyValue.Items -> value.items
             is PropertyValue.Text -> listOf(value.text)
             else -> emptyList()
         }.filter { it.isNotBlank() }
 
-        if (held.any { it.equals(other = tag, ignoreCase = true) }) return null
+        if (held.any { it.equals(tag, true) }) return null
 
         return setProperty(
-            vaultPath = vaultPath,
-            path = path,
-            property = NoteProperty(
-                key = block?.key ?: KnownProperty.TAGS.key,
-                value = PropertyValue.Items(items = held + tag)
+            vaultPath,
+            path,
+            NoteProperty(
+                block?.key ?: KnownProperty.TAGS.key,
+                PropertyValue.Items(held + tag)
             )
         )
     }

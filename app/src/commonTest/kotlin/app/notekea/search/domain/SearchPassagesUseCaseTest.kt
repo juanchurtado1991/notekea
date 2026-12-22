@@ -27,86 +27,85 @@ class SearchPassagesUseCaseTest {
     private val index = FakeVectorIndex()
     private val embedder = FakeTextEmbedder()
     private val cache = NoteTextCache(
-        contentStore = store
+        store
     )
     private val search = SearchPassagesUseCase(
-        textEmbedder = embedder,
-        vectorIndex = index,
-        noteTextCache = cache,
-        markdownLineStripper = MarkdownLineStripper(),
-        searchNoteContent = SearchNoteContentUseCase(
-            noteTextCache = cache,
-            naturalNameComparator = NaturalNameComparator(),
-            markdownLineStripper = MarkdownLineStripper(),
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        embedder,
+        index,
+        cache,
+        MarkdownLineStripper(),
+        SearchNoteContentUseCase(
+            cache,
+            NaturalNameComparator(),
+            MarkdownLineStripper(),
+            FakeAppDispatchers(testDispatcher)
         )
     )
 
     @Test
-    fun `a note counts once, with its best line, the heading above it and the searched words marked`() =
-        runTest(
-            testDispatcher
-        ) {
-            val body = "## Dough\nKnead well.\nMix the **corn** flour.\n\n## Serving\nServe warm."
+    fun `a note counts once, with its best line, the heading above it and the searched words marked`() = runTest(
+        testDispatcher
+    ) {
+        val body = "## Dough\nKnead well.\nMix the **corn** flour.\n\n## Serving\nServe warm."
 
-            val notes = listOf(
-                note(path = AREPAS, body = body)
+        val notes = listOf(
+            note(AREPAS, body)
+        )
+
+        indexed(
+            AREPAS,
+            body,
+            heading = "Recipes",
+            passage = "## Dough\nKnead well.\nMix the **corn** flour."
+        )
+
+        indexed(
+            AREPAS,
+            body,
+            heading = "Serving",
+            passage = "## Serving\nServe warm.",
+            index = 1
+        )
+
+        val result = found(notes, "corn").single()
+
+        assertEquals(
+            listOf("Dough", "Mix the corn flour.", "corn"),
+            listOf(
+                result.heading,
+                result.snippet,
+                result.snippet.substring(result.ranges.single())
             )
+        )
 
-            indexed(
-                path = AREPAS,
-                body = body,
-                heading = "Recipes",
-                passage = "## Dough\nKnead well.\nMix the **corn** flour."
-            )
-
-            indexed(
-                path = AREPAS,
-                body = body,
-                heading = "Serving",
-                passage = "## Serving\nServe warm.",
-                index = 1
-            )
-
-            val result = found(notes = notes, query = "corn").single()
-
-            assertEquals(
-                expected = listOf("Dough", "Mix the corn flour.", "corn"),
-                actual = listOf(
-                    result.heading,
-                    result.snippet,
-                    result.snippet.substring(range = result.ranges.single())
-                )
-            )
-
-            assertEquals(
-                expected = "Mix the **corn** flour.",
-                actual = body.substring(range = result.range)
-            )
-        }
+        assertEquals(
+            "Mix the **corn** flour.",
+            body.substring(result.range)
+        )
+    }
 
     @Test
     fun `a heading that repeats the note's name says nothing, and a long line is cut`() = runTest(
         testDispatcher
     ) {
-        val line = "Corn " + "flour ".repeat(n = 40)
+        val line = "Corn " + "flour ".repeat(40)
 
         val notes = listOf(
-            note(path = AREPAS, body = "# Arepas\n$line")
+            note(AREPAS, "# Arepas\n$line")
         )
 
         indexed(
-            path = AREPAS,
-            body = "# Arepas\n$line",
-            passage = "# Arepas\n$line",
-            heading = "Arepas"
+            AREPAS,
+            "# Arepas\n$line",
+            "# Arepas\n$line",
+            "Arepas"
         )
 
-        val result = found(notes = notes, query = "corn").single()
+        val result = found(notes, "corn").single()
 
         assertEquals(
-            expected = null to true,
-            actual = result.heading to (result.snippet.length < line.length)
+            null to true,
+            result.heading to (result.snippet.length < line.length)
         )
     }
 
@@ -115,19 +114,19 @@ class SearchPassagesUseCaseTest {
         testDispatcher
     ) {
         val notes = listOf(
-            note(path = AREPAS, body = "Corn flour."),
-            note(path = SONG, body = "A slow guitar.")
+            note(AREPAS, "Corn flour."),
+            note(SONG, "A slow guitar.")
         )
 
-        indexed(path = AREPAS, body = "Corn flour.", passage = "Corn flour.")
+        indexed(AREPAS, "Corn flour.", "Corn flour.")
 
-        indexed(path = SONG, body = "A slow guitar.", passage = "A slow guitar.")
+        indexed(SONG, "A slow guitar.", "A slow guitar.")
 
-        val result = found(notes = notes, query = "flour")
+        val result = found(notes, "flour")
 
         assertEquals(
-            expected = listOf(AREPAS),
-            actual = result.map { it.note.file.path }
+            listOf(AREPAS),
+            result.map { it.note.file.path }
         )
     }
 
@@ -136,23 +135,23 @@ class SearchPassagesUseCaseTest {
         testDispatcher
     ) {
         val notes = listOf(
-            note(path = AREPAS, body = "Corn flour #recipe"),
-            note(path = SONG, body = "Corn fields")
+            note(AREPAS, "Corn flour #recipe"),
+            note(SONG, "Corn fields")
         )
 
-        indexed(path = AREPAS, body = "Corn flour #recipe", passage = "Corn flour #recipe")
+        indexed(AREPAS, "Corn flour #recipe", "Corn flour #recipe")
 
-        indexed(path = SONG, body = "Corn fields", passage = "Corn fields")
+        indexed(SONG, "Corn fields", "Corn fields")
 
-        val tagged = found(notes = notes, query = "corn #recipe")
+        val tagged = found(notes, "corn #recipe")
 
         embedder.embedded.clear()
 
-        val tagAlone = found(notes = notes, query = "#recipe")
+        val tagAlone = found(notes, "#recipe")
 
         assertEquals(
-            expected = listOf(listOf(AREPAS), emptyList(), emptyList<Any>()),
-            actual = listOf(tagged.map { it.note.file.path }, tagAlone, embedder.embedded)
+            listOf(listOf(AREPAS), emptyList(), emptyList<Any>()),
+            listOf(tagged.map { it.note.file.path }, tagAlone, embedder.embedded)
         )
     }
 
@@ -161,16 +160,16 @@ class SearchPassagesUseCaseTest {
         testDispatcher
     ) {
         indexed(
-            path = AREPAS,
-            body = "Corn flour and more words.",
-            passage = "Corn flour and more words."
+            AREPAS,
+            "Corn flour and more words.",
+            "Corn flour and more words."
         )
 
         store.texts[AREPAS] = "Corn"
 
-        val result = found(notes = listOf(entry(path = AREPAS.value)), query = "corn")
+        val result = found(listOf(entry(AREPAS.value)), "corn")
 
-        assertEquals(expected = emptyList(), actual = result)
+        assertEquals(emptyList(), result)
     }
 
     @Test
@@ -178,14 +177,14 @@ class SearchPassagesUseCaseTest {
         testDispatcher
     ) {
         val notes = listOf(
-            note(path = SONG, body = "The slow guitar.")
+            note(SONG, "The slow guitar.")
         )
 
-        indexed(path = SONG, body = "The slow guitar.", passage = "The slow guitar.")
+        indexed(SONG, "The slow guitar.", "The slow guitar.")
 
         assertEquals(
-            expected = emptyList(),
-            actual = found(notes = notes, query = "the football park")
+            emptyList(),
+            found(notes, "the football park")
         )
     }
 
@@ -196,19 +195,19 @@ class SearchPassagesUseCaseTest {
         val body = "\n\n\nCorn flour."
 
         val notes = listOf(
-            note(path = AREPAS, body = body),
-            note(path = SONG, body = "Corn fields.")
+            note(AREPAS, body),
+            note(SONG, "Corn fields.")
         )
 
-        val blank = NoteChunk(AREPAS, 0, emptyList(), 0..1, "corn", tokens = 1)
+        val blank = NoteChunk(AREPAS, 0, emptyList(), 0..1, "corn", 1)
         val vector = (embedder.embed(texts = listOf("corn")) as Outcome.Success).value.single()
         index.put(VAULT, AREPAS, listOf(blank), listOf(vector))
 
-        indexed(path = SONG, body = "Corn fields.", passage = "Corn fields.")
+        indexed(SONG, "Corn fields.", "Corn fields.")
 
         assertEquals(
-            expected = listOf(SONG),
-            actual = found(notes, "corn").map { it.note.file.path }
+            listOf(SONG),
+            found(notes, "corn").map { it.note.file.path }
         )
     }
 
@@ -219,14 +218,14 @@ class SearchPassagesUseCaseTest {
         val body = "Empieza aquí. Una canción lenta. Y sigue."
 
         val notes = listOf(
-            note(path = AREPAS, body = body)
+            note(AREPAS, body)
         )
 
-        indexed(path = AREPAS, body = body, passage = body)
+        indexed(AREPAS, body, body)
 
         assertEquals(
-            expected = "Una canción lenta. Y sigue.",
-            actual = found(notes = notes, query = "canción").single().snippet
+            "Una canción lenta. Y sigue.",
+            found(notes, "canción").single().snippet
         )
     }
 
@@ -235,22 +234,22 @@ class SearchPassagesUseCaseTest {
     fun `the snippet starts at the sentence holding a short word or a prefix, whole`() = runTest(
         testDispatcher
     ) {
-        val body = "Intro " + "filler ".repeat(n = 25) +
+        val body = "Intro " + "filler ".repeat(25) +
             "ends. The budget is 3.500 euros for JP. Then more."
 
         val notes = listOf(
-            note(path = AREPAS, body = body)
+            note(AREPAS, body)
         )
 
-        indexed(path = AREPAS, body = body, passage = body)
+        indexed(AREPAS, body, body)
 
         assertEquals(
-            expected = listOf("jp", "euro").map {
+            listOf("jp", "euro").map {
                 "The budget is 3.500 euros for JP. Then more." to it
             },
-            actual = listOf("jp", "euro").map { query ->
-                val result = found(notes = notes, query = query).single()
-                val marked = result.snippet.substring(range = result.ranges.single())
+            listOf("jp", "euro").map { query ->
+                val result = found(notes, query).single()
+                val marked = result.snippet.substring(result.ranges.single())
                 result.snippet to marked.lowercase()
             }
         )
@@ -258,44 +257,43 @@ class SearchPassagesUseCaseTest {
 
     // Bug hunt S8: a comment line in a code block was taken for the heading above the result.
     @Test
-    fun `a hash line inside a code block is no heading, also when the passage starts in the block`() =
-        runTest(
-            testDispatcher
-        ) {
-            val body = "## Setup\n```bash\n# install first\nrun corn\n```\n"
+    fun `a hash line inside a code block is no heading, also when the passage starts in the block`() = runTest(
+        testDispatcher
+    ) {
+        val body = "## Setup\n```bash\n# install first\nrun corn\n```\n"
 
-            val notes = listOf(
-                note(path = AREPAS, body = body)
-            )
+        val notes = listOf(
+            note(AREPAS, body)
+        )
 
-            indexed(
-                path = AREPAS,
-                body = body,
-                heading = "Setup",
-                passage = "# install first\nrun corn\n```"
-            )
+        indexed(
+            AREPAS,
+            body,
+            heading = "Setup",
+            passage = "# install first\nrun corn\n```"
+        )
 
-            val result = found(notes = notes, query = "corn").single()
+        val result = found(notes, "corn").single()
 
-            assertEquals(
-                expected = "Setup" to "run corn",
-                actual = result.heading to result.snippet
-            )
-        }
+        assertEquals(
+            "Setup" to "run corn",
+            result.heading to result.snippet
+        )
+    }
 
     @Test
     fun `a model or an index that cannot answer says which`() = runTest(testDispatcher) {
         val notes = listOf(
-            note(path = AREPAS, body = "Corn")
+            note(AREPAS, "Corn")
         )
 
         embedder.failure = EmbeddingError.EngineFailed
 
-        val outcome = search(vaultPath = VAULT, notes = notes, query = "corn")
+        val outcome = search(VAULT, notes, "corn")
 
         assertEquals(
-            expected = Outcome.Failure(error = IndexRunError.Model),
-            actual = outcome
+            Outcome.Failure(IndexRunError.Model),
+            outcome
         )
     }
 
@@ -317,7 +315,7 @@ class SearchPassagesUseCaseTest {
         index: Int = 0
     ) {
         store.texts[path] = body
-        val start = body.indexOf(string = passage)
+        val start = body.indexOf(passage)
 
         val chunk = NoteChunk(
             path,
@@ -325,19 +323,21 @@ class SearchPassagesUseCaseTest {
             listOfNotNull(heading),
             start until start + passage.length,
             passage,
-            tokens = 8
+            8
         )
 
         val vector = (embedder.embed(texts = listOf(passage)) as Outcome.Success).value
 
-        val held = this.index.notes[VAULT]?.get(path).orEmpty()
+        val held = this.index.notes[VAULT]
+            ?.get(path)
+            .orEmpty()
 
         val chunks = held + (chunk to vector.single())
         this.index.put(VAULT, path, chunks.map { it.first }, chunks.map { it.second })
     }
 
     private companion object {
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val SONG = RelativePath(value = "Song.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val SONG = RelativePath("Song.md")
     }
 }

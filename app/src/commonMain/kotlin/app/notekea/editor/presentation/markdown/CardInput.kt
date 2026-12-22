@@ -20,8 +20,8 @@ internal class CardInput(private val card: () -> NoteCard?) : InputTransformatio
         val card = card() ?: return
         if (changes.changeCount == 0) return
 
-        val typed = (0 until changes.changeCount).joinToString(separator = "") {
-            asCharSequence().substring(range = changes.getRange(changeIndex = it))
+        val typed = (0 until changes.changeCount).joinToString("") {
+            asCharSequence().substring(changes.getRange(it))
         }
 
         val opensText =
@@ -32,11 +32,11 @@ internal class CardInput(private val card: () -> NoteCard?) : InputTransformatio
         revertAllChanges()
 
         if (typed.isEmpty()) {
-            delete(start = card.start, end = card.end)
-            selection = TextRange(index = card.start)
+            delete(card.start, card.end)
+            selection = TextRange(card.start)
         } else if (opensText) {
-            replace(start = card.end, end = card.end, text = typed)
-            selection = TextRange(index = card.end + typed.length)
+            replace(card.end, card.end, typed)
+            selection = TextRange(card.end + typed.length)
         }
     }
 

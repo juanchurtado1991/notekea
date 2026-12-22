@@ -21,12 +21,12 @@ class FrontmatterMetadataTest {
             """.trimIndent()
 
         assertEquals(
-            expected = NoteMetadata(
-                tags = listOf("product", "pricing plans"),
-                aliases = listOf("Prices", "Café prices"),
-                title = "Pricing ideas"
+            NoteMetadata(
+                listOf("product", "pricing plans"),
+                listOf("Prices", "Café prices"),
+                "Pricing ideas"
             ),
-            actual = parse(yaml = yaml)
+            parse(yaml)
         )
     }
 
@@ -39,12 +39,12 @@ class FrontmatterMetadataTest {
             """.trimIndent()
 
         assertEquals(
-            expected = NoteMetadata(
-                tags = listOf("recipe", "venezuelan", "dinner"),
-                aliases = listOf("Arepa", "Arepas reina"),
-                title = null
+            NoteMetadata(
+                listOf("recipe", "venezuelan", "dinner"),
+                listOf("Arepa", "Arepas reina"),
+                null
             ),
-            actual = parse(yaml = yaml)
+            parse(yaml)
         )
     }
 
@@ -60,12 +60,12 @@ class FrontmatterMetadataTest {
             """.trimIndent()
 
         assertEquals(
-            expected = NoteMetadata(
-                tags = listOf("product"),
-                aliases = listOf("Prices"),
-                title = "Pricing ideas"
+            NoteMetadata(
+                listOf("product"),
+                listOf("Prices"),
+                "Pricing ideas"
             ),
-            actual = parse(yaml = yaml)
+            parse(yaml)
         )
     }
 
@@ -84,8 +84,8 @@ class FrontmatterMetadataTest {
             """.trimIndent()
 
         assertEquals(
-            expected = NoteMetadata(tags = listOf("garden"), aliases = emptyList(), title = "2026"),
-            actual = parse(yaml = yaml)
+            NoteMetadata(listOf("garden"), emptyList(), "2026"),
+            parse(yaml)
         )
     }
 
@@ -98,19 +98,19 @@ class FrontmatterMetadataTest {
             title: "   "
             """.trimIndent()
 
-        assertEquals(expected = NoteMetadata.NONE, actual = parse(yaml = yaml))
+        assertEquals(NoteMetadata.NONE, parse(yaml))
 
         assertEquals(
-            expected = "Kept",
-            actual = parse(yaml = "tags: {a: b}\ntitle: Kept").title
+            "Kept",
+            parse("tags: {a: b}\ntitle: Kept").title
         )
     }
 
     @Test
     fun `duplicates and empty entries are dropped`() {
         assertEquals(
-            expected = listOf("a", "b"),
-            actual = parse(yaml = "tags: [a, \"#a\", \"\", b, a]").tags
+            listOf("a", "b"),
+            parse("tags: [a, \"#a\", \"\", b, a]").tags
         )
     }
 
@@ -119,27 +119,27 @@ class FrontmatterMetadataTest {
         val yaml = "tags: #recipe\naliases:\n- Arepa\n-\n- \"Arepas, reina\"\ntitle: ~"
 
         assertEquals(
-            expected = NoteMetadata(
-                tags = emptyList(),
-                aliases = listOf("Arepa", "Arepas, reina"),
-                title = null
+            NoteMetadata(
+                emptyList(),
+                listOf("Arepa", "Arepas, reina"),
+                null
             ),
-            actual = parse(yaml = yaml)
+            parse(yaml)
         )
     }
 
-    private fun parse(yaml: String): NoteMetadata = reader.metadataOf(header = "---\n$yaml\n---\n")
+    private fun parse(yaml: String): NoteMetadata = reader.metadataOf("---\n$yaml\n---\n")
 
     @Test
     fun `a frontmatter closes at its second delimiter line, after a byte order mark too`() {
         assertEquals(
-            expected = listOf(2, 1, null, null),
-            actual = listOf(
+            listOf(2, 1, null, null),
+            listOf(
                 listOf("---", "tags: a", "---  ", "Body"),
                 listOf("\uFEFF---", "---"),
                 listOf("---", "never closed"),
                 listOf(" ---", "---")
-            ).map { FrontmatterBlocks.closingLineOf(lines = it) }
+            ).map { FrontmatterBlocks.closingLineOf(it) }
         )
     }
 }

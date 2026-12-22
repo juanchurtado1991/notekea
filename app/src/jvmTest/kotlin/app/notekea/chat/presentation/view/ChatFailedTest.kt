@@ -13,14 +13,13 @@ class ChatFailedTest {
     @Test
     fun `a clip that reached no page says the page could not be reached`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) { ChatFailed(error = ChatError.Clip) {} }
+            NotekeaTheme(false) { ChatFailed(ChatError.Clip) {} }
         }
 
-        onNodeWithText(text = PAGE_OFFLINE).assertExists()
+        onNodeWithText(PAGE_OFFLINE).assertExists()
     }
 
     private companion object {
-        const val PAGE_OFFLINE =
-            "The page could not be reached. Check the connection and the address."
+        const val PAGE_OFFLINE = "The page could not be reached. Check the connection and the address."
     }
 }

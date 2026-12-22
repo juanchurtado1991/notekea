@@ -26,12 +26,12 @@ fun NotekeaVideoFrame(
     modifier: Modifier = Modifier,
     video: @Composable () -> Unit
 ) {
-    Column(modifier = modifier.background(color = MaterialTheme.colorScheme.surfaceContainer)) {
+    Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
         Box(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .weight(weight = 1f)
-                .background(color = MaterialTheme.colorScheme.scrim)
+                .background(MaterialTheme.colorScheme.scrim)
         ) { video() }
 
         controls()
@@ -43,10 +43,10 @@ fun NotekeaVideoFrame(
 private fun NotekeaVideoFramePreview() {
     NotekeaPreviewThemes {
         NotekeaVideoFrame(
-            controls = {},
-            modifier = Modifier
+            {},
+            Modifier
                 .width(width = PREVIEW_WIDTH_DP.dp)
-                .height(height = PREVIEW_HEIGHT_DP.dp)
+                .height(PREVIEW_HEIGHT_DP.dp)
         ) {}
     }
 }

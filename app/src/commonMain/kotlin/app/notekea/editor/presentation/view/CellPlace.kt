@@ -18,14 +18,13 @@ import app.notekea.editor.domain.TableCell
 internal class CellPlace {
     var container: LayoutCoordinates? = null
 
-    private var placed: Placed? by mutableStateOf(value = null)
+    private var placed: Placed? by mutableStateOf(null)
 
     /** The place of [cell]; null while the last one known is another cell's. */
     fun of(cell: TableCell): Rect? = placed
         ?.takeIf {
             it.row == cell.row && it.column == cell.column
-        }
-        ?.rect
+        }?.rect
 
     /** For the drawn cell at [row] and [column], the one being edited: tells its place when it changes. */
     fun watch(row: Int, column: Int): Modifier = Modifier.onGloballyPositioned { cell ->
@@ -34,7 +33,7 @@ internal class CellPlace {
             ?.localBoundingBoxOf(sourceCoordinates = cell, clipBounds = false)
 
         if (rect != null) {
-            placed = Placed(row = row, column = column, rect = rect)
+            placed = Placed(row, column, rect)
         }
     }
 

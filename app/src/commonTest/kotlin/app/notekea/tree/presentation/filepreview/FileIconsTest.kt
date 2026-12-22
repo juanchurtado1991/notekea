@@ -9,15 +9,15 @@ class FileIconsTest {
     @Test
     fun `pictures, sounds and videos have their own icon, whatever the case of the extension`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 NotekeaIcons.ImageFile,
                 NotekeaIcons.MediaFile,
                 NotekeaIcons.MediaFile,
                 NotekeaIcons.OtherFile,
                 NotekeaIcons.OtherFile
             ),
-            actual = listOf("a/Plate.PNG", "song.mp3", "Clip.MOV", "menu.pdf", "README").map {
-                fileIconOf(path = RelativePath(value = it))
+            listOf("a/Plate.PNG", "song.mp3", "Clip.MOV", "menu.pdf", "README").map {
+                fileIconOf(RelativePath(it))
             }
         )
     }

@@ -18,12 +18,12 @@ class FactCheck(private val llmEngine: LlmEngine) {
             "differently? A thing the note does not mention is no contradiction. Answer only yes or no."
 
         val reply = ReplyText.of(
-            llmEngine = llmEngine,
-            messages = listOf(ChatMessage(role = ChatRole.USER, text = question)),
-            options = GenerationOptions(maxTokens = MOST_TOKENS, temperature = 0f)
+            llmEngine,
+            listOf(ChatMessage(ChatRole.USER, question)),
+            GenerationOptions(MOST_TOKENS, 0f)
         )
 
-        return reply.trim().lowercase().startsWith(prefix = YES)
+        return reply.trim().lowercase().startsWith(YES)
     }
 
     private companion object {

@@ -31,22 +31,21 @@ import kotlin.test.Test
  */
 class FactCheckEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
-        slots = 1,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve(EvalModels.RERANKER_FILE).toString(),
+        1,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = Files.createTempDirectory("notekea-natives").toString(),
-        dispatchers = JvmAppDispatchers()
+        { Outcome.Success(setup) },
+        Files.createTempDirectory("notekea-natives").toString(),
+        JvmAppDispatchers()
     )
 
     @AfterTest
@@ -55,48 +54,47 @@ class FactCheckEvalChatModelTest {
     @Test
     fun `a line that agrees is left alone and a changed number is told`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
-        val check = FactCheck(llmEngine = engine)
+        val check = FactCheck(engine)
         val asWritten = mutableListOf<String>()
         val changed = mutableListOf<String>()
         var lines = 0
         var changes = 0
 
         VAULTS.forEach { vault ->
-            val texts = EvalVault.committed(vault = vault)
+            val texts = EvalVault.committed(vault)
 
             val facts = FactLines(linkFinder = JetBrainsMarkdownLinkFinder())
-                .of(look = lookOf(texts = texts))
+                .of(lookOf(texts))
 
             facts.forEach { fact ->
                 lines++
                 val title = fact.target.nameWithoutExtension
 
                 val agrees = check.contradicts(
-                    line = fact.line,
-                    title = title,
-                    excerpt = fact.excerpt
+                    fact.line,
+                    title,
+                    fact.excerpt
                 )
 
                 if (agrees) asWritten += "$vault: ${fact.line}"
                 // A changed number contradicts only when the other note says the one it had.
-                val (number, other) = changedNumber(line = fact.line) ?: return@forEach
+                val (number, other) = changedNumber(fact.line) ?: return@forEach
                 if (number !in fact.excerpt) return@forEach
                 changes++
-                val isTold = check.contradicts(line = other, title = title, excerpt = fact.excerpt)
+                val isTold = check.contradicts(other, title, fact.excerpt)
                 if (!isTold) changed += "$vault: $other"
             }
         }
 
-        val report =
-            "Model ${size.id}, $lines lines: said to contradict as written ${asWritten.size} " +
-                "(${percent(asWritten.size, lines)} %); of $changes numbers changed that the other note " +
-                "says, missed ${changed.size} (told ${percent(changes - changed.size, changes)} %)\n\n" +
-                "As written, said to contradict:\n" + asWritten.joinToString(separator = "\n") +
-                "\n\nChanged, missed:\n" + changed.joinToString(separator = "\n")
+        val report = "Model ${size.id}, $lines lines: said to contradict as written ${asWritten.size} " +
+            "(${percent(asWritten.size, lines)} %); of $changes numbers changed that the other note " +
+            "says, missed ${changed.size} (told ${percent(changes - changed.size, changes)} %)\n\n" +
+            "As written, said to contradict:\n" + asWritten.joinToString("\n") +
+            "\n\nChanged, missed:\n" + changed.joinToString("\n")
 
         File(REPORT).run {
             parentFile.mkdirs()
-            writeText(text = report + "\n")
+            writeText(report + "\n")
         }
 
         println(report)
@@ -105,34 +103,34 @@ class FactCheckEvalChatModelTest {
     private fun lookOf(
         texts: Map<app.notekea.core.notes.domain.RelativePath, String>
     ): VaultLook = VaultLook(
-        notes = texts.keys.map {
+        texts.keys.map {
             NoteEntry(
-                file = NoteFile(path = it, size = null, modifiedAt = null),
-                metadata = NoteMetadata.NONE
+                NoteFile(it, null, null),
+                NoteMetadata.NONE
             )
         },
-        texts = texts.mapValues {
+        texts.mapValues {
             NoteText(
-                body = it.value,
-                folded = it.value.lowercase()
+                it.value,
+                it.value.lowercase()
             )
         },
-        attachments = emptyList(),
-        today = CalendarDate(year = 2026, month = 12, day = 6),
-        daily = DailyNoteSettings.DEFAULT,
-        templatesFolder = null
+        emptyList(),
+        CalendarDate(2026, 12, 6),
+        DailyNoteSettings.DEFAULT,
+        null
     )
 
     // The line with its first number out of a link changed, as a note that says it differently would.
     private fun changedNumber(line: String): Pair<String, String>? {
-        val outside = line.replace(regex = LINK) { "\u0000".repeat(n = it.value.length) }
-        val number = NUMBER.find(input = outside) ?: return null
+        val outside = line.replace(LINK) { "\u0000".repeat(it.value.length) }
+        val number = NUMBER.find(outside) ?: return null
         val value = number.value.toLongOrNull() ?: return null
         val other = if (value < 10) value + 3 else value + value / 3 + 1
 
         return number.value to line.replaceRange(
-            range = number.range,
-            replacement = other.toString()
+            number.range,
+            other.toString()
         )
     }
 
@@ -140,8 +138,8 @@ class FactCheckEvalChatModelTest {
 
     private companion object {
         const val REPORT = "build/reports/fact-check-eval.txt"
-        val LINK = Regex(pattern = "\\[\\[[^\\]]*]]")
-        val NUMBER = Regex(pattern = "\\d+")
+        val LINK = Regex("\\[\\[[^\\]]*]]")
+        val NUMBER = Regex("\\d+")
 
         val VAULTS = listOf(
             "Blind Familia",

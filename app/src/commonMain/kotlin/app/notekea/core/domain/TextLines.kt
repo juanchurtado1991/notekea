@@ -17,7 +17,7 @@ fun CharSequence.lineEndAt(index: Int): Int = indexOf(
 
 /** The number of the line holding the character at [index], from 1 as people count; past the end, the last line. */
 fun CharSequence.lineNumberAt(index: Int): Int {
-    val end = index.coerceIn(range = 0..length)
+    val end = index.coerceIn(0..length)
 
     return 1 + (0 until end).count {
         this[it] == NEW_LINE_CHAR
@@ -32,7 +32,7 @@ fun CharSequence.lineRangeOf(number: Int): IntRange {
         it.length + 1
     }
 
-    val length = lines.getOrNull(index = number - 1)?.length ?: 0
+    val length = lines.getOrNull(number - 1)?.length ?: 0
     return start until start + length
 }
 
@@ -44,7 +44,7 @@ inline fun CharSequence.forEachLine(action: (start: Int, end: Int) -> Unit) {
     var start = 0
 
     while (true) {
-        val end = lineEndAt(index = start)
+        val end = lineEndAt(start)
         action(start, end)
         if (end >= length) return
         start = end + 1
@@ -56,7 +56,7 @@ inline fun CharSequence.forEachLineOutsideCode(action: (start: Int, end: Int) ->
     val fences = FenceTracker()
 
     forEachLine { start, end ->
-        val isCode = fences.read(text = this, start = start, end = end)
+        val isCode = fences.read(this, start, end)
         if (!isCode) action(start, end)
     }
 }

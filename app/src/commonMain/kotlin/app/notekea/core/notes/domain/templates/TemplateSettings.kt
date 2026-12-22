@@ -15,9 +15,9 @@ data class TemplateSettings(
     companion object {
         const val DEFAULT_FOLDER = "templates"
         val DEFAULT = TemplateSettings(
-            folder = DEFAULT_FOLDER,
-            dateFormat = MomentFormat.ISO_DATE,
-            timeFormat = MomentFormat.SHORT_TIME
+            DEFAULT_FOLDER,
+            MomentFormat.ISO_DATE,
+            MomentFormat.SHORT_TIME
         )
     }
 }

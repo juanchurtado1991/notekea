@@ -17,8 +17,7 @@ class GhostTextNotesReader : TextNotesReader {
             .notes
             .filter {
                 it.title.isNotBlank() && it.text.isNotBlank()
-            }
-            .map {
+            }.map {
                 it.title.trim() to it.text.trim()
             }
     }

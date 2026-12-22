@@ -32,25 +32,25 @@ internal fun DrawScope.drawLines(lines: List<GraphLine>, paint: GraphPaint) {
         val end = paint.places[line.second]
 
         if (start != null && end != null) {
-            val isDimmed = paint.isDimmed(path = line.first) || paint.isDimmed(path = line.second)
+            val isDimmed = paint.isDimmed(line.first) || paint.isDimmed(line.second)
 
             val dash = if (line.isRelated) {
                 PathEffect.dashPathEffect(
-                    intervals = RELATED_DASH
+                    RELATED_DASH
                 )
             } else {
                 null
             }
 
             val color = (if (line.isRelated) paint.accent else paint.lineColor).copy(
-                alpha = if (isDimmed) DIMMED else 1f
+                if (isDimmed) DIMMED else 1f
             )
 
             drawLine(
-                color = color,
-                start = start,
-                end = end,
-                strokeWidth = if (line.isRelated) RELATED_WIDTH else LINK_WIDTH,
+                color,
+                start,
+                end,
+                if (line.isRelated) RELATED_WIDTH else LINK_WIDTH,
                 pathEffect = dash
             )
         }
@@ -67,29 +67,28 @@ internal fun DrawScope.drawDots(
         val center = paint.places[dot.path] ?: return@forEach
         val radius = dot.radius * paint.scale
 
-        val alpha =
-            fade * if (paint.isDimmed(path = dot.path)) DIMMED else 1f - dot.depth * DEPTH_FADE / 2
+        val alpha = fade * if (paint.isDimmed(dot.path)) DIMMED else 1f - dot.depth * DEPTH_FADE / 2
 
         if (dot.path == paint.selected) {
             drawCircle(
-                color = paint.accent.copy(alpha = HALO_ALPHA),
-                radius = radius + HALO_GROWTH,
-                center = center
+                paint.accent.copy(HALO_ALPHA),
+                radius + HALO_GROWTH,
+                center
             )
         }
 
         drawCircle(
-            color = paint.colorOf(dot).copy(alpha = alpha),
-            radius = radius,
-            center = center
+            paint.colorOf(dot).copy(alpha),
+            radius,
+            center
         )
 
         val isNamed = fade == 1f && (
             paint.showsAllLabels ||
                 dot.path == paint.selected ||
                 dot.path in paint.hovered ||
-                paint.isNamedMatch(path = dot.path)
-            )
+                paint.isNamedMatch(dot.path)
+        )
 
         if (isNamed) drawName(dot, center, radius, alpha, paint, measurer)
     }
@@ -104,30 +103,30 @@ private fun DrawScope.drawName(
     measurer: TextMeasurer
 ) {
     val text = measurer.measure(
-        text = dot.name,
-        style = paint.labelStyle,
-        overflow = TextOverflow.Ellipsis,
+        dot.name,
+        paint.labelStyle,
+        TextOverflow.Ellipsis,
         maxLines = 1,
         constraints = Constraints(maxWidth = LABEL_WIDTH)
     )
 
     val topLeft = Offset(
-        x = center.x - text.size.width / 2f,
-        y = center.y + radius + LABEL_GAP
+        center.x - text.size.width / 2f,
+        center.y + radius + LABEL_GAP
     )
 
     drawRoundRect(
-        color = paint.labelBackground.copy(alpha = paint.labelBackground.alpha * alpha),
-        topLeft = topLeft - Offset(
-            x = LABEL_PADDING,
-            y = LABEL_PADDING / 2
+        paint.labelBackground.copy(paint.labelBackground.alpha * alpha),
+        topLeft - Offset(
+            LABEL_PADDING,
+            LABEL_PADDING / 2
         ),
-        size = Size(
-            width = text.size.width + LABEL_PADDING * 2,
-            height = text.size.height + LABEL_PADDING
+        Size(
+            text.size.width + LABEL_PADDING * 2,
+            text.size.height + LABEL_PADDING
         ),
-        cornerRadius = CornerRadius(x = LABEL_PADDING, y = LABEL_PADDING)
+        CornerRadius(LABEL_PADDING, LABEL_PADDING)
     )
 
-    drawText(textLayoutResult = text, topLeft = topLeft, alpha = alpha)
+    drawText(text, topLeft = topLeft, alpha = alpha)
 }

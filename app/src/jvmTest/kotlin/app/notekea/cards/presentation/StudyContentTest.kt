@@ -31,19 +31,19 @@ class StudyContentTest {
         val intents = mutableListOf<StudyIntent>()
 
         var state by mutableStateOf(
-            value = StudyState(
-                isLoading = false,
-                due = listOf(
+            StudyState(
+                false,
+                listOf(
                     StudyCard(
-                        note = RelativePath(value = "Rivers.md"),
-                        line = 4,
-                        question = "Longest river of Portugal",
-                        answer = "Tagus"
+                        RelativePath("Rivers.md"),
+                        4,
+                        "Longest river of Portugal",
+                        "Tagus"
                     )
                 ),
                 choices = CardChoices(
-                    options = listOf("Douro", "Tagus", "Minho", "Sado"),
-                    correct = 1
+                    listOf("Douro", "Tagus", "Minho", "Sado"),
+                    1
                 )
             )
         )
@@ -57,22 +57,22 @@ class StudyContentTest {
         }
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 StudyContent(
-                    state = state,
-                    onIntent = { handle(intent = it) }
+                    state,
+                    { handle(it) }
                 )
             }
         }
 
-        onNodeWithText(text = "Tagus").performClick()
+        onNodeWithText("Tagus").performClick()
         waitForIdle()
-        onRoot().performKeyInput { pressKey(key = Key.Enter) }
+        onRoot().performKeyInput { pressKey(Key.Enter) }
         waitForIdle()
 
         assertEquals(
-            expected = listOf(StudyIntent.OnChoose(index = 1), StudyIntent.OnNext),
-            actual = intents
+            listOf(StudyIntent.OnChoose(1), StudyIntent.OnNext),
+            intents
         )
     }
 
@@ -82,42 +82,42 @@ class StudyContentTest {
         val intents = mutableListOf<StudyIntent>()
 
         val state = StudyState(
-            isLoading = false,
-            due = listOf(
+            false,
+            listOf(
                 StudyCard(
-                    note = RelativePath(value = "kmp/Rivers.md"),
-                    line = 4,
-                    question = "Longest river of Portugal",
-                    answer = "Tagus"
+                    RelativePath("kmp/Rivers.md"),
+                    4,
+                    "Longest river of Portugal",
+                    "Tagus"
                 )
             ),
             decks = listOf(
-                FolderDeck(folder = RelativePath(value = "kmp"), due = 1),
-                FolderDeck(folder = RelativePath(value = "contracts"), due = 0)
+                FolderDeck(RelativePath("kmp"), 1),
+                FolderDeck(RelativePath("contracts"), 0)
             ),
             allDue = 1
         )
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 StudyContent(
-                    state = state,
-                    onIntent = { intents += it }
+                    state,
+                    { intents += it }
                 )
             }
         }
 
-        onNodeWithText(text = "kmp").performClick()
+        onNodeWithText("kmp").performClick()
         waitForIdle()
-        onRoot().performKeyInput { pressKey(key = Key.Spacebar) }
+        onRoot().performKeyInput { pressKey(Key.Spacebar) }
         waitForIdle()
 
         assertEquals(
-            expected = listOf(
-                StudyIntent.OnDeckChoose(folder = RelativePath(value = "kmp")),
+            listOf(
+                StudyIntent.OnDeckChoose(RelativePath("kmp")),
                 StudyIntent.OnReveal
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -126,92 +126,91 @@ class StudyContentTest {
     fun `a card's sentence shows under its answer, and the note changed when it no longer says it`() =
         runComposeUiTest {
             val card = StudyCard(
-                note = RelativePath(value = "Lisbon trip.md"),
-                line = 4,
-                question = "Which tram climbs to Alfama?",
-                answer = "Line 28",
+                RelativePath("Lisbon trip.md"),
+                4,
+                "Which tram climbs to Alfama?",
+                "Line 28",
                 source = "The 28 tram climbs to Alfama.",
                 isOutdated = true
             )
 
             var state by mutableStateOf(
-                value = StudyState(isLoading = false, due = listOf(card))
+                StudyState(false, listOf(card))
             )
 
             setContent {
-                NotekeaTheme(darkTheme = false) { StudyContent(state = state, onIntent = {}) }
+                NotekeaTheme(false) { StudyContent(state, {}) }
             }
 
-            val hidden = onAllNodesWithText(text = "“The 28 tram climbs to Alfama.”")
+            val hidden = onAllNodesWithText("“The 28 tram climbs to Alfama.”")
                 .fetchSemanticsNodes()
                 .size
 
             state = state.copy(isShown = true)
             waitForIdle()
 
-            onNodeWithText(text = "“The 28 tram climbs to Alfama.”").assertExists()
-            onNodeWithText(text = "From the note").assertExists()
-            onNodeWithText(text = "Note changed").assertExists()
-            onNodeWithText(text = "The note no longer says this. Check the card before you grade it.").assertExists()
+            onNodeWithText("“The 28 tram climbs to Alfama.”").assertExists()
+            onNodeWithText("From the note").assertExists()
+            onNodeWithText("Note changed").assertExists()
+            onNodeWithText("The note no longer says this. Check the card before you grade it.").assertExists()
 
-            assertEquals(expected = 0, actual = hidden)
+            assertEquals(0, hidden)
         }
 
     // Plan step 4, 2026-11-26: a hard card offers a new wording in its sentence's box, shown beside it, chosen or not.
     @Test
-    fun `a hard card offers to be written anew, and the new wording shows with its choice`() =
-        runComposeUiTest {
-            val card = StudyCard(
-                note = RelativePath(value = "Lisbon trip.md"),
-                line = 4,
-                question = "Which tram climbs to Alfama?",
-                answer = "Line 28",
-                due = CalendarDate(year = 2026, month = 11, day = 26),
-                interval = 1,
-                ease = 170,
-                source = "The 28 tram climbs to Alfama."
-            )
+    fun `a hard card offers to be written anew, and the new wording shows with its choice`() = runComposeUiTest {
+        val card = StudyCard(
+            RelativePath("Lisbon trip.md"),
+            4,
+            "Which tram climbs to Alfama?",
+            "Line 28",
+            CalendarDate(2026, 11, 26),
+            1,
+            170,
+            "The 28 tram climbs to Alfama."
+        )
 
-            val intents = mutableListOf<StudyIntent>()
+        val intents = mutableListOf<StudyIntent>()
 
-            var state by mutableStateOf(
-                value = StudyState(isLoading = false, due = listOf(card), isShown = true)
-            )
+        var state by mutableStateOf(
+            StudyState(false, listOf(card), true)
+        )
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    StudyContent(
-                        state = state,
-                        onIntent = { intents += it }
-                    )
-                }
-            }
-
-            onNodeWithText(text = "This card has been hard for you.").assertExists()
-            onNodeWithText(text = "Write it anew").performClick()
-
-            state = state.copy(
-                rewrite = ProposedCard(
-                    question = "Which tram goes up to Alfama?",
-                    answer = "The 28",
-                    sentence = "The 28 tram climbs to Alfama."
+        setContent {
+            NotekeaTheme(false) {
+                StudyContent(
+                    state,
+                    { intents += it }
                 )
-            )
-
-            waitForIdle()
-
-            onNodeWithText(text = "New version").assertExists()
-            onNodeWithText(text = "Which tram goes up to Alfama?").assertExists()
-            onNodeWithText(text = "Use the new one").performClick()
-            onNodeWithText(text = "Keep this one").performClick()
-
-            assertEquals(
-                expected = listOf(
-                    StudyIntent.OnRewrite,
-                    StudyIntent.OnUseRewrite,
-                    StudyIntent.OnKeepCard
-                ),
-                actual = intents
-            )
+            }
         }
+
+        onNodeWithText("This card has been hard for you.").assertExists()
+        onNodeWithText("Write it anew").performClick()
+
+        state = state.copy(
+            rewrite = ProposedCard(
+                "Which tram goes up to Alfama?",
+                "The 28",
+                "The 28 tram climbs to Alfama."
+            )
+        )
+
+        waitForIdle()
+
+        onNodeWithText("New version").assertExists()
+        onNodeWithText("Which tram goes up to Alfama?").assertExists()
+        onNodeWithText("Use the new one").performClick()
+        onNodeWithText("Keep this one").performClick()
+
+        assertEquals(
+            listOf(
+                StudyIntent.OnRewrite,
+                StudyIntent.OnUseRewrite,
+                StudyIntent.OnKeepCard
+            ),
+            intents
+        )
+    }
 }

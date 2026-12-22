@@ -57,24 +57,24 @@ fun NotekeaStatusBar(
 ) {
     Column(
         // On the note's own color, so the window reads as the note with a line under it (macOS redesign).
-        modifier = modifier.fillMaxWidth().background(color = MaterialTheme.colorScheme.surface)
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .height(height = NotekeaDimensions.BorderWidth)
-                .background(color = MaterialTheme.colorScheme.outline)
+                .background(MaterialTheme.colorScheme.outline)
         )
 
         Row(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .height(height = NotekeaDimensions.StatusBarHeight)
                 .padding(horizontal = NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.weight(weight = 1f),
+                Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 content = start
             )
@@ -109,25 +109,26 @@ fun NotekeaStatusLabel(
 
     val label = @Composable {
         Row(
-            modifier = modifier.then(
-                other = click
-            ).padding(horizontal = NotekeaDimensions.SpacingS),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-            verticalAlignment = Alignment.CenterVertically
+            modifier
+                .then(
+                    other = click
+                ).padding(horizontal = NotekeaDimensions.SpacingS),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+            Alignment.CenterVertically
         ) {
             icon?.let {
                 Icon(
-                    imageVector = it,
-                    contentDescription = null,
-                    modifier = Modifier.size(size = ICON_DP.dp),
-                    tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
+                    it,
+                    null,
+                    Modifier.size(ICON_DP.dp),
+                    iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             leading?.invoke()
 
             Text(
-                text = text,
+                text,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -139,7 +140,7 @@ fun NotekeaStatusLabel(
     if (tooltip == null) {
         label()
     } else {
-        NotekeaTooltip(label = tooltip) { label() }
+        NotekeaTooltip(tooltip) { label() }
     }
 }
 
@@ -147,10 +148,10 @@ fun NotekeaStatusLabel(
 @Composable
 fun NotekeaStatusSeparator() {
     Box(
-        modifier = Modifier
+        Modifier
             .width(width = NotekeaDimensions.BorderWidth)
             .height(height = SEPARATOR_HEIGHT_DP.dp)
-            .background(color = MaterialTheme.colorScheme.outline)
+            .background(MaterialTheme.colorScheme.outline)
     )
 }
 
@@ -158,17 +159,18 @@ fun NotekeaStatusSeparator() {
 @Composable
 fun NotekeaStatusProgress(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        NotekeaStatusLabel(text = label)
+        NotekeaStatusLabel(label)
 
         LinearProgressIndicator(
-            modifier = Modifier.width(
-                width = PROGRESS_WIDTH_DP.dp
-            ).height(height = PROGRESS_HEIGHT_DP.dp),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
+            Modifier
+                .width(
+                    width = PROGRESS_WIDTH_DP.dp
+                ).height(PROGRESS_HEIGHT_DP.dp),
+            MaterialTheme.colorScheme.primary,
+            MaterialTheme.colorScheme.surfaceVariant
         )
 
-        Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+        Spacer(Modifier.width(NotekeaDimensions.SpacingS))
     }
 }
 
@@ -177,15 +179,15 @@ fun NotekeaStatusProgress(label: String) {
 private fun NotekeaStatusBarPreview() {
     NotekeaPreviewThemes {
         NotekeaStatusBar(
-            start = {
-                NotekeaStatusLabel(text = PREVIEW_VAULT, icon = NotekeaIcons.SwitchVault)
-                NotekeaStatusLabel(text = PREVIEW_NOTE, icon = NotekeaIcons.Note)
+            {
+                NotekeaStatusLabel(PREVIEW_VAULT, icon = NotekeaIcons.SwitchVault)
+                NotekeaStatusLabel(PREVIEW_NOTE, icon = NotekeaIcons.Note)
             },
-            end = {
-                NotekeaStatusProgress(label = PREVIEW_LOADING)
-                NotekeaStatusLabel(text = PREVIEW_CURSOR)
+            {
+                NotekeaStatusProgress(PREVIEW_LOADING)
+                NotekeaStatusLabel(PREVIEW_CURSOR)
                 NotekeaStatusSeparator()
-                NotekeaStatusLabel(text = PREVIEW_ENCODING)
+                NotekeaStatusLabel(PREVIEW_ENCODING)
             }
         )
     }
@@ -194,7 +196,7 @@ private fun NotekeaStatusBarPreview() {
 @Preview
 @Composable
 private fun NotekeaStatusLabelPreview() {
-    NotekeaPreviewThemes { NotekeaStatusLabel(text = PREVIEW_NOTE, icon = NotekeaIcons.Note) }
+    NotekeaPreviewThemes { NotekeaStatusLabel(PREVIEW_NOTE, icon = NotekeaIcons.Note) }
 }
 
 @Preview
@@ -206,5 +208,5 @@ private fun NotekeaStatusSeparatorPreview() {
 @Preview
 @Composable
 private fun NotekeaStatusProgressPreview() {
-    NotekeaPreviewThemes { NotekeaStatusProgress(label = PREVIEW_LOADING) }
+    NotekeaPreviewThemes { NotekeaStatusProgress(PREVIEW_LOADING) }
 }

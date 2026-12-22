@@ -5,7 +5,8 @@ import kotlin.test.assertEquals
 
 /** A line put into the memory's note or taken out of it (`docs/agent-memory.md`, "How a line is written"). */
 class MemoryEditTest {
-    private val note = """
+    private val note =
+        """
         # Memory
 
         ## People and names
@@ -13,40 +14,40 @@ class MemoryEditTest {
 
         ## Sources
         - Trusted: fao.org <!-- 2026-11-15, chat: you said -->
-    """.trimIndent() + "\n"
+        """.trimIndent() + "\n"
 
     private fun remembered(
         line: String,
         section: MemorySection,
         into: String = note
     ) = MemoryEdit.remembered(
-        note = into,
-        line = line,
-        section = section,
-        origin = "2026-11-16, chat: you said"
+        into,
+        line,
+        section,
+        "2026-11-16, chat: you said"
     )
 
     @Test
     fun `a line goes last under its section, and a section the note lacks is added at its end`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 """
-                    # Memory
+                # Memory
 
-                    ## People and names
-                    - "Laura" is [[Laura Castro]] <!-- 2026-11-15, chat: asked back -->
-                    - "my sister" is [[Rosa Quesada]] <!-- 2026-11-16, chat: you said -->
+                ## People and names
+                - "Laura" is [[Laura Castro]] <!-- 2026-11-15, chat: asked back -->
+                - "my sister" is [[Rosa Quesada]] <!-- 2026-11-16, chat: you said -->
 
-                    ## Sources
-                    - Trusted: fao.org <!-- 2026-11-15, chat: you said -->
+                ## Sources
+                - Trusted: fao.org <!-- 2026-11-15, chat: you said -->
                 """.trimIndent() + "\n",
                 note.trimEnd() + "\n\n## Areas\n- \"work\" is `Trabajo/` <!-- 2026-11-16, chat: you said -->\n",
                 "# Memory\n\n## How I like answers\n- Short <!-- 2026-11-16, chat: you said -->\n"
             ),
-            actual = listOf(
+            listOf(
                 remembered("\"my sister\" is [[Rosa Quesada]]", MemorySection.PEOPLE),
                 remembered("\"work\" is `Trabajo/`", MemorySection.AREAS),
-                remembered("Short", MemorySection.ANSWERS, into = "")
+                remembered("Short", MemorySection.ANSWERS, "")
             )
         )
     }
@@ -58,11 +59,11 @@ class MemoryEditTest {
         val fao = remembered("Not trusted: fao.org", MemorySection.SOURCES)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(true, false),
                 listOf(true, false)
             ),
-            actual = listOf(
+            listOf(
                 listOf("[[Laura Méndez]]" in laura, "[[Laura Castro]]" in laura),
                 listOf("Not trusted: fao.org" in fao, "- Trusted: fao.org" in fao)
             )
@@ -72,7 +73,8 @@ class MemoryEditTest {
     // Bug hunt S9: a line of another section was overwritten, and a line's second name was not seen as said again.
     @Test
     fun `only a line of the same section clashes, by any of its names`() {
-        val twoSections = """
+        val twoSections =
+            """
             # Memory
 
             ## Areas
@@ -80,16 +82,15 @@ class MemoryEditTest {
 
             ## People and names
             - "Laura" and "Lau" are [[Laura Castro]] <!-- 2026-11-15, chat: asked back -->
-        """.trimIndent() + "\n"
+            """.trimIndent() + "\n"
 
-        val work = remembered("\"work\" is [[Ana Work]]", MemorySection.PEOPLE, into = twoSections)
+        val work = remembered("\"work\" is [[Ana Work]]", MemorySection.PEOPLE, twoSections)
 
-        val lau =
-            remembered("\"Lau\" is [[Laura Méndez]]", MemorySection.PEOPLE, into = twoSections)
+        val lau = remembered("\"Lau\" is [[Laura Méndez]]", MemorySection.PEOPLE, twoSections)
 
         assertEquals(
-            expected = listOf(true, true, false, true),
-            actual = listOf(
+            listOf(true, true, false, true),
+            listOf(
                 "- \"work\" is [[Work]]" in work,
                 "[[Ana Work]]" in work,
                 "[[Laura Castro]]" in lau,
@@ -105,22 +106,22 @@ class MemoryEditTest {
         val spaced = "# Memory\n\n##  Sources\n- Trusted: fao.org\n"
 
         assertEquals(
-            expected = "# Memory\n\n##  Sources\n- Trusted: fao.org\n" +
+            "# Memory\n\n##  Sources\n- Trusted: fao.org\n" +
                 "- Trusted: who.int <!-- 2026-11-16, chat: you said -->\n",
-            actual = remembered("Trusted: who.int", MemorySection.SOURCES, into = spaced)
+            remembered("Trusted: who.int", MemorySection.SOURCES, spaced)
         )
     }
 
     @Test
     fun `a line forgotten is taken out whatever its origin, and a line the note lacks changes nothing`() {
         assertEquals(
-            expected = listOf(false, note),
-            actual = listOf(
+            listOf(false, note),
+            listOf(
                 "Laura" in MemoryEdit.forgotten(
-                    note = note,
-                    line = "\"Laura\" is [[Laura Castro]]"
+                    note,
+                    "\"Laura\" is [[Laura Castro]]"
                 ),
-                MemoryEdit.forgotten(note = note, line = "Recipes go in `Cocina/`")
+                MemoryEdit.forgotten(note, "Recipes go in `Cocina/`")
             )
         )
     }
@@ -128,7 +129,8 @@ class MemoryEditTest {
     // The code review of 2026-12-11: clearing a field of Settings took the same words out of every section.
     @Test
     fun `a field cleared is taken out of its section only`() {
-        val withFields = """
+        val withFields =
+            """
             # Memory
 
             ## About me
@@ -136,20 +138,20 @@ class MemoryEditTest {
 
             ## Notes
             - Country: Spain <!-- chat: you said -->
-        """.trimIndent() + "\n"
+            """.trimIndent() + "\n"
 
         val cleared = MemoryEdit.withField(
-            note = withFields,
-            section = MemorySection.ABOUT,
-            prefix = "Country: ",
-            value = "",
-            origin = "settings"
+            withFields,
+            MemorySection.ABOUT,
+            "Country: ",
+            "",
+            "settings"
         )
 
         assertEquals(
-            expected = listOf("", "Spain"),
-            actual = listOf(MemorySection.ABOUT, MemorySection.OTHER).map {
-                MemoryEdit.fieldOf(note = cleared, section = it, prefix = "Country: ")
+            listOf("", "Spain"),
+            listOf(MemorySection.ABOUT, MemorySection.OTHER).map {
+                MemoryEdit.fieldOf(cleared, it, "Country: ")
             }
         )
     }

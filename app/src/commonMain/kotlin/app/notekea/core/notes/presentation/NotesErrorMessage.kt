@@ -43,7 +43,7 @@ internal fun notesErrorMessage(
     platformConventions: PlatformConventions
 ): String {
     val shownVault: (String) -> String = {
-        displayPath(path = it, platformConventions = platformConventions)
+        displayPath(it, platformConventions)
     }
 
     return when (error) {
@@ -62,11 +62,11 @@ internal fun notesErrorMessage(
         }
 
         NotesError.HiddenName -> {
-            stringResource(resource = Res.string.error_notes_hidden_name)
+            stringResource(Res.string.error_notes_hidden_name)
         }
 
         NotesError.InvalidName -> {
-            stringResource(resource = Res.string.error_notes_invalid_name)
+            stringResource(Res.string.error_notes_invalid_name)
         }
 
         is NotesError.NameTaken -> {
@@ -128,27 +128,27 @@ internal fun notesErrorMessage(
 @Composable
 private fun notesErrorMessagePreview() {
     val errors = listOf(
-        NotesError.ChangedOnDisk(path = PREVIEW_ENTRY),
-        NotesError.EntryMissing(path = PREVIEW_ENTRY),
+        NotesError.ChangedOnDisk(PREVIEW_ENTRY),
+        NotesError.EntryMissing(PREVIEW_ENTRY),
         NotesError.HiddenName,
         NotesError.InvalidName,
-        NotesError.NameTaken(name = PREVIEW_NAME),
-        NotesError.OperationFailed(path = PREVIEW_ENTRY),
-        NotesError.PermissionDenied(path = PREVIEW_VAULT),
-        NotesError.RevealFailed(path = PREVIEW_ENTRY),
-        NotesError.OpenFailed(path = PREVIEW_ENTRY),
+        NotesError.NameTaken(PREVIEW_NAME),
+        NotesError.OperationFailed(PREVIEW_ENTRY),
+        NotesError.PermissionDenied(PREVIEW_VAULT),
+        NotesError.RevealFailed(PREVIEW_ENTRY),
+        NotesError.OpenFailed(PREVIEW_ENTRY),
         NotesError.ClipboardImageUnreadable,
-        NotesError.ClipboardToolMissing(tool = PREVIEW_TOOL),
-        NotesError.VaultMissing(path = PREVIEW_VAULT)
+        NotesError.ClipboardToolMissing(PREVIEW_TOOL),
+        NotesError.VaultMissing(PREVIEW_VAULT)
     )
 
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             errors.forEach {
                 Text(
-                    text = notesErrorMessage(
-                        error = it,
-                        platformConventions = PreviewPlatformConventions.linux
+                    notesErrorMessage(
+                        it,
+                        PreviewPlatformConventions.linux
                     ),
                     style = MaterialTheme.typography.bodySmall
                 )

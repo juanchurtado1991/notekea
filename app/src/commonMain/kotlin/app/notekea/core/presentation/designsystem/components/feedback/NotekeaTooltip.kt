@@ -33,19 +33,19 @@ fun NotekeaTooltip(
     content: @Composable () -> Unit
 ) {
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-            positioning = if (isBeside) TooltipAnchorPosition.End else TooltipAnchorPosition.Below
+        TooltipDefaults.rememberTooltipPositionProvider(
+            if (isBeside) TooltipAnchorPosition.End else TooltipAnchorPosition.Below
         ),
-        tooltip = {
+        {
             // Its text is in another layer of the window: left selectable inside selectable text, a press there
             // crashes while the selection sorts texts of two layers.
             DisableSelection {
                 PlainTooltip {
-                    Text(text = listOfNotNull(label, shortcutHint).joinToString(TOOLTIP_SEPARATOR))
+                    Text(listOfNotNull(label, shortcutHint).joinToString(TOOLTIP_SEPARATOR))
                 }
             }
         },
-        state = rememberTooltipState(),
+        rememberTooltipState(),
         hasAction = false,
         content = content
     )
@@ -55,9 +55,9 @@ fun NotekeaTooltip(
 @Composable
 private fun NotekeaTooltipPreview() {
     NotekeaPreviewThemes {
-        NotekeaTooltip(label = PREVIEW_LABEL, shortcutHint = PREVIEW_SHORTCUT) {
-            Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
-                Text(text = PREVIEW_LABEL)
+        NotekeaTooltip(PREVIEW_LABEL, PREVIEW_SHORTCUT) {
+            Box(Modifier.padding(NotekeaDimensions.SpacingS)) {
+                Text(PREVIEW_LABEL)
             }
         }
     }

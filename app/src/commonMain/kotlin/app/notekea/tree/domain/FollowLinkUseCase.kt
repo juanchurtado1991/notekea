@@ -29,27 +29,27 @@ class FollowLinkUseCase(
         kind: LinkKind
     ): Outcome<FollowedLink, NotesError> {
         val link = NoteLink(
-            targetStart = 0,
-            targetEnd = target.length,
-            target = target,
-            kind = kind
+            0,
+            target.length,
+            target,
+            kind
         )
 
-        val resolved = LinkResolver(notePaths = notes).closest(link = link, source = source)
+        val resolved = LinkResolver(notePaths = notes).closest(link, source)
 
         return when {
             resolved != null -> {
                 Outcome.Success(
-                    value = FollowedLink(path = resolved, isNew = false)
+                    FollowedLink(resolved, false)
                 )
             }
 
             kind != LinkKind.WIKI -> {
-                Outcome.Failure(error = NotesError.EntryMissing(path = target))
+                Outcome.Failure(NotesError.EntryMissing(target))
             }
 
             else -> {
-                create(vaultPath = vaultPath, target = target, source = source)
+                create(vaultPath, target, source)
             }
         }
     }
@@ -60,34 +60,34 @@ class FollowLinkUseCase(
         source: RelativePath
     ): Outcome<FollowedLink, NotesError> {
         val path = wikiPath(
-            target = target,
-            source = source
-        ) ?: return Outcome.Failure(error = NotesError.InvalidName)
+            target,
+            source
+        ) ?: return Outcome.Failure(NotesError.InvalidName)
 
         val segments = path.value.split(RelativePath.SEPARATOR)
         val folder = path.folder
 
         return when {
             segments.any {
-                !validateFileName(name = it)
+                !validateFileName(it)
             } -> {
-                Outcome.Failure(error = NotesError.InvalidName)
+                Outcome.Failure(NotesError.InvalidName)
             }
 
             segments.any {
-                it.startsWith(prefix = HIDDEN_PREFIX)
+                it.startsWith(HIDDEN_PREFIX)
             } -> {
-                Outcome.Failure(error = NotesError.HiddenName)
+                Outcome.Failure(NotesError.HiddenName)
             }
 
             else -> {
-                when (val folders = createFolders(vaultPath = vaultPath, folder = folder)) {
+                when (val folders = createFolders(vaultPath, folder)) {
                     is Outcome.Failure -> {
                         folders
                     }
 
                     is Outcome.Success -> {
-                        createAt(vaultPath = vaultPath, folder = folder, name = path.name)
+                        createAt(vaultPath, folder, path.name)
                     }
                 }
             }
@@ -99,14 +99,13 @@ class FollowLinkUseCase(
         vaultPath: String,
         folder: RelativePath
     ): Outcome<Unit, NotesError> {
-        val isFolderThere =
-            folder.isRoot || noteFileOperations.exists(vaultPath = vaultPath, path = folder)
+        val isFolderThere = folder.isRoot || noteFileOperations.exists(vaultPath, folder)
 
         if (isFolderThere) {
-            return Outcome.Success(value = Unit)
+            return Outcome.Success(Unit)
         }
 
-        val above = createFolders(vaultPath = vaultPath, folder = folder.folder)
+        val above = createFolders(vaultPath, folder.folder)
 
         return if (above is Outcome.Failure) {
             above
@@ -126,7 +125,7 @@ class FollowLinkUseCase(
         vaultPath = vaultPath,
         folder = folder,
         baseName = name
-    ).map { FollowedLink(path = it, isNew = true) }
+    ).map { FollowedLink(it, true) }
 
     private companion object {
         const val HIDDEN_PREFIX = "."

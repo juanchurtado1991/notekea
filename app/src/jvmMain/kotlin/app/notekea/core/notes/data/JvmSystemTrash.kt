@@ -22,7 +22,7 @@ class JvmSystemTrash(
         }
 
         OperatingSystem.MACOS, OperatingSystem.WINDOWS -> {
-            moveWithDesktop(file = File(absolutePath))
+            moveWithDesktop(File(absolutePath))
         }
     }
 

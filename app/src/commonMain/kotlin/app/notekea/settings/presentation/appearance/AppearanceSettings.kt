@@ -73,59 +73,58 @@ fun AppearanceSettings(
     spotlight: SettingsSpotlight? = null
 ) {
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_appearance),
-        modifier = modifier
+        stringResource(Res.string.settings_section_appearance),
+        modifier
     ) {
         if (state.hasSaveFailed) {
             Text(
-                text = stringResource(resource = Res.string.appearance_save_failed),
+                stringResource(Res.string.appearance_save_failed),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
         }
 
         NotekeaSettingsGroup(
-            header = stringResource(resource = Res.string.appearance_mode_group),
+            header = stringResource(Res.string.appearance_mode_group),
             rows = listOf(
                 {
                     NotekeaSpotlight(
-                        shownAt = spotlight?.serialFor(place = SettingsPlace.APPEARANCE_MODE)
-                    ) { ModeChoice(mode = state.appearance.mode, onIntent = onIntent) }
+                        spotlight?.serialFor(SettingsPlace.APPEARANCE_MODE)
+                    ) { ModeChoice(state.appearance.mode, onIntent) }
                 },
                 {
-                    val shown = spotlight?.serialFor(place = SettingsPlace.APPEARANCE_REDUCE_MOTION)
+                    val shown = spotlight?.serialFor(SettingsPlace.APPEARANCE_REDUCE_MOTION)
 
-                    NotekeaSpotlight(shownAt = shown) {
+                    NotekeaSpotlight(shown) {
                         ReduceMotionChoice(
-                            isOn = state.appearance.reduceMotion,
-                            onIntent = onIntent
+                            state.appearance.reduceMotion,
+                            onIntent
                         )
                     }
                 }
             ),
-            footnote = stringResource(resource = Res.string.appearance_mode_hint)
+            footnote = stringResource(Res.string.appearance_mode_hint)
         )
 
         NotekeaSpotlight(
-            shownAt = spotlight?.serialFor(place = SettingsPlace.APPEARANCE_THEME)
+            spotlight?.serialFor(SettingsPlace.APPEARANCE_THEME)
         ) {
             NotekeaSettingsGroup(
-                rows = listOf(
-                    { ThemeChoice(theme = state.appearance.theme, onIntent = onIntent) },
+                listOf(
+                    { ThemeChoice(state.appearance.theme, onIntent) },
                     {
-                        val shown =
-                            spotlight?.serialFor(place = SettingsPlace.APPEARANCE_SYSTEM_ACCENT)
+                        val shown = spotlight?.serialFor(SettingsPlace.APPEARANCE_SYSTEM_ACCENT)
 
-                        NotekeaSpotlight(shownAt = shown) {
+                        NotekeaSpotlight(shown) {
                             SystemAccentChoice(
-                                isOn = state.appearance.usesSystemAccent,
-                                onIntent = onIntent
+                                state.appearance.usesSystemAccent,
+                                onIntent
                             )
                         }
                     }
                 ),
-                header = stringResource(resource = Res.string.appearance_theme),
-                footnote = stringResource(resource = Res.string.appearance_system_accent_hint)
+                header = stringResource(Res.string.appearance_theme),
+                footnote = stringResource(Res.string.appearance_system_accent_hint)
             )
         }
     }
@@ -133,71 +132,71 @@ fun AppearanceSettings(
 
 @Composable
 private fun ModeChoice(mode: ThemeMode, onIntent: (AppearanceIntent) -> Unit) {
-    NotekeaSettingsRow(label = stringResource(resource = Res.string.appearance_mode)) {
+    NotekeaSettingsRow(stringResource(Res.string.appearance_mode)) {
         NotekeaSegmentedControl(
-            segments = listOf(
+            listOf(
                 NotekeaSegment(
                     icon = NotekeaIcons.ModeSystem,
-                    label = stringResource(resource = Res.string.appearance_mode_system)
+                    label = stringResource(Res.string.appearance_mode_system)
                 ),
                 NotekeaSegment(
                     icon = NotekeaIcons.ModeLight,
-                    label = stringResource(resource = Res.string.appearance_mode_light)
+                    label = stringResource(Res.string.appearance_mode_light)
                 ),
                 NotekeaSegment(
                     icon = NotekeaIcons.ModeDark,
-                    label = stringResource(resource = Res.string.appearance_mode_dark)
+                    label = stringResource(Res.string.appearance_mode_dark)
                 )
             ),
-            selectedIndex = MODES.indexOf(element = mode),
-            onSelect = { onIntent(AppearanceIntent.OnModeChoose(mode = MODES[it])) }
+            MODES.indexOf(mode),
+            { onIntent(AppearanceIntent.OnModeChoose(MODES[it])) }
         )
     }
 }
 
 @Composable
 private fun ReduceMotionChoice(isOn: Boolean, onIntent: (AppearanceIntent) -> Unit) {
-    val label = stringResource(resource = Res.string.appearance_reduce_motion)
+    val label = stringResource(Res.string.appearance_reduce_motion)
 
     NotekeaSettingsSwitchRow(
-        label = label,
-        isOn = isOn,
-        onToggle = { onIntent(AppearanceIntent.OnReduceMotionToggle) },
-        detail = stringResource(resource = Res.string.appearance_reduce_motion_hint)
+        label,
+        isOn,
+        { onIntent(AppearanceIntent.OnReduceMotionToggle) },
+        detail = stringResource(Res.string.appearance_reduce_motion_hint)
     )
 }
 
 @Composable
 private fun SystemAccentChoice(isOn: Boolean, onIntent: (AppearanceIntent) -> Unit) {
-    val label = stringResource(resource = Res.string.appearance_system_accent)
+    val label = stringResource(Res.string.appearance_system_accent)
 
     NotekeaSettingsSwitchRow(
-        label = label,
-        isOn = isOn,
-        onToggle = { onIntent(AppearanceIntent.OnSystemAccentToggle) }
+        label,
+        isOn,
+        { onIntent(AppearanceIntent.OnSystemAccentToggle) }
     )
 }
 
 @Composable
 private fun ThemeChoice(theme: ColorTheme, onIntent: (AppearanceIntent) -> Unit) {
     Column(
-        modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Modifier.padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         ColorTheme
             .entries
             .chunked(size = THEMES_PER_ROW)
             .forEach { row ->
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                    horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
                 ) {
                     row.forEach { each ->
                         NotekeaThemeCard(
-                            name = stringResource(resource = nameOf(theme = each)),
-                            light = ColorThemeSchemes.of(theme = each, darkTheme = false),
-                            dark = ColorThemeSchemes.of(theme = each, darkTheme = true),
-                            isSelected = each == theme,
-                            onClick = { onIntent(AppearanceIntent.OnThemeChoose(theme = each)) }
+                            stringResource(nameOf(each)),
+                            ColorThemeSchemes.of(each, false),
+                            ColorThemeSchemes.of(each, true),
+                            each == theme,
+                            { onIntent(AppearanceIntent.OnThemeChoose(each)) }
                         )
                     }
                 }
@@ -223,8 +222,8 @@ private val MODES = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
 private fun AppearanceSettingsPreview() {
     NotekeaPreviewThemes {
         AppearanceSettings(
-            state = AppearanceState(appearance = Appearance(theme = ColorTheme.PAPER)),
-            onIntent = {}
+            AppearanceState(Appearance(ColorTheme.PAPER)),
+            {}
         )
     }
 }

@@ -19,19 +19,19 @@ class SyncStatusViewModel(
     engines: VaultSyncs,
     private val noteContentStore: NoteContentStore
 ) : BaseViewModel<SyncStatusState, SyncStatusIntent, SyncStatusEffect>(
-    initialState = SyncStatusState()
-) {
-    private val engine = engines.of(vaultPath = vaultPath)
+        SyncStatusState()
+    ) {
+    private val engine = engines.of(vaultPath)
 
     init {
         engine.start()
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             engine.status.collect { status ->
                 reduce {
                     it.copy(
-                        status = status,
-                        conflicts = conflictsAfter(status = status, before = it.conflicts),
+                        status,
+                        conflictsAfter(status, it.conflicts),
                         unfinished = (status as? SyncStatus.Interrupted)?.changedHere,
                         isRepairShown = it.isRepairShown && status is SyncStatus.Interrupted
                     )
@@ -39,7 +39,7 @@ class SyncStatusViewModel(
             }
         }
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             engine.leftOut.collect { files ->
                 reduce { it.copy(leftOut = files) }
             }
@@ -49,15 +49,15 @@ class SyncStatusViewModel(
     override fun handleIntent(intent: SyncStatusIntent) {
         when (intent) {
             SyncStatusIntent.OnOpenSettings -> {
-                emit(effect = SyncStatusEffect.OpenSettings)
+                emit(SyncStatusEffect.OpenSettings)
             }
 
             is SyncStatusIntent.OnReview -> {
-                review(note = intent.note)
+                review(intent.note)
             }
 
             is SyncStatusIntent.OnChoose -> {
-                choose(choice = intent.choice)
+                choose(intent.choice)
             }
 
             SyncStatusIntent.OnReviewDismiss -> {
@@ -73,13 +73,13 @@ class SyncStatusViewModel(
             }
 
             is SyncStatusIntent.OnRepair -> {
-                repair(choice = intent.choice)
+                repair(intent.choice)
             }
 
             SyncStatusIntent.OnLeftOutDismiss -> {
                 launchLogged(
-                    message = FAILED_MESSAGE,
-                    severity = Severity.Warn
+                    FAILED_MESSAGE,
+                    Severity.Warn
                 ) { engine.acknowledgeLeftOut() }
             }
         }
@@ -91,19 +91,18 @@ class SyncStatusViewModel(
     }
 
     private fun review(note: RelativePath) {
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
-            val theirs = noteContentStore.read(vaultPath = vaultPath, path = note).orEmpty()
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+            val theirs = noteContentStore.read(vaultPath, note).orEmpty()
 
             val mine = noteContentStore
                 .read(
-                    vaultPath = vaultPath,
-                    path = ConflictCopies.copyOf(path = note)
-                )
-                .orEmpty()
+                    vaultPath,
+                    ConflictCopies.copyOf(note)
+                ).orEmpty()
 
             reduce {
                 it.copy(
-                    review = ConflictReview(note = note, mine = mine, theirs = theirs)
+                    review = ConflictReview(note, mine, theirs)
                 )
             }
         }
@@ -113,8 +112,8 @@ class SyncStatusViewModel(
         val note = state.value.review?.note ?: return
         reduce { it.copy(review = null) }
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
-            engine.resolve(note = note, choice = choice)
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+            engine.resolve(note, choice)
         }
     }
 
@@ -122,9 +121,9 @@ class SyncStatusViewModel(
         reduce { it.copy(isRepairShown = false) }
 
         launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) { engine.repair(choice = choice) }
+            FAILED_MESSAGE,
+            Severity.Warn
+        ) { engine.repair(choice) }
     }
 
     // A sync under way keeps the conflicts it started with; any other status says what is left.

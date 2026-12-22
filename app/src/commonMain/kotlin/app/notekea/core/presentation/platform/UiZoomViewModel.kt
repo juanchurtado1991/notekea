@@ -10,13 +10,13 @@ import app.notekea.core.presentation.BaseViewModel
  */
 class UiZoomViewModel(
     private val uiZoomStore: UiZoomStore
-) : BaseViewModel<Float, UiZoomIntent, Nothing>(initialState = UiZoomLevels.DEFAULT) {
+) : BaseViewModel<Float, UiZoomIntent, Nothing>(UiZoomLevels.DEFAULT) {
 
     // A zoom chosen before the kept one came back stays: the load never puts the old one over it.
     private var isChanged = false
 
     init {
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) {
             val kept = uiZoomStore.scale()
             if (!isChanged) reduce { kept }
         }
@@ -26,18 +26,18 @@ class UiZoomViewModel(
         val scale = state.value
 
         val newScale = when (intent) {
-            UiZoomIntent.OnLarger -> UiZoomLevels.larger(scale = scale)
-            UiZoomIntent.OnSmaller -> UiZoomLevels.smaller(scale = scale)
+            UiZoomIntent.OnLarger -> UiZoomLevels.larger(scale)
+            UiZoomIntent.OnSmaller -> UiZoomLevels.smaller(scale)
             UiZoomIntent.OnReset -> UiZoomLevels.DEFAULT
         }
 
-        change(scale = newScale)
+        change(newScale)
     }
 
     private fun change(scale: Float) {
         isChanged = true
         reduce { scale }
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) { uiZoomStore.setScale(scale = scale) }
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) { uiZoomStore.setScale(scale) }
     }
 
     private companion object {

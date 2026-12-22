@@ -23,46 +23,61 @@ class ObsidianVaultSettingsReader(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
 ) : VaultSettingsReader {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
     override suspend fun attachmentFolderPath(vaultPath: String): String? = readJson(
-        vaultPath = vaultPath,
-        fileName = SETTINGS_FILE
+        vaultPath,
+        SETTINGS_FILE
     ) { json -> Ghost.deserialize<ObsidianAppSettingsDto>(json).attachmentFolderPath }
 
     override suspend fun dailyNotes(vaultPath: String): DailyNoteSettings? = readJson(
-        vaultPath = vaultPath,
-        fileName = DAILY_NOTES_FILE
+        vaultPath,
+        DAILY_NOTES_FILE
     ) { json ->
         val dto = Ghost.deserialize<ObsidianDailyNotesDto>(json)
 
         DailyNoteSettings(
-            folder = dto.folder?.trim().orEmpty().trim(RelativePath.SEPARATOR.single()),
-            format = dto.format?.trim().orEmpty().ifEmpty { MomentFormat.ISO_DATE },
-            template = dto
+            dto.folder
+                ?.trim()
+                .orEmpty()
+                .trim(RelativePath.SEPARATOR.single()),
+            dto.format
+                ?.trim()
+                .orEmpty()
+                .ifEmpty { MomentFormat.ISO_DATE },
+            dto
                 .template
                 ?.trim()
-                ?.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+                ?.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
                 ?.ifEmpty { null }
         )
     }
 
     override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
-        dailyNotes(vaultPath = vaultPath) ?: DailyNoteSettings.DEFAULT
+        dailyNotes(vaultPath) ?: DailyNoteSettings.DEFAULT
 
     override suspend fun templatesOrDefault(vaultPath: String): TemplateSettings =
-        templates(vaultPath = vaultPath) ?: TemplateSettings.DEFAULT
+        templates(vaultPath) ?: TemplateSettings.DEFAULT
 
     override suspend fun templates(vaultPath: String): TemplateSettings? = readJson(
-        vaultPath = vaultPath,
-        fileName = TEMPLATES_FILE
+        vaultPath,
+        TEMPLATES_FILE
     ) { json ->
         val dto = Ghost.deserialize<ObsidianTemplatesDto>(json)
 
         TemplateSettings(
-            folder = dto.folder?.trim().orEmpty().trim(RelativePath.SEPARATOR.single()),
-            dateFormat = dto.dateFormat?.trim().orEmpty().ifEmpty { MomentFormat.ISO_DATE },
-            timeFormat = dto.timeFormat?.trim().orEmpty().ifEmpty { MomentFormat.SHORT_TIME }
+            dto.folder
+                ?.trim()
+                .orEmpty()
+                .trim(RelativePath.SEPARATOR.single()),
+            dto.dateFormat
+                ?.trim()
+                .orEmpty()
+                .ifEmpty { MomentFormat.ISO_DATE },
+            dto.timeFormat
+                ?.trim()
+                .orEmpty()
+                .ifEmpty { MomentFormat.SHORT_TIME }
         )
     }
 
@@ -73,21 +88,21 @@ class ObsidianVaultSettingsReader(
         vaultPath: String,
         fileName: String,
         decode: (String) -> T
-    ): T? = withContext(context = dispatchers.io) {
+    ): T? = withContext(dispatchers.io) {
         val file = vaultPath.toPath() / SETTINGS_FOLDER / fileName
 
         try {
-            if (!fileSystem.exists(path = file)) return@withContext null
-            decode(fileSystem.read(file = file) { readUtf8() })
+            if (!fileSystem.exists(file)) return@withContext null
+            decode(fileSystem.read(file) { readUtf8() })
         } catch (exception: IOException) {
-            unreadable(fileName = fileName, cause = exception)
+            unreadable(fileName, exception)
         } catch (exception: GhostJsonException) {
-            unreadable(fileName = fileName, cause = exception)
+            unreadable(fileName, exception)
         }
     }
 
     private fun <T> unreadable(fileName: String, cause: Exception): T? {
-        logger.w(throwable = cause) {
+        logger.w(cause) {
             UNREADABLE_MESSAGE + fileName
         }
 
@@ -100,7 +115,6 @@ class ObsidianVaultSettingsReader(
         private const val SETTINGS_FOLDER = ".obsidian"
         private const val DAILY_NOTES_FILE = "daily-notes.json"
         private const val TEMPLATES_FILE = "templates.json"
-        private const val UNREADABLE_MESSAGE =
-            "A vault setting cannot be read, using the default instead: "
+        private const val UNREADABLE_MESSAGE = "A vault setting cannot be read, using the default instead: "
     }
 }

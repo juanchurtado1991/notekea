@@ -23,12 +23,12 @@ import kotlin.test.assertTrue
 class WrittenPropertiesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
-    private val dune = RelativePath(value = "Books/Dune.md")
+    private val dune = RelativePath("Books/Dune.md")
 
     private val composer = ComposeNotesUseCase(
-        llmEngine = engine,
-        noteTextCache = NoteTextCache(contentStore = store),
-        notesReader = GhostTextNotesReader()
+        engine,
+        NoteTextCache(store),
+        GhostTextNotesReader()
     )
 
     @Test
@@ -37,31 +37,31 @@ class WrittenPropertiesTest {
         engine.reply = { "- Dune, by Frank Herbert" }
 
         val book = entry(
-            path = dune.value,
+            dune.value,
             metadata = NoteMetadata.NONE.copy(
                 properties = listOf(
                     NoteProperty(
-                        key = "author",
-                        value = PropertyValue.Text(text = "Frank Herbert")
+                        "author",
+                        PropertyValue.Text("Frank Herbert")
                     )
                 )
             )
         )
 
         composer(
-            step = ActionStep(
-                kind = ActionKind.WRITE_FROM_NOTES,
+            ActionStep(
+                ActionKind.WRITE_FROM_NOTES,
                 title = "Books",
                 text = "the books, each with its author",
                 notes = listOf(dune)
             ),
-            request = "make a note that lists my books with their authors",
-            vaultPath = VAULT,
-            notes = listOf(book)
+            "make a note that lists my books with their authors",
+            VAULT,
+            listOf(book)
         )
 
-        val given = engine.generated.flatten().joinToString(separator = "\n") { it.text }
+        val given = engine.generated.flatten().joinToString("\n") { it.text }
 
-        assertTrue(actual = "author: Frank Herbert" in given)
+        assertTrue("author: Frank Herbert" in given)
     }
 }

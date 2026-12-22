@@ -23,7 +23,7 @@ internal object HeldAlready {
             earlier.kind in HOLDING && earlier.notes.any { it in step.notes }
         }
 
-        val isHeld = notes.isNotEmpty() && notes.all { isIn(note = it, step = step) }
+        val isHeld = notes.isNotEmpty() && notes.all { isIn(it, step) }
         if (isTouched || !isHeld) return null
 
         val names = notes.joinToString { it.file.path.bare() }
@@ -33,7 +33,7 @@ internal object HeldAlready {
 
     private fun isIn(note: NoteEntry, step: ActionStep): Boolean = when (step.kind) {
         ActionKind.SET_PROPERTY -> {
-            val written = foldedOf(text = "${step.property?.trim()}: ${step.value?.trim()}")
+            val written = foldedOf("${step.property?.trim()}: ${step.value?.trim()}")
 
             NoteProperties.of(note = note).any {
                 foldedOf(text = it) == written
@@ -41,7 +41,7 @@ internal object HeldAlready {
         }
 
         ActionKind.ADD_TAG -> {
-            val tag = foldedOf(text = MarkdownSyntax.tagNameOf(written = step.tag.orEmpty().trim()))
+            val tag = foldedOf(MarkdownSyntax.tagNameOf(step.tag.orEmpty().trim()))
 
             note.metadata.tags.any {
                 foldedOf(text = it) == tag
@@ -53,8 +53,7 @@ internal object HeldAlready {
         }
     }
 
-    private fun foldedOf(text: String): String = TextFolder.fold(text = text).lowercase()
+    private fun foldedOf(text: String): String = TextFolder.fold(text).lowercase()
 
-    private val HOLDING =
-        setOf(ActionKind.SET_PROPERTY, ActionKind.ADD_TAG, ActionKind.REWRITE_NOTE)
+    private val HOLDING = setOf(ActionKind.SET_PROPERTY, ActionKind.ADD_TAG, ActionKind.REWRITE_NOTE)
 }
