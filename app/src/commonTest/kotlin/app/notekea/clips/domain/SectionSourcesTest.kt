@@ -66,7 +66,7 @@ class SectionSourcesTest {
     }
 
     @Test
-    fun `the pages beside one that says when it was published are never its section, those under it are`() = runTest {
+    fun `the pages beside one that says when it was published are not its section unless clipped as one`() = runTest {
         val shared = "<meta property=\"article:published_time\" content=\"2026-11-11\">"
         val searched = "<script type=\"application/ld+json\">{\"datePublished\": \"2026-11-11\"}</script>"
 
@@ -85,9 +85,11 @@ class SectionSourcesTest {
             (section as Outcome.Success).value.urls.size
         }
 
+        val clipped = findSectionWith(site)(pages.keys.first(), isClipped = true) as Outcome.Success
+
         assertEquals(
-            listOf(0, 0, 0, 1),
-            counts
+            listOf(0, 0, 0, 1) to 1,
+            counts to clipped.value.urls.size
         )
     }
 

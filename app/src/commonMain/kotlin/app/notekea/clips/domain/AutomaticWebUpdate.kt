@@ -43,6 +43,4 @@ class AutomaticWebUpdate(
     suspend fun daysSinceLast(vaultPath: String): Int? = log
         .lastDay(vaultPath)
         ?.let { (CalendarDate.today(localCalendar, clock).epochDay - it).toInt().coerceAtLeast(0) }
-
-    // The person's own day, not UTC's: at 22:00 in Bogotá it is still today there.
 }
