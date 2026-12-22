@@ -7,10 +7,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * Turns a past [Instant] into an [ElapsedTime] relative to the injected clock. Times in the future (a clock that
- * moved backwards) count as "just now" instead of producing negative values.
- */
+/** Future times (a clock moved backwards) count as "just now". */
 class DescribeElapsedTimeUseCase(private val clock: Clock) {
     operator fun invoke(since: Instant): ElapsedTime {
         val elapsed = clock.now() - since

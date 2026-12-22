@@ -3,7 +3,7 @@ package app.notekea.chat.presentation.view
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The words the card marks on a changed line (4.2, design B): only those that differ, in each line. */
+/** The words the card marks on a changed line: only those that differ, in each line. */
 class LineDiffTest {
     private fun marked(old: String, new: String): List<String> {
         val change = LineDiff.of(old, new)

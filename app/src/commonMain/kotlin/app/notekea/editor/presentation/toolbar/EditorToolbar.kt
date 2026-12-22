@@ -38,8 +38,8 @@ private const val LEADING_MAX_WIDTH_DP = 220
 private const val PREVIEW_WIDTH_DP = 760
 
 /**
- * The toolbar, at the end of the note's top line after [leading] (its folder): the formatting groups, marked while the
- * cursor is in their format ([active]), then Source and Find; groups that do not fit move into More ([ToolbarFit]).
+ * The toolbar after [leading]: the formatting groups, marked while the cursor is in their format ([active]), then
+ * Source and Find; groups that do not fit move into More.
  */
 @Composable
 fun EditorToolbar(
@@ -88,10 +88,6 @@ fun EditorToolbar(
     }
 }
 
-/**
- * Source, marked while the note is shown as written ([isSource]), and Find in note, at the end; the side panel is
- * shown or hidden from the tool rail.
- */
 @Composable
 private fun EndButtons(
     isSource: Boolean,

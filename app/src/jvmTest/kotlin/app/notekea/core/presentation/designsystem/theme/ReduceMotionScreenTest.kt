@@ -19,7 +19,7 @@ import app.notekea.core.presentation.designsystem.components.layout.NotekeaSplit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** With reduce motion on, by the setting or the system, a panel closes at once instead of sliding (audit 50). */
+/** With reduce motion on, by the setting or the system, a panel closes at once instead of sliding. */
 class ReduceMotionScreenTest {
     @Test
     fun `motion is reduced by the setting or by the system, and otherwise not`() {

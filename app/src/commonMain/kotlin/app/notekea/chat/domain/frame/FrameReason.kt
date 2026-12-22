@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.frame
 
-/** What settled a task's frame, or left it open (`docs/agent-frame.md`): the code, or which of the model's answers. */
+/** What settled a task's frame, or left it open: the code, or which of the model's answers. */
 enum class FrameReason {
     /** The code: only one note of the set has a word of its name the task writes ("Laura Castro's email"). */
     NAMES,

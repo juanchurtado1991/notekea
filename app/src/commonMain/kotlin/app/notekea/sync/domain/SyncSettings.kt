@@ -1,8 +1,8 @@
 package app.notekea.sync.domain
 
 /**
- * How a vault syncs (4.1): the HTTPS address of its Git remote, whether it syncs by itself ([isAuto]: a commit 10 s
- * after the last change, a pull when it opens and every [intervalMinutes]) or only with Sync now.
+ * How a vault syncs: its Git remote's HTTPS address and whether it syncs by itself ([isAuto]: a commit 10 s after the
+ * last change, a pull on open and every [intervalMinutes]) or only with Sync now.
  */
 data class SyncSettings(
     val remoteUrl: String,

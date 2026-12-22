@@ -14,9 +14,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What a change tool makes of the arguments a model writes (the bug hunt of 2026-11-17): a value it may write as a
- * number, an object around it, a refusal that says what is wrong, a key on the whole text and a change corrected in
- * place of the one before.
+ * What a change tool makes of the arguments a model writes: a value written as a number, an object around it, a refusal
+ * that says what is wrong, a key on the whole text and a change corrected in place of the one before.
  */
 class ChangeArgumentsTest {
     private fun contextOf(task: String, template: String = "") = ToolContext(

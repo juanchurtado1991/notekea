@@ -5,15 +5,14 @@ import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
 
 /**
- * Edits one property of a note's frontmatter by rewriting only that property's lines: the other
- * properties, comments, key order, quoting and line breaks stay byte for byte. A value is written in the style the
- * property already had (a block or inline list, single or double quotes), and quoted only when YAML needs it.
+ * Rewrites only one property's lines; everything else stays byte for byte. A value keeps the property's style (block or
+ * inline list, quoting), quoted only when YAML needs it.
  */
 class FrontmatterPatch {
     private val momentFormat = MomentFormat()
     private val reader = FrontmatterReader()
 
-    /** [header] with [key]'s value set to [value]; as it is when the note has no such property. */
+    /** Unchanged when the note has no such property. */
     fun set(header: String, key: String, value: PropertyValue): String {
         val frontmatter = FrontmatterBlocks.of(header) ?: return header
         val old = frontmatter.blockOf(key) ?: return header
@@ -54,8 +53,8 @@ class FrontmatterPatch {
         ?.value
 
     /**
-     * [lines] with the comment that ended [old]'s key line (`status: draft # for now`), while the value still fits on
-     * one line. Editing the value dropped it (bug hunt D10).
+     * [lines] with the comment that ended [old]'s key line (`status: draft # for now`), while the value fits on one
+     * line.
      */
     private fun withComment(lines: List<String>, old: FrontmatterBlocks.Block): List<String> {
         val written = old
@@ -72,7 +71,7 @@ class FrontmatterPatch {
         return if (keepsComment) listOf(lines.single() + comment) else lines
     }
 
-    /** [header] with a new property [key] at the end, a frontmatter made with [lineBreak] when the note has none. */
+    /** A new frontmatter is made with [lineBreak] when the note has none. */
     fun add(
         header: String,
         key: String,
@@ -94,7 +93,7 @@ class FrontmatterPatch {
         return frontmatter.copy(frontmatter.blocks + block).toHeader()
     }
 
-    /** [header] without [key]; no frontmatter at all once nothing but blank lines is left. */
+    /** No frontmatter at all once only blank lines are left. */
     fun remove(header: String, key: String): String {
         val frontmatter = FrontmatterBlocks.of(header) ?: return header
 
@@ -107,7 +106,7 @@ class FrontmatterPatch {
         return if (isEmpty) frontmatter.prefix else frontmatter.copy(blocks).toHeader()
     }
 
-    /** [header] with the key [from] renamed [to], its value untouched. */
+    /** Its value untouched. */
     fun rename(header: String, from: String, to: String): String {
         val frontmatter = FrontmatterBlocks.of(header) ?: return header
         val old = frontmatter.blockOf(from) ?: return header
@@ -152,7 +151,6 @@ class FrontmatterPatch {
         )
     }
 
-    /** A text, number, checkbox or date value as YAML writes it. */
     private fun scalarText(value: PropertyValue, quote: Char?): String = when (value) {
         is PropertyValue.Text -> {
             YamlValues.written(value.text, quote)
@@ -175,7 +173,7 @@ class FrontmatterPatch {
         }
     }
 
-    /** A list in the style the property had: inline (`[a, b]`), comma-separated (`a, b`) or block items. */
+    /** In the style the property had: inline (`[a, b]`), comma-separated (`a, b`) or block items. */
     private fun itemLines(
         keyText: String,
         items: List<String>,
@@ -243,8 +241,8 @@ class FrontmatterPatch {
     }
 
     /**
-     * Whether a value written on the key's line without brackets becomes an inline list: with two or more items, unless
-     * it is a list key's plain comma-separated text. `tags: "work", "x"` was no YAML and `author: Ana, Bob` one text.
+     * Whether an unbracketed value on the key's line becomes an inline list: two or more items, unless it is a list
+     * key's comma-separated text.
      */
     private fun becomesInlineList(
         inline: String,
@@ -259,7 +257,7 @@ class FrontmatterPatch {
             !isCommaList
     }
 
-    /** How the property's list items were indented (`  ` by default, as Obsidian writes them). */
+    /** Two spaces by default, as Obsidian writes them. */
     private fun indentOf(old: FrontmatterBlocks.Block?): String = old
         ?.continuation
         ?.firstOrNull { it.trimStart().startsWith(YamlValues.ITEM_MARK) }

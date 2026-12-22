@@ -3,8 +3,8 @@ package app.notekea.core.memory.domain
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * One fact of the chat's memory (`docs/agent-memory.md`): a line of `Notekea/Memory.md` under its [section], its
- * [text] as the model is given it, and the hidden comment that says when and how it was learnt ([origin]).
+ * One fact of the chat's memory: [text] as the model gets it, and [origin], the hidden comment saying when and how it
+ * was learnt.
  */
 data class MemoryLine(
     val section: MemorySection,
@@ -12,9 +12,8 @@ data class MemoryLine(
     val origin: String?
 ) {
     /**
-     * Every name a line of *People and names* settles: each phrase in quotes before the link means its note, so
-     * `"the weekly review" and "la revisión semanal" are [[Work/Weekly review]]` settles both (the loop's fifth run
-     * asked which for the second); none for a line of another section or of another shape.
+     * Every name a *People and names* line settles: each quoted phrase before the link means its note, so
+     * `"a" and "b" are [[Note]]` settles both.
      */
     val names: List<Named>
         get() {
@@ -32,7 +31,7 @@ data class MemoryLine(
                 }.toList()
         }
 
-    /** "[said]" means the note [note], as a wikilink names it: a title or a path. */
+    /** "[said]" means [note], a title or a path. */
     data class Named(
         val said: String,
         val note: String

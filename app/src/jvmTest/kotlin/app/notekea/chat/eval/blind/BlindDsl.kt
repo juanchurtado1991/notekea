@@ -14,7 +14,6 @@ internal fun answer(
     lacks: List<String> = emptyList()
 ) = AgentWideCase(task, kind, tools, End.ANSWER, holds, computed, lacks)
 
-/** A blind task the loop ends with a proposal of changes. */
 internal fun change(
     task: String,
     kind: Kind,
@@ -34,7 +33,7 @@ internal fun ask(
     lacks: List<String> = emptyList()
 ) = AgentWideCase(task, kind, tools, End.ASK, holds, computed, lacks)
 
-/** An exam: its [vault] and its cases, in the order of [parts], as the logged runs measured them. */
+/** An exam: its [vault] and its cases, in the order of [parts]. */
 internal fun exam(
     id: String,
     vault: String,

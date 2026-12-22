@@ -1,8 +1,7 @@
 package app.notekea.core.domain.markdown
 
 /**
- * The links, embeds and inline code of a line, as Obsidian reads them, written once for every reader: the editor's
- * highlighting, its reading view, its embeds and pieces, and the finders. Links and embeds share their groups.
+ * Links, embeds and inline code as Obsidian reads them, shared by every reader. Links and embeds share their groups.
  */
 object MarkdownPatterns {
     private const val WIKI_BODY = "\\[\\[([^\\]|\\n]+)(?:\\|([^\\]\\n]*))?]]"
@@ -21,82 +20,69 @@ object MarkdownPatterns {
     private const val LINK_TARGET = "<[^>\\n]*>$TARGET_PARTS|(?!<)$TARGET_PARTS"
     private const val MARKDOWN_BODY = "$TEXT_BODY\\(($LINK_TARGET)\\)"
 
-    /** What a wiki link's target cannot hold, read as its heading, block or label: `#`, `^` and `|`. */
+    /** What a wiki link's target cannot hold, read as heading, block or label: `#`, `^` and `|`. */
     const val LINK_BREAKER_CHARS = "#^|"
     val LINK_BREAKERS = Regex("[$LINK_BREAKER_CHARS]")
 
-    /** What a wiki link's name cannot hold at all: [LINK_BREAKER_CHARS] and the brackets that close or open it. */
     const val LINK_NAME_BREAKERS = "$LINK_BREAKER_CHARS[]"
 
-    /** What makes a link an embed: the `!` before it. */
     const val EMBED_MARK = "!"
     const val EMBED_MARK_CHAR = '!'
 
-    /** How a wiki embed opens: `![[`. */
     const val WIKI_EMBED_OPEN = EMBED_MARK + MarkdownSyntax.WIKI_LINK_OPEN
 
     /**
-     * A wiki link or embed: `[[target]]`, `[[target|label]]`, `![[file|300]]`. Group 1 holds the embed's `!` (empty
-     * for a link), 2 the target (never empty, no `|`) and 3 what follows the first `|`, or null without one.
+     * `[[target]]`, `[[target|label]]`, `![[file|300]]`. Group 1: the embed's `!` (empty for a link); 2: the target; 3:
+     * what follows the first `|`, or null.
      */
     val WIKI_LINK = Regex("(!?)$WIKI_BODY")
 
-    /** A wiki embed alone (`![[file]]`), with the groups of [WIKI_LINK]. */
+    /** With the groups of [WIKI_LINK]. */
     val WIKI_EMBED = Regex("(!)$WIKI_BODY")
 
     /**
-     * A Markdown link or embed: `[text](target)`, `![alt](path)`. Group 1 holds the embed's `!`, 2 the text and 3 the
-     * target, which may hold one level of parentheses (`wiki/Dune_(novel)`), as CommonMark reads it.
+     * `[text](target)`, `![alt](path)`. Group 1: the embed's `!`; 2: the text; 3: the target, which may hold one level
+     * of parentheses.
      */
     val MARKDOWN_LINK = Regex("(!?)$MARKDOWN_BODY")
 
-    /**
-     * A Markdown link to a web page, `[text](https://…)`, read as [MARKDOWN_LINK]: group 1 holds the text, 2 the
-     * address, which has no space and one level of parentheses at most (`wiki/Ocimum_(planta)`).
-     */
+    /** `[text](https://…)`: group 1 the text, 2 the address, with no space and one level of parentheses at most. */
     val WEB_LINK = Regex("$TEXT_BODY\\((https?://(?:[^()\\s]|\\([^()\\s]*\\))+)\\)")
 
-    /** A Markdown embed alone (`![alt](path)`), with the groups of [MARKDOWN_LINK]. */
+    /** With the groups of [MARKDOWN_LINK]. */
     val MARKDOWN_EMBED = Regex("(!)$MARKDOWN_BODY")
 
     private const val EMBED_SIZE_PATTERN = "\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*"
 
-    /** An embed's size as Obsidian reads it past the `|` (`![[map.png|300]]`, `300x200`): group 1 holds the width. */
+    /** An embed's size past the `|` (`300`, `300x200`): group 1 holds the width. */
     val EMBED_SIZE = Regex(EMBED_SIZE_PATTERN)
 
     /** An embed's size at the end of a Markdown embed's text (`![Map|300](map.png)`), its `|` with it. */
     val EMBED_SIZE_AFTER_TEXT = Regex("\\|$EMBED_SIZE_PATTERN$")
 
-    /** An Obsidian comment, `%%` to `%%`, across lines too: words a note keeps that no reading of it shows. */
+    /** An Obsidian comment, `%%` to `%%`, across lines too. */
     val COMMENT = Regex("(?s)%%.*?%%")
 
-    /** A pattern for code of one backtick, in a line, whose text opens with [opening]: `` `find_notes(…)` ``. */
+    /** A pattern for one-backtick code whose text opens with [opening]. */
     fun codeOpeningWith(opening: String): String = "`(?:$opening)[^`\\n]*`"
 
-    /** A pattern for [text] written plain or as code of one backtick: `` `?(?:read …)`? ``. */
+    /** A pattern for [text] written plain or as one-backtick code. */
     fun plainOrCode(text: String): String = "`?(?:$text)`?"
 
     private const val LINK_PATTERN = "!?(?:$WIKI_BODY|$MARKDOWN_BODY)"
 
-    /** Any link or embed, wiki or Markdown. */
     val LINK = Regex(LINK_PATTERN)
 
-    /**
-     * A link or embed ([LINK]), else what one of the patterns [others] finds, the first that starts at a place taken:
-     * a URL or a `#` inside a link is the link's.
-     */
+    /** A link or embed, else the first of [others] that matches: a URL or a `#` inside a link is the link's. */
     fun linkOr(others: List<String>, options: Set<RegexOption> = emptySet()): Regex = Regex(
         (listOf(LINK_PATTERN) + others).joinToString("|"),
         options
     )
 
-    /** A line of links and embeds alone, with what the pattern [joiner] finds between and after them. */
+    /** A line of links and embeds alone, with what [joiner] matches between and after them. */
     fun linksAlone(joiner: String): Regex = Regex("^(?:$LINK_PATTERN(?:$joiner)*)+\\s*$")
 
-    /**
-     * [text] with each link as it reads: a wiki link's label, or its target without one (`[[Note|]]` too); a Markdown
-     * link's text. An embed's `!` goes with it.
-     */
+    /** [text] with each link as it reads: a wiki link's label, or its target without one; a Markdown link's text. */
     fun withLinksShown(text: String): String = text
         .replace(regex = WIKI_LINK) { link ->
             link.groupValues[LABEL_GROUP].ifEmpty {
@@ -107,8 +93,8 @@ object MarkdownPatterns {
         }
 
     /**
-     * The notes the wiki links of [text] name, as written: each target before its heading (`#`), trimmed; a link to
-     * a heading of its own note (`[[#Steps]]`) names none.
+     * The notes [text]'s wiki links name, as written and trimmed, without heading; a link to its own note
+     * (`[[#Steps]]`) names none.
      */
     fun notesLinkedIn(text: String): Sequence<String> = WIKI_LINK
         .findAll(input = text)
@@ -119,10 +105,7 @@ object MarkdownPatterns {
                 .trim()
         }.filter { it.isNotEmpty() }
 
-    /**
-     * [written] without the wiki link around it when it is one whole (`[[Arepas]]`, `[[Arepas|mine]]`, `![[a.png]]`):
-     * its target as written; any other text as it is. For a name a model writes as a link.
-     */
+    /** [written]'s target when it is one whole wiki link (`[[Arepas|mine]]`, `![[a.png]]`); any other text as it is. */
     fun targetOf(written: String): String = WIKI_LINK
         .matchEntire(written.trim())
         ?.groupValues
@@ -130,8 +113,8 @@ object MarkdownPatterns {
         ?: written
 
     /**
-     * A [WIKI_LINK] match's target and label, or null for none, as a table writes them too: `[[A\|b]]` is `A` and
-     * `b`, its escaped pipe read as the label's separator; a label's own `\|` is a pipe.
+     * A [WIKI_LINK] match's target and label (null for none); in a table `[[A\|b]]` is `A` and `b`, and a label's own
+     * `\|` is a pipe.
      */
     fun wikiPartsOf(link: MatchResult): Pair<String, String?> {
         val target = link.groupValues[TARGET_GROUP]
@@ -143,17 +126,17 @@ object MarkdownPatterns {
         )
     }
 
-    /** A wiki link's [target] without the backslash a table writes before its pipe: `A\` of `[[A\|b]]` is `A`. */
+    /** A wiki link's [target] without a table's pipe escape: `A\` of `[[A\|b]]` is `A`. */
     fun withoutTableEscape(target: String): String = target.removeSuffix(TABLE_ESCAPE)
 
-    /** The addresses the Markdown links and embeds of [text] lead to ([destinationOf]). */
+    /** The addresses of [text]'s Markdown links and embeds ([destinationOf]). */
     fun destinationsIn(text: String): Sequence<String> = MARKDOWN_LINK
         .findAll(input = text)
         .map { destinationOf(it.groupValues[MARKDOWN_TARGET_GROUP]) }
 
     /**
-     * [line] with what is not prose blanked, every other character where it was: inline code, wiki links, a Markdown
-     * link's target (its text is prose) and a web address, whose `#anchor` and digits are no tag nor date.
+     * [line] with everything but prose blanked in place: inline code, wiki links, a Markdown link's target and web
+     * addresses.
      */
     fun proseOf(line: String): String {
         val text = line.toCharArray()
@@ -176,7 +159,7 @@ object MarkdownPatterns {
 
     private val ADDRESS = Regex("https?://\\S+")
 
-    /** A Markdown link's [target] as an address: without the `<>` around it or a title after it (`a.pdf "Deal"`). */
+    /** Without the `<>` around it or a title after it (`a.pdf "Deal"`). */
     fun destinationOf(target: String): String {
         val trimmed = target.trim()
         val isBracketed = trimmed.startsWith(DESTINATION_OPEN)
@@ -188,10 +171,7 @@ object MarkdownPatterns {
         }
     }
 
-    /**
-     * What follows a Markdown link's address in its [target]: a title (`"Deal"`), or nothing; past the `>` of an
-     * address in angle brackets, else past the address itself.
-     */
+    /** What follows the address in a Markdown link's [target]: a title (`"Deal"`), or nothing. */
     fun afterDestinationOf(target: String): String {
         val trimmed = target.trim()
 
@@ -204,16 +184,13 @@ object MarkdownPatterns {
         return trimmed.substringAfter(end).trim()
     }
 
-    /** [written] without the `<` and `>` around it, as an autolink or an address in angle brackets is written. */
     fun unbracketed(written: String): String = written.removeSurrounding(DESTINATION_OPEN, DESTINATION_CLOSE)
 
-    /** Whether [written] is an address in angle brackets (`<a b.pdf>`). */
     fun isBracketed(written: String): Boolean = unbracketed(written = written) != written
 
     /**
-     * The note a link's [target] names, without its heading or block (`Arepas#Steps` and `Arepas#^dough` are
-     * `Arepas`); empty for a place in the link's own note (`#Steps`). With [isBareBlockCut], a block written with no
-     * `#` before it (`Arepas^dough`) goes too, as a wiki link may be written.
+     * The note [target] names, without heading or block; empty for its own note (`#Steps`). With [isBareBlockCut], a
+     * block without `#` (`Arepas^dough`) goes too.
      */
     fun noteOfTarget(target: String, isBareBlockCut: Boolean = false): String {
         val note = target.substringBefore(MarkdownSyntax.HEADING_ANCHOR_CHAR)
@@ -221,21 +198,21 @@ object MarkdownPatterns {
         return note.substringBefore(MarkdownSyntax.BLOCK_ANCHOR_CHAR)
     }
 
-    /** What a link's [target] points to inside its note, after the first `#`: `Steps`, `^dough`, `A#B`; or empty. */
+    /** After the first `#`: `Steps`, `^dough`, `A#B`; or empty. */
     fun anchorOfTarget(target: String): String = target.substringAfter(
         MarkdownSyntax.HEADING_ANCHOR_CHAR,
         ""
     )
 
-    /** The headings an [anchor] goes through, outermost first: `Plan#Steps` is `Plan`, then `Steps`. */
+    /** Outermost first: `Plan#Steps` is `Plan`, then `Steps`. */
     fun headingsOfAnchor(anchor: String): List<String> = anchor.split(MarkdownSyntax.HEADING_ANCHOR_CHAR)
 
-    /** Whether [anchor] names a block (`^dough`), and that block's id. */
+    /** The block id [anchor] names (`^dough`), or null. */
     fun blockOfAnchor(anchor: String): String? = anchor
         .takeIf { it.startsWith(MarkdownSyntax.BLOCK_ANCHOR_CHAR) }
         ?.drop(n = 1)
 
-    /** Whether a link's [target] is a place in the link's own note (`#Steps`), naming no other note. */
+    /** Whether [target] is a place in the link's own note (`#Steps`). */
     fun isOwnNoteTarget(target: String): Boolean = target.startsWith(MarkdownSyntax.HEADING_ANCHOR_CHAR)
 
     private const val DESTINATION_OPEN = "<"
@@ -255,11 +232,10 @@ object MarkdownPatterns {
     const val TEXT_GROUP = 2
     const val MARKDOWN_TARGET_GROUP = 3
 
-    /** The groups of [WEB_LINK]: the text, the address. */
     const val WEB_TEXT_GROUP = 1
     const val WEB_ADDRESS_GROUP = 2
 
-    /** Inline code in a line: a run of backticks, its text, the same run again. Group 1 holds the run, 2 the text. */
+    /** A run of backticks, its text, the same run again. Group 1 holds the run, 2 the text. */
     val INLINE_CODE = codeSpanOf(false)
 
     // A code span as the Markdown parser reads one: its text may cross one line break, never a blank line.
@@ -270,15 +246,11 @@ object MarkdownPatterns {
         return Regex("(`+)($text)\\1")
     }
 
-    /**
-     * A code span's text as the parser hands the span over, across a line break too (`` `git⏎status` ``), without the
-     * run of backticks at either end; [span] as it is when it is no code span.
-     */
+    /** A code span's text without its backticks, across a line break too; [span] as it is when it is no code span. */
     fun codeOf(span: String): String = CODE_SPAN
         .matchEntire(span)
         ?.groupValues
         ?.get(index = 2) ?: span
 
-    /** Whether [text] opens with code's backtick. */
     fun opensCode(text: String): Boolean = text.startsWith(MarkdownSyntax.INLINE_CODE)
 }

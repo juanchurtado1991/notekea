@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 
 /**
- * What the shell adds at the note's foot, under its last line: [items] adds rows to the page's list, drawing each
- * through `page`, which keeps it at the page's width. Only the active pane's note has one.
+ * Rows the shell adds at the note's foot: [items] adds them to the page's list, drawn through `page` to keep the page's
+ * width. Only the active pane's note has one.
  */
 @Stable
 class NoteFooter(

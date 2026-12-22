@@ -26,11 +26,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 private const val PREVIEW_MESSAGE = "Notekea is reading your notes. You can keep writing."
 private const val PREVIEW_DISMISS = "Dismiss"
 
-/**
- * A notice that tells something good to know, not an error ([ErrorBanner] is for those): its [icon] and [message] on
- * the primary container color, and a button that hides it ([dismissLabel], [onDismiss]). Screen readers read it when
- * it appears.
- */
+/** A dismissable informational notice (errors use [ErrorBanner]); screen readers read it when it appears. */
 @Composable
 fun NotekeaNotice(
     message: String,

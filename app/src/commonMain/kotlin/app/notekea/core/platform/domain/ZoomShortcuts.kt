@@ -14,6 +14,6 @@ val PlatformConventions.zoomOutShortcut: Shortcut
 val PlatformConventions.zoomResetShortcut: Shortcut
     get() = Shortcut(ShortcutKey.DIGIT_0, setOf(primaryModifier))
 
-/** `Mod+,` opens Settings, as macOS's apps do (5.2), the same on every system with its primary modifier. */
+/** `Mod+,` opens Settings, as macOS apps do, on every system. */
 val PlatformConventions.settingsShortcut: Shortcut
     get() = Shortcut(ShortcutKey.COMMA, setOf(primaryModifier))

@@ -18,10 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "Créala" while the card of the request before it waited was told it was proposed already, and nothing was made (the
- * Mac probe, 2026-12-08): a message that goes on with a request replaces its waiting card with the one it makes.
- */
+/** A message that goes on with a request replaces its waiting card with the one it makes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReplacedCardTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

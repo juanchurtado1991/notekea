@@ -30,7 +30,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How a clip of the vault's web sources ends when it does not answer (the review of 2026-12-19, L5 and P5). */
+/** How a clip of the vault's web sources ends when it does not answer. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClipEndsTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

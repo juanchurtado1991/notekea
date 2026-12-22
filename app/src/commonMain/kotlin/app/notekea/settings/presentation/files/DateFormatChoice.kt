@@ -3,22 +3,19 @@ package app.notekea.settings.presentation.files
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.twoDigits
 
-/**
- * A date format a daily note can be named in, shown by what today looks like in it ([example], "13-11-2026") so nobody
- * has to read "DD-MM-YYYY".
- */
+/** A daily note date format, shown by how today looks in it ([example], "13-11-2026") instead of "DD-MM-YYYY". */
 data class DateFormatChoice(
     val format: String,
     val example: String
 ) {
     companion object {
-        /** The formats offered, the first being Obsidian's own. */
+        /** The formats offered, Obsidian's default first. */
         val FORMATS = listOf("YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY", "YYYY.MM.DD", "DD.MM.YYYY", "YYYYMMDD")
         private const val MONTHS = 12
         private const val SAMPLE_DAY = 25
         private const val FOUR = 4
 
-        /** [FORMATS] as [today] is written in each, and [current] too when it is none of them (kept as it is). */
+        /** [FORMATS] as [today] is written in each, plus [current] when it is none of them. */
         fun choicesOf(
             today: CalendarDate,
             current: String

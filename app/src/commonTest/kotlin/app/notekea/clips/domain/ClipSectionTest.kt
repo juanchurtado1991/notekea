@@ -9,8 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A documentation page clipped with the pages it links under its own path (the developer's request of 2026-11-11):
- * which links count, how the pages are clipped, and the folder of notes with the page as their index.
+ * A docs page clipped with the pages it links under its path: which links count, and the folder with the page as index.
  */
 class ClipSectionTest {
     private val engine = FakeLlmEngine().apply {

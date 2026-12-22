@@ -4,13 +4,12 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.flow.StateFlow
 
-/** One vault's sync while the app runs, as the status bar and Settings → Sync drive it. */
 interface VaultSync {
     val status: StateFlow<SyncStatus>
 
     /**
-     * The files a commit left out of the repository for their size (over 100 MB, which no Git host takes) that the
-     * person has not been told of yet; they stay in the vault, no longer synced.
+     * Files a commit left out for their size (over 100 MB, which no Git host takes) that the person was not told of
+     * yet; they stay in the vault, unsynced.
      */
     val leftOut: StateFlow<List<RelativePath>>
 
@@ -34,6 +33,5 @@ interface VaultSync {
 
     suspend fun resolve(note: RelativePath, choice: ConflictChoice)
 
-    /** Repairs a vault left in the middle of a merge as [choice] says, then syncs. */
     suspend fun repair(choice: RepairChoice)
 }

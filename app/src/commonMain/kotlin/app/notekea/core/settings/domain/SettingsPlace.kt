@@ -1,9 +1,7 @@
 package app.notekea.core.settings.domain
 
 /**
- * Every setting a person can be shown, as an Android intent names a screen: its section ([topic]) and the [words]
- * people use for it, in English and Spanish. A new setting gets its place here and its spotlight on screen
- * (`GUIDELINES.md`, Settings), which `SettingsPlacesTest` checks.
+ * Every setting a user can be shown: its section ([topic]) and the [words] people use for it, in English and Spanish.
  */
 enum class SettingsPlace(
     val topic: SettingsTopic,

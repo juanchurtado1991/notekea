@@ -20,7 +20,6 @@ import java.util.Locale
 
 private const val DAILY_VAULT = "Daily Vault"
 
-/** The cases of 1.10, daily notes (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.dailyCases() {
     todayButton()
     todayFromAnywhere()

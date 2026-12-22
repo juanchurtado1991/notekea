@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions answered from the Blind Hostal notes, three of them not answered by the notes. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindHostalAnswers {
     val all = listOf(
         answer(

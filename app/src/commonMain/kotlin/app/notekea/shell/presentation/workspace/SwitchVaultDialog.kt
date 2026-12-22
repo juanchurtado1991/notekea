@@ -21,8 +21,8 @@ import app.notekea.resources.tree_cancel
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * "Open another vault?" before the rail's button leaves the vault named [vaultName] for the screen that picks one.
- * Nothing is lost either way.
+ * "Open another vault?" before the rail's button leaves the vault named [vaultName] for the vault picker. Nothing is
+ * lost either way.
  */
 @Composable
 internal fun SwitchVaultDialog(
@@ -44,10 +44,7 @@ internal fun SwitchVaultDialog(
     )
 }
 
-/**
- * What the rail's Open another vault does: it asks first ([SwitchVaultDialog]), since it leaves the whole vault for
- * another screen, and only its confirm calls [onSwitchVault].
- */
+/** The rail's Open another vault: it asks first ([SwitchVaultDialog]), and only its confirm calls [onSwitchVault]. */
 @Composable
 internal fun switchVaultAsked(
     vaultName: String,

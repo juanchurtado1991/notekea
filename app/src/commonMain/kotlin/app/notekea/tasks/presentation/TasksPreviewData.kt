@@ -8,7 +8,6 @@ import app.notekea.tasks.domain.TaskList
 import app.notekea.tasks.domain.TaskRow
 import app.notekea.tasks.domain.TaskWhen
 
-/** A few tasks for the Tasks tab's previews. */
 internal object TasksPreviewData {
     private val LAUNCH = RelativePath("Projects/Notekea launch.md")
 

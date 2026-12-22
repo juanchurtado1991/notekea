@@ -18,7 +18,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val PREVIEW_TEXT = "Cards group related rows, like the recent vaults."
 private const val PREVIEW_WIDTH_DP = 320
 
-/** Surface with the 10 dp card radius and a hairline outline, for grouping related content on the background. */
 @Composable
 fun NotekeaCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme

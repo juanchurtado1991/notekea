@@ -20,7 +20,7 @@ import java.nio.file.Files
 private const val DELETE_NOTE = "Delete note"
 private const val REVEAL_WAIT_MILLIS = 10_000L
 
-/** The cases of 1.4 that change the tree: deleting, other apps, a large vault, the sidebar (`MVP_SMOKE_TEST.md`). */
+/** The cases that change the tree: deleting, other apps, a large vault, the sidebar. */
 fun SuiteBuilder.treeChangeCases() {
     deleteNoteAndFolder()
     showInFiles()

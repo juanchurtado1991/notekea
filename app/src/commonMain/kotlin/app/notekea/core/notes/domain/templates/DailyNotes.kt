@@ -6,8 +6,8 @@ import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Daily notes as Obsidian names them: the note of a date is its name in the settings' format,
- * `.md`, in the settings' folder; and a note is a daily note when its path, read back the same way, names a date.
+ * A date's note is its name in the settings' format plus `.md`, in the settings' folder; a note is a daily note when
+ * its path reads back as a date.
  */
 class DailyNotes {
     private val momentFormat = MomentFormat()
@@ -22,7 +22,7 @@ class DailyNotes {
         return RelativePath(inFolder.joinToString(RelativePath.SEPARATOR))
     }
 
-    /** The date [path] is the daily note of, or null when it is not a daily note. */
+    /** Null when [path] is not a daily note. */
     fun dateOf(path: RelativePath, settings: DailyNoteSettings): CalendarDate? {
         if (!path.isMarkdown) return null
 
@@ -43,7 +43,7 @@ class DailyNotes {
         return momentFormat.parseDate(name, settings.format)
     }
 
-    /** [path] as a daily note, with the daily notes of [notes] just before and after it; null when it is not one. */
+    /** Null when [path] is not a daily note. */
     fun neighborsOf(
         path: RelativePath,
         notes: Collection<RelativePath>,

@@ -1,8 +1,8 @@
 package app.notekea.core.embedding.domain
 
-/** Why texts could not be embedded; never what they say (`GUIDELINES.md` §13). */
+/** Why texts could not be embedded; never what they say. */
 sealed interface EmbeddingError {
-    /** The model file is not where the app was installed (a broken installation). */
+    /** The model file is missing from the installation. */
     data class ModelMissing(val path: String) : EmbeddingError
 
     /** The text at [index] has [tokens], more than [TextEmbedder.maxTokens]. */

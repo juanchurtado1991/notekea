@@ -45,7 +45,7 @@ enum class LineCompletion {
             return completion?.takeUnless { isInCode(text, start) }
         }
 
-        /** The table whose first row is [header], with an empty one; null when [header] is no row with a text. */
+        /** The table whose first row is [header], plus an empty row; null when [header] is not a row with text. */
         fun tableOf(header: String): String? {
             val row = header.trimEnd()
             val columns = TableRow.pipesOf(row = row).size - 1
@@ -63,7 +63,6 @@ enum class LineCompletion {
             }
         }
 
-        /** Whether the line that [index] is in is a table's row. */
         private fun isRowAt(text: CharSequence, index: Int): Boolean = index in text.indices &&
             TableRow.opensRow(text, text.lineStartAt(index))
 

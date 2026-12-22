@@ -12,7 +12,7 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The practice of 2026-12-19: "what's left on my reading list?" was answered from the books' property alone. */
+/** A ticked box and the property of the note it names are told apart when they differ. */
 class TicksApartTest {
     private val list = listOf("Dune" to false, "Sapiens" to false, "Call the library" to true).let { lines ->
         entry(

@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where a note the chat creates goes (the developer's smoke of 2026-11-14: at the root, without a word). */
+/** Where a note the chat creates goes, never silently at the root. */
 class NewNotePlaceTest {
     private val notes = listOf(
         entry("Inbox.md"),

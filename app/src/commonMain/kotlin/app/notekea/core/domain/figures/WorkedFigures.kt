@@ -4,8 +4,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.TableRow
 
 /**
- * The figures a text may work out from those it writes: what a column of one of its tables or lists adds up to, and
- * the sum or the difference of two of one line. A total the notes never write is right when it is one of these.
+ * Figures a text may work out from those it writes: column sums of its tables or lists, and the sum or difference of
+ * two on one line.
  */
 internal object WorkedFigures {
     private const val CENT = 0.005
@@ -26,7 +26,7 @@ internal object WorkedFigures {
         }
     }
 
-    /** Whether [value] is a sum of [text]'s columns, or the sum or the difference of two of the [held] of its line. */
+    /** Whether [value] is a column sum of [text], or the sum or difference of two of the [held] of its line. */
     fun isWorked(value: Double, line: String, text: String, held: List<Double>): Boolean {
         val own = FigureValues
             .allIn(text = line)

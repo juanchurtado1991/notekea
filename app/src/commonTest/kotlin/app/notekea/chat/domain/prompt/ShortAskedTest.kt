@@ -3,7 +3,7 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** "solo dime si o no: la cocina ya está terminada?" was answered in 33 words (practice 9, 2026-12-16). */
+/** A length the person asks for ("just yes or no") is told to the writer in their own words. */
 class ShortAskedTest {
     @Test
     fun `the writer is told the length in the person's own words, and only when they give one`() {

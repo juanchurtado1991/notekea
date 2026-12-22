@@ -3,7 +3,7 @@ package app.notekea.core.memory.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What of the memory a turn is given, with no model call (`docs/agent-memory.md`, "How it is read"). */
+/** What of the memory a turn is given, with no model call. */
 class MemoryLinesTest {
     private val laura = line(MemorySection.PEOPLE, "\"Laura\" is [[Laura Castro]]")
     private val recipes = line(MemorySection.PLACES, "Recipes go in `Cocina/`")

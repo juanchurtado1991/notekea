@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** When a card comes back (4.6), as the Spaced Repetition plugin's SM-2 schedules it. */
+/** When a card comes back, as the Spaced Repetition plugin's SM-2 schedules it. */
 class CardScheduleTest {
     private val today = CalendarDate(2026, 11, 11)
     private val new = StudyCard(

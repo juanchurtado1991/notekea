@@ -19,7 +19,7 @@ private const val IMAGES_NOTE = "Images and files"
 private const val IMAGES_FILE = "$PLAYGROUND/Editor/Images and files.md"
 private const val IMAGES_SHOWN = "A picture at its own size"
 
-/** The cases of 1.8 the program checks: embeds as text, the attachments folder and notes shown in a note. */
+/** The attachment cases the program checks: embeds as text, the attachments folder and notes shown in a note. */
 fun SuiteBuilder.attachmentCases() {
     embedsInEdit()
     attachmentFiles()
@@ -116,7 +116,7 @@ private fun SuiteBuilder.embeddedNotes() {
 
 /**
  * Scrolls to [text] of a note embedded in the open one. It is read after the note, and until then no list holds its
- * text (macOS's runner failed 1.8-13 that way on a busy machine): the scroll is tried again for a while.
+ * text: the scroll is tried again for a while.
  */
 internal fun CaseScope.scrollToEmbedded(text: String) {
     repeat(EMBED_TRIES - 1) {

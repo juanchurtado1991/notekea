@@ -20,8 +20,8 @@ import app.notekea.chat.domain.actions.ActionField.VALUE
 import app.notekea.chat.domain.actions.ActionKind
 
 /**
- * An action of today's planner written as the loop's tools will be (`docs/agent-loop.md`): a name, a description
- * and the [fields] it takes, so step 0 can ask the model for the same choice in each format.
+ * An action of the planner written as one of the loop's tools: a name, a description and the [fields] it takes, so the
+ * model can be asked for the same choice in each format.
  */
 internal data class EvalTool(
     val kind: ActionKind,
@@ -126,7 +126,7 @@ internal object EvalTools {
         )
     ) + EvalChangeTools.ALL
 
-    /** The name of a call in our JSON, as today's plan names it. */
+    /** The name of a call in our JSON, as the plan names it. */
     const val NAMED = "action"
 
     const val SYSTEM =

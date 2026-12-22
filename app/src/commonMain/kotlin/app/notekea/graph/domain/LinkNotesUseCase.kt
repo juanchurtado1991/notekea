@@ -10,9 +10,9 @@ import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
 
 /**
- * Links two notes when the person clicks Link: `[[target]]` at the end of [source]'s body, as short as stays clear
- * ([LinkResolver.wikiTarget]), or a Markdown link when it cannot; written only if the note did not change meanwhile.
- * Returns what was written, which [NoteRewrite.reversed] takes back, or null.
+ * Links two notes: `[[target]]` at the end of [source]'s body, as short as stays clear, or a Markdown link when it
+ * cannot; written only if the note did not change meanwhile. Returns what was written, which [NoteRewrite.reversed]
+ * takes back, or null.
  */
 class LinkNotesUseCase(
     private val noteContentStore: NoteContentStore,

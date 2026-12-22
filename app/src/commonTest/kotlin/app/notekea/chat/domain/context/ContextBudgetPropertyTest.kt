@@ -7,8 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The trimming of [ContextBudget] over many turns made at random (`docs/agent-loop.md`, step 2): whatever was found
- * and however little room there is, what holds for every fit of every turn.
+ * The trimming of [ContextBudget] over many random turns: what holds for every fit of every turn, whatever was found
+ * and however little room there is.
  */
 class ContextBudgetPropertyTest {
     private val engine = FakeLlmEngine()

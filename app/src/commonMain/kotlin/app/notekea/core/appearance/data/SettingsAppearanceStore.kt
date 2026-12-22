@@ -16,10 +16,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * [AppearanceStore] on Multiplatform Settings: `app.theme` and `app.theme_mode`, by their ids, and `app.reduce_motion`.
- * It is read once, on the first [observe], and then held, so every window sees each [save] at once.
- */
+/** Read once, on the first [observe], and then held, so every window sees each [save] at once. */
 class SettingsAppearanceStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

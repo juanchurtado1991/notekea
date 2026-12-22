@@ -16,9 +16,8 @@ import app.notekea.core.presentation.BaseViewModel
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
 
 /**
- * The template picker: the notes of the vault's templates folder, found by name as in the quick switcher. The settings
- * (`.obsidian/templates.json`) are read again at every opening, since Obsidian may change them; the notes come from the
- * vault tree ([TemplatePickerIntent.OnTreeChange]). Without a templates folder it offers to create one.
+ * The notes of the templates folder, found by name; the settings (`.obsidian/templates.json`) are read at every
+ * opening, since Obsidian may change them.
  */
 class TemplatePickerViewModel(
     private val vaultPath: String,

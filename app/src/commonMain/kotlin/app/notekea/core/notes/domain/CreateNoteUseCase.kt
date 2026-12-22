@@ -2,10 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
 
-/**
- * Creates a note in `folder` named after `baseName` (the localized "Untitled"), numbered when it is taken: empty but
- * for the properties every new note starts with ([defaults]).
- */
+/** Creates a note named after `baseName`, numbered when it is taken, with the default properties ([defaults]). */
 class CreateNoteUseCase(
     private val noteFileOperations: NoteFileOperations,
     private val noteContentStore: NoteContentStore,

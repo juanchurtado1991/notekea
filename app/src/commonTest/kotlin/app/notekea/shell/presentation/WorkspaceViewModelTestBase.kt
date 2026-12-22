@@ -39,7 +39,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the tests of the editor's tabs and panes share: real use cases over in-memory stores. */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class WorkspaceViewModelTestBase {
     protected val testDispatcher = StandardTestDispatcher()

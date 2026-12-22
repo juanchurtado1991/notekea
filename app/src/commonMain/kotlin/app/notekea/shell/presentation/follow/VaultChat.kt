@@ -47,7 +47,7 @@ private const val PREVIEW_DONE_BYTES = 420L
 private const val PREVIEW_TOTAL_BYTES = 1_000L
 private const val PREVIEW_READY_NOTES = 40
 
-/** The side panel's chat: the vault's [chat], its question field taking the keyboard from [inputFocus] (`Mod+L`). */
+/** The side panel's chat; its question field takes the keyboard from [inputFocus] (`Mod+L`). */
 @Composable
 internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
     val state by chat.state.collectAsState()
@@ -55,8 +55,8 @@ internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
 }
 
 /**
- * A request asked of the [chat] as a new task, the chat shown (`LocalChatAsker`); one it cannot ask now (no model,
- * an answer under way) is not asked, and the chat shows why.
+ * Asks the [chat] a request as a new task and shows the chat; one it cannot ask now (no model, an answer under way) is
+ * not asked, and the chat shows why.
  */
 internal fun chatAsker(
     chat: ChatViewModel,
@@ -67,8 +67,8 @@ internal fun chatAsker(
 }
 
 /**
- * The chat follows the vault: the [tree]'s notes, the index's runs ([searchIndex]) and the active pane's note, for its
- * scopes; a source opens its note at the passage ([editors]), and "Choose a model" opens Settings at AI model.
+ * The chat follows the vault: the [tree]'s notes, the index's runs and the active pane's note, for its scopes; a source
+ * opens its note at the passage, and "Choose a model" opens Settings at AI model.
  */
 @Composable
 internal fun FollowChat(
@@ -164,8 +164,8 @@ internal fun FollowChat(
 }
 
 /**
- * The status bar's AI entries: the chat model's installation while one runs, a click opening Settings → AI model, and
- * the search index's status.
+ * The status bar's AI entries: the chat model's installation while running (a click opens Settings → AI model) and the
+ * search index's status.
  */
 @Composable
 internal fun AiStatusOf(searchIndex: SearchIndexViewModel, modelDownload: ModelDownloadViewModel) {

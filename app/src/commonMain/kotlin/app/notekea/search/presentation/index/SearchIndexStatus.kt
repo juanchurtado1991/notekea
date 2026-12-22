@@ -24,9 +24,8 @@ private const val PREVIEW_READY = 1204
 private const val PREVIEW_TOTAL = 4
 
 /**
- * The search index in the status bar: "Indexing · 28 %" with a ring while a run goes
- * on, "1,204 notes ready to search" after it, "Search unavailable" when the model failed, nothing before the vault's
- * first scan. A click opens its details ([SearchIndexDetails]) above it.
+ * The search index in the status bar: "Indexing · 28 %" with a ring while running, "1,204 notes ready to search" after,
+ * "Search unavailable" when the model failed, nothing before the first scan. A click opens its details.
  */
 @Composable
 fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> Unit) {

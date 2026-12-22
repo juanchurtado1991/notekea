@@ -10,7 +10,7 @@ import app.notekea.core.presentation.settings.SettingsSpotlight
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** Settings → Sync for the open vault ([vaultPath], null with none), showing the help's [spotlight]; for Settings. */
+/** Settings → Sync for the open vault ([vaultPath], null with none). */
 @Composable
 fun SyncSettingsScreen(
     vaultPath: String?,

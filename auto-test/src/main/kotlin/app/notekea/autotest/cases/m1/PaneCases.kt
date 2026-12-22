@@ -29,7 +29,7 @@ private const val OUTLINE_MIDDLE = "Serving note 1:"
 private const val TYPED_BEFORE_MOVE = "Typed just before the move"
 private const val OPEN_PLAYGROUND = "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba)."
 
-/** The cases of 1.11 about two panes, the tabs' memory and the folders' cards (`MVP_SMOKE_TEST.md`). */
+/** The cases about two panes, the tabs' memory and the folders' cards. */
 fun SuiteBuilder.paneCases() {
     splitRight()
     tabBetweenPanes()

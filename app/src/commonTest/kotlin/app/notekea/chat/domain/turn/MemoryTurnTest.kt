@@ -28,8 +28,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The loop with the chat's memory (`docs/agent-memory.md`, step 1): the lines a task matches are shown as steps and
- * given to the model, a name the memory settles is not asked back, and a permission in it is never read.
+ * The loop with the chat's memory: the lines a task matches are shown as steps and given to the model, a name the
+ * memory settles is not asked back, and a permission in it is never read.
  */
 class MemoryTurnTest {
     private val engine = FakeLlmEngine()

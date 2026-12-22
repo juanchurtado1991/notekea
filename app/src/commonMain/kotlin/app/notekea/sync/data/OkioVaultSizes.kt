@@ -7,7 +7,7 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 
-/** [VaultSizes] with Okio: every file under the vault added up, its `.git` folder left out, links not followed. */
+/** Every file under the vault added up, its `.git` folder left out, links not followed. */
 class OkioVaultSizes(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers

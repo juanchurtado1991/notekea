@@ -14,11 +14,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaBrand
 
 private const val DEFAULT_SIZE_DP = 64
 
-/**
- * Notekea's logo at [size], in the color theme's colors ([NotekeaBrand.logoOf]): the note in the primary container
- * color, the mark in the primary color and the folded corner in the accent; decorative, so screen readers skip it
- * beside the app's name.
- */
+/** Drawn in the color theme's colors; decorative, so screen readers skip it. */
 @Composable
 fun NotekeaLogo(modifier: Modifier = Modifier, size: Dp = DEFAULT_SIZE_DP.dp) {
     val colors = MaterialTheme.colorScheme

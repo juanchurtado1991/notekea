@@ -33,7 +33,7 @@ private val FEATURES = listOf(
     NotekeaIcons.FeaturePrivate to Res.string.welcome_feature_private_title
 )
 
-/** What Notekea is, a quiet list under the welcome screen's actions while there is no recent vault. */
+/** What Notekea is, shown under the actions while there is no recent vault. */
 @Composable
 internal fun WelcomeFeatures(modifier: Modifier = Modifier) {
     Column(

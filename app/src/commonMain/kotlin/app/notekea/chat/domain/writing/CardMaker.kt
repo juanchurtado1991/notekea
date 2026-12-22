@@ -5,8 +5,8 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Makes study cards from a note (4.6), for the chat: the block to add to it, made from [studied] when the note's text
- * is more than its own (a pasted PDF, read); the shell gives it the cards feature.
+ * Makes study cards from a note for the chat: the block to add to it, made from [studied] when the note's text is more
+ * than its own (a pasted PDF).
  */
 fun interface CardMaker {
     suspend fun cardsFor(

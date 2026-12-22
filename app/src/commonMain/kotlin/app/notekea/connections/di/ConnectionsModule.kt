@@ -7,9 +7,7 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/**
- * Related notes and mentions, shown in the inspector.
- */
+/** Related notes and mentions, shown in the inspector. */
 val connectionsModule = module {
     factoryOf(::FindMentionsUseCase)
 

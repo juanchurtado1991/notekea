@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Settings → Files reads and writes the vault's `.obsidian` settings, once typing pauses (5.2, 2026-11-11). */
+/** Settings → Files reads and writes the vault's `.obsidian` settings once typing pauses. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FilesSettingsViewModelTest : ViewModelTestBase() {
     @Test

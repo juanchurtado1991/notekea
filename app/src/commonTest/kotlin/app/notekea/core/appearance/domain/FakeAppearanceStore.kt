@@ -3,13 +3,11 @@ package app.notekea.core.appearance.domain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/**
- * [AppearanceStore] in memory: [observe] gives the [kept] appearance and then each one saved, as the real store does.
- */
+/** [observe] gives the [kept] appearance and then each one saved, as the real store does. */
 class FakeAppearanceStore(initial: Appearance = Appearance()) : AppearanceStore {
     private val current = MutableStateFlow(initial)
 
-    /** Thrown by every save, as a bug in the store would. */
+    /** Thrown by every save when set. */
     var failure: Throwable? = null
 
     val kept: Appearance get() = current.value

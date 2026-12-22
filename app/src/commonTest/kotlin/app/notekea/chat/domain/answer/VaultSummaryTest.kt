@@ -28,10 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/**
- * A fresh batch's 19, 2026-12-13: "resúmeme todo el vault en pocas líneas" was told from the names alone, "they seem
- * to be recipes", as the map gave the model no note's words. A small vault's map gives each note's first words.
- */
+/** A small vault's map gives each note's first words, so a summary is not told from the names alone. */
 class VaultSummaryTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

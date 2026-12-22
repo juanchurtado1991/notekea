@@ -6,9 +6,9 @@ import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
 
 /**
- * ComposeMediaPlayer's native library goes with the app, in its resources' `natives` folder, and the JVM starts with
- * it on `java.library.path`. The library otherwise copies it to `~/.cache/composemediaplayer` on the first video, and
- * where that folder cannot be written (a `~/.cache` made by root, as on the developer's Mac) no video plays.
+ * ComposeMediaPlayer's native library goes with the app, in its resources' `natives` folder, and the JVM starts with it
+ * on `java.library.path`. The library otherwise copies it to `~/.cache/composemediaplayer` on the first video, and
+ * where that folder cannot be written (a `~/.cache` made by root) no video plays.
  */
 object VideoPlayerNatives {
     private const val FOLDER = "natives"

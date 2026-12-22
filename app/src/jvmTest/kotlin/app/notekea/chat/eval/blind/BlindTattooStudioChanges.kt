@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the tattoo studio vault, each settled by the words and the notes. */
 internal object BlindTattooStudioChanges {
     val all = listOf(
         change(

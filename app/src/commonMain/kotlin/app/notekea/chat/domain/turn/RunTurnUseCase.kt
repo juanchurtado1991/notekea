@@ -34,9 +34,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * The one loop (`docs/agent-loop.md`, step 5): the model is given the task and a small set of tools, calls one, sees
- * what it really gave back, and goes on until it answers, proposes or asks, [MAX_STEPS] calls in [TIME_LIMIT] at
- * most. A call that cannot be read or names no tool is a result it can correct, twice at most.
+ * The agent loop: the model is given the task and a few tools, calls one, sees its result, and goes on until it
+ * answers, proposes or asks, at most [MAX_STEPS] calls in [TIME_LIMIT]. An unreadable call is a result it can correct,
+ * twice at most.
  */
 class RunTurnUseCase(
     private val llmEngine: LlmEngine,

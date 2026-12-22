@@ -24,8 +24,8 @@ import app.notekea.resources.chat_web_save_no_es
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * Under an answer read from the web, what it found offered to keep: a new note, asked with the pages read so they are
- * read again and cited, or No. Each answer closes the offer ([onClose]); a note was never added to an old one.
+ * Under an answer read from the web, an offer to keep it: a new note, asked with the pages read so they are read again
+ * and cited, or No. Each answer closes the offer ([onClose]).
  */
 @Composable
 internal fun ChatWebSave(

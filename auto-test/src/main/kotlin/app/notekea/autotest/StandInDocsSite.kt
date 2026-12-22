@@ -7,8 +7,7 @@ import app.notekea.core.domain.Outcome
 
 /**
  * The web, in a case: a documentation site of [PAGES] pages at [ADDRESS] answered from memory, so clipping a section
- * needs no network (as sync's cases use a repository on disk); every other address goes to the [real] fetcher, which
- * refuses this computer's addresses (4.4-01).
+ * needs no network; every other address goes to the [real] fetcher, which refuses this computer's addresses.
  */
 class StandInDocsSite(private val real: PageFetcher) : PageFetcher {
     override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> {

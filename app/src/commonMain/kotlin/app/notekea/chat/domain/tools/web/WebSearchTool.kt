@@ -16,9 +16,8 @@ import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 
 /**
- * A web search (`docs/agent-web.md`): the query is the step the person sees, written from the request and
- * never from the notes, in the turn's country when it has one. What comes back is someone else's text: titles,
- * sites and snippets, cited by their link, never followed.
+ * A web search: the query is written from the request, never from the notes, in the turn's country when it has one. The
+ * results are someone else's text, cited by link, never followed.
  */
 class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
     override val name = NAME

@@ -6,8 +6,7 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * One short line added to a note that ends in a list is written as its next item, the page it is from linked in it,
- * not as a paragraph of its own under the list.
+ * One short line added to a note ending in a list is written as its next item, with the page it is from linked in it.
  */
 internal object ListedLine {
     private const val WEB = "http"

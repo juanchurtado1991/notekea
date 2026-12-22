@@ -1,6 +1,5 @@
 package app.notekea.query.domain
 
-/** Why a query block cannot be read. */
 enum class QueryProblem {
     UNKNOWN_KEY,
     UNKNOWN_CONDITION,

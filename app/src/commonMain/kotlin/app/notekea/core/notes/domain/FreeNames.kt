@@ -35,7 +35,7 @@ suspend fun createUnderFreeName(
     return Outcome.Failure(NotesError.NameTaken(baseName + extension))
 }
 
-/** The first name free in [folder], without creating it: for a file that is written later, once it is confirmed. */
+/** The first free name in [folder], without creating it. */
 suspend fun freePathOf(
     noteFileOperations: NoteFileOperations,
     vaultPath: String,

@@ -70,7 +70,6 @@ internal object TextReads {
         "removeSurrounding"
     )
 
-    /** Every call [READ] or [READ_FIRST] names. */
     val ALL = READ + READ_FIRST
 
     val TRIMS = setOf("trimStart")

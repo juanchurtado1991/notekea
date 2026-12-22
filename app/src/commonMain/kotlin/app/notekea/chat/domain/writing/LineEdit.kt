@@ -5,9 +5,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
- * A line of a note as `change_line` rewrites it (4.2): the marks a line's text is written after (its indent, quote
- * marks, a heading's, a list item's or a task's) are kept when the new line leaves them out, as a model writes the
- * words it changes and not the "- " before them.
+ * A note line as `change_line` rewrites it: the marks its text follows (indent, quote, heading, list item or task) are
+ * kept when the new line leaves them out.
  */
 object LineEdit {
     /** The marks [line] is written after ([LineMarks]), its indent first; empty when it has none. */
@@ -43,9 +42,8 @@ object LineEdit {
     }
 
     /**
-     * [new] as the whole line must read when [part] is only a piece of [old]: a sentence is changed in its place, as
-     * "Harvest from late July." must not take "Water early in the morning." out with it. Null when [new] leaves out
-     * a rest that is no sentence, so whether it goes cannot be told.
+     * [new] as the whole line must read when [part] is only a piece of [old]: a sentence is changed in place, keeping
+     * the rest. Null when [new] leaves out a rest that is no sentence.
      */
     fun inPlaceOf(part: String, old: String, new: String): String? {
         val piece = textOf(part)
@@ -79,8 +77,8 @@ object LineEdit {
     }
 
     /**
-     * [text] with the line [old], as a card showed it, means ([LineMatch], the frontmatter left out) written as [new];
-     * null when no line, or several alike, read like [old]. Each other line, and its line endings, stay as they were.
+     * [text] with the line [old] means ([LineMatch], frontmatter left out) written as [new]; null when no line, or
+     * several, read like [old]. Other lines and their endings stay as they were.
      */
     fun changed(text: String, old: String, new: String): String? {
         val lines = text.split('\n')
@@ -98,8 +96,8 @@ object LineEdit {
     }
 
     /**
-     * [text] without the line [old], the one a card showed, word for word: null when it is not there, or is there more
-     * than once. A line that only reads like it is another ("Milk chocolate" for "Milk"), never taken out for it.
+     * [text] without the line [old], word for word; null when it is missing or there more than once. A line that only
+     * reads like it ("Milk chocolate" for "Milk") is never taken out.
      */
     fun removed(text: String, old: String): String? {
         val lines = text.split('\n')

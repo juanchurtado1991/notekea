@@ -1,18 +1,14 @@
 package app.notekea.chat.domain.tools
 
-/**
- * The tools one turn is given. What the model is told of them and the grammar that holds its call are generated from
- * the tools themselves: our JSON, the tool named first and then only its arguments, read right more often than the
- * model's own format or one flat schema (`docs/agent-loop.md`, step 0).
- */
+/** The tools one turn is given; their prompt text and call grammar are generated from the tools themselves. */
 class ToolRegistry(val tools: List<ChatTool>) {
     private val byName = tools.associateBy { it.name }
 
     operator fun get(name: String): ChatTool? = byName[name]
 
     /**
-     * What tells a call made twice: the tool and what it acts on, however the model names it, or what the tool
-     * itself says tells its calls apart ([DistinctCalls]).
+     * What identifies a repeated call: the tool and its target, or what the tool says tells its calls apart
+     * ([DistinctCalls]).
      */
     suspend fun keyOf(call: ToolCall, context: ToolContext): String {
         val tool = byName[call.name]
@@ -25,7 +21,6 @@ class ToolRegistry(val tools: List<ChatTool>) {
         return "${call.name}:${told.orEmpty()}".lowercase()
     }
 
-    /** The tools that end the turn and no other. */
     fun ends(): ToolRegistry = ToolRegistry(
         tools.filter { it.effect == ToolEffect.ENDS }
     )
@@ -40,7 +35,6 @@ class ToolRegistry(val tools: List<ChatTool>) {
         tools.filter { it.name != name }
     )
 
-    /** These tools without any of those named in [names]. */
     fun without(names: Collection<String>): ToolRegistry = ToolRegistry(
         tools.filter {
             it.name !in names

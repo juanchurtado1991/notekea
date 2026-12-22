@@ -35,9 +35,8 @@ private const val PREVIEW_PLAN = "Tasks › Plan"
 private const val PREVIEW_TITLE = "Weekend menu"
 
 /**
- * The place of a note another embeds but that cannot be shown, drawn as a [NotekeaEmbeddedNote] whose text is not
- * there: its [title] and bar muted, the [message] saying why, and an action when there is one ([actionLabel],
- * [onAction]). A [isWarning] notice (an embed that goes around in a circle, or too deep) has a yellow bar.
+ * Placeholder for an embedded note that cannot be shown, with [message] saying why; [isWarning] (a cyclic or too-deep
+ * embed) shows a yellow bar.
  */
 @Composable
 fun NotekeaEmbedNotice(

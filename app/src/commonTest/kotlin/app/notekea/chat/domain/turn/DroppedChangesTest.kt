@@ -16,10 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The user suite of 2026-12-09: "recuerda que soy vegetariano" remembered, then answered, and the turn kept nothing.
- * A change added goes on the card, never dropped by an answer.
- */
+/** A change added goes on the card, never dropped by an answer. */
 class DroppedChangesTest {
     private val engine = FakeLlmEngine()
 

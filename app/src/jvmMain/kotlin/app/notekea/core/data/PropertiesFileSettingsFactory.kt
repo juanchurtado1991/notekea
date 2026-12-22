@@ -11,9 +11,9 @@ import java.nio.file.StandardCopyOption
 import java.util.Properties
 
 /**
- * App settings as `settings.properties` in the app data directory (`PLATFORM_GUIDELINES.md`). Each change is written to
- * a temporary file of its own and moved into place, so a crash never leaves a half-written file and two processes never
- * move one away from the other; saves run one at a time. An unreadable file is logged and replaced by empty settings.
+ * App settings as `settings.properties` in the app data directory. Each change is written to a temporary file of its
+ * own and moved into place, so a crash never leaves a half-written file and two processes never move one away from the
+ * other; saves run one at a time. An unreadable file is logged and replaced by empty settings.
  */
 class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
     private val logger = Logger.withTag(LOG_TAG)

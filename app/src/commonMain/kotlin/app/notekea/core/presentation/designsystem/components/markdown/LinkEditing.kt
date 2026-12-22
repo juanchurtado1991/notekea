@@ -1,8 +1,8 @@
 package app.notekea.core.presentation.designsystem.components.markdown
 
 /**
- * How the links of a drawn Markdown are edited: which addresses have the button ([isEditable]), and what it does, for
- * the link at an index among the text's links like it, and how many of them there are.
+ * How links of drawn Markdown are edited: which addresses get the button ([isEditable]) and what it does, given the
+ * link's index among similar links and their count.
  */
 class LinkEditing(
     val isEditable: (address: String) -> Boolean,

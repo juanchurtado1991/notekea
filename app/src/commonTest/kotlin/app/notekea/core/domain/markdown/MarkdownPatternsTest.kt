@@ -3,7 +3,6 @@ package app.notekea.core.domain.markdown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The one link and embed grammar the editor's views and the finders share. */
 class MarkdownPatternsTest {
     @Test
     fun `a wiki link has its embed mark, target and label apart, and needs a target`() {

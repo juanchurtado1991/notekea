@@ -1,9 +1,6 @@
 package app.notekea.editor.domain
 
-/**
- * The study card written by hand in a note: what adding one puts at the end of the note's [text], in the cards'
- * format (the app gives it, from the cards feature).
- */
+/** Adds a hand-written study card at the end of a note's [text], in the cards' format. */
 fun interface HandCards {
     fun added(text: String, question: String, answer: String): String
 }

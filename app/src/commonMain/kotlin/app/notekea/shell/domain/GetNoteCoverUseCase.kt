@@ -9,9 +9,8 @@ import app.notekea.editor.domain.AttachmentResolver
 import app.notekea.editor.domain.EmbedFinder
 
 /**
- * The picture a note's card shows in a folder's grid: the first image the note embeds
- * (`![[plate.png]]` or `![alt](plate.png)`) that is a file of the vault, found as the editor finds it, or null when it
- * embeds none or its text cannot be read.
+ * The picture a note's card shows in a folder's grid: the first image the note embeds that is a vault file, or null
+ * when it embeds none or cannot be read.
  */
 class GetNoteCoverUseCase(
     private val noteContentStore: NoteContentStore,

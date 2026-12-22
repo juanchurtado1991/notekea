@@ -51,9 +51,9 @@ private const val RESULTS_MAX_HEIGHT_DP = 440
 private const val ROW_CONTENT_TYPE = "result"
 
 /**
- * The quick switcher palette over the vault workspace, while [QuickSwitcherState.isOpen]: tabs for names and content
- * (Tab switches), the search field, and the results, the selected one kept in view. While a content search runs the
- * previous results stay, with a small indicator by the tabs. Each empty case says what to do.
+ * The quick switcher palette while [QuickSwitcherState.isOpen]: tabs for names and content (Tab switches), the search
+ * field and the results, the selected one kept in view. A running content search keeps the previous results, with a
+ * small indicator.
  */
 @Composable
 fun QuickSwitcherContent(
@@ -99,7 +99,7 @@ fun QuickSwitcherContent(
     ) { SwitcherBody(state, onIntent) }
 }
 
-/** What the search field invites to type: a note to link, a note name, or text inside notes. */
+/** The search field's placeholder: a note to link, a note name, or text inside notes. */
 private fun placeholderOf(state: QuickSwitcherState): StringResource = when {
     state.purpose == QuickSwitcherPurpose.LINK -> Res.string.switcher_placeholder_link
     state.mode == QuickSwitcherMode.NOTES -> Res.string.switcher_placeholder_notes

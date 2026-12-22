@@ -5,7 +5,7 @@ import app.notekea.cards.domain.ChosenLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The model's replies of the cards' making read (4.6): its cards, whole or cut before their end, and its lines. */
+/** The model's replies when making cards: its cards, whole or cut before their end, and its lines. */
 class GhostCardsReaderTest {
     private val reader = GhostCardsReader()
 

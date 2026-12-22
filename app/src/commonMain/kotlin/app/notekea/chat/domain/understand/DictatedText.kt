@@ -7,8 +7,8 @@ import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A text dictated on the request's own line ("anota esto: el dentista me dijo q vuelva en marzo") put on the line
- * under it, where the text a request gives its note is read ([PastedText]) and written as the person said it.
+ * Moves a text dictated on the request's own line ("anota esto: …") to the line under it, where [PastedText] reads a
+ * request's given text.
  */
 internal class DictatedText(private val words: WordsReader) {
     /** [task] with what it dictates after a colon on a line of its own; as it is when it dictates nothing. */

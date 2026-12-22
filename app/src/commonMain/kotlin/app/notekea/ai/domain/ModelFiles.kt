@@ -1,14 +1,13 @@
 package app.notekea.ai.domain
 
 /**
- * The files a chat model needs on disk (3.1): its own and the catalog's reranker, which only serves the chat models.
- * The one rule for what an installation downloads, what makes a model ready and when the reranker may go.
+ * The files a chat model needs: its own and the catalog's reranker, which only serves chat models. The one rule for
+ * what an installation downloads, what makes a model ready and when the reranker may go.
  */
 object ModelFiles {
     /** The files of [model], the reranker first, as an installation downloads them. */
     fun of(model: ChatModel, reranker: ModelFile): List<ModelFile> = listOf(reranker, model.file)
 
-    /** The files of [model] that [storage] does not have installed yet. */
     suspend fun missing(
         storage: ModelStorage,
         model: ChatModel,

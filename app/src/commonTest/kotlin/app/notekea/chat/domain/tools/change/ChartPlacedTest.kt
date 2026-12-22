@@ -10,8 +10,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A chart drawn again in a turn keeps its new drawing (the 12B put right a step it had made up, 2026-12-10), in the
- * folder either drawing names, so a drawing put right never leaves the folder the task named.
+ * A chart drawn again in a turn keeps its new drawing, in the folder either drawing names, so a drawing put right never
+ * leaves the folder the task named.
  */
 class ChartPlacedTest {
     // The redraw fix: a chart drawn again keeps its new drawing, wherever either drawing names the folder.

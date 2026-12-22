@@ -3,9 +3,8 @@ package app.notekea.clips.data
 import org.jsoup.nodes.Document
 
 /**
- * What a page drawn by JavaScript says of itself (a playground, an app): its descriptions for search engines and
- * links, each once, where Readability finds no article (a github.io playground). A page that
- * shows text of its own (a login, a missing page) is not one: none for it.
+ * What a page drawn by JavaScript says of itself, where Readability finds no article; none for a page that shows text
+ * of its own (a login, a missing page).
  */
 internal object PageDescription {
     private const val METAS = "meta[name=description], meta[property=og:description], meta[name=twitter:description]"

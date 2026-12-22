@@ -11,9 +11,8 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatState
 
 /**
- * The chat as Markdown for Copy chat: every question, how it ended, the answer, the passages it read and what an
- * action planned and did and the buttons left under it, so a wrong answer can be reported with all it was given. A
- * report, in English like the crash report, not the chat's own words.
+ * The chat as Markdown for Copy chat: every question, how it ended, the answer, the passages read, and what an action
+ * planned and did, so a wrong answer can be reported with all it was given. In English, as a report.
  */
 internal object ChatTranscript {
     private const val SNIPPET_CHARS = 200

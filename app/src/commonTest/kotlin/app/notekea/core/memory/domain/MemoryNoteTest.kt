@@ -3,7 +3,6 @@ package app.notekea.core.memory.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** `Notekea/Memory.md` read into its lines (`docs/agent-memory.md`). */
 class MemoryNoteTest {
     private val note =
         """

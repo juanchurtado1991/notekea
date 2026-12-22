@@ -65,9 +65,7 @@ import app.notekea.resources.chat_stopped
 private const val RISE_DP = 12f
 private const val ENTRY = "entry"
 
-/**
- * The chat's questions and answers, oldest first, the newest kept in view while it is written.
- */
+/** The chat's questions and answers, oldest first, the newest kept in view while it is written. */
 @Composable
 internal fun ChatMessages(
     entries: List<ChatEntry>,
@@ -142,8 +140,8 @@ private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 }
 
 /**
- * The question in a bubble at the right, the answer under it at the left across the panel: who said what is told at
- * a glance, where a bold heading over the answer read as one voice.
+ * The question in a bubble at the right, the answer under it at the left across the panel, so who said what reads at a
+ * glance.
  */
 @Composable
 private fun QuestionBubble(text: String) {

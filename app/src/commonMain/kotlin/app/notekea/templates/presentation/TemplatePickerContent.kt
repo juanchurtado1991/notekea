@@ -42,9 +42,8 @@ private const val PREVIEW_WIDTH_DP = 760
 private const val ROWS_MAX_HEIGHT_DP = 320
 
 /**
- * The template picker palette over the workspace, while [TemplatePickerState.isOpen]: the matching templates by name.
- * Without a templates folder it explains what one is for and offers Create, which makes it with an example; an empty
- * folder and a search that matches nothing say what to do.
+ * Over the workspace while [TemplatePickerState.isOpen]; without a templates folder it explains one and offers Create,
+ * which makes it with an example.
  */
 @Composable
 fun TemplatePickerContent(

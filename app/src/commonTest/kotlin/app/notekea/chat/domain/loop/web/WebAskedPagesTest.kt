@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The developer's use of 2026-12-07: "creame una nota de este pdf", a CV naming four shopping malls' sites, had the
- * chat read the four. The pages a request asks for are those of the person's own words and the sources they ticked.
+ * The pages a request asks for are those of the person's own words and the sources they ticked, not every site a pasted
+ * document names.
  */
 class WebAskedPagesTest {
     @Test

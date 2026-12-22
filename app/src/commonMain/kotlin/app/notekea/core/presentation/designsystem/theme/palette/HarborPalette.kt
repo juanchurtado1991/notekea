@@ -3,9 +3,8 @@ package app.notekea.core.presentation.designsystem.theme.palette
 import androidx.compose.ui.graphics.Color
 
 /**
- * Raw colors of the Harbor theme: quiet grays, a clear blue for actions and selection and an orange accent.
- * Only the theme package reads them; everything else uses the semantic roles of `HarborSchemes`. Text on the
- * orange accent and on the dark-theme blue is dark because white on them does not reach WCAG AA.
+ * Raw colors of the Harbor theme; only the theme package reads them. Text on the orange accent and the dark-theme blue
+ * is dark because white there misses WCAG AA.
  */
 internal object HarborPalette {
     val AccentDark = Color(0xFFF68909)

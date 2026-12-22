@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 
 /**
- * Ask about Settings, made of the chat's help ([AnswerHelpUseCase]): the guide's topic on the section open always
- * among those read, beside the ones the question names ("sign-in failed", "dark mode").
+ * Ask about Settings, built on the chat's help ([AnswerHelpUseCase]): the guide's topic on the open section is always
+ * read, beside the ones the question names.
  */
 class SettingsHelpFromGuide(
     private val answerHelp: AnswerHelpUseCase,

@@ -31,9 +31,8 @@ private const val PREVIEW_WIDTH_DP = 480
 private const val STACKED_BELOW_DP = 360
 
 /**
- * Inline error that keeps the content around it visible: a message, an optional action slot (e.g. "Retry",
- * "Locate…") and an optional dismiss button. Narrower than [STACKED_BELOW_DP] (a sidebar), the buttons move below the
- * message, so the message keeps the full width instead of wrapping into a thin column.
+ * Inline error that keeps the content around it visible; narrower than [STACKED_BELOW_DP], its buttons move below the
+ * message.
  */
 @Composable
 fun ErrorBanner(

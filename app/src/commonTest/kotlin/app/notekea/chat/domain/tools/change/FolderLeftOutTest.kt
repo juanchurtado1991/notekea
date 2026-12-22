@@ -10,10 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Held-out 12 (2026-12-11): "ok save that" made the note of the overview, then called create_folder of its title, was
- * told to ask the person its name, and asked where to save the note. Beside a change asked, it is left out.
- */
+/** A create_folder beside the note asked is left out, not asked about, unless a folder is asked for too. */
 class FolderLeftOutTest {
     private fun contextOf(
         task: String = "ok save that\n\nYour notes: Books, Meetings and Recipes.",

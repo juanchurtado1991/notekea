@@ -23,10 +23,7 @@ private const val PREVIEW_ROW = "Row "
 private const val PREVIEW_ROWS = 20
 private const val PREVIEW_WIDTH_DP = 200
 
-/**
- * [content] (one layout), a `verticalScroll` column on [state], with its [NotekeaScrollbar] along the right edge: as
- * tall as the area, shown only while there is more to see.
- */
+/** [content] in a vertically scrolling column with a [NotekeaScrollbar] shown only while there is more to see. */
 @Composable
 fun NotekeaScrollArea(
     state: ScrollState,
@@ -44,8 +41,8 @@ fun NotekeaScrollArea(
 }
 
 /**
- * [NotekeaScrollArea] for [content], a lazy list on [state]. A lazy list cannot tell how tall it would be, so a parent
- * that asks needs its [contentHeight], given when the rows' heights are known.
+ * [NotekeaScrollArea] for a lazy list; a parent that measures it needs [contentHeight], since a lazy list cannot tell
+ * its own height.
  */
 @Composable
 fun NotekeaLazyScrollArea(

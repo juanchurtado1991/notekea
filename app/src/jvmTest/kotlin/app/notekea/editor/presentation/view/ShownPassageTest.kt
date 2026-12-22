@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A passage selected to be read, as a source cited in the chat is (the developer's request of 2026-11-14), and any
- * other selection or cursor: the lines stay as the note reads, their Markdown marks hidden, but in Source.
+ * A passage selected to be read, as a source cited in the chat is, and any other selection or cursor: the lines stay as
+ * the note reads, their Markdown marks hidden, but in Source.
  */
 class ShownPassageTest {
     private fun shownText(selection: TextRange, isSource: Boolean = false): String {

@@ -8,7 +8,6 @@ import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The graph tab: finding a note, and linking notes close in meaning. */
 class GraphSearchAndLinkTest : GraphViewModelFixture() {
 
     // Review: a note open in an editor went on with its old text, and the next save was a conflict.

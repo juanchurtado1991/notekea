@@ -2,27 +2,23 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.markdown.LineMarks
 
-/** The folder the clipped web pages are kept in (4.4), known to the tree too, which offers to update what it holds. */
+/** The folder of clipped web pages, which the tree offers to update. */
 object WebSourcesFolder {
     val PATH = RelativePath("web sources")
 
     private const val ORIGINAL_TITLE = "Original text"
 
-    /** The heading a clipped page's own text is kept under; above it are the notes a model wrote about the page. */
+    /** Above it are the notes a model wrote about the page. */
     const val ORIGINAL_HEADING = "## $ORIGINAL_TITLE"
 
-    /**
-     * Where a clip's own text starts in its [body], at [ORIGINAL_HEADING] opening a line as a heading reads (a tab or
-     * spaces after `##`, closing `#`s); null for no clip. "### Original text", "## Original text of the law" are not.
-     */
+    /** Where a clip's own text starts in [body], at [ORIGINAL_HEADING] as a heading reads; null for no clip. */
     fun originalStartIn(body: String): Int? = LineMarks.headingLineIn(body, ORIGINAL_HEADING)?.first
 
-    /** Whether [path] is the folder itself, in a vault's "Web sources" too, as it was named before 2026-12-14. */
+    /** Whether [path] is the folder itself, in any case, so an older "Web sources" counts too. */
     fun isItself(path: RelativePath): Boolean = path.value.equals(
         PATH.value,
         true
     )
 
-    /** Whether [path] is the folder itself or something inside it. */
     fun holds(path: RelativePath): Boolean = path.isWithinIgnoringCase(PATH)
 }

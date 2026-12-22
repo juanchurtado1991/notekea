@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.flow
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Watches the one note open in the editor and reports when its file changes or disappears. It checks the file's size
- * and date every [POLL_INTERVAL] and reads the text only when they change: one cheap check per second for a single
- * file, reliable on every system. The first report is the first change after collection starts.
+ * Watches the note open in the editor and reports when its file changes or disappears, checking size and date every
+ * [POLL_INTERVAL] and reading the text only when they change. The first report is the first change after collection
+ * starts.
  */
 class ObserveNoteOnDiskUseCase(
     private val noteScanner: NoteScanner,

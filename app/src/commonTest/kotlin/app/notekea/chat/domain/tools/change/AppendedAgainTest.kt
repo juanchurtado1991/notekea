@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Held-out 20 (batch 17h, 2026-12-13): "agenda: go over the inspector panel" was added under Agenda, then the same item
- * again, at the note's end under Decisions. Text whose every line an earlier append to the note holds is not added.
- */
+/** Text whose every line an earlier append to the note holds is not added again. */
 class AppendedAgainTest {
     private val context = ToolContext(
         VAULT,

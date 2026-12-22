@@ -32,8 +32,8 @@ sealed interface ChatIntent {
     ) : ChatIntent
 
     /**
-     * Save as note under entry [id]'s answer: [request], in the reply's
-     * language, is asked with the answer under it, as text a new note is made of.
+     * Save as note under entry [id]'s answer: [request], in the reply's language, is asked with the answer as the new
+     * note's text.
      */
     data class OnAnswerSave(
         val id: Long,
@@ -66,7 +66,7 @@ sealed interface ChatIntent {
     /** Copy chat: the whole conversation on the clipboard, to report an answer that went wrong. */
     data object OnCopyChat : ChatIntent
 
-    /** Compact chat: what the chat remembers of itself written short, as Claude Code's /compact. */
+    /** Compact chat: what the chat remembers of itself written short. */
     data object OnCompact : ChatIntent
 
     data object OnModelSettingsOpen : ChatIntent
@@ -96,7 +96,7 @@ sealed interface ChatIntent {
     /** A context chip's ×: that part is not told to the model until the person moves somewhere else. */
     data class OnWorkRemove(val part: WorkPart) : ChatIntent
 
-    /** The action card of [id]: Do it, Cancel, or Undo once done (3.9). */
+    /** The action card of [id]: Do it, Cancel, or Undo once done. */
     data class OnActionConfirm(val id: Long) : ChatIntent
 
     /** The card's step [step] is to create its note in [folder]. */
@@ -179,7 +179,7 @@ sealed interface ChatIntent {
         val url: String
     ) : MemoryIntent
 
-    /** Always or never trust the site [domain]: a line of the memory's Sources (docs/agent-web.md). */
+    /** Always or never trust the site [domain]: a line of the memory's Sources. */
     data class OnSourceTrust(
         val domain: String,
         val isTrusted: Boolean

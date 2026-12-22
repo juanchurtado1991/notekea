@@ -9,9 +9,8 @@ import app.notekea.core.domain.markdown.CalloutKind
 import app.notekea.editor.presentation.find.FindState
 
 /**
- * Shows the note's text field what [shown] says: only the window of the note (the blocks the cursor is in), without
- * its Markdown marks, highlighted, with [findState]'s matches on top. The field lays out that text
- * alone, while the cursor, selection and undo stay the whole note's.
+ * Shows the note's text field only the note's window (the blocks the cursor is in), without its Markdown marks,
+ * highlighted, with Find's matches on top; cursor, selection and undo stay the whole note's.
  */
 class MarkdownOutputTransformation(
     private val styles: MarkdownStyles,
@@ -91,7 +90,10 @@ class MarkdownOutputTransformation(
         }
     }
 
-    /** An empty last line takes the size of the break before it, a title's: something unseen in it keeps the text's. */
+    /**
+     * An empty last line takes the size of the break before it, a heading's; an unseen character in it keeps the text's
+     * size.
+     */
     private fun TextFieldBuffer.keepLastLine(shown: ShownText) {
         val isUnderTitle = shown.text.endsWith(NEW_LINE_CHAR) && shown.spans.any {
             it.kind in HighlightKind.HEADINGS && it.end == shown.text.length - 1

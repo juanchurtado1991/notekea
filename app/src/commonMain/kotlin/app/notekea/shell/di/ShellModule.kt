@@ -44,9 +44,6 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-/**
- * The window around the features: its panes, tabs and side panel, kept per vault.
- */
 val shellModule = module {
     single<WorkspaceStore> { SettingsWorkspaceStore(settings = get(), dispatchers = get()) }
 

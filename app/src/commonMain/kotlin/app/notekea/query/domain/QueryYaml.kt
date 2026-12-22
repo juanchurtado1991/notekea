@@ -10,9 +10,9 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
 // person types them by hand, and a comment after a value is left out as on a note's own frontmatter.
 
 /**
- * A query as the YAML of its `query` code block: `filters` (each a `property`, a `condition` and a `value`), `sort` (a
- * `property` and an `order`, or the property alone) and `columns`, every part optional, read with the frontmatter's
- * own blocks; [read] names the first line it cannot.
+ * A query as the YAML of its `query` code block: `filters` (each a `property`, `condition` and `value`), `sort` (a
+ * `property` and an `order`, or the property alone) and `columns`, all optional; [read] names the first line it cannot
+ * read.
  */
 class QueryYaml {
     private val frontmatterReader = FrontmatterReader()
@@ -272,8 +272,8 @@ class QueryYaml {
     }
 
     /**
-     * The key and the value of a line under a key, without its list mark, indent, comment and quotes: the comment
-     * goes first, as on a top-level line, or `value: 3 # stars` is no number.
+     * The key and value of a line under a key, without list mark, indent, comment and quotes; the comment goes first,
+     * or `value: 3 # stars` is no number.
      */
     private fun partOf(text: String): Pair<String, String>? {
         val line = text.trim().removePrefix(YamlValues.ITEM_MARK).trim()

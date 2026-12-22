@@ -3,7 +3,6 @@ package app.notekea.tree.presentation.view
 import androidx.compose.runtime.Immutable
 import app.notekea.tree.domain.TreeSort
 
-/** What the sidebar header's buttons do: change the sort, expand or collapse every folder, and minimize the sidebar. */
 @Immutable
 internal data class SidebarHeaderActions(
     val onSortChange: (TreeSort) -> Unit,

@@ -6,8 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A clipped article keeps its shape as Markdown (the developer's request of 2026-11-13, clips that read well): it
- * was plain paragraphs, its headings, lists, code and tables lost, and a site's menu and buttons among them.
+ * A clipped article keeps its shape as Markdown: headings, lists, code and tables, without the site's menu and buttons.
  */
 class HtmlMarkdownTest {
     private val filler =

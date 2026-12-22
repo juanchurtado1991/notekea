@@ -37,7 +37,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The query the tests keep between runs, in memory. */
 internal class KeptQuery : QueryPreferencesStore {
     var query = VaultQuery()
 

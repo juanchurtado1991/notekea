@@ -4,9 +4,8 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.markdown.ListGlyphs
 
 /**
- * Builds the [ShownText] of the note's window: without the Markdown marks, a list's being a dot, a number or a box. The
- * last one built is kept while its text stays the same: the cursor moving in it changes nothing, and the field does
- * not lay its text out again.
+ * Builds the [ShownText] of the note's window, without Markdown marks; a list's become a dot, a number or a box. The
+ * last one built is kept while its text is the same, so moving the cursor causes no new layout.
  */
 class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHighlighter()) {
     private var lastMarks = ShownMarks.HIDDEN
@@ -129,7 +128,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         }
     }
 
-    /** [ranges] in the text's order, with the ones that touch or overlap joined and the empty ones left out. */
+    /** [ranges] in text order, touching or overlapping ones joined and empty ones left out. */
     private fun merged(ranges: List<IntRange>): List<IntRange> {
         val joined = mutableListOf<IntRange>()
 

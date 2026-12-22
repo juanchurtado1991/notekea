@@ -18,8 +18,8 @@ private const val LANGUAGE = "Language"
 private const val OPEN_LAST = "Open the last vault at startup"
 
 /**
- * The cases of 5.2, Settings as macOS's System Settings (`MVP_SMOKE_TEST.md`, the developer's choice of 2026-11-11):
- * Mod+, opens it, General's last vault, Files written to the vault's `.obsidian`, and the look, by eye.
+ * The Settings cases, laid out as macOS's System Settings: Mod+, opens it, General's last vault, Files written to the
+ * vault's `.obsidian`, and the look, by eye.
  */
 fun SuiteBuilder.settingsCases() {
     lastVault()

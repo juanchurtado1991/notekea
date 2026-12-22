@@ -18,7 +18,7 @@ private const val SCROLL_WAIT_MILLIS = 500L
 private const val FLAT_TASK = "Find a flat near the river"
 private const val LAUNCH_FILE = "$SAMPLE/Projects/Notekea launch.md"
 
-/** The cases of 2.11, vault tasks (`MVP_SMOKE_TEST.md`): the Tasks tab. */
+/** The vault task cases: the Tasks tab. */
 fun SuiteBuilder.vaultTaskCases() {
     tasksTab()
     groupsAndLimits()

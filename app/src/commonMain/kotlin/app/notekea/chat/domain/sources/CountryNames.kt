@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.sources
 
 /**
- * Every country's names as people write them, folded (lowercase, no accents), by its ISO code: in English and in
- * Spanish, with its short forms. The first of each is the one a search is written with.
+ * Every country's names, folded (lowercase, no accents), by ISO code, in English and Spanish; the first is the one a
+ * search uses.
  */
 internal object CountryNames {
     // Left out, as each is far more often something else: "granada" and "santa lucia" (cities), "mauricio" (a

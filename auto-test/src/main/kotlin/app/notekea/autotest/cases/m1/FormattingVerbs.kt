@@ -16,7 +16,6 @@ internal const val FORMATTING_FILE = "$PLAYGROUND/Editor/Formatting practice.md"
 // Wide enough for every button of the toolbar outside More, with the sidebar and the side panel shown.
 internal val WIDE_WINDOW = WindowSize(1700, 900)
 
-/** Opens Formatting practice of the Playground Vault. */
 internal fun CaseScope.openFormatting() {
     openPlaygroundNote(FORMATTING, FORMATTING_TEXT)
 }
@@ -32,7 +31,7 @@ internal fun CaseScope.editorText(part: String = FORMATTING_TEXT): String = edit
     .config[SemanticsProperties.EditableText]
     .text
 
-/** Selects [words] in the note, as a person dragging over them, or the [range] given. */
+/** Selects [words] in the note, as a person dragging over them. */
 internal fun CaseScope.select(words: String, part: String = FORMATTING_TEXT) {
     val start = indexOf(words, part)
 

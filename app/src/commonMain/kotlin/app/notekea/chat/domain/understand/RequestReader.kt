@@ -8,18 +8,16 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
 /**
- * What a request asks for, read once by the model instead of looked for in lists of words, which know only their own
- * words and languages. The model copies the person's words, and the code checks that they are theirs: a bare yes is
- * no copy of "a q hora abre el castillo de sintra?".
+ * Reads what a request asks for with the model rather than word lists; the code checks that the words it copies are the
+ * person's.
  */
 internal class RequestReader(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
     /**
-     * What [task] asks for, null when a reply cannot be read. The messages a request goes on in are read apart, the
-     * newest first, and what the newest leaves unsaid is taken from the one before: read together, "search how long
-     * seeds take" and "add that to my garden plan" would be the search alone.
+     * What [task] asks for; null when the reply cannot be read. Messages a request continues are read apart, newest
+     * first, and what the newest leaves unsaid comes from the one before.
      */
     suspend fun of(task: String): Asked? {
         val messages = task.split(PastedText.GOES_ON).reversed()

@@ -4,16 +4,13 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
-/**
- * A property the person made in Settings → Properties: its [name] and [type], offered by "Add property", and the
- * [start] every new note gives it (null: new notes leave it out).
- */
+/** [start] is the value every new note gives it; null leaves it out of new notes. */
 data class CustomProperty(
     val name: String,
     val type: PropertyType,
     val start: String? = null
 ) {
-    /** The value a new note gives it: the text or number chosen, a date the day it is made ([today]). */
+    /** The text or number chosen, or [today] for a date. */
     fun startValue(today: CalendarDate): PropertyValue = when (type) {
         PropertyType.TEXT -> {
             PropertyValue.Text(start.orEmpty())

@@ -94,7 +94,6 @@ class FollowLinkUseCase(
         }
     }
 
-    /** Creates [folder] and the folders above it that do not exist. */
     private suspend fun createFolders(
         vaultPath: String,
         folder: RelativePath

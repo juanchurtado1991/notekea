@@ -6,9 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.NoteRewrite
 
 /**
- * Adds a tag to the tags a note writes now, read from its text, not an index that may be behind it, under their key
- * in any case (`Tags`): two tags added in a plan both stay. Written through [setProperty]; null when the note has the
- * tag or nothing was written.
+ * Adds a tag to those the note's text holds now, not an index that may lag, under their key in any case, so two tags
+ * added in a row both stay. Null when the note has the tag or nothing was written.
  */
 class AddTagUseCase(
     private val noteContentStore: NoteContentStore,

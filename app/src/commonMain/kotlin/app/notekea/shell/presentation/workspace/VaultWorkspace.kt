@@ -62,9 +62,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * The vault's sidebar beside the editor's tabs and panes, with the side panel of the active pane on the right. Each tab
- * shows a note in its pane's editor, a file's preview, a folder's grid or, for a file that is gone, says so. The status
- * bar runs under all of it, with the search index's status ([searchIndex]); a [banner] (a sync conflict) over it.
+ * The vault's sidebar beside the editor's tabs and panes, with the active pane's side panel on the right, the status
+ * bar under all of it ([searchIndex]) and a [banner] (a sync conflict) over it.
  */
 @Composable
 internal fun VaultWorkspace(
@@ -177,7 +176,6 @@ private fun WorkspaceBody(
     }
 }
 
-/** The tabs and the panes. */
 @Composable
 private fun PaneArea(state: VaultTreeState, context: PaneContext, onFindNote: () -> Unit) {
     val viewModels = context.viewModels
@@ -191,7 +189,7 @@ private fun PaneArea(state: VaultTreeState, context: PaneContext, onFindNote: ()
     ) { pane, path, kind -> PaneContent(pane, path, kind, context) }
 }
 
-/** The notes the panes' editors hold with changes not saved yet, for their tabs' dots. */
+/** The notes the panes' editors hold with unsaved changes, for their tabs' dots. */
 @Composable
 private fun unsavedPathsOf(editors: List<EditorViewModel>): Set<RelativePath> {
     val paths = editors
@@ -353,9 +351,9 @@ private fun FolderTab(folder: RelativePath, context: PaneContext) {
 }
 
 /**
- * The note of a pane's tab in that pane's editor, following the tree: a rename or a closed note is told to the tree
- * and the tabs, a link opens its note in a tab, a clicked `#tag` is searched, and the toolbar's note link and tag open
- * their pickers. Its shortcuts work while its pane is the active one.
+ * The note of a pane's tab in that pane's editor, following the tree: a rename or a closed note is told to the tree and
+ * tabs, a link opens in a tab, a clicked `#tag` is searched, and the toolbar's note link and tag open their pickers.
+ * Its shortcuts work while its pane is active.
  */
 @Composable
 private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {

@@ -59,10 +59,7 @@ private val WHOLE_LINE: LazyGridItemSpanScope.() -> GridItemSpan = {
     GridItemSpan(maxLineSpan)
 }
 
-/**
- * The Suggestions tab (`docs/suggestions.md`): first Get to know Notekea, one tip at a time with its progress; then
- * what was found in the notes, a grid of cards of one height, or "All caught up". Nothing here opens by itself.
- */
+/** The Suggestions tab: the tips first, then the findings as a grid of cards of one height, or "All caught up". */
 @Composable
 fun SuggestionsContent(
     state: SuggestionsState,

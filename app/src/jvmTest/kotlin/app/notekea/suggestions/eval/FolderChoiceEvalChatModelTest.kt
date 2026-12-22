@@ -18,8 +18,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * Notes given a folder by the model (PR D): each note of the nine dev vaults in a folder is asked as if at the root,
- * the other notes showing the folders; precision is how often the folder said is its own. See [REPORT].
+ * Notes given a folder by the model: each note of the nine dev vaults in a folder is asked as if at the root, the other
+ * notes showing the folders; precision is how often the folder said is its own. See [REPORT].
  */
 class FolderChoiceEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

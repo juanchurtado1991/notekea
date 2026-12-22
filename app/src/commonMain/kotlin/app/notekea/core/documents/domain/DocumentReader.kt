@@ -4,8 +4,8 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Reads a document of the vault as [DocumentText] (Tika on desktop), the same text while it is unchanged; [format] is
- * the path's own unless the caller reads it as another (a note dropped on the chat, as plain text).
+ * Returns the same text while the document is unchanged; [format] overrides the path's own (a note dropped on the chat,
+ * as plain text).
  */
 interface DocumentReader {
     suspend fun read(

@@ -31,8 +31,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The properties as chips (design A, 2026-12-18): a checkbox is ticked on its chip, a click opens the chip's row to
- * edit or remove it, a date is picked on its calendar, and Add property's menu (design C) shows what is left.
+ * The properties as chips: a checkbox is ticked on its chip, a click opens the chip's row to edit or remove it, a date
+ * is picked on its calendar, and Add property's menu shows what is left.
  */
 @OptIn(ExperimentalTestApi::class)
 class PropertiesScreenTest {

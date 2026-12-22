@@ -3,9 +3,8 @@ package app.notekea.core.notes.domain.templates
 import app.notekea.core.domain.time.MomentFormat
 
 /**
- * Where daily notes live and how they are named, as Obsidian keeps them in `.obsidian/daily-notes.json`: the [folder]
- * (empty for the vault root), the Moment.js [format] of their names, which may hold `/` to sort them into folders, and
- * the [template] a new one starts from (a path without `.md`, or null). A vault without the file uses [DEFAULT].
+ * As Obsidian keeps them: [folder] empty for the vault root, [format] in Moment.js and may hold `/`, [template] a path
+ * without `.md` or null. A vault without the file uses [DEFAULT].
  */
 data class DailyNoteSettings(
     val folder: String,

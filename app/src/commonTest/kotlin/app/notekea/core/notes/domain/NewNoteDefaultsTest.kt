@@ -12,10 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/**
- * A new note starts with the day it was created (the request of 2026-11-14), or with the properties chosen in
- * Settings → Properties, tags only when default ones are set (2026-12-14).
- */
+/** A new note starts with its creation day or the properties chosen in Settings → Properties. */
 class NewNoteDefaultsTest {
     private val clock = object : Clock {
         override fun now(): Instant = Instant.parse("2026-03-05T10:00:00Z")

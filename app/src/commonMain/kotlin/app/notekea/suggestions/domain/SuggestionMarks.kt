@@ -19,7 +19,6 @@ data class SuggestionMarks(
             }.toSet()
     )
 
-    /** Whether [suggestion] is shown on [today]. */
     fun shows(suggestion: Suggestion, today: CalendarDate): Boolean {
         val until = snoozed[suggestion.id]
         return suggestion.id !in dismissed && (until == null || today >= until)

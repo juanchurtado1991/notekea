@@ -11,8 +11,8 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 private const val PREVIEW_TEXT = "Saves before the window closes while this is shown"
 
 /**
- * Registers [action] with the window's [WindowCloseGuard] while this is in the composition, so closing the window waits
- * for it; [action] always runs its latest version. It draws nothing.
+ * Registers [action] with the window's [WindowCloseGuard] while in the composition, so closing the window waits for it;
+ * the latest [action] always runs.
  */
 @Composable
 fun BeforeWindowClose(action: suspend () -> Unit) {

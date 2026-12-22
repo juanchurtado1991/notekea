@@ -79,9 +79,8 @@ internal fun CaseScope.awaitReplyStart(running: String = STOP) {
 }
 
 /**
- * Waits for a step of the reply to be the one going on ([text], its line in the list of steps). The steps before it
- * ask the model too (understanding the request), which on a loaded laptop takes longer than a text's usual wait: the
- * model's own time is given (a case stayed on Understanding your request… past it, 2026-11-14).
+ * Waits for a step of the reply to be the one going on ([text], its line in the list of steps). The steps before it ask
+ * the model too, which on a loaded laptop takes longer than a text's usual wait, so the model's own time is given.
  */
 internal fun CaseScope.awaitStep(text: String) {
     step("Wait for the step “$text”")
@@ -170,8 +169,8 @@ internal fun expectInChat(chat: String, vararg texts: String) {
 }
 
 /**
- * The language of [reply] (a [replyTo]): of its own words, between the transcript's header lines and its sources,
- * which are the notes' words. Looking for " el " or " la " failed a reply in Spanish with neither (2026-11-13).
+ * The language of [reply] (a [replyTo]): of its own words, between the transcript's header lines and its sources, which
+ * are the notes' words.
  */
 internal fun languageOf(reply: String): String? {
     val said = reply

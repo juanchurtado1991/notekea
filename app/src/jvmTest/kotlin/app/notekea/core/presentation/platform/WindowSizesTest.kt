@@ -6,9 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The window opens at one size for the welcome screen and the workspace, never beyond the screen's
- * usable area. The screen is given, so the result does not depend on the computer running the test (CI: the macOS
- * runner's screen is smaller than the window).
+ * The window opens at one size for the welcome screen and the workspace, never beyond the screen's usable area. The
+ * screen is given, so the result does not depend on the computer running the test.
  */
 class WindowSizesTest {
     @Test

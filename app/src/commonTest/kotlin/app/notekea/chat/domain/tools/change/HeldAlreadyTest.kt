@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A value or a tag the note has already is no change (the second fresh batch's follow-up, 2026-12-16). */
+/** A value or a tag the note has already is no change. */
 class HeldAlreadyTest {
     private val sapiens = entry(path = "Books/Sapiens.md").copy(
         metadata = NoteMetadata.NONE.copy(

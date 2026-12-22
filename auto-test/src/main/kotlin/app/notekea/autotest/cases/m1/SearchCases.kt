@@ -16,7 +16,7 @@ import com.testbuddy.SuiteBuilder
 private const val FIND_NOTE = "Find a note by name or alias"
 private const val SEARCH_TEXT = "Search the text of your notes"
 
-/** The cases of 1.6 that search inside the notes and drive the palette (`MVP_SMOKE_TEST.md`). */
+/** The cases that search inside the notes and drive the palette. */
 fun SuiteBuilder.searchCases() {
     contentSearch()
     tagSearch()

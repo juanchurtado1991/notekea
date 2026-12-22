@@ -3,7 +3,6 @@ package app.notekea.clips.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A page's address as one name, for the sections and their updates alike. */
 class PageAddressTest {
     @Test
     fun `an address however it is written is one key, in its case only when asked`() {

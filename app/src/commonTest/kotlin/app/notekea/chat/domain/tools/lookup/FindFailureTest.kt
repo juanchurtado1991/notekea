@@ -12,10 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A find that fails says why and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"
- * three times in the loop's fifth run.
- */
+/** A find that fails says why and where else to look. */
 class FindFailureTest {
     private val runner = FakeActionRunner()
 

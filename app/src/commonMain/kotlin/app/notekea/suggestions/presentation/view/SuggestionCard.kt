@@ -56,10 +56,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_DATE = "2026-12-01"
 
-/**
- * A suggestion's card: what was found, where (the note and its line), its action ([onAct]), Not now ([onSnooze])
- * and ✕, Don't suggest this again ([onDismiss]).
- */
 @Composable
 internal fun SuggestionCard(
     suggestion: Suggestion,

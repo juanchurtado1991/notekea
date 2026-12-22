@@ -30,11 +30,7 @@ private const val COUNT_GAP_DP = 5
 private const val EMPTY_ALPHA = 0.5f
 private const val PREVIEW_WIDTH_DP = 300
 
-/**
- * A compact picker whose tabs say how many each holds: [labels] with their [counts] (none shown when null) on a
- * soft track, the [selectedIndex] one in bold on a wash of the brand's blue, in it; a click, Tab and Enter (or Space)
- * choose one ([onSelect]).
- */
+/** A compact picker whose tabs show their [counts] (none when null); a click, Tab and Enter or Space choose one. */
 @Composable
 fun NotekeaCountTabs(
     labels: List<String>,
@@ -96,7 +92,7 @@ private fun RowScope.CountTab(
     }
 }
 
-/** How many a tab holds: in the ink on the selected tab, fainter when it holds none. */
+/** A tab's count, fainter when it is zero. */
 @Composable
 private fun TabCount(count: Int, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme

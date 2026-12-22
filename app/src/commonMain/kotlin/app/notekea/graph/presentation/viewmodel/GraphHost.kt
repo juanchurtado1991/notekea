@@ -8,8 +8,8 @@ import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphState
 
 /**
- * What the graph's parts (search, linking) share with [GraphViewModel]: besides the state, the vault's [notes], the
- * [graph] built from them, which a link changes, and a state change that draws the graph again ([change]).
+ * What the graph's parts share with [GraphViewModel]: the vault's [notes], the [graph] built from them, which a link
+ * changes, and [change], which redraws the graph.
  */
 internal interface GraphHost : ViewModelHost<GraphState, GraphEffect> {
     val notes: Map<RelativePath, NoteEntry>

@@ -7,10 +7,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
-/**
- * The day a phrase of the request names, counted from today by the app: a task due "next Friday" gets Friday's
- * date, not the model's guess of it (`docs/agent-loop.md`, step 4).
- */
+/** The day a phrase of the request names, counted by the app rather than guessed by the model. */
 class DateTool : ChatTool {
     override val name = NAME
 

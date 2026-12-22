@@ -1,9 +1,8 @@
 package app.notekea.core.notes.domain
 
 /**
- * Fuzzy matching for the quick switcher: the letters of the search must appear in the text in order, not necessarily
- * together (`pfag` matches "Pasta e fagioli"), ignoring letter case, accents and spaces. The best way to match wins:
- * letters at the start of a word and letters together score higher, skipped characters lower.
+ * The search's letters must appear in order, not necessarily together (`pfag` matches "Pasta e fagioli"), ignoring
+ * case, accents and spaces. Word starts and adjacent letters score higher, skipped characters lower.
  */
 class FuzzyMatcher {
     fun match(query: String, text: String): FuzzyMatch? {
@@ -14,10 +13,7 @@ class FuzzyMatcher {
         return bestMatch(pattern, target, text)
     }
 
-    /**
-     * Scores every place each letter of the pattern can match, keeping the best way to reach it (dynamic programming
-     * in `pattern × text` steps): `scores[i][j]` is the best score with letter `i` matched at character `j`.
-     */
+    /** Dynamic programming: `scores[i][j]` is the best score with letter `i` matched at character `j`. */
     private fun bestMatch(pattern: String, target: String, text: String): FuzzyMatch {
         val scores = Array(pattern.length) {
             IntArray(target.length) { NO_MATCH }
@@ -75,7 +71,7 @@ class FuzzyMatcher {
         )
     }
 
-    /** Letter [row] of the pattern after the letter before it: right next to it, or after a gap. */
+    /** Letter [row] of the pattern after the one before it: adjacent, or after a gap. */
     private fun fillRow(
         row: Int,
         pattern: String,

@@ -3,7 +3,6 @@ package app.notekea.core.memory.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line put into the memory's note or taken out of it (`docs/agent-memory.md`, "How a line is written"). */
 class MemoryEditTest {
     private val note =
         """

@@ -17,10 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer, 2026-12-10: what the person asks the chat to remember is kept at once, not left on a card to confirm
- * (third batch cases 3 and 38 ended with the memory only proposed). Any other change still waits for Do it.
- */
+/** What the person asks the chat to remember is kept at once; any other change still waits for Do it. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RememberKeptTest : ViewModelTestBase() {
     private val runner = FakeActionRunner()

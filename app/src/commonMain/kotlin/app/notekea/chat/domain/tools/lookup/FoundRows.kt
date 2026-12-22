@@ -11,9 +11,8 @@ import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.core.domain.Outcome
 
 /**
- * The notes or tasks a finding step of the app lists, as a tool's result: a line each, or that none was found; only
- * the rows [of]'s `keep` keeps, when it is given. When it keeps none of those found and [of] is given `noneKept`, every
- * row is listed after it; given `leftOut`, rows it left out are counted after them.
+ * The notes or tasks a finding step lists, as a tool's result, a line each; [of]'s `keep` filters the rows, `noneKept`
+ * lists all when it keeps none, and `leftOut` counts those left out.
  */
 internal class FoundRows(private val actionRunner: ActionRunner) {
     suspend fun of(

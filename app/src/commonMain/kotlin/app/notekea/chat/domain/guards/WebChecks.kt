@@ -23,8 +23,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The web's checks (`docs/agent-web.md`, "The web's checks"): what each finds wrong. When it is told, and how it
- * stands with the others, is said in `ChatRules`.
+ * The web's checks: what each finds wrong. When it is told, and how it stands with the others, is said in `ChatRules`.
  */
 internal object WebChecks {
     // A question once a page is read: the person approved the pages and waits for what they say, and such questions

@@ -1,9 +1,6 @@
 package app.notekea.core.domain.markdown
 
-/**
- * The callout types of Obsidian and the names that mean the same ([aliases]), as written after `[!`. [of] reads a
- * written type, ignoring letter case; an unknown type is a [NOTE], so it never shows as broken text.
- */
+/** Obsidian callout types and their [aliases]; [of] ignores case, and an unknown type is a [NOTE]. */
 enum class CalloutKind(val aliases: List<String>) {
     NOTE(emptyList()),
     ABSTRACT(listOf("summary", "tldr")),

@@ -5,10 +5,7 @@ import app.notekea.chat.domain.understand.WorkKind
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * The held-out suite of 2026-12-09: "ponle un total a la tabla" wrote 5050 for 7050, a sum the model made up, as
- * writing had no calculator. Writing works out its figures with the app's.
- */
+/** Writing works out its figures with the app's calculator, never a sum the model makes up. */
 class WritingToolsTest {
     @Test
     fun `writing works out its figures with the app`() {

@@ -1,6 +1,5 @@
 package app.notekea.shell.presentation.onboarding
 
-/** What the person does in the first-run welcome. */
 sealed interface OnboardingIntent {
     data object OnContinue : OnboardingIntent
 

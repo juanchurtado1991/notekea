@@ -23,7 +23,7 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import kotlin.time.Clock
 
-/** The chat's [WebPageClipper] and [PageReader], made of the clips feature (4.4): pages clipped, or only read. */
+/** The chat's [WebPageClipper] and [PageReader]: pages clipped, or only read. */
 class ClipsForChat(
     private val clipWebPage: ClipWebPageUseCase,
     private val findSection: FindSectionUseCase,
@@ -35,7 +35,7 @@ class ClipsForChat(
     private val clock: Clock
 ) : WebPageClipper,
     PageReader {
-    /** A page's article for agent mode (4.7): downloaded and taken out, no notes written. */
+    /** A page's article, downloaded and extracted; no notes written. */
     override suspend fun read(url: String): Outcome<String, PageProblem> {
         val page = when (val fetched = fetcher.fetch(url)) {
             is Outcome.Success -> fetched.value

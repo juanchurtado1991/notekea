@@ -11,8 +11,8 @@ import app.notekea.sync.domain.VaultSyncs
 import co.touchlab.kermit.Severity
 
 /**
- * The open vault's sync (4.2): its engine runs while the vault is open, its status shows in the status bar, and a
- * conflict is reviewed with both versions side by side ([noteContentStore] reads them) and settled with a choice.
+ * The open vault's sync: its engine runs while the vault is open, and a conflict is reviewed with both versions side by
+ * side ([noteContentStore] reads them).
  */
 class SyncStatusViewModel(
     private val vaultPath: String,

@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A page is never fetched from an address that is no public site (the code review of 2026-11-13): a provider's
- * shared space, "this network", the reserved top and an IPv4 address written inside an IPv6 one passed as public.
+ * A page is never fetched from an address that is no public site: a provider's shared space, "this network", the
+ * reserved top and an IPv4 address written inside an IPv6 one included.
  */
 class LocalRefusingDnsTest {
     @Test

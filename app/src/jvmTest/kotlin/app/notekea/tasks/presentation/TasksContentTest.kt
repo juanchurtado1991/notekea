@@ -13,7 +13,6 @@ import app.notekea.tasks.domain.TaskList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Tasks tab on screen. */
 @OptIn(ExperimentalTestApi::class)
 class TasksContentTest {
     @Test

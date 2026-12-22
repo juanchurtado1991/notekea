@@ -70,9 +70,8 @@ private const val EDGE_STEP_PX = 24f
 private const val EDGE_TICK_MILLIS = 16L
 
 /**
- * The Kanban board: a column per value of the grouped property, its notes as cards, each column
- * with how many and New note, scrolled sideways when they do not fit. A card opens its note; dragged, it floats above
- * every column, the board scrolls when it nears an edge, and dropped on another column its note gets that value.
+ * The Kanban board: a column per value of the grouped property, scrolled sideways when they do not fit. A dragged card
+ * floats above every column, the board scrolls near an edge, and a drop on another column gives its note that value.
  */
 @Composable
 internal fun KanbanBoard(
@@ -150,7 +149,7 @@ private fun EdgeScroll(drag: KanbanDrag, area: Rect, scroll: ScrollState) {
     }
 }
 
-/** The card being dragged, where the pointer holds it, above every column. */
+/** The dragged card, where the pointer holds it, above every column. */
 @Composable
 private fun Lifted(drag: KanbanDrag, area: Rect) {
     val card = drag.card ?: return

@@ -52,9 +52,8 @@ private const val TEXT_ALPHA = 0.55f
 private const val SKETCH_PADDING_DP = 6
 
 /**
- * A color theme to choose (Settings → Appearance): a sketch of a note in its [light] and [dark] schemes side by side,
- * and its [name] under them. The [isSelected] one is outlined in the primary color and checked. A click or Enter goes
- * to [onClick]; screen readers hear the card as a selectable choice.
+ * A color theme to choose: a sketch of a note in its [light] and [dark] schemes side by side, its [name] under them;
+ * screen readers hear it as a selectable choice.
  */
 @Composable
 fun NotekeaThemeCard(
@@ -98,7 +97,6 @@ fun NotekeaThemeCard(
     }
 }
 
-/** The theme's [name] under its sketches, checked when it [isSelected]. */
 @Composable
 private fun CardName(name: String, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
@@ -133,7 +131,6 @@ private fun CardName(name: String, isSelected: Boolean) {
     }
 }
 
-/** A note drawn in [scheme]'s colors: its title, a line of text, a tag and a button on the page. */
 @Composable
 private fun NoteSketch(scheme: ColorScheme, modifier: Modifier = Modifier) {
     Column(

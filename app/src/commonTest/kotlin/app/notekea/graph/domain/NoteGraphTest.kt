@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The graph's shape and places, on a small vault. */
 class NoteGraphTest {
     private val graph = NoteGraph(
         listOf(A, B, C, D, ORPHAN).map { GraphNode(it, 1) },

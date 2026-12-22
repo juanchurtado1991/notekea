@@ -2,10 +2,7 @@ package app.notekea.core.notes.domain.links
 
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * A note rewritten: its text as it was read, and the text to write, with [linkCount] links rewritten (none for a
- * write that changes no link, such as a task ticked).
- */
+/** [linkCount] is zero for a write that changes no link, such as a ticked task. */
 data class NoteRewrite(
     val path: RelativePath,
     val original: String,

@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.templates.Templates
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which notes are templates and how the picker names them. */
 class TemplatesTest {
     private val templates = Templates()
     private val tree = listOf(

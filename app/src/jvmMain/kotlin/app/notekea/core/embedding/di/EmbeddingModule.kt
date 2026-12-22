@@ -9,9 +9,8 @@ import org.koin.dsl.onClose
 import java.nio.file.Path
 
 /**
- * The embedding model: the bundled one, in the resources Compose gives the app
- * (`compose.application.resources.dir`), with java-llama.cpp's native library in the app data's `natives` folder,
- * closed with Koin so its timer and memory do not outlive it (the Auto-Test starts Koin once per case).
+ * The bundled embedding model, its native library in the app data's `natives` folder, closed with Koin so its timer and
+ * memory do not outlive it.
  */
 val embeddingModule = module {
     single {

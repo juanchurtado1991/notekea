@@ -11,8 +11,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The properties cases of `MVP_SMOKE_TEST.md` (1.14) on the smoke data itself: `Properties practice` reads one property
- * of each type, the edits of the cases change only their own lines, and `Broken properties` is not valid YAML.
+ * The properties smoke cases on the smoke data: `Properties practice` reads one property of each type, the edits of the
+ * cases change only their own lines, and `Broken properties` is not valid YAML.
  */
 class SmokePropertiesTest {
     private val reader = FrontmatterReader()

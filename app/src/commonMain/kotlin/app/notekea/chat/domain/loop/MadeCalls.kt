@@ -9,8 +9,8 @@ import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 
 /**
- * What a call made leaves in the turn (`docs/agent-loop.md`, step 5): its result, or what the model is told of a call
- * made again or refused, and the tools held back until another call is made.
+ * What a call made leaves in the turn: its result, or what the model is told of a call made again or refused, and the
+ * tools held back until another call is made.
  */
 internal object MadeCalls {
     /** [call] of [tool] on [target] recorded in [state]; [shared] says what a name several notes share means. */

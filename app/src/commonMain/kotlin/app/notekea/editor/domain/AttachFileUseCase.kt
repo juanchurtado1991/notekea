@@ -12,9 +12,9 @@ import app.notekea.core.notes.domain.createUnderFreeName
 import kotlin.time.Clock
 
 /**
- * Attaches a file to `note` and gives the path to embed: a file already in the vault is linked where it is; anything
- * else is saved into the note's attachments folder ([AttachmentFolder]), a chart into the charts' ([ChartFile.FOLDER]),
- * under the first free name, numbered as Obsidian does, and never holding what would end its embed (`[]#^|`).
+ * Attaches a file to `note` and gives the path to embed: a vault file is linked where it is; anything else is saved
+ * into the attachments folder ([AttachmentFolder]), or a chart into [ChartFile.FOLDER], under the first free name,
+ * numbered as Obsidian does.
  */
 class AttachFileUseCase(
     private val attachmentStore: AttachmentStore,
@@ -88,8 +88,8 @@ class AttachFileUseCase(
     }
 
     /**
-     * [name] as an embed can hold it: brackets become parentheses (`Game [v0].nsp` is `Game (v0).nsp`, where `]]`
-     * ended the embed) and `#`, `^` and `|`, which start a heading, a block or a size, become spaces.
+     * [name] as an embed can hold it: brackets become parentheses (`]]` would end the embed), and `#`, `^` and `|`,
+     * which start a heading, a block or a size, become spaces.
      */
     private fun linkable(name: String): String = name
         .replace(oldChar = '[', newChar = '(')
@@ -98,7 +98,7 @@ class AttachFileUseCase(
         .replace(SPACES, " ")
         .trim()
 
-    /** A screenshot or copied image as Obsidian names it when pasted. */
+    /** A pasted screenshot or image, named as Obsidian names it. */
     fun pastedImage(bytes: ByteArray): AttachmentSource = AttachmentSource.Content(
         PASTED_IMAGE_PREFIX + localTimeFormatter.compact(clock.now()) + PNG_EXTENSION,
         bytes

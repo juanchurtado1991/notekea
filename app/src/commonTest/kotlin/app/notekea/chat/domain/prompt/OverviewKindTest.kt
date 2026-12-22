@@ -4,8 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Each thing asked of the whole vault has instructions of its own. In one prompt for all, a word changed for the
- * summary changed the layout of the folders (fresh 19 and suite3 33, batch 21i).
+ * Each thing asked of the whole vault has instructions of its own, so a word changed for one does not change another.
  */
 class OverviewKindTest {
     // Batch 18y: "resúmeme todo el vault en pocas líneas" copied each note's first words out (fresh 19), and "how

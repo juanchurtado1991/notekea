@@ -9,9 +9,9 @@ import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.percentDecoded
 
 /**
- * The embedded files of a note's text, as Obsidian reads them: `![[file|300]]` (a width or a caption), `![alt](path)`
- * (in `<…>` or percent-encoded, `|300` after the alt) and `![Title](https://youtu.be/…)`. Notes embedded are found
- * only when asked for, marked [Embed.isNote]; anything in code is left out.
+ * The embedded files of a note's text, as Obsidian reads them: `![[file|300]]`, `![alt](path)` (in `<…>` or
+ * percent-encoded, `|300` after the alt) and `![Title](https://youtu.be/…)`. Embedded notes are found only when asked
+ * for; anything in code is left out.
  */
 class EmbedFinder {
     fun embeds(text: String, includeNotes: Boolean = false): List<Embed> {

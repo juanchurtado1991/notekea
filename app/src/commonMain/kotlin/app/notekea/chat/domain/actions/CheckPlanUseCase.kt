@@ -7,9 +7,9 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Checks a plan against the vault before anything is done (3.9): every note, folder, template and page it names must
- * exist (a note by its name, as a person writes it; a page among those the turn read), a folder or a tag stands for its
- * notes, at most [MAX_NOTES], and every step has what its action needs. The model chose; the app decides the names.
+ * Checks a plan against the vault before anything is done: every note, folder, template and page it names must exist (a
+ * note by its name, as a person writes it; a page among those the turn read), a folder or a tag stands for its notes,
+ * at most [MAX_NOTES], and every step has what its action needs. The model chose; the app decides the names.
  */
 class CheckPlanUseCase {
     operator fun invoke(

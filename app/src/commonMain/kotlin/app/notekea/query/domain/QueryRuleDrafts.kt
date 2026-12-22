@@ -3,8 +3,8 @@ package app.notekea.query.domain
 import app.notekea.core.domain.time.MomentFormat
 
 /**
- * What the query's filters decide while a rule is edited, a row at a time: where a new rule starts, what its field,
- * condition and value may be, and when it is whole enough to reach the query, so the table never runs on half a rule.
+ * Rules for editing a query's filters a row at a time: where a new rule starts, what its field, condition and value may
+ * be, and when it is whole enough to reach the query, so the table never runs on half a rule.
  */
 object QueryRuleDrafts {
     /** A checkbox's values, as a rule tests them. */
@@ -15,7 +15,7 @@ object QueryRuleDrafts {
     val FOLDER_RULE = QueryFilter(QueryCondition.IN_FOLDER)
     val TAG_RULE = QueryFilter(QueryCondition.HAS_TAG)
 
-    /** Where a rule starts: on the first of Folder, Tag and the properties that the vault has any of. */
+    /** Where a rule starts: the first of Folder, Tag and the properties the vault has. */
     fun newRule(catalog: QueryCatalog): QueryFilter {
         val key = catalog.keys.firstOrNull()
 
@@ -33,7 +33,7 @@ object QueryRuleDrafts {
         key.name
     )
 
-    /** What [filter]'s property holds across the vault; text when the vault does not know it. */
+    /** What [filter]'s property holds across the vault; text when unknown. */
     fun kindOf(filter: QueryFilter, catalog: QueryCatalog): QueryValueKind = catalog
         .keys
         .firstOrNull { it.name == filter.property }
@@ -46,7 +46,7 @@ object QueryRuleDrafts {
         field.condition == draft.condition
     }
 
-    /** The tests [draft] can make: its kind's for a property, while a folder or a tag can only be one. */
+    /** The tests [draft] can make: its kind's for a property; a folder or tag test has only one. */
     fun conditionsOf(draft: QueryFilter, kind: QueryValueKind): List<QueryCondition> =
         if (draft.condition.needsProperty) kind.conditions else listOf(draft.condition)
 

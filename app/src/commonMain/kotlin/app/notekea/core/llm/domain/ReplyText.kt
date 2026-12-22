@@ -1,8 +1,8 @@
 package app.notekea.core.llm.domain
 
-/** A model's whole reply, its pieces joined: for a caller that reads the text only once it is complete. */
+/** A model's whole reply, its pieces joined. */
 object ReplyText {
-    /** [llmEngine]'s reply to [messages]; an [LlmException] reaches the caller as [LlmEngine.generate] throws it. */
+    /** An [LlmException] reaches the caller as [LlmEngine.generate] throws it. */
     suspend fun of(
         llmEngine: LlmEngine,
         messages: List<ChatMessage>,

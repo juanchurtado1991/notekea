@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes proposed in the Blind Apicultor vault. */
 internal object BlindApicultorChanges {
     val all = listOf(
         change(

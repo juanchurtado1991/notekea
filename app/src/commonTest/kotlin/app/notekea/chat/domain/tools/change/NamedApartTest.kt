@@ -13,9 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A change to one of two notes that share a name is not held when the task tells it apart by a word only it is
- * called by, a folder, its title or an alias: the E4B's dev round of 2026-11-25 asked "Lab/Budget or Travel/Budget?"
- * for "mark the formalin as paid in the lab budget".
+ * A change to one of two notes that share a name is not held when the task tells it apart by a word only it is called
+ * by: a folder, its title or an alias.
  */
 class NamedApartTest {
     private val budgets = listOf(

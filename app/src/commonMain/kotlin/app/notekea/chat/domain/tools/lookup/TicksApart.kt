@@ -6,9 +6,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
- * Where a list's box and the yes-or-no property of the note it links say opposite things, said to the model with both
- * sides: from one of them alone it answers as if the other did not exist. The code compares
- * them, in any language; whether the box and the property mean the same is the model's to judge.
+ * Tells the model where a list's box and the yes-or-no property of the note it links disagree, with both sides; whether
+ * they mean the same is the model's to judge.
  */
 internal object TicksApart {
     /** The differences a reading of [note] meets, as its list or as the note a list names; empty with none. */

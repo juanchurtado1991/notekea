@@ -41,9 +41,8 @@ private const val PREVIEW_VALUE = "In progress"
 private const val PREVIEW_WIDTH_DP = 240
 
 /**
- * A value edited in place, plain text until hovered or focused. What is typed goes to [onCommit] on Enter or when the
- * field is left; Esc puts [value] back, and text [isValid] rejects is outlined in the error color and not committed.
- * [displayValue] is shown instead of [value] while not focused; [textColor] replaces the ink color.
+ * A value edited in place, plain text until hovered or focused: Enter or leaving commits, Esc restores [value], and
+ * text [isValid] rejects is not committed.
  */
 @Composable
 fun NotekeaPropertyField(
@@ -112,7 +111,6 @@ fun NotekeaPropertyField(
     )
 }
 
-/** Enter leaves the field (which commits); Esc puts the value back and leaves it. Returns whether it was one. */
 @Composable
 private fun FieldFrame(
     isFocused: Boolean,

@@ -17,9 +17,9 @@ import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 
 /**
- * Hybrid search: the query reaches the index by meaning and keywords together, and each note counts once, with its best
- * passage. A chunk stays only if it holds every searched word or is close enough in meaning ([MIN_CLOSENESS]). A tag in
- * the query limits the search to the notes that have it; a query of tags alone finds nothing here.
+ * Hybrid search: the query reaches the index by meaning and keywords together, each note counted once with its best
+ * passage. A chunk stays only if it holds every searched word or is at least [MIN_CLOSENESS] close. Tags limit the
+ * search to notes that have them; tags alone find nothing.
  */
 class SearchPassagesUseCase(
     private val textEmbedder: TextEmbedder,
@@ -104,7 +104,7 @@ class SearchPassagesUseCase(
         return tagged.associateBy { it.file.path }
     }
 
-    /** [hit] as a result: of its chunk, the line that holds most of [words], with the heading above it. */
+    /** [hit] as a result: the line of its chunk with most of [words], with the heading above it. */
     private fun resultOf(
         note: NoteEntry,
         hit: SearchHit,
@@ -159,7 +159,7 @@ class SearchPassagesUseCase(
 
     /**
      * Which of [lines], ranges of the passage that starts at [start] in [body], are headings: a `# comment` in a code
-     * block is none (bug hunt S8). The body before the passage is read for the fences open where it starts.
+     * block is none, so the body before the passage is read for open fences.
      */
     private fun headingsIn(body: String, start: Int, lines: List<IntRange>): Set<IntRange> {
         val fences = FenceTracker()
@@ -206,8 +206,8 @@ class SearchPassagesUseCase(
     }
 
     /**
-     * What of [word] the [folded] text holds: the word, or else its longest stem (the word without up to
-     * [MAX_ENDING] last letters, at least [MIN_STEM] long), so "planting" finds "plants" and is marked in the row.
+     * What of [word] the [folded] text holds: the word, or else its longest stem (up to [MAX_ENDING] last letters off,
+     * at least [MIN_STEM] long), so "planting" finds "plants".
      */
     private fun foundPart(folded: String, word: String): String? {
         if (folded.contains(word)) return word

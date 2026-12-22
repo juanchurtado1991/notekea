@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.writing
 
-/** Why a web page could not be clipped from the chat (4.4), in the words the chat says it. */
+/** Why a web page could not be clipped from the chat. */
 enum class PageProblem {
     /** Not an http or https address written in the request. */
     BAD_ADDRESS,

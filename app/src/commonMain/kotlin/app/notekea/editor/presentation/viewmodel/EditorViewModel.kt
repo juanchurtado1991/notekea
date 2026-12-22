@@ -34,9 +34,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The note editor. The text field edits [buffer] directly: an edit saves [AUTOSAVE_DELAY] after the last keystroke, or
- * first when another note opens or the window closes ([EditorSaving]); what is read from the text waits for typing to
- * pause ([EditorReadings]); outside changes are watched ([EditorDisk]). Its other parts each take their intents.
+ * The note editor. The text field edits [buffer] directly; an edit saves [AUTOSAVE_DELAY] after the last keystroke, or
+ * first when another note opens or the window closes.
  */
 class EditorViewModel(
     private val vaultPath: String,
@@ -51,7 +50,6 @@ class EditorViewModel(
     keepUnsavedText: KeepUnsavedTextUseCase,
     handCards: HandCards
 ) : BaseViewModel<EditorState, EditorIntent, EditorEffect>(EditorState()) {
-    /** The body of the open note, edited in place by the text field. */
     val buffer = TextFieldState()
 
     private val host = object :
@@ -126,7 +124,6 @@ class EditorViewModel(
         }
     }
 
-    /** The intents that edit the note's text. */
     private fun onEditIntent(intent: EditorIntent.Edit) {
         when (intent) {
             is EditorIntent.OnTaskToggle -> {
@@ -180,7 +177,6 @@ class EditorViewModel(
         }
     }
 
-    /** Find in the note. */
     private fun onFindIntent(intent: EditorIntent.Find) {
         when (intent) {
             EditorIntent.OnFindClose -> {
@@ -210,7 +206,6 @@ class EditorViewModel(
         }
     }
 
-    /** The intents about the note itself: opening, saving, its file, its title, links and focus. */
     private fun onNoteIntent(intent: EditorIntent.Note) {
         when (intent) {
             is EditorIntent.OnOpen -> {
@@ -279,7 +274,6 @@ class EditorViewModel(
         }
     }
 
-    /** The intents that lead elsewhere: links, tags, the star, the folder, headings, days, focus, and files. */
     private fun onNavigationIntent(intent: EditorIntent.Navigation) {
         when (intent) {
             is EditorIntent.OnLinkClick -> {
@@ -321,8 +315,8 @@ class EditorViewModel(
     }
 
     /**
-     * A picker closed with nothing chosen: the piece dialog it came from is back, or the text gets the keyboard and the
-     * selection it had before the picker took it.
+     * A picker closed with nothing chosen: the piece dialog it came from reopens, or the text gets the keyboard and its
+     * earlier selection.
      */
     private fun dismissPicker() {
         if (pieces.resumeDialog()) return
@@ -330,7 +324,7 @@ class EditorViewModel(
         focus.request(null)
     }
 
-    /** Asks the panes around the editor to open the note a link leads to, from the open note. */
+    /** Asks the panes around the editor to open the note a link leads to. */
     private fun openLink(link: ReadLink.Note, inBackground: Boolean) {
         val source = state.value.notePath ?: return
 
@@ -344,7 +338,7 @@ class EditorViewModel(
         )
     }
 
-    /** The note's folder above the title: the window shows it in the tree. */
+    /** Shows the note's folder in the tree. */
     private fun revealFolder() {
         val folder = state.value.notePath
             ?.parent
@@ -437,7 +431,7 @@ class EditorViewModel(
         }
     }
 
-    /** Saves the edits, unless there is nothing new or the user has a question to answer first. */
+    /** Saves the edits, unless there is nothing new or a question must be answered first. */
     private suspend fun saveNow() {
         properties.writePendingSource()
         val path = state.value.notePath ?: return
@@ -458,7 +452,7 @@ class EditorViewModel(
         emit(EditorEffect.Flushed)
     }
 
-    /** After [saveNow], whatever the file still does not hold (a save was blocked or failed) is kept, never dropped. */
+    /** After [saveNow], keeps whatever the file still does not hold, never dropping it. */
     private suspend fun keepWhatWasNotSaved() {
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return

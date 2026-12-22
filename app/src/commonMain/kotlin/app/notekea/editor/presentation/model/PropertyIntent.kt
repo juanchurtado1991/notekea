@@ -7,22 +7,22 @@ import app.notekea.core.preferences.domain.CustomProperty
 
 /** What the user did in the properties above the note. */
 sealed interface PropertyIntent : EditorIntent {
-    /** A property's value was edited (a field left, a box checked, a date picked, a list item added or removed). */
+    /** A property's value was edited. */
     data class OnValueChange(
         val key: String,
         val value: PropertyValue
     ) : PropertyIntent
 
-    /** "Add property": a custom one made in Settings, under its name with its type's empty value; none if there. */
+    /** "Add property": a custom one from Settings, with its type's empty value; nothing if it is already there. */
     data class OnAddCustom(val property: CustomProperty) : PropertyIntent
 
-    /** "Add property" → "Custom property…": Settings → Properties opens, to make one. */
+    /** "Add property" → "Custom property…": Settings → Properties opens. */
     data object OnCustomSettings : PropertyIntent
 
-    /** "Add property": one Notekea knows, under its own name with the value it starts with; none if already there. */
+    /** "Add property": one Notekea knows, with its starting value; nothing if it is already there. */
     data class OnAddKnown(val property: KnownProperty) : PropertyIntent
 
-    /** "Add status…" in a status's menu: [status] joins the person's statuses and becomes [key]'s value. */
+    /** "Add status…": [status] joins the user's statuses and becomes [key]'s value. */
     data class OnStatusAdd(
         val key: String,
         val status: String
@@ -36,8 +36,8 @@ sealed interface PropertyIntent : EditorIntent {
     ) : PropertyIntent
 
     /**
-     * The YAML of [path]'s source view, the lines between the `---`, was typed: it replaces the frontmatter as written
-     * once typing pauses, like the note's text. Ignored once another note is open.
+     * The YAML of [path]'s source view was typed: it replaces the frontmatter once typing pauses. Ignored once another
+     * note is open.
      */
     data class OnSourceEdit(
         val path: RelativePath,

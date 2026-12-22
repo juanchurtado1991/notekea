@@ -41,9 +41,8 @@ import app.notekea.resources.query_count_of
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The top of the Kanban tab, one quiet line: Filters, the query in plain words (why not, while
- * the model cannot answer), how many notes it found, the board's columns and Board or Table. Filters unfolds the
- * rules, sort, columns and saving below: the query stays at hand without leading.
+ * The top of the Kanban tab, one quiet line: Filters, the query in plain words, the count found, the board's columns
+ * and Board or Table. Filters unfolds the rules, sort, columns and saving below.
  */
 @Composable
 internal fun KanbanHeader(
@@ -103,7 +102,7 @@ internal fun KanbanHeader(
     if (areFiltersOpen) QueryBar(state, saveTarget, onIntent)
 }
 
-/** Filters, with how many there are, in the accent while they are open or there are any. */
+/** Filters with its count, in the accent while open or non-empty. */
 @Composable
 private fun FiltersButton(count: Int, isOpen: Boolean, onClick: () -> Unit) {
     val filters = stringResource(Res.string.kanban_filters)
@@ -118,7 +117,7 @@ private fun FiltersButton(count: Int, isOpen: Boolean, onClick: () -> Unit) {
     )
 }
 
-/** "Columns: Status", choosing the property the columns are the values of: the status, or a text property. */
+/** "Columns: Status": the property the columns are the values of, the status or a text property. */
 @Composable
 private fun GroupMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
     val status = KnownProperty.STATUS.key
@@ -150,7 +149,7 @@ private fun GroupMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
     )
 }
 
-/** Board and Table as two icons, the one shown in the accent. */
+/** Board and Table as two icons, the shown one in the accent. */
 @Composable
 private fun ViewToggle(view: QueryView, onIntent: (QueryIntent) -> Unit) {
     Row {

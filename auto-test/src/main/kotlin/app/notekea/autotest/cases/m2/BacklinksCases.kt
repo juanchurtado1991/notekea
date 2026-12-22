@@ -15,7 +15,7 @@ private const val OPEN_AREPAS = "1. En Notekea, abre la Sample Vault (mira DATOS
     "barra de abajo diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y " +
     "baja hasta el pie de la nota."
 
-/** The cases of 2.5 (`MVP_SMOKE_TEST.md`): "Linked from" and "Mentioned without a link" at the note's foot. */
+/** The backlinks cases: "Linked from" and "Mentioned without a link" at the note's foot. */
 fun SuiteBuilder.backlinksCases() {
     linkedMentions()
     linkUnlinked()

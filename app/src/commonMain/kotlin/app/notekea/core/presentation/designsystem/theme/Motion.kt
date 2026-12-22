@@ -8,7 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 
-/** A tween of [durationMillis], or no animation at all where motion is reduced ([LocalReduceMotion]). */
+/** A tween of [durationMillis], or no animation where motion is reduced. */
 @Composable
 fun <T> motionTween(durationMillis: Int): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) {
     snap()
@@ -16,10 +16,7 @@ fun <T> motionTween(durationMillis: Int): FiniteAnimationSpec<T> = if (LocalRedu
     tween(durationMillis)
 }
 
-/**
- * A spring without bounce for what moves into place (macOS redesign 9A): it starts fast and settles softly, as AppKit's
- * panels do; no animation at all where motion is reduced ([LocalReduceMotion]).
- */
+/** A spring without bounce for what moves into place, as AppKit's panels move; no animation where motion is reduced. */
 @Composable
 fun <T> motionSpring(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) {
     snap()

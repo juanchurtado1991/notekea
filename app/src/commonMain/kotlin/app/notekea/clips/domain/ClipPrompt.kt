@@ -4,8 +4,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to write notes about a clipped article (4.4): the article, cut to what it can read, and how
- * to write them: a summary and the key points under short headings, in the article's language, only what it says.
+ * Prompt to write notes about a clipped article: the article cut to what the model can read, and a summary plus key
+ * points under short headings, in its language, only what it says.
  */
 object ClipPrompt {
     private const val MAX_ARTICLE_CHARS = 9_000

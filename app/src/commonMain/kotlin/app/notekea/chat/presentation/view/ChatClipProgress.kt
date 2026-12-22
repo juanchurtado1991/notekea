@@ -24,8 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 320
 
 /**
- * How far a clip of many pages is, in the chat: how many pages the links have
- * given so far, then "Clipping page 12 of 45" with the page's address and a bar.
+ * How far a clip of many pages is: pages found so far, then "Clipping page 12 of 45" with the page's address and a bar.
  */
 @Composable
 internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modifier) {

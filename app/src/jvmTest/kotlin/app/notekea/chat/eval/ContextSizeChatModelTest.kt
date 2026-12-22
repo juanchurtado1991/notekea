@@ -11,9 +11,9 @@ import java.io.File
 import kotlin.test.Test
 
 /**
- * How much the chat model reads in one call (`docs/agent-loop.md`, step 0): a document of numbered clauses is asked
- * about its second and last one, with the same context split among 4, 2 or 1 slots, or shared by 4. A tool to
- * read, not a pass or fail: it writes `build/reports/context-size.md` and `context-shared.md`.
+ * How much the chat model reads in one call: a document of numbered clauses is asked about its second and last one,
+ * with the same context split among 4, 2 or 1 slots, or shared by 4. A tool to read, not a pass or fail: it writes
+ * `build/reports/context-size.md` and `context-shared.md`.
  */
 class ContextSizeChatModelTest {
     @Test

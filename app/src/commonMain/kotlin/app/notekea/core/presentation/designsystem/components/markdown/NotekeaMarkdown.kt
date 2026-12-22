@@ -49,9 +49,8 @@ private const val PREVIEW_MARKDOWN =
 private const val PREVIEW_WIDTH_DP = 520
 
 /**
- * Markdown in the Notekea theme. [onTaskClick] gets which task box, of how many; [marks] go behind the texts, and an
- * `inline:<id>` link is [inlineContent]'s `<id>` ([InlineLinks]). [isCompact] is the interface's type scale, for a
- * panel; with [isAsWritten] every line is where the editor's text field writes it.
+ * Markdown in the Notekea theme. An `inline:<id>` link draws [inlineContent]'s `<id>`; [isCompact] uses the interface's
+ * type scale, and [isAsWritten] puts every line where the editor's field writes it.
  */
 @Composable
 fun NotekeaMarkdown(
@@ -177,7 +176,7 @@ private fun ThemedMarkdown(
     )
 }
 
-/** Draws a text as the editor's field shows it: its line breaks are kept, and code has no room of its own around it. */
+/** Draws text as the editor's field shows it: line breaks kept, no extra room around code. */
 @Composable
 private fun writtenAnnotator(): MarkdownAnnotator {
     val background = MaterialTheme.colorScheme.surfaceVariant
@@ -200,14 +199,13 @@ private fun writtenAnnotator(): MarkdownAnnotator {
     }
 }
 
-/** The text of a code span without the backticks at its ends. */
 private fun codeOf(content: String, node: ASTNode): String {
     return MarkdownPatterns.codeOf(node.getTextInNode(content).toString())
 }
 
 /**
- * The editor's type scale (28 / 20 / 16 sp headings, 16 sp text) so a note reads the same in both modes; when
- * [isCompact] the interface's own (a chat answer), its headings only bolder.
+ * The editor's type scale, so a note reads the same in both modes; when [isCompact], the interface's own with bolder
+ * headings.
  */
 @Composable
 private fun notekeaMarkdownTypography(isCompact: Boolean): MarkdownTypography {

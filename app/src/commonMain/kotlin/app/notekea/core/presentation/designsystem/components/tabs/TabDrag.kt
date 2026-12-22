@@ -6,9 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 
 /**
- * A [NotekeaTabStrip] tab being dragged: the one at [index] when the drag began, among the tabs in [keys]' order,
- * pressed at [start] in the window and moved by [travel] since. Once let go on the row, it glides into [landing], its
- * place among the others, and waits there for the strip's tabs to take their new order.
+ * A tab being dragged: [index] is its place when the drag began, [start] the press in the window and [travel] the move
+ * since. Let go on the row, it glides to [landing] and waits for the strip to take the new order.
  */
 internal class TabDrag(
     val index: Int,
@@ -18,6 +17,5 @@ internal class TabDrag(
     var travel by mutableStateOf(Offset.Zero)
     var landing by mutableStateOf<Int?>(null)
 
-    /** Where the pointer is in the window. */
     val pointer: Offset get() = start + travel
 }

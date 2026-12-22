@@ -11,7 +11,7 @@ import app.notekea.chat.presentation.viewmodel.EntryFeedback
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The thumbs on a turn (the developer's design B with C, 2026-12-09): set, taken back, and what was expected. */
+/** The thumbs on a turn: set, taken back, and what was expected. */
 class EntryFeedbackTest {
     private val answered = ChatEntry(
         1,

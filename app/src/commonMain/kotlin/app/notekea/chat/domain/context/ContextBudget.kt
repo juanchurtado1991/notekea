@@ -4,9 +4,8 @@ import app.notekea.core.llm.domain.LlmEngine
 import kotlin.math.pow
 
 /**
- * What a turn's prompt may hold of what it found, in the model's tokens (`docs/agent-loop.md`, step 2): the oldest
- * dropped first, the newest kept and cut to the room when it alone is over it. With a [memory] and [wholeLast], the
- * step's prompt shows less on purpose ([shown]); one budget a turn, carrying on [FittedContext.dropped].
+ * What a turn's prompt may hold of what it found, in model tokens: the oldest dropped first, the newest cut to the room
+ * when it alone is over it. With a [memory] and [wholeLast], [shown] shows less on purpose; one budget per turn.
  */
 class ContextBudget(
     private val llmEngine: LlmEngine,

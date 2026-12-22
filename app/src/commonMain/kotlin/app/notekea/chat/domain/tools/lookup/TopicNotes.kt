@@ -9,9 +9,8 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The notes on the topic of a note read (`docs/agent-loop.md`, "Figures and topics"): those it links or that share a
- * tag with it, when they write a word of the task, as papá's allergy sat in a second note of the same tag. No word list
- * decides it.
+ * The notes on the topic of a note read: those it links or that share a tag with it, when they write a word of the
+ * task.
  */
 internal object TopicNotes {
     suspend fun of(

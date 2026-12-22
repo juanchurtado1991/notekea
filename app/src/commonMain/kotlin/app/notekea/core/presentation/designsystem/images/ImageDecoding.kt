@@ -10,9 +10,8 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /**
- * [bytes] as a picture, decoded on [dispatcher]; null when Skia cannot read them (a broken or renamed file). A picture
- * wider than [maxWidth] is kept at that width: a camera's photo would hold a hundred megabytes of memory to be
- * drawn a few hundred points wide.
+ * [bytes] decoded on [dispatcher]; null when Skia cannot read them. A picture wider than [maxWidth] is scaled down to
+ * it to save memory.
  */
 suspend fun decodedImage(
     bytes: ByteArray,

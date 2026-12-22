@@ -23,9 +23,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The embeds cases of `MVP_SMOKE_TEST.md` (1.15) on the smoke data itself: `Editor/Embeds/Embeds practice` read in a
- * vault laid out as `smoke.sh prepare` lays out the Playground Vault, so the guide never promises what the data does
- * not show.
+ * The embeds smoke cases on the smoke data: `Editor/Embeds/Embeds practice` read in a vault laid out as `smoke.sh
+ * prepare` lays out the Playground Vault.
  */
 @OptIn(ExperimentalPathApi::class)
 class SmokeEmbedsTest {

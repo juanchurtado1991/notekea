@@ -5,11 +5,6 @@ import app.notekea.sync.domain.SyncError
 import app.notekea.sync.domain.SyncSettings
 import app.notekea.sync.domain.SyncStatus
 
-/**
- * Settings → Sync for the open vault ([hasVault]): the remote's address and a new token as typed, whether a token is
- * kept ([hasToken]), auto-sync and its interval, whether the vault syncs ([isConnected]), its [status], and the
- * [error] of the last try, and how much the vault's files take ([vaultBytes]), once measured.
- */
 data class SyncSettingsState(
     val hasVault: Boolean = false,
     val url: String = "",

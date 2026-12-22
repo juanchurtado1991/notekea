@@ -22,10 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/**
- * A turn that added no change never says it made one: the loop's eighth run ended "Lowered the rating to 3 for
- * Atomic Habits and Sapiens" with every set_property refused, the summary of an empty proposal shown as done.
- */
+/** A turn that added no change never says it made one. */
 class UnchangedEndTest {
     private val engine = FakeLlmEngine()
 

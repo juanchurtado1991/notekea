@@ -31,9 +31,8 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 /**
- * The Suggestions tab of a vault (`docs/suggestions.md`): what the code finds in the notes, looked for again a moment
- * after they change, less what the person dismissed or put off; and the tip of the day, learnt as soon as the person
- * does what it teaches ([steps], the app's trail).
+ * A vault's Suggestions tab: findings looked for again shortly after the notes change, minus those dismissed or
+ * snoozed; and the tip of the day, learnt once the person does what it teaches ([steps]).
  */
 class SuggestionsViewModel(
     private val vaultPath: String,

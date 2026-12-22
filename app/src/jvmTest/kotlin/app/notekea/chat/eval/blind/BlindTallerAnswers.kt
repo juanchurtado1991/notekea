@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions the Blind Taller notes answer, and three they do not. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindTallerAnswers {
     val all = listOf(
         answer(

@@ -23,10 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The offers under an answer clicked while a newer turn answers (the review of 2026-12-19, P4): the request is
- * dropped, as a second turn never runs beside one, and so is what goes with it; the offer stays open.
- */
+/** An offer clicked while a newer turn answers is dropped with what goes with it; the offer stays open. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AnsweringOffersTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

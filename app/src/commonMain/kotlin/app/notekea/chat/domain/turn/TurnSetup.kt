@@ -29,17 +29,13 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.TemplateSettings
 
 /**
- * How a turn of the loop starts from the person's memory and the task's frame (`docs/agent-memory.md`,
- * `docs/agent-frame.md`, `docs/agent-web.md`): what its tools work with (the country a search is made in, the sites
- * trusted, the notes the task means) and the memory's lines the model is given.
+ * How a turn starts from the person's memory and the task's frame: what its tools work with (the search country,
+ * trusted sites, the notes the task means) and the memory lines the model is given.
  */
 internal object TurnSetup {
     private const val MOST_LAST = 3
 
-    /**
-     * The person's notes of [notes]: Notekea's own folder (the memory, the instructions, the skills) is read through
-     * the vault guide alone, never worked on.
-     */
+    /** [notes] without Notekea's own folder (memory, instructions, skills), which only the vault guide reads. */
     fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> = notes.filterNot { MemoryNote.isOwn(it.file.path) }
 
     /** The [own] notes a task asked of a note or a folder means: those in its [scope], or all of them. */
@@ -53,9 +49,8 @@ internal object TurnSetup {
     } ?: own
 
     /**
-     * [context] as the turn's [tools] may use it: the app's themes are named only to the work that sets one. Beside a
-     * note's, in an empty vault the only names the E4B read, they became a folder ("Themes"), a tag searched ("sky")
-     * and a new folder's options.
+     * [context] as the turn's [tools] may use it: the app's theme names are given only to the work that sets a theme,
+     * as a small model took them for folders and tags.
      */
     fun namedOf(context: ActionContext, tools: ToolRegistry): ActionContext {
         val setsTheme = tools[ShowTools.SET_THEME] != null
@@ -131,9 +126,8 @@ internal object TurnSetup {
     )
 
     /**
-     * Which notes, and which entries in them, the task means. Writing is framed too, as a change: "add a misc line
-     * to the budget" means one of two budgets.
-     * A note written from nothing is counted "none" and frames nothing. The notes [nearOf] it come first.
+     * Which notes, and which entries in them, the task means; writing is framed too ("add a misc line to the budget"
+     * means one of two). A note written from nothing frames nothing; the notes [nearOf] it come first.
      */
     suspend fun frameOf(
         task: String,
@@ -184,9 +178,8 @@ internal object TurnSetup {
     ): List<MemoryLine> = MemoryLines.relevantTo(remembered, task, isWeb)
 
     /**
-     * The lines the loop's model is given: the [relevant] ones, but not a line naming a note the frame shows and says
-     * the task does not mean. The request wins over the memory: "the household budget" is not the budget the memory
-     * means when the frame says the task's words mean the other one.
+     * The lines the loop's model is given: the [relevant] ones, without a line naming a note the frame says the task
+     * does not mean; the request wins over the memory.
      */
     fun memoryOf(relevant: List<MemoryLine>, frame: TaskFrame?): List<MemoryLine> {
         val others = frame?.others?.map { it.bare().lowercase() }.orEmpty()

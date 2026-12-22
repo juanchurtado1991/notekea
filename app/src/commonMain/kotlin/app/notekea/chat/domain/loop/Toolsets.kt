@@ -14,8 +14,8 @@ import app.notekea.chat.domain.understand.Writes
 
 /**
  * The tools a turn is given for its kind of work, and no others, [MOST_TOOLS] at most with the recall of its steps
- * ([StepRecall]): a set missing the tool a task needs costs more than the choice among more tools does
- * (`docs/agent-loop.md`, steps 0 and 5). A kind with no set works as a question does.
+ * ([StepRecall]): a set missing the tool a task needs costs more than the choice among more tools does. A kind with no
+ * set works as a question does.
  */
 class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
     init {

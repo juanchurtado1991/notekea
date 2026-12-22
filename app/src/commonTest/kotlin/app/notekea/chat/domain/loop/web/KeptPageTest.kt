@@ -32,10 +32,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A page the request asks to keep as a note. The web exams of 2026-12-02: the E4B clipped 15 of 27 such requests and
- * all 15 were right; where the page was read first, it wrote lines of its own, and 4 of 12 were.
- */
+/** A page the request asks to keep as a note is clipped, not rewritten in the model's own lines. */
 class KeptPageTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

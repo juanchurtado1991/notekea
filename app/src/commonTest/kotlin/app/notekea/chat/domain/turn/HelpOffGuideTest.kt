@@ -16,10 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "¿Cómo creo un click listener en Android?" was routed to help with the app, and the chat said Notekea cannot do it
- * (the developer, 2026-12-14). A "how do I" of no topic of the app's guide is a question for the notes.
- */
+/** A "how do I" of no topic of the app's guide is a question for the notes. */
 class HelpOffGuideTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())

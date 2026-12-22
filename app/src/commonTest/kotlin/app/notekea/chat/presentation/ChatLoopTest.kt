@@ -31,10 +31,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The one loop works every request of the whole vault (`docs/agent-loop.md`, step 5), and a question back comes with
- * its answers as buttons, the one chosen sent as the next message.
- */
+/** The one loop works every request of the whole vault; a question back comes with its answers as buttons. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatLoopTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

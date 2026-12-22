@@ -1,9 +1,8 @@
 package app.notekea.core.notes.domain.index
 
 /**
- * Packs ranges of a note's body, in order, into chunks of at most [ChunkSize.TARGET] (a larger range is a chunk of its
- * own). Each chunk after the first gets the previous one's last sentence or line ([overlapped]) when it is at most
- * [ChunkSize.OVERLAP] and the chunk still fits [ChunkSize.MAX], so a sentence cut between two chunks is whole in one.
+ * Packs ranges in order into chunks of at most [ChunkSize.TARGET] (a larger range is its own chunk), each after the
+ * first overlapped with the previous one's last unit ([overlapped]).
  */
 object ChunkPacker {
     fun pack(body: String, ranges: List<IntRange>): List<IntRange> {
@@ -24,7 +23,10 @@ object ChunkPacker {
         return chunks
     }
 
-    /** [chunks] (consecutive ranges of one section), each after the first starting with the end of the one before. */
+    /**
+     * [chunks] (consecutive ranges of one section), each after the first starting with the end of the one before, when
+     * that is at most [ChunkSize.OVERLAP] and still fits [ChunkSize.MAX].
+     */
     fun overlapped(
         body: String,
         chunks: List<IntRange>
@@ -40,7 +42,6 @@ object ChunkPacker {
         if (fits) start..chunk.last else chunk
     }
 
-    /** Where the last sentence or line of [range] starts. */
     private fun lastUnitStart(body: String, range: IntRange): Int {
         val text = body.substring(range).trimEnd()
         val lineStart = text.lastIndexOf(char = '\n') + 1

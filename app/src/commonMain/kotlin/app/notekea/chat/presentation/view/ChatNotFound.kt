@@ -34,9 +34,8 @@ import app.notekea.resources.chat_site_sources
 import app.notekea.resources.chat_stopped
 
 /**
- * "I couldn't find this in your notes", and what to do about it: look for it
- * in the sites the vault has web sources of, then the pages found there with a box each, clipped and answered from
- * with one button. Nothing is clipped before the person says so.
+ * "I couldn't find this in your notes" and what to do: search the vault's web source sites, then clip the ticked pages
+ * found there and answer from them; nothing is clipped before the person says so.
  */
 @Composable
 internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {

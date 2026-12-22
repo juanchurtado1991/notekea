@@ -14,7 +14,6 @@ internal object UnreadPage {
     fun pagesOf(state: TurnState): List<String> =
         (WebAsked.pagesOf(task = state.task) + state.turn.web.readable).distinct()
 
-    /** Whether the turn read a page already. */
     fun isRead(state: TurnState): Boolean = state.made.any {
         it.startsWith("${FetchTool.NAME}:")
     }

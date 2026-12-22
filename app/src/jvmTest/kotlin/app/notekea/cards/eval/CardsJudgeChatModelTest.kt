@@ -24,9 +24,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The study cards judged (the developer's rules of 2026-11-26): the cards a `cards` run kept (its `.tsv`, given as
- * `-PcardsJudged=<file>`) judged by this run's model, the 12B, rule by rule; and each note's sentences worth a card,
- * for the cover: those with a card that passes. Also a sample of 40 cards for the developer to judge too.
+ * The cards a `cards` run kept (its `.tsv`, given as `-PcardsJudged=<file>`) judged by this run's model rule by rule,
+ * each note's sentences worth a card for the cover, and a sample of 40 cards to judge by hand.
  */
 class CardsJudgeChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

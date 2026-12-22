@@ -32,8 +32,8 @@ import app.notekea.resources.settings_templates_folder
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Settings → Files (5.2): where the open vault's attachments, daily notes and templates go, and the daily note's date
- * format, as Obsidian's settings of the vault say; without a vault it says to open one.
+ * Settings → Files: where the open vault's attachments, daily notes and templates go, and the daily note's date format,
+ * as Obsidian's vault settings say; without a vault it says to open one.
  */
 @Composable
 internal fun FilesSettings(

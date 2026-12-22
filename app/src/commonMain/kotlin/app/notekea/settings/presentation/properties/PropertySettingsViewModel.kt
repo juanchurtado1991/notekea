@@ -8,9 +8,8 @@ import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 
 /**
- * Settings → Properties: which properties every new note starts with and at what
- * value, the statuses the status property offers, a new one at the end, and the custom properties "Add property"
- * offers, each with a name no known or custom property has.
+ * Settings → Properties: which properties new notes start with and at what value, the statuses offered, and the custom
+ * properties "Add property" offers, each with a unique name.
  */
 class PropertySettingsViewModel(
     private val store: PropertyPreferencesStore

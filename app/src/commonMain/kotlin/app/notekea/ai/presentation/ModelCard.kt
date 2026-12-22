@@ -36,11 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_WIDTH_DP = 480
 
-/**
- * One size of model: its name, "Recommended" when it is the size for this computer, what it is good for, a warning
- * when this computer lacks the memory it needs, and its [ModelActions]. The featured size is a card; the other sizes
- * are plain rows under it.
- */
+/** One model size; the featured size is a card, the other sizes plain rows under it. */
 @Composable
 internal fun ModelCard(
     row: ModelRow,
@@ -126,7 +122,6 @@ private fun ModelHeading(row: ModelRow, isRecommended: Boolean) {
     }
 }
 
-/** The name of [size] as the person reads it. */
 internal fun nameOf(size: ModelSize): StringResource = when (size) {
     ModelSize.COMPACT -> Res.string.models_size_compact
     ModelSize.STANDARD -> Res.string.models_size_standard

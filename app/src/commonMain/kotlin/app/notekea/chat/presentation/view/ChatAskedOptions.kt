@@ -24,9 +24,8 @@ import app.notekea.resources.chat_remember_choice
 import app.notekea.resources.chat_remember_where
 
 /**
- * The answers to a question back (`ask_user`), a button each, the one clicked sent as the next message ([onChoose]).
- * When it asked which note a name means ([remembering]), a checkbox keeps the answer in the chat's memory
- * ([onRemember]), the tick its approval (`docs/agent-memory.md`).
+ * The answers to a question back (`ask_user`), a button each sent as the next message ([onChoose]); when it asked which
+ * note a name means ([remembering]), a checkbox keeps the answer in memory ([onRemember]).
  */
 @Composable
 internal fun ChatAskedOptions(

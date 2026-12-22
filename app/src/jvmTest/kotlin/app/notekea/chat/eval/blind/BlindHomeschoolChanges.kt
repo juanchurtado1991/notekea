@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Homeschool vault, each clear from the words and the notes. */
 internal object BlindHomeschoolChanges {
     val all = listOf(
         change(

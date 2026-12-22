@@ -11,8 +11,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import app.notekea.editor.domain.TableCell
 
 /**
- * Where the drawn table has the cell being edited, inside the list's item ([container]) that lays the text field
- * over it: known once the table is laid out, a frame after the cursor enters the cell.
+ * Where the drawn table has the cell being edited, inside [container]; known a frame after the cursor enters the cell.
  */
 @Stable
 internal class CellPlace {

@@ -30,7 +30,7 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** The chat: the agent's loop on the whole vault, answers from a note or a folder (3.2), its panel (3.3). */
+/** The chat: the agent's loop on the whole vault, answers from a note or a folder, and its panel. */
 val chatModule = module {
     factoryOf(::PassageSearch)
     factoryOf(::CheckPlanUseCase)

@@ -11,9 +11,8 @@ import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.Bookmarks
 
 /**
- * What the chat's steps change beyond the files: the saved bookmarks follow an entry moved or trashed, as the tree's
- * own moves make them, and the window is told ([ChatVaultChanges]) so its tabs, editors and bookmarks follow too. The
- * chat wrote the bookmarks behind the tree's back, which then saved its own copy over them (code review 2026-12-11).
+ * What the chat's steps change beyond the files: saved bookmarks follow an entry moved or trashed, as the tree's own
+ * moves make them, and the window is told ([ChatVaultChanges]) so its tabs, editors and bookmarks follow too.
  */
 internal class ChatChangeReporter(
     private val bookmarkStore: BookmarkStore,

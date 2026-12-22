@@ -2,10 +2,7 @@ package app.notekea.tree.presentation.view
 
 import androidx.compose.runtime.Immutable
 
-/**
- * What the tool rail's buttons beyond the tree do, each nothing unless given: search, the tools' tabs (study and
- * suggestions with how many wait: [dueCards], [suggestionCount]), the side panel, another vault and Settings.
- */
+/** Each button does nothing unless its action is given; [dueCards] and [suggestionCount] say how many wait. */
 @Immutable
 data class SidebarRailActions(
     val onSearch: () -> Unit = {},

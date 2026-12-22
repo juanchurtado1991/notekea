@@ -3,7 +3,7 @@ package app.notekea.autotest.cases.m1
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-/** The case of 1.1 about the system's app menu on macOS (`MVP_SMOKE_TEST.md`). */
+/** The case about the system's app menu on macOS. */
 internal fun SuiteBuilder.menuCases() {
     manual("1.1-10", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)

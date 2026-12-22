@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.tasks.domain.TaskGrouping
 import app.notekea.tasks.domain.TaskRow
 
-/** What can happen to the Tasks tab: the vault changes, its tab shows, its controls are used, or a task is used. */
 sealed interface TasksIntent {
     data class OnNotesChange(val notes: Collection<NoteEntry>) : TasksIntent
 

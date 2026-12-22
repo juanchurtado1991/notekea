@@ -8,10 +8,7 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * A property or a tag its notes have already as written: no change at all, and on the card one nobody asked for, as
- * when a follow-up brings back what the turn before it did.
- */
+/** A property or tag its notes already hold as written: no change, and a card nobody asked for. */
 internal object HeldAlready {
     /** What the model is told of [step] when each of its notes holds it, unless one [before] it changes them. */
     fun unneeded(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? {

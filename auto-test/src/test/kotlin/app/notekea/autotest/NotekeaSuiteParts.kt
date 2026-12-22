@@ -7,8 +7,8 @@ object NotekeaSuiteParts {
     const val COUNT = 4
 
     /**
-     * Whether [case] asks a chat model: those run one after another in part 1, since four apps loading the model at
-     * once ran out of GPU memory (2026-11-13, `kIOGPUCommandBufferCallbackErrorOutOfMemory`).
+     * Whether [case] asks a chat model: those run one after another in part 1, since several apps loading the model at
+     * once run out of GPU memory.
      */
     fun asksModel(case: AutomatedCase): Boolean = case.precondition === ChatModels.any
 }

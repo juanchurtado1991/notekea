@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The open note read again from disk, or followed to a new path, found by the code review of 2026-12-11. */
+/** The open note read again from disk, or followed to a new path. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalFoundationApi::class)
 class EditorReloadTest : EditorViewModelTestBase() {
     @Test

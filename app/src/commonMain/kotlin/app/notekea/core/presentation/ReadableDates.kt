@@ -22,7 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val PREVIEW_DATE = CalendarDate(2026, 11, 11)
 
-/** [date] with its year, or without it when [withYear] is false: a task's due date this year. */
+/** Without the year when [withYear] is false. */
 @Composable
 fun readableDate(date: CalendarDate, withYear: Boolean = true): String {
     val month = stringArrayResource(resource = Res.array.months_short)[date.month - 1]
@@ -34,7 +34,7 @@ fun readableDate(date: CalendarDate, withYear: Boolean = true): String {
     }
 }
 
-/** [moment]'s date and its time on the 24-hour clock: "Nov 11, 2026, 15:58". */
+/** 24-hour clock: "Nov 11, 2026, 15:58". */
 @Composable
 fun readableMoment(moment: LocalMoment): String = stringResource(
     Res.string.date_with_time,

@@ -8,8 +8,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.createUnderFreeName
 
 /**
- * Keeps [text], the note's full text that could not be saved over [note] (an outside change, a deleted file, a failed
- * write), in a new note beside it, `Name (unsaved)`, numbered if that name is taken, so nothing typed is ever lost.
+ * Keeps [text], the note's text that could not be saved over [note], in a new note beside it, `Name (unsaved)`,
+ * numbered if taken, so nothing typed is lost.
  */
 class KeepUnsavedTextUseCase(
     private val noteFileOperations: NoteFileOperations,

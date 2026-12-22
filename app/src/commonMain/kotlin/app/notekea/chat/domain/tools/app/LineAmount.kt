@@ -3,9 +3,8 @@ package app.notekea.chat.domain.tools.app
 import app.notekea.core.domain.figures.FigureValues
 
 /**
- * The amount a tally item counts, as the model writes it: a date or a time is no amount, a figure with its
- * currency is the line's amount, else its last figure: the row "| 2026-08-05 | Cascade Pacific | gas | $38 |" is 38,
- * not 2026, and "Cuota 1 (anteproyecto): $3.500.000" is not 1.
+ * The amount a tally item counts: a figure with its currency, else the line's last figure, never a date or a time ("|
+ * 2026-08-05 | gas | $38 |" is 38).
  */
 internal object LineAmount {
     fun of(text: String): Double? {

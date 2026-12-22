@@ -29,7 +29,6 @@ import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 private const val DONE_STATE = 'x'
 private const val PREVIEW_LIST = "- One\n  - Two\n- [x] Three\n"
 
-/** What an item holds besides its blocks. */
 private val ITEM_MARKS = setOf(
     GFMTokenTypes.CHECK_BOX,
     MarkdownTokenTypes.EOL,
@@ -39,8 +38,8 @@ private val ITEM_MARKS = setOf(
 )
 
 /**
- * The list [node] of a note's block, each item's marks at the start of its text as the editor's field writes them
- * ([ListGlyphs]), so no line moves when the cursor enters it. [onTaskClick] gets which task box, of how many.
+ * A list with each item's marks at the start of its text as the editor writes them, so no line moves when the cursor
+ * enters it.
  */
 @Composable
 internal fun NotekeaMarkdownList(
@@ -128,7 +127,6 @@ private fun ListItem(
         }
 }
 
-/** The marks of [item]'s line, as they are shown. */
 private fun marksOf(content: String, item: ASTNode): String {
     val before = content.substring(0, item.startOffset)
     val start = before.lastIndexOf(char = NEW_LINE_CHAR) + 1
@@ -139,7 +137,7 @@ private fun marksOf(content: String, item: ASTNode): String {
     )
 }
 
-/** [marks] with a task's brackets unseen, under its checkbox. */
+/** [marks] with a task's brackets hidden under its checkbox. */
 private fun prefixOf(marks: String, boxStart: Int?): AnnotatedString = buildAnnotatedString {
     if (boxStart == null) {
         append(marks)

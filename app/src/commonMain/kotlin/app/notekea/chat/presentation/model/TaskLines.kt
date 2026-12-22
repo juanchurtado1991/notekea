@@ -1,8 +1,8 @@
 package app.notekea.chat.presentation.model
 
 /**
- * The moves of a turn as its list shows them: one made again right after itself is one line, with how many times
- * ("Read the CV ×3"): a list of the same line seven times says nothing.
+ * A turn's moves as its list shows them: a move repeated right after itself is one line with its count ("Read the CV
+ * ×3").
  */
 internal object TaskLines {
     fun folded(moves: List<AgentMoveLine>): List<Pair<AgentMoveLine, Int>> = moves.fold(emptyList()) { lines, move ->

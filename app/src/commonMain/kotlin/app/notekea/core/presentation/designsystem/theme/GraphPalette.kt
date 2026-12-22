@@ -2,7 +2,7 @@ package app.notekea.core.presentation.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** The colors of the graph's folders: mid tones that read on light and dark surfaces alike. */
+/** The colors of the graph's folders: mid tones that read on light and dark surfaces. */
 object GraphPalette {
     private val colors = listOf(
         Color(0xFF5FA88C),
@@ -15,6 +15,6 @@ object GraphPalette {
         Color(0xFF5EA3B0)
     )
 
-    /** The color of the folder at [index], repeating when a vault has more folders than colors. */
+    /** The color of the folder at [index], repeating when there are more folders than colors. */
     fun colorAt(index: Int): Color = colors[index.mod(colors.size)]
 }

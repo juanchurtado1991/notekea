@@ -13,7 +13,7 @@ import app.notekea.core.presentation.texts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The side panel, the chat's since 2026-12-18, rendered headless: it holds the chat, and its button minimizes it. */
+/** The side panel, rendered headless: it holds the chat, and its button minimizes it. */
 class SidePanelScreenTest {
     private val clock = SceneClock()
 

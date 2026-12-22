@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The first-run welcome (5.1, 2026-11-11): shown once, its steps, and kept as seen when it ends. */
+/** The first-run welcome: shown once, its steps, and kept as seen when it ends. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnboardingViewModelTest : ViewModelTestBase() {
     @Test

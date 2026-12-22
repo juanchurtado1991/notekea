@@ -4,9 +4,8 @@ import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.NoteMetadata
 
 /**
- * Reads a note's frontmatter as properties, each typed by what its text shows, as Obsidian does: a list, `true` or
- * `false`, a number, a date (`YYYY-MM-DD`) or text; other values are [PropertyValue.Other], lines that are not YAML
- * properties make it [FrontmatterContent.Invalid]. [metadataOf] reads the note's tags, aliases and title.
+ * Types each property by its text, as Obsidian does: list, checkbox, number, date (`YYYY-MM-DD`) or text; others are
+ * [PropertyValue.Other], and non-YAML lines make it [FrontmatterContent.Invalid].
  */
 class FrontmatterReader {
     private val momentFormat = MomentFormat()
@@ -26,9 +25,8 @@ class FrontmatterReader {
     }
 
     /**
-     * The tags (`tags`, `tag`), aliases (`aliases`, `alias`) and title of [header], keys in any case, each read on its
-     * own as YAML reads it: one of the wrong shape (a map, an unclosed list, a comment) is left out, never the others.
-     * A list gives its items; text is split, tags at commas and spaces, aliases at commas; tags lose their `#`.
+     * Tags, aliases and title, keys in any case, each read alone so a malformed one is left out without losing the
+     * others. Text is split, tags at commas and spaces, aliases at commas; tags lose their `#`.
      */
     fun metadataOf(header: String): NoteMetadata {
         val blocks = FrontmatterBlocks.of(header)?.blocks.orEmpty()
@@ -76,7 +74,7 @@ class FrontmatterReader {
         it.key?.lowercase() in keys
     }
 
-    /** A property's [block] as YAML reads it: a list, a text, or null for anything else. */
+    /** A list, a text, or null for anything else. */
     private fun yamlOf(block: FrontmatterBlocks.Block): YamlNode? {
         val inline = block.inlineValue
         val continuation = block.continuation.filter { isValueLine(it) }
@@ -127,8 +125,8 @@ class FrontmatterReader {
     }
 
     /**
-     * A scalar as YAML reads it: quoted text without its quotes, plain text as written; null for a YAML null, a map,
-     * a comment (`tags: #recipe` holds none) or plain text YAML refuses (`a: b`).
+     * Quoted text without its quotes, plain text as written; null for a YAML null, a map, a comment (`tags: #recipe`)
+     * or plain text YAML refuses (`a: b`).
      */
     private fun scalarOf(text: String): String? = when {
         YamlValues.isQuoted(text) -> YamlValues.unquoted(text)
@@ -138,14 +136,12 @@ class FrontmatterReader {
         else -> text
     }
 
-    /** A value as [metadataOf] needs it: a list's items, or a text. */
     private sealed interface YamlNode {
         data class Items(val items: List<String>) : YamlNode
 
         data class Text(val text: String) : YamlNode
     }
 
-    /** The value of a property's [block], typed by its text. */
     fun valueOf(block: FrontmatterBlocks.Block): PropertyValue {
         val inline = block.inlineValue
 
@@ -180,7 +176,7 @@ class FrontmatterReader {
         }
     }
 
-    /** Lines under the key: a list of items, or a nested value the form leaves to the source. */
+    /** A list of items, or a nested value the form leaves to the source. */
     private fun continuationValue(
         block: FrontmatterBlocks.Block,
         inline: String,
@@ -200,7 +196,7 @@ class FrontmatterReader {
         return PropertyValue.Items(items.filter { it.isNotEmpty() })
     }
 
-    /** The value that [text] shows on a key's line: a checkbox, a number, a date or text. */
+    /** A checkbox, a number, a date or text. */
     fun scalarValue(text: String): PropertyValue {
         val lowered = text.lowercase()
 
@@ -228,7 +224,7 @@ class FrontmatterReader {
         }
     }
 
-    /** The first line that is not part of a YAML property (1-based), or null when every line is. */
+    /** 1-based; null when every line is a YAML property. */
     private fun invalidLine(frontmatter: FrontmatterBlocks): Int? {
         var line = 0
         val keys = mutableSetOf<String>()

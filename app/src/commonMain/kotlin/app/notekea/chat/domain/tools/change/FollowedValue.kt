@@ -5,8 +5,8 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.writing.PastedText
 
 /**
- * A message that goes on with an earlier request carries on its change, not its condition: a property's value the
- * earlier request alone writes is set only when that turn set the property too.
+ * A follow-up carries on an earlier request's change, not its condition: a property value only the earlier request
+ * writes is set only when that turn set the property too.
  */
 internal object FollowedValue {
     /** What the model is told of a set_property [step] that writes a value only the earlier request chose by. */

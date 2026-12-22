@@ -16,10 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's use of 2026-12-07: a page's address was appended to Notekea/Memory, and "the note says nothing
- * useful" was answered about it. Notekea's own folder is the chat's: a turn never reads nor changes it as a note.
- */
+/** Notekea's own folder is the chat's: a turn never reads nor changes it as a note. */
 class OwnFolderTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

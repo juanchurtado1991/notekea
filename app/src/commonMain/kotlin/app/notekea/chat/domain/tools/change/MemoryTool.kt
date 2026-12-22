@@ -15,9 +15,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A line of the chat's memory proposed (`remember`, kept at once by the chat) or taken out (`forget`, on the
- * card like every change; `docs/agent-memory.md`, "How a line is written"). A line to remember is checked first
- * with no model call ([MemoryCheck]): only what the person said, one short fact, nothing secret or guessed.
+ * Proposes a memory line (`remember`, kept at once) or removes one (`forget`, on the card); a line to remember is
+ * checked first by [MemoryCheck].
  */
 class MemoryTool private constructor(
     override val name: String,

@@ -4,9 +4,8 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 
 /**
- * Renames a note or folder in place and returns its new path. Notes are named without their extension, as the tree
- * shows them; a typed `.md` is not doubled. The name is trimmed and must be valid on every system and not start with
- * a dot, which would hide it. Keeping the current name changes nothing.
+ * Renames a note or folder in place. Notes are named without extension and a typed `.md` is not doubled; the trimmed
+ * name must be valid everywhere and not start with a dot.
  */
 class RenameEntryUseCase(
     private val noteFileOperations: NoteFileOperations,
@@ -56,7 +55,7 @@ class RenameEntryUseCase(
     companion object {
         private const val HIDDEN_PREFIX = "."
 
-        /** Where [path] renamed to [newName] goes: in its folder, a note's `.md` added once. */
+        /** In its folder, a note's `.md` added once. */
         fun targetOf(path: RelativePath, newName: String): RelativePath {
             val baseName = baseNameOf(path, newName)
 

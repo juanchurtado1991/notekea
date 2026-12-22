@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The review of 2026-12-07: a link to a note whose writing was left out would point at nothing. */
+/** A link to a note whose writing was left out would point at nothing. */
 class OrphanStepsTest {
     private val summary = RelativePath("Summary.md")
     private val home = RelativePath("Home.md")

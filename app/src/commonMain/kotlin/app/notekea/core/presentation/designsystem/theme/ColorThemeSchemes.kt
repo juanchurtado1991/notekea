@@ -10,8 +10,8 @@ import app.notekea.core.presentation.designsystem.theme.palette.ThemeColorSets
 import app.notekea.core.presentation.designsystem.theme.palette.ThemeColors
 
 /**
- * The light and dark color schemes of every [ColorTheme]: [ColorTheme.HARBOR] uses [HarborSchemes] as it
- * is, and the others are built from their [ThemeColors].
+ * The light and dark color schemes of every [ColorTheme]: [ColorTheme.HARBOR] uses [HarborSchemes] as is, the others
+ * are built from their [ThemeColors].
  */
 object ColorThemeSchemes {
     private val schemes: Map<Pair<ColorTheme, Boolean>, ColorScheme> by lazy {

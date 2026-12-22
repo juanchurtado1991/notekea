@@ -90,9 +90,8 @@ data class ChatEntry(
         ?: reply
 
     /**
-     * Whether the conversation keeps it, from the moment it is asked: a turn the app was closed on is shown again
-     * as stopped, and a proposal with how it ended. A question about a page's links is its buttons, which a reload
-     * does not bring back.
+     * Whether the conversation keeps it from the moment it is asked; a question about a page's links is only buttons,
+     * which a reload does not bring back.
      */
     val isKept: Boolean get() = sectionAsked == null
 

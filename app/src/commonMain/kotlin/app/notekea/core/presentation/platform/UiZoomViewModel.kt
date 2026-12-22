@@ -4,10 +4,7 @@ import app.notekea.core.appearance.domain.UiZoomLevels
 import app.notekea.core.appearance.domain.UiZoomStore
 import app.notekea.core.presentation.BaseViewModel
 
-/**
- * The window's zoom: it starts where it was left and each change is kept for the next run. Its state
- * is the scale; one that cannot be read or kept only logs, and the window stays at the size it shows.
- */
+/** The window's zoom, kept between runs; a failure to read or keep it only logs. */
 class UiZoomViewModel(
     private val uiZoomStore: UiZoomStore
 ) : BaseViewModel<Float, UiZoomIntent, Nothing>(UiZoomLevels.DEFAULT) {

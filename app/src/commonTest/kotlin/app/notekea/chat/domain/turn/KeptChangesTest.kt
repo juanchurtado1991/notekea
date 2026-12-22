@@ -22,7 +22,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change asked for that a later call or a later card dropped in silence (2026-12-15). */
+/** A change asked for is never dropped in silence by a later call or a later card. */
 class KeptChangesTest {
     private val engine = FakeLlmEngine()
     private val sapiens = RelativePath("Books/Sapiens.md")

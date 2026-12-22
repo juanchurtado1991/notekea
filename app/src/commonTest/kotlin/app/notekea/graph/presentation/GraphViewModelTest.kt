@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The graph tab: what it shows and how it moves. */
 class GraphViewModelTest : GraphViewModelFixture() {
 
     @Test

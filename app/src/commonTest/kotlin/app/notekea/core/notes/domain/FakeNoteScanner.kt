@@ -13,13 +13,11 @@ class FakeNoteScanner : NoteScanner {
     var failure: NotesError? = null
     var scanCount = 0
 
-    /** Adds the note and, as a real folder would hold it, its parent folders. */
     fun addNote(file: NoteFile) {
         files[file.path] = file
         folders += generateSequence(seed = file.path.parent) { it.parent }.filterNot { it.isRoot }
     }
 
-    /** Adds a file that is not a note (an image, a PDF…) and its parent folders. */
     fun addAttachment(file: NoteFile) {
         attachments[file.path] = file
         folders += generateSequence(seed = file.path.parent) { it.parent }.filterNot { it.isRoot }

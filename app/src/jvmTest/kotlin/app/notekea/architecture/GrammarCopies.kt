@@ -27,7 +27,6 @@ internal class GrammarCopies(
     private val found = mutableListOf<GrammarCopy>()
     private val tests = StartTests(operands)
 
-    /** Each copy, in the file's order. */
     fun copies(): List<GrammarCopy> {
         tokens.indices.forEach { at ->
             val text = textOf(at)

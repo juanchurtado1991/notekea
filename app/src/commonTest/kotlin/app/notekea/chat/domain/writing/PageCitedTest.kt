@@ -3,10 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Held-out web 5 (batch 17b, 2026-12-12): a note of companion plants written from three pages had a callout of
- * plants to avoid with no link. A line a page backs cites it; a line none backs, a heading or a linked line do not.
- */
+/** A line a page backs cites it; a line none backs, a heading or a linked line do not. */
 class PageCitedTest {
     @Test
     fun `a line whose words are close together on a page cites it, scattered words, properties and code do not`() {

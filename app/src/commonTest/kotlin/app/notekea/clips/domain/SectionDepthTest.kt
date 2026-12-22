@@ -5,10 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * How deep a section's links are followed (the developer's request of 2026-11-13: the Android docs gave only the pages
- * their first page links).
- */
+/** How deep a section's links are followed. */
 class SectionDepthTest {
     private val site = mapOf(
         "https://x.com/develop" to "<a href=/develop/ui>UI</a> <a href=/develop/xr>XR</a> <a href=/studio>Studio</a>",

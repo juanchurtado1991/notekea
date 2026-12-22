@@ -18,9 +18,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
- * Content search: every word of `query` must appear in the note's body, ignoring letter case and accents; a tag in the
- * query must be a tag of the note and also finds its nested tags. Notes where the search appears most come first, then
- * by name. Texts come from [NoteTextCache]; matching stops as soon as the caller is cancelled.
+ * Content search: every word of `query` must appear in the body, ignoring case and accents; a tag must be the note's
+ * and also finds its nested tags. Notes with the most matches come first, then by name. Matching stops as soon as the
+ * caller is cancelled.
  */
 class SearchNoteContentUseCase(
     private val noteTextCache: NoteTextCache,
@@ -112,7 +112,7 @@ class SearchNoteContentUseCase(
         )
     }
 
-    /** The line of [body] with the most [hits], the first of them on a tie: a word as short as `a` hits everywhere. */
+    /** The line of [body] with the most [hits], the first on a tie. */
     private fun bestLine(body: String, hits: List<IntRange>): IntRange? {
         var best: IntRange? = null
         var bestCount = 0
@@ -159,7 +159,7 @@ class SearchNoteContentUseCase(
             it until it + word.length
         }.toList()
 
-    /** `#tags` written in the body ([TextTagFinder]), with their folded names and places. */
+    /** `#tags` written in the body, with their folded names and places. */
     private fun inlineTagsOf(body: String): List<InlineTag> {
         val tags = mutableListOf<InlineTag>()
 
@@ -183,8 +183,8 @@ class SearchNoteContentUseCase(
     ): Boolean = name == tag || name.startsWith(tag + NESTED_TAG_SEPARATOR)
 
     /**
-     * The line of [body] that holds [first] as plain text ([MarkdownLineStripper]), shortened around the first match
-     * when long, and [hits] moved into that snippet.
+     * The line of [body] holding [first] as plain text, shortened around the first match when long, with [hits] moved
+     * into it.
      */
     private fun snippetAround(
         body: String,
@@ -236,7 +236,6 @@ class SearchNoteContentUseCase(
     )
 
     companion object {
-        /** The palette shows up to 10 results. */
         const val DEFAULT_LIMIT = 10
         private const val CONTEXT_BEFORE = 40
         private const val ELLIPSIS = "…"

@@ -11,8 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A keychain that cannot keep a token (Linux without a Secret Service, code review 2026-12-11): connecting went out
- * with no token, so a private repository refused it, and the good token was taken for a wrong one.
+ * A keychain that cannot keep a token still lets a private repository connect, and a good token is not called wrong.
  */
 class SyncEngineKeychainTest {
     private val repository = FakeGitRepository()

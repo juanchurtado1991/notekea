@@ -44,10 +44,7 @@ private const val CHIP_RADIUS_DP = 9
 private const val CHIP_HEIGHT_DP = 18
 private const val PREVIEW_SNIPPET = "Two cups of pre-cooked corn flour and two and a half cups of warm water."
 
-/**
- * A citation of an answer, `[number]` on a pill in the theme's color, which grows in as it appears. Hovering shows
- * the cited passage ([snippet]) and strengthens the pill; a click opens it ([onClick]), or the row it is in if null.
- */
+/** Hovering shows the cited [snippet]; a click runs [onClick], or the enclosing row's when null. */
 @Composable
 fun NotekeaCitationChip(
     number: Int,

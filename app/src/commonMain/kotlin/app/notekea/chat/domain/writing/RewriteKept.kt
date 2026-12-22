@@ -38,8 +38,8 @@ internal object RewriteKept {
     }
 
     /**
-     * [written] with the lines of [body] that are only links, pictures or tags put back at its end when it left them
-     * out, as a summary's `[[Dune]]` under its text is dropped when it is made a table.
+     * [written] with [body]'s lines of only links, pictures or tags put back at its end when it dropped them (a summary
+     * made a table loses its `[[Dune]]`).
      */
     fun restored(written: String, body: String): String {
         val fences = FenceTracker()
@@ -66,8 +66,8 @@ internal object RewriteKept {
     }
 
     /**
-     * [written] with each task's box as [body] has it, found by its text, as a list put in order may come back with
-     * every box ticked. `complete_task` ticks, never a rewrite.
+     * [written] with each task's box as [body] has it, matched by text, as a reordered list may come back all ticked;
+     * only `complete_task` ticks.
      */
     fun boxed(written: String, body: String): String {
         val boxes = body

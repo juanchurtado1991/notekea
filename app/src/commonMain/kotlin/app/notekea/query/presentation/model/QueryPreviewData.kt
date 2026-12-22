@@ -13,7 +13,6 @@ import app.notekea.query.domain.QuerySort
 import app.notekea.query.domain.QueryValueKind
 import app.notekea.query.domain.VaultQuery
 
-/** A few books for the Query tab's previews. */
 internal object QueryPreviewData {
     val ratingFilter = QueryFilter(
         QueryCondition.MORE_THAN,

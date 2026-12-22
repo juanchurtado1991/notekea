@@ -8,9 +8,8 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalTitleBarSpace
 
 /**
- * The strip a column leaves under the system's title bar when the content runs under it (macOS, redesign 1A): its
- * window buttons sit there, and dragging it moves the window; its width is the [modifier]'s. Nothing where the system
- * draws its own title bar.
+ * The strip under the system title bar when content runs under it (macOS): it holds the window buttons and drags the
+ * window. Empty where the system draws its own title bar.
  */
 @Composable
 fun NotekeaTitleBarBand(modifier: Modifier = Modifier) {

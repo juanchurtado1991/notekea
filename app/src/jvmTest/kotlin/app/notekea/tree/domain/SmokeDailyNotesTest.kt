@@ -17,9 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The daily notes cases of `MVP_SMOKE_TEST.md` (1.10) on the smoke data itself: the Playground Vault's journal under
- * the defaults, and the Daily Vault's Obsidian settings, notes and template, so the guide never promises a name, a
- * neighbor or a filled-in line the data does not give.
+ * The daily notes smoke cases on the smoke data: the Playground Vault's journal under the defaults, and the Daily
+ * Vault's Obsidian settings, notes and template, so the smoke guide never promises what the data does not give.
  */
 class SmokeDailyNotesTest {
     private val testDispatcher = StandardTestDispatcher()

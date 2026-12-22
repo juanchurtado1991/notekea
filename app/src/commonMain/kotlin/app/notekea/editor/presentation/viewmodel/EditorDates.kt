@@ -6,10 +6,7 @@ import app.notekea.core.domain.time.LocalMoment
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/**
- * Now and today where the user is, from the injected [clock]: when the note was saved, its file's times for Note info,
- * and the date a new date property takes.
- */
+/** Now and today in the user's zone, from the injected [clock]. */
 internal class EditorDates(
     private val localCalendar: LocalCalendar,
     private val clock: Clock

@@ -16,9 +16,8 @@ import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.model.EditorIntent
 
 /**
- * The keys of a table's cell, while the text field is over one: Tab and Enter go to the next cell and to the one below
- * (a new row after the last), the arrows cross to the neighbour cells and out of the table, and Backspace and Delete
- * stop at the cell's edges, where they would delete a pipe.
+ * The keys of a table cell: Tab and Enter go to the next cell and the one below (a new row after the last), the arrows
+ * cross cells and leave the table, and Backspace and Delete stop at the cell's edges.
  */
 internal class CellKeys(
     private val page: EditorPageState,

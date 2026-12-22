@@ -1,8 +1,8 @@
 package app.notekea.core.memory.domain
 
 /**
- * The simple fields of Settings → Chat memory (`docs/agent-memory.md`, "How the person sets it up"): each one line of
- * the memory under its [section], starting with its [prefix], so the chat reads it as it reads every other line.
+ * Settings' simple memory fields: each one line under its [section], starting with its [prefix], so the chat reads it
+ * like any other line.
  */
 enum class MemoryField(
     val section: MemorySection,

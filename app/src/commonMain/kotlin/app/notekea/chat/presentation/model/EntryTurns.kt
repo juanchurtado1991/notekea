@@ -9,8 +9,8 @@ import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
 
 /**
- * A [ChatEntry] as a turn of the conversation, and back (`docs/agent-loop.md`, step 3): what it looked up, what it
- * proposed and how that ended, and what it said. A turn shown again is the entry of a finished turn.
+ * A [ChatEntry] as a turn of the conversation, and back: what it looked up, what it proposed and how that ended, and
+ * what it said.
  */
 internal object EntryTurns {
     fun turnOf(entry: ChatEntry): ChatTurn {

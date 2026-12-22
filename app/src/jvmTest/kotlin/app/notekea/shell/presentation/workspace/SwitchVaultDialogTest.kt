@@ -12,7 +12,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The rail's Open another vault asks before it leaves the vault (the developer's request of 2026-11-13). */
+/** The rail's Open another vault asks before it leaves the vault. */
 @OptIn(ExperimentalTestApi::class)
 class SwitchVaultDialogTest {
     @Test

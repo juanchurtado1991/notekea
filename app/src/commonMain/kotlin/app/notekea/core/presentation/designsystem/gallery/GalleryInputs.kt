@@ -58,7 +58,6 @@ internal fun ButtonsSection() {
     }
 }
 
-/** The inputs of a note page: its editable title and the Find in note bar. */
 @Composable
 private fun PageInputsSamples() {
     var title by remember { mutableStateOf(NOTE_PRICING) }

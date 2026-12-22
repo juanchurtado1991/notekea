@@ -4,9 +4,7 @@ import app.notekea.core.appearance.domain.WindowBounds
 import app.notekea.core.appearance.domain.WindowBoundsStore
 import app.notekea.core.presentation.BaseViewModel
 
-/**
- * Keeps where the main window is left, for the next run: a window that cannot be kept simply opens as it does first.
- */
+/** Keeps where the main window is left, for the next run; if that fails, the window opens at its default. */
 class WindowBoundsViewModel(
     private val windowBoundsStore: WindowBoundsStore
 ) : BaseViewModel<WindowBoundsState, WindowBoundsIntent, Nothing>(

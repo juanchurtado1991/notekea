@@ -3,7 +3,7 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the writer is told when the request itself lists what the note holds (practice 11, 2026-12-15). */
+/** What the writer is told when the request itself lists what the note holds. */
 class WriteGivenTest {
     private fun isGiven(request: String, isGeneral: Boolean = true): Boolean = WritePrompt
         .fromNotes(

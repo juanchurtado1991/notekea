@@ -3,8 +3,7 @@ package app.notekea.editor.presentation.model
 import app.notekea.core.notes.domain.templates.DayNeighbors
 
 /**
- * What the note's header shows besides the editor's own state: for a daily note, its [dayNeighbors] to step to the days
- * before and after, and whether the note [isBookmarked].
+ * What the note's header shows besides the editor's state: a daily note's [dayNeighbors] and whether it [isBookmarked].
  */
 internal data class EditorHeaderData(
     val dayNeighbors: DayNeighbors?,

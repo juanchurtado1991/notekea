@@ -48,9 +48,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 260
 
 /**
- * One entry of the tree with its context menu ([createItems], then rename, show in the file manager, delete), built
- * from the tree's latest [state] only when it opens, and, while it is renamed ([draft]), the name field with the reason
- * a name was refused. Only what this row shows comes as values, so a change to another row leaves this one alone.
+ * One tree entry with its context menu, built from the latest [state] only when it opens; only what this row shows
+ * comes as values, so a change to another row leaves it alone.
  */
 @Composable
 internal fun TreeEntryRow(
@@ -190,7 +189,6 @@ private fun EntryItem(
     )
 }
 
-/** The small yellow star after a bookmarked entry's name. */
 @Composable
 private fun BookmarkBadge() {
     Icon(
@@ -204,7 +202,6 @@ private fun BookmarkBadge() {
     )
 }
 
-/** A folder open or closed, a note, or another file by its kind. */
 private fun iconOf(row: TreeRow): ImageVector = when (row) {
     is TreeRow.Folder -> if (row.isExpanded) NotekeaIcons.FolderOpen else NotekeaIcons.Folder
     is TreeRow.Note -> NotekeaIcons.Note

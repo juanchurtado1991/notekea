@@ -3,9 +3,8 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.StringPatterns
 
 /**
- * Orders names the way file managers do: letter case is ignored and numbers compare by value, so `Note 2` comes before
- * `Note 10`; names equal except for case keep a stable order. A name is read in place, in runs of digits and of other
- * characters: sorting a large vault compares names thousands of times, so no comparison allocates.
+ * Orders names as file managers do: case ignored, numbers by value (`Note 2` before `Note 10`). Compares in place
+ * without allocating, as large vaults compare names thousands of times.
  */
 class NaturalNameComparator : Comparator<String> {
     override fun compare(a: String, b: String): Int {
@@ -37,7 +36,6 @@ class NaturalNameComparator : Comparator<String> {
         } ?: a.compareTo(b)
     }
 
-    /** Where the run of digits, or of other characters, that starts at [start] ends. */
     private fun chunkEnd(name: String, start: Int): Int {
         val isDigits = isAsciiDigit(name[start])
         var end = start + 1
@@ -87,7 +85,7 @@ class NaturalNameComparator : Comparator<String> {
         return compareValuesBy(digitsA, digitsB, { it.length }, { it })
     }
 
-    /** Two runs of text ignoring case: character by character when both are ASCII, as lowercasing them would. */
+    /** Ignoring case: character by character when both are ASCII. */
     private fun compareText(
         a: String,
         startA: Int,

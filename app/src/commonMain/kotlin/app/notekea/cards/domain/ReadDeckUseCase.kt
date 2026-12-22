@@ -4,7 +4,7 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.StudyDeck
 
-/** Every card of the vault (4.6): those of its decks ([StudyDeck.isDeck]), read whole so their lines are the file's. */
+/** Every card of the vault's decks ([StudyDeck.isDeck]), read whole so their lines are the file's. */
 class ReadDeckUseCase(private val noteContentStore: NoteContentStore) {
     suspend operator fun invoke(
         vaultPath: String,

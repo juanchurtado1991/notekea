@@ -1,8 +1,8 @@
 package app.notekea.editor.presentation.markdown
 
 /**
- * The marks that open a line of a note, from [start] to [end] (exclusive), where the line's text starts: a heading's,
- * or a quote's `>` up to [quoteEnd] and, after it, a list item's or a [callout]'s type (`[!tip]`).
+ * The marks that open a line, from [start] to [end] (exclusive): a heading's, or a quote's `>` up to [quoteEnd]
+ * followed by a list item's or a [callout]'s type (`[!tip]`).
  */
 data class LineMark(
     val start: Int,

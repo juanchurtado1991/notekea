@@ -5,9 +5,8 @@ import app.notekea.chat.domain.skill.Skill
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
- * What a request is understood as before its turn starts, decided here in this order: the [router]'s route (the
- * kind of work, its skill, the web, a private person), then a question of how that the guide has no topic for is
- * asked of the notes, then talk that names a note is the work of a change ([NamedInTalk]).
+ * How a request is understood before its turn, in this order: the [router]'s route, then a how-to question the guide
+ * has no topic for goes to the notes, then talk that names a note becomes a change ([NamedInTalk]).
  */
 internal class TurnUnderstanding(
     private val router: TurnRouter,

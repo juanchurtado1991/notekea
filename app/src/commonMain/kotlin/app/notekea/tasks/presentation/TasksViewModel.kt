@@ -109,9 +109,8 @@ class TasksViewModel(
     }
 
     /**
-     * Lists the tasks again at the next local midnight after [now], where the user is, so "today" does not
-     * go stale while the tab stays open overnight (bug hunt K7). A clock that has not moved since (a fixed one) lists
-     * none.
+     * Lists the tasks again at the next local midnight after [now], so "today" does not go stale overnight; a clock
+     * that has not moved (a fixed one) lists none.
      */
     private fun followMidnight(now: Instant) {
         midnightJob?.cancel()

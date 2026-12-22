@@ -18,9 +18,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The open note as it is on disk, and the one way to write it: [opened] is the note as last read or written (its header
- * kept apart), [onDisk] what its file holds, so a save never replaces an outside change; saves, loads and answers to a
- * conflict run one at a time ([runSave]). [onBehind] asks for another save when a write ends behind the text.
+ * The open note as it is on disk, and the one way to write it: [opened] is the note as last read or written (header
+ * kept apart), [onDisk] what its file holds, so a save never replaces an outside change. [onBehind] asks for another
+ * save when a write ends behind the text.
  */
 internal class EditorSaving(
     private val host: EditorHost,
@@ -45,15 +45,14 @@ internal class EditorSaving(
         lock.withLock { action() }
     }
 
-    /** Runs [action] alone from a coroutine already started (an autosave, a change on disk). */
+    /** Runs [action] alone from a coroutine already started. */
     suspend fun alone(action: suspend () -> Unit) = lock.withLock { action() }
 
-    /** Whether the text holds edits the file does not. */
     fun hasEdits(): Boolean = host.buffer.text.toString() != opened?.body
 
     /**
-     * Writes [document] to [path] unless the file no longer holds [expectedOnDisk], by default what it held when last
-     * read or written; null writes whatever it holds.
+     * Writes [document] to [path] unless the file no longer holds [expectedOnDisk] (default: what it held when last
+     * read or written); null writes whatever it holds.
      */
     suspend fun write(
         path: RelativePath,
@@ -67,8 +66,8 @@ internal class EditorSaving(
     }
 
     /**
-     * Takes the file as [written] from [document]: it is split again, as the next read would split it, so frontmatter
-     * typed at the top of the body, or a `---` typed in the properties' source, moves between header and body once.
+     * Takes the file as [written] from [document], split again as the next read would, so frontmatter typed at the top
+     * of the body or a `---` typed in the properties moves between header and body once.
      */
     private fun onWritten(document: NoteDocument, written: String) {
         val isCurrent = host.buffer.text.toString() == document.body
@@ -105,14 +104,14 @@ internal class EditorSaving(
         if (!isCurrent) onBehind()
     }
 
-    /** Takes [document] as what the file holds now, the text in the editor staying as it is. */
+    /** Takes [document] as what the file holds now, leaving the editor's text as it is. */
     fun rebase(document: NoteDocument) {
         opened = document
         onDisk = document.toText()
         host.reduce { describeFile(it, document) }
     }
 
-    /** Shows [document] as the saved state of the note, with a fresh undo history; a new note starts at the top. */
+    /** Shows [document] as the note's saved state with a fresh undo history; a new note starts at the top. */
     @OptIn(ExperimentalFoundationApi::class)
     fun show(document: NoteDocument, isNewNote: Boolean) {
         rebase(document)
@@ -123,7 +122,6 @@ internal class EditorSaving(
         host.buffer.undoState.clearHistory()
     }
 
-    /** Forgets the open note's file before another opens. */
     fun forget() {
         opened = null
         onDisk = null
@@ -153,7 +151,7 @@ internal class EditorSaving(
         if (isNewNote) buffer.undoState.clearHistory()
     }
 
-    /** What [state] says about the file of [document]: its properties, where its text starts, today. */
+    /** [state] with the file facts of [document]: its properties, where its text starts, today. */
     private fun describeFile(state: EditorState, document: NoteDocument): EditorState = state.copy(
         properties = frontmatterReader.read(document.header),
         propertiesSource = PropertyEditing.sourceOf(document.header),

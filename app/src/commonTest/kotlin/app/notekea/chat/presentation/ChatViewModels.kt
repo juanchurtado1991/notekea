@@ -43,10 +43,7 @@ import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlin.time.Clock
 
-/**
- * A [ChatViewModel] of the real use cases over fakes, as the chat's tests build it; [guide] is the app's guide. A
- * request of the whole vault goes to the real loop, over the app's toolsets unless a test passes its own [toolsets].
- */
+/** A [ChatViewModel] of the real use cases over fakes; a whole-vault request goes to the real loop over [toolsets]. */
 internal fun chatViewModel(
     engine: FakeLlmEngine,
     store: FakeNoteContentStore,

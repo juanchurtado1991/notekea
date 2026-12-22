@@ -10,8 +10,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A note's text changed only when the person points at it: named in the task, open, or one the last answer wrote or
- * changed. Text added may also go to the note the frame says the task means.
+ * A note's text is changed only when the person points at it: named in the task, open, or written or changed by the
+ * last answer; added text may also go to the note the frame means.
  */
 internal object PointedNote {
     /** What the model is told of [step] when it changes the text of a note nobody points at; null otherwise. */

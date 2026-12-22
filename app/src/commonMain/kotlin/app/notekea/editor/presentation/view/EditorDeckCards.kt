@@ -48,8 +48,8 @@ private const val PREVIEW_CARDS =
     "What does KSP generate?::A serializer per DTO\n\nWhich formats?::JSON, YAML and Proto3"
 
 /**
- * The study cards of a deck's block, [textStart] characters into the note, two to a row, each its question over its
- * answer: a click on one edits it in its dialog, and its menu adds another or takes it out of the note.
+ * The study cards of a deck's block, two to a row: a click edits one in its dialog; its menu adds another or removes
+ * it.
  */
 @Composable
 internal fun EditorDeckCards(
@@ -142,7 +142,6 @@ private fun DeckCard(
 
 private fun IntRange.movedBy(offset: Int): IntRange = first + offset..last + offset
 
-/** Edit, a new card, and take this one, at [whole] of the note, out of it. */
 @Composable
 private fun DeckCardMenu(
     edit: EditorIntent,

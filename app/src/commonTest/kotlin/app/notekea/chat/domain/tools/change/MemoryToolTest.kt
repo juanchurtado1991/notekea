@@ -15,7 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** `remember` and `forget` as tools of the loop (`docs/agent-memory.md`, "How a line is written"). */
+/** `remember` and `forget` as tools of the loop. */
 class MemoryToolTest {
     // Whether [task] asks the chat itself to remember is the model's to read; a test says it.
     private fun contextOf(

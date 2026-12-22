@@ -6,9 +6,8 @@ import app.notekea.core.llm.domain.ModelQuestion
 import kotlin.random.Random
 
 /**
- * A card made a multiple choice question: three wrong answers the chat model writes ([ChoicesPrompt]), each different
- * from the others and the right answer and shaped like it ([ChoiceShape]), asked for again once when too few are, then
- * shuffled with it. Null otherwise: the card is then asked as before, its answer shown on request.
+ * A card as a multiple choice question: three wrong answers the model writes ([ChoicesPrompt]), distinct and shaped
+ * like the right one ([ChoiceShape]), asked for again once when too few, then shuffled with it. Null when that fails.
  */
 class MakeChoicesUseCase(
     private val llmEngine: LlmEngine,

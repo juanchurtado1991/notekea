@@ -4,8 +4,8 @@ import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The note of a set the person's memory says the task's words mean (`docs/agent-memory.md`): "Laura" is
- * [[Laura Castro]] settles the two Lauras by the code, before the model is asked. Null when no line names one of it.
+ * The note of a set the person's memory says the task's words mean: "Laura" is [[Laura Castro]] settles the two Lauras
+ * by the code, before the model is asked. Null when no line names one of it.
  */
 internal object FrameMemory {
     fun settledOf(

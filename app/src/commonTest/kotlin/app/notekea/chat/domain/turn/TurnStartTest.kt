@@ -16,8 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * How a turn starts (the bug hunt of 2026-11-17): the router's schema with a skill named with a quote (E12), the
- * vault's own web sources trusted (E7), and a turn that writes framed as a change (the frame alone, 2026-11-18).
+ * How a turn starts: the router's schema with a skill named with a quote, the vault's own web sources trusted, and a
+ * turn that writes framed as a change.
  */
 class TurnStartTest {
     private val engine = FakeLlmEngine()

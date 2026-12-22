@@ -1,9 +1,8 @@
 package app.notekea.core.notes.domain
 
 /**
- * Text for searching and matching words: lowercase and without accents (`Café` → `cafe`), one character for one
- * character, so a position found in the folded text is the same position in the original and highlights land on the
- * right letters. Every reader that matches words written with or without accents folds them here.
+ * Lowercase and without accents (`Café` → `cafe`), character for character, so positions in the folded text match the
+ * original.
  */
 object TextFolder {
     private val UNACCENTED: Map<Char, Char> = mapOf(
@@ -39,8 +38,8 @@ object TextFolder {
     }
 
     /**
-     * The words of [text], folded, in order: its runs of letters and digits, of letters alone when not [withDigits]
-     * ("dec2024" has the month "dec"), each of [minLength] characters or more.
+     * Folded runs of letters and digits (letters alone without [withDigits]: "dec2024" gives "dec"), each at least
+     * [minLength] long.
      */
     fun words(text: String, minLength: Int = 1, withDigits: Boolean = true): List<String> =
         (if (withDigits) WORD else LETTERS)

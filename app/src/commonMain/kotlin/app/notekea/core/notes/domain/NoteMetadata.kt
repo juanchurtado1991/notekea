@@ -4,9 +4,8 @@ import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
- * What a note's frontmatter says about it, its typed [properties] among it, and what its text holds: the `#tags`
- * ([textTags], see [TextTagFinder]) and the [tasks]. [title] is null when the frontmatter has none; a note without
- * frontmatter, or with one that cannot be parsed, gets [NONE] and still appears in the vault.
+ * [textTags] and [tasks] come from the text; [title] is null when the frontmatter has none. A note without readable
+ * frontmatter gets [NONE] and still appears.
  */
 data class NoteMetadata(
     val tags: List<String>,

@@ -3,10 +3,7 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * An answer links only where the turn has been: the 4B ended nearly every answer from the notes with a link it made
- * up, "[site](https://example.com/greenhouse)" (the loop's fifth run, 2026-11-16).
- */
+/** An answer links only where the turn has been, never to a made-up address. */
 class AnswerLinksTest {
     @Test
     fun `a link to a site the turn never saw is taken out, and a page read keeps its link`() {

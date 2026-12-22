@@ -8,9 +8,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Every note of a folder the task names: "mueve las ideas a la carpeta Projects" means all of Ideas, one folder read
- * as one note by the task's frame. Its own notes, not its subfolders'. A task whose words only happen to write the
- * folder's name is a gap still open.
+ * Every note of a folder the task names ("move the ideas to Projects" means all of Ideas): its own notes, not its
+ * subfolders'.
  */
 internal object FolderWhole {
     /**

@@ -22,7 +22,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Study tab on screen (4.6-03). */
 @OptIn(ExperimentalTestApi::class)
 class StudyContentTest {
     // Auto-Test 4.6-03, 2026-11-13: the option clicked took the focus and lost it, and Enter went nowhere.

@@ -31,9 +31,8 @@ private const val PREVIEW_MESSAGE = "“Tomato plan” will be moved to the tras
 private const val PREVIEW_TITLE = "Delete this note?"
 
 /**
- * A question that needs an answer before going on (deleting a note). The buttons follow the platform's order
- * ([buttonOrder], `PLATFORM_GUIDELINES.md` §5). A destructive confirm uses the error color and focus starts on Cancel,
- * so a quick Enter never destroys anything. Esc and clicking outside cancel.
+ * Buttons follow the platform's [buttonOrder]. A destructive confirm uses the error color and focuses Cancel, so a
+ * quick Enter never destroys anything. Esc and clicking outside cancel.
  */
 @Composable
 fun NotekeaConfirmDialog(

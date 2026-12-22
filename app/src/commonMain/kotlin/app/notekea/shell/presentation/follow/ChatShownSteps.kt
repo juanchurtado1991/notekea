@@ -13,8 +13,8 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeIntent
 
 /**
- * Does in the window what a chat step only shows (3.9), as the person would with the rail, the tabs and the side panel:
- * open a note or today's, search, show a panel or a tool, split, close the other tabs, or the note as written.
+ * Does in the window what a chat step only shows, as the person would: open a note or today's, search, show a panel or
+ * a tool, split, close the other tabs, or show the note as written.
  */
 internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors: PaneEditors) {
     val workspace = viewModels.workspace

@@ -22,7 +22,7 @@ private const val PASTA_TEXT = "Add tomatoes"
 private const val CAFE_TEXT = "Half strong coffee"
 private const val WELCOME_TEXT = "This is a sample vault"
 
-/** The cases of 1.11 about the tool rail, the sidebar's header and the tabs of one pane (`MVP_SMOKE_TEST.md`). */
+/** The cases about the tool rail, the sidebar's header and the tabs of one pane. */
 fun SuiteBuilder.tabCases() {
     toolRail()
     sidebarHeader()

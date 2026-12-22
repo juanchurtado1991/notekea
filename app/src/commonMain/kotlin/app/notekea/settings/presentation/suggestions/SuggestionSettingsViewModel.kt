@@ -5,8 +5,8 @@ import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 
 /**
- * Settings → Suggestions (`docs/suggestions.md`, "Where it lives"): each kind of suggestion on or off, the tips shown
- * or hidden, and Show the tips again, which forgets the tips learnt.
+ * Settings → Suggestions: each kind on or off, the tips shown or hidden, and Show the tips again, which forgets the
+ * tips learnt.
  */
 class SuggestionSettingsViewModel(
     private val store: SuggestionPreferencesStore

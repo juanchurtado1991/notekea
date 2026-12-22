@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val DONE_STATE = 'x'
 
-/** A longer code takes long enough to color to hold a frame. */
+/** Longer code takes long enough to color to hold a frame. */
 private const val MAX_CODE_AT_ONCE = 4_000
 private val NO_LINK_EDITING = LinkEditing(
     { false },
@@ -55,8 +55,8 @@ private val NO_LINK_EDITING = LinkEditing(
 )
 
 /**
- * How Notekea draws Markdown: code colored by language without the `>` marks of the quotes around it, checkboxes,
- * callouts as cards, and tables with their columns lined up ([NotekeaMarkdownTable]).
+ * How Notekea draws Markdown: code colored by language without the `>` marks of enclosing quotes, checkboxes, callouts
+ * as cards and aligned tables.
  */
 internal fun notekeaMarkdownComponents(
     readingMarkdown: ReadingMarkdown,
@@ -118,7 +118,6 @@ internal fun notekeaMarkdownComponents(
     }
 )
 
-/** A list as the editor's field writes it when [isAsWritten], and otherwise as the renderer draws it. */
 @Composable
 private fun List(
     model: MarkdownComponentModel,
@@ -143,7 +142,7 @@ private fun List(
     }
 }
 
-/** A divider in the middle of a line as tall as a text's, the one its `---` takes in the editor's field. */
+/** A divider centered in a text-line-tall row, the space its `---` takes in the editor. */
 @Composable
 private fun Divider(lineHeight: TextUnit) {
     val height = with(LocalDensity.current) { lineHeight.toDp() }
@@ -154,7 +153,6 @@ private fun Divider(lineHeight: TextUnit) {
     ) { MarkdownDivider(Modifier.fillMaxWidth()) }
 }
 
-/** A heading of the note as the renderer draws it, its links edited by their button ([linkEditing]). */
 @Composable
 private fun Title(model: MarkdownComponentModel, style: TextStyle, linkEditing: LinkEditing?) {
     val text = model.node.findChildOfType(MarkdownTokenTypes.ATX_CONTENT)
@@ -176,8 +174,8 @@ private fun Title(model: MarkdownComponentModel, style: TextStyle, linkEditing: 
 }
 
 /**
- * A task's checkbox that takes clicks, at the middle of its text's first line, [lineHeight] tall: [onClick] gets
- * which checkbox of the content it is, and how many there are.
+ * A task's checkbox at the middle of its text's first line; [onClick] gets its index among the content's checkboxes and
+ * their count.
  */
 @Composable
 private fun TaskBox(
@@ -210,9 +208,9 @@ private fun TaskBox(
 }
 
 /**
- * One code block colored by language, with a builder of its own: it is mutable, and shared by two blocks or texts it
- * gives color ranges past the end of the code, which crashed the app. A short one of the editor is colored [isAtOnce],
- * or it would lose its colors for a frame each time the cursor enters it.
+ * One code block colored by language with a builder of its own, since a shared mutable builder gives color ranges past
+ * the code's end. A short editor block is colored [isAtOnce], or it loses its colors for a frame whenever the cursor
+ * enters it.
  */
 @Composable
 private fun HighlightedCode(

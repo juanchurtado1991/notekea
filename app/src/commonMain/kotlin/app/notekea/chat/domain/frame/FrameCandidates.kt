@@ -7,8 +7,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The notes a task may be about, with the entries in them its words touch (`docs/agent-frame.md`): found by the code
- * from the memory, the open note, names, the search, and every namesake; the model only says which it means.
+ * The notes a task may be about, with the entries in them its words touch: found by the code from the memory, the open
+ * note, names, the search, and every namesake; the model only says which it means.
  */
 internal object FrameCandidates {
     /**

@@ -34,9 +34,8 @@ private const val CARET_BLINK_MILLIS = 530
 private const val CARET_WIDTH_DP = 2
 
 /**
- * An answer's text drawn as the Markdown the model writes (lists, bold, code, tables), each `[n]` a citation chip of
- * [sources] (`[n]` is the source numbered n), a wiki link as its name, and while [isWriting] a blinking caret where
- * the model writes next.
+ * An answer's Markdown, each `[n]` a citation chip of [sources], a wiki link as its name, and a blinking caret while
+ * [isWriting].
  */
 @Composable
 internal fun ChatAnswerText(

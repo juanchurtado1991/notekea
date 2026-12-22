@@ -39,7 +39,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The editor's tabs and panes over real use cases and in-memory stores. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
     @Test

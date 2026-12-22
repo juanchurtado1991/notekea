@@ -7,15 +7,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The text of one vault's notes, kept in memory between searches so a keystroke reads only what changed: a note is read
- * again when its size or modification date differs or cannot be told, and notes that left the vault are dropped.
- * Missing notes are read a batch at a time, in parallel.
+ * One vault's note texts kept between searches: a note is read again when its size or date differs or is unknown, and
+ * removed notes are dropped. Missing notes are read in parallel batches.
  */
 class NoteTextCache(private val contentStore: NoteContentStore) {
     private val lock = Mutex()
     private val entries = mutableMapOf<RelativePath, Entry>()
 
-    /** The text of each of [notes] that can be read; an unreadable note is left out. */
+    /** An unreadable note is left out. */
     suspend fun textsOf(
         vaultPath: String,
         notes: Collection<NoteEntry>
@@ -67,7 +66,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
         )
     }
 
-    /** A cached read; [text] is null when the note could not be read, so it is tried again only once it changes. */
+    /** [text] is null when the note could not be read, so it is retried only once it changes. */
     private class Entry(
         val file: NoteFile,
         val text: NoteText?

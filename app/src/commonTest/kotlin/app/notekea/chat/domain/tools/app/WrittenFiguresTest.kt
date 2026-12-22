@@ -4,10 +4,7 @@ import app.notekea.core.domain.figures.FigureValues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The figures a word is written with, gathered and added by the app: asked what the "Spent" of a journal add up to,
- * the 4B added the first four of fourteen and answered with that (the loop's fifth run, 2026-11-16).
- */
+/** The figures a word is written with (a journal's "Spent"), gathered and added by the app, every one of them. */
 class WrittenFiguresTest {
     private val journal =
         """

@@ -40,9 +40,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * The chat's [ActionRunner], composed from the features' use cases (3.9): writes go through [NoteRewrite]s, which
- * leave a note edited meanwhile alone; renames and moves update the links to what moved, as the tree does. Every plan
- * keeps a journal of what it did, so Undo takes it back; what went to the system's trash stays there.
+ * The chat's [ActionRunner]: writes go through [NoteRewrite]s, which leave a note edited meanwhile alone; renames and
+ * moves update links as the tree does. Every plan keeps a journal so Undo takes it back; the system's trash keeps what
+ * went there.
  */
 class VaultActionRunner(
     private val noteContentStore: NoteContentStore,
@@ -299,7 +299,7 @@ class VaultActionRunner(
         }
     }
 
-    /** The step's notes, or today's daily note (made if it is not there yet) when it names none. */
+    /** The step's notes, or today's daily note (made if missing) when it names none. */
     private suspend fun notesOrToday(
         vaultPath: String,
         step: ActionStep,

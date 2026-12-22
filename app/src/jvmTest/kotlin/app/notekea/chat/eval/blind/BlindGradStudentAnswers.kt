@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions on the Blind Grad Student vault; three of them the notes do not answer. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindGradStudentAnswers {
     val all = listOf(
         answer(

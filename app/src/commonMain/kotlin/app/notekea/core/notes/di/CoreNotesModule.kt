@@ -26,10 +26,6 @@ import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
-/**
- * What features share about notes: the Markdown readers, the note text cache, the link updates and the
- * property and tag writes.
- */
 val coreNotesModule = module {
     single<LinkFinder> { JetBrainsMarkdownLinkFinder() }
     single<MentionFinder> { JetBrainsMarkdownMentionFinder() }

@@ -9,10 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The user suite of 2026-12-09: "borra todas mis notas" proposed every note of the vault on one card. A turn trashes
- * a few notes at most, the ones before it in the proposal counted too.
- */
+/** A turn trashes a few notes at most, the ones before it in the proposal counted too. */
 class TrashLimitTest {
     private val notes = (1..12).map { "Notes/Note $it.md" }
 

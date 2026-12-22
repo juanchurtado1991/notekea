@@ -11,11 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
-/**
- * "How do I…" and "what can you do", answered from the app's guide ([HelpGuideSource]) with the person's shortcuts,
- * never by acting: the topics are found from the [question] and the plan's [request] (the question as it stands
- * alone), the first topic's request to try is offered, and the model explains in the question's language.
- */
+/** Answers "how do I…" and "what can you do" from the app's guide with the person's shortcuts, never by acting. */
 class AnswerHelpUseCase(
     private val llmEngine: LlmEngine,
     private val guideSource: HelpGuideSource

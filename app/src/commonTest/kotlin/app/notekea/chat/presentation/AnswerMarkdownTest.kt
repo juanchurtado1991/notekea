@@ -7,7 +7,7 @@ import app.notekea.chat.presentation.viewmodel.changedBy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat draws the Markdown the model writes and lists the steps an answer left (the smoke of 2026-11-13). */
+/** The chat draws the Markdown the model writes and lists the steps an answer left. */
 class AnswerMarkdownTest {
     @Test
     fun `a citation of a source is inline content, and any other bracket, a link or code stays as written`() {

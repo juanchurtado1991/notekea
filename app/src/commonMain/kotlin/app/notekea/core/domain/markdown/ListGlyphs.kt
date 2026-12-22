@@ -1,8 +1,8 @@
 package app.notekea.core.domain.markdown
 
 /**
- * What a list item's marks look like, each in place of one character of the note: the editor's text field and the
- * drawn blocks show the same ones, so an item stays where it is when the cursor enters it.
+ * List marks shown in place of one note character each, the same in the editor and the drawn blocks, so an item does
+ * not move when the cursor enters it.
  */
 object ListGlyphs {
     /** Room for an icon before a text: a callout's title, or a file's name. */
@@ -10,12 +10,12 @@ object ListGlyphs {
 
     const val BULLET = '•'
 
-    /** A space before an item's mark: wider than a space, so what is nested is seen apart. */
+    /** Wider than a space, so nesting is seen. */
     const val INDENT = '\u2002'
     private const val BULLETS = "-*+"
     private const val BOX_START = '['
 
-    /** How the marks that open [line], an item's without a quote's marks, are shown; empty for another line. */
+    /** How the marks that open [line] are shown, without quote marks; empty for another line. */
     fun of(line: String): String {
         val item = MarkdownSyntax.LIST_ITEM.find(line) ?: return ""
         val (indent, mark, gap, box) = item.destructured
@@ -28,9 +28,8 @@ object ListGlyphs {
         }
     }
 
-    /** Whether [char] is a bulleted item's marker: `-`, `*` or `+`. */
     fun isBullet(char: Char): Boolean = char in BULLETS
 
-    /** Where a task's box starts in the marks [shown], as [of] gives them; null without one. */
+    /** Where a task's box starts in [shown]; null without one. */
     fun boxIn(shown: String): Int? = shown.indexOf(char = BOX_START).takeIf { it >= 0 }
 }

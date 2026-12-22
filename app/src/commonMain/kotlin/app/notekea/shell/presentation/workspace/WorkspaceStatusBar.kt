@@ -47,9 +47,8 @@ private const val PREVIEW_PATH = "Editor/Tasks and callouts.md"
 private const val PREVIEW_VAULT = "Playground Vault"
 
 /**
- * The workspace's status bar: where the user is ([path] of [kind]) on the left, a click showing it in Files
- * ([onReveal]); on the right the vault's first scan ([isLoading]), the search index ([searchIndex]), then, for a note
- * ([editor], [buffer]) the cursor's place, words and saved state.
+ * Left: where the user is ([path]), a click shows it in Files; right: the first scan, the search index and, for a note,
+ * the cursor, words and save state.
  */
 @Composable
 internal fun WorkspaceStatusBar(
@@ -85,7 +84,7 @@ internal fun WorkspaceStatusBar(
     )
 }
 
-/** Each folder of [path], then its file, with the icon of its [kind]; a click on one shows it in Files. */
+/** Each folder of [path], then its file; a click on one shows it in Files. */
 @Composable
 private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativePath) -> Unit) {
     val reveal = stringResource(Res.string.status_reveal)
@@ -148,10 +147,7 @@ private fun Chevron() {
     )
 }
 
-/**
- * The cursor's line and column (the chat cites notes by file and line), the words and the save state; not the line
- * endings or the encoding, which a note keeps as they are and which mean nothing to most people.
- */
+/** Line and column (the chat cites notes by line), words and save state; not line endings or encoding. */
 @Composable
 private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     if (buffer != null) {
@@ -186,7 +182,7 @@ private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     )
 }
 
-/** The window's zoom while it is not 100 %, as browsers show it; a click goes back to 100 %. */
+/** The window's zoom while it is not 100 %; a click resets it. */
 @Composable
 private fun ZoomFact() {
     val zoom = LocalUiZoom.current

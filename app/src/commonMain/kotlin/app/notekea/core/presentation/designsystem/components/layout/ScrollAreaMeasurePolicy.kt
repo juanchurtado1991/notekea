@@ -9,9 +9,8 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 
 /**
- * [NotekeaScrollArea]'s layout: the content at its size, the scrollbar as tall as it on its right edge. The area's
- * intrinsic size is the content's, so a parent can ask how tall it would be without measuring the scrollbar against an
- * endless height.
+ * [NotekeaScrollArea]'s layout. Its intrinsic size is the content's, so a parent can ask its height without measuring
+ * the scrollbar against an endless height.
  */
 internal object ScrollAreaMeasurePolicy : MeasurePolicy {
     override fun MeasureScope.measure(

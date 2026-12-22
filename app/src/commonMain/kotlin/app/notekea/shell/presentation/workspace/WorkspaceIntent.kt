@@ -5,21 +5,17 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.presentation.FeedIntent
 
-/** What the user did with the tabs and panes, or what the panes around them report. */
 sealed interface WorkspaceIntent {
-    /** The side panel: shown or not, its width and where the keyboard goes in it. */
     sealed interface SidePanel : WorkspaceIntent
 
-    /** The vault's files changed; [isLoaded] once the first scan is done, when the last run's tabs can be restored. */
+    /** [isLoaded] is true once the first scan is done, when the last run's tabs can be restored. */
     data class OnTreeChange(
         val tree: VaultTree,
         val isLoaded: Boolean
     ) : WorkspaceIntent,
         FeedIntent
 
-    /**
-     * [path] was opened (a click, a link, the quick switcher…): its tab is shown, or added behind when [inBackground].
-     */
+    /** Shows [path]'s tab, or adds it behind when [inBackground]. */
     data class OnOpen(
         val path: RelativePath,
         val inBackground: Boolean = false
@@ -49,7 +45,7 @@ sealed interface WorkspaceIntent {
     /** `Mod+1` to `Mod+9`. */
     data class OnJump(val number: Int) : WorkspaceIntent
 
-    /** A related note's Open to the side: [path] opens in the other pane, created if needed. */
+    /** Opens [path] in the other pane, created if needed. */
     data class OnOpenBeside(val path: RelativePath) : WorkspaceIntent
 
     /** `Mod+Shift+D` or the tab menu's Split right: the active tab moves to a new pane on the right. */
@@ -62,7 +58,6 @@ sealed interface WorkspaceIntent {
         val toIndex: Int
     ) : WorkspaceIntent
 
-    /** A click in [pane]: the keyboard works there now. */
     data class OnPaneFocus(val pane: Int) : WorkspaceIntent
 
     data class OnRenamed(
@@ -72,10 +67,7 @@ sealed interface WorkspaceIntent {
 
     data class OnDeleted(val path: RelativePath) : WorkspaceIntent
 
-    /**
-     * A folder grid's card for [path] (a note or a picture) is on screen and needs its picture, at most [size] pixels:
-     * the largest a card is drawn.
-     */
+    /** A folder grid card for [path] needs its picture, at most [size] pixels. */
     data class OnCoverRequest(
         val path: RelativePath,
         val size: IntSize

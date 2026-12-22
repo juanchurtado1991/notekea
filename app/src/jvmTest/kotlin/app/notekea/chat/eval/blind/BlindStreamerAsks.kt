@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Requests the Blind Streamer notes cannot settle, then look-alikes whose words do settle them. */
+/** Requests that must be asked back, then traps whose words settle them. */
 internal object BlindStreamerAsks {
     val all = listOf(
         ask(

@@ -6,9 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 
 /**
- * The system's title bar when the window's content runs under it, as on macOS with the unified title bar (redesign
- * 1A): its [height], the [leading] width at the content's start the window buttons take (none once a sidebar is
- * there), and a [dragArea] that moves the window where nothing else is. The buttons stay the system's own.
+ * The system title bar when content runs under it (macOS): its [height], the [leading] width the window buttons take
+ * (none once a sidebar is there), and a [dragArea] that moves the window.
  */
 @Immutable
 class TitleBarSpace(

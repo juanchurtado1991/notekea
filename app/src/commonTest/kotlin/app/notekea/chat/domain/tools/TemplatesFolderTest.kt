@@ -6,8 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A template is a note of the folder the vault's settings name, whatever it is called and in any language, never one
- * of a folder that only looks like it by its name (the developer, 2026-12-16: no lists of words).
+ * A template is a note of the folder the vault's settings name, whatever it is called and in any language, never one of
+ * a folder that only looks like it by its name.
  */
 class TemplatesFolderTest {
     private fun templatesOf(setting: String): List<String> {

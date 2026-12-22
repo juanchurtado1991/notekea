@@ -14,8 +14,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * The read-only tab of the document at [path] in the vault at [vaultPath]; [passage] is the passage to show, asked for
- * the [count]th time, so the same one asked again scrolls to it again.
+ * The read-only tab of the document at [path]; [count] tells a repeated request for the same [passage] apart, so it
+ * scrolls there again.
  */
 @Composable
 fun DocumentViewerScreen(

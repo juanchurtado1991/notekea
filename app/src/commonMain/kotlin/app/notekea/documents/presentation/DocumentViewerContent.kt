@@ -51,8 +51,8 @@ private const val TEXT_MAX_WIDTH_DP = 760
 private const val PAGE_MAX_WIDTH_DP = 900
 
 /**
- * A document's read-only tab: its name and "Open in the system's app" above, then a PDF's real pages (drawn as they
- * come into view) or the document's text; the passage asked for is scrolled to and marked.
+ * A document's read-only tab: a PDF's real pages (drawn as they come into view) or the document's text, scrolled to and
+ * marking the requested passage.
  */
 @Composable
 fun DocumentViewerContent(

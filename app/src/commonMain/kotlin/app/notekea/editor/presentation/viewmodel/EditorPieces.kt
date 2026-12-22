@@ -25,9 +25,9 @@ import app.notekea.editor.presentation.model.PieceDraft
 import app.notekea.editor.presentation.toolbar.FormatActions
 
 /**
- * The pieces of a note changed by a button or a menu instead of in its text: a code block, a query, a link and a
- * video in their dialog, an image's width, and a card taken out of the note. Each change is one edit, undone
- * in one step, and is dropped when the text it was read from is no longer there.
+ * The pieces of a note changed by a button or a menu instead of in its text: code blocks, queries, links and videos in
+ * their dialog, an image's width, a card removed. Each change is one edit, and is dropped when the text it was read
+ * from is gone.
  */
 internal class EditorPieces(
     private val host: EditorHost,
@@ -52,7 +52,7 @@ internal class EditorPieces(
         }
     }
 
-    /** New code, and a new link, take the selected words as their text: a card has none to type over in the note. */
+    /** New code and new links take the selected words as their text. */
     private fun add(content: PieceContent) {
         val filled = when (content) {
             is PieceContent.Code -> content.copy(text = selected())
@@ -63,7 +63,10 @@ internal class EditorPieces(
         open(PieceDraft(filled))
     }
 
-    /** The line at the cursor, whole: its code in the dialog, a table with the cursor in its second row, its video. */
+    /**
+     * Completes the line at the cursor: its code in the dialog, a table with the cursor in its second row, or its
+     * video.
+     */
     private fun completeLine() {
         val text = host.buffer.text
         val end = host.buffer.selection.end
@@ -99,7 +102,9 @@ internal class EditorPieces(
         }
     }
 
-    /** Puts [block] in place of the line from [start] to [end], apart from the text around it; the cursor, after it. */
+    /**
+     * Puts [block] in place of the line from [start] to [end], apart from the text around it, with the cursor after it.
+     */
     private fun writeLine(start: Int, end: Int, block: String) {
         val text = host.buffer.text
         val isUnderText = start > 0 && text.lineStartAt(index = start - 1) < start - 1
@@ -121,7 +126,7 @@ internal class EditorPieces(
         }
     }
 
-    /** The quick switcher looks for a note, which [takeNote] then shows inside this one. */
+    /** Opens the quick switcher for a note that [takeNote] then embeds. */
     private fun embedNote() {
         textEdits.requestPicker(
             EditorEffect.RequestNoteLink,
@@ -135,7 +140,7 @@ internal class EditorPieces(
         host.reduce { it.copy(pieceDraft = draft) }
     }
 
-    /** The selected words; none of a selected card, whose Markdown is not text to put in another. */
+    /** The selected words; none for a selected card, whose Markdown is not text to put in another. */
     private fun selected(): String {
         val words = textEdits.selectedText()
         val isDeck = host.state.value.isDeck
@@ -197,7 +202,7 @@ internal class EditorPieces(
         if (content is PieceContent.Title) videos.describe(content)
     }
 
-    /** The video a new link to YouTube is, as a pasted one; in a table's row it stays a link. */
+    /** The video a new YouTube link is, as if pasted; in a table's row it stays a link. */
     private fun videoOf(content: PieceContent): PieceContent.Title? {
         val link = content as? PieceContent.Link ?: return null
 
@@ -226,8 +231,8 @@ internal class EditorPieces(
     }
 
     /**
-     * The quick switcher picked [note] for what the editor asked ([PickerPurpose]): shown inside this note, the link of
-     * the dialog, which is then back with it, or a link where the selection was.
+     * The quick switcher picked [note] for the editor's [PickerPurpose]: embedded in this note, put in the reopened
+     * dialog's link, or linked where the selection was.
      */
     fun takeNote(note: FormatAction.NoteLink) {
         when (host.state.value.pickerPurpose) {
@@ -237,7 +242,7 @@ internal class EditorPieces(
         }
     }
 
-    /** A name that cannot be between `[[` and `]]` is left to be a link. */
+    /** A name that cannot go between `[[` and `]]` is left as a link. */
     private fun embed(note: FormatAction.NoteLink) {
         val markdown = MarkdownPatterns.WIKI_EMBED_OPEN + note.target + MarkdownSyntax.WIKI_LINK_CLOSE
 
@@ -246,7 +251,7 @@ internal class EditorPieces(
         textEdits.format(action)
     }
 
-    /** The dialog's link leads to [note] now, and the dialog is back. */
+    /** Points the dialog's link at [note] and reopens the dialog. */
     private fun linkDraft(note: FormatAction.NoteLink) {
         val changed = host.state.value.pieceDraft?.let { draft ->
             val link = draft.content as? PieceContent.Link
@@ -256,14 +261,14 @@ internal class EditorPieces(
         host.reduce { it.copy(pieceDraft = changed, pickerPurpose = null) }
     }
 
-    /** Whether the search of a link's note ended with none chosen: the dialog is back as it was. */
+    /** Whether the search for a link's note ended with none chosen; the dialog then reopens as it was. */
     fun resumeDialog(): Boolean {
         if (host.state.value.pickerPurpose != PickerPurpose.PIECE_LINK) return false
         host.reduce { it.copy(pickerPurpose = null) }
         return true
     }
 
-    /** [from] leading to [note], its text kept unless it was only the name of the note before. */
+    /** [from] leading to [note], its text kept unless it was only the previous note's name. */
     private fun linkTo(note: FormatAction.NoteLink, from: PieceContent.Link): PieceContent {
         val isOnlyName = from.text.isBlank() || from.text == from.address
         val text = if (isOnlyName) note.path.nameWithoutExtension else from.text
@@ -309,7 +314,7 @@ internal class EditorPieces(
         host.emit(EditorEffect.FocusText)
     }
 
-    /** The dialog closes and the text takes the keyboard back, with the selection it had when nothing changed. */
+    /** Closes the dialog; the text takes the keyboard back, with its earlier selection when nothing changed. */
     private fun close(isCancelled: Boolean) {
         if (host.state.value.pieceDraft == null) return
         host.reduce { it.copy(pieceDraft = null) }

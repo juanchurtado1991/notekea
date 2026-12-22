@@ -4,9 +4,8 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A note the person dictates ("anota en el diario de hoy que Samuel ganó el partido 3 a 1"): with no note and no page
- * to write it from, its text is what the task says, written as it is by the code and never by the model. A text of
- * other words is not dictated: the note still needs what to be written from.
+ * A note the person dictates, with no note or page to write it from: its text is the task's words, written by the code,
+ * never by the model.
  */
 internal object DictatedNote {
     /** The text of [step] when nothing is there to write it from and every word of it is [request]'s; else null. */

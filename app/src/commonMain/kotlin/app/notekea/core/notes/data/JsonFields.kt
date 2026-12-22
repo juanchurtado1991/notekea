@@ -1,13 +1,13 @@
 package app.notekea.core.notes.data
 
 /**
- * A text field set in a flat JSON object as written, every other field and its spacing kept: Obsidian's settings
- * files, which Notekea changes one field at a time and must never rewrite (5.2).
+ * A text field set in a flat JSON object, every other field and its spacing kept, so Obsidian's settings files are
+ * never rewritten.
  */
 internal object JsonFields {
     private const val EMPTY_OBJECT = "{}"
 
-    /** [json] with its top-level field [name] set to the text [value]; a new object when [json] is blank. */
+    /** A new object when [json] is blank. */
     fun withText(json: String, name: String, value: String): String {
         val written = "\"${escaped(name)}\": \"${escaped(value)}\""
         val text = json.trim().ifEmpty { EMPTY_OBJECT }

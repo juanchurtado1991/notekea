@@ -23,10 +23,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import kotlin.time.Clock
 
-/**
- * Cross-feature services: the system clock, read only here (`ARCHITECTURE.md` §5), time descriptions, file name rules
- * and the app's zoom, appearance and window bounds.
- */
+/** Cross-feature services; the system clock is read only here. */
 val coreModule = module {
     single<Clock> { Clock.System }
     factoryOf(::DescribeElapsedTimeUseCase)

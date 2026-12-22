@@ -1,6 +1,6 @@
 package app.notekea.query.domain
 
-/** Where the Query tab's query is kept between runs, per vault. */
+/** Keeps the Query tab's query between runs, per vault. */
 interface QueryPreferencesStore {
     suspend fun read(vaultPath: String): VaultQuery
 

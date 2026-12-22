@@ -20,8 +20,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A call the loop does not make, made again and again (the review of 2026-12-19, L4): it counts as repeated, so the
- * turn ends as one stuck on a call made again does, not after every step.
+ * A call the loop does not make, made again and again, counts as repeated, so the turn ends as one stuck on a repeated
+ * call does.
  */
 class NotMadeCallsTest {
     private val engine = FakeLlmEngine()

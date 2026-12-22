@@ -3,7 +3,6 @@ package app.notekea.editor.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The blocks the toolbar inserts, around a selection. */
 class MarkdownBlocksTest {
     private val formatter = MarkdownFormatter()
 

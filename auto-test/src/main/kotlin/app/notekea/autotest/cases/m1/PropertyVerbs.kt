@@ -18,7 +18,7 @@ import kotlin.math.abs
 private const val WAIT_MILLIS = 10_000L
 private const val REMOVE_PROPERTY_LABEL = "Remove property"
 
-/** Opens the chip of the property [name] (design A, 2026-12-18): its row, to edit, rename or remove it. */
+/** Opens the chip of the property [name]: its row, to edit, rename or remove it. */
 internal fun CaseScope.openProperty(name: String) {
     click(name)
     ui.waitUntil(timeoutMillis = WAIT_MILLIS) { isPropertyOpen() }

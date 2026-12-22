@@ -18,11 +18,11 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A change put in the person's own words: the tag the task writes in place of another the model wrote for it
- * ("travel" for "con viaje"), and a place it does not name left out.
+ * Puts a change in the person's own words: the tag the task writes in place of the model's ("travel" for "con viaje"),
+ * and a place it does not name left out.
  */
 internal object AsWritten {
-    /** [called] as the task writes it; changed here and said, as told to change it the models wrote it again. */
+    /** [called] as the task writes it; fixed here and told, since told to fix it the models wrote it the same again. */
     suspend fun of(
         called: PlannedStep,
         optional: Set<ActionField>,

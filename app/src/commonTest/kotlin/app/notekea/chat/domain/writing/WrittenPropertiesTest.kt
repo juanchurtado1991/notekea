@@ -16,10 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * Dogfood of 2026-12-07: "a note that lists the books in my Books folder, each with its author" was written without
- * one, though each book's author is in its frontmatter. A note is written from its properties as well as its text.
- */
+/** A note is written from its notes' properties as well as their text. */
 class WrittenPropertiesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

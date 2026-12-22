@@ -10,9 +10,8 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.presentation.model.PropertyIntent
 
 /**
- * The note's frontmatter after an edit of its properties ([PropertyIntent]): one property patched, added, renamed or
- * removed, or the source view's YAML put back between the `---` lines. Null when the edit is not one to make (an
- * invalid or taken name, a property that is not there), so nothing is written.
+ * The note's frontmatter after a [PropertyIntent]; null when the edit is invalid (an invalid or taken name, a missing
+ * property), so nothing is written.
  */
 internal class PropertyEditing {
     private val patch = FrontmatterPatch()
@@ -94,7 +93,7 @@ internal class PropertyEditing {
         return patch.rename(header, intent.from, intent.to)
     }
 
-    /** The frontmatter holding [yaml] as typed, its line breaks the note's; none when the source was emptied. */
+    /** The frontmatter holding [yaml] as typed, with the note's line breaks; none when the source was emptied. */
     private fun sourceHeader(yaml: String, header: String, lineBreak: String): String {
         if (yaml.isBlank()) {
             return FrontmatterBlocks.of(header)?.prefix
@@ -115,9 +114,7 @@ internal class PropertyEditing {
     }
 
     companion object {
-        /**
-         * The YAML of [header], the lines between its `---`, as the source view shows it; empty without frontmatter.
-         */
+        /** The YAML between [header]'s `---` lines, as the source view shows it; empty without frontmatter. */
         fun sourceOf(header: String): String = FrontmatterBlocks
             .of(header)
             ?.blocks

@@ -29,8 +29,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The chat kept as a conversation (`docs/agent-loop.md`, step 3): opened again it knows what it looked up and
- * proposed and how that ended, and a turn the app was closed on is there, stopped.
+ * The chat opened again knows what it looked up and proposed and how that ended; a turn cut by closing the app is
+ * stopped.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatReopenedTest : ViewModelTestBase() {

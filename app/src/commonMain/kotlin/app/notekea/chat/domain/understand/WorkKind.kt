@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.understand
 
 /**
- * The kinds of work a turn can be, each with its own few tools (`docs/agent-loop.md`, "Toolsets"): the router names
- * one from the request, as the model reads it ([written], [description]).
+ * The kinds of work a turn can be, each with its own few tools; the router names one from the request ([written],
+ * [description]).
  */
 enum class WorkKind(
     val written: String,

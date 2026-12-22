@@ -3,7 +3,6 @@ package app.notekea.core.domain.markdown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** One reading of what opens a line, for every reader outside the editor. */
 class LineMarksTest {
     private fun read(line: String): List<Any?> = LineMarks.of(line = line).run {
         listOf(indent, quoteDepth, isCallout, headingLevel, marker, taskState, isTableRow, text)

@@ -1,6 +1,5 @@
 package app.notekea.chat.domain
 
-/** How a question of the chat ended. */
 enum class TurnOutcome {
     ANSWERED,
 
@@ -11,6 +10,6 @@ enum class TurnOutcome {
     STOPPED,
     FAILED,
 
-    /** A request the chat acted on (3.9): what it did is in the chat while it is open, not in the history. */
+    /** A request the chat acted on: what it did is in the chat while it is open, not in the history. */
     ACTED
 }

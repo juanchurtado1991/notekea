@@ -25,8 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 /**
- * The chat probe of 2026-11-11 in the chat itself: the chat's memory fills, is compacted into a summary, and gives it
- * to the next question, and the talk knows what changed today.
+ * The chat's memory fills, is compacted into a summary given to the next question, and the talk knows today's changes.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatProbeTest : ViewModelTestBase() {

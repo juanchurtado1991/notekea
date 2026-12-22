@@ -38,9 +38,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The web's checks (`docs/agent-web.md`), each from what the web's evaluation of 2026-11-16 saw: a note of the vault
- * searched for online, pages the request writes left unread, and research written with no search; and the web's
- * tools given to a note written from the web.
+ * The web's checks: a vault note searched for online, pages the request writes left unread, research written with no
+ * search, and the web's tools given to a note written from the web.
  */
 class WebChecksTest {
     private val engine = FakeLlmEngine()

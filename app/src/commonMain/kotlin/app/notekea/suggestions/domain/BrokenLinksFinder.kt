@@ -9,9 +9,8 @@ import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.templates.DailyNotes
 
 /**
- * `[[links]]` to notes that do not exist, one suggestion a note and target. A link to a heading of the same note
- * (`[[#Ideas]]`), to a file that is not a note (`![[photo.png]]`) or to a day's daily note, made when that day
- * comes, is left out.
+ * `[[links]]` to missing notes, one suggestion per note and target; links to a heading (`[[#Ideas]]`), a non-note file
+ * or a daily note are skipped.
  */
 internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
     private val dailyNotes = DailyNotes()

@@ -6,7 +6,7 @@ import app.notekea.core.preferences.domain.WebUpdateLog
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/** [WebUpdateLog] on Multiplatform Settings, a key for each vault's folder. */
+/** A key for each vault's folder. */
 class SettingsWebUpdateLog(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

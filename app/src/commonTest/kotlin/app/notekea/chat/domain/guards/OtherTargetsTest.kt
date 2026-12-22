@@ -27,8 +27,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The last look before a change to one thing is proposed (`docs/agent-frame.md`): the line and the note to change are
- * known by then, so what else the request could be about is found beside them, marked, and asked of the person.
+ * The last look before a change to one thing is proposed: what else the request could be about is found beside the line
+ * and the note to change, marked, and asked of the person.
  */
 class OtherTargetsTest {
     private val engine = FakeLlmEngine()

@@ -15,10 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 2 and held-out 20 (2026-12-11): "a meeting note for my call w marta tomorrow, use the template" called
- * write_note from Templates/Meeting and another meeting; the note lost the template's properties and made up an agenda.
- */
+/** A note written from a template keeps the template's properties and makes up nothing from other notes. */
 class TemplateNoteTest {
     // The change kept for a write_note from the template and another meeting, for [task]: its kind and template.
     private suspend fun keptFor(

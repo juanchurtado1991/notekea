@@ -5,9 +5,8 @@ import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
 
 /**
- * The toolbar's [FormatAction]s with their placeholders in the app's language, so the toolbar and the shortcuts insert
- * the same text. A callout is titled with its type in plain words ([calloutTitles]), as a note shows it; a table's
- * cells hold sample text ([tableCellText]) under numbered column names.
+ * The toolbar's [FormatAction]s with placeholders in the app's language, so the toolbar and the shortcuts insert the
+ * same text.
  */
 data class FormatActions(
     val bold: FormatAction.Bold,
@@ -25,7 +24,7 @@ data class FormatActions(
     val calloutPlaceholder: String,
     val calloutTitles: Map<CalloutKind, String>
 ) {
-    /** A table of [columns] (up to [TABLE_MAX_COLUMNS]) and [rows] rows of sample text to type over. */
+    /** A table of [columns] (at most [TABLE_MAX_COLUMNS]) and [rows] rows of sample text. */
     fun table(columns: Int, rows: Int): FormatAction.Table = FormatAction.Table(
         tableColumnNames.take(columns),
         rows,
@@ -40,13 +39,12 @@ data class FormatActions(
     )
 
     companion object {
-        /** A query to start from: every note by its name, to be changed in its dialog. */
+        /** A query to start from: every note by its name. */
         const val QUERY_TEXT = "sort:\n  property: title\n  order: ascending\ncolumns: [tags]"
 
-        /** The web link the toolbar's button opens in its dialog, to be written there. */
+        /** An empty web link, written in its dialog. */
         val NEW_WEB_LINK = PieceContent.Link("", "", false)
 
-        /** The largest table the toolbar's size picker offers. */
         const val TABLE_MAX_COLUMNS = 8
         const val TABLE_MAX_ROWS = 6
     }

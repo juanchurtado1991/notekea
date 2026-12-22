@@ -14,9 +14,9 @@ import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
 
 /**
- * What a formatting toolbar button does to a note's text, as the single [TextEdit] a person would type. With a
- * selection, bold and italic wrap or unwrap it, line styles apply to every selected line (or are removed when all have
- * them) and blocks hold it. Without one, it inserts an example with the placeholder selected.
+ * What a formatting toolbar button does to a note's text, as a single [TextEdit]. With a selection, bold and italic
+ * toggle it, line styles toggle on every selected line and blocks hold it; without one, it inserts an example with the
+ * placeholder selected.
  */
 class MarkdownFormatter {
     private val blocks = MarkdownBlocks()
@@ -134,8 +134,8 @@ class MarkdownFormatter {
     }
 
     /**
-     * Bold or italic: wraps the selection, or the word the cursor is in, and unwraps it when the marks are around it
-     * or selected with it; with the cursor outside a word it inserts [placeholder] to type over.
+     * Bold or italic: wraps the selection or the word at the cursor, unwrapping when the marks are around or inside it;
+     * outside a word it inserts [placeholder] to type over.
      */
     private fun wrap(
         text: String,
@@ -229,7 +229,7 @@ class MarkdownFormatter {
             )
     }
 
-    /** Whether the same stars stand on both sides and hold an italic: one, or three with bold; two are bold alone. */
+    /** Whether the same stars on both sides hold an italic: one, or three with bold; two are bold alone. */
     private fun isItalicAround(text: String, start: Int, end: Int): Boolean {
         val before = (start - 1 downTo 0)
             .takeWhile {

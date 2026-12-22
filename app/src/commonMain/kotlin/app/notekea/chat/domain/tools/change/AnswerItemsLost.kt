@@ -9,8 +9,8 @@ import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The things the chat's last answer named in bold that a text added from it leaves out: "add them to my reading list"
- * may add four of the five books the answer gave, and say nothing of the fifth.
+ * Items the last answer named in bold that a text added from it leaves out ("add them to my reading list" adding four
+ * of five books).
  */
 internal object AnswerItemsLost {
     /** What the model is told, once, when [step] adds most of what the last answer named and not all, else null. */

@@ -9,9 +9,8 @@ import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.suggestions.domain.SuggestionKind
 
 /**
- * What the model says of the vault (`docs/suggestions.md`, PR D): the folder a root note belongs in, and the lines that
- * tell a linked note's facts differently. The code finds what to ask ([of], kept answers only); the model is asked
- * only when the person asks ([ask]), one question at a time, and a line or note again only when it changed.
+ * What the model says of the vault: the folder a root note belongs in and lines that tell a linked note's facts
+ * differently; asked only when the person asks ([ask]).
  */
 class ModelLooks(
     private val factLines: FactLines,
@@ -90,7 +89,6 @@ class ModelLooks(
         }
     }
 
-    /** Whether the model has something to be asked of [look]. */
     fun hasQuestions(look: VaultLook, kinds: Set<SuggestionKind>): Boolean {
         val questions = questionsOf(look, kinds)
 

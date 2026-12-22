@@ -53,7 +53,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 
-/** "Describe what you want" (3.8) in the Query tab: the model's query, checked against the vault. */
+/** "Describe what you want" in the Query tab: the model's query, checked against the vault. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class QueryDescribeTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()

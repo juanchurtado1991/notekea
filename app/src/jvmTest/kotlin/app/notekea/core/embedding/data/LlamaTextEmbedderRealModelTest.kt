@@ -26,9 +26,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The bundled multilingual model through java-llama.cpp, the one integration test on the real model
- * (`ARCHITECTURE.md`: unit tests use fakes): unit vectors of its size, closeness in meaning across Spanish and English,
- * a text over its context refused, a missing file named, and the model let go when it is idle.
+ * The bundled multilingual model through java-llama.cpp: unit vectors of its size, closeness in meaning across Spanish
+ * and English, a text over its context refused, a missing file named, and the model let go when it is idle.
  */
 class LlamaTextEmbedderRealModelTest {
     private val modelPath = System.getProperty(MODEL_PROPERTY)

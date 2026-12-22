@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.writing
 
 /**
- * Which pages a request to clip one asks for: [isOnly] that page, [isSection] the pages it links too, as many levels of
- * links as [depth]; neither, and the chat asks. [isEvery] of them, not only the closest, and [isCounted] first.
+ * Which pages a clip request asks for: [isOnly] that page, [isSection] the pages it links to, [depth] levels deep;
+ * neither, and the chat asks. [isEvery] of them, not only the closest, and [isCounted] first.
  */
 data class ClipAsked(
     val isOnly: Boolean = false,

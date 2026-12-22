@@ -34,7 +34,7 @@ private const val PARENT = ".."
 private const val SPACE = " "
 private val PERCENT_RUN = Regex("(?:%[0-9A-Fa-f]{2})+")
 
-/** Decodes each run of `%XX` sequences as UTF-8 and leaves everything else, malformed sequences included, as it is. */
+/** Decodes each run of `%XX` as UTF-8; everything else, malformed sequences included, stays. */
 fun percentDecoded(target: String): String = PERCENT_RUN.replace(target) { run ->
     run
         .value
@@ -54,14 +54,14 @@ fun spacesEncoded(target: String): String = ENCODED
         text.replace(plain, encoded)
     }
 
-/** Whether a wiki link can be written to [target]: none of its characters ends a wiki link's target. */
+/** None of [target]'s characters ends a wiki link's target. */
 fun isWikiLinkable(target: String): Boolean = target.none {
     it in WIKI_BREAKING
 }
 
 /**
- * A Markdown link from [source] to [target] shown as [label], for a note whose name a wiki link cannot hold: its path
- * relative to [source]'s folder and encoded, then [fragment] (`#heading`), the label's brackets and bars escaped.
+ * A Markdown link for a name a wiki link cannot hold: [target]'s path relative to [source]'s folder, encoded, then
+ * [fragment], the label's brackets and bars escaped.
  */
 fun markdownLink(
     label: String,
@@ -79,7 +79,7 @@ fun markdownLink(
     return "[$text](${spacesEncoded(path)}$fragment)"
 }
 
-/** [target] read from [folder], or null when it climbs above the vault. */
+/** Null when [target] climbs above the vault. */
 fun resolvedFrom(folder: RelativePath, target: String): RelativePath? {
     val segments = mutableListOf<String>()
     val parts = folder.value.split(RelativePath.SEPARATOR) + target.split(RelativePath.SEPARATOR)
@@ -95,10 +95,7 @@ fun resolvedFrom(folder: RelativePath, target: String): RelativePath? {
     return RelativePath(segments.joinToString(RelativePath.SEPARATOR))
 }
 
-/**
- * Where a wiki link's [target] points in the vault, without `.md`: from [source]'s folder when it starts with `./` or
- * `../`, otherwise from the root, a leading `/` or not; null when it climbs above the vault.
- */
+/** From [source]'s folder for `./` or `../`, else from the root; without `.md`; null when it climbs above the vault. */
 fun wikiPath(target: String, source: RelativePath): RelativePath? {
     val written = LinkResolver.withoutMarkdownExtension(target.trim())
     val first = written.substringBefore(RelativePath.SEPARATOR)
@@ -110,7 +107,7 @@ fun wikiPath(target: String, source: RelativePath): RelativePath? {
     )
 }
 
-/** How to reach [target] from [folder], with `../` for every folder to climb. */
+/** With `../` for every folder to climb. */
 fun relativeTo(folder: RelativePath, target: RelativePath): String {
     val from = folder
         .value

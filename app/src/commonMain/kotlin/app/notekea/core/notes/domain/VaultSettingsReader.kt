@@ -4,26 +4,20 @@ import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.notes.domain.templates.Templates
 
-/** Obsidian's settings of a vault (in `.obsidian`) that Notekea follows. */
+/** Obsidian's vault settings that Notekea follows. */
 interface VaultSettingsReader {
-    /** The `attachmentFolderPath` setting, or null when the vault has none or it cannot be read. */
+    /** Null when the vault has none or it cannot be read. */
     suspend fun attachmentFolderPath(vaultPath: String): String?
 
     /**
-     * The Daily notes plugin's settings (`.obsidian/daily-notes.json`): blank fields as Obsidian reads them (the vault
-     * root, `YYYY-MM-DD`, no template), and null when the vault has no such file or it cannot be read.
+     * Blank fields as Obsidian reads them (vault root, `YYYY-MM-DD`, no template); null when there is no readable file.
      */
     suspend fun dailyNotes(vaultPath: String): DailyNoteSettings?
 
-    /**
-     * The Templates plugin's settings (`.obsidian/templates.json`): blank fields as Obsidian reads them (the vault
-     * root, `YYYY-MM-DD`, `HH:mm`), and null when the vault has no such file or it cannot be read.
-     */
+    /** Blank fields as Obsidian reads them (vault root, `YYYY-MM-DD`, `HH:mm`); null when there is no readable file. */
     suspend fun templates(vaultPath: String): TemplateSettings?
 
-    /** [dailyNotes], or Notekea's defaults when the vault has no such file or it cannot be read. */
     suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings
 
-    /** [templates], or Notekea's defaults when the vault has no such file or it cannot be read. */
     suspend fun templatesOrDefault(vaultPath: String): TemplateSettings
 }

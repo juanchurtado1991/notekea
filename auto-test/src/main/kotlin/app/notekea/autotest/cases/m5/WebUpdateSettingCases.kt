@@ -14,9 +14,9 @@ private const val NOTE = "$PLAYGROUND/web sources/Page 4.md"
 private const val ASK_PAGES = "Ask before reading web pages"
 
 /**
- * Settings → General, Web sources (the developer's requests of 2026-11-13 and 2026-11-14): chosen every week, a
- * clipped note whose page changed is rewritten on its own the next time the vault opens, with no dialog; Update now
- * does it at once. And Settings → Chat memory's switch to ask before the chat reads web pages (2026-12-07).
+ * Settings → General, Web sources: chosen every week, a clipped note whose page changed is rewritten on its own the
+ * next time the vault opens, with no dialog; Update now does it at once. And Settings → Chat memory's switch to ask
+ * before the chat reads web pages.
  */
 internal fun SuiteBuilder.webUpdateSettingCases() {
     automated(

@@ -8,9 +8,8 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * The tasks of a note's text, as Obsidian reads them: a list item (`-`, `*`, `+` or `1.`), also inside quotes and
- * callouts, that starts with `[ ]`, `[x]` or `[X]` followed by a space or the end of the line. Lines in fenced code
- * blocks are not tasks.
+ * Tasks as Obsidian reads them: a list item, also in quotes and callouts, starting with `[ ]`, `[x]` or `[X]` then a
+ * space or the line's end. Lines in fenced code are not tasks.
  */
 class TaskFinder {
     fun tasks(text: String): List<TaskMarker> {
@@ -26,7 +25,7 @@ class TaskFinder {
         return tasks
     }
 
-    /** The task of a [line] outside fenced code that starts at [lineStart] in its text, or null when it holds none. */
+    /** The task of a [line] outside fenced code starting at [lineStart]; null when it holds none. */
     fun markerIn(line: String, lineStart: Int): TaskMarker? = MarkdownSyntax.TASK_LINE
         .find(line)
         ?.groups
@@ -38,7 +37,7 @@ class TaskFinder {
             )
         }
 
-    /** The task on the line that holds [offset] (the cursor), or null when that line is not a task. */
+    /** Null when the line holding [offset] is not a task. */
     fun taskAt(text: String, offset: Int): TaskMarker? {
         val lineStart = text.lineStartAt(offset)
 

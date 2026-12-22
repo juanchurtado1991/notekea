@@ -3,7 +3,7 @@ package app.notekea.core.settings.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The setting a question names, in English or Spanish, as Ask about Settings shows it (2026-11-11). */
+/** The setting a question names, in English or Spanish, as Ask about Settings shows it. */
 class SettingsPlacesTest {
     @Test
     fun `a question names its setting by the longest of its words, accents or not`() {

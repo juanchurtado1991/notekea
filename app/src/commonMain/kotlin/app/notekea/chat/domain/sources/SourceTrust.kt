@@ -4,9 +4,8 @@ import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
 
 /**
- * Whether a page's site is trusted (`docs/agent-web.md`, "The pieces"): the vault's web sources and the domains the
- * memory trusts are, the ones it does not are not, and the rest are new, for the person to approve. By domain, as
- * people think of a source: "fao.org" covers its pages and subdomains, "*.edu" a suffix.
+ * Whether a page's site is trusted, untrusted or new, by domain: "fao.org" covers its pages and subdomains, "*.edu" a
+ * suffix.
  */
 class SourceTrust(
     sources: Collection<String>,

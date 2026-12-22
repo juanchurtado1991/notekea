@@ -7,13 +7,13 @@ import app.notekea.editor.presentation.markdown.HighlightKind
 import app.notekea.editor.presentation.markdown.MarkdownHighlighter
 
 /**
- * The toolbar's formats the cursor is in, read from its line alone so that typing in a long note stays cheap: a line
- * of a code block is read as text.
+ * The toolbar's formats at the cursor, read from its line alone so typing in a long note stays cheap; a code block's
+ * line is read as text.
  */
 class ActiveFormats {
     private val highlighter = MarkdownHighlighter()
 
-    /** The formats at [cursor] in [text]: the ones of the words it is in or beside, and its line's list or heading. */
+    /** The formats of the words at or beside [cursor], plus its line's list or heading. */
     fun at(text: CharSequence, cursor: Int): Set<ToolbarFormat> {
         val position = cursor.coerceIn(0, text.length)
 

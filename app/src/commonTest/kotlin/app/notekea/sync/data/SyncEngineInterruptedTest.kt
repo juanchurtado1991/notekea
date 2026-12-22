@@ -17,8 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The bug hunt of 2026-11-17: connecting or settling a conflict on a vault cut short in a merge committed Git's
- * conflict marks, and a conflict that could not be settled was not said.
+ * Connecting or settling a conflict on a vault cut short in a merge commits no conflict marks, and says what it cannot
+ * settle.
  */
 class SyncEngineInterruptedTest {
     private val repository = FakeGitRepository()

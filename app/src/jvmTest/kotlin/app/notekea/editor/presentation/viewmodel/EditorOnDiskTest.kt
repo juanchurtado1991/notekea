@@ -63,8 +63,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The editor over the real disk adapters, on a real file: what unit tests with fakes cannot prove (the autosave once
- * passed with a fake store and never wrote in the app). Time is real, so each step waits for its result.
+ * The editor over the real disk adapters, on a real file: what unit tests with fakes cannot prove. Time is real, so
+ * each step waits for its result.
  */
 @OptIn(ExperimentalCoroutinesApi::class, kotlin.io.path.ExperimentalPathApi::class)
 class EditorOnDiskTest {

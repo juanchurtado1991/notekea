@@ -15,10 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The user suite on main, 2026-12-09: a chart is a file of the vault, never among the notes the chat is given, so
- * "add a step to the chart" was still told no note has its name. The last answer's charts are the turn's to name.
- */
+/** The last answer's charts are the turn's to name, though a chart is never among the notes. */
 class LastChartTest {
     private val engine = FakeLlmEngine()
 

@@ -13,8 +13,8 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
 /**
- * [IndexStateStore] on SQLDelight, in the app's database. A database error only costs time: reading answers as empty
- * (the notes are indexed again) and a failed write is skipped, both logged without note content.
+ * A database error only costs time: reads answer empty (the notes are indexed again) and a failed write is skipped,
+ * both logged without note content.
  */
 class SqlDelightIndexStateStore(
     database: NotekeaDatabase,

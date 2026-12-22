@@ -15,8 +15,8 @@ import kotlin.test.assertFailsWith
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The models are let go before the process ends (the crash report at quit after a chat, code review of 2026-11-13):
- * with nothing still using them no halt is needed, and an engine closed for good takes no new reply.
+ * The models are let go before the process ends: with nothing still using them no halt is needed, and an engine closed
+ * for good takes no new reply.
  */
 class ModelsAtExitTest {
     private val engine = LlamaLlmEngine(

@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The third held-out batch, 2026-12-10: "add a task to the notekea launch" went under "## Risks", the note's end. A
- * task goes after the note's last task, never one in a code block; with none, at the end.
- */
+/** A task goes after the note's last task, never one in a code block; with none, at the end. */
 class TaskAfterTasksTest {
     private val fixture = ChatRunnerFixture()
 

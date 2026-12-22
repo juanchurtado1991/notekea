@@ -14,7 +14,7 @@ import kotlin.time.Clock
 
 /**
  * A vault left in the middle of a merge or a rebase (the app killed half way), on real repositories: nothing is
- * repaired by itself, and either repair keeps what the person wrote (left open on 2026-11-13, done on 2026-11-14).
+ * repaired by itself, and either repair keeps what the person wrote.
  */
 class JGitRepairTest : TwoComputers("notekea-repair") {
     /**

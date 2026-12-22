@@ -40,8 +40,8 @@ private const val ICON_DP = 16
 private const val PREVIEW_WIDTH_DP = 420
 
 /**
- * An option of a multiple choice question: its [letter] in a badge, its [text], and, once chosen, [state] says whether
- * it was right (green, a check) or wrong (red, a cross); the others dim. Only an [ChoiceState.IDLE] row takes clicks.
+ * Once chosen, [state] marks it right (green, check) or wrong (red, cross) and the others dim. Only an
+ * [ChoiceState.IDLE] row takes clicks.
  */
 @Composable
 fun NotekeaChoiceRow(

@@ -8,7 +8,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import com.mikepenz.markdown.compose.extendedspans.ExtendedSpanPainter
 import com.mikepenz.markdown.compose.extendedspans.SpanDrawInstructions
 
-/** Paints the marks behind a laid out text, and leaves its styles and links as they are. */
+/** Paints the marks behind a laid out text, leaving its styles and links alone. */
 internal class MarksPainter(private val marks: TextMarks) : ExtendedSpanPainter() {
     override fun decorate(
         span: SpanStyle,

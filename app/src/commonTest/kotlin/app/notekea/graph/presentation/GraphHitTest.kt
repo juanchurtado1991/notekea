@@ -7,7 +7,6 @@ import app.notekea.graph.presentation.view.noteAt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which dot a click picks where several overlap. */
 class GraphHitTest {
     @Test
     fun `a click where dots overlap picks the one drawn on top, not the last in the vault`() {

@@ -44,11 +44,7 @@ private const val DISABLED_ALPHA = 0.38f
 private const val SHORTCUT_HINT_ALPHA = 0.72f
 private val BUTTON_PADDING = PaddingValues(NotekeaDimensions.SpacingM, 0.dp)
 
-/**
- * A text button in the four Notekea weights, as macOS's push button (5A): 24 dp tall, the secondary one white with a
- * fine border. [shortcutHint] shows the shortcut ("Ctrl+O", "⌘O") muted after the text, so it is discovered without
- * being the only way in. A focused button shows its focus as a border.
- */
+/** [shortcutHint] ("Ctrl+O", "⌘O") shows muted after the text. A focused button shows its focus as a border. */
 @Composable
 fun NotekeaButton(
     text: String,
@@ -136,7 +132,6 @@ private fun StyledButton(
     }
 }
 
-/** The error colors for a destructive button, the primary ones otherwise. */
 @Composable
 private fun filledColors(style: NotekeaButtonStyle): ButtonColors = if (style == NotekeaButtonStyle.DESTRUCTIVE) {
     ButtonDefaults.buttonColors(
@@ -148,8 +143,8 @@ private fun filledColors(style: NotekeaButtonStyle): ButtonColors = if (style ==
 }
 
 /**
- * Keyboard focus is drawn as the button's own border (2 dp, on its shape, no gap): primary, or the text color on
- * filled buttons, where primary would not show. Unfocused, only the outlined button keeps its 1 dp outline.
+ * Focus is a 2 dp border on the shape: primary, or the text color on filled buttons where primary would not show.
+ * Unfocused, only the outlined button keeps its 1 dp outline.
  */
 @Composable
 private fun borderOf(

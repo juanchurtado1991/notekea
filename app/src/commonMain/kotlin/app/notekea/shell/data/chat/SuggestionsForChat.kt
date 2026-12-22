@@ -20,8 +20,8 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 /**
- * The chat's [VaultFindings], made of the suggestions feature: open tasks past their date, tasks checked unlike the
- * note they link to, links to notes that do not exist and notes almost the same, a line each.
+ * The chat's [VaultFindings]: overdue open tasks, tasks checked unlike the note they link to, links to missing notes
+ * and near-duplicate notes, a line each.
  */
 class SuggestionsForChat(
     private val findSuggestions: FindSuggestionsUseCase,
@@ -31,8 +31,8 @@ class SuggestionsForChat(
     private val dispatchers: AppDispatchers
 ) : VaultFindings {
     /**
-     * The lines found today in the [notes] of the vault at [vaultPath], whose [texts] are given, the first
-     * [MOST_LINES]; tasks past their date at most half of them, so a link to no note is still told.
+     * The lines found today in the [notes] of the vault at [vaultPath], the first [MOST_LINES]; overdue tasks at most
+     * half, so a broken link is still told.
      */
     override suspend fun of(
         vaultPath: String,

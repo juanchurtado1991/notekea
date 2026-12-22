@@ -12,9 +12,8 @@ import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.notes.domain.NoteTextCache
 
 /**
- * Figures from lines of the notes read, worked out by the app (`docs/agent-loop.md`, "Figures and topics"): the model
- * names the lines that count and those left out with why; each figure must be written on its line, or the item is
- * refused.
+ * Figures from lines of the notes read, worked out by the app: the model names the lines that count and those left out
+ * with why; an item whose figure its line does not write is refused.
  */
 class TallyTool(private val noteTextCache: NoteTextCache) :
     ChatTool,

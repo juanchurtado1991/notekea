@@ -1,6 +1,6 @@
 package app.notekea.architecture
 
-/** The reviews' spellings for [MarkdownGrammarTest]: each read it must find, and each it must leave alone. */
+/** The spellings [MarkdownGrammarTest] must find, and those it must leave alone. */
 internal object GrammarSpellings {
     // The reviews' spellings of a read, each a copy the test must find: the alias, import, `let` and set forms too.
     val COPIES = listOf(
@@ -298,9 +298,9 @@ internal object GrammarSpellings {
     )
 
     /**
-     * Since the eighteenth review a pipe given to a cut or a search, and a star or bracket given to a trim, are
-     * Markdown's whatever they are on, and since the twenty-second whatever a constant is named: the earlier reviews'
-     * must-nots below are flagged by design, and a value's own pipe is kept apart by name ([MarkdownGrammarTest]).
+     * Must-nots below that are flagged by design: a pipe given to a cut or a search, and a star or bracket given to a
+     * trim, are Markdown's whatever they are on and whatever a constant is named; a value's own pipe is kept apart by
+     * name ([MarkdownGrammarTest]).
      */
     val FLAGGED_BY_DESIGN = listOf(
         "val host = address.trim('[', ']')",

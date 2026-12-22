@@ -5,9 +5,9 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * What a line of the memory must be before it is proposed (`docs/agent-memory.md`, layers 1 and 2), checked with no
- * model call: from the person's own words, one short fact, nothing secret, guessed or permitting, and a note or a
- * folder it names that exists. [problemOf] says why a line is refused, written for the model to correct.
+ * What a memory line must be before it is proposed, checked with no model call: the person's own words, one short fact,
+ * nothing secret, guessed or permitting, and any note or folder it names exists. [problemOf] says why a line is
+ * refused.
  */
 object MemoryCheck {
     const val MOST_CHARS = 160
@@ -36,8 +36,8 @@ object MemoryCheck {
     }
 
     /**
-     * Whether the words of [line] are the person's: every word of it, but what it links or names in backticks, is in
-     * what they [said] (layer 1). A line made of a page's or a note's text is not.
+     * Whether the words of [line], but what it links or names in backticks, are all in what the person [said]; a line
+     * made of a page's or note's text is not.
      */
     fun isFromPerson(line: String, said: String): Boolean {
         val spoken = TextFolder.words(said).toSet()

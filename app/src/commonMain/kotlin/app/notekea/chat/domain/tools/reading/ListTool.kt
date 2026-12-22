@@ -15,8 +15,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What is in a folder or under a tag, by name, the notes with no tag ([NO_TAG]), or the notes changed last when
- * neither is given: the vault seen as its tree shows it, without reading any note (`docs/agent-loop.md`, step 4).
+ * What is in a folder or under a tag, the untagged notes ([NO_TAG]), or the notes changed last when neither is given,
+ * without reading any note.
  */
 class ListTool(actionRunner: ActionRunner) : ChatTool {
     private val foundRows = FoundRows(actionRunner)

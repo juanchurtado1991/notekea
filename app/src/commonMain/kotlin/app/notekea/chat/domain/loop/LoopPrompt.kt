@@ -9,9 +9,8 @@ import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.memory.domain.MemoryLine
 
 /**
- * What the model is given at each step of the one loop (`docs/agent-loop.md`, step 5): how it works, the tools of
- * this turn as they describe themselves, the vault's own instructions and the skill chosen, then the task and what
- * its calls gave back.
+ * What the model is given at each step of the one loop: how it works, the tools of this turn as they describe
+ * themselves, the vault's own instructions and the skill chosen, then the task and what its calls gave back.
  */
 internal object LoopPrompt {
     /** Told to the model when its last call could not be read, before it is asked for it again. */

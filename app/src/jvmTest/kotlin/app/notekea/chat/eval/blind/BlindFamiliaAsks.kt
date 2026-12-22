@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Requests the Blind Familia notes cannot settle, then traps whose words do settle them. */
+/** Requests that must be asked back, then traps whose words settle them. */
 internal object BlindFamiliaAsks {
     val all = listOf(
         ask(

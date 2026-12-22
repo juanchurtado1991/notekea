@@ -1,8 +1,8 @@
 package app.notekea.editor.presentation.markdown
 
 /**
- * A format, a link or an embedded file of a note's text, from [start] to [end] (exclusive), whose text is what is
- * between [contentStart] and [contentEnd]: the rest are its marks, which the editor hides and never leaves alone.
+ * A format, link or embedded file from [start] to [end] (exclusive) whose text is between [contentStart] and
+ * [contentEnd]; the rest are its marks, which the editor hides and never leaves alone.
  */
 data class MarkdownElement(
     val kind: HighlightKind,

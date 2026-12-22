@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain
 
 import kotlin.time.Instant
 
-/** Sample notes for the notes domain tests. */
 object NoteFixtures {
     const val VAULT = "/home/ana/Notes"
     private const val BASE_MILLIS = 1_800_000_000_000L

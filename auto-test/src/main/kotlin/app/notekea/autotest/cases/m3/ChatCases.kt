@@ -16,8 +16,8 @@ import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
 
 /**
- * The cases of 3.3, the chat panel (`MVP_SMOKE_TEST.md`): those that ask the model run where a chat model is on the
- * machine ([ChatModels]) and are skipped elsewhere (CI); the rest are in `ChatReplyCases.kt`.
+ * The chat panel cases: those that ask the model run where a chat model is on the machine ([ChatModels]) and are
+ * skipped elsewhere.
  */
 fun SuiteBuilder.chatCases() {
     chatShortcut()

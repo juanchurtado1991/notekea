@@ -1,9 +1,6 @@
 package app.notekea.core.llm.domain
 
-/**
- * How a reply is written: at most [maxTokens], with [temperature] and [seed] (the same seed and messages give the same
- * reply), and shaped by [jsonSchema] when a step needs JSON (a grammar keeps every reply valid).
- */
+/** The same [seed] and messages give the same reply; [jsonSchema] constrains the reply to valid JSON. */
 data class GenerationOptions(
     val maxTokens: Int = DEFAULT_MAX_TOKENS,
     val temperature: Float = DEFAULT_TEMPERATURE,

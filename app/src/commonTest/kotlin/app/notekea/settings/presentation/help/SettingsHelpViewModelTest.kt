@@ -19,7 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → Sync's help (the developer's request of 2026-11-11): questions answered, follow-ups, no model, Stop. */
+/** Settings → Sync's help: questions answered, follow-ups, no model, Stop. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsHelpViewModelTest : ViewModelTestBase() {
     @Test

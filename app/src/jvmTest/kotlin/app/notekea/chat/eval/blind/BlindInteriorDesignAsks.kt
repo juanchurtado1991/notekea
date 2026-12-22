@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Requests to ask back, and traps that only look ambiguous. */
+/** Requests that must be asked back, then traps whose words settle them. */
 internal object BlindInteriorDesignAsks {
     val all = listOf(
         ask(

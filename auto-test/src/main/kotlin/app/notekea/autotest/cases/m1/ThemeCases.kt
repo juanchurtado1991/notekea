@@ -5,7 +5,7 @@ import com.testbuddy.SuiteBuilder
 
 private const val OPEN_PLAYGROUND = "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba)."
 
-/** The cases of 1.2, the theme and the design system (`MVP_SMOKE_TEST.md`): all of them need a person's eyes. */
+/** The theme and design system cases: all of them need a person's eyes. */
 fun SuiteBuilder.themeCases() {
     fonts()
     lightAndDark()

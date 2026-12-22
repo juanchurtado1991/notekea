@@ -65,8 +65,8 @@ private const val DROPPED_SHOWN = 12
 private const val LEFT_OUT_ALPHA = 0.45f
 
 /**
- * The card of an action turn (3.9): what Notekea will do, one line per step with every note it touches and the start
- * of the text it will write, with Do it and Cancel; once done, the same lines under "Done:" with Undo.
+ * The card of an action turn: one line per step with every note it touches and the start of the text it writes, with Do
+ * it and Cancel; once done, the same lines under "Done:" with Undo.
  */
 @Composable
 internal fun ChatActionCard(

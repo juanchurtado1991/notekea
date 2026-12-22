@@ -14,11 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Mac's probes, 2026-12-05 and 2026-12-06: in an empty vault the app's themes were the only names the E4B read,
- * and a note's work made them a folder ("Themes"), a tag searched ("sky") and a new folder's options. They are named
- * to the work that sets a theme alone.
- */
+/** The app's themes are named only to the work that sets a theme. */
 class ThemesNamedTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())

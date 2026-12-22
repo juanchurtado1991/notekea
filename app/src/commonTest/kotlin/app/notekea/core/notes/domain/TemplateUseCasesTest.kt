@@ -15,7 +15,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** Filling a template, applying it to a new note, and making the templates folder. */
 class TemplateUseCasesTest {
     private val settings = FakeVaultSettingsReader()
     private val operations = FakeNoteFileOperations()

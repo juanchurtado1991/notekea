@@ -59,7 +59,7 @@ private const val TAB_HEIGHT_DP = 30
 private const val TAB_MIN_WIDTH_DP = 96
 private const val TAB_RADIUS_DP = 8
 
-/** The tab at [index] with its menu, drawn where the drag in [targets] puts it, above the others while dragged. */
+/** The tab at [index] with its menu, drawn where the drag puts it, above the others while dragged. */
 @Composable
 internal fun DraggableTab(
     tab: NotekeaTabStripItem,
@@ -103,8 +103,8 @@ internal fun DraggableTab(
 }
 
 /**
- * Where the tab at [index] is drawn while a tab is dragged: the dragged one where [TabDropTargets.offsetOf] puts it,
- * the others sliding aside to open its place.
+ * Where the tab at [index] is drawn during a drag: the dragged one where [TabDropTargets.offsetOf] puts it, the others
+ * sliding aside.
  */
 @Composable
 private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -> Offset {
@@ -131,9 +131,8 @@ private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -
 }
 
 /**
- * One tab: on the surface with rounded top corners while [isSelected], topped by the brand's blue if its pane
- * [isActive]; a faint fill while hovered; a thin end line ([hasSeparator]) beside no selected tab. A click leaves the
- * keyboard where it was; the selected tab is a focus stop of its own, for its menu's keys.
+ * One tab; a click leaves the keyboard where it was, and the selected tab is a focus stop of its own, for its menu's
+ * keys.
  */
 @Composable
 private fun StripTab(
@@ -206,7 +205,6 @@ private fun StripTab(
     }
 }
 
-/** The accent's line along the tab's top edge, which the tab's shape rounds at its corners. */
 @Composable
 private fun Modifier.accentLine(isShown: Boolean): Modifier {
     if (!isShown) return this
@@ -224,7 +222,7 @@ private fun Modifier.accentLine(isShown: Boolean): Modifier {
     }
 }
 
-/** Only the selected tab is a focus stop, with the border every focus stop shows. */
+/** Only the selected tab is a focus stop. */
 @Composable
 private fun Modifier.focusStop(
     isSelected: Boolean,
@@ -233,7 +231,6 @@ private fun Modifier.focusStop(
     .focusProperties { canFocus = isSelected }
     .focusable()
 
-/** The selected tab's surface, a faint fill under the pointer, or nothing. */
 @Composable
 private fun tabColor(isSelected: Boolean, isHovered: Boolean): Color = when {
     isSelected -> {
@@ -249,7 +246,6 @@ private fun tabColor(isSelected: Boolean, isHovered: Boolean): Color = when {
     }
 }
 
-/** The thin line between two quiet tabs. */
 @Composable
 private fun Separator(isShown: Boolean) {
     Box(
@@ -263,9 +259,8 @@ private fun Separator(isShown: Boolean) {
 }
 
 /**
- * A tab dragged reports where the press was in the window ([start], measured from where the tab is laid out, because
- * the strip clips a tab dragged out of it), how far it went ([onMove]) and when it is let go ([onRelease]) or the drag
- * is cancelled ([onCancel]). The drag outlives recompositions, so it reads the latest callbacks.
+ * Reports a tab drag; [start] is measured from where the tab is laid out, because the strip clips a tab dragged out of
+ * it. The drag outlives recompositions, so it reads the latest callbacks.
  */
 @Composable
 private fun Modifier.tabDrag(

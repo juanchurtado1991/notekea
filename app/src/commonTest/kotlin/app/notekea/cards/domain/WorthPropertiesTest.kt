@@ -3,10 +3,7 @@ package app.notekea.cards.domain
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * Suite3 15 and 16 (batch 17g, 2026-12-12): the cards of a recipe and a garden plan left out its servings, its time
- * and its season, written as properties at the note's top, as if they were the note's own data, as its tags are.
- */
+/** A note's properties (servings, time, season) are worth cards, unlike Obsidian's own such as tags. */
 class WorthPropertiesTest {
     @Test
     fun `a property that says a lasting fact of the note's thing is worth a card like a line`() {

@@ -58,9 +58,8 @@ private val PREVIEW_TABS = listOf(
 )
 
 /**
- * Document tabs above an editor pane, the [selectedIndex] one rising into the pane's surface. The middle or the close
- * button closes a tab ([onClose]), a right click opens [menuOf]'s sections, a drag along the row reorders ([onReorder])
- * and one off the row reports where it ends ([onDrop]). A button named [allTabsLabel] lists every tab.
+ * Document tabs above an editor pane: a drag along the row reorders ([onReorder]), one off the row reports where it
+ * ends ([onDrop]), and [allTabsLabel] names the button that lists every tab.
  */
 @Composable
 fun NotekeaTabStrip(
@@ -137,7 +136,6 @@ fun NotekeaTabStrip(
     }
 }
 
-/** The tabs in their scrolling row, the [trailing] button after the last one. */
 @Composable
 private fun ScrollingTabs(
     tabs: List<NotekeaTabStripItem>,
@@ -210,7 +208,7 @@ private fun OverflowFade(modifier: Modifier) {
     )
 }
 
-/** ⌄: the menu of every open tab with its icon, the selected one in the theme's accent; picking one selects it. */
+/** The menu of every open tab; picking one selects it. */
 @Composable
 private fun AllTabsButton(
     tabs: List<NotekeaTabStripItem>,
@@ -236,8 +234,8 @@ private fun AllTabsButton(
 }
 
 /**
- * What happens when the dragged tab is let go: off the row it goes to [onDrop] at once; on the row it glides into its
- * place, which goes to [onReorder] when it is a new one.
+ * What happens when a dragged tab is let go: off the row it goes to [onDrop] at once; on the row it glides into place,
+ * which goes to [onReorder] when new.
  */
 @Composable
 private fun rememberTabRelease(
@@ -283,8 +281,8 @@ private fun rememberTabRelease(
 }
 
 /**
- * Lets the drag go once the tabs took their new order ([keys] changed), or after a while if they never do, so the tabs
- * slid aside go back to their places.
+ * Ends the drag once the tabs take their new order ([keys] changed), or after a timeout, so tabs slid aside go back to
+ * their places.
  */
 @Composable
 private fun SettleTabDrag(targets: TabDropTargets, keys: List<Any>) {

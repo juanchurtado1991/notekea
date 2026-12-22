@@ -52,11 +52,7 @@ import app.notekea.resources.query_write_failed
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The Kanban tab: the board of what the query finds, or its table, computed exactly from the
- * notes' properties. A property no note has says so, and no match says what to do. [saveTarget] is the note a query
- * can be saved in.
- */
+/** The Kanban tab: the board or table of what the query finds. [saveTarget] is the note a query can be saved in. */
 @Composable
 fun QueryContent(
     state: QueryState,
@@ -150,7 +146,7 @@ private fun ResultTable(state: QueryState, onIntent: (QueryIntent) -> Unit, modi
     }
 }
 
-/** What the last write told the person, until it is dismissed. */
+/** What the last write told the person, until dismissed. */
 @Composable
 internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Unit) {
     val message = when (notice) {

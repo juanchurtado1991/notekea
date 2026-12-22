@@ -32,9 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_TARGET = "Weekend menu"
 
 /**
- * An embedded note that cannot be shown, saying why: a note that does not exist yet offers Create
- * note (as a click on a link to it does), one without the heading or block offers Open note, and one that comes back
- * around or is too deep says so with a warning, the deep one offering Open note.
+ * An embedded note that cannot be shown, saying why: a missing note offers Create note, a missing heading or block
+ * offers Open note, and a loop or too deep an embed is a warning (the deep one offering Open note).
  */
 @Composable
 internal fun EmbedNoticeBlock(
@@ -93,7 +92,6 @@ internal fun EmbedNoticeBlock(
     )
 }
 
-/** Why the note is not shown, in plain words. */
 @Composable
 private fun messageOf(
     problem: EmbedProblem,

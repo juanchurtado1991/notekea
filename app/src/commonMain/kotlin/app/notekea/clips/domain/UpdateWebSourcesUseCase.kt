@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * Updates the web sources under a folder or a note: each clipped page is read
- * again and, when its article changed, the note's original text is replaced, what was written above it kept; a
- * section's pages that are new become notes in its folder and join its index. A page that cannot be read is left.
+ * Updates the web sources under a folder or note: each clipped page is read again and, when its article changed, the
+ * note's original text is replaced, keeping what was written above it; new section pages become notes in its folder and
+ * index. Unreadable pages are left.
  */
 class UpdateWebSourcesUseCase(
     private val clipWebPage: ClipWebPageUseCase,

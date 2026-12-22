@@ -61,9 +61,8 @@ private const val PREVIEW_TEXT = "Ripe tomatoes roasted with garlic. Summer toma
 private const val PREVIEW_HIGHLIGHT_START = 35
 
 /**
- * A row that quotes a passage: [icon], [title], a muted [subtitle] and, under the title, two lines of [text] with its
- * [highlights] marked, the icon and the folder in muted gray. Its [actions] show under the
- * pointer or the keyboard, or always when [showsActions]; screen readers get them as [accessibilityActions].
+ * A row quoting a passage with its [highlights] marked. Its [actions] show on hover or keyboard focus, or always when
+ * [showsActions]; screen readers get them as [accessibilityActions].
  */
 @Composable
 fun NotekeaPassageRow(
@@ -123,7 +122,6 @@ fun NotekeaPassageRow(
     }
 }
 
-/** The row's icon, title and folder, and its actions at the end while [showsActions]. */
 @Composable
 private fun TitleRow(
     title: String,
@@ -169,7 +167,7 @@ private fun TitleRow(
     }
 }
 
-/** The note's folder after the title as a quiet chip, one color for every folder: a color each looked random. */
+/** One color for every folder. */
 @Composable
 private fun Subtitle(text: String) {
     Text(
@@ -201,7 +199,7 @@ private fun Passage(text: String, highlights: List<IntRange>) {
     )
 }
 
-/** [text] with [ranges] marked in [ink]; a range outside the text, or crossing one before it, is left out. */
+/** A range outside the text, or overlapping an earlier one, is left out. */
 private fun marked(
     text: String,
     ranges: List<IntRange>,

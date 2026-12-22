@@ -5,8 +5,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * A note written from one other note cites it once, under its text: `[[Arepas]]` after every line of a recipe written
- * from it is noise. Written from several, each point keeps its own.
+ * A note written from one other note cites it once, under its text; written from several, each point keeps its own
+ * citation.
  */
 internal object CitedOnce {
     /** [text] with the one note of [cited] linked once at its end; as it is when it cites several or a page. */

@@ -14,8 +14,8 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A note's text, with the text of the documents attached to it (a pasted PDF): what the turn read, and so what a
- * note it writes is written from. A note with no text to work from is said, never written from.
+ * A note's text with that of its attached documents; what a turn reads is what a note it writes is written from. A note
+ * with no text is said, never written from.
  */
 class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private val opener = NoteOpener(noteTextCache)

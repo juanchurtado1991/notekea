@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * An answer of the loop is shown with the sources of the notes it names, as an answer from the notes always was
- * (`docs/agent-loop.md`, "Step 6, finished"): a passage its search gave, or the note it read whole.
+ * An answer of the loop is shown with the sources of the notes it names: a passage its search gave, or the note it read
+ * whole.
  */
 class TurnSourcesTest {
     private val arepas = RelativePath("Recipes/Arepas.md")

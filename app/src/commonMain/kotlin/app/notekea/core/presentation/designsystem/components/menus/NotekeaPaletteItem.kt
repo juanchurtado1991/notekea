@@ -35,11 +35,7 @@ private const val PREVIEW_LONG_LINE = "Beans and corn, slowly cooked with rosema
 private const val PREVIEW_PASTA = "Pasta e fagioli"
 private const val PREVIEW_WIDTH_DP = 560
 
-/**
- * One result of a [NotekeaPalette]: a [title] with its matched characters in bold primary ([titleHighlights]), a muted
- * [supportingText] at the end of the line, and an optional [detail] line under it with its own highlights. The
- * [selected] item is the one Enter opens; the keyboard stays in the palette's field, so items are clicked, not focused.
- */
+/** One result of a [NotekeaPalette]; the keyboard stays in the palette's field, so items are clicked, not focused. */
 @Composable
 fun NotekeaPaletteItem(
     title: String,
@@ -87,7 +83,6 @@ fun NotekeaPaletteItem(
     }
 }
 
-/** The title, highlighted, with the muted supporting text (the folder) at the end of the line. */
 @Composable
 private fun TitleLine(title: String, highlights: List<IntRange>, supportingText: String?) {
     val colors = MaterialTheme.colorScheme

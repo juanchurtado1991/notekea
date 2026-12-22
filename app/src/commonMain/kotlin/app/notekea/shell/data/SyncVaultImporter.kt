@@ -9,9 +9,8 @@ import app.notekea.vault.domain.VaultError
 import app.notekea.vault.domain.VaultImporter
 
 /**
- * A vault brought from a repository by the sync feature, for the welcome screen: connecting an empty folder to a
- * remote brings its notes and leaves the folder syncing with it, the token kept in the keychain as Settings → Sync
- * keeps it.
+ * Imports a vault from a sync repository: connecting an empty folder to a remote brings its notes and keeps it syncing,
+ * the token kept in the keychain as Settings → Sync keeps it.
  */
 class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
     override fun isAddress(remoteUrl: String): Boolean = RemoteAddress.isAddress(remoteUrl)

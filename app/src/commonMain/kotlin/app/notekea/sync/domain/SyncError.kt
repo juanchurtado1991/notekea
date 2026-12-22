@@ -1,6 +1,5 @@
 package app.notekea.sync.domain
 
-/** Why a sync did not go through, in the words the status bar and Settings → Sync use. */
 sealed interface SyncError {
     /** The remote refused the token: Settings → Sync opens with the error. */
     data object AuthFailed : SyncError

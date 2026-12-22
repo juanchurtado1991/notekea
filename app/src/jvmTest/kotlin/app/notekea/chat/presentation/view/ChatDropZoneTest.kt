@@ -20,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A file dragged onto the chat (design C of 2026-12-14): rings while it is over, a flight down once dropped. */
+/** A file dragged onto the chat: rings while it is over, a flight down once dropped. */
 @OptIn(ExperimentalTestApi::class)
 class ChatDropZoneTest {
     @Test

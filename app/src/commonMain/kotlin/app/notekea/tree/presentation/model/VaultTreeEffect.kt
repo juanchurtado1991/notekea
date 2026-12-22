@@ -2,7 +2,6 @@ package app.notekea.tree.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** One-shot events of the vault sidebar for the panes around it. */
 sealed interface VaultTreeEffect {
     /**
      * [from] is now [to] (a note, or a folder with everything in it), renamed in the tree; the editor follows the note
@@ -23,9 +22,7 @@ sealed interface VaultTreeEffect {
     data class EntryDeleted(val path: RelativePath) : VaultTreeEffect
 
     /**
-     * [path] (a note, another file or a folder) was opened: clicked or chosen with Enter in the tree, reached by a
-     * link, the quick switcher, Today or the day arrows, or just created. Its tab opens, behind the current one when
-     * [inBackground].
+     * [path] (a note, another file or a folder) was opened; its tab opens, behind the current one when [inBackground].
      */
     data class OpenEntry(
         val path: RelativePath,

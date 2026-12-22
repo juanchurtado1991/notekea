@@ -36,9 +36,8 @@ private const val PREVIEW_NAME = "Tomato plan"
 private const val PREVIEW_WIDTH_DP = 220
 
 /**
- * Single-line field that edits a name in place (renaming in the tree). It takes focus and selects the whole text when
- * it appears; Enter submits, Esc cancels and [onFocusLost] runs when the user clicks elsewhere. [isError] outlines it
- * in the error color. Space keys stop at the field, so it can sit inside a clickable row.
+ * Single-line field that edits a name in place: it selects all when it appears, Enter submits, Esc cancels. Key events
+ * stop at the field, so it can sit inside a clickable row.
  */
 @Composable
 fun NotekeaInlineTextField(

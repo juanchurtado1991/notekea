@@ -7,8 +7,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
 
 /**
- * Places a submenu beside its row, as desktop menus do: to the right, or to the left when the window has no room
- * there, its top level with the row's and moved up as far as needed to stay inside the window.
+ * Places a submenu beside its row, to the right or to the left when there is no room, its top level with the row's and
+ * moved up to stay inside the window.
  */
 class SubmenuPositionProvider : PopupPositionProvider {
     override fun calculatePosition(

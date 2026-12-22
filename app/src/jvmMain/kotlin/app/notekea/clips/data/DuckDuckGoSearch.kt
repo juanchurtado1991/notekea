@@ -18,9 +18,8 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /**
- * Web search with DuckDuckGo's HTML results (`docs/agent-web.md`, #144): nothing to set up, so it may stop working.
- * Read through [fetcher], with its limits and its refusal of the local network, one search at a time and at least
- * [PAUSE] apart; never retried when blocked.
+ * Web search with DuckDuckGo's HTML results: nothing to set up, so it may stop working. Read through [fetcher], one
+ * search at a time and at least [PAUSE] apart; never retried when blocked.
  */
 class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
     private val oneAtATime = Mutex()

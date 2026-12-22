@@ -30,10 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/**
- * A turn told which note its task means, and held back when it goes against it (the loop's fifth run, 2026-11-16):
- * the 4B answered "Tomás from the chess club" with the first Tomás it read.
- */
+/** A turn told which note its task means, and held back when it goes against it. */
 class SettledTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

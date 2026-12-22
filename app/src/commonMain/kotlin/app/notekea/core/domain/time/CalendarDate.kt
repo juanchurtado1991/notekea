@@ -11,9 +11,8 @@ import kotlinx.datetime.plus
 import kotlin.time.Clock
 
 /**
- * A day without a time or a time zone, as a daily note is named: [month] from 1 to 12, [day] from 1, [isValid] when
- * the day exists. kotlinx-datetime counts; a day that does not exist (31 April, read from a note) is counted on from
- * its month's first day, as 1 May, so moving or comparing it never fails.
+ * [month] from 1 to 12, [day] from 1. A day that does not exist (31 April) counts on from its month's first day, as 1
+ * May, so moving or comparing never fails; [isValid] tells.
  */
 data class CalendarDate(
     val year: Int,
@@ -27,11 +26,11 @@ data class CalendarDate(
     val epochDay: Long
         get() = localDate.toEpochDays()
 
-    /** The ISO day of the week: 1 for Monday up to 7 for Sunday. */
+    /** 1 for Monday up to 7 for Sunday. */
     val dayOfWeek: Int
         get() = localDate.dayOfWeek.isoDayNumber
 
-    /** The day's place in its year, from 1 (January 1st). */
+    /** From 1 (January 1st). */
     val dayOfYear: Int
         get() = localDate.dayOfYear
 
@@ -47,7 +46,7 @@ data class CalendarDate(
             }
         }
 
-    /** The day as ISO 8601 writes it, `2026-11-22`: how notes, file names and the model read a date. */
+    /** `2026-11-22`. */
     val iso: String
         get() = "$year-${month.twoDigits()}-${day.twoDigits()}"
 
@@ -69,7 +68,7 @@ data class CalendarDate(
         localDate.plus(days, DateTimeUnit.DAY)
     )
 
-    /** The same day [months] later, or the month's last day when it has no such day (31 January, a month on). */
+    /** The same day [months] later, or the month's last day when it has no such day. */
     fun plusMonths(months: Long): CalendarDate = of(localDate.plus(months, DateTimeUnit.MONTH))
 
     override fun compareTo(other: CalendarDate): Int = epochDay.compareTo(other.epochDay)
@@ -88,13 +87,12 @@ data class CalendarDate(
         private const val WEEKS_IN_LONG_YEAR = 53
         private const val WEEKS_IN_YEAR = 52
 
-        /** The day it is now where the user is: [clock]'s now on [localCalendar]. */
         fun today(
             localCalendar: LocalCalendar,
             clock: Clock
         ): CalendarDate = localCalendar.momentOf(clock.now()).date
 
-        /** The day [text] writes as year, month and day joined by hyphens (`2026-11-22`); null when it is no day. */
+        /** Null when [text] is no `YYYY-MM-DD` day. */
         fun ofIso(text: String): CalendarDate? {
             // Every part is digits alone: dropping the ones that were not would read "2026--11-22" and "2026-11-22-"
             // as days, and a sign "+2026-1-5" as one.
@@ -113,7 +111,6 @@ data class CalendarDate(
             ).takeIf { it.isValid }
         }
 
-        /** How many days [month] (1 to 12) of [year] has. */
         fun lengthOfMonth(year: Int, month: Int): Int = YearMonth(year, month).numberOfDays
 
         private fun of(date: LocalDate): CalendarDate = CalendarDate(
@@ -122,7 +119,7 @@ data class CalendarDate(
             date.day
         )
 
-        /** How many ISO weeks [year] has: 53 when it starts on a Thursday, or on a Wednesday in a leap year. */
+        /** 53 when it starts on a Thursday, or on a Wednesday in a leap year. */
         private fun weeksIn(year: Int): Int {
             val firstDay = CalendarDate(year, 1, 1).dayOfWeek
             val isLeap = lengthOfMonth(year = year, month = FEBRUARY) == FEBRUARY_LEAP_DAYS

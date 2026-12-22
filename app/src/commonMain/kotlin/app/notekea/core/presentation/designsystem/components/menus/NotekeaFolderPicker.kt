@@ -33,9 +33,8 @@ private val PREVIEW_LABELS = NotekeaFolderLabels(
 )
 
 /**
- * Where a new note goes: [NotekeaFolderLabels.label] and the folder as a pop-up of the root and [folders], then "New
- * folder…", which asks the new folder's name and the folder it goes inside. [onChoose] gets the folder chosen, or the
- * new one's path as it is typed; a folder not in [folders] yet, as one a plan creates, is listed all the same.
+ * Where a new note goes: the folder as a pop-up of the root and [folders], then "New folder…". A folder not in
+ * [folders] yet, as one a plan creates, is listed all the same.
  */
 @Composable
 fun NotekeaFolderPicker(

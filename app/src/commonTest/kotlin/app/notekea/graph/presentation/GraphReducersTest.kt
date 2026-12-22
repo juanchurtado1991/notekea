@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** What the graph tab draws. */
 class GraphReducersTest {
     private val matcher = FuzzyMatcher()
 

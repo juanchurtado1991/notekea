@@ -17,10 +17,7 @@ import app.notekea.core.presentation.designsystem.theme.motionTween
 
 private const val PREVIEW_CONTENT = "What the section holds"
 
-/**
- * What a section holds under its header (`NotekeaSectionHeader`, the properties' title): shown while [isOpen], and
- * sliding open or shut with a fade when it changes, so the eye follows what moved.
- */
+/** A section's body, shown while [isOpen], sliding and fading open or shut. */
 @Composable
 fun NotekeaFold(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val fade = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)

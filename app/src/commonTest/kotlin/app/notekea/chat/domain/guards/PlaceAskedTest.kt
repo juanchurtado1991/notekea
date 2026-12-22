@@ -16,8 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A new batch written with no context (2026-12-13): "Where should I create the new note 'Focus'?" was asked of a
- * request that said what to write. Where a change goes is held back once; another question is asked.
+ * A question asking where a change goes, of a request that says what to write, is held back once; another question is
+ * asked.
  */
 class PlaceAskedTest {
     private fun stateOf(where: String = ""): TurnState = TurnState(

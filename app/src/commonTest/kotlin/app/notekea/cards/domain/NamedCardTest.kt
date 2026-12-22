@@ -4,10 +4,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's choice of 2026-12-02: the code says which note a card is of. A card's subject unnamed was what
- * failed most in the small models' cards: 175 of 300 of the E2B's, 138 of the E4B's.
- */
+/** The code says which note a card is of: an unnamed subject was the small models' most common card failure. */
 class NamedCardTest {
     private val flat = RelativePath("Pisos/Delicias 40.md")
 

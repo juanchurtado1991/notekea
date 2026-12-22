@@ -10,10 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A task the person writes is added whatever words it holds: "Add pay the property tax to Finances" refused every
- * add_task, as "property" was read as another change (the code review of 2026-12-01).
- */
+/** A task the person writes is added whatever words it holds ("property" is not read as another change). */
 class AddedTaskTextTest {
     private suspend fun said(task: String, text: String, asked: AskedChange): String {
         val context = ToolContext(

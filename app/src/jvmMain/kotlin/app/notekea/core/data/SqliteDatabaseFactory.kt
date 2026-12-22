@@ -10,9 +10,9 @@ import java.nio.file.Path
 import java.sql.SQLException
 
 /**
- * The app's SQLite database, `notekea.db` in the app data directory (`PLATFORM_GUIDELINES.md`), created or migrated on
- * open. It only holds what can be rebuilt from the vaults, so a file that cannot be opened is deleted and created
- * again; if even that fails (a file locked by another process), the app runs on an in-memory database.
+ * The app's SQLite database, `notekea.db` in the app data directory, created or migrated on open. It only holds what
+ * can be rebuilt from the vaults, so a file that cannot be opened is deleted and created again; if even that fails (a
+ * file locked by another process), the app runs on an in-memory database.
  */
 class SqliteDatabaseFactory(private val appDataDirectory: String) {
     private val logger = Logger.withTag(LOG_TAG)

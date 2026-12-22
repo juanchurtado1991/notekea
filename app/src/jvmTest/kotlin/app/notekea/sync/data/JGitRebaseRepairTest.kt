@@ -16,8 +16,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The bug hunt of 2026-11-17, on real repositories: a rebase cut short listed the whole vault as changed here and
- * "take remote" lost the commits not replayed yet; connecting or settling a conflict mid-merge committed its marks.
+ * On real repositories: a rebase cut short must not list the whole vault as changed, nor "take remote" lose the commits
+ * not replayed yet; connecting or settling a conflict mid-merge must not commit its marks.
  */
 class JGitRebaseRepairTest : TwoComputers("notekea-rebase-repair") {
     private fun trashed(): Map<String, String> {

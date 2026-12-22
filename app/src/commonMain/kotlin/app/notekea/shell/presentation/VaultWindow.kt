@@ -83,9 +83,8 @@ import org.koin.core.parameter.parametersOf
 private const val NOTICE_MAX_WIDTH_DP = 640
 
 /**
- * Vault workspace entry point for the vault at [vaultPath]: one [VaultTreeViewModel], one [WorkspaceViewModel], one
- * [EditorViewModel] per pane and one [QuickSwitcherViewModel], rendered by [VaultWorkspace] with the palette and the
- * pickers over it. What the tree opens goes to a tab, and the tree selects the active tab's file.
+ * The window for the vault at [vaultPath]: one tree, one workspace, one editor per pane and one quick switcher view
+ * model, rendered by [VaultWorkspace] with the palette and pickers over it.
  */
 @Composable
 fun VaultWindow(
@@ -194,7 +193,7 @@ fun VaultWindow(
     }
 }
 
-/** The [T] of the vault at [vaultPath]: every vault has its own, and each editor [pane] of a vault too. */
+/** The [T] of the vault at [vaultPath]: one per vault, and one per editor [pane] of a vault. */
 @Composable
 private inline fun <reified T : ViewModel> vaultViewModel(
     vaultPath: String,
@@ -209,13 +208,13 @@ internal inline fun <reified T : ViewModel> vaultViewModelKey(
     pane: Int = 0
 ): String = "${T::class.simpleName}:$pane:$vaultPath"
 
-/** How the notes of the vault in [state] look: which are daily notes or templates. */
+/** Which notes of the vault in [state] are daily notes or templates. */
 @Composable
 private fun rememberNoteLooks(state: VaultTreeState): NoteLooks = remember(state.dailyFolder, state.templatesFolder) {
     NoteLooks(state.dailyFolder, state.templatesFolder)
 }
 
-/** [onChange] hears the name the active tab shows, for the window's title, and null once the vault closes. */
+/** [onChange] hears the active tab's name, for the window title, and null once the vault closes. */
 @Composable
 private fun FollowActiveTab(name: String?, onChange: (String?) -> Unit) {
     val currentOnChange by rememberUpdatedState(onChange)
@@ -227,7 +226,7 @@ private fun FollowActiveTab(name: String?, onChange: (String?) -> Unit) {
     }
 }
 
-/** The active note's connections at its foot ([connectionsFooter]), on the [editors] and the [tree]'s notes. */
+/** The active note's connections at its foot ([connectionsFooter]). */
 @Composable
 private fun rememberFooter(
     workspace: WorkspaceViewModel,
@@ -247,9 +246,8 @@ private fun rememberFooter(
 }
 
 /**
- * The search index follows the vault's notes once the tree's first scan is done, and shows its first large run's
- * notice over the top of the workspace; Connections follow the active editor's note, the
- * index's runs and the vault (2.4, 2.5).
+ * The search index follows the vault's notes once the tree's first scan is done and shows its first large run's notice;
+ * Connections follow the active editor's note, the index's runs and the vault.
  */
 @Composable
 private fun BoxScope.IndexFollower(
@@ -316,8 +314,8 @@ private fun FollowVault(
 }
 
 /**
- * The quick switcher palette, the tag picker and the template picker, over the workspace while open, following the
- * tree and the active pane's editor; `Mod+T` opens the template picker.
+ * The quick switcher, tag picker and template picker over the workspace while open, following the tree and the active
+ * pane's editor; `Mod+T` opens the template picker.
  */
 @Composable
 private fun Pickers(
@@ -370,9 +368,8 @@ private fun Pickers(
 }
 
 /**
- * `Mod+T`: with a note in the active tab, the template picker opens for it, through its editor so
- * the selection is kept; otherwise for a new note, in the folder the active tab shows or holds (the vault root without
- * tabs).
+ * `Mod+T`: with a note in the active tab, the template picker opens for it through its editor, keeping the selection;
+ * otherwise for a new note in the folder the active tab shows or holds (the vault root without tabs).
  */
 @Composable
 private fun TemplateShortcut(

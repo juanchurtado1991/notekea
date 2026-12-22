@@ -13,9 +13,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
 /**
- * When the web sources of a vault are updated on their own: looked at when
- * the vault opens and every [pause] after, a turn comes when Settings says how often and that long has passed since
- * the last update that read its pages ([done] writes its day down; one that read none is tried again next time).
+ * When a vault's web sources update on their own: checked when the vault opens and every [pause] after, due once the
+ * interval Settings sets has passed since the last update that read pages ([done]).
  */
 class AutomaticWebUpdate(
     private val preferences: AppPreferencesStore,

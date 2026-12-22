@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions answered (or honestly not answered) from the food bank vault. */
+/** Questions on the vault, some of which the notes do not answer. */
 internal object BlindFoodBankAnswers {
     val all = listOf(
         answer(

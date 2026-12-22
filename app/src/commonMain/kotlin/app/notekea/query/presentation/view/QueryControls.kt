@@ -32,7 +32,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val PREVIEW_TEXT = "more than"
 
-/** A pop-up button, as in a Mac form: it shows [text], the current choice, and opens [sections] below itself. */
+/** A pop-up button: it shows the current choice [text] and opens [sections] below itself. */
 @Composable
 internal fun QueryPopup(
     text: String,

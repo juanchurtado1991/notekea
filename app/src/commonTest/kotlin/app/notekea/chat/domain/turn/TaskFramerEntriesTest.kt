@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The frame's entries of dated records (`docs/agent-frame.md`): when the task's words tell none of them apart. */
+/** The frame's entries of dated records, when the task's words tell none of them apart. */
 class TaskFramerEntriesTest {
     private val engine = FakeLlmEngine()
 

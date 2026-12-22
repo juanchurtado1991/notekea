@@ -8,7 +8,6 @@ import app.notekea.autotest.waitForResult
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
 
-/** The cases of 1.6, the quick switcher and search (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.quickSwitcherCases() {
     openByPartOfName()
     aliasesAndAccents()

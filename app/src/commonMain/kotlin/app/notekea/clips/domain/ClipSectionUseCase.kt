@@ -4,9 +4,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * A page and the pages it links under its own path ([SectionLinks]), clipped one by one as [ClipWebPageUseCase] clips
- * one, the person told how far it is; a linked page that cannot be clipped is skipped and named, the page must not.
- * The model writes each page's notes only [withNotes]: hundreds of pages take hours with them.
+ * Clips a page and the pages it links under its own path ([SectionLinks]) one by one, reporting progress; a linked page
+ * that fails is skipped and named, the main page must not fail. Notes are written only [withNotes], as hundreds of
+ * pages take hours.
  */
 class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
     operator fun invoke(

@@ -5,8 +5,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
 /**
- * The chat's actions as they change the vault ([ChatVaultChange]), told to the windows that show it. One for the
- * app: the chat's runner is one for every vault, and each window takes its own vault's changes.
+ * The chat's vault changes ([ChatVaultChange]), told to the windows: one for the app, each window taking its own
+ * vault's changes.
  */
 class ChatVaultChanges {
     private val reported = MutableSharedFlow<ChatVaultChange>(extraBufferCapacity = BUFFER)

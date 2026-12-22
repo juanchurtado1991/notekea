@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The outline cases of `MVP_SMOKE_TEST.md` (1.9) on the smoke note itself, as the editor opens it (its body, without
- * the frontmatter), so the guide never promises headings, indentation or leftovers the note does not give.
+ * The outline smoke cases on the smoke note as the editor opens it (its body, without the frontmatter), so the smoke
+ * guide never promises headings, indentation or leftovers the note does not give.
  */
 class SmokeOutlineTest {
     private val body = NoteDocument.fromText(File(SMOKE_NOTE).readText()).body

@@ -5,8 +5,8 @@ import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.chat.domain.writing.ReadPage
 
 /**
- * One thing a turn of the chat holds after its question, in the order it happened (`docs/agent-loop.md`, step 3):
- * what it looked up, what it said and what it proposed, so the chat knows later what it did.
+ * One thing a turn holds after its question, in order: what it looked up, said or proposed, so the chat knows later
+ * what it did.
  */
 sealed interface TurnItem {
     /** A tool called: its [name] as the model names it, and what on ([target]). */

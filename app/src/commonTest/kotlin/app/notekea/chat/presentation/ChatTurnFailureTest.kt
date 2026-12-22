@@ -23,10 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A turn whose work fails unexpectedly (the code review of 2026-12-01): only the model's own failure tells the chat
- * the model failed, and a failure of the work after a turn leaves the turn as it ended.
- */
+/** Only the model's own failure tells the chat the model failed; a failure after a turn leaves the turn as it ended. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatTurnFailureTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

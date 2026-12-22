@@ -8,9 +8,8 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 // Property names ignore case too: `Status` and `status` are one property, as the catalog shows them.
 
 /**
- * Runs a query over the vault's [NoteEntry]s, exactly, from what the note cache holds: no model is
- * involved. A note without a property passes only "is empty". Rows are in the order of the sort, notes without its
- * property last, and by name otherwise. Text matches ignore case, as a person reads them.
+ * Runs a query over the vault's [NoteEntry]s exactly, with no model. A note without a property passes only "is empty".
+ * Rows follow the sort, notes without its property last, then by name. Text matches ignore case.
  */
 class RunQueryUseCase {
     private val names = NaturalNameComparator()
@@ -84,7 +83,7 @@ class RunQueryUseCase {
         }
     }
 
-    /** The note's property named [name], whatever its case: a person writes `Status` for `status`. */
+    /** The note's property named [name], whatever its case. */
     private fun propertyOf(
         note: NoteEntry,
         name: String
@@ -153,7 +152,7 @@ class RunQueryUseCase {
             missing.map { it.first }.sortedWith(byName)
     }
 
-    /** Numbers first and dates next, each in their own order, then everything else by name: the order is total. */
+    /** Numbers first, then dates, each in their own order, then everything else by name: the order is total. */
     private fun compareValues(a: PropertyValue, b: PropertyValue): Int {
         val rank = rankOf(value = a).compareTo(rankOf(b))
         if (rank != 0) return rank

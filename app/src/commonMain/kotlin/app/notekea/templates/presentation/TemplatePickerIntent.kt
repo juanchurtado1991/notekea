@@ -3,7 +3,6 @@ package app.notekea.templates.presentation
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.presentation.FeedIntent
 
-/** What the user did in the template picker, plus the vault tree as it changes. */
 sealed interface TemplatePickerIntent {
     /** `Mod+T`, the toolbar's Template button or a folder's "New note from template". */
     data class OnOpen(val target: TemplateTarget) : TemplatePickerIntent
@@ -27,7 +26,6 @@ sealed interface TemplatePickerIntent {
         val exampleText: String
     ) : TemplatePickerIntent
 
-    /** The vault's notes and folders, sent whenever the tree changes. */
     data class OnTreeChange(val tree: VaultTree) :
         TemplatePickerIntent,
         FeedIntent

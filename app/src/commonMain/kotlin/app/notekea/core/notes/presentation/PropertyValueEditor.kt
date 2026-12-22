@@ -45,9 +45,8 @@ private const val TAG_MARK = "#"
 private val NUMBER = Regex("-?\\d+(\\.\\d+)?")
 
 /**
- * A property's value edited in place, by its type: text and numbers as fields, a checkbox, a date typed or picked on a
- * calendar that marks [today], a list as chips with a field of [itemFieldWidth] that adds one, and a value the form
- * does not edit as it is written. Each change goes to [change] at once.
+ * Edits a property's value in place by its type; a value the form cannot edit shows as written. Each change goes to
+ * [change] at once.
  */
 @Composable
 fun PropertyValueEditor(
@@ -127,7 +126,7 @@ private fun DateEditor(
     )
 }
 
-/** A list as chips, each with its ✕, and a field that adds what is typed (tags without their `#`). */
+/** Chips, each with its ✕, and a field that adds what is typed (tags without their `#`). */
 @Composable
 private fun ItemsEditor(
     property: NoteProperty,
@@ -173,7 +172,6 @@ private fun ItemsEditor(
     }
 }
 
-/** A nested or multi-line value, as written, with a note that it is edited in the source. */
 @Composable
 private fun OtherValue(source: String) {
     Text(

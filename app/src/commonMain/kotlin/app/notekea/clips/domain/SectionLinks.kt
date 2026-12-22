@@ -22,9 +22,8 @@ data class SectionLinks(
     val isIndex: Boolean = false
 ) {
     /**
-     * The pages are only what the page links beside it in the site's first folder ("/wiki/"), the whole site: its other
-     * subjects, as an encyclopedia's articles, not a section a pasted page is asked about. A site's index that lists
-     * them makes them a section.
+     * Whether the pages are only what the page links beside it in the site's first folder ("/wiki/"), the site's other
+     * subjects rather than a section; a site index listing them makes them one.
      */
     val isOtherSubjects: Boolean
         get() {

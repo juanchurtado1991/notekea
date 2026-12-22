@@ -4,15 +4,15 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * How the open vault's notes look where they are listed: the notes of [dailyFolder] are daily notes and those of
- * [templatesFolder] templates, each with its icon. Paths use `/`. Only the graph colors folders.
+ * How the open vault's notes look where listed: notes of [dailyFolder] are daily notes, those of [templatesFolder]
+ * templates. Paths use `/`.
  */
 @Immutable
 data class NoteLooks(
     val dailyFolder: String = "",
     val templatesFolder: String = ""
 ) {
-    /** Whether the note at [path] is in the daily notes' folder; never when they are kept at the vault's root. */
+    /** Whether the note at [path] is in the daily notes' folder; never when that is the vault's root. */
     fun isDaily(path: String): Boolean = dailyFolder.isNotEmpty() &&
         path.startsWith(dailyFolder + SEPARATOR, true)
 

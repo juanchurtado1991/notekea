@@ -3,9 +3,8 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.getByType
 
 /**
- * The versions the build itself uses, read from `gradle/libs.versions.toml`, the one place they are written. A milestone
- * build passes `-PpackageVersion=1.1.2 -PreleaseName=m1-rc2`, so each release candidate installs over
- * the last.
+ * The versions the build itself uses, read from `gradle/libs.versions.toml`, the one place they are written. A release
+ * candidate build passes `-PpackageVersion=1.1.2 -PreleaseName=m1-rc2`, so each one installs over the last.
  */
 object NotekeaVersions {
     fun jdk(project: Project): Int = catalog(project, "jdk").toInt()

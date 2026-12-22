@@ -8,7 +8,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.days
 
-/** Covers the use cases that read or edit the recent list: get, remove, locate, restore, pick and suggest. */
 class RecentVaultUseCasesTest {
     private val fixture = VaultFixture()
 

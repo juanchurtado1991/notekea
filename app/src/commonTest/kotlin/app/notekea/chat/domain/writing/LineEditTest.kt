@@ -3,7 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** `change_line`'s line found by its words and written in place (4.2), the rest of the note as it was. */
+/** `change_line`'s line is found by its words and written in place, the rest of the note as it was. */
 class LineEditTest {
     @Test
     fun `a new line keeps the marks of the old one when it writes none of its own`() {

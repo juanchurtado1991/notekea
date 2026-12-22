@@ -19,8 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A PDF's tab (4.5): its pages are drawn as they come into view, and let go with the open PDF once the tab leaves the
- * screen, since its ViewModel stays while the vault is open (memory leak hunt, 2026-11-11).
+ * A PDF's tab: its pages are drawn as they come into view, and let go with the open PDF once the tab leaves the screen,
+ * since its ViewModel stays while the vault is open.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DocumentViewerViewModelTest : ViewModelTestBase() {

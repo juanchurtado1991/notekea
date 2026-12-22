@@ -6,8 +6,7 @@ import app.notekea.editor.domain.TableCell
 import app.notekea.editor.domain.TableText
 
 /**
- * What the editor's text field is over, which decides what it shows ([range] of the note) and whether the cursor's
- * block is drawn around it: never more than one of these at a time.
+ * What the text field is over, which decides what it shows ([range]) and whether the cursor's block is drawn around it.
  */
 internal sealed interface FieldMode {
     val range: TextRange
@@ -15,7 +14,7 @@ internal sealed interface FieldMode {
     /** The cursor's blocks, written as they are: several blocks, a block of text, or the whole note in Source. */
     data class Blocks(override val range: TextRange) : FieldMode
 
-    /** The cell of the table the cursor's block is, the cursor in it; the rest of the table is drawn. */
+    /** A cell of the cursor's table block; the rest of the table is drawn. */
     data class InCell(
         val table: TableText,
         val cell: TableCell
@@ -23,7 +22,7 @@ internal sealed interface FieldMode {
         override val range: TextRange get() = TextRange(cell.start, cell.end)
     }
 
-    /** What is typed under the cursor's block, from [start]: the block above is drawn as it reads. */
+    /** What is typed under the cursor's block, from [start]; the block above is drawn as it reads. */
     data class Under(
         val start: Int,
         override val range: TextRange

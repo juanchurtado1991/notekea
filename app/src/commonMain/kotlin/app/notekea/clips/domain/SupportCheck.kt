@@ -6,9 +6,8 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.index.PassageSnippet
 
 /**
- * Keeps of the model's notes only the sentences the article backs (4.4, as 3.5 checks answers): each sentence is
- * scored by the reranker against the article's passages, and one under [SUPPORT] for all of them is dropped; a
- * heading with nothing left under it goes too.
+ * Keeps only the sentences of the model's notes the article backs: each is scored by the reranker against the article's
+ * passages and dropped when under [SUPPORT] for all; a heading left empty goes too.
  */
 class SupportCheck(private val llmEngine: LlmEngine) {
     suspend fun backed(notes: String, article: Article): String {

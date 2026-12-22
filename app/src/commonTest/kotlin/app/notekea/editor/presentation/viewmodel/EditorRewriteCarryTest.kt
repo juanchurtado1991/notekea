@@ -8,7 +8,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Notekea rewrites the open note while it holds unsaved edits (the bug hunt, D2). */
+/** Notekea rewrites the open note while it holds unsaved edits. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorRewriteCarryTest : EditorViewModelTestBase() {
     // The edits were rebased onto the rewritten file as they were, so their save wrote the old link back.

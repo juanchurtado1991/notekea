@@ -6,9 +6,8 @@ import app.notekea.core.logging.domain.LogStore
 import app.notekea.core.platform.domain.SystemEnvironment
 
 /**
- * What About's Copy diagnostics puts on the clipboard for a tester's report: the app, the
- * operating system and Java versions, and the last [LOG_LINES] lines of the app's log. The log never holds note text
- * (`ARCHITECTURE.md` §9), so neither does this.
+ * What Copy diagnostics puts on the clipboard: the app, OS and Java versions, and the last [LOG_LINES] lines of the
+ * app's log, which never holds note text.
  */
 class GetDiagnosticsUseCase(
     private val systemEnvironment: SystemEnvironment,

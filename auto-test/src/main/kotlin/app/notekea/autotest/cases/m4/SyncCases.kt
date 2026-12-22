@@ -38,9 +38,8 @@ private const val GITHUB_ADDRESS = "https://github.com/ana/notes.git"
 private const val LARGE_BYTES = 1_100_000_000L
 
 /**
- * The cases of 4.2, Git sync (`MVP_SMOKE_TEST.md`): the Playground Vault synced with a repository on disk (a bare
- * one made by the case, `file://`), and the other computer played with a clone of it, so no account or network is
- * needed; GitHub with a token is the manual case.
+ * The Git sync cases: the Playground Vault synced with a repository on disk (a bare one made by the case, `file://`),
+ * and the other computer played with a clone of it, so no account or network is needed; GitHub with a token is manual.
  */
 fun SuiteBuilder.syncCases() {
     connectAndCommit()

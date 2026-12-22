@@ -14,9 +14,8 @@ import app.notekea.core.notes.domain.index.VectorIndex
 import app.notekea.core.notes.domain.index.embedChunks
 
 /**
- * The pages a turn read, kept as passages in a temporary index and searched as the notes are: besides the start of
- * the page it fetches, the model is given the parts of all of them closest to the task, in the pages' own words.
- * Forgotten when the turn ends.
+ * The pages a turn read, kept as passages in a temporary index searched like the notes, so the model gets their parts
+ * closest to the task; forgotten when the turn ends.
  */
 class PagePassages(
     private val chunkNote: ChunkNoteUseCase,
@@ -38,9 +37,8 @@ class PagePassages(
     }
 
     /**
-     * The passages closest to [question] among what the model has not been given of the pages the turn read, in the
-     * pages' order; none when none answers it. A page fetched is given by its start ([START]), so only what lies past
-     * it counts; a page read beside it is all new.
+     * The passages closest to [question] among what the model has not been given of the turn's pages, in page order; a
+     * fetched page's [START] is already given.
      */
     suspend fun further(question: String, web: TurnWeb): List<PagePassage> {
         val passages = foundFor(question, web)

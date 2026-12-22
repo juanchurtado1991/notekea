@@ -14,9 +14,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 
 /**
- * The note's properties above its text: the source view, and each edit written into the frontmatter at once; YAML typed
- * in the source is written once typing pauses, like the text, and any save before that writes it first
- * ([writePendingSource]).
+ * The note's properties above its text: each edit is written into the frontmatter at once; YAML typed in the source is
+ * written once typing pauses, and any earlier save writes it first ([writePendingSource]).
  */
 internal class EditorProperties(
     private val host: EditorHost,
@@ -28,7 +27,7 @@ internal class EditorProperties(
     private var sourceJob: Job? = null
     private var pendingSource: PropertyIntent.OnSourceEdit? = null
 
-    /** Keeps the statuses the status property offers and the custom properties as Settings → Properties has them. */
+    /** Follows the statuses and custom properties as Settings → Properties has them. */
     suspend fun watchPreferences() {
         propertyPreferences.observe().collect { chosen ->
             host.reduce {
@@ -66,10 +65,10 @@ internal class EditorProperties(
         }
     }
 
-    /** Whether YAML typed in the source waits to be written: an outside change then asks instead of reloading. */
+    /** Whether typed YAML waits to be written; an outside change then asks instead of reloading. */
     fun hasPendingSource(): Boolean = pendingSource != null
 
-    /** Writes the YAML typed in the source and not written yet, before any other save. */
+    /** Writes the typed YAML not written yet, before any other save. */
     suspend fun writePendingSource() {
         sourceJob?.cancel()
         sourceJob = null
@@ -81,7 +80,7 @@ internal class EditorProperties(
         if (isWritten) pendingSource = null
     }
 
-    /** Forgets the YAML not written yet: the user chose the file's own text. */
+    /** Forgets the unwritten YAML: the user chose the file's own text. */
     fun cancelSourceEdit() {
         sourceJob?.cancel()
         sourceJob = null
@@ -104,7 +103,7 @@ internal class EditorProperties(
         ) ?: document.header
     }
 
-    /** A status typed in a status's menu joins the person's statuses, at the end, and becomes the note's. */
+    /** A status typed in a status menu joins the user's statuses, at the end, and becomes the note's. */
     private fun addStatus(intent: PropertyIntent.OnStatusAdd) {
         val status = intent.status.trim()
         if (status.isEmpty()) return
@@ -124,7 +123,7 @@ internal class EditorProperties(
         saving.runSave { edit(intent.copy(status = status)) }
     }
 
-    /** Typed YAML is written once typing pauses, like the note's text; the next keystroke waits again. */
+    /** Typed YAML is written once typing pauses; the next keystroke waits again. */
     private fun editSourceLater(intent: PropertyIntent.OnSourceEdit) {
         sourceJob?.cancel()
         pendingSource = intent
@@ -137,8 +136,8 @@ internal class EditorProperties(
     }
 
     /**
-     * Writes the frontmatter after a property edit at once, with the body as it is, so it is saved like any save (never
-     * over an outside change); nothing when the edit changes nothing or is not one to make.
+     * Writes the frontmatter after a property edit at once, saved like any save (never over an outside change); nothing
+     * when the edit changes nothing or is invalid.
      */
     private suspend fun edit(intent: PropertyIntent) {
         val state = host.state.value

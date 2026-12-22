@@ -13,8 +13,8 @@ private const val NOTE = "$PLAYGROUND/$FOLDER/Page 3.md"
 private const val MINE = "My own line about page 3."
 
 /**
- * Update from the web (the developer's request of 2026-11-13), on a site of the case's own: a clipped note whose page
- * changed gets the page's text again, under what the person wrote above it.
+ * Update from the web, on a site of the case's own: a clipped note whose page changed gets the page's text again, under
+ * what the person wrote above it.
  */
 internal fun SuiteBuilder.webUpdateCases() {
     automated(

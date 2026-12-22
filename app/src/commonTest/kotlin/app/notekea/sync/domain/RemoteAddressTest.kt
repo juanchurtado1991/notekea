@@ -3,7 +3,7 @@ package app.notekea.sync.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The code review of 2026-11-13: an address written with its token was kept, shown and logged with it. */
+/** An address written with its token is kept, shown and logged without it. */
 class RemoteAddressTest {
     @Test
     fun `a web address gives up the token written in it, any other address is kept as it is`() {

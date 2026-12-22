@@ -20,8 +20,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A page pasted in the chat to clip (the developer's request of 2026-11-11): when it links pages under its path and the
- * request says neither "only" nor "with its links", the chat asks; each answer clips what it says.
+ * A page pasted in the chat to clip: when it links pages under its path and the request says neither "only" nor "with
+ * its links", the chat asks; each answer clips what it says.
  */
 class ClipSectionChatTest {
     private val depths = mutableListOf<Int>()

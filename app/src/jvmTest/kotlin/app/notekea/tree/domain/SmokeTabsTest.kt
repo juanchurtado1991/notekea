@@ -14,8 +14,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The tabs cases of `MVP_SMOKE_TEST.md` (1.11) on the smoke data itself: the Playground Vault's folders show the
- * cards and pictures the guide names, so it never promises a cover the data does not give.
+ * The tabs smoke cases on the smoke data: the Playground Vault's folders show the cards and pictures the smoke guide
+ * names.
  */
 class SmokeTabsTest {
     private val vaultFiles = File(PERSONAL_NOTES)

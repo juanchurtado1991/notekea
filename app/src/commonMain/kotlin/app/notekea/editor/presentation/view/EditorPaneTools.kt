@@ -4,8 +4,8 @@ import androidx.compose.runtime.Stable
 import app.notekea.editor.presentation.outline.OutlineTracker
 
 /**
- * What one pane keeps for its editor while its notes change: the [tracker] the outline follows, where each note was
- * scrolled to ([scrollMemory]) and the requests to show its foot ([foot]).
+ * What one pane keeps for its editor while its notes change: the outline's [tracker], each note's [scrollMemory] and
+ * the requests to show its [foot].
  */
 @Stable
 class EditorPaneTools {

@@ -25,9 +25,8 @@ private const val PREVIEW_HEIGHT_DP = 360
 private const val PREVIEW_WIDTH_DP = 1000
 
 /**
- * The [content] (the panes of notes) with the side panel on its right, as wide as [preferences] say but never leaving
- * the notes narrower than [EDITOR_MIN_WIDTH_DP]; when not even its narrowest width fits, it floats over them
- * ([sidePanel]).
+ * [content] with the side panel on its right, never leaving the notes narrower than [EDITOR_MIN_WIDTH_DP]; when even
+ * its narrowest width does not fit, it floats over them.
  */
 @Composable
 fun WithSidePanel(

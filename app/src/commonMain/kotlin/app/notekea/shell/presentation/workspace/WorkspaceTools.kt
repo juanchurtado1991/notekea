@@ -7,7 +7,7 @@ import app.notekea.shell.domain.GetSidePanelUseCase
 import app.notekea.shell.domain.SaveSidePanelUseCase
 import app.notekea.shell.domain.WorkspaceStore
 
-/** What the tabs need, given together so the ViewModel's constructor stays short. */
+/** Grouped so the ViewModel's constructor stays short. */
 class WorkspaceTools(
     val workspaceStore: WorkspaceStore,
     val getSidePanel: GetSidePanelUseCase,

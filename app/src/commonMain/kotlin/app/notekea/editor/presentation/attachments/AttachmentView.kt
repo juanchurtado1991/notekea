@@ -7,9 +7,8 @@ import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.EmbedProblem
 
 /**
- * One file embedded in the open note: [path] found (null when missing), an image's decoded [image], a video's place
- * on the disk ([location]) or a YouTube video's [youTubeId] to play, or an embedded note's [noteText] with its own
- * embeds ([nested]) or the [problem] that keeps it from showing.
+ * One file embedded in the open note: [path] is null when missing; [problem] is what keeps an embedded note from
+ * showing.
  */
 data class AttachmentView(
     val embed: Embed,
@@ -23,6 +22,6 @@ data class AttachmentView(
     val location: String? = null,
     val youTubeId: String? = null
 ) {
-    /** Shown as a picture: an image that was found, read and drawn. */
+    /** Shown as a picture: an image that was found, read and decoded. */
     val isPicture: Boolean get() = kind == AttachmentKind.IMAGE && image != null
 }

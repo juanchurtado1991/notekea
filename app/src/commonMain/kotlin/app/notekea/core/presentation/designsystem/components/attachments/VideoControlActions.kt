@@ -1,6 +1,6 @@
 package app.notekea.core.presentation.designsystem.components.attachments
 
-/** What [NotekeaVideoControls] asks of its player: play or pause, a place, a volume (0 to 1), mute, full screen. */
+/** The callbacks of [NotekeaVideoControls]; volume runs from 0 to 1. */
 data class VideoControlActions(
     val onPlayToggle: () -> Unit,
     val onSeek: (fraction: Float) -> Unit,

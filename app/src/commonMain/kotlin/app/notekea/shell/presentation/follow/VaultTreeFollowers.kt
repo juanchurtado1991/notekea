@@ -42,7 +42,7 @@ import app.notekea.tree.presentation.tags.TagPickerViewModel
 import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
 import org.jetbrains.compose.resources.stringResource
 
-/** The window shortcuts of the workspace, and the view models following each other's effects. */
+/** The workspace's window shortcuts, and the view models following each other's effects. */
 @Composable
 internal fun FollowWorkspace(
     state: VaultTreeState,
@@ -106,9 +106,9 @@ internal fun FollowWorkspace(
 }
 
 /**
- * The tree and the tabs follow each other: what the tree opens gets a tab, its renames and deletions move or close
- * tabs (and the editors' notes), the tabs learn the vault's files as the tree reads them, and the tree selects the
- * active tab's file. The second pane's editor closes its note when the panes merge.
+ * The tree and the tabs follow each other: what the tree opens gets a tab, its renames and deletions move or close tabs
+ * (and editors' notes), the tabs learn the vault's files, and the tree selects the active tab's file. The second pane's
+ * editor closes its note when the panes merge.
  */
 @Composable
 private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
@@ -220,8 +220,8 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
 }
 
 /**
- * The palette searches the tree's notes as they change. A note chosen in it opens in a tab of the active pane, and its
- * text takes the keyboard once it opens; closing the palette without choosing gives the keyboard back to the open note.
+ * The palette searches the tree's notes as they change. A chosen note opens in a tab of the active pane with the
+ * keyboard in its text; closing without choosing gives the keyboard back to the open note.
  */
 @Composable
 internal fun FollowQuickSwitcher(
@@ -329,8 +329,8 @@ private fun QuickSwitcherShortcuts(
 }
 
 /**
- * The tag picker searches the vault's tags as the tree reads them, the most used first. A chosen tag is written in
- * the active pane's note; closing the picker without choosing gives the keyboard back to the note.
+ * The tag picker searches the vault's tags, most used first. A chosen tag is written in the active pane's note; closing
+ * without choosing gives the keyboard back to the note.
  */
 @Composable
 internal fun FollowTagPicker(
@@ -366,9 +366,8 @@ internal fun FollowTagPicker(
 }
 
 /**
- * The template picker lists the vault tree's templates as it changes. A template chosen for the open note goes into it
- * at the cursor; one chosen for a new note makes it in the tree, filled once it is named; closing the picker without
- * choosing gives the keyboard back to the note.
+ * The template picker lists the vault's templates. One chosen for the open note goes in at the cursor; one chosen for a
+ * new note makes it in the tree, filled once named; closing without choosing gives the keyboard back to the note.
  */
 @Composable
 internal fun FollowTemplatePicker(

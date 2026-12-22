@@ -1,9 +1,8 @@
 package com.testbuddy.app
 
 /**
- * A text kept on one line, of a file or of a process's output, and read back: a backslash, a tab and both line
- * breaks are written as `\\`, `\t`, `\n` and `\r`. The code review of 2026-11-22: each writer had its own copy, and
- * neither escaped `\r`, which every reader of lines splits on, so a message quoting a Windows file was cut.
+ * A text kept on one line, of a file or of a process's output, and read back: a backslash, a tab and both line breaks
+ * are written as `\\`, `\t`, `\n` and `\r`, since every reader of lines splits on `\r` too.
  */
 internal object LineEscape {
     fun escape(text: String): String = text

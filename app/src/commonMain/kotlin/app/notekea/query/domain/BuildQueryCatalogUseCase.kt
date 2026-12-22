@@ -6,7 +6,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
  * The [QueryCatalog] of the vault's notes: a property's kind is the one most of its notes give it. Names that differ
- * only in case (`Status`, `status`) are one property, under the spelling most notes use, as queries match them.
+ * only in case are one property, under the spelling most notes use.
  */
 class BuildQueryCatalogUseCase {
     private val names = NaturalNameComparator()

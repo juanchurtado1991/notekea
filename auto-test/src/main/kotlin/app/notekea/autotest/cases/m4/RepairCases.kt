@@ -5,8 +5,8 @@ import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
 /**
- * A vault left in the middle of a merge when Notekea was closed during a sync (left open on 2026-11-13, done on
- * 2026-11-14). By hand: the state is made with Git in a terminal, outside the app.
+ * A vault left in the middle of a merge when Notekea was closed during a sync. By hand: the state is made with Git in a
+ * terminal, outside the app.
  */
 internal fun SuiteBuilder.repairCases() {
     manual("4.2-07", ManualReason.SYSTEM) {

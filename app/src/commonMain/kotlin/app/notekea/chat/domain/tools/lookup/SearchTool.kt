@@ -15,8 +15,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The passages of the notes that match some words, the notes whose properties hold one of them, and, with a
- * [noteTextCache], every note whose text writes them all: "tag the journal notes that mention the garden".
+ * Note passages that match some words, notes whose properties hold one, and, with a [noteTextCache], every note whose
+ * text writes them all.
  */
 class SearchTool(
     private val passageSearch: PassageSearch,

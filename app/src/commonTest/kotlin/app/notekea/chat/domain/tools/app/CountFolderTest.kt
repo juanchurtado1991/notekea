@@ -11,9 +11,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The code review of 2026-12-11: "count notes in Web" added up Projects/Web and Archive/Web, a folder matched as any
- * part of a path. A last name two folders share is asked; a path is the folder at it, or the one whose path ends with
- * those folder names, as whole names.
+ * A folder matches as whole names, never as any part of a path: a last name two folders share is asked, and a path is
+ * the folder at it or the one whose path ends with those names.
  */
 class CountFolderTest {
     private val count = CountTool(NoteTextCache(FakeNoteContentStore()))

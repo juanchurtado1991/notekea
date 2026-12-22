@@ -7,7 +7,7 @@ import app.notekea.core.domain.markdown.TableRow
 
 /**
  * A note's text with text added at its end, in the note's own line endings: after a blank line, after one line break
- * when a list item follows a list or a row a table, never inside a code block left open; under its headings as
+ * when a list item follows a list or a row a table, never inside an open code block; under its headings as
  * [UnderHeadings] says.
  */
 internal object AppendedText {

@@ -16,7 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Import a vault from a repository, on the welcome screen (the developer's request of 2026-11-14). */
+/** Import a vault from a repository, on the welcome screen. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WelcomeImportTest : ViewModelTestBase() {
     private val fixture = VaultFixture()

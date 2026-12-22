@@ -3,7 +3,7 @@ package app.notekea.chat.eval
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How the exams read a reply as not found (Auto-Test 3.3-05, 2026-11-13). */
+/** How the exams read a reply as not found. */
 class WordedNotFoundTest {
     @Test
     fun `a reply that says what was asked was not found in the notes is not found`() {

@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_MINUTES = 5
 
-/** How long ago, as people say it: "Just now", "5 minutes ago", "2 days ago"… (the recent vaults, the search index). */
+/** "Just now", "5 minutes ago", "2 days ago"… */
 @Composable
 fun elapsedTimeText(elapsed: ElapsedTime): String = when (elapsed) {
     is ElapsedTime.Days -> {

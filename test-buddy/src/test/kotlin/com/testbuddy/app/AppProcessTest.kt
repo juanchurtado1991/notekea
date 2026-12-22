@@ -4,7 +4,7 @@ import com.testbuddy.HostSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The automatic run is started so macOS never naps it: a covered window's process ran its cases ten times slower. */
+/** The automatic run is started so macOS never naps it: a covered window's process runs its cases far slower. */
 class AppProcessTest {
     @Test
     fun `the automatic run turns App Nap off on macOS and adds nothing elsewhere`() {

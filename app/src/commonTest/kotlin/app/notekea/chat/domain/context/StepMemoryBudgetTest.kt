@@ -6,11 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The turn's steps kept aside (`docs/agent-loop.md`, "A memory of the turn's steps"): from the web's evaluation of
- * 2026-11-16, three pages on memorizing read first were dropped for the twelve note sections read after them, and the
- * answer found nothing.
- */
+/** The turn's steps kept aside, so pages read first are not dropped for the note sections read after them. */
 class StepMemoryBudgetTest {
     private val engine = FakeLlmEngine()
     private val memory = FakeStepMemory()

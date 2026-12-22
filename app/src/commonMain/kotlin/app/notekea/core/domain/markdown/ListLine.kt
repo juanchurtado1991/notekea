@@ -3,8 +3,7 @@ package app.notekea.core.domain.markdown
 import app.notekea.core.domain.StringPatterns
 
 /**
- * A line read as a list item or a quote line: [prefix] is its indentation and quote marks (`> `), [marker] its list
- * marker (`- `, `- [ ] `, `1. `; empty for a quote line or plain text) and [content] the rest. [number] and
+ * [prefix] is the indentation and quote marks, [marker] the list marker (empty for a quote or plain text); [number] and
  * [delimiter] belong to a numbered marker.
  */
 data class ListLine(
@@ -16,12 +15,11 @@ data class ListLine(
 ) {
     val isItem: Boolean get() = marker.isNotEmpty()
 
-    /** Whether the marker holds a task's box (`- [ ] `). */
     val isTask: Boolean get() = marker.contains(MarkdownSyntax.TASK_BOX_OPEN)
 
     val isQuote: Boolean get() = MarkdownSyntax.QUOTE_MARK in prefix
 
-    /** The part of [prefix] up to the last quote mark and its space; empty outside a quote. */
+    /** [prefix] up to the last quote mark and its space; empty outside a quote. */
     val quote: String
         get() {
             val end = prefix.lastIndexOf(char = MarkdownSyntax.QUOTE_MARK) + 1
@@ -35,17 +33,17 @@ data class ListLine(
             )
         }
 
-    /** The spaces and tabs before the marker, after any quote marks: where a list's levels are told apart. */
+    /** The indentation after any quote marks, which tells list levels apart. */
     val indent: Int get() = prefix.length - quote.length
 
-    /** Where the item's text starts for Markdown, so a child indented this far nests under it: a task's box is text. */
+    /** Where the item's text starts for Markdown, so a child indented this far nests under it; a task's box is text. */
     val textOffset: Int get() = if (isTask) {
         MarkdownSyntax.BULLET.length
     } else {
         marker.length
     }
 
-    /** The marker of the next item of the same list: the next number, or an unchecked task. */
+    /** The next item's marker: the next number, or an unchecked task. */
     fun nextMarker(): String = when {
         number != null -> {
             (number + 1).toString() + delimiter + StringPatterns.SPACE

@@ -6,9 +6,9 @@ import java.io.File
 import kotlin.test.Test
 
 /**
- * Step 0 of `docs/agent-loop.md`: how many tools the Medium model chooses well among. The requests whose action is
- * one of the first five tools are asked with 5, 10, 20 and all 33 tools on offer, in both formats. A tool to
- * read, not a pass or fail: it writes `build/reports/tool-count.md`.
+ * How many tools the Medium model chooses well among: the requests whose action is one of the first five tools are
+ * asked with 5, 10, 20 and all 33 tools on offer, in both formats. A tool to read, not a pass or fail: it writes
+ * `build/reports/tool-count.md`.
  */
 class ToolCountChatModelTest {
     @Test

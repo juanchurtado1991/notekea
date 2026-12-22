@@ -15,7 +15,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How the entry of a turn of the loop ends: whether its answer is shown or the not found reply. */
 class AgentEntryStepsTest {
     private val asked = ChatEntry(
         1,

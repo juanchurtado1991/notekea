@@ -5,7 +5,7 @@ import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
-/** A property's value as queries read it: as words to match, and in order against another value of its type. */
+/** A property's value as queries read it: as words to match, and ordered against another value of its type. */
 internal class QueryValues {
     private val momentFormat = MomentFormat()
 

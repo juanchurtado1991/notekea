@@ -9,7 +9,7 @@ import app.notekea.chat.domain.turn.AgentStep
  * back, and the kind of failure a task that went wrong is, so failures are counted by what to help the model with.
  */
 internal object EvalTraceReport {
-    /** The route the router wrote, or null when the task was not routed (today's agent). */
+    /** The route the router wrote, or null when the task was not routed. */
     fun routeOf(calls: List<TracedCall>): String? = calls
         .firstOrNull { it.role == TracedCall.Role.ROUTE }
         ?.written

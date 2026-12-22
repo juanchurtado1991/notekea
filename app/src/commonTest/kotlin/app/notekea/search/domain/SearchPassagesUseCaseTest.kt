@@ -20,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Hybrid search, over the real content search and fakes of the index and the model. */
 class SearchPassagesUseCaseTest {
     private val testDispatcher = StandardTestDispatcher()
     private val store = FakeNoteContentStore()

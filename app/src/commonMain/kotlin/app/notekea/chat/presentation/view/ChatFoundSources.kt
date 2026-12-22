@@ -41,9 +41,8 @@ import app.notekea.resources.chat_sources_trusted
 private const val INITIAL_DP = 18
 
 /**
- * The sources a web search found, to approve before any is read (`docs/agent-web.md`): a row each with a checkbox, its
- * site's initial, its title and its site; the trusted ones ticked and tagged, the new ones with Remember ▾ (always or
- * never trust their site); the ones left out counted; Read N sources.
+ * The sources a web search found, to approve before any is read: a checkbox row each, trusted ones ticked, new ones
+ * with Remember ▾ (always or never trust the site), and the omitted ones counted.
  */
 @Composable
 internal fun ChatFoundSources(

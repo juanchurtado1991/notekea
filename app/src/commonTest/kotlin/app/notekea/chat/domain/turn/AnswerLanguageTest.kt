@@ -17,8 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * The developer's use of 2026-12-07: "viste en github?", in a chat in Spanish, was answered "Eu vi no GitHub.". The
- * answer is written in the language the code tells from the chat, not one the model guesses from a short message.
+ * The answer is written in the language the code tells from the chat, not one the model guesses from a short message.
  */
 class AnswerLanguageTest {
     private val store = FakeNoteContentStore()

@@ -24,9 +24,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
 /**
- * The Study tab of the vault at [vaultPath] (4.6): its cards due today, new ones last, one at a time, each answer
- * scheduled in its note ([AnswerCardUseCase]); read only while it shows. With a chat model a card is multiple choice
- * ([MakeChoicesUseCase]), the next made ahead, and a hard one can be written anew ([RewriteCardUseCase]) on request.
+ * The Study tab's cards due today, new ones last, each answer scheduled in its note ([AnswerCardUseCase]); read only
+ * while it shows. With a chat model a card is multiple choice ([MakeChoicesUseCase]), the next made ahead, and a hard
+ * one can be written anew ([RewriteCardUseCase]).
  */
 class StudyViewModel(
     private val vaultPath: String,

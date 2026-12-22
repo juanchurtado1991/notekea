@@ -20,8 +20,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Buttons are macOS push buttons (24 dp, redesign 5A) and one-line text fields a control tall, not Material's 40 and
- * 56 dp, however long their placeholder.
+ * Buttons are macOS push buttons (24 dp) and one-line text fields a control tall, not Material's 40 and 56 dp, however
+ * long their placeholder.
  */
 class CompactControlsScreenTest {
     @Test

@@ -11,9 +11,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * The Related section of the vault at [vaultPath]: finds the open note's related notes ([FindRelatedNotesUseCase]) a
- * moment after another note opens, after the person stops typing and when the index ends a run; a search under way is
- * dropped for the newer one. Nothing is ever written to a note from here.
+ * Finds the open note's related notes after a note opens, after typing stops and when the index ends a run; a newer
+ * search drops the one under way. Never writes to a note.
  */
 class RelatedNotesViewModel(
     private val vaultPath: String,
@@ -68,7 +67,7 @@ class RelatedNotesViewModel(
         }
     }
 
-    /** Drops the search under way and starts another [after] a moment, on the text as it is then. */
+    /** Drops the search under way and starts another [after] a delay, on the text as it is then. */
     private fun find(after: Duration) {
         val note = state.value.note ?: return
         search?.cancel()

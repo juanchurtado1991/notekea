@@ -8,9 +8,9 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
 
 /**
- * The study cards' judge, by the developer's rules and as strict as the reviews of December 2026 (`resources/cards`): a
- * card, studied without its note, passes when it names its subject, is worth remembering for long, cannot be guessed,
- * is no sentence with a gap and has one right answer; and which sentences of a note are worth a card, for the cover.
+ * The study cards' judge (`resources/cards`): a card, studied without its note, passes when it names its subject, is
+ * worth remembering for long, cannot be guessed, is no sentence with a gap and has one right answer; and which
+ * sentences of a note are worth a card, for the cover.
  */
 internal class CardsJudge(private val engine: LlmEngine) {
     private val json = GhostModelJson()
@@ -89,7 +89,7 @@ internal class CardsJudge(private val engine: LlmEngine) {
     }
 
     companion object {
-        /** The rules a card is judged by, as the developer's reviews name their columns. */
+        /** The rules a card is judged by, as the reviews in `resources/cards` name their columns. */
         val RULES_JUDGED: List<String>
             get() = RULE_NAMES.map { it.first }
 

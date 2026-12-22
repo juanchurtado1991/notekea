@@ -35,8 +35,8 @@ import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.web.domain.WebSearchProvider
 
 /**
- * The loop's toolsets as the app builds them (`docs/agent-loop.md`, "Toolsets"): what each kind of work is given,
- * every set ending in a way to ask the person and a way to end.
+ * The loop's toolsets as the app builds them: what each kind of work is given, every set ending in a way to ask the
+ * person and a way to end.
  */
 class LoopTools(
     private val llmEngine: LlmEngine,

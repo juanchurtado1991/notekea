@@ -17,9 +17,9 @@ private const val MOVE_ATTEMPTS = 5
 private const val MOVE_PAUSE_MILLIS = 50L
 
 /**
- * [file] made [content], whole or not at all: a hidden temporary file beside it reaches the disk, is handed to
- * [beforeMove] and replaces [file] with an atomic move, tried again a few times as Windows refuses it while [file] is
- * read. On failure it throws and [file] is as it was; the temporary file is removed however the write ends.
+ * [file] made [content], whole or not at all: a hidden temporary file reaches the disk, goes through [beforeMove] and
+ * replaces [file] atomically, retried as Windows refuses it while [file] is read. On failure it throws and [file] is
+ * unchanged.
  */
 internal suspend fun FileSystem.writeWhole(
     file: Path,
@@ -46,7 +46,7 @@ private fun FileSystem.removeLeftover(file: Path) {
     }
 }
 
-/** The same length for every file; random, so two files saved at once never share one. */
+/** Random, so two files saved at once never share one. */
 private fun temporaryName(): String {
     val id = Random
         .nextInt()

@@ -7,10 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 3 (batches 13 to 17, 2026-12-12): "anota esto: el dentista me dijo q vuelva en marzo…" had no way to its
- * note: create_note took no text from one line, and write_note had nothing to write it from.
- */
+/** Dictated text ("anota esto: …") has a way to its note. */
 class DictatedTextTest {
     // The text [task]'s note is given when the model copies [copied] as the words it dictates.
     private suspend fun givenBy(task: String, copied: String): String? {

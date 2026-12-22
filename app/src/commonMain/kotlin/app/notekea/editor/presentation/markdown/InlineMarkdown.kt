@@ -61,7 +61,7 @@ internal class InlineMarkdown(
         matches(regex = MarkdownSyntax.TAG, from = from).forEach { tag(it) }
     }
 
-    /** Matches from [from] that do not touch what is covered already; a format can hold it whole, as a bold link. */
+    /** Matches from [from] that do not touch what is already covered; a format may hold it whole, as a bold link. */
     private fun matches(
         regex: Regex,
         from: Int,
@@ -85,7 +85,7 @@ internal class InlineMarkdown(
         inner?.let { spans += span(it, content) }
     }
 
-    /** A wiki link shows its label, else its target; an embedded file its caption, never the width it asks for. */
+    /** A wiki link shows its label, else its target; an embedded file its caption, never its width. */
     private fun wikiLink(match: MatchResult) {
         val written = match.groups[3]?.takeIf { it.value.isNotEmpty() }
         val label = written?.range ?: match.groups[2]!!.range
@@ -110,11 +110,11 @@ internal class InlineMarkdown(
         add(match, content, HighlightKind.WIKI_LINK, isEmbed, isFile)
     }
 
-    /** Whether [target] names a file that is not a picture nor a note: it is read in the text as a link. */
+    /** Whether [target] names a file that is neither a picture nor a note, read in the text as a link. */
     private fun isOtherFile(target: String): Boolean = EmbedTarget.isFile(target) &&
         AttachmentKind.of(name = EmbedTarget.nameOf(target)) != AttachmentKind.IMAGE
 
-    /** `[text](target)`: the text is the link; an image without one shows its address. */
+    /** `[text](target)`: the text is the link; an image without text shows its address. */
     private fun markdownLink(match: MatchResult) {
         val text = match.groups[2]!!.range
         val written = match.groupValues[2]
@@ -136,7 +136,7 @@ internal class InlineMarkdown(
         if (shown == 0) covered += content
     }
 
-    /** An address alone is a link that shows itself, without the `<` and `>` it may have around it. */
+    /** A bare address is a link that shows itself, without any `<` and `>` around it. */
     private fun addresses(from: Int) {
         listOf(WebAddress.BRACKETED, WebAddress.BARE).forEach { regex ->
             val links = elements.toList()
@@ -176,7 +176,7 @@ internal class InlineMarkdown(
         spans += span(HighlightKind.SYNTAX, element.closing)
     }
 
-    /** The tag that makes a note a deck is for Notekea, not to read: none of it is shown. */
+    /** The tag that makes a note a deck is not shown at all. */
     private fun tag(match: MatchResult) {
         spans += span(HighlightKind.TAG, match.range)
         val isDeckTag = match.groupValues[1].equals(StudyDeck.TAG, true)

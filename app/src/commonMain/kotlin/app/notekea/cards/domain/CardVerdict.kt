@@ -1,6 +1,6 @@
 package app.notekea.cards.domain
 
-/** What became of a card the model proposed (4.6): kept, or the first check it failed. */
+/** What became of a card the model proposed: kept, or the first check it failed. */
 enum class CardVerdict {
     /** Its question or its answer is empty. */
     BLANK,

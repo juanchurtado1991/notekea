@@ -22,9 +22,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
 /**
- * The body of a note written from other notes (3.9), the documents they attach and the pages the turn read: read whole
- * when they fit, else part by part into digests first, so a long contract is read to its end. With no text to read it
- * writes nothing ([ActionProblem.NothingToRead]), and a body of placeholders is written again, then refused.
+ * The body of a note written from other notes, their attached documents and the pages the turn read: whole when they
+ * fit, else digested part by part. With nothing to read it writes nothing ([ActionProblem.NothingToRead]); a body of
+ * placeholders is written again, then refused.
  */
 internal class NotesWriter(
     private val llmEngine: LlmEngine,
@@ -337,8 +337,8 @@ internal class NotesWriter(
     }
 
     /**
-     * Each source read part by part, to its end, into what matters for the request, when together they are too long
-     * to read: in its share of the parts, each at least [DIGEST_CHARS] and at most [pieceChars] long.
+     * Each source read part by part into what matters for the request when together they are too long, each part
+     * between [DIGEST_CHARS] and [pieceChars] long.
      */
     private suspend fun digested(
         request: String,

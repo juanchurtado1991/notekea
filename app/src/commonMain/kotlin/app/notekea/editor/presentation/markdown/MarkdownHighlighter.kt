@@ -6,14 +6,13 @@ import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * Finds what to highlight in a note's body, line by line, fast enough to run on every keystroke, and which marks belong
- * together ([MarkdownReading]). A quote's and a list's marks are [HighlightKind.MARKER], the rest of the syntax
- * [HighlightKind.SYNTAX]. Code and link targets are never searched for emphasis, highlights or tags.
+ * Finds what to highlight in a note's body, line by line, fast enough for every keystroke, and which marks belong
+ * together. Code and link targets are never searched for emphasis, highlights or tags.
  */
 class MarkdownHighlighter {
     fun highlight(text: CharSequence): List<HighlightSpan> = read(text).spans
 
-    /** [hasLineMarks] is false for a table's cell, where a line opens with no mark: a `- ` there is text. */
+    /** [hasLineMarks] is false for a table cell, where a line opens with no mark: a `- ` there is text. */
     fun read(text: CharSequence, hasLineMarks: Boolean = true): MarkdownReading {
         val spans = mutableListOf<HighlightSpan>()
         val elements = mutableListOf<MarkdownElement>()

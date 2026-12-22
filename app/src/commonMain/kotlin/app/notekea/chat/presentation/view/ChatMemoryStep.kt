@@ -45,8 +45,8 @@ private const val MARK_DP = 12
 private const val HOVER_ALPHA = 0.06f
 
 /**
- * A line of the chat's memory a turn used, said as its step ([text], "From your memory: …"), with Forget shown under
- * the pointer, the keyboard or a tap, and always offered to screen readers (`docs/agent-memory.md`, layer 5).
+ * A memory line a turn used, shown as its step ([text]), with Forget shown on hover, focus or tap and always offered to
+ * screen readers.
  */
 @Composable
 internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifier = Modifier) {

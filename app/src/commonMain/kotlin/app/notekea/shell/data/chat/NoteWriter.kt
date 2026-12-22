@@ -173,14 +173,14 @@ internal class NoteWriter(
         return Outcome.Success(Unit)
     }
 
-    /** A step of no kind above: the chat's memory written (`docs/agent-memory.md`); else shown, not written. */
+    /** A step of no kind above: a memory step writes the chat's memory; anything else is shown, not written. */
     suspend fun otherwise(step: ActionStep): Outcome<Unit, ActionProblem> = if (step.kind.isMemory) {
         remembered(step)
     } else {
         Outcome.Success(Unit)
     }
 
-    /** A line put into the chat's memory, or taken out of it (`docs/agent-memory.md`); the note made when missing. */
+    /** A line put into or taken out of the chat's memory; the note is made when missing. */
     suspend fun remembered(step: ActionStep): Outcome<Unit, ActionProblem> {
         val path = VaultGuide.MEMORY
         val line = step.text.orEmpty()
@@ -264,8 +264,8 @@ internal class NoteWriter(
     }
 
     /**
-     * A note's text written again as the card shows it (`rewrite_note`), its properties as they are on disk now;
-     * Undo writes the note back as it was.
+     * A note's text written again as the card shows it (`rewrite_note`), its properties as they are on disk now; Undo
+     * writes it back as it was.
      */
     suspend fun rewriteNote(step: ActionStep): Outcome<Unit, ActionProblem> {
         val path = step.notes.firstOrNull()
@@ -329,8 +329,8 @@ internal class NoteWriter(
     }
 
     /**
-     * [rewrite] written only while the note is as it was read, and kept for Undo: one changed meanwhile is left
-     * alone and fails the plan as the note [name] changed, one the disk refused as not written; never said done.
+     * [rewrite] written only while the note is as it was read, and kept for Undo: a note changed meanwhile is left
+     * alone and fails the plan, as does one the disk refused; never reported done.
      */
     private suspend fun rewritten(
         rewrite: NoteRewrite,
@@ -361,8 +361,8 @@ internal class NoteWriter(
     }
 
     /**
-     * Keeps a change already written, so Undo writes it back unless the note changed again; one not written back is
-     * a step of Undo that failed, never counted as done (code review 2026-12-11).
+     * Keeps a change already written, so Undo writes it back unless the note changed again; one not written back is a
+     * failed Undo step, never counted as done.
      */
     private fun record(rewrite: NoteRewrite) {
         journal.changed += rewrite.path

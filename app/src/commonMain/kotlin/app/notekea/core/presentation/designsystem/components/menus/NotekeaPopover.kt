@@ -23,9 +23,8 @@ private const val WIDTH_DP = 340
 private const val PREVIEW_TEXT = "Details"
 
 /**
- * A card of details over the window, by the element it opens from: under it, or above it when the window has no room
- * below (a status bar's), kept inside the window ([DropdownPositionProvider]). A click outside or Esc closes it
- * ([onDismiss]); it takes the keyboard while open.
+ * A popover card by the element it opens from, below it or above when there is no room, kept inside the window; it
+ * takes the keyboard while open.
  */
 @Composable
 fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {

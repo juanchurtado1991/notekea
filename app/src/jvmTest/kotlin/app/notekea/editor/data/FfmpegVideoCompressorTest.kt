@@ -15,8 +15,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The compressor with a stand-in for FFmpeg, a shell script (bug hunt, 2026-11-11): a copy that does not fit or is
- * cancelled is deleted, and a cancelled FFmpeg stops instead of writing on its own. Skipped on Windows, with no shell.
+ * The compressor with a stand-in for FFmpeg, a shell script: a copy that does not fit or is cancelled is deleted, and a
+ * cancelled FFmpeg stops instead of writing on its own. Skipped on Windows, with no shell.
  */
 class FfmpegVideoCompressorTest {
     private val root = Files.createTempDirectory("ffmpeg-compressor")

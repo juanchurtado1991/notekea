@@ -3,9 +3,9 @@ package app.notekea.core.notes.domain.frontmatter
 import app.notekea.core.domain.StringPatterns
 
 /**
- * A frontmatter block (`NoteDocument.header`) cut into its top-level properties: each [Block] is a key's line with the
- * lines under it, and one without a key holds what comes before the first property. [toHeader] writes it back with the
- * same byte order mark and line breaks, so blocks left alone stay byte for byte.
+ * A frontmatter header cut into top-level properties: each [Block] is a key line with the lines under it; a keyless one
+ * holds what precedes the first. [toHeader] keeps byte order mark and line breaks, so untouched blocks stay byte for
+ * byte.
  */
 data class FrontmatterBlocks(
     val blocks: List<Block>,
@@ -19,10 +19,9 @@ data class FrontmatterBlocks(
         return prefix + lines.joinToString(lineBreak) + end
     }
 
-    /** The block of [key], or null. */
     fun blockOf(key: String): Block? = blocks.firstOrNull { it.key == key }
 
-    /** The block of the property [key] names in any case (`Status` from Obsidian for `status`), or null. */
+    /** Matches [key] in any case (`Status` for `status`). */
     fun blockNamed(key: String): Block? = blocks.firstOrNull {
         it.key.equals(key, true)
     }
@@ -32,7 +31,7 @@ data class FrontmatterBlocks(
         val lines: List<String>,
         val key: String?
     ) {
-        /** What follows the key's colon on its first line, trimmed, without a comment after it. */
+        /** After the key's colon on its first line, trimmed, without a trailing comment. */
         val inlineValue: String
             get() = lines
                 .first()
@@ -40,7 +39,6 @@ data class FrontmatterBlocks(
                 .trim()
                 .let { YamlValues.withoutComment(it) }
 
-        /** The lines under the key's line. */
         val continuation: List<String>
             get() = lines.drop(1)
     }
@@ -51,19 +49,16 @@ data class FrontmatterBlocks(
         const val BYTE_ORDER_MARK = "\uFEFF"
         private val TOP_LEVEL_KEY = Regex("^([^\\s#-][^:]*):(\\s|$)")
 
-        /**
-         * Whether [line] opens or closes a frontmatter block: `---` with nothing after it but spaces, as Obsidian
-         * reads it. `NoteDocument` and the metadata reader share it, so task offsets and the body agree.
-         */
+        /** `---` with nothing after it but spaces, as Obsidian reads it. */
         fun isDelimiter(line: String): Boolean = line.trimEnd() == DELIMITER
 
-        /** The header that holds the properties' lines [properties] between its delimiters; empty without them. */
+        /** Empty when [properties] is blank. */
         fun headerOf(properties: String): String =
             if (properties.isBlank()) "" else "$DELIMITER\n$properties\n$DELIMITER\n"
 
         /**
-         * The index of the line that closes the frontmatter [lines] open with (after a byte order mark), by
-         * [isDelimiter]; null when they open with none or it is never closed. `NoteDocument` reads a text alike.
+         * The index of the line closing the frontmatter [lines] open with (after a byte order mark); null when not
+         * opened or never closed.
          */
         fun closingLineOf(lines: List<String>): Int? {
             val isOpened = lines.firstOrNull()?.let {
@@ -75,14 +70,13 @@ data class FrontmatterBlocks(
             return (1 until lines.size).firstOrNull { isDelimiter(lines[it]) }
         }
 
-        /** The byte order mark [header] opens with, or nothing. */
         fun markOf(header: String): String = if (header.startsWith(BYTE_ORDER_MARK)) {
             BYTE_ORDER_MARK
         } else {
             StringPatterns.EMPTY
         }
 
-        /** The blocks of [header], or null when the note has no frontmatter. */
+        /** Null when the note has no frontmatter. */
         fun of(header: String): FrontmatterBlocks? {
             val prefix = markOf(header)
 
@@ -117,7 +111,7 @@ data class FrontmatterBlocks(
             )
         }
 
-        /** The key [line] starts, or null when it is not a property's first line. */
+        /** Null when [line] is not a property's first line. */
         fun keyOf(line: String): String? = TOP_LEVEL_KEY
             .find(line)
             ?.groupValues
@@ -142,9 +136,8 @@ data class FrontmatterBlocks(
         }
 
         /**
-         * [block] with its ending blank and comment lines in a keyless block of their own, so a property set, removed
-         * or merged leaves them. In a block scalar (`|`, `>`) an indented `#` line is text: only lines at the margin
-         * are set apart.
+         * [block] with its trailing blank and comment lines set apart in a keyless block, so a change leaves them. In a
+         * block scalar an indented `#` line is text.
          */
         private fun withTrailingNotesApart(block: Block): List<Block> {
             if (block.key == null) return listOf(block)

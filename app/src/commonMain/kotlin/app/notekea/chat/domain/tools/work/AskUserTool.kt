@@ -8,8 +8,8 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
 /**
- * A question to the person, with the answers to choose from as buttons, in place of a guess: when the request can
- * be read two ways or something it needs is missing. It ends the turn (`docs/agent-loop.md`, step 4).
+ * A question to the person, with answers as buttons, in place of a guess when the request is ambiguous or lacks
+ * something; it ends the turn.
  */
 class AskUserTool : ChatTool {
     override val name = NAME

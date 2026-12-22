@@ -3,7 +3,7 @@ package app.notekea.chat.domain.tools.change
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What a line of the memory must be before it is proposed (`docs/agent-memory.md`, layers 1 and 2). */
+/** What a line of the memory must be before it is proposed. */
 class MemoryCheckTest {
     private val notes = listOf("People/Laura Castro", "Work/Budget 2026", "Home/Budget 2026")
     private val folders = listOf("People", "Work", "Home", "Cocina")

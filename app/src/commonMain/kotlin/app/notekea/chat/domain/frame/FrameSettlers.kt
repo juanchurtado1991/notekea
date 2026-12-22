@@ -3,8 +3,8 @@ package app.notekea.chat.domain.frame
 import app.notekea.core.memory.domain.MemoryLine
 
 /**
- * The steps that settle a set of notes a task's words fit alike, in the order they are tried; the first that names
- * one note settles it (`docs/agent-frame.md`). All are the code's: the model is asked only when none settles it.
+ * The steps that settle a set of notes a task's words fit alike, in the order they are tried; the first that names one
+ * note settles it. All are the code's: the model is asked only when none settles it.
  */
 internal object FrameSettlers {
     /** A step of [ORDER]: the [reason] it gives, and the one note of a set it settles, or null. */

@@ -65,7 +65,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
-/** Markdown highlighting plus the find matches, which are read inside the transformation so they restyle at once. */
+/** Markdown highlighting plus the find matches, read inside the transformation so they restyle at once. */
 @Composable
 private fun rememberHighlighting(
     page: EditorPageState,
@@ -91,9 +91,8 @@ private fun rememberHighlighting(
 }
 
 /**
- * The text field of the editor's list, over the blocks the cursor is in (the window): the note's one text field, which
- * shows only those blocks and takes their place in the list. It stays composed while it is scrolled out of view, so it
- * keeps the keyboard and typing brings it back.
+ * The note's one text field, over the blocks the cursor is in (the window), in their place in the list. It stays
+ * composed while scrolled out of view, so it keeps the keyboard.
  */
 @Composable
 internal fun EditorWindow(
@@ -173,8 +172,8 @@ internal fun EditorWindow(
 }
 
 /**
- * The embedded files and the query blocks of the window's text, drawn under the field, which shows them as written:
- * the cursor's block keeps its pictures and its query's table. They are read here, so typing recomposes only this.
+ * The embedded files and query blocks of the window's text, drawn under the field, which shows them as written. Read
+ * here, so typing recomposes only this.
  */
 @Composable
 internal fun WindowEmbeds(
@@ -196,9 +195,8 @@ internal fun WindowEmbeds(
 }
 
 /**
- * What the field tells a screen reader and the Auto-Test: the note's whole text and the selection's place in it, not
- * only the window the field shows, whose text and offsets change as the cursor moves between blocks. A text set
- * through it replaces the whole note.
+ * Exposes the note's whole text and selection to semantics, not only the window the field shows; a text set through it
+ * replaces the whole note.
  */
 private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier = semantics {
     contentDescription = label
@@ -231,7 +229,7 @@ private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier 
     }
 }
 
-/** Keeps the field's item composed while the list scrolls it out of view, and lets go of its layout when it leaves. */
+/** Keeps the field's item composed while scrolled out of view, and drops its layout when it leaves. */
 @Composable
 private fun KeepComposed(page: EditorPageState) {
     val pinnable = LocalPinnableContainer.current
@@ -248,9 +246,7 @@ private fun KeepComposed(page: EditorPageState) {
     }
 }
 
-/**
- * A click on a drawn block made it the field's: once the field has laid it out, the cursor goes where the click was.
- */
+/** Once the field has laid out a clicked block, moves the cursor where the click was. */
 @Composable
 private fun PlaceClick(page: EditorPageState) {
     val waiting = page.placement

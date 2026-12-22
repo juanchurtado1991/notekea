@@ -1,9 +1,6 @@
 package app.notekea.core.notes.data
 
-/**
- * The part of a settings key that names one vault: its path hashed with 64-bit FNV-1a, in hexadecimal. Computed here
- * so it is the same on every platform and run, and settings of one vault never reach another.
- */
+/** A vault path hashed with 64-bit FNV-1a, in hexadecimal: the same on every platform and run. */
 object VaultKeyHash {
     private const val BYTE_MASK = 0xFFL
     private const val FNV_OFFSET_BASIS = -0x340d631b7bdddcdbL
@@ -17,6 +14,6 @@ object VaultKeyHash {
         }.toULong()
         .toString(HEX_RADIX)
 
-    /** The settings key of [vaultPath]'s own value: `bookmarks.<hash>` for [prefix] `bookmarks.`, then [suffix]. */
+    /** `bookmarks.<hash>` for [prefix] `bookmarks.`, then [suffix]. */
     fun keyOf(prefix: String, vaultPath: String, suffix: String = ""): String = prefix + of(vaultPath) + suffix
 }

@@ -5,9 +5,9 @@ import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.domain.markdown.TableRow
 
 /**
- * A block of the note that is one table and nothing else, so it can be edited by cells: [rows] has the header first
- * (the delimiter row only gives the [alignments]), and the table takes [start] until [end] of the note. [afterStart]
- * is where text can be written under it, if the block has a second blank line.
+ * A block that is one table and nothing else, so it can be edited by cells: [rows] has the header first (the delimiter
+ * row only gives the [alignments]). [afterStart] is where text can be written under it, if the block has a second blank
+ * line.
  */
 class TableText private constructor(
     val start: Int,
@@ -30,8 +30,8 @@ class TableText private constructor(
         private const val PADDING = ' '
 
         /**
-         * The table that [text] is, a block as the editor shows it, [offset] into the note; null unless every line is
-         * a row between pipes with the header's number of cells. An alias pipe in a link (`[[a|b]]`) is not a cell's.
+         * The table that [text], a block [offset] into the note, is; null unless every line is a row between pipes with
+         * the header's cell count. An alias pipe in a link (`[[a|b]]`) does not split a cell.
          */
         fun of(text: CharSequence, offset: Int = 0): TableText? {
             if (!TableRow.opensRow(text)) return null
@@ -90,7 +90,7 @@ class TableText private constructor(
                 (lineStart + it.first)..(lineStart + it.last)
             }
 
-        /** The cell of the [raw] text between two pipes: its text starts after the spaces, and ends before one. */
+        /** The cell of the [raw] text between two pipes, trimmed of the spaces around it. */
         private fun cellOf(text: CharSequence, raw: IntRange, offset: Int): TableCell {
             val rawEnd = raw.last + 1
             val hasPadding = rawEnd > raw.first && text[rawEnd - 1] == PADDING

@@ -10,7 +10,6 @@ internal fun contrastOf(first: Color, second: Color): Float {
     return (lighter + LUMINANCE_FLARE) / (darker + LUMINANCE_FLARE)
 }
 
-/** WCAG AA for body text. */
 internal const val WCAG_AA = 4.5f
 
 private const val LUMINANCE_FLARE = 0.05f

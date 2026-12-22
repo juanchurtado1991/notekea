@@ -2,7 +2,6 @@ package app.notekea.graph.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** A small graph for the previews. */
 internal object GraphPreviewData {
     private const val RADIUS = 11f
     private val AREPAS = RelativePath("Recipes/Arepas.md")

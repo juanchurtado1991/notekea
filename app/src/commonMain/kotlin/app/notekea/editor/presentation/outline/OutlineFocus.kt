@@ -8,8 +8,8 @@ import androidx.compose.ui.focus.FocusRequester
 import app.notekea.core.presentation.requestFocusWhenLaidOut
 
 /**
- * How `Mod+Shift+O` reaches the active pane's outline: each request ([opens] counts them) opens its card at the page's
- * edge, whose list then takes the keyboard from [requester].
+ * How `Mod+Shift+O` reaches the active pane's outline: each request ([opens] counts them) opens its card, whose list
+ * then takes the keyboard from [requester].
  */
 @Stable
 class OutlineFocus {

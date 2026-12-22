@@ -7,7 +7,7 @@ import app.notekea.sync.domain.SyncSettingsStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/** [SyncSettingsStore] on Multiplatform Settings: three keys per vault; the token is never here (`TokenStore`). */
+/** Three keys per vault; the token is never here (`TokenStore`). */
 class SettingsSyncSettingsStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

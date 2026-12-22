@@ -70,9 +70,8 @@ private const val CODE_MIN_HEIGHT_DP = 160
 private const val DIALOG_WIDTH_DP = 560
 
 /**
- * Edits a code block, a query, a link or a video of the note ([draft]) without its Markdown marks: [onSave]
- * gets it as it was left, and [onNotePick] a link whose note is to be looked for. `Mod+Enter` saves from any field,
- * since Enter writes a line in code.
+ * Edits a code block, query, link or video ([draft]) without its Markdown marks: [onSave] gets the result, [onNotePick]
+ * a link whose note is to be looked for. `Mod+Enter` saves, since Enter writes a line in code.
  */
 @Composable
 internal fun PieceDialog(
@@ -162,7 +161,7 @@ private fun titleOf(content: PieceContent, isNewLink: Boolean) = when (content) 
     }
 }
 
-/** [content] ready for the note, a web link's or a video's address made whole; null when that address leads nowhere. */
+/** [content] ready for the note, a web link's or video's address made whole; null when that address leads nowhere. */
 private fun completed(content: PieceContent, opened: PieceContent): PieceContent? {
     if (content is PieceContent.Title) {
         return WebAddress
@@ -182,7 +181,7 @@ private fun completed(content: PieceContent, opened: PieceContent): PieceContent
     return withAddress(link, address)
 }
 
-/** [link] to [address]: what showed its own address shows the new one. */
+/** [link] to [address]: a link that showed its own address shows the new one. */
 private fun withAddress(link: PieceContent.Link, address: String): PieceContent.Link {
     val isAlone = link.text.isNotBlank() && link.text == link.address
 
@@ -284,7 +283,7 @@ private fun PieceFields(
     }
 }
 
-/** The language of a code block, chosen from a menu; one the menu does not offer stays in it, as the note has it. */
+/** A code block's language, chosen from a menu; one the menu does not offer is kept in it. */
 @Composable
 private fun LanguageField(language: String, onChange: (String) -> Unit, modifier: Modifier) {
     val label = stringResource(Res.string.piece_language)

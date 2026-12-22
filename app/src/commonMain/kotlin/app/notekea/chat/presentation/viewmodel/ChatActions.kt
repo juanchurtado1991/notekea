@@ -17,8 +17,8 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.time.Clock
 
 /**
- * The chat's side of actions (3.8, 3.9), for [ChatViewModel]: the card's Do it, Cancel and Undo, and what a request
- * is worked on with.
+ * The chat's side of actions for [ChatViewModel]: the card's Do it, Cancel and Undo, and what a request is worked on
+ * with.
  */
 internal class ChatActions(
     private val vaultPath: String,

@@ -7,8 +7,7 @@ import kotlin.test.assertEquals
 
 /**
  * Two-way cards (`Question:::Answer`) as Obsidian's Spaced Repetition plugin writes them: a card per side, each with
- * its part of the schedule. The code review of 2026-12-11: the answer was read as `:Paris`, the two-part schedule was
- * not read, and an answer added a second comment that broke the card for the plugin.
+ * its part of the schedule, and an answer that adds no second comment.
  */
 class TwoWayCardsTest {
     private val note = RelativePath("Capitals.md")

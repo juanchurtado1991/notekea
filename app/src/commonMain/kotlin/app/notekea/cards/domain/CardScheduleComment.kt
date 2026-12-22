@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.CardLine
  * (`<!--SR:!2026-12-01,3,250!2026-12-02,4,270-->`). A side with no part is new.
  */
 internal object CardScheduleComment {
-    /** One side's schedule. */
     data class Part(
         val due: CalendarDate,
         val interval: Int,

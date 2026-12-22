@@ -1,6 +1,5 @@
 package app.notekea.chat.eval.blind
 
-/** The blind pool's first 25 exams, abogado to food-bank: [BlindPool] holds them in this order. */
 internal object BlindPoolFirst {
     val all = listOf(
         // A solo lawyer in Monterrey.

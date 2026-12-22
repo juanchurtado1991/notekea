@@ -9,8 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A note the chat writes starts with its creation date, as one made by hand (the developer, 2026-12-14: only
- * notes created empty had them); a chart is no note, and a page clipped keeps its own properties.
+ * A note the chat writes starts with its creation date; a chart is no note, and a clipped page keeps its properties.
  */
 class ChatNoteDefaultsTest {
     private val fixture = ChatRunnerFixture(true)

@@ -18,10 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A second new note where the task means one is held once, the first named (suite3 2, batch 13, 2026-12-12: "Meeting:
- * Call with Marta" and "Call with Marta" were both made for one meeting note).
- */
+/** A second new note where the task means one is held once, the first named. */
 class SecondNewNoteTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())

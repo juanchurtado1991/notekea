@@ -5,7 +5,7 @@ import app.notekea.core.domain.markdown.LineMarks
 import org.intellij.markdown.IElementType
 import org.intellij.markdown.ast.ASTNode
 
-/** Every node of [types] in the document [node] is in, in the text's order. */
+/** Every node of [types] in [node]'s document, in text order. */
 internal fun nodesOf(node: ASTNode, types: Set<IElementType>): List<ASTNode> {
     val root = generateSequence(node) { it.parent }.last()
     val found = mutableListOf<ASTNode>()
@@ -20,7 +20,7 @@ internal fun nodesOf(node: ASTNode, types: Set<IElementType>): List<ASTNode> {
     return found
 }
 
-/** How many empty lines of [content], quoted ones too, are right before [node]. */
+/** How many empty lines of [content], quoted ones included, come right before [node]. */
 internal fun blankLinesBefore(node: ASTNode, content: String): Int {
     val lines = content
         .substring(startIndex = 0, endIndex = node.startOffset)

@@ -4,9 +4,9 @@ import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
 
 /**
- * Settings → Chat memory for the open vault ([hasVault]): the switch ([isOn]), asking before web pages are read
- * ([asksBeforePages]), the simple [fields], the [lines] learnt besides them, the [folders] for new notes, Forget
- * everything waiting for its confirmation ([isForgetting]), and whether the last change failed ([hasFailed]).
+ * Settings → Chat memory for the open vault ([hasVault]): the switch ([isOn]), asking before web pages are read, the
+ * simple [fields], the [lines] learnt besides them, the [folders] for new notes, Forget everything awaiting
+ * confirmation ([isForgetting]), and whether the last change failed.
  */
 data class MemorySettingsState(
     val hasVault: Boolean = false,

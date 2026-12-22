@@ -39,11 +39,7 @@ private const val PREVIEW_TITLE = "Cómo hacer arepas"
 private const val PREVIEW_SUBTITLE = "YouTube · 3:10"
 private const val PREVIEW_PLAY = "Play"
 
-/**
- * A video in a note before it plays: a small picture of it ([thumbnail], or the
- * theme's dark surface with a play mark), its [title] and, smaller, where it is from ([subtitle]); a click plays it
- * ([onPlay]), in place or in a window of its own. Nothing is loaded to play until then.
- */
+/** A video in a note before it plays; nothing is loaded until [onPlay]. Without a [thumbnail] it shows a play mark. */
 @Composable
 fun NotekeaVideoCard(
     title: String,

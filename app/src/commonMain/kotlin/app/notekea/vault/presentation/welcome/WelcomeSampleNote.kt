@@ -38,8 +38,8 @@ private const val BULLET = "•  "
 private const val PREVIEW_WIDTH_DP = 360
 
 /**
- * A note as Notekea shows it, in the note's own type, and the chat answering from it: what the app is, at a glance,
- * while there is no recent vault. Screen readers hear only what it is, not a note that is not there.
+ * A sample note and the chat answering from it, showing what the app is while there is no recent vault; screen readers
+ * hear only what it is.
  */
 @Composable
 internal fun WelcomeSampleNote(modifier: Modifier = Modifier) {

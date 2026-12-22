@@ -12,8 +12,8 @@ import app.notekea.core.notes.domain.RelativePath
 // its source, and is still written from it.
 
 /**
- * A note written from the template the task asks for, and from no note the task names nor text it gives, is made from
- * that template, as "New note from template" does: its properties, date and headings, filled by the app.
+ * A note written from the template the task asks for, and from no named note or given text, is made from that template
+ * as "New note from template" does.
  */
 internal object TemplateNote {
     /** [step] made from its template when it writes from one the task asks for ([isAsked]); as it is otherwise. */
@@ -91,8 +91,8 @@ internal object TemplateNote {
     }
 
     /**
-     * [changes], the proposal at the turn's end, with each note from a template dated the day the date tool read
-     * this turn from the person's own words, when that is one day, not today and no task's due date.
+     * [changes] with each note from a template dated the one day the date tool read this turn from the person's words,
+     * when it is not today and no task's due date.
      */
     fun dated(changes: List<PlannedStep>, context: ToolContext): List<PlannedStep> {
         val due = changes

@@ -31,7 +31,7 @@ private const val OUTLINE_SHOWN = "Arepas guide"
 private const val NARROW_WIDTH = 900
 private const val NARROW_HEIGHT = 800
 
-/** The cases of 1.9, the outline beside the note and the side panel (`MVP_SMOKE_TEST.md`). */
+/** The outline cases: the outline beside the note and the side panel. */
 fun SuiteBuilder.outlineCases() {
     outlineLists()
     outlineClick()

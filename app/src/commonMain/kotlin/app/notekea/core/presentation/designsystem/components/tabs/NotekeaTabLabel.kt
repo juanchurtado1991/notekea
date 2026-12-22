@@ -33,10 +33,7 @@ private const val PREVIEW_KEY = "a"
 private const val PREVIEW_LABEL = "Pricing ideas"
 private const val UNSAVED_DOT_DP = 8
 
-/**
- * The tab's icon (primary in the active pane's selected tab), its label cut with an ellipsis when long (semibold when
- * selected), and its close button or unsaved dot.
- */
+/** A tab's icon, label (ellipsized when long) and its close button or unsaved dot. */
 @Composable
 internal fun NotekeaTabLabel(
     tab: NotekeaTabStripItem,
@@ -89,8 +86,8 @@ internal fun NotekeaTabLabel(
 }
 
 /**
- * The tab's close button, seen on the selected or hovered tab and kept in place otherwise; a tab with unsaved changes
- * shows a dot in the brand's blue there instead, as VS Code does, until the pointer is on it.
+ * The tab's close button, shown on the selected or hovered tab and keeping its room otherwise; an unsaved tab shows a
+ * dot there until hovered.
  */
 @Composable
 private fun CloseOrDot(

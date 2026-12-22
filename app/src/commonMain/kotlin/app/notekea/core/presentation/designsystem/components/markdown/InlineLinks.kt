@@ -8,13 +8,13 @@ import org.intellij.markdown.ast.findChildOfType
 import org.intellij.markdown.ast.getTextInNode
 
 /**
- * A Markdown link to `inline:<id>` is not a link: it stands for the inline content `<id>` the caller draws there (a
- * chat answer's citation chips), its text what a copy of the answer keeps.
+ * A Markdown link to `inline:<id>` stands for inline content `<id>` the caller draws there; its text is what a copy
+ * keeps.
  */
 object InlineLinks {
     const val PREFIX = "inline:"
 
-    /** The Markdown that draws the inline content [id], reading [text] where it cannot be drawn. */
+    /** The Markdown for inline content [id], with [text] where it cannot be drawn. */
     fun of(id: String, text: String): String = "[$text]($PREFIX$id)"
 
     /** Appends the inline content [child] stands for; false for any other node, which is then drawn as usual. */

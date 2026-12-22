@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Blind Vet Clinic requests that must be asked back, and traps whose words settle them. */
+/** Requests that must be asked back, then traps whose words settle them. */
 internal object BlindVetClinicAsks {
     val all = listOf(
         ask(

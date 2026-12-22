@@ -39,8 +39,7 @@ import app.notekea.resources.properties_status_new
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The status as a pill in its color; a click lists the person's [statuses] to pick one and
- * "Add status…", which asks a new one's name in place: it joins the statuses and becomes this one.
+ * The status as a colored pill; a click lists the user's [statuses] and "Add status…", which asks a new name in place.
  */
 @Composable
 internal fun StatusValue(
@@ -112,7 +111,7 @@ internal fun StatusValue(
     }
 }
 
-/** The name of a new status, focused at once: Enter or leaving it gives what was typed, Esc nothing. */
+/** The name of a new status, focused at once: Enter or leaving gives what was typed, Esc nothing. */
 @Composable
 private fun NewStatusField(onDone: (String) -> Unit) {
     val focus = remember { FocusRequester() }

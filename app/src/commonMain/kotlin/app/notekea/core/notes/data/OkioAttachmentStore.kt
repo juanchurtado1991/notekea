@@ -13,8 +13,8 @@ import okio.Path
 import okio.Path.Companion.toPath
 
 /**
- * [AttachmentStore] on Okio. New files are written with `mustCreate`, so a file that appears meanwhile is never
- * overwritten; their folders are created first. Listing skips hidden folders and files, as the vault tree does.
+ * New files are written with `mustCreate`, so one that appears meanwhile is never overwritten. Listing skips hidden
+ * folders and files.
  */
 class OkioAttachmentStore(
     private val fileSystem: FileSystem,
@@ -131,7 +131,7 @@ class OkioAttachmentStore(
         path: RelativePath
     ): String = resolve(vaultPath, path).toString()
 
-    /** Creates [path]'s folders, then the file, written by [writeFile]; a path in use is [NotesError.NameTaken]. */
+    /** Creates [path]'s folders, then the file; a path in use is [NotesError.NameTaken]. */
     private suspend fun create(
         vaultPath: String,
         path: RelativePath,
@@ -162,10 +162,7 @@ class OkioAttachmentStore(
         }
     }
 
-    /**
-     * What was written before it failed is no file to keep: half a picture, and its name taken for good. This call
-     * created [target], so nothing of the person's is removed.
-     */
+    /** This call created [target], so removing a half-written file removes nothing of the person's. */
     private fun removeHalfWritten(target: Path) {
         try {
             fileSystem.delete(target, false)

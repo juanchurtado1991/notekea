@@ -17,7 +17,7 @@ private const val CHECKLIST = "- [ ] Buy corn flour\n- [ ] Buy fresh cheese\n- [
 private const val TIP = "> [!tip] Tip\n> Use a pan"
 private const val TYPED_CODE = "val hello = \"World\" -> x // != y"
 
-/** The cases of 1.17 about More's formats, lists and code (`MVP_SMOKE_TEST.md`). */
+/** The formatting cases about More's formats, lists and code. */
 internal fun SuiteBuilder.formattingMoreCases() {
     callouts()
     tableCodeDividerQuote()

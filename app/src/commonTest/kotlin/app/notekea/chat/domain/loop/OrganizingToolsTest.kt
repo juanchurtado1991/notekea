@@ -6,10 +6,7 @@ import app.notekea.chat.domain.understand.WorkKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The user suite of 2026-12-09: "ordena mejor mi receta de pancakes" and "dame una idea de cena", routed as
- * organizing, could only write a new note. Organizing also writes a note again and answers.
- */
+/** Organizing can also rewrite a note and answer, not only write a new note. */
 class OrganizingToolsTest {
     @Test
     fun `organizing writes a note again and answers`() {

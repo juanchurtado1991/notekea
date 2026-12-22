@@ -19,8 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Mentions that could be links (PR D), with the model tests as it reads the vaults as committed: the dev vaults' wiki
- * links written back as words are looked for again; a suggestion not among them may still be right. See [REPORT].
+ * Mentions that could be links, on the vaults as committed: the dev vaults' wiki links written back as words are looked
+ * for again; a suggestion not among them may still be right. See [REPORT].
  */
 class MentionSuggestionEvalRealModelTest {
     private val links = JetBrainsMarkdownLinkFinder()

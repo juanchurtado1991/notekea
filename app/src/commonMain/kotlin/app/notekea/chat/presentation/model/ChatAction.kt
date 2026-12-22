@@ -6,9 +6,8 @@ import app.notekea.chat.domain.actions.DonePlan
 import app.notekea.chat.domain.actions.FoundNotes
 
 /**
- * What the chat did, or proposes, for a request that is not a question (3.8, 3.9): the tables it [found], the steps it
- * [shown] at once, the [steps] on the card, those the person [left] out of it (unchecked, by index) and, once done,
- * what was [done]; or the [problem] that stopped it.
+ * What the chat did or proposes for a request that is not a question: the tables it [found], the steps [shown] at once,
+ * the [steps] on the card, those the person [left] out (by index), what was [done], or the [problem] that stopped it.
  */
 data class ChatAction(
     val status: ActionStatus,
@@ -20,8 +19,8 @@ data class ChatAction(
     val left: Set<Int> = emptySet()
 ) {
     /**
-     * A request that only showed a note ("abre la nota de Python") leaves nothing to go on with: the next message is
-     * its own. A change made still may be ("sapiens también" after the five-star books were moved).
+     * A request that only showed a note leaves nothing to continue, so the next message is its own; a change made still
+     * may be continued.
      */
     val isOver: Boolean get() = shown.isNotEmpty()
 

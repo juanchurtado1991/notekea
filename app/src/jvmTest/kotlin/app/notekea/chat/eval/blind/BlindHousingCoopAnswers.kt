@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions answered (or honestly not answered) from the Blind Housing Coop vault. */
+/** Questions on the vault, some of which the notes do not answer. */
 internal object BlindHousingCoopAnswers {
     val all = listOf(
         answer(

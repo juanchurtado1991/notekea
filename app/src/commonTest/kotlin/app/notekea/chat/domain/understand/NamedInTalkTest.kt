@@ -4,10 +4,7 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "pensandolo bien dune es un 4" was talk, and told as done with nothing changed (practice, 2026-12-18). Step 9 of the
- * review of 2026-12-19: what tells it from thanks is the change the request was read to ask, not a figure it writes.
- */
+/** What tells talk from a change is the change the request was read to ask, not a figure it writes. */
 class NamedInTalkTest {
     private val notes = listOf(
         entry("Books/Dune.md"),

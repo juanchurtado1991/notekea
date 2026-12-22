@@ -3,10 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.core.web.domain.WebHost
 
-/**
- * A web page a turn read, by its [address], with the [text] read: a note written from it is written from that
- * text and cites the page by its address.
- */
+/** A web page a turn read, with the [text] read; a note written from it cites the page by its [address]. */
 data class ReadPage(
     val address: String,
     val text: String

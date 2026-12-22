@@ -8,8 +8,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A new note's title written with its folder ("Diary/2026-11-11") as the title and the folder it says: a "/" is left
- * out of a file's name, so the note would be created as "Diary2026-11-11" and no later step would find it.
+ * Splits a new note's title written with its folder ("Diary/2026-11-11") into title and folder: a "/" is dropped from a
+ * file name, so no later step would find the note.
  */
 internal object NewNoteTitle {
     private val TITLED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)

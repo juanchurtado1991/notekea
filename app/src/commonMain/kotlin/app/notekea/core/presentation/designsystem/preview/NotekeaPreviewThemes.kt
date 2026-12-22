@@ -11,9 +11,8 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 
 /**
- * Wraps a `@Preview` so the content renders in the light theme above the dark one (stacked, because Android Studio
- * limits the preview width but not its height). It sets the theme explicitly instead of relying on
- * `@PreviewLightDark`, whose system dark mode does not reach desktop previews.
+ * Renders a `@Preview` in the light theme above the dark one (stacked, as Android Studio limits preview width), setting
+ * the theme explicitly because `@PreviewLightDark` does not reach desktop previews.
  */
 @Composable
 fun NotekeaPreviewThemes(content: @Composable () -> Unit) {

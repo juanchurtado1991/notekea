@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.tools.change
 
 /**
- * A change's text as the proposal lists it to the model, cut at a word and said to be cut: cut mid-word ("trim ba"),
- * a model takes it for its own text cut off and appends the rest, fragment by fragment.
+ * A change's text as the proposal lists it to the model, cut at a word and marked as cut; cut mid-word, a model appends
+ * the rest piece by piece.
  */
 internal object ShownText {
     /** [text] whole when it fits [max], else its words that fit and how long it is in all. */

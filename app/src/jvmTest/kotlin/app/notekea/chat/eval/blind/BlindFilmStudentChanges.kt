@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Film Student notes. */
 internal object BlindFilmStudentChanges {
     val all = listOf(
         change(

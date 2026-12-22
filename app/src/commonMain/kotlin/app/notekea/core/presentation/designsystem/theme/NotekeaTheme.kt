@@ -17,9 +17,8 @@ import app.notekea.core.appearance.domain.ThemeMode
 val LocalNotekeaCodeTextStyle = staticCompositionLocalOf { TextStyle.Default }
 
 /**
- * Root theme of the app: the color [theme] chosen in Settings → Appearance ([LocalAppearance]) in light or dark as its
- * mode says (System follows the system's setting, [LocalSystemDarkTheme] where Compose cannot read it), bundled
- * typography, 6 dp control and 10 dp card corners. Every screen and the component gallery render inside it.
+ * Root theme of the app: the [theme] chosen in Settings in light or dark as its mode says, bundled typography and the
+ * app's corner radii.
  */
 @Composable
 fun NotekeaTheme(
@@ -54,7 +53,6 @@ fun NotekeaTheme(
     }
 }
 
-/** Whether [mode] draws the app dark: always or never, or as the system is set. */
 @Composable
 private fun isDark(mode: ThemeMode): Boolean = when (mode) {
     ThemeMode.SYSTEM -> LocalSystemDarkTheme.current ?: isSystemInDarkTheme()

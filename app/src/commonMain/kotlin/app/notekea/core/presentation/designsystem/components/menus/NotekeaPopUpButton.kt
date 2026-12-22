@@ -38,11 +38,7 @@ private const val ARROW_RADIUS_DP = 4
 private const val PREVIEW_CHOICE = "Español"
 private const val PREVIEW_LABEL = "Language"
 
-/**
- * A setting with a few choices, as a macOS pop-up button: the current [choice] with its double arrow; a click opens the
- * [choices] under it, the current one checked, so the button stays in sight. [label] names the setting for screen
- * readers.
- */
+/** A macOS-style pop-up button; its menu opens under it, so the button stays in sight. */
 @Composable
 fun NotekeaPopUpButton(
     choice: String,
@@ -101,7 +97,6 @@ fun NotekeaPopUpButton(
     }
 }
 
-/** macOS's pop-up arrows: a double chevron on a small square in the theme's color (redesign 5A). */
 @Composable
 private fun PopUpArrows() {
     Box(

@@ -61,9 +61,8 @@ private const val SCRIM_ALPHA = 0.32f
 private const val SHADOW_DP = 8
 
 /**
- * A command palette over the whole window (the quick switcher): a dimmed backdrop that closes it when clicked, and a
- * card with an optional [header], a search field and the results ([content]). The keyboard never leaves the field: Up
- * and Down call [onMove] with -1 or 1, Enter confirms, Esc closes and Tab calls [onTab].
+ * A command palette over the whole window: a dimmed backdrop that closes it, and a card with a search field and
+ * results. The keyboard never leaves the field: Up and Down call [onMove] with -1 or 1.
  */
 @Composable
 fun NotekeaPalette(
@@ -109,7 +108,6 @@ fun NotekeaPalette(
     }
 }
 
-/** The dimmed window behind the palette; clicking it closes the palette, as clicking outside a menu does. */
 @Composable
 private fun Scrim(onDismiss: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -153,7 +151,7 @@ private fun PaletteCard(modifier: Modifier, content: @Composable ColumnScope.() 
     }
 }
 
-/** The search field; text given from outside (a `#tag` to search, the text to tag) puts the cursor after it. */
+/** The search field; text set from outside puts the cursor after it. */
 @Composable
 private fun PaletteField(
     query: String,
@@ -275,6 +273,5 @@ private fun NotekeaPalettePreview() {
     }
 }
 
-/** The query's type: the interface's, a size up (`bodyLarge` is the note's reading type, in the serif). */
 @Composable
 private fun paletteTextStyle(): TextStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal)

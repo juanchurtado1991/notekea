@@ -6,8 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Where a docs page's section comes from (the developer's choice of 2026-11-11, tried on Traceloop, Node.js, Rust,
- * Android, Kotlin, CNN and WCK): llms.txt first, then sitemap.xml, then the page's links; news is never a section.
+ * Where a docs page's section comes from: llms.txt, then sitemap.xml, then the page's links; news is never a section.
  */
 class SectionSourcesTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->

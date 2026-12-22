@@ -19,7 +19,6 @@ import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** The cases of 1.1, platform conventions (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.platformCases() {
     quitShortcut()
     quitSavesTheNote()

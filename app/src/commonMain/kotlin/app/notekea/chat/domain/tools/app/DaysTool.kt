@@ -9,9 +9,8 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.time.CalendarDate
 
 /**
- * The days from one day to another, counted by the app (`docs/agent-loop.md`, "Figures and topics"): "how many days
- * until the trip", "how long was I off running". Each day is a date as the notes write it (2026-12-06) or a phrase
- * [DatePhrases] reads (today, next Friday). `calculate` could not count them, and the model counted them wrong.
+ * The days between two days, counted by the app; each is a date as the notes write it (2026-12-06) or a phrase
+ * [DatePhrases] reads.
  */
 class DaysTool : ChatTool {
     override val name = NAME

@@ -10,14 +10,14 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 
 /**
- * The window's [FocusVisibility], given by its root and read by every [focusBorder]. None outside a window: a default
- * one would be shared by every composition, and a click in one would hide the focus rings of all the others.
+ * Provided by the window root. Null outside a window: a shared default would let a click in one composition hide every
+ * other's focus rings.
  */
 val LocalFocusVisibility = staticCompositionLocalOf<FocusVisibility?> { null }
 
 /**
- * Follows the keys and clicks inside this content into [visibility]: put on a window's root, a dialog's and a menu's,
- * each a root of its own; none (outside a window) follows nothing.
+ * Feeds this content's keys and clicks into [visibility]: on a window's, a dialog's and a menu's root; null follows
+ * nothing.
  */
 fun Modifier.followsFocusInput(visibility: FocusVisibility?): Modifier {
     if (visibility == null) return this

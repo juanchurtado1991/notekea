@@ -10,7 +10,7 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 
-/** A vault for the suggestions' tests: its notes from their texts, on a Saturday, 2026-12-05. */
+/** A vault for the suggestions' tests: its notes from their texts, on a Saturday. */
 object SuggestionFixtures {
     val TODAY = CalendarDate(2026, 12, 5)
 

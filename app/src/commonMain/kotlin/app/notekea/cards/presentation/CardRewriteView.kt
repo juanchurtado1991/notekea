@@ -27,8 +27,8 @@ import app.notekea.resources.study_use_new
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * In the sentence's box of a hard card (plan step 4): the offer to write it anew, then the new wording beside the
- * card shown, to use or to drop; nothing changes in the note until the new one is chosen.
+ * In a hard card's sentence box: the offer to write it anew, then the new wording to use or drop; the note waits for
+ * the choice.
  */
 @Composable
 internal fun CardRewrite(

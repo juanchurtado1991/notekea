@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Familia notes, each clear from its words. */
 internal object BlindFamiliaChanges {
     val all = listOf(
         change(

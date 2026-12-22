@@ -25,8 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The chat's smoke of 2026-11-11: "how do I create a note?" is explained with the real shortcut and never creates a
- * note, "what is in my notes?" describes the vault, and "en español" says the last reply again.
+ * "How do I create a note?" is explained, never done; "what is in my notes?" describes the vault; "en español" repeats.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHelpTest : ViewModelTestBase() {

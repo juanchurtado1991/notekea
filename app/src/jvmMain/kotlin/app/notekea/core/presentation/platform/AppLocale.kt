@@ -4,7 +4,7 @@ import app.notekea.core.preferences.domain.AppLanguage
 import java.util.Locale
 
 /**
- * The language Notekea's own words are read in (5.2): the JVM's default locale, which Compose's resources read. The
+ * The language Notekea's own words are read in: the JVM's default locale, which Compose's resources read. The
  * computer's own locale is kept from startup, so [AppLanguage.SYSTEM] goes back to it.
  */
 object AppLocale {

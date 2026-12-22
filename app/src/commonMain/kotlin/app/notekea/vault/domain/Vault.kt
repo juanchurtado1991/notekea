@@ -1,6 +1,6 @@
 package app.notekea.vault.domain
 
-/** A folder of Markdown notes. [name] is the folder's last path segment, shown to users instead of the full path. */
+/** [name] is the folder's last path segment, shown instead of the full path. */
 data class Vault(
     val path: String,
     val name: String

@@ -12,8 +12,7 @@ private const val FILM = "Film.mp4"
 private const val FILM_BYTES = 101L * 1024 * 1024
 
 /**
- * A file over 100 MB in a vault that syncs (the code review of 2026-11-22): it is left out of the repository, stays in
- * the vault, and a dialog names it.
+ * A file over 100 MB in a vault that syncs is left out of the repository, stays in the vault, and a dialog names it.
  */
 internal fun SuiteBuilder.largeFileCases() {
     automated(

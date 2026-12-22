@@ -19,9 +19,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /**
- * Keeps the search index of the vault at [vaultPath] up to date while it is open: every change of its notes starts a
- * run ([IndexVaultUseCase]) a moment later, stopping the one before, which resumes where it was. An index another
- * Notekea holds is tried again later. Rebuild index forgets it and reads every note again.
+ * Keeps the index of the vault at [vaultPath] up to date while open: every notes change starts a run a moment later,
+ * stopping the previous one, which resumes where it was. An index another Notekea holds is retried later.
  */
 class SearchIndexViewModel(
     private val vaultPath: String,
@@ -63,7 +62,7 @@ class SearchIndexViewModel(
         }
     }
 
-    /** Opens or closes the details, telling how long ago the last run was when they open. */
+    /** Opens or closes the details, refreshing how long ago the last run was when they open. */
     private fun toggleDetails() {
         val lastRun = lastRunAt?.let { describeElapsedTime(it) }
 
@@ -75,7 +74,7 @@ class SearchIndexViewModel(
         }
     }
 
-    /** Stops the current run and starts another [after] a moment, so a burst of changes starts one run. */
+    /** Stops the current run and starts another [after] a delay, so a burst of changes starts one run. */
     private fun start(after: Duration) {
         val current = notes ?: return
 
@@ -141,8 +140,8 @@ class SearchIndexViewModel(
     }
 
     /**
-     * About how long the run has left, at the pace of the notes it has done so far (those [doneBefore] it were
-     * indexed by an earlier run); null before its first one.
+     * About how long the run has left, at the pace of the notes it did itself ([doneBefore] came from an earlier run);
+     * null before its first one.
      */
     private fun remaining(progress: IndexProgress, doneBefore: Int, since: Instant): Duration? {
         val doneNow = progress.done - doneBefore
@@ -167,9 +166,8 @@ class SearchIndexViewModel(
     }
 
     /**
-     * Forgets what the index holds, whether it could be emptied. The state goes first and nothing stops the two
-     * halfway: notes the index still holds are only replaced by the next run, but a state left saying "done" over an
-     * empty index would keep them out of it for good, so the index is not emptied unless the state was.
+     * Forgets what the index holds, returning whether it could. The state goes first and nothing stops halfway: a state
+     * saying "done" over an empty index would keep notes out of it for good.
      */
     private suspend fun forgetIndex(): Boolean = withContext(NonCancellable) {
         isRebuildAsked = false

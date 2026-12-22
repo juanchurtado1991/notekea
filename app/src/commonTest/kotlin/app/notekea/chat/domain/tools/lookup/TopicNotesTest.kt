@@ -12,10 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite 2 and held-out 20 (2026-12-16): the Meeting template, read, told the 12B to read the other meetings too, and
- * the new note for Marta took their decisions and tasks.
- */
+/** A template of headings and empty bullets points the turn to no other note. */
 class TopicNotesTest {
     private val store = FakeNoteContentStore()
 

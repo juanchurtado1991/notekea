@@ -30,8 +30,7 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.view.LocalQueryBlock
 
 /**
- * The note rendered: its Markdown, with wiki links and tags as links and its embedded files in their place
- * ([AttachmentBlock]); each heading starts a piece. A block of the editor starts [textStart] into the note; with
+ * The note rendered, with wiki links and tags as links and embedded files in place; each heading starts a piece. With
  * [isSelectable] off a click is the editor's, and with [isTextShown] off only files and query blocks are drawn.
  */
 @Composable
@@ -127,9 +126,8 @@ fun ReadingView(
 }
 
 /**
- * What a click on a task's checkbox of [segment] does: the task is toggled where it is in the note, the segment's
- * text starting [textStart] characters into it. The renderer counts the checkboxes it draws; when the text holds
- * another number of tasks (a task in indented code), which one was clicked is not known and nothing is toggled.
+ * Toggles the clicked task where it is in the note. The renderer counts the checkboxes it draws; when the text holds
+ * another number of tasks (a task in indented code), the clicked one is unknown and nothing is toggled.
  */
 internal fun taskClicks(
     segment: ReadingSegment.Markdown,
@@ -147,8 +145,8 @@ internal fun taskClicks(
 }
 
 /**
- * The links of [segment] a button edits: those to a note or an address, each found in the note by its place among them,
- * as [taskClicks] finds a task. A tag, a file in a line and a link to a heading of the same note are edited as text.
+ * The links of [segment] a button edits: those to a note or an address, found by their place among them, as
+ * [taskClicks] finds a task. Tags, inline files and links to a heading of the same note are edited as text.
  */
 private fun linkEdits(
     segment: ReadingSegment.Markdown,
@@ -192,7 +190,7 @@ private fun linkEdits(
     )
 }
 
-/** A query block as [LocalQueryBlock] draws it, or the code it is without one. */
+/** A query block as [LocalQueryBlock] draws it, or its code without one. */
 @Composable
 private fun QuerySegment(segment: ReadingSegment.Query) {
     val block = LocalQueryBlock.current
@@ -205,8 +203,8 @@ private fun QuerySegment(segment: ReadingSegment.Query) {
 }
 
 /**
- * An image inside a paragraph or a table cell, drawn from the picture already read for its embed, at the width the
- * note asks for or its own (one image pixel per dp), never wider than [MAX_INLINE_WIDTH_DP]; null when it is not ready.
+ * An image inside a paragraph or table cell, from the picture already read for its embed, at the note's width or its
+ * own, at most [MAX_INLINE_WIDTH_DP]; null when not ready.
  */
 private fun inlineImage(
     address: String,

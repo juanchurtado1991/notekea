@@ -47,9 +47,8 @@ private const val PREVIEW_HEIGHT_DP = 520
 private const val PREVIEW_WIDTH_DP = 760
 
 /**
- * The note editor: the questions that need an answer on top (outside change, deleted note, failed save), then the
- * note's folder, its title, which renames it, the body, centred at a readable width beside its outline, and a [footer].
- * Leaving the text saves at once. Files dropped anywhere on the editor are attached at the cursor.
+ * The note editor: banners on top, then the note's folder, its title (which renames it) and the body beside its
+ * outline. Leaving the text saves at once; dropped files are attached at the cursor.
  */
 @Composable
 fun EditorContent(
@@ -155,7 +154,6 @@ fun EditorContent(
     }
 }
 
-/** What stays above the page while it scrolls: the questions that need an answer, and the find bar. */
 @Composable
 private fun EditorTop(
     state: EditorState,
@@ -167,8 +165,8 @@ private fun EditorTop(
 }
 
 /**
- * [onIntent], with a link clicked while `Mod` was held ([pressed]) opening behind the current tab:
- * the Markdown renderer only says which link was clicked, not how.
+ * [onIntent], with a link clicked while `Mod` is held ([pressed]) opening behind the current tab: the Markdown renderer
+ * does not say how a link was clicked.
  */
 private fun withModClicks(
     pressed: PressedModifiers,

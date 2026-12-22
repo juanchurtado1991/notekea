@@ -3,10 +3,7 @@ package app.notekea.settings.presentation.properties
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 
-/**
- * Settings → Properties: a property new notes start with turned on or off, the value it starts at, a status or a
- * custom property added or removed, the status new notes start at.
- */
+/** Settings → Properties: what new notes start with, the statuses, and custom properties. */
 sealed interface PropertySettingsIntent {
     data class OnNewNoteToggle(val property: KnownProperty) : PropertySettingsIntent
 
@@ -20,7 +17,7 @@ sealed interface PropertySettingsIntent {
     /** The status a new status property starts at. */
     data class OnStatusDefault(val status: String) : PropertySettingsIntent
 
-    /** A custom property made: [name], of [type]; nothing when the name is not one a property can have, or taken. */
+    /** A custom property made: [name], of [type]; nothing when the name is invalid or taken. */
     data class OnCustomAdd(
         val name: String,
         val type: PropertyType

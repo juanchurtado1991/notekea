@@ -1,12 +1,12 @@
 package app.notekea.chat.domain.writing
 
 /**
- * The text a request gives a new note, written as the person wrote it by the code, never by the model: the lines under
- * the request's first one ("crea una nota con:\nTríptico\nMembrete…"). What it dictates on that line is put under it as
- * the turn starts (`DictatedText`); a colon names no text otherwise ("Reunión: martes").
+ * The text a request gives a new note, written by code as the person wrote it, never by the model: the lines under the
+ * request's first one. Text dictated on that line is moved under it first (`DictatedText`); a colon names no text
+ * otherwise ("Reunión: martes").
  */
 object PastedText {
-    /** Where an answer to a question back is written after the request it answers (`ChatEntry.taskAnswered`). */
+    /** Separates a request from the answer to its question back. */
     const val ASKED_BACK = "\n\nAsked back: "
 
     /** Where a message that only goes on with the request before it is written after that request. */
@@ -29,9 +29,8 @@ object PastedText {
     const val ANSWERS = "\nThe person answers: "
 
     /**
-     * The person's own words in [request]: its first paragraph, the messages going on with it, and their answers to
-     * questions back. A file attached or a text pasted comes after a blank line, and a name only it holds (the file's
-     * title) is not one the person gave; nor one only the question back holds, which the model wrote.
+     * The person's own words in [request]: its first paragraph, the messages continuing it and their answers to
+     * questions back; not an attached file or pasted text, nor a question back's wording.
      */
     fun wordsOf(request: String): String {
         val parts = request.split(ASKED_BACK)

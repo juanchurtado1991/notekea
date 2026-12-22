@@ -4,9 +4,8 @@ import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 
 /**
- * Turns the rules of `ARCHITECTURE.md` into failing tests, so layer boundaries and naming conventions hold no matter
- * who (or which AI agent) writes the code. Layer rules run on production code; file-structure rules run on all the
- * code of every module, tests included. Rules pass while a category is empty.
+ * Turns the rules of `ARCHITECTURE.md` into failing tests. Layer rules run on production code; file-structure rules run
+ * on all the code of every module, tests included. Rules pass while a category is empty.
  */
 abstract class ArchitectureTestBase {
     protected val allCodeScope = Konsist.scopeFromModule(moduleName = MODULE_NAME) +

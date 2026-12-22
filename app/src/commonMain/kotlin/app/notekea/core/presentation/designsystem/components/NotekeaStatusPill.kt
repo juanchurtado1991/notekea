@@ -25,7 +25,6 @@ private const val DOT_DP = 6
 private const val PILL_VERTICAL_DP = 2
 private val PREVIEW_STATUSES = listOf("TODO", "IN PROGRESS", "DONE", "BLOCKED")
 
-/** A status as a pill: a dot and its name in [color], on a faint fill of it. */
 @Composable
 fun NotekeaStatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
     Row(

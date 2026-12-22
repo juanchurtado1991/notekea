@@ -18,8 +18,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /**
- * How full the chat's memory is ([usage], from 0 to 1), as Claude Code's context ring: it fills as the chat goes on
- * and empties when the chat compacts itself; the tooltip says the share, or that it is compacting.
+ * How full the chat's memory is ([usage], 0 to 1), as a ring that empties when the chat compacts; the tooltip says the
+ * share, or that it is compacting.
  */
 @Composable
 internal fun ChatMemoryRing(usage: Float, isCompacting: Boolean, modifier: Modifier = Modifier) {

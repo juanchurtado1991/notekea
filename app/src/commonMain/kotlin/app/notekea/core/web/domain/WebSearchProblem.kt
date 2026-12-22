@@ -1,6 +1,6 @@
 package app.notekea.core.web.domain
 
-/** Why a web search gave nothing: offline, blocked or refused by the provider, or no results. */
+/** Why a web search gave nothing. */
 enum class WebSearchProblem {
     OFFLINE,
     BLOCKED,

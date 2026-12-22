@@ -11,7 +11,7 @@ import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.TreeSort
 import kotlin.time.Instant
 
-/** A believable vault for the sidebar previews: the shape of the `Personal Notes` smoke vault. */
+/** A believable vault for the sidebar previews. */
 internal object TreePreviewData {
     const val VAULT_NAME = "Personal Notes"
     const val VAULT_PATH = "/home/ana/Notes"

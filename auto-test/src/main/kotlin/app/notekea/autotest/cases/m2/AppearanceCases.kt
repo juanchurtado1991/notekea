@@ -18,7 +18,7 @@ private const val OPEN_APPEARANCE =
 private const val THEME = "Forest"
 private const val SELECTED_MILLIS = 10_000L
 
-/** The cases of 2.12, color themes (`MVP_SMOKE_TEST.md`): Settings → Appearance's mode and themes. */
+/** The color theme cases: Settings → Appearance's mode and themes. */
 fun SuiteBuilder.appearanceCases() {
     keptChoice()
     startingChoice()

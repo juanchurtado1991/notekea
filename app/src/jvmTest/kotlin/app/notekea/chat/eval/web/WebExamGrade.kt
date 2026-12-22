@@ -9,9 +9,9 @@ import app.notekea.chat.eval.web.WebExamCase.Kind
 import app.notekea.core.domain.figures.FigureValues
 
 /**
- * The grade of a web exam's task (`docs/eval.md`, "Web exams"): it ends as the task says, holds every `holds` (a
- * `WHERE_TO_BUY` answer any one shop of them) and none of `lacks`, and searches nothing when the notes answer. A
- * figure is held by its value ("191,99 €" by "€191.99", "3 h 00 min" by "3:00"), the rest as [FairText] holds it.
+ * A task passes when it ends as it says, holds every `holds` (a `WHERE_TO_BUY` answer any one shop of them) and none of
+ * `lacks`, and searches nothing when the notes answer. A figure is held by its value ("191,99 €" by "€191.99"), the
+ * rest as [FairText] holds it.
  */
 internal object WebExamGrade {
     /** What is wrong with the task's [steps], every step of every turn, or null when it is right. */

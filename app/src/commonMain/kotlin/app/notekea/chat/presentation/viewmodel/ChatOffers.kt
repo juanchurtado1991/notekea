@@ -4,8 +4,8 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 
 /**
- * What an answer offers to ask next: a help answer's request, and a page's section chosen by its buttons. Each is
- * asked as a turn that follows the answer ([onAsk]: the entry, the request worked on, the message shown).
+ * What an answer offers to ask next: a help answer's request, and a page section chosen by its buttons, each asked as a
+ * turn following the answer ([onAsk]).
  */
 internal class ChatOffers(
     private val host: ChatHost,
@@ -20,8 +20,8 @@ internal class ChatOffers(
     }
 
     /**
-     * [text] asked as a turn that follows entry [id], of what it was asked of: a follow-up, the answer chosen of a
-     * question back, the web's search; under an older answer too, that answer's, not the newest's.
+     * [text] asked as a turn following entry [id], of what it was asked of: a follow-up, a chosen answer to a question
+     * back, a web search; under an older answer, that answer's.
      */
     fun followUp(id: Long, text: String) {
         val entry = host.state.value.entries

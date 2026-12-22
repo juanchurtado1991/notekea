@@ -5,8 +5,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 
 /**
- * Which notes are templates, as Obsidian's Templates plugin sees them: every note in the
- * [TemplateSettings.folder] and its subfolders, named by its path inside that folder without `.md`.
+ * Templates as Obsidian sees them: every note under [TemplateSettings.folder], named by its path inside it without
+ * `.md`.
  */
 class Templates {
     private val comparator = NaturalNameComparator()
@@ -31,7 +31,7 @@ class Templates {
         )
     }
 
-    /** How [template] is named in the picker: `Meeting notes`, or `Work/Weekly review` in a subfolder. */
+    /** `Meeting notes`, or `Work/Weekly review` in a subfolder. */
     fun nameOf(template: RelativePath, settings: TemplateSettings): String {
         val inside = if (settings.folder.isEmpty()) {
             template.value

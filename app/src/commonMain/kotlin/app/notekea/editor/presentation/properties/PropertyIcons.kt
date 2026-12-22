@@ -8,7 +8,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 /** The icon of a property's type, the same on its chip and in its row. */
 internal object PropertyIcons {
-    /** Tags keep the `#` of the tags written in the text (the toolbar's Tag); other lists show a list. */
+    /** Tags keep the `#` of the tags written in the text; other lists show a list. */
     private fun listIconOf(key: String) = if (PropertyKeys.isTags(key)) {
         NotekeaIcons.Tag
     } else {

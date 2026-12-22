@@ -8,8 +8,8 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Where the graph's notes sit. Around a note they sit on [rings], one per link away. The whole vault
- * is [spread] by forces: edges pull, near notes push apart, within a grid, so each round stays linear in the notes.
+ * Where the graph's notes sit: on [rings] around a note, one per link away; the whole vault [spread] by forces within a
+ * grid, so each round stays linear in the notes.
  */
 class GraphLayout {
     /** [depths] as rings around (0, 0), folders side by side, the same way every time. */
@@ -51,7 +51,7 @@ class GraphLayout {
         return points
     }
 
-    /** The whole [graph] after [rounds] of forces; [onRound] may stop it, a cancelled caller for one. */
+    /** The whole [graph] after [rounds] of forces; [onRound] may stop it. */
     suspend fun spread(
         graph: NoteGraph,
         rounds: Int = ROUNDS,

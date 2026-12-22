@@ -3,7 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Held-out web 5 (2026-12-15): the sites of a note from the web were left bare at its end, with nothing to open. */
+/** The sites of a note from the web are links, not bare names at its end. */
 class SiteLinksTest {
     private val pepper = ReadPage(
         "https://www.kardes.org/pimiento",

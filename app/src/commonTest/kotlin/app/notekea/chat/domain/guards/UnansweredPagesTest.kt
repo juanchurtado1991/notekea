@@ -20,10 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A web turn about to end with nothing found that answers, while a page it may read is unread. The web exams of
- * 2026-12-02: the E2B ended 51 failed turns so after one page, of the several the person had approved.
- */
+/** A web turn about to end with nothing found that answers, while a page it may read is unread. */
 class UnansweredPagesTest {
     private val engine = FakeLlmEngine()
     private val pagesRead = mutableListOf<String>()

@@ -5,9 +5,8 @@ import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.notes.domain.TextEdit
 
 /**
- * A table edited from the cell the cursor is in, one [TextEdit] per [TableAction]; null where the cursor is not in a
- * table that can be edited by cells ([TableText]). A change to its rows or columns writes the whole table again, with
- * one space around each cell; deleting its only row or column deletes it.
+ * A table edited from the cursor's cell, one [TextEdit] per [TableAction]; null outside a cell-editable table. A row or
+ * column change rewrites the whole table with one space around each cell; deleting its only row or column deletes it.
  */
 class TableEditing {
     fun edit(text: String, cursor: Int, action: TableAction): TextEdit? {
@@ -65,7 +64,7 @@ class TableEditing {
         )
     }
 
-    /** One blank line under the [table], whatever was there until [blockEnd], and the cursor after it. */
+    /** One blank line under the [table], replacing whatever was there until [blockEnd], and the cursor after it. */
     private fun after(text: String, table: TableText, blockEnd: Int): TextEdit {
         val isReady = text.startsWith(BLANK_LINE, table.end)
 
@@ -167,7 +166,7 @@ class TableEditing {
             column = at
         )
 
-        /** The cursor's column lined up as [alignment] says; as it already is, it goes back to no alignment. */
+        /** The cursor's column aligned as [alignment] says; if it already is, the alignment is removed. */
         private fun aligned(alignment: TableAlignment): Grid = copy(
             alignments = alignments.mapIndexed { index, current ->
                 when {

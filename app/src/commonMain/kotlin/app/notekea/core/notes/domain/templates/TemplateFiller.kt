@@ -4,9 +4,8 @@ import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
 
 /**
- * Fills a template in, as Obsidian's Templates and Daily notes plugins do: `{{date}}` is the date in `dateFormat` (a
- * daily note's own, or today's), `{{time}}` the time in `timeFormat`, `{{title}}` the note's name, and
- * `{{date:FORMAT}}` or `{{time:FORMAT}}` use their own Moment.js format. Any other text stays.
+ * Fills a template as Obsidian does: `{{date}}`, `{{time}}`, `{{title}}`, and `{{date:FORMAT}}`/`{{time:FORMAT}}` with
+ * their own Moment.js format. Other text stays.
  */
 class TemplateFiller {
     private val momentFormat = MomentFormat()

@@ -18,8 +18,7 @@ import app.notekea.tree.presentation.model.VaultTreeState
 
 /**
  * What the graph follows while the vault is open: its notes, its index and whether its tab shows, as it works only
- * then. `Mod+G` opens it, a note chosen on it opens in a tab with the keyboard in its text, and a note it wrote reaches
- * the editor that has it open. A tab with no note, as one restored at launch, takes the note being read beside it.
+ * then. `Mod+G` opens it. A tab with no note, as one restored at launch, takes the note being read beside it.
  */
 @Composable
 internal fun FollowGraph(
@@ -68,7 +67,7 @@ internal fun FollowGraph(
     }
 }
 
-/** Opens the graph's tab, around the note being read, in either pane; with none, it asks for one. */
+/** Opens the graph's tab around the note being read, in either pane; with none, it asks for one. */
 internal fun openGraph(viewModels: WorkspaceViewModels) {
     val workspace = viewModels.workspace
     val isGraphActive = workspace.state.value.workspace.activePath == Workspace.GRAPH
@@ -77,7 +76,7 @@ internal fun openGraph(viewModels: WorkspaceViewModels) {
     workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.GRAPH))
 }
 
-/** Opens the graph's tab around [note], whatever is being read (a note's "Open graph"). */
+/** Opens the graph's tab around [note], whatever is being read. */
 internal fun openGraphAround(viewModels: WorkspaceViewModels, note: RelativePath) {
     viewModels.graph.onIntent(GraphIntent.OnOpen(note))
     viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.GRAPH))

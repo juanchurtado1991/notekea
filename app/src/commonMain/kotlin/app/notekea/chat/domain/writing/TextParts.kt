@@ -1,9 +1,8 @@
 package app.notekea.chat.domain.writing
 
 /**
- * A pasted text in parts the model can read at once, cut between paragraphs. A paragraph longer than a part (a text
- * pasted with single line breaks) is cut by its lines, then by length, so nothing past the first part is dropped
- * unsaid.
+ * A pasted text in parts the model can read at once, cut between paragraphs; a paragraph longer than a part is cut by
+ * lines, then by length, so nothing is dropped.
  */
 internal object TextParts {
     const val PART_CHARS = 5_000

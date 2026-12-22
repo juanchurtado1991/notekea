@@ -22,10 +22,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A question asked while the chat of an earlier session is still being read (review 2026-12-11): it took the first
- * id, before the turns read, and its write could replace the history with that one turn.
- */
+/** A question asked while an earlier session's chat is still read waits for it, so its write keeps the history. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHistoryLoadTest : ViewModelTestBase() {
     private val kept = FakeChatHistoryStore()

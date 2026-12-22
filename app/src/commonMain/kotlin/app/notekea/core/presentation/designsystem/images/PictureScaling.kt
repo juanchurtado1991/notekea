@@ -10,9 +10,8 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * This picture at the smallest size that still covers [width] by [height] pixels while keeping its proportions, as a
- * cropped card shows it: a 12-megapixel photo held for a card takes a few megabytes instead of
- * about fifty. A picture already that small is returned as it is; none is ever enlarged.
+ * This picture at the smallest size that still covers [width] by [height] with its proportions, to save memory; it is
+ * never enlarged.
  */
 fun ImageBitmap.scaledToCover(width: Int, height: Int): ImageBitmap {
     val scale = max(width.toFloat() / this.width, height.toFloat() / this.height)

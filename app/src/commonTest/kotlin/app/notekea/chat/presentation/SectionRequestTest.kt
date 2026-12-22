@@ -7,7 +7,7 @@ import app.notekea.chat.presentation.viewmodel.SectionRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The four ways to clip a page's links (the developer's request of 2026-11-13), as the requests the chat acts on. */
+/** The four ways to clip a page's links, as the requests the chat acts on. */
 class SectionRequestTest {
     private val section = SectionAsked(URL, URL, 23, 0)
 

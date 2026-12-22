@@ -46,9 +46,8 @@ private const val PREVIEW_COUNT = "2 of 5"
 private const val PREVIEW_QUERY = "arepas"
 
 /**
- * An inline bar that finds text in the current page (Find in note) or the notes on the graph: a field that takes focus
- * when the bar appears, how many matches there are ([matchLabel], "2 of 5"), previous and next buttons and close. Enter
- * goes to the next match, Shift+Enter to the previous one and Esc closes.
+ * The field takes focus when the bar appears. Enter goes to the next match, Shift+Enter to the previous one and Esc
+ * closes.
  */
 @Composable
 fun NotekeaFindBar(

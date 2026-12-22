@@ -1,6 +1,6 @@
 package app.notekea.query.domain
 
-/** What a request in plain words became (3.8): a [Query] to run and show, or why it could not be one. */
+/** What a request in plain words became: a [Query] to run and show, or why it could not be one. */
 sealed interface QueryTranslation {
     data class Query(val query: VaultQuery) : QueryTranslation
 
@@ -16,7 +16,7 @@ sealed interface QueryTranslation {
         val suggestions: List<String>
     ) : QueryTranslation
 
-    /** No chat model is in use to read the request (Settings → AI model). */
+    /** No chat model is in use to read the request. */
     data object NoModel : QueryTranslation
 
     /** The model failed, or wrote no query. */

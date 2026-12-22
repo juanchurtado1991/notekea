@@ -7,15 +7,13 @@ import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.core.domain.time.CalendarDate
 
 /**
- * A task's due day put right by the code: today, which the person never gave, left out; and a day long past named
- * without its year, the next one ("before march 1", said in December).
- * Any other day came from somewhere and stands.
+ * Corrects a task's due day: today, which the person never gave, is dropped, and a past day named without its year
+ * moves to the next one; any other day stands.
  */
 internal object UnaskedDue {
     /**
-     * [steps] with no due day [today] on a task added when the request names no time ([time], its words that name a
-     * day, as the request was read), and with a day long past that those words name without its year moved to the
-     * next one.
+     * [steps] with no due [today] on a task when the request's [time] words name no day, and a past day those words
+     * name without its year moved to the next one.
      */
     fun of(steps: List<PlannedStep>, time: String, today: CalendarDate?): List<PlannedStep> {
         if (today == null) return steps

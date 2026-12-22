@@ -4,8 +4,8 @@ import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
- * Every line that writes a word, with the figure it is written with, and what those figures add up to: the fourteen
- * "Spent" of a journal, all of them. The app gathers them, so the model neither finds nor adds them.
+ * Every line that writes a word, with its figure, and their total, gathered by the app so the model neither finds nor
+ * adds them.
  */
 internal object WrittenFigures {
     /** What count says of [word] in [texts] (each note's name and text), found in [place]; null when none writes it. */

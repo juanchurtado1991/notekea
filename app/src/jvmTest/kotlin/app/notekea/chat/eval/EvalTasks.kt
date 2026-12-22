@@ -4,8 +4,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * The tasks a round is narrowed to (`docs/history.md`, "Gemma plan", section 7): those holding one of [words], and
- * those a file lists, a task a line as written. With neither, every task.
+ * The tasks a round is narrowed to: those holding one of [words], and those a file lists, a task a line as written.
+ * With neither, every task.
  */
 internal class EvalTasks(
     private val words: List<String>,
@@ -22,7 +22,7 @@ internal class EvalTasks(
         /** `-PchatTasks="budget,reading challenge"`: only the tasks that hold one of those words. */
         const val WORDS = "notekea.chat.tasks"
 
-        /** `-PchatTaskFile=<file>`: only the tasks the file lists, a line each (`scripts/loop-eval/fastset.py`). */
+        /** `-PchatTaskFile=<file>`: only the tasks the file lists, a line each. */
         const val FILE = "notekea.chat.taskFile"
 
         fun fromProperties(): EvalTasks {

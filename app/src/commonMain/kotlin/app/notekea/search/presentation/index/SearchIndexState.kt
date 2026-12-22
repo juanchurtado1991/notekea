@@ -6,9 +6,9 @@ import app.notekea.search.domain.IndexProgress
 import kotlin.time.Duration
 
 /**
- * The vault's search index as the status bar and its details show it: the current run's [progress] while [isRunning]
- * and the [remaining] time it estimates; after a run, the [readyNotes] the index holds, when the last run that changed
- * something ended ([lastRun]) and how long it [took]; [isFirstRun] while the index starts empty.
+ * The search index for the status bar: the run's [progress] and estimated [remaining] time while [isRunning];
+ * afterwards the [readyNotes], when the last run that changed something ended ([lastRun]) and how long it [took];
+ * [isFirstRun] while the index starts empty.
  */
 data class SearchIndexState(
     val isRunning: Boolean = false,
@@ -22,7 +22,7 @@ data class SearchIndexState(
     val isNoticeDismissed: Boolean = false,
     val isDetailsOpen: Boolean = false
 ) {
-    /** Whether the first run's notice shows: a first run, large enough to take a while, not dismissed. */
+    /** Whether the first run's notice shows: a first run large enough to take a while, not dismissed. */
     val showsNotice: Boolean
         get() =
             isRunning &&

@@ -13,9 +13,7 @@ import okio.Path
 import okio.Path.Companion.toPath
 
 /**
- * [NoteContentStore] on Okio. A write goes to a hidden temporary file next to the note, reaches
- * the disk itself, takes the note's [attributes] and replaces the note with an atomic move; on
- * failure the note is left as it was ([writeWhole]).
+ * A write replaces the note atomically, keeping its [attributes]; on failure the note is left as it was ([writeWhole]).
  */
 class OkioNoteContentStore(
     private val fileSystem: FileSystem,

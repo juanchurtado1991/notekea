@@ -10,10 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's use of 2026-12-10: "conecta el gráfico con la nota de Qwen" found no chart, as the chat knew only
- * the vault's notes. A link may lead to one of the vault's charts, by its name.
- */
+/** A link may lead to one of the vault's charts, by its name. */
 class ChartLinkTargetTest {
     @Test
     fun `a link leads to the vault's chart of the name`() {

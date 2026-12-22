@@ -1,9 +1,8 @@
 package app.notekea.core.domain.markdown
 
 /**
- * Follows the fenced code blocks of a text read line by line, as CommonMark does: three or more backticks or tildes
- * opening a line (also in a quote or under a list item) open one, and only a bare line of the same character, at least
- * as many, closes it. Every reader of Markdown goes through it, so they all agree on what is code.
+ * Follows fenced code blocks line by line as CommonMark does, also inside quotes and list items. Every Markdown reader
+ * uses it, so they agree on what is code.
  */
 class FenceTracker {
     private var fence: String? = null
@@ -12,13 +11,9 @@ class FenceTracker {
     // Where the text of the list item read last starts: a fence indented up to it is the item's, any deeper is not.
     private var listContent = 0
 
-    /** Whether a code block is open after the last line read. */
     val isOpen: Boolean get() = fence != null
 
-    /**
-     * Reads the next line, the part of [text] from [start] until [end], and tells whether it belongs to a code block,
-     * its fence lines included. Most lines hold no fence character and are not matched against a fence.
-     */
+    /** Reads the line from [start] to [end] and tells whether it belongs to a code block, fence lines included. */
     fun read(text: CharSequence, start: Int = 0, end: Int = text.length): Boolean {
         val open = fence
 
@@ -81,7 +76,7 @@ class FenceTracker {
         }
     }
 
-    /** Where the `>` marks that open the line end: after the last of them, or [start] when it has none. */
+    /** Where the line's leading `>` marks end, or [start] when it has none. */
     private fun quoteEndOf(text: CharSequence, start: Int, end: Int): Int {
         var quoteEnd = start
         var index = start

@@ -15,7 +15,6 @@ fun ImageComposeScene.nodes(): List<SemanticsNode> = semanticsOwners.flatMap {
     it.getAllSemanticsNodes(false)
 }
 
-/** The texts the scene shows. */
 fun ImageComposeScene.texts(): List<String> = nodes().mapNotNull { node ->
     node
         .config

@@ -2,10 +2,7 @@ package app.notekea.chat.domain.sources
 
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * The country a web search is made in (`docs/agent-web.md`, "The region"): by its name in English or Spanish, as a
- * request ("in Mexico", "en Colombia") or the memory ("I live in Bogotá, Colombia") says it, to its ISO code.
- */
+/** The country a web search is made in, found by its English or Spanish name, as an ISO code. */
 object Countries {
     /** The ISO code of the country of the first place [text] names; null when it names none. */
     fun codeIn(text: String): String? {

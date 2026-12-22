@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the chat suggests asking next (the developer's request of 2026-11-13): the headings of the notes it read. */
+/** What the chat suggests asking next: the headings of the notes it read. */
 class FollowUpsTest {
     private fun source(number: Int, heading: String) = AnswerSource(
         number,

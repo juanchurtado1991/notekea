@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat's changes as the code review of 2026-12-20 found them done: each one as the rest of the app does it. */
+/** The chat's changes, each done as the rest of the app does it. */
 class VaultActionRunnerReviewTest {
     private val fixture = ChatRunnerFixture()
     private val notes = listOf(entry(NOTE.value))

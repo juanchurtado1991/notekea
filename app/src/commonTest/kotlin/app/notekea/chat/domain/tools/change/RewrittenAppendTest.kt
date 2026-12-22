@@ -6,10 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Mac's web probe of 2026-12-07: a pomodoro research was appended twelve times to one note, each a little
- * different. Text added to a note again, starting as before, takes the earlier one's place; other text is its own.
- */
+/** Text added to a note again, starting as before, takes the earlier one's place; other text is its own. */
 class RewrittenAppendTest {
     private fun appended(text: String) = PlannedStep(
         ActionKind.APPEND_TEXT,

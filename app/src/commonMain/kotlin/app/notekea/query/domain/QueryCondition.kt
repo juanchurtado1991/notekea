@@ -1,8 +1,8 @@
 package app.notekea.query.domain
 
 /**
- * How a [QueryFilter] tests a note, named in a query block by [written]. [IN_FOLDER] and [HAS_TAG]
- * look at the note itself, the others at a property; [IS_EMPTY] and the note's own conditions need less to be whole.
+ * How a [QueryFilter] tests a note, written as [written]. [IN_FOLDER] and [HAS_TAG] look at the note itself, the others
+ * at a property.
  */
 enum class QueryCondition(
     val written: String,
@@ -22,16 +22,13 @@ enum class QueryCondition(
     companion object {
         private val SPACES = Regex("\\s+")
 
-        /**
-         * The condition written as [text], or null. A person writes `Is empty` or `more  than` as well, so case and
-         * the spaces between words do not count.
-         */
+        /** The condition written as [text], or null; case and the spaces between words do not count. */
         fun of(text: String): QueryCondition? {
             val words = wordsOf(text)
             return entries.firstOrNull { it.written == words }
         }
 
-        /** [text] lowercase, with one space between its words: how a keyword is matched. */
+        /** [text] lowercase with one space between words: how a keyword is matched. */
         fun wordsOf(text: String): String = text.trim().lowercase().replace(
             SPACES,
             " "

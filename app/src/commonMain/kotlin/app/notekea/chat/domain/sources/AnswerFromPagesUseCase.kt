@@ -10,9 +10,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * The answer to a question from pages clipped a moment ago for it, the text so far at each step ([AnswerStep.Writing]):
- * written from their text and nothing else, since the notes' index has not read them yet. A failing model ends it
- * [AnswerStep.Failed], never as pages that do not say.
+ * Answers a question from pages just clipped for it, from their text alone since the index has not read them yet; a
+ * failing model ends [AnswerStep.Failed].
  */
 class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
     operator fun invoke(question: String, pages: List<ClippedPage>): Flow<AnswerStep> = flow {

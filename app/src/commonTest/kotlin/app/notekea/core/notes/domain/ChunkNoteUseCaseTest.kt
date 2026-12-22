@@ -93,7 +93,6 @@ class ChunkNoteUseCaseTest {
     private companion object {
         val NOTE = RelativePath("Recipes/Arepas.md")
 
-        /** [count] words of prose, one sentence. */
         fun words(count: Int): String = List(size = count) { "word" }.joinToString(separator = " ") + "."
     }
 }

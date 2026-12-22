@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The Kotlin scenarios build what `smoke-data/smoke.sh` builds, byte for byte and with the same dates, so the
- * developer's smoke data and the testers' are the same. The script needs bash, so the check runs on macOS and Linux.
+ * The Kotlin scenarios build what `smoke-data/smoke.sh` builds, byte for byte and with the same dates. The script needs
+ * bash, so the check runs on macOS and Linux.
  */
 class SmokeScenariosTest {
     private val smokeData = File("../smoke-data").canonicalFile.toPath()

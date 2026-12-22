@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions answered from the Blind Vet Clinic vault, three of them not answered by it. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindVetClinicAnswers {
     val all = listOf(
         answer(

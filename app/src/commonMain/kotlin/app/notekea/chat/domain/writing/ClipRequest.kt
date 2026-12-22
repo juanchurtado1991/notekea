@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.writing
 
 /**
- * The request the app itself writes when the person answers its question of a page's links ([SectionAsked]), and the
- * same read back: one format, so nothing has to be read into words the app chose.
+ * The request the app writes when the person answers its question about a page's links ([SectionAsked]), read back in
+ * one format so nothing is read into the app's own words.
  */
 object ClipRequest {
     private const val ONLY = "clip only "

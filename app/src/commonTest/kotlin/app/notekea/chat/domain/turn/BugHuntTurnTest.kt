@@ -34,9 +34,9 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * Bugs of the loop's code found by the bug hunt of 2026-11-17, each driven through a turn: questions the loop itself
- * asked for held back, a folder the task names ignored, an end naming every note a task about one could mean, a
- * refused change ending a turn that answered, and a refused call offered again at once.
+ * Bugs of the loop's code, each driven through a turn: questions the loop itself asked for held back, a folder the task
+ * names ignored, an end naming every note a task about one could mean, a refused change ending a turn that answered,
+ * and a refused call offered again at once.
  */
 class BugHuntTurnTest {
     private val engine = FakeLlmEngine()

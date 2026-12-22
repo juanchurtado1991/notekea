@@ -1,6 +1,6 @@
 package app.notekea.core.platform.domain
 
-/** Keys used by platform-level shortcuts. Grows only when a feature needs a new key. */
+/** Grows only when a feature needs a new key. */
 enum class ShortcutKey {
     DIGIT_0,
     DIGIT_1,

@@ -32,9 +32,8 @@ private const val PREVIEW_WIDTH_DP = 260
 private val PREVIEW_DATE = CalendarDate(2026, 10, 27)
 
 /**
- * A date edited in place: its [text] typed as in a [NotekeaPropertyField] (handed to [onTextCommit], which reads it)
- * and shown as [displayText] until the field is focused, then a calendar button, named [calendarLabel], that opens a
- * [NotekeaCalendar] under the date on [date], marking [today]; a day picked there goes to [onDatePick] and closes it.
+ * A date edited as text ([onTextCommit] parses it) and shown as [displayText] while unfocused, with a calendar button
+ * that picks a day.
  */
 @Composable
 fun NotekeaDateField(
@@ -85,7 +84,7 @@ fun NotekeaDateField(
     }
 }
 
-/** The calendar in a card under the date, on [date]; a click on a day picks it, a click outside or Esc closes it. */
+/** The calendar in a card under the date; a click outside or Esc closes it. */
 @Composable
 private fun CalendarPopup(
     date: CalendarDate,

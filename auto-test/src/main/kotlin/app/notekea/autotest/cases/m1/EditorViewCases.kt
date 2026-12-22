@@ -19,7 +19,7 @@ private const val DRAWN_TASK = "[ ] A task to do"
 private const val OPEN_READ_MODE =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre la nota Editor › Read mode."
 
-/** The cases of 1.5 that show a note: how it looks, finding in it, Source and its links (`MVP_SMOKE_TEST.md`). */
+/** The editor cases that show a note: how it looks, finding in it, Source and its links. */
 fun SuiteBuilder.editorViewCases() {
     editLook()
     findInNote()

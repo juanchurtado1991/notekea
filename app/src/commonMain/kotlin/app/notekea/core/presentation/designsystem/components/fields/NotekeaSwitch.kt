@@ -33,10 +33,7 @@ private const val THUMB_SHADOW_DP = 1
 private const val TRACK_HEIGHT_DP = 18
 private const val TRACK_WIDTH_DP = 32
 
-/**
- * An on/off setting as macOS draws one beside its label (redesign 5A): a 32 × 18 track, the theme's color when on,
- * with a white thumb that slides unless motion is reduced. [label] is for screen readers.
- */
+/** A macOS-style 32 × 18 on/off switch whose thumb slides unless motion is reduced; [label] is for screen readers. */
 @Composable
 fun NotekeaSwitch(
     isOn: Boolean,

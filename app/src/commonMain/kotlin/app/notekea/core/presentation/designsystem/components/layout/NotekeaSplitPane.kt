@@ -49,9 +49,8 @@ private const val PREVIEW_PANEL_WIDTH_DP = 140
 private const val PREVIEW_WIDTH_DP = 420
 
 /**
- * A [panel] beside the [content] with a draggable edge: its width stays between [minPanelWidth] and [maxPanelWidth] and
- * is reported through [onPanelWidthChange] when the drag ends. Hiding it ([isPanelVisible]) slides it closed; with
- * [isOverlay] it floats over the content, which stays the same composition and keeps its state.
+ * A [panel] beside [content] with a draggable edge; [onPanelWidthChange] gets the width when a drag ends, and with
+ * [isOverlay] the panel floats over the content, which keeps its state.
  */
 @Composable
 fun NotekeaSplitPane(
@@ -120,10 +119,7 @@ fun NotekeaSplitPane(
     )
 }
 
-/**
- * The drag on the panel's edge: [onDrag] gets the panel's new [width] as the pointer moves. Dragging towards the
- * content widens a panel at the start ([isStart]) and narrows one at the end.
- */
+/** Dragging towards the content widens a start panel ([isStart]) and narrows an end one. */
 @Composable
 private fun rememberPanelDrag(
     isStart: Boolean,
@@ -138,10 +134,7 @@ private fun rememberPanelDrag(
     }
 }
 
-/**
- * The [content] filling the pane less the [docked] width on the panel's side, and over it the [panel] with its resize
- * [handle] (null when it cannot be resized) between them.
- */
+/** [content] less the [docked] width, with the [panel] and its resize [handle] (null when not resizable) over it. */
 @Composable
 private fun SplitLayout(
     isStart: Boolean,
@@ -178,8 +171,8 @@ private fun SplitLayout(
 }
 
 /**
- * The panel at [shownWidth] while it slides, laid out at [fullWidth] and clipped; when it floats, a shadow and a
- * hairline on the edge it shares with the content, so it reads as a sheet over the note and not as part of it.
+ * The panel clipped to [shownWidth] while it slides; when floating, a shadow and an edge hairline make it read as a
+ * sheet.
  */
 @Composable
 private fun PanelBox(

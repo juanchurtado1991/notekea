@@ -1,9 +1,6 @@
 package app.notekea.core.notes.domain.sidepanel
 
-/**
- * How the user left the chat's panel on the right of the editor, the same for every vault: how wide it is, between
- * [MIN_WIDTH_DP] and [MAX_WIDTH_DP], and whether it is shown.
- */
+/** Kept the same for every vault; width between [MIN_WIDTH_DP] and [MAX_WIDTH_DP]. */
 data class SidePanelPreferences(
     val widthDp: Int = DEFAULT_WIDTH_DP,
     val isVisible: Boolean = true

@@ -44,8 +44,8 @@ private val CHOICE_KEYS = listOf(Key.One, Key.Two, Key.Three, Key.Four)
 private val NEXT_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
 
 /**
- * The Study tab (4.6): the card due first ([StudyCardView]), its options chosen with 1 to 4 and Enter for the next, or
- * Show answer (Space) then Hard, Good, Easy (1, 2, 3); with none due, when the next comes back or how to make some.
+ * The Study tab: the card due first ([StudyCardView]), options chosen with 1 to 4 and Enter for the next, or Show
+ * answer (Space) then Hard, Good, Easy (1, 2, 3); with none due, when the next comes back or how to make some.
  */
 @Composable
 fun StudyContent(

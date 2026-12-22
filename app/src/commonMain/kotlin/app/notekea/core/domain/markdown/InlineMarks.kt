@@ -1,6 +1,6 @@
 package app.notekea.core.domain.markdown
 
-/** Inline formats read the same by every reader: bold, italic, both, strikethrough and highlight, and their marks. */
+/** Inline formats shared by every reader: bold, italic, both, strikethrough and highlight. */
 object InlineMarks {
     private const val BOLD_STARS = "\\*\\*"
     private const val BOLD_MARKS = "$BOLD_STARS|__"
@@ -10,12 +10,11 @@ object InlineMarks {
 
     val BOLD = paired(BOLD_MARKS)
 
-    /** Bold's marks alone, `**` or `__`, to read its words as words. */
     val BOLD_MARK = Regex(BOLD_MARKS)
     val STRIKETHROUGH = paired(STRIKETHROUGH_MARKS)
     val HIGHLIGHT = paired(HIGHLIGHT_MARKS)
 
-    /** Bold, strikethrough or highlight read as plain text reads them: a mark after a `\` opens one too. */
+    /** Bold, strikethrough or highlight as plain text reads them: a mark after a `\` opens one too. */
     val PAIRED_PLAIN = paired(
         "$BOLD_MARKS|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS",
         false
@@ -27,14 +26,12 @@ object InlineMarks {
 
     val ITALIC = italic(false)
 
-    /**
-     * Italic as plain text reads it, to drop its marks: `*` or `_`, neither mark just inside it, no `*` around it.
-     */
+    /** Italic as plain text reads it: `*` or `_`, neither mark just inside it, no `*` around it. */
     val ITALIC_PLAIN = italic(true)
 
     /**
-     * Whether [line] is words, bold or not (`**Dune**`), a link (`[[Dune]]`) or what opens with one of [openers]
-     * (`"Dune"`): none of a heading, a row, a picture, a tag or a callout opens it.
+     * Whether [line] opens with words, bold or not, a link or one of [openers]: not a heading, row, picture, tag or
+     * callout.
      */
     fun isWords(line: String, openers: String): Boolean {
         val opener = openers.map { Regex.escape(it.toString()) }
@@ -43,8 +40,7 @@ object InlineMarks {
     }
 
     /**
-     * The label that opens [text], a line's words past its marks ([LineMarks]), bold or italic or not: "Rent" of
-     * "Rent: 870 €" and of "**Rooms:** 3"; a few words at most, null for none.
+     * The label that opens [text]: "Rent" of "Rent: 870 €" and of "**Rooms:** 3"; a few words at most, null for none.
      */
     fun labelOf(text: String): String? = LABEL
         .find(text)
@@ -52,8 +48,8 @@ object InlineMarks {
         ?.get(index = 1)
 
     /**
-     * The words of each bold span of [text], in order, bold italic's too: `***Dune***` is "Dune", where [BOLD] alone
-     * reads "*Dune"; marks inside stay (`**_Dune_**` is "_Dune_").
+     * The words of each bold span, bold italic's too: `***Dune***` is "Dune"; marks inside stay (`**_Dune_**` is
+     * "_Dune_").
      */
     fun boldWordsIn(text: String): List<String> {
         val boldItalic = BOLD_ITALIC.findAll(text).toList()
@@ -72,23 +68,20 @@ object InlineMarks {
             }
     }
 
-    /** Whether [line] holds a character every inline format, code or tag needs: one without any is not searched. */
+    /** Whether [line] holds a character some inline format, code or tag needs; a line without one is not searched. */
     fun mayHoldFormat(line: CharSequence): Boolean = line.any {
         it in FORMAT_CHARS
     }
 
-    /**
-     * The marks dropped to read words plainly: runs of two `*` or `_` or more, `~~` and `==`; with [isSingleDropped],
-     * a lone `*` and a backtick too.
-     */
+    /** Runs of two or more `*` or `_`, `~~` and `==`; with [isSingleDropped], a lone `*` and a backtick too. */
     fun dropped(isSingleDropped: Boolean = false): Regex {
         val stars = if (isSingleDropped) "[*`]+" else "\\*{2,}"
         return Regex("$stars|_{2,}|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS")
     }
 
     /**
-     * Whether [selected] starts and ends with [mark] around something (`**corn**`), an italic mark not taking a bold
-     * one (`**corn**` is not italic) but taking bold italic (`***corn***`).
+     * Whether [selected] is wrapped in [mark]; an italic mark does not take bold (`**corn**`) but takes bold italic
+     * (`***corn***`).
      */
     fun isWrapped(selected: String, mark: String): Boolean {
         val isMarked =

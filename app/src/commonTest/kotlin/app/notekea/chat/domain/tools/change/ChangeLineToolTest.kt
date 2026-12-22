@@ -20,8 +20,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * `change_line` (4.2): the line is found in the note before the card, so the card shows the note's own line; a line
- * the note does not write, several alike, or one already as asked is said to the model and not proposed.
+ * `change_line`: the line is found in the note before the card, so the card shows the note's own line; a line the note
+ * does not write, several alike, or one already as asked is said to the model and not proposed.
  */
 class ChangeLineToolTest {
     private val store = FakeNoteContentStore()

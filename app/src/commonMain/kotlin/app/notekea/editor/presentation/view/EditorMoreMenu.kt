@@ -62,7 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val NEW_QUERY = PieceContent.Query(FormatActions.QUERY_TEXT)
 
-/** The buttons [fit] leaves out of the bar, as items for the top of More: the links, the lists and the template. */
+/** The buttons [fit] leaves out of the bar, as items for the top of More. */
 @Composable
 private fun overflowItems(
     fit: ToolbarFit,
@@ -107,11 +107,7 @@ private fun overflowItems(
     return listOfNotNull(links.takeUnless { fit.showsLinks }, lists.takeUnless { fit.showsLists })
 }
 
-/**
- * The buttons that do not fit ([fit]) first, then the buttons used less often: Strikethrough, Highlight and Inline
- * code; Web link and Numbered list; Callout and Code block (types beside the menu), Query, Image or file, Embed a note;
- * Add property; Quote, Divider, Table, Chart and Study card.
- */
+/** More: the buttons that do not fit ([fit]) first, then the ones used less often. */
 @Composable
 internal fun MoreMenu(
     actions: FormatActions,
@@ -177,7 +173,6 @@ internal fun MoreMenu(
     )
 }
 
-/** What is put in the note whole: a callout, code, a query, a file and another note. */
 @Composable
 private fun insertItems(
     actions: FormatActions,
@@ -206,7 +201,6 @@ private fun insertItems(
     )
 )
 
-/** The formats of words used less often than bold and italic. */
 @Composable
 private fun textItems(
     actions: FormatActions,
@@ -226,7 +220,7 @@ private fun textItems(
     ) { format(actions.inlineCode) }
 )
 
-/** Add property: the properties of "Add property" beside the menu, those the note has not offered. */
+/** Add property: the properties the note does not have yet, in a menu beside it. */
 @Composable
 private fun addPropertyItem(
     choices: PropertyChoices,
@@ -238,7 +232,7 @@ private fun addPropertyItem(
     items = addPropertySections(choices.keys, choices.custom, onIntent)
 )
 
-/** Callout: its types with their icons beside the menu, "Start folded" first, explained, so it is in view. */
+/** Callout: its types with their icons beside the menu, "Start folded" first. */
 @Composable
 private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem {
     // Read when an item is clicked, never captured: the open menu may still hold the items of an earlier composition.
@@ -273,7 +267,7 @@ private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit):
     )
 }
 
-/** Code block: plain text, then the most used languages, which Preview colors, beside the menu. */
+/** Code block: plain text, then the most used languages, beside the menu. */
 @Composable
 private fun codeBlockItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem {
     val add = { language: String ->

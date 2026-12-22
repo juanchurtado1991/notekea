@@ -2,7 +2,7 @@ package app.notekea.graph.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** A note as the graph draws it: [x] and [y] on the map, its [radius], [depth] links from the center and its folder. */
+/** A note as the graph draws it: [depth] is links from the center. */
 data class GraphDot(
     val path: RelativePath,
     val name: String,

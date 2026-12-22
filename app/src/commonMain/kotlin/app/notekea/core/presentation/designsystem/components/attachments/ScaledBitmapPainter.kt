@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 
 /**
- * Draws [bitmap] at [size], which a Markdown renderer reads as the image's own size to place it inline (an image in a
- * paragraph or a table cell, `![[photo.png|80]]` 80 wide); it keeps the image's proportions when [size] does.
+ * Draws [bitmap] at [size], which Markdown renderers read as the image's own size to place it inline
+ * (`![[photo.png|80]]`).
  */
 class ScaledBitmapPainter(
     private val bitmap: ImageBitmap,

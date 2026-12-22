@@ -5,7 +5,7 @@ import com.testbuddy.SuiteBuilder
 
 private const val OPEN_PLAYGROUND = "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba)."
 
-/** The cases of 1.14 a person must look at: the tool rail, the scrollbars and the workspace's details. */
+/** The workspace cases a person must look at: the tool rail, the scrollbars and the workspace's details. */
 internal fun SuiteBuilder.workspaceLookManualCases() {
     toolRail()
     scrollbars()

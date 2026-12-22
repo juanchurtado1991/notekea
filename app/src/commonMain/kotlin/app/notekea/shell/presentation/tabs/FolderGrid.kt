@@ -44,9 +44,8 @@ private const val PREVIEW_HEIGHT_DP = 420
 private const val PREVIEW_WIDTH_DP = 720
 
 /**
- * A folder shown in a tab: its name, how many files it holds in all ([fileCount]) and a grid of [cards] for what is
- * directly inside it. A note's card shows the first picture it embeds and an image's card the image ([covers], asked
- * for with [onCoverNeeded] as cards come into view). [cardMenu] wraps each card with its menu.
+ * A folder in a tab: its name, its total [fileCount] and a grid of [cards] for its direct children. Note and image
+ * cards show [covers], asked for with [onCoverNeeded] as they come into view. [cardMenu] wraps each card with its menu.
  */
 @Composable
 fun FolderGrid(

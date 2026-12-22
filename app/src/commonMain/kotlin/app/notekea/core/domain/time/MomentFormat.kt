@@ -1,9 +1,8 @@
 package app.notekea.core.domain.time
 
 /**
- * Dates written and read with the format strings of Moment.js, which Obsidian uses for daily note names and template
- * variables (`YYYY-MM-DD`, `dddd, MMMM Do YYYY`), with English month and day names. Text in square brackets and any
- * character that is not a token are written as they are.
+ * Dates written and read with Moment.js format strings, as Obsidian names daily notes and fills templates, with English
+ * names. Bracketed text and non-token characters are written as they are.
  */
 class MomentFormat {
     // Daily notes read every note name with the same pattern: its tokens and regular expression are built once.
@@ -19,8 +18,8 @@ class MomentFormat {
         }
 
     /**
-     * The date [text] names in [pattern], or null when it does not name one: a real day whose name, written again
-     * with [pattern], is exactly [text] (so `2026-10-5` is not `YYYY-MM-DD`, and a wrong weekday does not match).
+     * The date [text] names in [pattern], or null: only a real day whose name, written again with [pattern], is exactly
+     * [text].
      */
     fun parseDate(text: String, pattern: String): CalendarDate? {
         val (tokens, regex) = readers.getOrPut(pattern) { readerOf(pattern) }
@@ -180,7 +179,7 @@ class MomentFormat {
         }
     }
 
-    /** What a token reads: a captured group for the fields that name the date, a non-capturing one for the rest. */
+    /** A captured group for the fields that name the date, a non-capturing one for the rest. */
     private fun readPatternOf(token: String): String = when (token) {
         YEAR -> {
             "(\\d{4})"
@@ -269,7 +268,6 @@ class MomentFormat {
         return tokens
     }
 
-    /** A piece of a pattern: a token to replace, or [isLiteral] text written as it is. */
     private data class Token(
         val text: String,
         val isLiteral: Boolean

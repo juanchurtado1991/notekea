@@ -37,9 +37,8 @@ private const val BADGE_PADDING_DP = 3
 private const val PREVIEW_HEIGHT_DP = 260
 
 /**
- * A narrow strip of icon buttons along the window's edge that stays when the panel beside it is hidden, with tooltips.
- * [items] leave the keyboard where it was, [toolItems] follow under a short line; [bottomItems] sit at the bottom and
- * Tab reaches them; [header] tops them all; [label] names the strip for screen readers.
+ * A strip of icon buttons along the window's edge that stays when its panel is hidden. [items] leave the keyboard where
+ * it was, [toolItems] follow under a short line, and Tab reaches [bottomItems].
  */
 @Composable
 fun NotekeaToolRail(
@@ -89,7 +88,6 @@ fun NotekeaToolRail(
     }
 }
 
-/** The short line between the rail's groups. */
 @Composable
 private fun RailDivider() {
     Box(
@@ -101,7 +99,6 @@ private fun RailDivider() {
     )
 }
 
-/** One button of the rail, on the selected color while [NotekeaToolRailItem.isSelected], its tooltip beside it. */
 @Composable
 private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
     val colors = MaterialTheme.colorScheme

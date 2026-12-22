@@ -32,7 +32,7 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * [TextEmbedder] on java-llama.cpp with the bundled model at [modelPath]. The model loads on the first call and is let
  * go after [idleMillis] without one; calls run one at a time on the model's own thread, which keeps glibc from piling
- * up freed memory per thread (`docs/performance.md`). The native library is extracted to [nativeFolder], not `/tmp`.
+ * up freed memory per thread. The native library is extracted to [nativeFolder], not `/tmp`.
  */
 class LlamaTextEmbedder(
     private val modelPath: String,
@@ -59,10 +59,8 @@ class LlamaTextEmbedder(
 
     override val maxTokens: Int = CONTEXT_TOKENS - SPECIAL_TOKENS
 
-    /** Whether the model is in memory now. */
     val isLoaded: Boolean get() = model != null
 
-    /** Whether it was closed. */
     val isClosed: Boolean get() = !scope.isActive
 
     override suspend fun embed(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> = withContext(
@@ -85,8 +83,8 @@ class LlamaTextEmbedder(
     }
 
     /**
-     * Lets the model go for good, waiting up to [within] for a call still running; false when it still held the
-     * model, which must not be there when the process ends (`LlamaLlmEngine.freed`).
+     * Lets the model go for good, waiting up to [within] for a call still running; false when it still held the model,
+     * which must not be there when the process ends.
      */
     fun freed(within: Duration): Boolean {
         scope.cancel()
@@ -172,7 +170,6 @@ class LlamaTextEmbedder(
     }
 
     companion object {
-        /** The bundled model's file, in the app's resources' `models` folder. */
         const val MODEL_FILE = "granite-embedding-107m-multilingual-Q8_0.gguf"
         const val MODEL_FOLDER = "models"
 

@@ -8,9 +8,8 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
 /**
- * [EditorPreferencesStore] on Multiplatform Settings, the same keys for all vaults, all under `editor.`: the side
- * panel's width, whether it is visible, its mode (the inspector when the name is unknown) and its folded
- * sections (names of other versions left out), and whether the properties are expanded.
+ * [EditorPreferencesStore] on Multiplatform Settings under `editor.` keys shared by all vaults; an unknown panel mode
+ * name falls back to the inspector.
  */
 class SettingsEditorPreferencesStore(
     private val settings: Settings,

@@ -6,9 +6,8 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 
 /**
- * A new note titled as a note of the vault it is written from, or as any other note of the vault the person did not
- * name: that note written again, which a new note of its name cannot be (the café con leche note "made a proper
- * recipe" would fail as already there).
+ * A new note titled as the note it is written from, or as another note the person did not name: that note written
+ * again, which a new note of its name cannot be.
  */
 internal object WrittenOverItself {
     /** What [tool] says instead of adding [step], sent to rewrite_note once; null for any other step. */

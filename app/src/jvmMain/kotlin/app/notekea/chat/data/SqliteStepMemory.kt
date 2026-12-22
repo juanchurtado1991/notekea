@@ -8,11 +8,7 @@ import app.notekea.chat.domain.context.StepMemory
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * The turn's steps kept in SQLite (`docs/agent-loop.md`, "A memory of the turn's steps"): a full-text table in memory,
- * never in a file, as it only holds what a turn found while it runs; ranked by BM25 against what the task needs, in a
- * table of its own.
- */
+/** The turn's steps kept in an in-memory SQLite full-text table, ranked by BM25 against what the task needs. */
 class SqliteStepMemory : StepMemory {
     private val lock = Mutex()
 

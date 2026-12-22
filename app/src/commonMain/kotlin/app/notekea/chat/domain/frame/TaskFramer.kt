@@ -5,9 +5,9 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 
 /**
- * The first step of every turn on notes (`docs/agent-frame.md`). The code finds the sets of notes the task's words
- * fit alike and settles those their names or the memory tell apart; the model marks each of the rest yes or no, and
- * the code counts. Then the same for the entries of an item. Null when nothing is shown or a reply is unread.
+ * The first step of every turn on notes. The code finds the sets of notes the task's words fit alike and settles those
+ * their names or the memory tell apart; the model marks each of the rest yes or no, and the code counts. Then the same
+ * for the entries of an item. Null when nothing is shown or a reply is unread.
  */
 class TaskFramer(
     llmEngine: LlmEngine,

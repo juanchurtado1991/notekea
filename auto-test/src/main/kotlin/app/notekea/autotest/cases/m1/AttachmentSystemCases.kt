@@ -17,10 +17,7 @@ private const val MENU_PDF = "Weekly menu.pdf"
 // The PDF's tab says it, the note never does.
 private const val OPEN_WITH_APP = "Open in the system’s app"
 
-/**
- * The cases of 1.8 that need the system's dialogs and apps, checked through the case's own picker and opener (the
- * developer's choice of 2026-11-11: automate every case a text, an order or a count can check).
- */
+/** The attachment cases that need the system's dialogs and apps, checked through the case's own picker and opener. */
 internal fun SuiteBuilder.attachmentSystemCases() {
     pdfOpens()
     locateMissing()

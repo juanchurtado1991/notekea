@@ -4,9 +4,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 
 /**
- * Gives the keyboard to what this requester is attached to once it is laid out, which can take a few frames after it
- * is first shown: it tries after each of at most [frames] frames and says whether it took it. What is never shown (no
- * question field without a model, no outline without headings) is no error: it only stays unfocused.
+ * Requests focus after each of at most [frames] frames until laid out, and says whether it took. Never shown content
+ * only stays unfocused, no error.
  */
 suspend fun FocusRequester.requestFocusWhenLaidOut(frames: Int): Boolean {
     repeat(frames) {

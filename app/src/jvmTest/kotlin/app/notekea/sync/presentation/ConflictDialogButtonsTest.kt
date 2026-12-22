@@ -10,10 +10,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The buttons that end a dialog follow the platform (the developer's choice of 2026-11-23): the conflict's choices
- * stood in one order everywhere, Keep mine last also on Windows, where the primary button comes first.
- */
+/** The buttons that end a dialog follow the platform: on Windows the primary button comes first. */
 @OptIn(ExperimentalTestApi::class)
 class ConflictDialogButtonsTest {
     @Test

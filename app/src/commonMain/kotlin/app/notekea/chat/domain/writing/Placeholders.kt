@@ -7,9 +7,8 @@ import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Whether a text written from notes holds a placeholder where their content should be: a line, list item or table
- * cell that is only words in brackets its [sources] do not write ("| (Insert the pros here) |", "- [Your name]").
- * "(TBD)" a note writes is the note's own text; such a text is never shown as what the notes say.
+ * Whether a text written from notes holds a placeholder for their content: a line, list item or table cell of only
+ * bracketed words its [sources] do not write ("- [Your name]").
  */
 internal object Placeholders {
     // Words in round or square brackets, alone: not a task box, a link, a citation or a callout ("[!note]").
@@ -34,8 +33,8 @@ internal object Placeholders {
     }
 
     /**
-     * The words in square brackets [text] leaves to be filled, inside a line too, that no source writes: "Plant in
-     * [Sowing Month]". Not a link, a citation, a callout, a task's box nor code.
+     * The bracketed words [text] leaves to fill that no source writes ("Plant in [Sowing Month]"); never a link,
+     * citation, callout, task box or code.
      */
     fun slotIn(text: String, sources: List<String>): String? {
         val written = TextFolder.fold(sources.joinToString("\n"))

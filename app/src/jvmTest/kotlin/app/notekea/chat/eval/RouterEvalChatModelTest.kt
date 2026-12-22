@@ -23,9 +23,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The loop's router on the action evaluation's 126 requests (`docs/agent-loop.md`, step 6): each routed to the kind
- * of work whose tools can do its first action. Run by hand: `./gradlew :app:chatModelTest -PchatModels=<folder>
- * -PchatSize=medium --tests '*RouterEval*'`; the report is `build/reports/router-eval-<size>.md`.
+ * The loop's router on the action evaluation's requests: each routed to the kind of work whose tools can do its first
+ * action. Run by hand: `./gradlew :app:chatModelTest -PchatModels=<folder> -PchatSize=medium --tests '*RouterEval*'`;
+ * the report is `build/reports/router-eval-<size>.md`.
  */
 class RouterEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())

@@ -46,9 +46,8 @@ private const val DIALOG_WIDTH_DP = 780
 private const val HELP_WIDTH_DP = 340
 
 /**
- * Settings, as macOS's System Settings (5.2): the sections in a sidebar with
- * their icons, the chosen one beside it (AI model and Sync from the app: [aiModelSection], [syncSection]), and Ask
- * about Settings in a card, which opens the section of the setting it shows. Esc, a click outside or ✕ closes it.
+ * Settings: the sections in a sidebar, the chosen one beside it (AI model and Sync come from the app: [aiModelSection],
+ * [syncSection]), and Ask about Settings in a card. Esc, a click outside or ✕ closes it.
  */
 @Composable
 fun SettingsDialog(

@@ -4,8 +4,8 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 
 /**
- * A change made again: text appended again, held each time; and held once, a second new note for one, a new note
- * over the note it is written from, or a new note written from the note an organizing turn means.
+ * A change made again: text appended again, held each time; a second new note, a new note over its source, or one
+ * written from the note an organizing turn means, held once.
  */
 internal object ChangeAgain {
     /** What [tool] says instead of adding [step], an [earlier] change put right or one beside it, else null. */

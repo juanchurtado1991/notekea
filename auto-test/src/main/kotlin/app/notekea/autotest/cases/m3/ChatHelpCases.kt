@@ -11,8 +11,8 @@ private const val IN_ENGLISH = "what is in my notes?"
 private const val IN_SPANISH = "en español"
 
 /**
- * The chat on how to use Notekea and on the vault as a whole (the developer's smoke of 2026-11-11), with a chat
- * model on the machine: explained from the app's guide with the system's shortcuts, never done.
+ * The chat on how to use Notekea and on the vault as a whole, with a chat model on the machine: explained from the
+ * app's guide with the system's shortcuts, never done.
  */
 internal fun SuiteBuilder.chatHelpCases() {
     howTo()

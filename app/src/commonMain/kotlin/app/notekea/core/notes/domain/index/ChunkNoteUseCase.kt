@@ -6,9 +6,8 @@ import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Splits a note's body into the [NoteChunk]s the index embeds, by its sections ([NoteSections]): one shorter than
- * [ChunkSize.MIN] joins the next ones under its parent heading, one that fits [ChunkSize.MAX] is one chunk, and a
- * longer one is split between its blocks ([ChunkBlocks]) and packed to [ChunkSize.TARGET] ([ChunkPacker]).
+ * Splits a body into chunks by section: one shorter than [ChunkSize.MIN] joins the next under its parent heading, one
+ * within [ChunkSize.MAX] is one chunk, a longer one is split ([ChunkBlocks]) and packed ([ChunkPacker]).
  */
 class ChunkNoteUseCase(private val noteSections: NoteSections) {
     operator fun invoke(note: RelativePath, text: String): List<NoteChunk> {
@@ -58,7 +57,7 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
         return groups
     }
 
-    /** Whether [next] joins [group]: the group is short, they fit together, and [next] stays under its parent. */
+    /** The group is short, they fit together, and [next] stays under its parent. */
     private fun joins(body: String, group: NoteSection, next: NoteSection): Boolean {
         val shared = sharedPath(group.headingPath, next.headingPath).size
 
@@ -70,13 +69,12 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
             shared >= group.headingPath.size - 1
     }
 
-    /** The headings [first] and [second] both start with. */
     private fun sharedPath(first: List<String>, second: List<String>): List<String> = first
         .zip(other = second)
         .takeWhile { (one, other) -> one == other }
         .map { it.first }
 
-    /** The chunks' ranges of [group]: the whole of it when it fits, otherwise its blocks packed and overlapped. */
+    /** The whole group when it fits, otherwise its blocks packed and overlapped. */
     private fun rangesOf(body: String, group: NoteSection): List<IntRange> {
         val whole = ChunkBlocks.trimmed(body, group.range)
 

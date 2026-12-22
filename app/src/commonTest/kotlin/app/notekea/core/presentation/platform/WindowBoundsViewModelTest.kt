@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where the window is left is kept for the next run, and maximizing never loses its own size (audit 48). */
+/** Where the window is left is kept for the next run, and maximizing never loses its own size. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WindowBoundsViewModelTest : ViewModelTestBase() {
     private val store = SettingsWindowBoundsStore(

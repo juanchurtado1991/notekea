@@ -4,8 +4,8 @@ import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
- * Of the notes that share a name, the one the task tells from the others by a word only it is called by: a folder,
- * its title, an alias. "In the lab budget" says Lab/Budget, not Travel/Budget, with no need to ask which.
+ * Of the notes that share a name, the one the task tells apart by a word only it has (a folder, its title, an alias):
+ * "in the lab budget" is Lab/Budget.
  */
 internal object NamedApart {
     /** The one of [notes] that [task] tells apart; null when it tells none, or more than one. */

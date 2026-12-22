@@ -7,7 +7,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 
-/** Tells [onTyped] the line each key writes in, by its start, or none when the key ends it. */
+/** Tells [onTyped] the line each key writes in, by its start, or null when the key ends it. */
 internal class TypedLine(
     private val onTyped: (IndexedValue<String>?) -> Unit
 ) : InputTransformation {

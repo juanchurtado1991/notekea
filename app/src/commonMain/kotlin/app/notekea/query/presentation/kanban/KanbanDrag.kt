@@ -10,11 +10,11 @@ import androidx.compose.ui.unit.IntSize
 import app.notekea.query.domain.BoardCard
 
 /**
- * A card being dragged across the board: which, from which column, where the pointer took it ([grab], inside the card)
- * and is now ([at], in the window), so the board draws it floating above every column, and the column under [at].
+ * A card dragged across the board: where the pointer took it ([grab], inside the card) and is now ([at], in the
+ * window).
  */
 internal class KanbanDrag {
-    /** Where each column is in the window, by its place on the board. */
+    /** Where each column is in the window, by its index on the board. */
     val places = mutableStateMapOf<Int, Rect>()
 
     var card by mutableStateOf<BoardCard?>(null)
@@ -32,7 +32,6 @@ internal class KanbanDrag {
     var at by mutableStateOf(Offset.Zero)
         private set
 
-    /** The column under the pointer while a card is dragged. */
     val over: Int?
         get() = if (card == null) {
             null

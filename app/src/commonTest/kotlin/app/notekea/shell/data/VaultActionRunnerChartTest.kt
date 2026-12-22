@@ -10,10 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A chart the chat draws again under its name ("improve the chart" made "FODA 1", dogfood 2026-12-07): written over at
- * Do it, Undo's back, never over a change made since its card.
- */
+/** A chart the chat draws again under its name: written over at Do it, Undo's back, never over a change made since. */
 class VaultActionRunnerChartTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store

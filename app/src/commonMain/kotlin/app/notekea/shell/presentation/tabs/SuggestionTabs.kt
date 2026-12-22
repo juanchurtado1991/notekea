@@ -40,7 +40,6 @@ import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The Suggestions tab of the vault at [vaultPath]. */
 @Composable
 internal fun SuggestionsTab(vaultPath: String) {
     val suggestions = suggestionsOf(vaultPath)
@@ -49,9 +48,8 @@ internal fun SuggestionsTab(vaultPath: String) {
 }
 
 /**
- * What the suggestions follow while the vault is open: its notes, looked at a moment after they change, and whether
- * the tab shows. Their actions reach the window: a note opened at its place, made from a link, two compared side by
- * side, a note written reaching its editors, and a tip's Try it opening what it teaches.
+ * What the suggestions follow while the vault is open: its notes, looked at a moment after they change, and whether the
+ * tab shows. Their actions reach the window: notes opened, made, compared side by side or written, and a tip's Try it.
  */
 @Composable
 internal fun FollowSuggestions(

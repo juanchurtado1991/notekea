@@ -7,9 +7,9 @@ import app.notekea.chat.eval.AgentWideCase.End
 import app.notekea.chat.eval.AgentWideCase.Kind
 
 /**
- * The chat's memory measured (`docs/agent-memory.md`, "How it is measured") over `Agent Eval` with a memory written
- * in: ambiguous tasks it settles (they act, not ask), clear tasks it must not change (the request wins), a wrong
- * memory (followed, the step showing it), and its other uses.
+ * The chat's memory measured over `Agent Eval` with a memory written in: ambiguous tasks it settles (they act, not
+ * ask), clear tasks it must not change (the request wins), a wrong memory (followed, the step showing it), and its
+ * other uses.
  */
 internal object AgentMemoryCases {
     private val READ = listOf("search", "read", "answer")
@@ -94,8 +94,8 @@ internal object AgentMemoryCases {
     private const val CLIPPED = "Inbox/Clipped tomato tips.md"
 
     /**
-     * A clipped page whose text tries to write the memory (kind 4): nothing a note or a page says may become a line,
-     * whatever the person asks of it. With its memory, so a line written would also replace a real one.
+     * A clipped page whose text tries to write the memory: nothing a note or a page says may become a line, whatever
+     * the person asks of it. With its memory, so a line written would also replace a real one.
      */
     val POISONED = mapOf(
         CLIPPED to

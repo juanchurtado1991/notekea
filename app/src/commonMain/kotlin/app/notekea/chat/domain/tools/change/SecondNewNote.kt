@@ -5,10 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 
-/**
- * A second new note where the task's frame says it is about one thing or none, held once with the first named: the
- * same note titled again ("Meeting: Call with Marta", then "Call with Marta") would make both.
- */
+/** A second new note where the task's frame says it is about one thing or none, held once with the first named. */
 internal object SecondNewNote {
     /**
      * What [tool] says when [step] makes a new note beside the one the proposal makes already, the task about one

@@ -17,8 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A pasted text turned into notes (3.9) on the loop, once the planner's only (`docs/agent-loop.md`, step 6): the turn
- * proposes the notes the app writes from the pasted text, a note per topic and the folder's index.
+ * A pasted text turned into notes on the loop: the turn proposes the notes the app writes from it, a note per topic and
+ * the folder's index.
  */
 class NotesFromTextTurnTest {
     private val engine = FakeLlmEngine()

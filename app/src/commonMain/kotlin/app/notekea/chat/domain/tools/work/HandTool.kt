@@ -9,8 +9,8 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.understand.WorkKind
 
 /**
- * A request that is not work for tools, handed to the chat's own reply of its [kind] (`docs/agent-loop.md`, step 6):
- * how to use the app, from its guide; what the vault holds, from its map. It ends the turn.
+ * Hands a request that is not work for tools to the chat's own reply of its [kind] (help, the vault's overview); it
+ * ends the turn.
  */
 class HandTool(
     val kind: WorkKind,

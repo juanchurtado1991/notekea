@@ -5,9 +5,9 @@ import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
- * The notes a query found as the Kanban board's columns, grouped by one property: by default the status, whose columns
- * are the person's statuses in their order, even empty, then any other value the notes have; another property's
- * columns are its values in order. Notes without it are on no column; the table lists them.
+ * A query's notes as Kanban columns by one property: by default the status, whose columns are the person's statuses in
+ * order, even empty, then any other value; another property's columns are its values in order. Notes without it are on
+ * no column.
  */
 class BuildBoardUseCase {
     private val values = QueryValues()

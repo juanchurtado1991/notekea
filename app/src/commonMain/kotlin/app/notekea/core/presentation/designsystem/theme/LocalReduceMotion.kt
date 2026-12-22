@@ -2,14 +2,8 @@ package app.notekea.core.presentation.designsystem.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/**
- * Whether the system asks for less motion, as [app.notekea.core.platform.domain.SystemMotion] reads it, provided around
- * the app's windows; false when it cannot tell.
- */
+/** Whether the system asks for less motion; false when it cannot tell. */
 val LocalSystemReduceMotion = staticCompositionLocalOf { false }
 
-/**
- * Whether what moves on screen changes at once instead: the setting in Settings → Appearance or
- * the system's, set by [NotekeaTheme]. Animations take their specs from [motionTween].
- */
+/** Whether motion is reduced, by the app's setting or the system's; set by [NotekeaTheme]. */
 val LocalReduceMotion = staticCompositionLocalOf { false }

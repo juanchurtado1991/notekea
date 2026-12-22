@@ -5,8 +5,8 @@ import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.TaskAction
 
 /**
- * Fails when a test-only library is on the classpath Notekea ships. kotlinx-coroutines-test, listed by the video
- * player's library among its runtime dependencies, replaced Swing's main dispatcher in the uber jar.
+ * Fails when a test-only library is on the classpath Notekea ships: kotlinx-coroutines-test, which the video player's
+ * library lists among its runtime dependencies, would replace Swing's main dispatcher in the uber jar.
  */
 abstract class CheckShippedLibrariesTask : DefaultTask() {
     @get:InputFiles

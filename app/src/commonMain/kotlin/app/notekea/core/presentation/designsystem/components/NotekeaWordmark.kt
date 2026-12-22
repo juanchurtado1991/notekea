@@ -18,8 +18,7 @@ private const val WORDMARK_SIZE_SP = 40
 private const val WORDMARK_TAIL = "kea"
 
 /**
- * The "Notekea" logotype: "Note" in cobalt and "kea" in tangerine, the kea's underwing. A brand logotype, so its
- * tangerine half is exempt from the WCAG text contrast minimum; it is never used for regular text.
+ * The "Notekea" logotype; its tangerine half is a brand mark, exempt from WCAG text contrast and never used for text.
  */
 @Composable
 fun NotekeaWordmark(modifier: Modifier = Modifier) {

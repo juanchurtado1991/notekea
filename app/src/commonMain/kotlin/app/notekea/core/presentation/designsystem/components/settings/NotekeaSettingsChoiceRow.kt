@@ -14,11 +14,7 @@ private const val PREVIEW_WIDTH_DP = 480
 private const val PREVIEW_LABEL = "Language"
 private const val PREVIEW_CHOICE = "Español"
 
-/**
- * A setting with a few choices: a [NotekeaSettingsRow] with a pop-up button showing the current [choice] and opening
- * [choices], named [label] for screen readers too. A new [spotlitAt] shows the row to the person
- * ([NotekeaSpotlight]); null never does.
- */
+/** A [NotekeaSettingsRow] with a pop-up button of [choices]; a new [spotlitAt] spotlights the row, null never does. */
 @Composable
 fun NotekeaSettingsChoiceRow(
     label: String,

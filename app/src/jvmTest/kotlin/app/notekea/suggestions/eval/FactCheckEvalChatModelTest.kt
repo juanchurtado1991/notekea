@@ -26,8 +26,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * Facts that contradict each other (PR D): each line of the nine dev vaults that tells a number of a note it links is
- * asked as written (it should agree) and with one number changed (it should not). The report goes to [REPORT].
+ * Facts that contradict each other: each line of the nine dev vaults that tells a number of a note it links is asked as
+ * written (it should agree) and with one number changed (it should not). The report goes to [REPORT].
  */
 class FactCheckEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

@@ -2,7 +2,7 @@ package app.notekea.graph.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** A note on the graph: its [path], and how many [links] it has, which size its dot. */
+/** A note on the graph; [links] sizes its dot. */
 data class GraphNode(
     val path: RelativePath,
     val links: Int

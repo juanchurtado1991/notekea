@@ -9,9 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The formatting toolbar cases of `MVP_SMOKE_TEST.md` (1.17) on the practice note itself: each case's steps are
- * applied with the toolbar's formatter, in the guide's order, so every text the guide promises is checked against the
- * file the Playground Vault gets. Placeholders are the app's English ones.
+ * The formatting toolbar smoke cases on the practice note: each case's steps are applied with the toolbar's formatter,
+ * in the guide's order, against the file the Playground Vault gets. Placeholders are the app's English ones.
  */
 class SmokeFormattingToolbarTest {
     private val practice = File(SMOKE_NOTE).readText()

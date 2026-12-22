@@ -2,7 +2,7 @@ package app.notekea.search.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** Where the search index keeps what it holds of each note, per vault, in the app's data. */
+/** What the search index keeps of each note, per vault. */
 interface IndexStateStore {
     suspend fun read(vaultPath: String): List<IndexedNote>
 
@@ -10,6 +10,6 @@ interface IndexStateStore {
 
     suspend fun delete(vaultPath: String, path: RelativePath)
 
-    /** Forgets every note of the vault, so the next run indexes them all (Rebuild index); false when it could not. */
+    /** Forgets every note of the vault, so the next run indexes them all; false when it could not. */
     suspend fun clear(vaultPath: String): Boolean
 }

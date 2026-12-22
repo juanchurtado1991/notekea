@@ -4,9 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Which formatting groups the editor toolbar has room for beside Source and Find: all of them, or without the lists
- * and the template ([showsLists]), or the text group only, without the links either ([showsLinks]). What is left out
- * opens from More, so the toolbar always stays one line.
+ * Which formatting groups fit beside Source and Find; what is left out opens from More, so the toolbar stays one line.
  */
 enum class ToolbarFit(
     val showsLinks: Boolean,
@@ -20,7 +18,6 @@ enum class ToolbarFit(
         private const val ALL_MIN_WIDTH_DP = 446
         private const val LINKS_MIN_WIDTH_DP = 346
 
-        /** The fit of a toolbar [width] wide. */
         fun of(width: Dp): ToolbarFit = when {
             width >= ALL_MIN_WIDTH_DP.dp -> ALL
             width >= LINKS_MIN_WIDTH_DP.dp -> WITHOUT_LISTS

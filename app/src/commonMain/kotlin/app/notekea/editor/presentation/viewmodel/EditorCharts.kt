@@ -13,8 +13,8 @@ import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.Job
 
 /**
- * More › Chart: the vault's charts to pick one from, or a new one named by the person, attached beside the note's
- * files; its embed goes where the cursor was. The dialog takes the keyboard, so the selection is kept meanwhile.
+ * More › Chart: pick one of the vault's charts or name a new one, attached beside the note's files; its embed goes
+ * where the cursor was. The selection is kept while the dialog has the keyboard.
  */
 internal class EditorCharts(
     private val host: EditorHost,

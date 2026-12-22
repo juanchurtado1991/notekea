@@ -3,10 +3,7 @@ package app.notekea.ai.presentation
 import app.notekea.ai.domain.ModelInstaller
 import app.notekea.core.presentation.BaseViewModel
 
-/**
- * The status bar's view of the chat model's installation, run by the [installer] in Settings → AI model (3.1), so its
- * progress stays in sight while Settings is closed (3.3).
- */
+/** The status bar's view of the installation [installer] runs, so its progress stays in sight with Settings closed. */
 class ModelDownloadViewModel(private val installer: ModelInstaller) :
     BaseViewModel<ModelDownloadState, ModelDownloadIntent, ModelDownloadEffect>(
         ModelDownloadState()

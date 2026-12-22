@@ -19,7 +19,6 @@ private const val CREATE_CONFIRM = "Create vault"
 private const val NO_NOTES = "This folder has no notes yet"
 private const val NOT_FOUND = "Folder not found"
 
-/** The cases of 1.3, opening a vault (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.vaultCases() {
     firstLaunch()
     vaultOpens()

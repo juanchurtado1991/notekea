@@ -12,9 +12,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * The Medium chat model as llama.cpp gives it, for what step 0 of `docs/agent-loop.md` measures and the app's engine
- * does not offer yet: one context shared by the slots ([isShared]), the model's own tool calls, a grammar of our
- * own. [contextTokens] is the whole context, split among [slots] unless shared.
+ * The Medium chat model as llama.cpp gives it, for what the app's engine does not offer: one context shared by the
+ * slots ([isShared]), the model's own tool calls, a grammar of our own. [contextTokens] is the whole context, split
+ * among [slots] unless shared.
  */
 class RawChatModel(
     slots: Int = 1,
@@ -113,7 +113,7 @@ class RawChatModel(
     }
 
     companion object {
-        /** The context the app gives the model today, all slots together. */
+        /** The context the app gives the model, all slots together. */
         const val CONTEXT_TOKENS = 16_384
 
         private val FILE = Path

@@ -31,8 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The chat shows a loop's answer as the planner's answers were shown (`docs/agent-loop.md`, "Step 6, finished"): the
- * notes it found as a table under the answer, and a note it read whole, among its sources, opened by a click.
+ * A loop's answer shows the notes it found as a table and a note it read whole among its sources, opened by a click.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatLoopEndsTest : ViewModelTestBase() {

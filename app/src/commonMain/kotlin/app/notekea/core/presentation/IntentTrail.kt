@@ -7,9 +7,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.concurrent.Volatile
 
 /**
- * The person's steps as the app's ViewModels see them: each intent's name (`Editor: OnSaveShortcut`), never what it
- * carries, leaving out what the app feeds itself ([FeedIntent]): for the crash reports' last steps ([listener]), and
- * for the tips, which learn from [steps] what the person has used.
+ * Each intent's name (`Editor: OnSaveShortcut`), never its content, without [FeedIntent]s: for crash reports
+ * ([listener]) and tips ([steps]).
  */
 object IntentTrail {
     @Volatile
@@ -20,7 +19,7 @@ object IntentTrail {
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
 
-    /** The person's steps from now on, as they come. */
+    /** From now on, as they come. */
     val steps: SharedFlow<String> = recorded.asSharedFlow()
 
     fun record(owner: Any, intent: Any?) {

@@ -52,9 +52,8 @@ import kotlin.math.roundToInt
 private const val PREVIEW_WIDTH_DP = 300
 
 /**
- * The vault's bookmarks above the tree, under a header that folds them; nothing while there are none. A bookmark opens
- * its entry in a tab and selects it in the tree; dragged up or down, it moves among the others; its menu removes it.
- * One whose entry is no longer in the vault is struck through, with a ✕ that removes it.
+ * The vault's bookmarks above the tree, nothing while there are none; one whose entry is gone is struck through, with a
+ * ✕ that removes it.
  */
 @Composable
 internal fun BookmarksSection(
@@ -87,7 +86,6 @@ internal fun BookmarksSection(
     }
 }
 
-/** One bookmark, draggable along the list, with its menu. */
 @Composable
 private fun BookmarkRow(
     path: RelativePath,
@@ -182,9 +180,6 @@ private fun Modifier.bookmarkDrag(
         }
 }
 
-/**
- * A bookmark whose entry is gone: its name muted and struck through, and a ✕ that removes it, its tooltip saying why.
- */
 @Composable
 private fun MissingLabel(path: RelativePath, onIntent: (VaultTreeIntent) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -207,10 +202,8 @@ private fun MissingLabel(path: RelativePath, onIntent: (VaultTreeIntent) -> Unit
     }
 }
 
-/** A note by its name without `.md`, a folder or another file by its name. */
 private fun labelOf(path: RelativePath): String = if (path.isMarkdown) path.nameWithoutExtension else path.name
 
-/** The icon of what the bookmark points to: a folder, a note, or another file by its kind. */
 private fun iconOf(path: RelativePath, state: VaultTreeState): ImageVector = when {
     path in state.tree.folders -> NotekeaIcons.Folder
     path.isMarkdown -> NotekeaIcons.Note

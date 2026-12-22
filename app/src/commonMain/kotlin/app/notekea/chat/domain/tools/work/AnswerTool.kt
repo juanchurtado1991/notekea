@@ -7,7 +7,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
-/** The turn's end when nothing is to change: what it found, said to the person (`docs/agent-loop.md`, step 5). */
+/** The turn's end when nothing is to change: what it found, said to the person. */
 class AnswerTool : ChatTool {
     override val name = NAME
 

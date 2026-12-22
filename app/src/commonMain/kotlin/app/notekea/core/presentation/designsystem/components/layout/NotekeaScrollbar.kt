@@ -26,11 +26,7 @@ private const val PREVIEW_ROW = "Row "
 private const val PREVIEW_ROWS = 20
 private const val PREVIEW_WIDTH_DP = 200
 
-/**
- * A thin scrollbar along the right edge of what [state] scrolls (a `verticalScroll` column), so a list that does not
- * fit says it scrolls: shown only while there is more to see, darker while hovered or dragged. Desktop draws it; the
- * Android previews have none.
- */
+/** A thin vertical scrollbar, shown only while there is more to see; Android draws none. */
 @Composable
 expect fun NotekeaScrollbar(state: ScrollState, modifier: Modifier = Modifier)
 

@@ -122,8 +122,8 @@ internal fun CaseScope.tabCenterX(name: String): Float = tab(name)
     .x
 
 /**
- * Opens the folder [name] of the tree without keeping its tab: a click opens a folder in a tab too (1.11), which the
- * cases about the order of tabs do not want.
+ * Opens the folder [name] of the tree without keeping its tab: a click opens a folder in a tab too, which the cases
+ * about the order of tabs do not want.
  */
 internal fun CaseScope.expandInTree(name: String) {
     clickInTree(name)

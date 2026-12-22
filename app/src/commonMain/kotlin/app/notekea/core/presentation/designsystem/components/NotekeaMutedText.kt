@@ -9,10 +9,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
-/**
- * Secondary text, in the theme's muted color: a hint, a detail under a title, what an empty place says. Cut with an
- * ellipsis past [maxLines].
- */
 @Composable
 fun NotekeaMutedText(
     text: String,

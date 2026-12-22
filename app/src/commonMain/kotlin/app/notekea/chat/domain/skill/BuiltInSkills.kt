@@ -4,10 +4,7 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
-/**
- * The skills Notekea ships with: for a small model the shape of a task said plainly is worth more than a longer
- * prompt. A folder of the vault may add the person's own, or replace one of these by its name ([VaultGuide]).
- */
+/** The skills Notekea ships with; a vault folder may add the person's own or replace one by name ([VaultGuide]). */
 object BuiltInSkills {
     val all: List<Skill> = listOf(
         Skill(

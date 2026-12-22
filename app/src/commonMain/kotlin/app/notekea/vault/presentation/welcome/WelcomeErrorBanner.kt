@@ -17,8 +17,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_MISSING_PATH = "/home/ana/Old/Archive"
 
 /**
- * The welcome screen's error in plain language; null means an unexpected failure. A missing folder offers
- * "Locate…" so the error is never a dead end.
+ * The welcome screen's error; null means an unexpected failure. A missing folder offers "Locate…" so the error is never
+ * a dead end.
  */
 @Composable
 internal fun WelcomeErrorBanner(

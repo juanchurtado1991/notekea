@@ -46,9 +46,8 @@ private const val PREVIEW_RENAMED = "Tomato plan 2027"
 private const val PREVIEW_WIDTH_DP = 260
 
 /**
- * A row of macOS's source list (2A): indentation by [depth], a chevron for folders ([isExpanded] is null for leaves),
- * an [icon], the [label] or [labelContent], a [badge] and an optional [trailingText]. The [selected] row is filled with
- * the theme's color and its text is white while the tree is [focused], grey otherwise.
+ * [isExpanded] is null for leaves. The [selected] row is filled with the theme's color while the tree is [focused],
+ * grey otherwise.
  */
 @Composable
 fun NotekeaTreeItem(
@@ -122,7 +121,6 @@ fun NotekeaTreeItem(
     }
 }
 
-/** The keyboard's row's ring, when [isShown]. */
 private fun Modifier.focusRing(
     isShown: Boolean,
     color: Color,
@@ -133,10 +131,7 @@ private fun Modifier.focusRing(
     this
 }
 
-/**
- * The row's icon, in the row's own color while [selected] in the selection color, else in its [tint] (a file kind's
- * color) or muted, then a gap before the label.
- */
+/** The row's color while [selected], else its [tint] or muted. */
 @Composable
 private fun RowIcon(icon: ImageVector, selected: Boolean, tint: Color?) {
     val iconColor = when {
@@ -154,7 +149,7 @@ private fun RowIcon(icon: ImageVector, selected: Boolean, tint: Color?) {
     Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 }
 
-/** The theme's color while the tree has the keyboard, a grey for a selection without it, else nothing. */
+/** The theme's color while the tree has the keyboard, grey for a selection without it, else nothing. */
 @Composable
 private fun rowColor(selected: Boolean, focused: Boolean): Color = when {
     selected && focused -> MaterialTheme.colorScheme.primary
@@ -199,7 +194,7 @@ private fun TreeLabel(label: String) {
     )
 }
 
-/** Rows are not focus stops unless they [takesFocus] (the bookmarks): the tree is. */
+/** Rows are not focus stops unless they [takesFocus]: the tree is. */
 private fun Modifier.rowClick(
     onClick: () -> Unit,
     takesFocus: Boolean,

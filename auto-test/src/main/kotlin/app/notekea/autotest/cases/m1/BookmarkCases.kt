@@ -31,7 +31,6 @@ private const val BOOKMARKS = "Bookmarks"
 private const val PLATE = "Arepas plate.png"
 private const val DRAG_STEPS = 10
 
-/** The cases of 1.13, bookmarks (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.bookmarkCases() {
     starBookmarks()
     menuBookmarks()
@@ -210,7 +209,7 @@ private fun SuiteBuilder.bookmarksStayOut() {
     }
 }
 
-/** Opens the Playground Vault and bookmarks Welcome, Recipes, Arepas plate.png and Ideas, as 1.13-02 does. */
+/** Opens the Playground Vault and bookmarks Welcome, Recipes, Arepas plate.png and Ideas. */
 private fun CaseScope.bookmarkFour() {
     openPlayground()
     clickInTree(WELCOME)
@@ -236,8 +235,8 @@ private fun CaseScope.highest(name: String): SemanticsNodeInteraction = shown(na
 }
 
 /**
- * Right-clicks the lowest row that shows [name]. The tree is drawn anew after a rename, and a row found just before
- * is then gone (macOS's runner failed 1.13-05 that way): the row is found again and clicked once more.
+ * Right-clicks the lowest row that shows [name]. The tree is drawn anew after a rename, and a row found just before is
+ * then gone: the row is found again and clicked once more.
  */
 private fun CaseScope.rightClickLowest(name: String) {
     val isClicked = runCatching {
@@ -267,9 +266,8 @@ private fun CaseScope.shown(name: String): List<SemanticsNodeInteraction> {
 }
 
 /**
- * What shows [name] in the sidebar. Only the sidebar's nodes are matched, so each one keeps its place among them
- * while the rest of the window changes: the same name in a tab or in Connections, which loads again after a rename,
- * moved the places and a row was looked for where none was left (1.13-05 failed that way on Linux and macOS).
+ * What shows [name] in the sidebar. Only the sidebar's nodes are matched, so each one keeps its place among them while
+ * the rest of the window changes (the same name in a tab, or in Connections, which loads again after a rename).
  */
 private fun inSidebar(name: String): SemanticsMatcher = hasText(text = name) and SemanticsMatcher("in the sidebar") {
     it.boundsInRoot.left < SIDEBAR_RIGHT

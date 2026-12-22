@@ -20,10 +20,7 @@ private const val PREVIEW_LABEL = "Outline"
 private const val PREVIEW_SHORTCUT = "Ctrl+Shift+O"
 private const val TOOLTIP_SEPARATOR = "  "
 
-/**
- * [content] with a plain tooltip on hover: its [label], then the [shortcutHint] that does the same when there is one,
- * so shortcuts are learned from the controls themselves. It shows below [content], or beside it when [isBeside].
- */
+/** [content] with a tooltip of [label] and [shortcutHint] on hover, below it or beside it when [isBeside]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotekeaTooltip(

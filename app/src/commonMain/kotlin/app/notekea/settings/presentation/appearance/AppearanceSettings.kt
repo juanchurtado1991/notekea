@@ -61,9 +61,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val THEMES_PER_ROW = 3
 
 /**
- * Settings → Appearance: the mode (System, Light or Dark), reduce motion and the color themes as a grid
- * of cards, three per row, each with its light and dark sketch; the chosen one is outlined and checked. It scrolls when
- * the dialog is too short for it.
+ * Settings → Appearance: the mode, reduce motion and the color themes as cards, three per row, each with a light and
+ * dark sketch; the chosen one outlined and checked. Scrolls when the dialog is too short.
  */
 @Composable
 fun AppearanceSettings(
@@ -204,7 +203,6 @@ private fun ThemeChoice(theme: ColorTheme, onIntent: (AppearanceIntent) -> Unit)
     }
 }
 
-/** The name a theme is shown with. */
 private fun nameOf(theme: ColorTheme): StringResource = when (theme) {
     ColorTheme.HARBOR -> Res.string.theme_harbor
     ColorTheme.PAPER -> Res.string.theme_paper

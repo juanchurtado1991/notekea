@@ -16,10 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * A search names every note that writes its words, not only the best passages: the loop's fifth run tagged all six
- * journal notes for "the ones that mention the garden", as four passages showed none of them.
- */
+/** A search names every note that writes its words, not only the best passages. */
 class SearchEveryNoteTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

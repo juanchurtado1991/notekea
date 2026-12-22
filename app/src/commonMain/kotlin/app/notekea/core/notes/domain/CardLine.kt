@@ -3,9 +3,8 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
- * A study card's line, `Question::Answer`, as Obsidian's Spaced Repetition plugin reads it, without its schedule
- * (`<!--SR:!YYYY-MM-DD,interval,ease-->`) or the sentence it comes from (`<!--source: …-->`). A two-way card,
- * `Question:::Answer` ([isTwoWay]), is studied both ways.
+ * A study card's line, `Question::Answer`, as the Spaced Repetition plugin reads it, without its schedule or source
+ * comment. A two-way card (`:::`) is studied both ways.
  */
 data class CardLine(
     val question: String,
@@ -22,18 +21,15 @@ data class CardLine(
         const val SCHEDULE_CLOSE = "-->"
         private const val PART = "!(\\d{4})-(\\d{2})-(\\d{2}),(\\d+),(\\d+)"
 
-        /** One side's part of a schedule, `!YYYY-MM-DD,interval,ease`: year, month, day, interval and ease. */
+        /** One side's part of a schedule, `!YYYY-MM-DD,interval,ease`. */
         val SCHEDULE_PART = Regex(PART)
 
-        /**
-         * A card's schedule: one part per side, so a two-way card's may have two
-         * (`<!--SR:!2026-12-01,3,250!2026-12-02,4,270-->`).
-         */
+        /** One part per side, so a two-way card's may have two. */
         val SCHEDULE = Regex("$SCHEDULE_OPEN(?:$PART)+$SCHEDULE_CLOSE")
         val SOURCE = Regex("<!--source:(.*?)-->")
         private val BREAK = Regex("\\s*\\n\\s*")
 
-        /** The card [line] holds; null when it holds none, or only half of one. */
+        /** Null when [line] holds none, or only half of one. */
         fun of(line: String): CardLine? {
             if (SEPARATOR !in line) return null
 
@@ -64,10 +60,7 @@ data class CardLine(
             return CardLine(question, answer, isTwoWay)
         }
 
-        /**
-         * The card's [line] with another [question] and [answer]: the marks [of] leaves out of the question, its place
-         * in a list or quote, its way (one or two) and what is after them stay.
-         */
+        /** [line] with another [question] and [answer]; its marks, list or quote place, way and what follows stay. */
         fun rewritten(line: String, question: String, answer: String): String {
             val marks = line.substring(
                 0,
@@ -91,9 +84,8 @@ data class CardLine(
         }
 
         /**
-         * A card's words as a line holds them after [marks], read back the same by [of]: one line, its first `::`
-         * (`:::` for a two-way card, [isTwoWay]) ending the question, and a mark that opens the question there escaped
-         * ([LineMarks.escaped]).
+         * A card's words after [marks], read back the same by [of]: one line, its first `::` (`:::` when [isTwoWay])
+         * ending the question, an opening mark escaped.
          */
         fun written(
             question: String,

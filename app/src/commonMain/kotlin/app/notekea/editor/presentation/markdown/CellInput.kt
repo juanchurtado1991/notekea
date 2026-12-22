@@ -9,8 +9,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * What is typed in a table's cell ([isInCell]) stays in it: a line break is written as a space and a pipe is escaped,
- * or they would end the row or the cell; and a space stays between the text and the cell's closing pipe.
+ * Keeps what is typed in a table cell inside it: a line break becomes a space and a pipe is escaped, and a space stays
+ * before the cell's closing pipe.
  */
 @OptIn(ExperimentalFoundationApi::class)
 internal class CellInput(private val isInCell: () -> Boolean) : InputTransformation {
@@ -65,7 +65,7 @@ internal class CellInput(private val isInCell: () -> Boolean) : InputTransformat
         private const val PIPE = '|'
         private const val SPACE = " "
 
-        /** [text] as a cell holds it, for an edit no typing makes (a paste): the same rules as typing. */
+        /** [text] as a cell holds it, for an edit not made by typing (a paste), by the same rules. */
         fun cellText(text: String): String = buildString {
             text.forEachIndexed { index, char ->
                 val isBarePipe = char == PIPE && (index == 0 || text[index - 1] != ESCAPE)

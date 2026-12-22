@@ -1,9 +1,8 @@
 package app.notekea.search.domain
 
 /**
- * A short fingerprint of a note's text: the same text always gives the same one, and any change
- * gives another but with a chance too small to matter (64-bit FNV-1a, with the text's length). The index compares it
- * to know whether a note saved again changed; it is not meant to resist anyone forging one.
+ * A short fingerprint of a note's text (64-bit FNV-1a plus the length), used to tell whether a saved note changed; not
+ * meant to resist forgery.
  */
 object ContentHash {
     fun of(text: String): String {

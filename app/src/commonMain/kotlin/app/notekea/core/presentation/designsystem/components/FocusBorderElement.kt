@@ -18,7 +18,7 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Dp
 
-/** The settings of a [focusBorder]; Compose reuses its node and only updates it when they change. */
+/** Compose reuses its node and only updates it when these change. */
 internal data class FocusBorderElement(
     val color: Color,
     val shape: Shape,
@@ -37,7 +37,7 @@ internal data class FocusBorderElement(
         name = INSPECTOR_NAME
     }
 
-    /** Remembers whether the focus target after it is focused and draws the border while the keyboard moves it. */
+    /** Draws the border while the focus target after it is focused by keyboard. */
     class Node(
         var color: Color,
         var shape: Shape,

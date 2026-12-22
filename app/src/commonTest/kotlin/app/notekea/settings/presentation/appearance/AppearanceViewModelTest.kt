@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → Appearance: it shows the kept appearance and keeps each choice. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppearanceViewModelTest : ViewModelTestBase() {
     @Test

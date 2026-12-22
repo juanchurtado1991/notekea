@@ -51,7 +51,6 @@ sealed interface Suggestion {
         }
     }
 
-    /** A `[[target]]` written on the [line], to a note that does not exist. */
     data class BrokenLink(
         override val path: RelativePath,
         override val line: Int,
@@ -108,7 +107,6 @@ sealed interface Suggestion {
         override val place: IntRange get() = 0..0
     }
 
-    /** The note at [path] and its [copy], almost the same. */
     data class Duplicate(
         override val path: RelativePath,
         val copy: RelativePath

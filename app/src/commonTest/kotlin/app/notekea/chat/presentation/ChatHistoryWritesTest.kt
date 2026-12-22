@@ -19,10 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat's history as it is written (the code review of 2026-12-01): a turn once when it is asked and once when it
- * ends, the writes in the order they were asked, so the last one on disk is the newest.
- */
+/** A turn is written when asked and when it ends, the writes in order, so the last one on disk is the newest. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHistoryWritesTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine().apply {

@@ -7,7 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A tag added to the tags a note writes now, never twice. */
+/** A tag added to the tags a note writes, never twice. */
 class AddTagUseCaseTest {
     private val store = FakeNoteContentStore()
 

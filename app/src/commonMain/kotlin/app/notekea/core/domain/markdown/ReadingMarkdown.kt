@@ -5,9 +5,8 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 
 /**
- * A note's Markdown prepared for the renderer: every callout's first line gets an empty quoted line after it,
- * so the header is a paragraph of its own ([CalloutParser]), and a task checked with a capital X gets a small one, the
- * only form the renderer checks. Fenced code is left as it is; [unquoted] cleans a block inside quotes.
+ * A note's Markdown prepared for the renderer: a callout's first line gets an empty quoted line after it, so the header
+ * is its own paragraph, and `[X]` becomes `[x]`. Fenced code is left as it is.
  */
 class ReadingMarkdown {
     fun prepare(markdown: String): String {
@@ -50,10 +49,7 @@ class ReadingMarkdown {
         )
     }
 
-    /**
-     * The code of a code block that sits [depth] quotes or callouts deep, without the `>` marks the renderer leaves at
-     * the start of its lines.
-     */
+    /** The code of a block [depth] quotes deep, without the `>` marks the renderer leaves at its line starts. */
     fun unquoted(code: String, depth: Int): String {
         if (depth == 0) return code
         val marks = Regex(QUOTE_MARKS_UP_TO + depth + QUOTE_MARKS_END)

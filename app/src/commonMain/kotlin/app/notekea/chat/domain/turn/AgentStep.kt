@@ -71,8 +71,8 @@ sealed interface AgentStep {
     ) : AgentStep
 
     /**
-     * A web search found sources the person has not trusted yet (`docs/agent-web.md`): the turn stops so they approve
-     * the ones to read, the trusted ones ticked already.
+     * A web search found sources the person has not trusted yet: the turn stops so they approve the ones to read,
+     * trusted ones ticked already.
      */
     data class SourcesFound(
         val sources: List<FoundSource>,

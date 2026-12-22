@@ -4,9 +4,8 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Prepares, without writing anything, the notes whose links must change after `from` was renamed or moved to [to],
- * from the vault's notes and attachments before it, so old links resolve as they did; a moved note's links included.
- * A rewritten link keeps its style (bare, a path, `.md`, relative, encoded) where it still resolves.
+ * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
+ * moved note's own links included. A rewritten link keeps its style where it still resolves.
  */
 class PlanLinkUpdatesUseCase(
     private val noteContentStore: NoteContentStore,
@@ -57,7 +56,7 @@ class PlanLinkUpdatesUseCase(
         to: RelativePath
     ): List<RelativePath> = paths.map { it.rebased(from, to) }
 
-    /** Whether [text] holds [name] at all: a Markdown link may only hold it encoded (`My%20Note.md`). */
+    /** A Markdown link may only hold [name] encoded (`My%20Note.md`). */
     private fun mayName(
         text: String,
         name: String
@@ -104,8 +103,8 @@ class PlanLinkUpdatesUseCase(
     }
 
     /**
-     * How [link] changes, or null when it stays: a link to what was renamed always follows it; any other link only
-     * when its note moved to another folder and the link, read from there, no longer leads where it did.
+     * Null when [link] stays: a link to what was renamed follows it; another only when its note moved and the link no
+     * longer leads where it did.
      */
     private fun editOf(
         text: String,
@@ -250,7 +249,7 @@ class PlanLinkUpdatesUseCase(
         return if (hasExtension) text + RelativePath.MARKDOWN_EXTENSION else text
     }
 
-    /** `./C` or `../B/C`: a wiki link written relative stays relative, from the note's new folder. */
+    /** `./C` or `../B/C`: a relative wiki link stays relative, from the note's new folder. */
     private fun relativeWikiTarget(folder: RelativePath, target: RelativePath): String {
         val path = LinkResolver.withoutMarkdownExtension(
             relativeTo(folder, target)
@@ -261,7 +260,6 @@ class PlanLinkUpdatesUseCase(
         return if (isClimbing) path else CURRENT + RelativePath.SEPARATOR + path
     }
 
-    /** The rename being applied, with link resolution before and after it. */
     private class Rename(
         val from: RelativePath,
         val to: RelativePath,
@@ -270,7 +268,6 @@ class PlanLinkUpdatesUseCase(
         val hasAttachments: Boolean
     )
 
-    /** The text that replaces [range] of a note. */
     private class Edit(
         val range: IntRange,
         val replacement: String

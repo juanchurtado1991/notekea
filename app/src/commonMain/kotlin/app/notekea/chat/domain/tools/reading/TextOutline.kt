@@ -4,8 +4,7 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.OutlineFinder
 
 /**
- * A text as the parts its headings make, so a long note or document is read a part at a time: each part runs from
- * its heading to the next heading of its level or above.
+ * A text split into the parts its headings make; each runs from its heading to the next heading of its level or above.
  */
 internal object TextOutline {
     private val finder = OutlineFinder()

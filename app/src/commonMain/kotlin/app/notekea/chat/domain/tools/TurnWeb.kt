@@ -7,8 +7,8 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.random.Random
 
 /**
- * What a turn found on the web (`docs/agent-web.md`): the pages it may read ([readable]) and the sources waiting
- * for the person ([found]), only when Settings says to ask before reading pages ([asksFirst], off by default).
+ * What a turn found on the web: the pages it may read ([readable]) and, when Settings says to ask first ([asksFirst]),
+ * the sources waiting for the person ([found]).
  */
 class TurnWeb(val asksFirst: Boolean = false) {
     private val readableUrls = mutableSetOf<String>()
@@ -37,10 +37,10 @@ class TurnWeb(val asksFirst: Boolean = false) {
     /** The pages read this turn with the text read: a note write_note writes may be written from them. */
     val pagesRead: List<ReadPage> get() = texts.toList()
 
-    /** The pages whose start the model was given: of the others it has seen nothing yet (`PagePassages`). */
+    /** The pages whose start the model was given; of the others it has seen nothing yet. */
     val shown = mutableSetOf<String>()
 
-    /** What names this turn's pages in the index of passages, apart from any other turn's (`PagePassages`). */
+    /** Names this turn's pages in the passage index, apart from any other turn's. */
     val id: String = Random.nextLong().toString()
 
     /** The pages kept in that index, by the name each has there. */
@@ -49,7 +49,6 @@ class TurnWeb(val asksFirst: Boolean = false) {
     // What is done when the turn ends: what it kept beside itself is let go.
     private val closing = mutableListOf<suspend () -> Unit>()
 
-    /** [close] runs when the turn ends. */
     fun onEnd(close: suspend () -> Unit) {
         closing += close
     }

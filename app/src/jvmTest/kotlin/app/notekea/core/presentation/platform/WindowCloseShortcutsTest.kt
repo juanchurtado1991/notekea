@@ -12,7 +12,7 @@ import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** `Ctrl+Q` on Linux and `Mod+Shift+W` close the window by the path that runs its close guard (audit 46). */
+/** `Ctrl+Q` on Linux and `Mod+Shift+W` close the window by the path that runs its close guard. */
 @OptIn(InternalComposeUiApi::class)
 class WindowCloseShortcutsTest {
     @Test

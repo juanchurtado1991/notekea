@@ -46,8 +46,7 @@ private const val PROGRESS_WIDTH_DP = 120
 private const val SEPARATOR_HEIGHT_DP = 12
 
 /**
- * The window's bottom bar, as IDEs draw it ([NotekeaDimensions.StatusBarHeight] tall, under a hairline): [start] holds
- * where the user is, [end] the work in progress and the facts of what is open.
+ * The window's bottom bar: [start] shows where the user is, [end] the work in progress and facts about what is open.
  */
 @Composable
 fun NotekeaStatusBar(
@@ -84,11 +83,7 @@ fun NotekeaStatusBar(
     }
 }
 
-/**
- * A short fact of the status bar, in the muted color, with its [icon] in [iconTint] (or a [leading] element of its own,
- * such as a progress ring) if any and its [tooltip] on hover if any. One that does something on a click ([onClick]: a
- * folder of the path shown in Files, the zoom reset) shows a hand and a faint fill under the pointer.
- */
+/** A short muted fact of the status bar; with [onClick] it shows a hand and a hover fill. */
 @Composable
 fun NotekeaStatusLabel(
     text: String,
@@ -144,7 +139,6 @@ fun NotekeaStatusLabel(
     }
 }
 
-/** A thin upright line between two facts of the status bar. */
 @Composable
 fun NotekeaStatusSeparator() {
     Box(
@@ -155,7 +149,7 @@ fun NotekeaStatusSeparator() {
     )
 }
 
-/** Work in progress: what it is ([label]) and a thin moving bar, as long as the work has no known end. */
+/** Work in progress with no known end: its [label] and a thin moving bar. */
 @Composable
 fun NotekeaStatusProgress(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {

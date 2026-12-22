@@ -1,14 +1,12 @@
 package app.notekea.core.notes.domain.frontmatter
 
 /**
- * Merges a template's frontmatter into a note's, as Obsidian does: a property the note lacks is added, one it has keeps
- * its value, and the list properties (tags, aliases, CSS classes) get the template's items they lack. The note's other
- * lines stay byte for byte; only a list that gains items is written again.
+ * Merges a template's frontmatter as Obsidian does: missing properties are added, existing ones keep their value, list
+ * properties gain missing items. Other lines stay byte for byte.
  */
 class FrontmatterMerge {
     private val reader = FrontmatterReader()
 
-    /** [noteHeader] and [templateHeader] as `NoteDocument.header` holds them; the note's header with the template's. */
     fun merge(noteHeader: String, templateHeader: String): String {
         val template = FrontmatterBlocks.of(templateHeader) ?: return noteHeader
 
@@ -45,7 +43,7 @@ class FrontmatterMerge {
         return note.copy(blocks, endsWithLineBreak = true).toHeader()
     }
 
-    /** [block] with the items of [added] it lacks, as a block list; as it is when it lacks none. */
+    /** [block] as a block list with the items of [added] it lacks; unchanged when it lacks none. */
     private fun withItems(
         block: FrontmatterBlocks.Block,
         added: FrontmatterBlocks.Block
@@ -75,7 +73,7 @@ class FrontmatterMerge {
         return block.copy(lines)
     }
 
-    /** The block of comment and blank lines that follows the property at [position] of [template], or null. */
+    /** The comment and blank lines after the property at [position] of [template], or null. */
     private fun notesAfter(
         template: FrontmatterBlocks,
         position: Int
@@ -84,7 +82,7 @@ class FrontmatterMerge {
         .getOrNull(position + 1)
         ?.takeIf { it.key == null }
 
-    /** The items of a list [block], each once; null when it holds anything else, which only the source can edit. */
+    /** Each once; null when [block] holds anything else, which only the source can edit. */
     private fun itemsOf(block: FrontmatterBlocks.Block): List<String>? = (
         reader.valueOf(block = block) as? PropertyValue.Items
     )?.items?.distinct()

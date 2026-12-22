@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The window comes back as it was left, on a screen that shows it (audit 48). */
+/** The window comes back as it was left, on a screen that shows it. */
 class WindowBoundsTest {
     private val sizes = WindowSizes(
         { SCREEN_AREA },

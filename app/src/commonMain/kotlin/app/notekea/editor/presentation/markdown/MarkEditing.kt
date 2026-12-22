@@ -4,14 +4,14 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns
 
 /**
- * What the keys do to the marks [shown] hides. The cursor stands after a line's marks, and beside a format's: before
- * its opening one, or before its closing one, where typing goes on in the format. A deletion takes a format's marks
- * with the last of its text, never one of them alone.
+ * What keys do to the hidden marks. The cursor stands after a line's marks, and before a format's opening or closing
+ * mark, where typing goes on in the format. A deletion takes a format's marks with the last of its text, never one
+ * alone.
  */
 internal class MarkEditing(private val shown: ShownText) {
     private val window = shown.window
 
-    /** Where a [selection] made with the keys or the mouse is left; in the field, hidden marks are one place. */
+    /** Where a [selection] made with keys or the mouse is left; in the field, hidden marks are one place. */
     fun settled(selection: TextRange): TextRange {
         val isOnePlace = shown.toShown(offset = selection.min) == shown.toShown(selection.max)
 
@@ -67,8 +67,8 @@ internal class MarkEditing(private val shown: ShownText) {
     }
 
     /**
-     * The edit for the text from [start] to [end] deleted and [text] written in its place. A key's own deletion (not
-     * [isSelection]) names the marks beside the character too, which stay.
+     * The edit for the text from [start] to [end] replaced by [text]. A key's own deletion (not [isSelection]) also
+     * names the marks beside the character, which stay.
      */
     fun replacement(start: Int, end: Int, text: String, isSelection: Boolean): MarkEdit {
         val chosen = if (isSelection) start until end else withoutHiddenEnds(start, end)
@@ -108,7 +108,7 @@ internal class MarkEditing(private val shown: ShownText) {
         )
     }
 
-    /** [range] with all of each file it takes a part of: less of its name would be another file. */
+    /** [range] extended to whole files: part of a name would be another file. */
     private fun withWholeFiles(range: IntRange): IntRange {
         val files = shown.elements.filter { file ->
             file.isFile && (file.contentStart until file.contentEnd).any { it in range }
@@ -145,7 +145,7 @@ internal class MarkEditing(private val shown: ShownText) {
         }
     }
 
-    /** A tag that is not shown goes only with the text at both its sides, or with the whole text. */
+    /** A hidden tag goes only with the text at both its sides, or with the whole text. */
     private fun isAllAround(element: MarkdownElement, range: IntRange): Boolean {
         val isAll = range.first <= window.min && range.last >= window.max - 1
         return isAll || (element.start - 1 in range && element.end in range)

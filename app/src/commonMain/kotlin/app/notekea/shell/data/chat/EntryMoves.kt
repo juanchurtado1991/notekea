@@ -15,9 +15,9 @@ import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.Trash
 
 /**
- * The plan's steps that move what is in the vault: renames and moves, which update the links to what moved as the
- * tree does and are taken back by Undo, and trashing, which is not, so the runner trashes last ([TrashLast]). Each
- * move or trash done is reported ([ChatChangeReporter]), so the bookmarks and the window follow it.
+ * The plan's steps that move vault entries: renames and moves, which update links as the tree does and are undone by
+ * Undo, and trashing, which is not, so the runner trashes last ([TrashLast]). Each move or trash is reported
+ * ([ChatChangeReporter]).
  */
 internal class EntryMoves(
     private val noteFileOperations: NoteFileOperations,

@@ -35,11 +35,7 @@ private const val PREVIEW_PROGRESS = 0.22f
 private const val PREVIEW_VOLUME = 0.7f
 private const val PREVIEW_TIME = "0:42 / 3:10"
 
-/**
- * A video's controls, one row: play or pause, how far it is ([progress], a bar a click moves, and its [time], "0:42 /
- * 3:10"), mute with the [volume] (0 to 1, a bar a click or a drag moves) and full screen. What changes as the video
- * plays is read where it is drawn.
- */
+/** A video's controls in one row; [volume] runs from 0 to 1 and [time] reads like "0:42 / 3:10". */
 @Composable
 fun NotekeaVideoControls(
     isPlaying: Boolean,

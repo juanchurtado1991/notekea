@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A note write_note writes goes beside the notes it is written from: one of its name already there is refused before
- * the card, not at Do it after the card's earlier steps were done (the review of 2026-12-19, T6).
+ * A note write_note writes goes beside the notes it is written from; one of its name already there is refused before
+ * the card, not at Do it.
  */
 class WrittenBesideTest {
     private val context = ToolContext(

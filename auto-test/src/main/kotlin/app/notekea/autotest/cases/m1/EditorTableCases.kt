@@ -10,7 +10,6 @@ private const val LISBON = "Lisbon trip"
 private const val LISBON_TEXT = "Before leaving"
 private const val LAST_ROW = "| 3 | Day trip to Sintra and Pena a\\|b |"
 
-/** The cases of a table edited by cells, part of 1.5 since One editing mode (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.editorTableCases() {
     cellsEdited()
     tableBarLook()

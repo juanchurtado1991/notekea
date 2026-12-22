@@ -5,10 +5,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * The developer's use of 2026-12-10: "ok podes hacer busquedas en internet?" was answered that the chat cannot. No
- * topic matched, and the one on what the chat can do left the web out. Asked so, the guide tells it does.
- */
+/** Asked whether the chat can search the web, the guide says it can. */
 class HelpWebTopicTest {
     private val guide = HelpGuide.of(File(GUIDE).readText())
 

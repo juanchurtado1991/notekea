@@ -10,8 +10,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * DuckDuckGo's HTML results read with no network (`docs/agent-web.md`): a page as it gives one, recorded. Its ads,
- * links to DuckDuckGo's own click address, are never results (the web's evaluation, 2026-11-16).
+ * DuckDuckGo's HTML results read from a recorded page with no network. Its ads, links to DuckDuckGo's own click
+ * address, are never results.
  */
 class DuckDuckGoSearchTest {
     private val asked = mutableListOf<String>()

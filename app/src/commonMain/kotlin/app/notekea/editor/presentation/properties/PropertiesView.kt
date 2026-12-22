@@ -41,9 +41,8 @@ private const val PREVIEW_WIDTH_DP = 640
 private const val SOURCE_LINE = "status: draft"
 
 /**
- * The note's properties under its title, as one line of chips: each opens to be renamed, edited
- * or removed, then "Add property", whose menu also has Show source. The source swaps the chips for the YAML as written;
- * frontmatter the form cannot read is shown that way, so nothing is lost.
+ * The note's properties under its title as a line of chips, then "Add property". The source view swaps the chips for
+ * the YAML as written; frontmatter the form cannot read is shown that way, so nothing is lost.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -117,8 +116,8 @@ internal fun PropertiesView(
 }
 
 /**
- * "Properties" over the source, with Show properties at the end; while the source is being typed in, Show properties
- * leaves it (which saves it) and shows the chips. YAML the form cannot read has no way back until it is fixed.
+ * "Properties" over the source, with Show properties at the end, which saves the source first. YAML the form cannot
+ * read has no way back until it is fixed.
  */
 @Composable
 private fun SourceHeader(

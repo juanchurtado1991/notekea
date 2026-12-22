@@ -40,9 +40,8 @@ private val FIELD_PADDING = PaddingValues(
 private val TEXT_MIN_HEIGHT = NotekeaDimensions.ControlHeight - NotekeaDimensions.SpacingXs * 2
 
 /**
- * Single- or multi-line text input, one line as tall as the app's other controls ([NotekeaDimensions.ControlHeight]).
- * [errorText] shows a validation message under the field while keeping the typed value. [onSubmit] runs on Enter in a
- * single-line field, the same on every platform; [isSecret] shows dots for a token, [isCode] the code's letters.
+ * Text input one control tall; [errorText] keeps the typed value, [onSubmit] runs on Enter in a single-line field,
+ * [isSecret] shows dots.
  */
 @Composable
 fun NotekeaTextField(
@@ -104,7 +103,7 @@ fun NotekeaTextField(
     }
 }
 
-/** The outline, placeholder and error of the Material text field, around [innerField], with compact padding. */
+/** The Material text field's outline, placeholder and error around [innerField], with compact padding. */
 @Composable
 private fun FieldDecoration(
     value: String,

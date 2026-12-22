@@ -13,10 +13,7 @@ private const val PREVIEW_WIDTH_DP = 480
 private const val PREVIEW_LABEL = "Open the last vault at startup"
 private const val PREVIEW_DETAIL = "Or the welcome screen"
 
-/**
- * A setting that is on or off: a [NotekeaSettingsRow] with its switch, named [label] for screen readers too. A new
- * [spotlitAt] shows the row to the person ([NotekeaSpotlight]); null never does.
- */
+/** A [NotekeaSettingsRow] with a switch; a new [spotlitAt] spotlights the row, null never does. */
 @Composable
 fun NotekeaSettingsSwitchRow(
     label: String,

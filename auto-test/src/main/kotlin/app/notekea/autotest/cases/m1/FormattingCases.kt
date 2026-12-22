@@ -14,7 +14,7 @@ import com.testbuddy.SuiteBuilder
 
 private const val THREE_LINES = "Buy corn flour\nBuy fresh cheese\nSoak the beans"
 
-/** The cases of 1.17 about the toolbar's buttons and the shortcuts of formatting (`MVP_SMOKE_TEST.md`). */
+/** The formatting cases about the toolbar's buttons and the shortcuts. */
 fun SuiteBuilder.formattingCases() {
     toolbarButtons()
     headingAndEmphasis()

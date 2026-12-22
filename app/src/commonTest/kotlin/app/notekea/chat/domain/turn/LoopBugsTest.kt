@@ -24,8 +24,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * Bugs of the loop's code, not of the model (the bug hunt of 2026-11-17, each seen in the eighth run): two refused
- * changes took turns until step 30, and a figure the task writes settled which note it meant.
+ * Bugs of the loop's code, not the model's: two refused changes taking turns until the step limit, and a figure the
+ * task writes settling which note it meant.
  */
 class LoopBugsTest {
     private val engine = FakeLlmEngine()

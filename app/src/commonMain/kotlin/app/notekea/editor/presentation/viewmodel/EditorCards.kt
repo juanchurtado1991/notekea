@@ -9,9 +9,8 @@ import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 
 /**
- * A study card written by hand (More › Study card): its dialog opens with the selection as its answer, and the card
- * goes at the note's end as one edit, under the cards' heading the note gets once. A card of the note is edited in
- * the same dialog.
+ * Hand-written study cards (More › Study card): the dialog opens with the selection as the answer, and the card goes at
+ * the note's end in one edit, under a cards' heading added once. A note's card is edited in the same dialog.
  */
 internal class EditorCards(
     private val host: EditorHost,

@@ -4,8 +4,8 @@ import app.notekea.chat.domain.language.ReplyLanguage
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * What the attached file's card offers: its [label], and its request in the app's language ([request]), asked in
- * the chat's own when it has one ([english], [spanish]): a Spanish chat asked in English answered in English.
+ * What the attached file's card offers: its [label] and its [request] in the app's language, asked in the chat's own
+ * when it has one ([english], [spanish]).
  */
 internal data class AttachedAction(
     val label: StringResource,

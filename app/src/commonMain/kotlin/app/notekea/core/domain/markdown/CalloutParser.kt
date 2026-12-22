@@ -1,10 +1,6 @@
 package app.notekea.core.domain.markdown
 
-/**
- * Obsidian callouts: a quote whose first line is `[!type]`, optionally followed by `-` or `+`
- * (foldable, shown closed or open) and a title. [header] reads that line ([ReadingMarkdown] makes it a paragraph of
- * its own).
- */
+/** Reads an Obsidian callout's first line: `[!type]`, optionally `-` or `+` (folded or open), then a title. */
 class CalloutParser {
     fun header(line: String): CalloutHeader? {
         val match = HEADER.matchEntire(line.trim()) ?: return null

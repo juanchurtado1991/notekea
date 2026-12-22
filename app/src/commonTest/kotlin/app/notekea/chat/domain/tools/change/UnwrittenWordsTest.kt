@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A property every note of the step already has is theirs, never a word the model chose (third held-out batch 4). */
+/** A property every note of the step already has is theirs, never a word the model chose. */
 class UnwrittenWordsTest {
     private val rated = NoteMetadata.NONE.copy(
         properties = listOf(

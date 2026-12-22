@@ -49,7 +49,7 @@ private fun radiusOf(node: GraphNode): Float = (
     BASE_RADIUS + sqrt(node.links.toFloat()) * RADIUS_PER_LINK
 ).coerceAtMost(MAX_RADIUS)
 
-/** The notes of [paths] named like [query], best first; the same score goes by path, so the order holds. */
+/** The notes of [paths] named like [query], best first; ties go by path, so the order holds. */
 internal fun matchesOf(
     query: String,
     paths: Collection<RelativePath>,
@@ -67,7 +67,7 @@ internal fun matchesOf(
         ).map { it.first }
 }
 
-/** The note an arrow key leads to: of those joined to [selected], the nearest that way; null when none is. */
+/** The note an arrow key leads to: the nearest that way among those joined to [selected]; null when none is. */
 internal fun noteTowards(
     direction: GraphDirection,
     selected: RelativePath,

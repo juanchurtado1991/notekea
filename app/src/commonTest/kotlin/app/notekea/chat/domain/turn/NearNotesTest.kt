@@ -17,8 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * "Ahora formatea esa nota" right after a recipe was written (dogfood 2026-12-07): the notes the last answer worked on
- * are shown to the frame beside the open one, so "that note" can be the one just written.
+ * The notes the last answer worked on are shown to the frame beside the open one, so "that note" can be the one just
+ * written.
  */
 class NearNotesTest {
     private val open = RelativePath("Home/Budget.md")

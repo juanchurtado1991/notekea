@@ -41,7 +41,7 @@ private const val PANEL_WIDTH_SLACK = 20f
 private const val WIDE_WIDTH = 1700
 private const val WIDE_HEIGHT = 900
 
-/** The cases of 1.12, templates, and the panels' first width (`MVP_SMOKE_TEST.md`). */
+/** The template cases, and the panels' first width. */
 fun SuiteBuilder.templateCases() {
     firstTemplate()
     templatesFromSettings()

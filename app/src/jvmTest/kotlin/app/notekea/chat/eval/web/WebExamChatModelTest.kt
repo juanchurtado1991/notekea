@@ -34,9 +34,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The web exams (`docs/eval.md`, "Web exams") worked by the one loop with the real models, graded by [WebExamGrade]:
- * ten unsealed exams picked by `-PwebExamsSeed`, all the unsealed ones, or the sealed ones once at the end. Pages
- * are kept in `-PwebPages` and read back with `-PwebReplay=true`; reports go to `build/reports/web-<exam>-<size>.md`.
+ * The web exams run by the loop with the real models, graded by [WebExamGrade]: ten unsealed exams picked by
+ * `-PwebExamsSeed`, all the unsealed ones, or the sealed ones once at the end. `-PwebPages` keeps the pages,
+ * `-PwebReplay=true` reads them back; reports go to `build/reports/web-<exam>-<size>.md`.
  */
 class WebExamChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

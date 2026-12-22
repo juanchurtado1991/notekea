@@ -7,9 +7,8 @@ import java.nio.file.Path
 /** What every java-llama.cpp model of the app loads with: the chat model, the reranker and the embedding model. */
 object LlamaParameters {
     /**
-     * The model at [modelPath], logging errors only, as llama.cpp's default level logs every prompt and the notes'
-     * words stay out of the logs; with no GPU device unless [isOnGpu], as llama.cpp otherwise keeps one in use with no
-     * layer on it, which costs gigabytes of memory (3.7, docs/performance.md).
+     * The model at [modelPath], logging errors only so the notes' words stay out of the logs; with no GPU device unless
+     * [isOnGpu], as llama.cpp otherwise keeps one in use with no layer on it, which costs gigabytes of memory.
      */
     fun of(modelPath: String, isOnGpu: Boolean): ModelParameters {
         val parameters = ModelParameters()

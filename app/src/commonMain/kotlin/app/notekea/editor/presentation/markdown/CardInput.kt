@@ -11,8 +11,8 @@ import app.notekea.editor.domain.CardKind
 import app.notekea.editor.domain.NoteCard
 
 /**
- * Keeps a selected [card] whole: nothing is typed into it, and what deletes from it (cutting it) takes all of it. Only
- * `***` and `___` are typed after, as they also open a bold italic text.
+ * Keeps a selected [card] whole: nothing is typed into it, and a deletion from it takes all of it. Only `***` and `___`
+ * are typed after it, as they also open bold italic text.
  */
 internal class CardInput(private val card: () -> NoteCard?) : InputTransformation {
     @OptIn(ExperimentalFoundationApi::class)

@@ -3,8 +3,7 @@ package app.notekea.chat.domain.conversation
 import app.notekea.chat.domain.ChatTurn
 
 /**
- * A vault's chat (`docs/agent-loop.md`, step 3): its [turns], oldest first, each with what it looked up, said and
- * proposed; the [summary] of the first [compacted] of them, which the model is given in their place.
+ * A vault's chat: its [turns], oldest first, and the [summary] of the first [compacted] of them, given in their place.
  */
 data class Conversation(
     val turns: List<ChatTurn> = emptyList(),

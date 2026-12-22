@@ -9,7 +9,7 @@ import app.notekea.query.domain.VaultQuery
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/** [QueryPreferencesStore] on Multiplatform Settings: one key per vault, the query as its block's YAML. */
+/** One key per vault; the query as its block's YAML. */
 class SettingsQueryPreferencesStore(
     private val settings: Settings,
     private val queryYaml: QueryYaml,

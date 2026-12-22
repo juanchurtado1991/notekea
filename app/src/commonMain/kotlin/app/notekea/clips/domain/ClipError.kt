@@ -5,7 +5,7 @@ sealed interface ClipError {
     /** Not an http or https address. */
     data object BadAddress : ClipError
 
-    /** An address on this computer or its local network: never fetched (`GUIDELINES.md` §13). */
+    /** An address on this computer or its local network, never fetched. */
     data object LocalAddress : ClipError
 
     data object Offline : ClipError

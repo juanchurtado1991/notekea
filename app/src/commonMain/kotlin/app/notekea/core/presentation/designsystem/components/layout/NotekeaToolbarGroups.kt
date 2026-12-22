@@ -26,8 +26,8 @@ private const val PREVIEW_LINK = "Link to a note"
 private const val PREVIEW_MORE = "More"
 
 /**
- * A row of toolbar buttons on the page itself (the editor's formatting bar): [groups] of related buttons separated
- * by thin lines, in one outlined capsule with no fill, so a long row reads as one tool.
+ * A row of toolbar buttons on the page (the editor's formatting bar): [groups] separated by thin lines in one outlined
+ * capsule.
  */
 @Composable
 fun NotekeaToolbarGroups(
@@ -57,7 +57,6 @@ fun NotekeaToolbarGroups(
     }
 }
 
-/** The thin line between two groups. */
 @Composable
 private fun GroupDivider() {
     Box(

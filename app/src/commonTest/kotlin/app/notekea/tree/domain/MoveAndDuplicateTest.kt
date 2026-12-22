@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note dragged into a folder in the tree, and a copy of a note from its menu (the requests of 2026-11-14). */
+/** A note dragged into a folder in the tree, and a copy of a note from its menu. */
 class MoveAndDuplicateTest {
     private val operations = FakeNoteFileOperations()
     private val contents = FakeNoteContentStore()

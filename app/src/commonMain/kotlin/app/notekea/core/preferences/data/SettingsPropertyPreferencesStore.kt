@@ -9,10 +9,7 @@ import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 
-/**
- * [PropertyPreferencesStore] on Multiplatform Settings, `properties.*` keys; lists written one a line, a custom
- * property's start value as `name<tab>value`.
- */
+/** `properties.*` keys; lists one item a line, a custom property's start value as `name<tab>value`. */
 class SettingsPropertyPreferencesStore(
     private val settings: Settings,
     dispatchers: AppDispatchers

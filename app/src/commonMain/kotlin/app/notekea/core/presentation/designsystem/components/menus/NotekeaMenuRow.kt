@@ -54,7 +54,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 private const val PREVIEW_ROW = "Callout"
 private const val SHORTCUT_MIN_WIDTH_DP = 48
 
-/** One row of a [NotekeaContextMenuArea]'s menu, with the panel its item opens beside it, driven by [submenu]. */
+/** One menu row, with the submenu its item opens beside it. */
 @Composable
 internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu: SubmenuControl) {
     if (item.isHeading) {
@@ -122,7 +122,6 @@ internal val NotekeaMenuItem.opensSubmenu: Boolean
 private val KeyEvent.entersSubmenu: Boolean
     get() = type == KeyEventType.KeyDown && (key == Key.DirectionRight || key == Key.Enter)
 
-/** A submenu of rows ([NotekeaMenuItem.items]): the same rows as the menu, in sections separated by dividers. */
 private fun submenuOf(
     sections: List<List<NotekeaMenuItem>>
 ): @Composable (onChosen: () -> Unit) -> Unit = { onChosen ->
@@ -161,7 +160,7 @@ private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
     }
 }
 
-/** The current item's row, selected for a screen reader, on a wash of the brand's blue inset from the edges. */
+/** The current item's row, selected for screen readers, on a wash of the brand's blue inset from the edges. */
 @Composable
 private fun Modifier.currentWash(isCurrent: Boolean): Modifier {
     if (!isCurrent) return this
@@ -183,7 +182,6 @@ private fun menuRowHeight(item: NotekeaMenuItem): Modifier = if (item.supporting
         ).padding(vertical = NotekeaDimensions.SpacingXs)
 }
 
-/** The shortcut at the end of the row, or a chevron for an item that opens a submenu. */
 private fun trailingOf(item: NotekeaMenuItem): (@Composable () -> Unit)? = when {
     item.opensSubmenu -> {
         {
@@ -214,9 +212,8 @@ private fun trailingOf(item: NotekeaMenuItem): (@Composable () -> Unit)? = when 
 }
 
 /**
- * A submenu's panel, beside its row, themed like the menu. Opened with the pointer it leaves the keyboard where it was,
- * so moving on to another row closes it; opened from the keyboard ([hasKeyboard]) it takes it, on its first row, and
- * Up, Down, Left and Esc work there.
+ * A submenu's panel beside its row. Opened by pointer it leaves the keyboard where it was; opened from the keyboard
+ * ([hasKeyboard]) it takes it on its first row.
  */
 @Composable
 private fun Submenu(
@@ -275,7 +272,7 @@ private fun handleSubmenuKey(
     return true
 }
 
-/** The item's icon, or for a choice its check mark (an empty slot of the same size when it is not chosen). */
+/** The item's icon, or for a choice its check mark (an empty slot of the same size when unchecked). */
 private fun leadingIconOf(item: NotekeaMenuItem, color: Color): (@Composable () -> Unit)? {
     val icon = if (item.isChecked != null) {
         NotekeaIcons.Checked.takeIf { item.isChecked }
@@ -301,7 +298,6 @@ private fun leadingIconOf(item: NotekeaMenuItem, color: Color): (@Composable () 
     }
 }
 
-/** The small title over a section of a menu ([NotekeaMenuItem.isHeading]), read as a heading. */
 @Composable
 private fun NotekeaMenuHeading(text: String) {
     Text(
@@ -316,7 +312,6 @@ private fun NotekeaMenuHeading(text: String) {
     )
 }
 
-/** The line between two sections of a menu. */
 @Composable
 internal fun NotekeaMenuDivider() {
     Box(

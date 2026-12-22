@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Grad Student vault, each clear from the words and the notes. */
 internal object BlindGradStudentChanges {
     val all = listOf(
         change(

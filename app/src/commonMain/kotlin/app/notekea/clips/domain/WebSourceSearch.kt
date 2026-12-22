@@ -7,9 +7,8 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.web.domain.WebHost
 
 /**
- * When the notes do not hold an answer: the pages of the sites the vault
- * has web sources of that were not clipped yet and are closest to the question, and those the person picks clipped
- * into their sections. It looks only in sites already clipped from, never the web at large.
+ * When the notes lack an answer: the unclipped pages of the vault's web source sites closest to the question, and those
+ * the person picks clipped into their sections. Never the web at large.
  */
 class WebSourceSearch(
     private val update: UpdateWebSourcesUseCase,

@@ -6,9 +6,9 @@ import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
- * A note's tasks read from its text as it is now, where the plan's index is a snapshot from before it: a task the
- * plan added could not be ticked, and of two identical lines both ticks went to the first (T15). They are read as the
- * index reads them ([NoteTaskCollector]), indexes into the note's body, as the Tasks tab's check reads them.
+ * A note's tasks read from its current text, as the plan's index is a snapshot from before it: tasks the plan added and
+ * identical lines need the current text. Read as the index reads them ([NoteTaskCollector]), indexes into the note's
+ * body.
  */
 internal object CurrentTasks {
     fun of(text: String): List<NoteTask> {

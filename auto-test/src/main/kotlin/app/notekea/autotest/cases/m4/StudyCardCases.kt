@@ -15,8 +15,8 @@ private const val QUESTION = "What do I buy for arepas"
 private const val ANSWER = "Corn flour"
 
 /**
- * Study cards of the developer's PR B (2026-12-05): one written by hand from the editor's More menu, and the cards of
- * a whole folder made from the tree's menu by the chat.
+ * Study cards: one written by hand from the editor's More menu, and the cards of a whole folder made from the tree's
+ * menu by the chat.
  */
 internal fun SuiteBuilder.studyCardCases() {
     automated(

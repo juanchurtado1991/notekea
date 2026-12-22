@@ -20,10 +20,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat remembers what it did, not only what it answered (the developer's smoke of 2026-11-14: asked whether it
- * had made a note up, it searched the vault and cited the made-up note as its source).
- */
+/** The chat remembers what it did, not only what it answered. */
 class WorkRecordTest {
     private val memory = ConversationMemory(CompactChatUseCase(FakeLlmEngine()))
     private val contract = RelativePath("Contract/contract.md")

@@ -8,7 +8,7 @@ import app.notekea.query.domain.VaultQuery
 import com.ghost.serialization.Ghost
 import com.ghost.serialization.exception.GhostJsonException
 
-/** [QueryJsonReader] over Ghost; a filter with a condition the query tab does not have fails the whole query. */
+/** A filter with a condition the query tab does not have fails the whole query. */
 class GhostQueryJsonReader : QueryJsonReader {
     override fun read(json: String): VaultQuery? {
         val dto = try {

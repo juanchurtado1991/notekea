@@ -3,9 +3,8 @@ package app.notekea.core.notes.domain
 import app.notekea.core.documents.domain.DocumentFormat
 
 /**
- * The notes, other files ([attachments]) and folders of a vault, kept flat (keyed by path) so one change from the file
- * watcher is applied without rebuilding anything. Adding an entry adds its missing parent folders; removing a folder
- * removes what is inside it. [isFromCache] marks the tree remembered from the last run.
+ * Kept flat, keyed by path, so a watcher change applies without rebuilding. Adding an entry adds its missing parents;
+ * removing a folder removes its content. [isFromCache] marks the tree remembered from the last run.
  */
 data class VaultTree(
     val folders: Set<RelativePath>,
@@ -14,8 +13,7 @@ data class VaultTree(
     val isFromCache: Boolean = false
 ) {
     /**
-     * The documents among the other files (4.5: PDF, Word, EPUB…), as entries with no metadata, so the index, the chat
-     * and search read them beside the notes.
+     * The documents among the other files, as entries without metadata, so the index, the chat and search read them.
      */
     val documents: List<NoteEntry> by lazy {
         attachments
@@ -25,23 +23,21 @@ data class VaultTree(
             }.map { NoteEntry(it, NoteMetadata.NONE) }
     }
 
-    /** Notes and documents: what the index and the chat read. */
+    /** What the index and the chat read. */
     val readable: Collection<NoteEntry> by lazy {
         notes.values + documents
     }
 
-    /** The vault's charts (`.canvas`): files beside its notes, which the chat may draw, change and put in a note. */
     val charts: List<RelativePath> by lazy {
         attachments.keys.filter { it.isChart }
     }
 
-    /** Whether [path] is one of the vault's notes, other files or folders. */
     operator fun contains(path: RelativePath): Boolean =
         path in notes ||
             path in attachments ||
             path in folders
 
-    /** How many notes and other files are inside [folder], counting its subfolders. */
+    /** Counting subfolders. */
     fun fileCountIn(folder: RelativePath): Int = notes.keys.count {
         it.isWithin(folder)
     } + attachments.keys.count { it.isWithin(folder) }
@@ -82,8 +78,8 @@ data class VaultTree(
     }
 
     /**
-     * The tree after [from] was renamed or moved to [to]: a note keeps its metadata and a folder takes its whole
-     * content along, so the change shows at once instead of waiting for the file watcher.
+     * A note keeps its metadata and a folder takes its content along, so the change shows before the file watcher
+     * reports it.
      */
     fun renamed(from: RelativePath, to: RelativePath): VaultTree {
         val withMovedFolders = folders
@@ -154,7 +150,7 @@ data class VaultTree(
     companion object {
         val EMPTY = VaultTree(emptySet(), emptyMap())
 
-        /** The tree that holds [notes] and the folders above them, built in one pass (no empty folders). */
+        /** Built in one pass, without empty folders. */
         fun fromNotes(notes: List<NoteEntry>): VaultTree {
             val folders = notes.flatMap { note ->
                 generateSequence(seed = note.file.path.parent) { it.parent }

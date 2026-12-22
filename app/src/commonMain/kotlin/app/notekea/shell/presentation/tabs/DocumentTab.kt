@@ -10,7 +10,7 @@ import app.notekea.documents.presentation.DocumentViewerScreen
 import app.notekea.documents.presentation.DocumentViewerState
 import app.notekea.shell.presentation.workspace.PaneContext
 
-/** A document's tab (4.5): its read-only viewer, at the passage a citation or a search result asked for. */
+/** A document's tab: its read-only viewer, at the passage a citation or a search result asked for. */
 @Composable
 internal fun DocumentTab(path: RelativePath, context: PaneContext) {
     val reveal = context.viewModels.documentFocus.request

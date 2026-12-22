@@ -6,9 +6,8 @@ import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.NoteLink
 
 /**
- * [LinkFinder] that uses the JetBrains Markdown parser only to know where code is ([MarkdownCodeRanges]), since it
- * does not know Obsidian's `[[wiki links]]`, and finds the links themselves with patterns. Markdown links count only
- * when they have no URL scheme, so web pages are never rewritten, and lead to a `.md` file or a name with no extension.
+ * Uses the JetBrains parser only to find code, as it does not know wiki links. Markdown links count only without a URL
+ * scheme and to a `.md` file or an extensionless name.
  */
 class JetBrainsMarkdownLinkFinder : LinkFinder {
     private val codeRanges = MarkdownCodeRanges()
@@ -48,7 +47,7 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
             }.sortedBy { it.targetStart }
     }
 
-    /** A link to a note: no URL scheme, and a `.md` file or a last segment with no extension (`[text](Note)`). */
+    /** No URL scheme, and a `.md` file or a last segment with no extension (`[text](Note)`). */
     private fun isNoteTarget(target: String): Boolean {
         val name = target.substringAfterLast(PATH_SEPARATOR)
 

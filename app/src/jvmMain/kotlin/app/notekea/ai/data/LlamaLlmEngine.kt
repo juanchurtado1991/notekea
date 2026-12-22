@@ -39,9 +39,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * [LlmEngine] on java-llama.cpp: the model in use ([setupSource]) and the reranker load on the first call and leave
- * after [idleMillis] with no reply running. On the CPU the weights are read without mmap (3.0: 24–31 % less memory),
- * on the GPU every layer is there; the native library goes to [nativeFolder], not `/tmp`.
+ * [LlmEngine] on java-llama.cpp: the models load on the first call and leave after [idleMillis] with no reply running.
  */
 class LlamaLlmEngine(
     private val setupSource: ModelSetupSource,
@@ -60,7 +58,6 @@ class LlamaLlmEngine(
     @Volatile
     private var isClosing = false
 
-    /** Whether a model is in memory now. */
     val isLoaded: Boolean get() = loaded != null
 
     override fun generate(
@@ -325,7 +322,6 @@ class LlamaLlmEngine(
     }
 
     companion object {
-        /** Five minutes without a reply, then the model leaves memory (3.2). */
         const val IDLE_MILLIS = 5 * 60_000L
 
         // Closing with Koin (a case of the Auto-Test ending) waits this long for a reply; quitting waits longer.

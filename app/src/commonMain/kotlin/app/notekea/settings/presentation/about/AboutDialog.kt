@@ -62,9 +62,8 @@ private const val LOGO_SIZE_DP = 88
 private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
 /**
- * About Notekea: on the left the logo, the name, the version and the tagline, with links to the project on GitHub and
- * Copy diagnostics, for a tester's report; on the right every keyboard shortcut on this platform, as keycaps, in groups
- * from the most used ([AboutShortcuts]). Esc, a click outside or ✕ closes it ([onDismiss]).
+ * About Notekea: the logo, name, version and tagline with GitHub and Copy diagnostics on the left; every keyboard
+ * shortcut of this platform, as keycaps in groups, on the right. Esc, a click outside or ✕ closes it.
  */
 @Composable
 fun AboutDialog(
@@ -120,7 +119,6 @@ private fun AboutContent(
     }
 }
 
-/** The logo, the name, the version, the tagline, GitHub and Copy diagnostics, on a soft column. */
 @Composable
 private fun Identity(state: AboutState, onIntent: (AboutIntent) -> Unit) {
     Column(
@@ -180,7 +178,7 @@ private fun IdentityButtons(state: AboutState, onIntent: (AboutIntent) -> Unit) 
     )
 }
 
-/** Every group of shortcuts, scrolling with a scrollbar when they do not fit. */
+/** Every group of shortcuts, with a scrollbar when they do not fit. */
 @Composable
 private fun ShortcutList(platformConventions: PlatformConventions) {
     val operatingSystem = platformConventions.operatingSystem

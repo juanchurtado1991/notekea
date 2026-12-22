@@ -6,8 +6,8 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownBlocks
 
 /**
- * A block of a note that is always drawn, never edited as text: an embedded file on a line of its own ([embed]), a
- * divider, a closed code or query block, or the study cards of a deck, from [start] to [end] (exclusive) in the note.
+ * A block of a note that is always drawn, never edited as text: an embedded file on its own line, a divider, a closed
+ * code or query block, or a deck's study cards; [end] is exclusive.
  */
 data class NoteCard(
     val kind: CardKind,
@@ -20,7 +20,7 @@ data class NoteCard(
     companion object {
         private val EMBEDS = EmbedFinder()
 
-        /** The card that [text], a block of the note ([isDeck]) [start] characters into it, is; null for any other. */
+        /** The card that [text], a block [start] characters into the note, is; null for any other block. */
         fun of(text: String, start: Int, isDeck: Boolean = false): NoteCard? {
             val content = text.trimEnd()
             val end = start + content.length
@@ -60,7 +60,7 @@ data class NoteCard(
         fun isEmbed(text: CharSequence, start: Int, end: Int): Boolean = MarkdownBlocks.opensEmbed(text, start) &&
             embedOf(line = text.substring(start, end).trimEnd()) != null
 
-        /** Whether [line] is a divider when it opens a block; under a text, dashes make a title of it. */
+        /** Whether [line] is a divider when it opens a block; under text, dashes make a heading of it. */
         fun isDivider(line: String): Boolean = MarkdownBlocks.isRule(
             line,
             false
@@ -72,7 +72,7 @@ data class NoteCard(
             return EMBEDS.embeds(text = line, includeNotes = true).singleOrNull { it.isOwnLine }
         }
 
-        /** Whether [text] is one closed code block: its first line opens a fence that only its last one closes. */
+        /** Whether [text] is one closed code block: its first line opens a fence that only its last line closes. */
         private fun isCode(text: String): Boolean {
             val isFenceFirst = text.firstOrNull()?.let(MarkdownBlocks::isFenceChar) == true
             if (!isFenceFirst) return false

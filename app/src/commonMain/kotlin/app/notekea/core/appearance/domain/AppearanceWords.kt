@@ -4,6 +4,5 @@ package app.notekea.core.appearance.domain
 internal object AppearanceWords {
     private val SEPARATORS = charArrayOf(' ', '_', '-')
 
-    /** The words of [text], in lower case. */
     fun of(text: String): List<String> = text.lowercase().split(*SEPARATORS)
 }

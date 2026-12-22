@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Typing how an element starts and pressing Enter gives the element. Asked for by the developer on 2026-12-18. */
+/** Typing how an element starts and pressing Enter gives the element. */
 class LineCompletionTest {
     @Test
     fun `a fence, a table's header and a video's address start an element`() {

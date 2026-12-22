@@ -34,11 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val LOGO_SIZE_DP = 24
 
-/**
- * The vault's tool rail on the window's left edge, shown or not the sidebar: Search notes, Files and the side panel
- * (each selected while shown), under a line the views, Today first, and at the bottom Open another vault and Settings,
- * which holds About. Notekea's logo tops the rail.
- */
+/** The vault's tool rail on the window's left edge, shown with or without the sidebar. */
 @Composable
 internal fun SidebarRail(
     state: VaultTreeState,
@@ -62,7 +58,6 @@ internal fun SidebarRail(
     )
 }
 
-/** Search notes, Files and the side panel, with their shortcuts. */
 @Composable
 private fun panelItems(
     state: VaultTreeState,
@@ -157,7 +152,6 @@ private fun toolItems(
     )
 }
 
-/** Open another vault and Settings. */
 @Composable
 private fun bottomItems(actions: SidebarRailActions): List<NotekeaToolRailItem> = listOf(
     NotekeaToolRailItem(

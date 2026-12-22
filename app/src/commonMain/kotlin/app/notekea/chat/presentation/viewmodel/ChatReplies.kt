@@ -23,7 +23,6 @@ internal class ChatReplies(
     private val todayIn: (Collection<NoteEntry>) -> String,
     private val working: () -> WorkContext?
 ) {
-    /** The steps of the reply to [message]. */
     fun stepsFor(
         reply: ChatReply,
         message: String,

@@ -31,9 +31,8 @@ private const val PREVIEW_TEXT = "Access token"
 private const val PREVIEW_SERIAL = 1
 
 /**
- * A part of a screen the person is shown (a setting the chat names): scrolled into view, then outlined and tinted in
- * the theme's color, blinking three times (steady for as long where motion is reduced). Each new [shownAt] shows it
- * again; null shows nothing.
+ * Scrolls a part of a screen into view and outlines it, blinking three times (steady under reduced motion); each new
+ * [shownAt] repeats it, null hides it.
  */
 @Composable
 fun NotekeaSpotlight(

@@ -13,11 +13,7 @@ private const val RING_DP = 12
 private const val STROKE_DP = 2
 private const val PREVIEW_FRACTION = 0.28f
 
-/**
- * A small ring that fills as work of a known length goes on ([fraction], from 0 to 1), the size of a status bar icon:
- * the `NotekeaStatusLabel`'s leading element for "Indexing · 28 %". With no [fraction] it turns: work of no known
- * length (syncing with Git), so the status bar always shows that something is going on.
- */
+/** A ring the size of a status bar icon that fills with [fraction] (0 to 1), or spins while it is null. */
 @Composable
 fun NotekeaStatusRing(fraction: Float?, modifier: Modifier = Modifier) {
     val ring = modifier.size(RING_DP.dp)

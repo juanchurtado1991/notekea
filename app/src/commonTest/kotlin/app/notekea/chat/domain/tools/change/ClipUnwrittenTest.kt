@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 web 4 (the 12B at 4 bits, batch 18n): "si, guárdalo" under flight prices clipped the page read, an address
- * the task does not write, and the card failed with none. Such a clip is sent to write_note.
- */
+/** A clip of a page read, at an address the task does not write, is sent to write_note. */
 class ClipUnwrittenTest {
     @Test
     fun `a clip of an address the task does not write goes to write_note`() = runTest {

@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.tree.domain.TreeSort
 
-/** What the user did in the vault sidebar. Actions without a path apply to the selected entry. */
+/** Actions without a path apply to the selected entry. */
 sealed interface VaultTreeIntent {
     /** Renaming, revealing, selecting, opening a row and the sidebar itself: the view model's second half. */
     sealed interface Selection : VaultTreeIntent
@@ -56,10 +56,8 @@ sealed interface VaultTreeIntent {
 
     data object OnExpandSelected : VaultTreeIntent
 
-    /** The header's Expand all: every folder of the vault opens. */
     data object OnExpandAll : VaultTreeIntent
 
-    /** The header's Collapse all: every folder closes. */
     data object OnCollapseAll : VaultTreeIntent
 
     /** Opens a file that is not a note with the system's app for it; null opens the selected one. */
@@ -148,7 +146,6 @@ sealed interface VaultTreeIntent {
 
     data object OnSelectNext : Selection
 
-    /** The user finished dragging the sidebar edge to [widthDp]. */
     data class OnSidebarResize(val widthDp: Int) : Selection
 
     data object OnSidebarToggle : Selection

@@ -11,7 +11,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** macOS's alert (redesign 8A): stacked buttons, and Return chooses the safe one when the action destroys. */
+/** macOS's alert: stacked buttons, and Return chooses the safe one when the action destroys. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaConfirmDialogTest {
     @Test

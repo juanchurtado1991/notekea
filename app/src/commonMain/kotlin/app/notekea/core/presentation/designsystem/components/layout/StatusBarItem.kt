@@ -27,10 +27,7 @@ private const val PREVIEW_INDEXED = "Indexed 1,204 notes"
 private const val PREVIEW_MODEL = "Model: ready"
 private const val PREVIEW_SYNC = "Sync: conflict"
 
-/**
- * Clickable status bar entry: a colored state dot and a short label ("Indexed 1,204 notes"). The bar has a fixed
- * height, so the label stays on one line and is ellipsized when the window is too narrow.
- */
+/** Clickable status bar entry: a state dot and a one-line label, ellipsized when the window is too narrow. */
 @Composable
 fun StatusBarItem(
     label: String,

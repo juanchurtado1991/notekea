@@ -12,9 +12,8 @@ import app.notekea.vault.domain.Vault
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Welcome flow entry point: collects [WelcomeViewModel] and renders [WelcomeContent]. The open-folder shortcut works
- * whatever has focus while the screen is shown. [onVaultNameChange] reports the open vault's name (or null) so the
- * window title can show it; [openedVaultContent] draws the open vault and gets the action that returns here.
+ * Collects [WelcomeViewModel] and renders [WelcomeContent]; the open-folder shortcut works whatever has focus.
+ * [onVaultNameChange] reports the open vault's name for the window title.
  */
 @Composable
 fun WelcomeScreen(

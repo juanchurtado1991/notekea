@@ -8,10 +8,7 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/**
- * [LogStore] on Okio: the `logs` folder of the app data directory, where the current file is [CURRENT_FILE] and older
- * ones `notekea.1.log`, `notekea.2.log`… (the higher, the older), as [LogFiles] names them.
- */
+/** Older files are `notekea.1.log`, `notekea.2.log`…, the higher the older. */
 class OkioLogStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,

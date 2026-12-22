@@ -21,7 +21,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A template inserted in the open note, over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorTemplatesTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher)

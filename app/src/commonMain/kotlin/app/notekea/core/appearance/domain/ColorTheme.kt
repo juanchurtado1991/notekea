@@ -1,9 +1,6 @@
 package app.notekea.core.appearance.domain
 
-/**
- * The app's color themes: [SKY], the one the app starts with, and six more (`docs/history.md`, "Premium themes"). [id]
- * is how the choice is kept between runs, so renaming a theme never loses it (Harbor was Workspace Blue).
- */
+/** [id] is how the choice is kept between runs, so renaming a theme never loses it. */
 enum class ColorTheme(val id: String) {
     SKY("sky"),
     HARBOR("workspace_blue"),
@@ -14,10 +11,9 @@ enum class ColorTheme(val id: String) {
     FOREST("forest");
 
     companion object {
-        /** The theme of those who have not chosen one. */
         val DEFAULT = SKY
 
-        /** The theme a person names ("harbor", "the sky theme"), as the chat passes it; null for none. */
+        /** The theme a person names ("harbor", "the sky theme"); null for none. */
         fun named(words: String): ColorTheme? {
             val named = AppearanceWords.of(words)
 

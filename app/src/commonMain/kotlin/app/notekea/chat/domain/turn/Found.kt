@@ -23,7 +23,6 @@ internal class Found(
 
         private fun isResultText(text: String): Boolean = KEPT.any { text.startsWith(it) } || !text.startsWith(BRACKET)
 
-        /** The texts of [entries], as the model is shown them. */
         fun textsOf(entries: List<Found>): List<String> = entries.map { it.text }
 
         /**

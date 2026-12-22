@@ -21,10 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A question to the person once a web turn has read a page. The web's runs of 2026-12-02: asked then ("did you find
- * it?", "which source shall I use?", an age a note holds), the E2B and the E4B were right 0 times of 25.
- */
+/** A question to the person once a web turn has read a page. */
 class AskedOfPagesTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())

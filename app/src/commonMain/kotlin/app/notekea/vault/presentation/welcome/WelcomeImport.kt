@@ -6,9 +6,8 @@ import app.notekea.vault.domain.VaultFileSystem
 import kotlinx.coroutines.Job
 
 /**
- * The welcome screen's "Import from a repository", for [WelcomeViewModel]:
- * its panel, the folder's name following the address until one is typed, and the import, which Cancel stops half way.
- * The vault is opened through the [host], as the screen's other actions open theirs.
+ * The welcome screen's "Import from a repository": its panel and the import, which Cancel stops half way; the vault
+ * opens through the [host].
  */
 internal class WelcomeImport(
     private val host: WelcomeHost,

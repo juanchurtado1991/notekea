@@ -1,9 +1,8 @@
 package app.notekea.editor.domain
 
 /**
- * Why an embedded note cannot show its text: the note does not exist ([MISSING_NOTE]), it has no
- * such heading or block ([MISSING_SECTION]), it is already shown above it in the same chain of embeds, the note itself
- * included ([CIRCULAR]), or it is deeper than [MAX_EMBED_DEPTH] notes ([TOO_DEEP]).
+ * Why an embedded note cannot show its text; [CIRCULAR] means it is already shown above in the same chain of embeds,
+ * the note itself included.
  */
 enum class EmbedProblem {
     MISSING_NOTE,

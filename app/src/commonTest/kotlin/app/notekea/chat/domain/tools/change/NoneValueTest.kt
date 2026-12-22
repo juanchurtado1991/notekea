@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The code review of 2026-12-11: "none" in a field is what a model writes in one it leaves empty, so "set priority to
- * none" was refused as no value every time. A "none" the task writes is the value.
- */
+/** A "none" the task writes is the value, though a model writes "none" in a field it leaves empty. */
 class NoneValueTest {
     private suspend fun said(task: String): String {
         val context = ToolContext(

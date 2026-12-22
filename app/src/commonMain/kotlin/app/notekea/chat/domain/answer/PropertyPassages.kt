@@ -6,9 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The properties of the notes a question names, as passages to answer from beside the index's: the index reads a
- * note's text, not its frontmatter, so "which books did I rate 5?" found nothing. A note is named by a word of its
- * name, its folder or its properties, or [found] by the index for the question, in whatever language it asks.
+ * The properties of the notes a question names, as passages beside the index's, which reads a note's text but not its
+ * frontmatter. A note is named by a word of its name, folder or properties, or [found] by the index for the question.
  */
 internal object PropertyPassages {
     private const val MAX_PASSAGES = 8

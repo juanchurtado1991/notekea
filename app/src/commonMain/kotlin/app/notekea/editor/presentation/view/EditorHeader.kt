@@ -71,10 +71,7 @@ private const val INFO_CARD_WIDTH_DP = 260
 private const val META_SEPARATOR = " · "
 private const val PATH_SEPARATOR = " / "
 
-/**
- * The note's [folder] at the start of the toolbar's line, muted, turning to the link color under the pointer: a click
- * shows it in Files.
- */
+/** The note's [folder], muted until hovered; a click shows it in Files. */
 @Composable
 internal fun FolderPath(folder: RelativePath, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
@@ -121,7 +118,7 @@ internal fun FolderPath(folder: RelativePath, onClick: () -> Unit) {
     }
 }
 
-/** The note's header: its title (editable: it renames the note), its star and a daily note's arrows, its properties. */
+/** The note's header: its title (editing it renames the note), star, a daily note's arrows and properties. */
 @Composable
 internal fun EditorHeader(
     state: EditorState,
@@ -177,10 +174,7 @@ internal fun EditorHeader(
     )
 }
 
-/**
- * Under the title, one muted line: when the note was last edited, its words, reading time and, when it has tasks, how
- * many are done; hovering it shows all of Note info. Nothing until it knows.
- */
+/** One muted line under the title: last edited, words, reading time and done tasks; hovering shows all of Note info. */
 @Composable
 private fun NoteMetaLine(info: NoteInfo) {
     val stats = info.stats
@@ -214,7 +208,7 @@ private fun NoteMetaLine(info: NoteInfo) {
     }
 }
 
-/** Beside the star: the graph's tab opened around the note, where the window offers it ([LocalGraphOpener]). */
+/** Opens the graph's tab around the note, where the window offers it. */
 @Composable
 private fun GraphButton(note: RelativePath) {
     val openGraph = LocalGraphOpener.current ?: return
@@ -227,7 +221,6 @@ private fun GraphButton(note: RelativePath) {
     )
 }
 
-/** The star beside the title: filled in yellow while the note is bookmarked. */
 @Composable
 private fun BookmarkStar(
     isBookmarked: Boolean,
@@ -249,7 +242,7 @@ private fun BookmarkStar(
     )
 }
 
-/** A daily note's arrows to the daily notes before and after it, each greyed out when there is none on its side. */
+/** Arrows to the previous and next daily notes, greyed out when there is none. */
 @Composable
 private fun DayArrows(
     neighbors: DayNeighbors,
@@ -279,7 +272,7 @@ private fun DayArrows(
     )
 }
 
-/** The formatting toolbar, beside the note's folder ([active]: the formats at the cursor); none without a note. */
+/** The formatting toolbar beside the note's folder; [active] are the formats at the cursor. None without a note. */
 @Composable
 internal fun NoteToolbar(
     isSource: Boolean,

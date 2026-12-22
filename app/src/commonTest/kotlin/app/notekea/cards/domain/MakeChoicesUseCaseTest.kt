@@ -9,7 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A card made a multiple choice question only when the model gives three good wrong answers (2026-11-13). */
+/** A card becomes a multiple choice question only when the model gives three good wrong answers. */
 class MakeChoicesUseCaseTest {
     private val engine = FakeLlmEngine()
 

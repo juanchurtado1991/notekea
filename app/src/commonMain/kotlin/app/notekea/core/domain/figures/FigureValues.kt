@@ -3,24 +3,22 @@ package app.notekea.core.domain.figures
 import kotlin.math.pow
 
 /**
- * The value of a figure as notes write it, in English or Spanish style: "1,234.50", "1.234,50", "€ 120", "38,5".
- * A comma or a point followed by exactly three digits groups thousands (2.500 €, 12,000); else it marks decimals.
+ * A figure's value in English or Spanish style ("1,234.50", "1.234,50", "38,5"): a separator followed by exactly three
+ * digits groups thousands, else it marks decimals.
  */
 internal object FigureValues {
     private val FIGURE = Regex("\\d[\\d.,]*")
 
-    /** Every figure [text] writes, as values: what a line of a note holds. */
     fun allIn(text: String): List<Double> = writtenIn(text = text).mapNotNull {
         valueOf(it)
     }
 
-    /** Every figure [text] writes, as it writes it, without the point or comma that ends a sentence after it. */
+    /** Every figure in [text] as written, without a sentence-ending point or comma. */
     fun writtenIn(text: String): List<String> = FIGURE
         .findAll(input = text)
         .map { it.value.trimEnd('.', ',') }
         .toList()
 
-    /** The first figure [text] writes; null when it writes none. */
     fun firstIn(text: String): Double? = FIGURE
         .find(text)
         ?.let { valueOf(it.value) }
@@ -74,7 +72,6 @@ internal object FigureValues {
         return parts.joinToString(joint)
     }
 
-    /** Whether [one] and [other] are the same value, as a figure and its copy are. */
     fun isSame(one: Double, other: Double): Boolean = kotlin.math.abs(one - other) < EPSILON
 
     /** Whether [written] is [value] rounded to the decimals it is written with: "67" of 66.67, "38,5" of 38.46. */

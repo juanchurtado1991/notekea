@@ -7,9 +7,8 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.memory.domain.MemoryLines
 
 /**
- * A tag or a property name the task does not write, told once: the task may leave the word to the model. A property
- * every note of the step already has is the notes' own name, not a word the model chose: "ponle 5 estrellas a
- * sapiens" is Sapiens' `rating`, with no need to ask which property.
+ * A tag or property name the task does not write, told once; a property every note of the step already has counts as
+ * the notes' own name.
  */
 internal object UnwrittenWords {
     /** What [tool] is told of [step]'s word the task does not write; null when there is none, or it was told. */

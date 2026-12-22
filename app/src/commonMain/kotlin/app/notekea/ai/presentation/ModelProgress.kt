@@ -36,9 +36,8 @@ private const val PREVIEW_TOTAL = 3_180_000_000L
 private const val PREVIEW_WIDTH_DP = 420
 
 /**
- * An installation under way: the bar, the gigabytes done of the total (or "Checking the file…" while its SHA-256 is
- * checked, when it cannot be paused), and Pause or Resume next to Cancel. Until the files to download are known (a
- * total of 0) the bar only moves.
+ * An installation under way: its bar, the gigabytes done, Pause or Resume and Cancel. The SHA-256 check cannot be
+ * paused; a total of 0 (files not known yet) shows a moving bar.
  */
 @Composable
 internal fun ModelProgress(

@@ -1,9 +1,8 @@
 package app.notekea.suggestions.domain
 
 /**
- * What Notekea can do, taught a tip at a time from the basics up (`docs/suggestions.md`, "Tips"). A tip is learnt,
- * and never shown, once the person does what it teaches: one of the steps of [learntBy], as the app's trail names
- * them (`IntentTrail`). [tryIt] is what its Try it opens; none when nothing can be opened for it.
+ * A tip is learnt, and never shown again, once the person does one of the steps of [learntBy] (named as in
+ * `IntentTrail`); [tryIt] is what its Try it opens, if anything.
  */
 enum class Tip(
     val level: TipLevel,

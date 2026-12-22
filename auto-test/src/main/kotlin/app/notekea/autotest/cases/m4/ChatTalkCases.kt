@@ -35,8 +35,8 @@ private val QUESTIONS = listOf(
 )
 
 /**
- * The chat as the developer's probe of 2026-11-11 talked to it (`MVP_SMOKE_TEST.md`): it replies in the language it
- * is asked in, follows a follow-up, says plainly what Notekea cannot do, and keeps its memory in a ring.
+ * The chat's talk: it replies in the language it is asked in, follows a follow-up, says plainly what Notekea cannot do,
+ * and keeps its memory in a ring.
  */
 fun SuiteBuilder.chatTalkCases() {
     spanishFollowUp()

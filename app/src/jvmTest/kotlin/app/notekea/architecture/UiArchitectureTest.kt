@@ -5,7 +5,6 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 
-/** The rules of the UI */
 class UiArchitectureTest : ArchitectureTestBase() {
 
     @Test

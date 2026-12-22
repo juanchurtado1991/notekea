@@ -2,10 +2,7 @@ package app.notekea.shell.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * One pane of the editor: its open [tabs], each a note or another file of the vault, in the order
- * they are shown, and the index of the [active] one, or -1 when the pane has no tab.
- */
+/** One editor pane: its open [tabs] in order, and the index of the [active] one, or -1 when it has none. */
 data class EditorPane(
     val tabs: List<RelativePath> = emptyList(),
     val active: Int = NONE

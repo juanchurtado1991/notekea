@@ -4,8 +4,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What a message about the whole vault asks of it, each kind with the [instructions] of its own answer. In one prompt
- * for all, a word changed for the summary changed the layout of the folders.
+ * What a message about the whole vault asks of it, each kind with the [instructions] of its own answer, kept apart so a
+ * change to one kind's wording does not change another's answer.
  */
 enum class OverviewKind(
     val written: String,

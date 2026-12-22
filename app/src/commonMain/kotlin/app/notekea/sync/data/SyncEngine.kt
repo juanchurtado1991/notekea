@@ -30,9 +30,8 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * One vault's sync (4.1) while it is open: a pull when it opens and every interval, a commit [commitAfter] the last
- * edit followed by a pull and a push, one cycle at a time. Offline it waits for the next try without a word; a
- * refused token or a conflict shows in [status] until it is settled.
+ * One vault's sync while it is open: a pull on open and every interval, a commit [commitAfter] the last edit then a
+ * pull and a push, one cycle at a time; offline it waits silently, a refused token or a conflict shows in [status].
  */
 @OptIn(FlowPreview::class)
 class SyncEngine(

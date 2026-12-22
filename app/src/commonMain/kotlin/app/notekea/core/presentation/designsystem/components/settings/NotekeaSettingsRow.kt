@@ -22,10 +22,6 @@ private const val PREVIEW_WIDTH_DP = 480
 private const val PREVIEW_LABEL = "Open the last vault at startup"
 private const val PREVIEW_DETAIL = "Or the welcome screen"
 
-/**
- * One setting of a [NotekeaSettingsGroup]: its [label] (and, smaller, a [detail]) on the left, its [control] on the
- * right, at the row's height.
- */
 @Composable
 fun NotekeaSettingsRow(
     label: String,

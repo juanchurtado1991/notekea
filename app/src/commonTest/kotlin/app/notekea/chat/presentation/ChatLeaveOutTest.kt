@@ -16,7 +16,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A change unchecked on the card is not made by Do it, and leaves the card (design C, the developer, 2026-12-14). */
+/** A change unchecked on the card is not made by Do it, and leaves the card. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatLeaveOutTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

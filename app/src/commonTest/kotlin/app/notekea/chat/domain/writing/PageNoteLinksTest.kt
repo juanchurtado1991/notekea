@@ -14,9 +14,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The live web suite's 5 at 4 bits, 2026-12-13: a note of companion plants was cut before its basil, as each of its
- * fifteen links wrote the page's long address twice, "[[address](address)]". A page is cited by its site, its links
- * have room of their own, and a link wrapped as a note's is the page's link alone.
+ * A page is cited by its site, its links have room of their own, and a link wrapped as a note's is the page's link
+ * alone.
  */
 class PageNoteLinksTest {
     private val engine = FakeLlmEngine()

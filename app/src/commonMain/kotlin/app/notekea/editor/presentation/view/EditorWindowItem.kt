@@ -40,9 +40,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The list's item of the cursor's blocks: the text field ([EditorWindow]) with their pictures and query tables under
- * it. With the cursor under its block's text the block is drawn (with Find's [marks]) and the field is under it; a
- * table is drawn with its bar, the field over the cell being edited; and a card is drawn selected, its field unseen.
+ * The list item of the cursor's blocks: the text field ([EditorWindow]) with their pictures and query tables. Under a
+ * block's text the block is drawn (with Find's [marks]) above the field; a table is drawn with its bar and the field
+ * over the edited cell; a card is drawn selected with its field unseen.
  */
 @Composable
 internal fun EditorWindowItem(
@@ -132,7 +132,6 @@ internal fun EditorWindowItem(
     )
 }
 
-/** The edge and the margins of the field while it is over a table's cell. */
 @Composable
 private fun cellFrame(): Modifier = Modifier
     .background(color = MaterialTheme.colorScheme.surface)
@@ -140,9 +139,8 @@ private fun cellFrame(): Modifier = Modifier
     .padding(NotekeaDimensions.TableCellPadding)
 
 /**
- * Where the text field (the first child) and what is drawn with it (the second) go: the field over the [cell] being
- * edited, where [place] says it is, or under the drawn block, or over its pictures when the block is not drawn. The
- * field of a card ([isCard]) is there only for its keys: it takes no room and is not seen.
+ * Places the text field (first child) and what is drawn with it (second): over the edited [cell] at [place], under the
+ * drawn block, or over its pictures. A card's field ([isCard]) takes no room and is not seen.
  */
 private fun windowPolicy(
     isBlockDrawn: Boolean,
@@ -201,8 +199,8 @@ private fun windowPolicy(
 }
 
 /**
- * The cursor's block drawn as it reads, with the blank line that ends it, while the cursor is under it: what
- * follows [underStart] is the field's. A click on it puts the cursor back in its text.
+ * The cursor's block drawn as it reads while the cursor is under it; what follows [underStart] is the field's. A click
+ * puts the cursor back in its text.
  */
 @Composable
 private fun WindowBlock(
@@ -241,7 +239,7 @@ private fun WindowBlock(
     )
 }
 
-/** The table whose [cell] is being edited, drawn: its cells take the cursor, the edited one tells its [place]. */
+/** The table whose [cell] is being edited: its cells take the cursor, the edited one reports its [place]. */
 @Composable
 private fun WindowTable(
     page: EditorPageState,
@@ -295,7 +293,7 @@ private fun WindowTable(
 
 /**
  * Keeps the cursor in its cell's text: an arrow, an undo or a click on the table's edge can leave it in the pipes or
- * the spaces around it.
+ * spaces.
  */
 @Composable
 private fun KeepInCell(page: EditorPageState) {
@@ -308,7 +306,7 @@ private fun KeepInCell(page: EditorPageState) {
     }
 }
 
-/** A click, an arrow or an undo that leaves the cursor in a card selects the card whole. */
+/** A click, an arrow or an undo that leaves the cursor in a card selects the whole card. */
 @Composable
 private fun KeepCardSelected(page: EditorPageState) {
     LaunchedEffect(page) {
@@ -320,7 +318,7 @@ private fun KeepCardSelected(page: EditorPageState) {
     }
 }
 
-/** A line the cursor left is written: coming back to it does not take its card apart again. */
+/** A line the cursor left is written, so coming back does not take its card apart again. */
 @Composable
 private fun ForgetTypedLine(page: EditorPageState) {
     LaunchedEffect(page) {

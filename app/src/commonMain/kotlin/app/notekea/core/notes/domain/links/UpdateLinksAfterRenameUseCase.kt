@@ -3,9 +3,8 @@ package app.notekea.core.notes.domain.links
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * After `from` was renamed to [to], rewrites the links that pointed to it in every other note, so no link breaks;
- * `notesBefore` and `attachmentsBefore` are the vault's files before the rename, so old links resolve as they did.
- * Returns null when no note links to the entry, so callers report nothing.
+ * Rewrites every note's links to `from` after it was renamed to [to], resolving against `notesBefore` and
+ * `attachmentsBefore`. Null when no note links to it.
  */
 class UpdateLinksAfterRenameUseCase(
     private val planLinkUpdates: PlanLinkUpdatesUseCase,

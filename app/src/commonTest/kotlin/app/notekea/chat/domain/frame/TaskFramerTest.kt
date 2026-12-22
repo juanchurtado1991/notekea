@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The frame's small questions (`docs/agent-frame.md`): the code finds the namesakes a task's words fit, the model
- * marks each yes or no and the code counts; for an item inside a note, the same for its entries.
+ * The frame's small questions: the code finds the namesakes a task's words fit, the model marks each yes or no and the
+ * code counts; the same for the entries of an item inside a note.
  */
 class TaskFramerTest {
     private val engine = FakeLlmEngine()

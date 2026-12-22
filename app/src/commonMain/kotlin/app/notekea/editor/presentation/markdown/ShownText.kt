@@ -6,9 +6,8 @@ import app.notekea.core.domain.markdown.CalloutParser
 import app.notekea.core.domain.markdown.ListGlyphs
 
 /**
- * What the text field shows of the note's [window], whose text is [source]: [text], without the marks [hidden] and with
- * a glyph for some of them ([glyphs]: a list's dot), styled by [spans], in its own offsets. [elements] and [lineMarks]
- * say which marks belong together. [toShown] and [toNote] turn offsets.
+ * What the field shows of the note's [window]: [text] without the [hidden] marks, some shown as [glyphs] (a list's
+ * dot), styled by [spans] in its own offsets. [toShown] and [toNote] convert offsets.
  */
 class ShownText(
     val source: String,
@@ -42,7 +41,7 @@ class ShownText(
         }
     }
 
-    /** Where the note's [offset] is in the shown text: a hidden mark's characters are all where the mark was. */
+    /** Where the note's [offset] is in the shown text; a hidden mark's characters all map to where the mark was. */
     fun toShown(offset: Int): Int {
         val inWindow = offset.coerceIn(window.min, window.max)
         var removed = 0
@@ -76,7 +75,7 @@ class ShownText(
         offset in it.start..it.end
     }
 
-    /** The link, or the file that is not a picture, whose character is at the shown text's [index]; null elsewhere. */
+    /** The link, or non-picture file, whose character is at the shown text's [index]; null elsewhere. */
     fun linkAt(index: Int): MarkdownElement? {
         if (index !in text.indices) return null
         val inNote = toNote(index)
@@ -88,7 +87,7 @@ class ShownText(
         }
     }
 
-    /** The quotes of the text, each a run of lines with the mark; what else is in them is not looked at. */
+    /** The quotes of the text, each a run of lines with the mark. */
     val quotes: List<ShownQuote> by lazy {
         val found = mutableListOf<ShownQuote>()
 
@@ -106,7 +105,7 @@ class ShownText(
         found
     }
 
-    /** The quote that is all the text, but for the blank lines after it: it is drawn with its margins. */
+    /** The quote that is all the text but for the blank lines after it, drawn with its margins. */
     val wholeQuote: ShownQuote?
         get() = quotes.singleOrNull()?.takeIf {
             it.start == window.min && source.substring(it.end - window.min).isBlank()
@@ -127,7 +126,7 @@ class ShownText(
         )
     }
 
-    /** The note's characters of [element], its marks included. */
+    /** The note's characters of [element], marks included. */
     fun written(element: MarkdownElement): String = source.substring(
         element.start - window.min,
         element.end - window.min

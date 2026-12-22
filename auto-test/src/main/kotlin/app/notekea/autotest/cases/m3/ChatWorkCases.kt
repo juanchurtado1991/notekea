@@ -8,8 +8,8 @@ private const val REMOVE = "Don’t share with the chat"
 private const val GONE_MILLIS = 10_000L
 
 /**
- * The chat knows where the person is (the developer's choice of 2026-11-13): a chip over the question field names the
- * open note, and its × keeps it from the chat.
+ * The chat knows where the person is: a chip over the question field names the open note, and its × keeps it from the
+ * chat.
  */
 internal fun SuiteBuilder.chatWorkCases() {
     automated(

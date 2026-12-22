@@ -108,7 +108,7 @@ private fun ReportLoaded(vaultPath: String, isLoading: Boolean) {
     }
 }
 
-/** The clip dialog over the workspace (4.4), and the clipped note opened in a tab once it is written. */
+/** The clip dialog over the workspace, and the clipped note opened in a tab once written. */
 @Composable
 internal fun ClipsOf(
     clip: ClipViewModel,
@@ -140,8 +140,8 @@ internal fun ClipsOf(
 }
 
 /**
- * What [content] reads of the open vault wherever it is drawn: how its notes look, and what the tree's menu offers:
- * the update of its web sources ([clip]), requests to the [chat] and a note's graph, shown in [viewModels]' window.
+ * What [content] reads of the open vault wherever it is drawn: how its notes look, and what the tree's menu offers: the
+ * web sources update ([clip]), requests to the [chat] and a note's graph.
  */
 @Composable
 internal fun WithVaultLocals(

@@ -62,7 +62,7 @@ private const val START_WIDTH_DP = 440
 /**
  * The editor's panes side by side, each with its tabs above what its active tab shows ([paneContent]). A tab dropped
  * among its pane's tabs takes that place, on the other pane moves there, and on the right quarter of a single pane
- * splits it. A tab of [unsavedPaths] shows a dot; a pane without tabs offers [startActions].
+ * splits it. A tab of [unsavedPaths] shows a dot.
  */
 @Composable
 fun WorkspaceContent(
@@ -128,8 +128,8 @@ fun WorkspaceContent(
 }
 
 /**
- * Where the tab of [path] let go at [position] goes: the end of the other pane's tabs, or a new pane when it is let go
- * on the right edge of a single pane; null when it stays where it was.
+ * Where the tab of [path] let go at [position] goes: the end of the other pane's tabs, or a new pane on the right edge
+ * of a single pane; null when it stays.
  */
 private fun dropTarget(
     workspace: Workspace,
@@ -212,7 +212,7 @@ private fun RowScope.PaneColumn(
     }
 }
 
-/** A pane without any tab offers the ways to open one: find a note, a new note, today's note, search the notes. */
+/** A pane without tabs offers the ways to open one. */
 @Composable
 private fun BoxScope.NoTabs(
     platformConventions: PlatformConventions,
@@ -274,7 +274,7 @@ private fun PaneDivider() {
     )
 }
 
-/** Calls [onPress] on every press inside the element, before anything inside handles it; nothing is consumed. */
+/** Calls [onPress] on every press inside the element before anything inside handles it; nothing is consumed. */
 private fun Modifier.focusOnPress(onPress: () -> Unit): Modifier = pointerInput(onPress) {
     awaitPointerEventScope {
         while (true) {

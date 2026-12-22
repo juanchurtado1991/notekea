@@ -36,9 +36,9 @@ private const val PREVIEW_HEIGHT_DP = 420
 private const val PREVIEW_WIDTH_DP = 720
 
 /**
- * Editor entry point for [notePath] in one pane: opens it (saving the previous one first) and saves before the window
- * closes or the editor leaves. Only the pane with the keyboard ([isActive]) takes shortcuts, the [footer] and the
- * [outlineFocus]; [onHeadingReveal] runs before an outline heading is scrolled to, for the window to uncover the note.
+ * Editor entry point for [notePath] in one pane: saves the previous note first and saves before the window closes. Only
+ * the active pane takes shortcuts; [onHeadingReveal] runs before an outline heading is scrolled to, so the window can
+ * uncover the note.
  */
 @Composable
 fun EditorScreen(
@@ -110,7 +110,7 @@ fun EditorScreen(
     )
 }
 
-/** Saves the note before the window closes, waiting for that save ([flushed]) rather than one asked for earlier. */
+/** Saves the note before the window closes, waiting for that save ([flushed]) rather than an earlier one. */
 @Composable
 private fun FlushBeforeWindowClose(viewModel: EditorViewModel, flushed: Channel<Unit>) {
     BeforeWindowClose {
@@ -123,7 +123,6 @@ private fun FlushBeforeWindowClose(viewModel: EditorViewModel, flushed: Channel<
     }
 }
 
-/** What the editor asks of the window around it: the callbacks, the end of a flush, and the keyboard for its text. */
 @Composable
 private fun EditorEffects(
     viewModel: EditorViewModel,
@@ -159,7 +158,7 @@ private fun EditorEffects(
     }
 }
 
-/** Gives the keyboard to the note's text once the text field that replaced the loading skeleton is laid out. */
+/** Gives the keyboard to the note's text once the field that replaced the loading skeleton is laid out. */
 private suspend fun focusText(requester: FocusRequester) {
     requester.requestFocusWhenLaidOut(FOCUS_FRAMES)
 }

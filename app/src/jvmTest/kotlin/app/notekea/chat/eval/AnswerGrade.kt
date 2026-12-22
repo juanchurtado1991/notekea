@@ -3,9 +3,9 @@ package app.notekea.chat.eval
 import java.text.Normalizer
 
 /**
- * The strict grade of the model tournament (`docs/history.md`, "Model tournament spike"): an answer is right when it
- * holds every fact, is written in the question's language and is not an excerpt pasted back; a trap is right when it
- * says the notes do not answer. Facts are found without letter case or accents.
+ * The strict grade of answers: an answer is right when it holds every fact, is written in the question's language and
+ * is not an excerpt pasted back; a trap is right when it says the notes do not answer. Facts are found without letter
+ * case or accents.
  */
 object AnswerGrade {
     private const val PASTED_WORDS = 25

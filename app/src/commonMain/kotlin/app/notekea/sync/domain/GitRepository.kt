@@ -24,8 +24,8 @@ interface GitRepository {
     suspend fun push(vaultPath: String, token: String?): Outcome<Unit, SyncError>
 
     /**
-     * The files any commit left out of the repository for their size (over 100 MB, which no Git host takes) that the
-     * person has not been told of; kept with the repository, so closing the app does not lose them.
+     * Files commits left out for their size (over 100 MB, which no Git host takes) that the person was not told of;
+     * kept with the repository.
      */
     suspend fun leftOut(vaultPath: String): List<RelativePath>
 
@@ -44,7 +44,6 @@ interface GitRepository {
     /** The notes whose conflict copy waits beside them ([ConflictCopies]). */
     suspend fun conflicts(vaultPath: String): List<RelativePath>
 
-    /** Settles [note]'s conflict as [choice] says, and commits it. */
     suspend fun resolve(
         vaultPath: String,
         note: RelativePath,

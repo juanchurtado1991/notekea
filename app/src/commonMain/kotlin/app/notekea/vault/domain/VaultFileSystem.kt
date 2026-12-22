@@ -2,7 +2,6 @@ package app.notekea.vault.domain
 
 import app.notekea.core.domain.Outcome
 
-/** The folder operations the vault feature needs from the platform. */
 interface VaultFileSystem {
     suspend fun access(path: String): FolderAccess
 
@@ -13,9 +12,8 @@ interface VaultFileSystem {
     suspend fun createFolder(parentPath: String, name: String): Outcome<String, VaultError>
 
     /**
-     * Takes away what a failed or cancelled import brought into [path], a folder [createFolder] made or found empty
-     * for it. With [keepFolder] (it was there before) only its contents go: a folder the person had is never removed
-     * (code review 2026-12-11).
+     * Takes away what a failed or cancelled import brought into [path]; with [keepFolder] (it existed before) only its
+     * contents go.
      */
     suspend fun discardImport(path: String, keepFolder: Boolean)
 

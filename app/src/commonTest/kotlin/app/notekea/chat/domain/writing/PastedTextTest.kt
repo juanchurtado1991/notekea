@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A person's report of 2026-12-04: "creame una nota a partir de esto:" and a list under it, in an empty vault, ended
- * in questions about folders, and with an untitled note open, in a note written from it that failed.
+ * "creame una nota a partir de esto:" with a list under it writes a note, in an empty vault or with an untitled note
+ * open.
  */
 class PastedTextTest {
     @Test

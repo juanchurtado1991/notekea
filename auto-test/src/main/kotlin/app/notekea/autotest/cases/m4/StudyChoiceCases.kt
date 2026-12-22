@@ -15,8 +15,8 @@ private const val ANSWER = "Tagus"
 private const val RIGHT = "Right!"
 
 /**
- * With a chat model a study card is a multiple choice question (the developer's design of 2026-11-13): its answer
- * among three the model wrote; the right one chosen and Enter schedule it as Good.
+ * With a chat model a study card is a multiple choice question: its answer among three the model wrote; the right one
+ * chosen and Enter schedule it as Good.
  */
 internal fun SuiteBuilder.studyChoiceCases() {
     automated(

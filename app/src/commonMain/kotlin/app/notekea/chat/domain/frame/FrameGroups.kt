@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.frame
 
 /**
- * The set of shown notes a task's words fit alike (`docs/agent-frame.md`): those whose names, not folders, write
- * every word of the task any shown name writes (two Budget 2026, two Lauras). Found by the vault's own names, never a
- * list of words; a set the names tell apart is settled by them ([settledOf]), the model is asked of the rest.
+ * The set of shown notes a task's words fit alike: those whose names, not folders, write every word of the task any
+ * shown name writes (two Budget 2026, two Lauras). Found by the vault's own names, never a list of words; a set the
+ * names tell apart is settled by them ([settledOf]), the model is asked of the rest.
  */
 internal object FrameGroups {
     /**

@@ -3,8 +3,8 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.actions.ActionStep
 
 /**
- * The reply under lines the chat kept at once ("remember that…"), written by the code in the chat's [language]: the
- * model's summary is written for a card to confirm, "Please confirm to finalize" over a line already kept.
+ * The reply under memory lines kept at once ("remember that…"), written by code in the chat's [language], as the
+ * model's summary is worded for a card to confirm.
  */
 internal object RememberedReply {
     fun of(steps: List<ActionStep>, language: String?): String {

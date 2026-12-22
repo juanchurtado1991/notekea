@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * The chat talking, not answering from the notes: a greeting, thanks, an opinion or advice, with the chat so far
- * ([ConversePrompt]). About a [note], it reads the note first and shows it as the one source.
+ * Replies that talk rather than answer from the notes (a greeting, thanks, advice); about a [note], it reads it first
+ * and shows it as the source.
  */
 class ConverseUseCase(
     private val llmEngine: LlmEngine,

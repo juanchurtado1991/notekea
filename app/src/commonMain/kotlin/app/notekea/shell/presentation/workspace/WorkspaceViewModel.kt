@@ -17,11 +17,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * The editor's tabs and panes of the vault at [vaultPath]. Every opened note, file or folder gets a tab, or goes to the
- * one it has; the tabs and the split are saved on every change and restored when the vault opens again, without the
- * tabs of files that are gone. It also reads the files a tab shows and the folder grid's pictures.
- */
+/** The tabs and panes of the vault at [vaultPath], saved on every change and restored when the vault opens again. */
 class WorkspaceViewModel(
     private val vaultPath: String,
     private val tools: WorkspaceTools
@@ -228,8 +224,8 @@ class WorkspaceViewModel(
     }
 
     /**
-     * Reads the file shown by each pane's tab, when it is a file and was not read yet or changed on disk, and lets go
-     * of the files no tab holds any more: a full-size image can take tens of megabytes.
+     * Reads each pane's shown file when unread or changed on disk, and drops files no tab holds: a full-size image can
+     * take tens of megabytes.
      */
     private fun readPreviews() {
         val open = state.value.workspace.panes
@@ -264,10 +260,7 @@ class WorkspaceViewModel(
             }
     }
 
-    /**
-     * Reads the picture of a folder grid's card, the image itself or the first image a note embeds, at the [size] the
-     * card needs; only the [MAX_COVERS] newest stay, the others are read again if their card comes back into view.
-     */
+    /** Reads a folder grid card's picture at [size]; only the [MAX_COVERS] newest are kept. */
     private fun readCover(path: RelativePath, size: IntSize) {
         if (path in coverSources) return
         coverSources[path] = sourceOf(path)
@@ -333,12 +326,8 @@ class WorkspaceViewModel(
         emit(WorkspaceEffect.UnexpectedError)
     }
 
-    /** A card without its picture shows its icon, so this is worth a line in the log and nothing more. */
-
     companion object {
-        /**
-         * The most folder grid cards whose pictures are kept: more than a screen of cards, so scrolling back is quick.
-         */
+        /** More than a screen of cards, so scrolling back is quick. */
         const val MAX_COVERS = 60
         private const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error in the editor's tabs"
         private const val COVER_ERROR_MESSAGE = "A card's picture could not be read"

@@ -3,9 +3,8 @@ package app.notekea.chat.domain.tools.lookup
 import app.notekea.chat.domain.tools.reading.TextOutline
 
 /**
- * What a long note holds after the part a read shows: its headings, and the paragraphs that write the task's
- * words, so an answer is not given from the first part alone (the loop's eighth run said "the agreement does not
- * say what happens to the data" from the first 2,500 of 8,685 characters, and it says it further down).
+ * What a long note holds after the part a read shows: its headings and the paragraphs that write the task's words, so
+ * an answer is not given from the first part alone.
  */
 internal object LongNote {
     fun restOf(text: String, task: String, shown: Int): String {

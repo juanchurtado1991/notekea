@@ -7,9 +7,8 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterMerge
 
 /**
- * Where a filled-in template goes in a note: its text replaces the selection, or the whole body when the note has no
- * text yet; the cursor ends after it. Its frontmatter merges into the note's ([FrontmatterMerge]); a note without one
- * takes the template's with the note's own line breaks, so the file never mixes them.
+ * The filled template replaces the selection, or the whole body when the note is empty; the cursor ends after it. Its
+ * frontmatter merges into the note's, or comes with the note's own line breaks when the note has none.
  */
 class TemplateInsertion {
     private val frontmatterMerge = FrontmatterMerge()
@@ -84,7 +83,6 @@ class TemplateInsertion {
         }
     }
 
-    /** The note's new [header], and the [edit] to its body. */
     data class Result(
         val header: String,
         val edit: TextEdit

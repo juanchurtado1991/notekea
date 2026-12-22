@@ -19,7 +19,6 @@ fun ChatState.at(working: WorkContext?): ChatState {
     )
 }
 
-/** The state with the chip of [part] removed. */
 fun ChatState.without(part: WorkPart): ChatState = when (part) {
     WorkPart.PLACE -> copy(isPlaceShared = false)
     WorkPart.SELECTED -> copy(isSelectedHidden = true)

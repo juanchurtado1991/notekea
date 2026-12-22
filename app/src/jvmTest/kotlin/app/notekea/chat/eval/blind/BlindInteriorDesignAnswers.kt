@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions answered from the Blind Interior Design vault. */
 internal object BlindInteriorDesignAnswers {
     val all = listOf(
         answer(

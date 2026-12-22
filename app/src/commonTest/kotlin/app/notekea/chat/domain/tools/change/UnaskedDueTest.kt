@@ -7,10 +7,7 @@ import app.notekea.core.domain.time.CalendarDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A new batch written with no context (2026-12-13): a task added to a note, and again to another a follow-up named,
- * was given today as its due day, which nobody asked for. A day the person names keeps it.
- */
+/** A task added gets no due day unless the person names one. */
 class UnaskedDueTest {
     private val task = PlannedStep(
         ActionKind.ADD_TASK,

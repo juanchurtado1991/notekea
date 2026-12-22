@@ -1,20 +1,20 @@
 package app.notekea.core.domain.markdown
 
-/** Addresses of the web in a note: the ones written alone, which are links too, and the ones typed for a new link. */
+/** Web addresses in a note: those written alone, which are links too, and those typed for a new link. */
 object WebAddress {
-    /** An address alone in a text, without the punctuation after it; a `(` in it has its `)`. */
+    /** An address alone, without the punctuation after it; a `(` in it has its `)`. */
     val BARE = Regex(
         "(?<![\\w/])https?://(?:[^\\s<>()|]|\\([^\\s<>()|]*\\))*" +
             "(?:[^\\s<>()|?!.,:;*_~'\"\\]\\[`]|\\([^\\s<>()|]*\\))",
         RegexOption.IGNORE_CASE
     )
 
-    /** A web address written between `<` and `>`, an autolink: group 1 holds the address. */
+    /** A web autolink between `<` and `>`: group 1 holds the address. */
     val BRACKETED = bracketedOf("https?://")
 
     /**
-     * An autolink as CommonMark reads one, for a reader that leaves every one alone: a scheme of 2 to 32 characters
-     * and `:` (`<mailto:a@b.c>`, `<obsidian://open>`), or an e-mail address (`<a@b.c>`); `<b>` and `<#x<y>` are none.
+     * Any autolink as CommonMark reads it: a 2–32 character scheme and `:`, or an e-mail address; `<b>` and `<#x<y>`
+     * are none.
      */
     val BRACKETED_ANY = Regex("<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^\\s<>]*|$EMAIL)>")
 
@@ -44,10 +44,10 @@ object WebAddress {
         RegexOption.IGNORE_CASE
     )
 
-    /** A link's own title, as in `[text](address "title")`. */
+    /** `[text](address "title")`. */
     private val TITLE = Regex("\\s+(?:\"[^\"]*\"|'[^']*')$")
 
-    /** [typed] as a link's address, with `https://` when it names no scheme; null when it leads nowhere. */
+    /** [typed] with `https://` when it names no scheme; null when it leads nowhere. */
     fun completed(typed: String): String? {
         val trimmed = typed.trim()
         val title = TITLE.find(trimmed)?.value.orEmpty()
@@ -61,18 +61,18 @@ object WebAddress {
     }
 
     /**
-     * Whether the link to [address] that shows [text] is one its button edits: it has a text of its own, or it is an
-     * address of the web alone. The others (`a@b.com`) are edited as text.
+     * Whether its button edits the link: it has its own text, or is a web address alone. Others (`a@b.com`) are edited
+     * as text.
      */
     fun isEditable(address: String, text: String): Boolean {
         val hasOwnText = address != text && address != MAIL_SCHEME + text
         return hasOwnText || BARE.matches(address)
     }
 
-    /** [address] without the place in its page, its `#` and what follows it: `a.com/p#History` is `a.com/p`. */
+    /** `a.com/p#History` is `a.com/p`. */
     fun withoutFragment(address: String): String = address.substringBefore(FRAGMENT_MARK)
 
-    /** Whether a link's [href] is only a place in its own page (`#top`), leading to no other. */
+    /** Whether [href] is only a place in its own page (`#top`). */
     fun isFragmentOnly(href: String): Boolean = href.startsWith(FRAGMENT_MARK)
 
     private const val FRAGMENT_MARK = '#'

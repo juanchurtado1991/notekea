@@ -24,10 +24,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "ok save that" typed under an answer does what Save as note does, the answer kept word for word (the developer,
- * 2026-12-10): the held-out suite's 12 answered its overview again.
- */
+/** "ok save that" typed under an answer does what Save as note does. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TypedSaveTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()

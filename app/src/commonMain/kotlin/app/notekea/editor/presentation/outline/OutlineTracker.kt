@@ -8,9 +8,8 @@ import app.notekea.core.notes.domain.OutlineHeading
 import kotlinx.coroutines.channels.Channel
 
 /**
- * What the editor and the outline beside it share while scrolling: the [current] heading, the one whose section is at
- * the top of the editor's view, and the headings to scroll to, which the outline asks for ([reveal]) and the editor
- * shows. Both are about where the view is, so they live in the screen, not in the ViewModel.
+ * What the editor and its outline share while scrolling: the [current] heading at the top of the view, and the headings
+ * the outline asks to [reveal]. Both are about the view, so they live in the screen, not the ViewModel.
  */
 @Stable
 class OutlineTracker {

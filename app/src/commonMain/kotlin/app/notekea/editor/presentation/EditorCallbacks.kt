@@ -4,11 +4,7 @@ import androidx.compose.runtime.Immutable
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorEffect
 
-/**
- * What the editor of a pane asks of the panes around it: a rename, a deleted note closed, a link or folder clicked,
- * a tag searched, a picker, Settings → Properties, the star toggled, a daily note's arrow, or unsaved text that was
- * kept. [onBeforeOpen] runs, and is waited for, before it opens a note.
- */
+/** What a pane's editor asks of the panes around it; [onBeforeOpen] runs, and is awaited, before it opens a note. */
 @Immutable
 data class EditorCallbacks(
     val onRenamed: (EditorEffect.Renamed) -> Unit,

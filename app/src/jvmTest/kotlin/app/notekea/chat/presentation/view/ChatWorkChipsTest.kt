@@ -12,7 +12,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chips above the chat's question field (2026-11-13). */
 @OptIn(ExperimentalTestApi::class)
 class ChatWorkChipsTest {
     @Test

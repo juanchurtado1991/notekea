@@ -42,7 +42,6 @@ private const val SCOPE_WIDTH_DP = 200
 private const val DEPTH_WIDTH_DP = 72
 private const val MAX_DEPTH = 2
 
-/** Around a note or the whole vault, how deep, what else shows, the selected note's card, and search. */
 @Composable
 internal fun GraphToolbar(
     state: GraphState,

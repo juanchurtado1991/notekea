@@ -1,8 +1,7 @@
 package app.notekea.core.notes.domain
 
 /**
- * A YouTube video's address in its forms (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, `live/`, on `m.` and
- * `music.` too) and the addresses Notekea makes of its id: the player without tracking cookies and the page.
+ * A YouTube address in its forms (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, `live/`, also on `m.` and `music.`).
  */
 object YouTubeLinks {
     private val ADDRESS = Regex(
@@ -16,7 +15,7 @@ object YouTubeLinks {
     private val SHORT_PATH = Regex("^([A-Za-z0-9_-]{11})(?:[?&#/].*)?$")
     private const val SHORT_HOST = "youtu.be"
 
-    /** The video's id in [url] ("dQw4w9WgXcQ"), or null when it is not a YouTube video's address. */
+    /** Null when [url] is not a YouTube video's address. */
     fun idOf(url: String): String? {
         val parts = ADDRESS.matchEntire(url.trim())?.groupValues ?: return null
 
@@ -32,6 +31,5 @@ object YouTubeLinks {
         return match?.groupValues?.get(1)
     }
 
-    /** The video's page on YouTube. */
     fun pageOf(id: String): String = "https://www.youtube.com/watch?v=$id"
 }

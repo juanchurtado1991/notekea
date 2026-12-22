@@ -63,8 +63,8 @@ private const val HOVER_ALPHA = 0.05f
 private const val KEY_WIDTH_DP = 150
 
 /**
- * One property, quiet as a line of text: its type's icon and name (muted, renamed in place), its value edited in
- * place, and a − that removes it, shown while the pointer is on the row or always with [isRemoveShown] (a popover).
+ * One property as a quiet line: icon and name (renamed in place), its value edited in place, and a − that removes it,
+ * shown on hover or always with [isRemoveShown].
  */
 @Composable
 internal fun PropertyRow(
@@ -125,10 +125,7 @@ internal fun PropertyRow(
     }
 }
 
-/**
- * A property's row: at least a menu row high (a chip's height when [isCompact]), with rounded corners, highlighted
- * while [isHighlighted].
- */
+/** A property's row: at least a menu row high (a chip's height when [isCompact]), highlighted while [isHighlighted]. */
 @Composable
 private fun RowFrame(
     isHighlighted: Boolean,
@@ -160,7 +157,6 @@ private fun RowFrame(
     )
 }
 
-/** The type's icon and the property's name in the muted color, renamed in place. */
 @Composable
 private fun PropertyKey(
     property: NoteProperty,
@@ -202,10 +198,7 @@ private fun PropertyKey(
     }
 }
 
-/**
- * "Add property" at the end of the chips; its menu offers the properties Notekea knows and the custom ones, then Show
- * source, which shows the properties as the YAML written in the note.
- */
+/** "Add property" at the end of the chips; its menu offers known and custom properties, then Show source. */
 @Composable
 internal fun AddPropertyRow(
     choices: PropertyChoices,
@@ -264,7 +257,6 @@ internal fun AddPropertyRow(
     }
 }
 
-/** Show source, the last item of Add property's menu. */
 @Composable
 private fun sourceItem(onSourceShow: () -> Unit) = NotekeaMenuItem(
     stringResource(Res.string.properties_show_source),

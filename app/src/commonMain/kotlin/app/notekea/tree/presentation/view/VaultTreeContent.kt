@@ -37,9 +37,8 @@ private const val PREVIEW_NARROW_WIDTH_DP = 640
 private const val PREVIEW_WIDTH_DP = 900
 
 /**
- * Stateless vault workspace: the tool rail on the left edge (its buttons beyond the tree doing [rail]'s actions, the
- * side panel's selected while [isSidePanelVisible]), the resizable, hideable sidebar with the tree and, beside it,
- * [content]: the editor's tabs and panes. In a narrow window the sidebar floats over them.
+ * Stateless vault workspace: the tool rail, the resizable, hideable sidebar and [content] beside it; in a narrow window
+ * the sidebar floats over the content.
  */
 @Composable
 fun VaultTreeContent(

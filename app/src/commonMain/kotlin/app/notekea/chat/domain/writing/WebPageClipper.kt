@@ -3,8 +3,8 @@ package app.notekea.chat.domain.writing
 import app.notekea.core.domain.Outcome
 
 /**
- * Clips the web page at a URL into the note it becomes (4.4), for the chat, or with the pages it links under its own
- * path into a folder of notes; the shell gives it the clips feature.
+ * Clips the web page at a URL into a note, or with the pages it links under its own path into a folder of notes; the
+ * shell gives it the clips feature.
  */
 interface WebPageClipper {
     suspend fun clip(url: String): Outcome<NoteDraft, PageProblem>

@@ -14,14 +14,14 @@ sealed interface GraphIntent {
         GraphIntent,
         FeedIntent
 
-    /** The note or folder at [from] was renamed or moved to [to]: the notes the graph is on follow it. */
+    /** The note or folder at [from] moved to [to]: the graph follows it. */
     data class OnRenamed(
         val from: RelativePath,
         val to: RelativePath
     ) : GraphIntent,
         FeedIntent
 
-    /** The graph's tab came to be, or stopped being, the one a pane shows: it works only then. */
+    /** The graph's tab became, or stopped being, the one a pane shows: it works only then. */
     data class OnShownChange(val isShown: Boolean) :
         GraphIntent,
         FeedIntent
@@ -47,28 +47,27 @@ sealed interface GraphIntent {
     /** `Esc`: back to the note the graph was opened from. */
     data object OnBack : GraphIntent
 
-    /** `Space` or the toolbar's Note details: the card of the selected note shows or hides. */
+    /** `Space` or the toolbar's Note details: shows or hides the selected note's card. */
     data object OnInspectorToggle : GraphIntent
 
     data object OnRelatedToggle : GraphIntent
 
     data object OnOrphansToggle : GraphIntent
 
-    /** `Mod+F` or the search button. */
     data object OnSearchOpen : GraphIntent
 
     data object OnSearchClose : GraphIntent
 
     data class OnQueryChange(val query: String) : GraphIntent
 
-    /** The next match, or the one before when [isForward] is false: the map moves to its graph. */
+    /** The next match, or the previous when [isForward] is false; the map moves to it. */
     data class OnMatchStep(val isForward: Boolean) : GraphIntent
 
-    /** Link, in the inspector: the note it shows gets a link to [path]. */
+    /** Link, in the inspector: the shown note gets a link to [path]. */
     data class OnLink(val path: RelativePath) : GraphIntent
 
     data object OnLinkUndo : GraphIntent
 
-    /** A folder of the legend, left out or brought back. */
+    /** A legend folder left out or brought back. */
     data class OnFolderToggle(val folder: String) : GraphIntent
 }

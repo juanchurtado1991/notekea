@@ -4,8 +4,8 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A flashcard (4.6) at [line] of its [note], its schedule ([due], [interval], [ease]) in a `<!--SR:...-->` comment.
- * [source] is the sentence Notekea made it from, [isOutdated] says the note no longer writes it. A two-way card
+ * A flashcard at [line] of its [note], its schedule ([due], [interval], [ease]) in a `<!--SR:...-->` comment. [source]
+ * is the sentence it was made from, [isOutdated] when the note no longer writes it. A two-way card
  * (`Question:::Answer`) is two, one per [side]: [FORWARD] asks its question, [REVERSE] its answer.
  */
 data class StudyCard(

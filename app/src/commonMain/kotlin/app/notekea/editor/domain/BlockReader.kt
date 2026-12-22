@@ -6,7 +6,7 @@ import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.CardLine
 
-/** Reads a note's [text] line by line to tell which ones open a block of [NoteBlocks]. */
+/** Reads a note's [text] line by line to tell which lines open a block of [NoteBlocks]. */
 internal class BlockReader(
     private val text: CharSequence,
     private val isDeck: Boolean,
@@ -94,7 +94,7 @@ internal class BlockReader(
         return MarkdownSyntax.FENCE_LINE.containsMatchIn(line)
     }
 
-    /** Whether the line is a divider: dashes right under a paragraph's line make a setext title of it instead. */
+    /** Whether the line is a divider; dashes right under a paragraph line make it a setext heading instead. */
     private fun isDivider(before: LineRead, start: Int, end: Int): Boolean {
         val isCandidate = start < end && MarkdownBlocks.isRuleChar(text[start])
         if (!isCandidate) return false
@@ -142,7 +142,7 @@ internal class BlockReader(
         return CardLine.of(line = line) != null || CardLine.isSchedule(line)
     }
 
-    /** A line of one to six `#` and a space, as the outline reads headings: it opens a block with no blank line. */
+    /** A line of one to six `#` and a space, as the outline reads headings; it opens a block without a blank line. */
     private fun isHeading(text: CharSequence, start: Int, end: Int): Boolean {
         val marks = LineMarks.of(text.substring(start, end))
         val isTitled = marks.textStart > marks.headingLevel

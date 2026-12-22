@@ -59,9 +59,8 @@ private const val PREVIEW_WIDTH_DP = 300
 private const val PREVIEW_PLACEHOLDER = "Ask about your notes…"
 
 /**
- * A field for a question to a model: `Enter` sends ([onSend]), `Shift+Enter` breaks the line, Stop or `Esc` ends a
- * running reply ([onStop]); [bottom] holds what goes under the text (a scope, a mode). [isCompact] puts the button
- * beside the text, centered on it: one line until more is typed. Its border takes the theme's color while focused.
+ * A prompt field: Enter sends, Shift+Enter breaks the line, Esc stops a running reply; [isCompact] puts the button
+ * beside one line of text.
  */
 @Composable
 fun NotekeaPromptField(
@@ -148,7 +147,6 @@ fun NotekeaPromptField(
     }
 }
 
-/** The question as typed, with the [placeholder] over it while empty; [onKey] sends and stops. */
 @Composable
 private fun PromptText(
     value: String,
@@ -184,7 +182,7 @@ private fun PromptText(
     }
 }
 
-/** `Enter` sends (when [canSend]) and `Esc` stops while [isRunning]: whether [event] was one of them, and handled. */
+/** Handles Enter (send, when [canSend]) and Esc (stop, while [isRunning]); returns whether [event] was handled. */
 private fun isPromptKey(
     event: KeyEvent,
     canSend: Boolean,
@@ -211,7 +209,7 @@ private fun isPromptKey(
     return isSend || isStop
 }
 
-/** Send, filled in the theme's color when there is something to send, turning into Stop while a reply runs. */
+/** Send button that turns into Stop while a reply runs. */
 @Composable
 private fun PromptButton(isRunning: Boolean, canSend: Boolean, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme

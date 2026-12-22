@@ -20,7 +20,7 @@ private const val PLATE = "Arepas plate.png"
 private const val IMAGES = "Images and files"
 private val JOURNAL_DAYS = listOf("2026-10-20", "2026-10-21", "2026-10-22")
 
-/** The cases of 1.18, what the editor lets go of and reads again (`MVP_SMOKE_TEST.md`). */
+/** The memory cases: what the editor lets go of and reads again. */
 fun SuiteBuilder.memoryCases() {
     savedOnSwitchingVault()
     sharpPictures()
