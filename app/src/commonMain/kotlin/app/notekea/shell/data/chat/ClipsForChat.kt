@@ -188,7 +188,7 @@ class ClipsForChat(
             url = url,
             links = links,
             // The model writes each page's notes for a section it can read in minutes, not for a documentation.
-            withNotes = links.urls.size <= WITH_NOTES_PAGES
+            withNotes = links.urls.size <= SectionAsked.MOST_SUMMARIZED
         ).collect { step ->
             last = step
 
@@ -219,9 +219,5 @@ class ClipsForChat(
                 Outcome.Failure(PageProblem.REFUSED)
             }
         }
-    }
-
-    private companion object {
-        const val WITH_NOTES_PAGES = 40
     }
 }

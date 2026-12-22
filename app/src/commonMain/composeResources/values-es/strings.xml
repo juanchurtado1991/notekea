@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_close">Cerrar</string>
     <string name="about_copy_diagnostics">Copiar diagnóstico</string>
     <string name="about_diagnostics_copied">Copiado al portapapeles</string>
     <string name="about_diagnostics_failed">No se pudo copiar. Inténtalo de nuevo</string>

@@ -3,6 +3,7 @@ package app.notekea.settings.presentation.about
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -11,16 +12,25 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaLogo
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
+import app.notekea.core.presentation.designsystem.components.NotekeaWordmark
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.LocalAppVersion
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
+import app.notekea.resources.about_copy_diagnostics
+import app.notekea.resources.about_diagnostics_copied
+import app.notekea.resources.about_diagnostics_failed
 import app.notekea.resources.about_github
+import app.notekea.resources.about_tagline
+import app.notekea.resources.about_version
 import app.notekea.resources.settings_about_diagnostics
 import app.notekea.resources.settings_about_diagnostics_hint
 import app.notekea.resources.settings_about_licenses
@@ -29,9 +39,11 @@ import app.notekea.resources.settings_about_privacy
 import app.notekea.resources.settings_about_privacy_group
 import app.notekea.resources.settings_about_privacy_text
 import app.notekea.resources.settings_section_about
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val LOGO_SIZE_DP = 64
+private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
 /**
  * Settings → About: the logo, name, version and tagline, then Copy diagnostics, the privacy promise, the licenses and
@@ -74,7 +86,15 @@ private fun Identity() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
-        AboutIdentity(LOGO_SIZE_DP.dp)
+        NotekeaLogo(size = LOGO_SIZE_DP.dp)
+        NotekeaWordmark()
+
+        NotekeaMutedText(
+            stringResource(Res.string.about_version, LocalAppVersion.current),
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        NotekeaMutedText(stringResource(Res.string.about_tagline))
     }
 }
 
@@ -116,6 +136,13 @@ private fun PrivacyAndLicenses() {
             }
         )
     )
+}
+
+/** Copy diagnostics' label, which says once it has copied them or could not. */
+private fun diagnosticsLabelOf(state: AboutState): StringResource = when {
+    state.hasCopyFailed -> Res.string.about_diagnostics_failed
+    state.isDiagnosticsCopied -> Res.string.about_diagnostics_copied
+    else -> Res.string.about_copy_diagnostics
 }
 
 @Preview

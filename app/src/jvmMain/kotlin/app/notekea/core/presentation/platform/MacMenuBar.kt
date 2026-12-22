@@ -213,7 +213,7 @@ object MacMenuBar {
         Menu(stringResource(Res.string.menu_help)) {
             Item(
                 stringResource(Res.string.about_shortcuts_title),
-                onClick = { dialogs.shown = WindowDialog.ABOUT }
+                onClick = { dialogs.shown = WindowDialog.SHORTCUTS }
             )
         }
     }

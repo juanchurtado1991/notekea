@@ -11,13 +11,12 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.settings.domain.NoteTrash
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /** Settings → Chat memory reads and writes `Notekea/Memory.md`. */
@@ -56,32 +55,30 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
     )
 
     @Test
-    fun `the memory shows as fields and learnt lines, a field typed is written once typing pauses`() =
-        runTest(testDispatcher) {
-            store.texts[MemoryNote.PATH] = note
-            val viewModel = viewModelOf()
-            advanceUntilIdle()
-            val shown = viewModel.state.value
+    fun `the memory shows as fields and learnt lines, a field entered is written`() = runTest(testDispatcher) {
+        store.texts[MemoryNote.PATH] = note
+        val viewModel = viewModelOf()
+        advanceUntilIdle()
+        val shown = viewModel.state.value
 
-            viewModel.onIntent(MemorySettingsIntent.OnFieldChange(MemoryField.COUNTRY, "Colom"))
-            viewModel.onIntent(MemorySettingsIntent.OnFieldChange(MemoryField.COUNTRY, "Colombia"))
-            advanceUntilIdle()
+        viewModel.onIntent(MemorySettingsIntent.OnFieldCommit(MemoryField.COUNTRY, "Colombia"))
+        advanceUntilIdle()
 
-            assertEquals(
-                listOf<Any?>(
-                    "Costa Rica",
-                    listOf("\"Laura\" is [[Laura Castro]]"),
-                    true,
-                    false
-                ),
-                listOf(
-                    shown.valueOf(MemoryField.COUNTRY),
-                    shown.lines.map { it.text },
-                    "- I live in Colombia <!--" in store.texts.getValue(MemoryNote.PATH),
-                    "Costa Rica" in store.texts.getValue(MemoryNote.PATH)
-                )
+        assertEquals(
+            listOf<Any?>(
+                "Costa Rica",
+                listOf("\"Laura\" is [[Laura Castro]]"),
+                true,
+                false
+            ),
+            listOf(
+                shown.valueOf(MemoryField.COUNTRY),
+                shown.lines.map { it.text },
+                "- I live in Colombia <!--" in store.texts.getValue(MemoryNote.PATH),
+                "Costa Rica" in store.texts.getValue(MemoryNote.PATH)
             )
-        }
+        )
+    }
 
     @Test
     fun `a learnt line is forgotten, the switch is saved, and Forget everything moves the note to the trash`() =
@@ -132,17 +129,15 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The code review of 2026-12-11: a Forget within the pause after typing reloaded the note over the field, which
-    // snapped back to the old value; both edits also read and wrote the whole note at once, so one was lost.
+    // Both edits read and wrote the whole note at once, so one was lost.
     @Test
-    fun `a learnt line forgotten while a field waits to be saved keeps both changes`() = runTest(testDispatcher) {
+    fun `a learnt line forgotten while a field is saved keeps both changes`() = runTest(testDispatcher) {
         store.texts[MemoryNote.PATH] = note
         store.suspendsLikeDisk = true
         val viewModel = viewModelOf()
         advanceUntilIdle()
 
-        viewModel.onIntent(MemorySettingsIntent.OnFieldChange(MemoryField.COUNTRY, "Colombia"))
-        advanceTimeBy(600.milliseconds)
+        viewModel.onIntent(MemorySettingsIntent.OnFieldCommit(MemoryField.COUNTRY, "Colombia"))
         viewModel.onIntent(MemorySettingsIntent.OnForget("\"Laura\" is [[Laura Castro]]"))
         advanceUntilIdle()
         val written = store.texts.getValue(MemoryNote.PATH)
@@ -155,6 +150,21 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
                 "Laura" in written
             )
         )
+    }
+
+    @Test
+    fun `the window closing waits for the field just left to be written`() = runTest(testDispatcher) {
+        store.texts[MemoryNote.PATH] = note
+        store.suspendsLikeDisk = true
+        val viewModel = viewModelOf()
+        advanceUntilIdle()
+
+        val done = CompletableDeferred<Unit>()
+        viewModel.onIntent(MemorySettingsIntent.OnFieldCommit(MemoryField.COUNTRY, "Colombia"))
+        viewModel.onIntent(MemorySettingsIntent.OnFlushRequest(done))
+        done.await()
+
+        assertEquals(true, "- I live in Colombia <!--" in store.texts.getValue(MemoryNote.PATH))
     }
 
     // The developer's rule of 2026-12-07: the chat reads the pages it finds unless Settings says to ask first.

@@ -18,8 +18,8 @@ internal fun SuiteBuilder.menuCases() {
         )
 
         expected(
-            "El menú Notekea abre los mismos Acerca de y Ajustes que la barra de herramientas " +
-                "lateral. Cada menú muestra sus acciones con su atajo al lado; Nueva nota crea una " +
+            "Acerca de Notekea abre Ajustes en su sección Acerca de, y Ajustes… los muestra desde " +
+                "General. Cada menú muestra sus acciones con su atajo al lado; Nueva nota crea una " +
                 "nota y Abrir el grafo abre el grafo, igual que sus atajos. ⌘N crea una sola nota, " +
                 "no dos."
         )

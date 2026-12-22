@@ -44,8 +44,8 @@ internal fun SuiteBuilder.solidChatCases() {
     manual("1.2-08", ManualReason.EYES) {
         prepare(PLAYGROUND)
         title("La X que cierra un diálogo es roja")
-        steps("1. Abre Ajustes.\n2. Abre Acerca de.")
-        expected("La X de la esquina se ve en rojo en los dos, en tema claro y oscuro.")
+        steps("1. Abre Ajustes.")
+        expected("La X de la esquina se ve en rojo, en tema claro y oscuro.")
     }
 
     solidChatManualCases()

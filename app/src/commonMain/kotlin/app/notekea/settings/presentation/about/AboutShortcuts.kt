@@ -45,7 +45,7 @@ import app.notekea.resources.about_shortcut_zoom_in
 import app.notekea.resources.about_shortcut_zoom_out
 import app.notekea.resources.about_shortcut_zoom_reset
 
-/** About's shortcuts in three groups, each ordered from the most used: notes, writing, and the workspace. */
+/** The keyboard shortcuts in three groups, each ordered from the most used: notes, writing, and the workspace. */
 object AboutShortcuts {
     fun groups(conventions: PlatformConventions): List<AboutShortcutGroup> = with(conventions) {
         listOf(
