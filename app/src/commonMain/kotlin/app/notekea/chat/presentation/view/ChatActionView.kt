@@ -92,18 +92,7 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
         action.shown.forEach { ShownLine(it) }
 
         if (action.steps.isNotEmpty()) {
-            ChatActionCard(
-                action,
-                { onIntent(ChatIntent.OnActionConfirm(entryId)) },
-                { onIntent(ChatIntent.OnActionCancel(entryId)) },
-                { onIntent(ChatIntent.OnActionUndo(entryId)) },
-                { step, folder ->
-                    onIntent(
-                        ChatIntent.OnActionPlace(entryId, step, folder)
-                    )
-                },
-                { onIntent(ChatIntent.OnActionStepToggle(entryId, it)) }
-            )
+            ChatActionCard(entryId, action, onIntent)
         }
 
         action.problem?.let { problem ->

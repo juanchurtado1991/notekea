@@ -40,6 +40,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
+import org.koin.dsl.binds
 import org.koin.dsl.module
 
 val shellModule = module {
@@ -59,15 +60,7 @@ val shellModule = module {
 
     single<ChartMaker> { ChartsForChat(codec = get(), contentStore = get(), files = get()) }
 
-    factory<VaultFindings> {
-        SuggestionsForChat(
-            findSuggestions = get(),
-            vaultSettingsReader = get(),
-            localCalendar = get(),
-            clock = get(),
-            dispatchers = get()
-        )
-    }
+    factoryOf(::SuggestionsForChat) bind VaultFindings::class
 
     // Today's daily note for the suggestions' Move to today, opened as the tree opens it.
     single<TodayNote> {
@@ -81,17 +74,8 @@ val shellModule = module {
     // A card written by hand in the editor, in the cards' own format.
     single<HandCards> { HandCards(CardFormat::handAdded) }
 
-    single<PageReader> { get<ClipsForChat>() }
-    single<WebPageClipper> { get<ClipsForChat>() }
-
-    single<SourceSites> {
-        SourceSitesForChat(
-            search = get(),
-            noteContentStore = get(),
-            localCalendar = get(),
-            clock = get()
-        )
-    }
+    singleOf(::ClipsForChat) binds arrayOf(PageReader::class, WebPageClipper::class)
+    singleOf(::SourceSitesForChat) bind SourceSites::class
 
     single<SettingsHelpSource> { SettingsHelpFromGuide(answerHelp = get(), conventions = get()) }
 
@@ -102,19 +86,6 @@ val shellModule = module {
         NoteTrash { vaultPath, path ->
             trash.moveToTrash(vaultPath = vaultPath, path = path) is Outcome.Success
         }
-    }
-
-    single {
-        ClipsForChat(
-            fetcher = get(),
-            extractor = get(),
-            clipWebPage = get(),
-            findSection = get(),
-            clipSection = get(),
-            describeSection = get(),
-            localCalendar = get(),
-            clock = get()
-        )
     }
 
     single<VaultImporter> { SyncVaultImporter(vaultSyncs = get()) }

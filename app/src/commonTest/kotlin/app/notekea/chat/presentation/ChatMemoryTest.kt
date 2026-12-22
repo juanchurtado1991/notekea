@@ -34,7 +34,7 @@ class ChatMemoryTest {
             it,
             "question $it",
             ChatScope.VAULT,
-            ChatStep.DONE,
+            ChatStep.WRITING,
             answer,
             emptyList(),
             null,

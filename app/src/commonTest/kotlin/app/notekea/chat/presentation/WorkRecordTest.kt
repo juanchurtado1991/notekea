@@ -33,7 +33,7 @@ class WorkRecordTest {
         1,
         "make a table of the contract",
         ChatScope.VAULT,
-        ChatStep.DONE,
+        ChatStep.WRITING,
         "",
         emptyList(),
         null,

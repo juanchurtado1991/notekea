@@ -1,6 +1,5 @@
 package app.notekea.chat.presentation.viewmodel
 
-import app.notekea.chat.presentation.model.stopped
 import kotlinx.coroutines.Job
 
 /**

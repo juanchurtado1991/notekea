@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.presentation.model.AnswerMarkdown
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatStep
@@ -75,7 +76,7 @@ class AnswerMarkdownTest {
             .changedBy { it.copy(step = ChatStep.WORKING) }
             .changedBy { it.copy(answer = "same step") }
             .changedBy { it.copy(step = ChatStep.WRITING) }
-            .changedBy { it.copy(step = ChatStep.DONE) }
+            .changedBy { it.copy(outcome = TurnOutcome.ANSWERED) }
             .changedBy { it.copy(step = ChatStep.COMPOSING) }
 
         assertEquals(
