@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.toSize
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.domain.Point
 import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.platform.domain.ShortcutKey
 import app.notekea.core.platform.domain.ShortcutModifier
@@ -227,7 +228,7 @@ private fun dragged(
 
 private fun add(
     shape: ChartShape,
-    at: app.notekea.core.domain.Point,
+    at: Point,
     onEdit: (ChartEdit) -> Unit
 ) = onEdit(
     ChartEdit.Add(

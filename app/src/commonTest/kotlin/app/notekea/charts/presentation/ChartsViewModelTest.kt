@@ -194,6 +194,23 @@ class ChartsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `another chart saved leaves the notice of the one the disk refuses`() = runTest(testDispatcher) {
+        onDisk(FLOW)
+        onDisk(GONE)
+        show(setOf(FLOW, GONE), false)
+        store.refused += FLOW
+        edited(FLOW)
+        advanceUntilIdle()
+        edited(GONE)
+        advanceUntilIdle()
+
+        assertEquals(
+            NotesError.OperationFailed(FLOW.value) to 1,
+            viewModel.state.value.saveError to chartIn(GONE)?.nodes?.size
+        )
+    }
+
     // The rename went on, and the edit was left waiting for a path the chart no longer had.
     @Test
     fun `a rename waits for the edit the disk refuses, and says so`() = runTest(testDispatcher) {
