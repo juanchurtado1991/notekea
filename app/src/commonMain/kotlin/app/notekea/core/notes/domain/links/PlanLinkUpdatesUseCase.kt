@@ -5,7 +5,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
- * moved note's own links included. A rewritten link keeps its style where it still resolves.
+ * moved note's own links included. A rewritten link keeps its style where it still resolves. Each note is read and
+ * rewritten at its `placeNow`, when it was moved again since.
  */
 class PlanLinkUpdatesUseCase(
     private val noteContentStore: NoteContentStore,
@@ -16,7 +17,8 @@ class PlanLinkUpdatesUseCase(
         notesBefore: Set<RelativePath>,
         attachmentsBefore: Set<RelativePath>,
         from: RelativePath,
-        to: RelativePath
+        to: RelativePath,
+        placeNow: (RelativePath) -> RelativePath = { it }
     ): List<NoteRewrite> {
         // Every attachment of the vault is known, not only the renamed one: a folder of pictures follows its rename,
         // and a bare `![[pic.png]]` that two pictures share leads to neither, so it is never rewritten to one.
@@ -34,7 +36,8 @@ class PlanLinkUpdatesUseCase(
         return notesBefore.mapNotNull { oldSource ->
             val source = oldSource.rebased(from, to)
 
-            val text = noteContentStore.read(vaultPath, source)
+            val place = placeNow(source)
+            val text = noteContentStore.read(vaultPath, place)
 
             // A note moved to another folder is read whatever it names: its own relative links may break.
             val isMoved = source.parent != oldSource.parent
@@ -43,7 +46,7 @@ class PlanLinkUpdatesUseCase(
                 (isMoved || mayName(text, from.nameWithoutExtension))
 
             if (mayLink) {
-                rewrite(text, oldSource, source, rename)
+                rewrite(text, oldSource, source, rename)?.let { NoteRewrite(place, text, it) }
             } else {
                 null
             }
@@ -68,7 +71,7 @@ class PlanLinkUpdatesUseCase(
         oldSource: RelativePath,
         source: RelativePath,
         rename: Rename
-    ): NoteRewrite? {
+    ): String? {
         // In a vault with no attachments, a link to anything but a note leads nowhere, so only note links are read.
         val links = if (rename.hasAttachments) {
             linkFinder.findWithAttachments(text)
@@ -88,17 +91,11 @@ class PlanLinkUpdatesUseCase(
 
         if (edits.isEmpty()) return null
 
-        val updated = edits
+        return edits
             .sortedByDescending { it.range.first }
             .fold(text) { current, edit ->
                 current.replaceRange(edit.range, edit.replacement)
             }
-
-        return NoteRewrite(
-            source,
-            text,
-            updated
-        )
     }
 
     /**

@@ -48,8 +48,8 @@ internal class TreeRenaming(
     // Renames done on disk that a tree read before them does not show yet.
     private val pending = mutableListOf<Pair<RelativePath, RelativePath>>()
 
-    // The links to [LinkUpdate.from] still to be updated, or being so: [LinkUpdate.to] is where the entry is now, renamed again or not.
-    private class LinkUpdate(val from: RelativePath, var to: RelativePath)
+    // The renames whose links are still to be updated, or being so, in the order they were made.
+    private class LinkUpdate(val from: RelativePath, val to: RelativePath)
 
     private val linkUpdates = mutableListOf<LinkUpdate>()
 
@@ -171,7 +171,6 @@ internal class TreeRenaming(
         pending.removeAll { it.first == to }
         pending += from to to
         bookmarks.change { it.renamed(from, to) }
-        linkUpdates.forEach { it.to = it.to.rebased(from, to) }
         val update = LinkUpdate(from, to)
         linkUpdates += update
         return host.launch { updateLinks(update) }
@@ -192,7 +191,7 @@ internal class TreeRenaming(
         }
     }
 
-    /** Rewrites the links in the notes that had them to where [update]'s entry is; nothing when none link to it. */
+    /** Rewrites the links to [update]'s entry in the notes that had them; nothing when none link to it. */
     private suspend fun updateLinks(update: LinkUpdate) {
         val result = updatingLinks.withLock {
             // The vault's notes are not known until its first scan ends.
@@ -214,25 +213,31 @@ internal class TreeRenaming(
         host.reduce { reduceLinksUpdated(it, result) }
     }
 
-    /** A rename meanwhile may have moved a note from under the update, so the vault is gone through again. */
+    /**
+     * [update] made in the vault as it was then, whatever was renamed after it: the notes are read where they are now,
+     * and the later renames update the links in their turn. A rename meanwhile may have moved a note from under it, so
+     * the vault is gone through again.
+     */
     private suspend fun linksUpdated(update: LinkUpdate): LinkUpdateResult? {
-        val from = update.from
         val updated = mutableListOf<RelativePath>()
         var skipped = emptyList<RelativePath>()
 
         do {
             val seen = renames
-            val to = update.to
+            val later = linkUpdates.dropWhile { it !== update }.drop(1)
+            val undone = (listOf(update) + later).asReversed()
             val tree = host.state.value.tree
 
             // The attachments too: a renamed folder of pictures takes the links into it along (A5).
             val pass = updateLinksAfterRename(
                 vaultPath,
-                before(tree.notes.keys, from, to),
-                before(tree.attachments.keys, from, to),
-                from,
-                to
-            )
+                before(tree.notes.keys, undone),
+                before(tree.attachments.keys, undone),
+                update.from,
+                update.to
+            ) { path ->
+                later.fold(path) { current, rename -> current.rebased(rename.from, rename.to) }
+            }
 
             updated += pass?.updated.orEmpty()
 
@@ -246,14 +251,11 @@ internal class TreeRenaming(
         }
     }
 
-    /** [paths] as they were before `from` became [to], whether the tree shows the rename yet or not. */
-    private fun before(
-        paths: Set<RelativePath>,
-        from: RelativePath,
-        to: RelativePath
-    ): Set<RelativePath> = paths.mapTo(mutableSetOf()) {
-        it.rebased(to, from)
-    }
+    /** [paths] as they were before the renames [undone], the last one first, whether the tree shows them yet or not. */
+    private fun before(paths: Set<RelativePath>, undone: List<LinkUpdate>): Set<RelativePath> =
+        paths.mapTo(mutableSetOf()) { path ->
+            undone.fold(path) { current, rename -> current.rebased(rename.to, rename.from) }
+        }
 
     companion object {
         private const val LINKS_UPDATED_MESSAGE = "Links updated after a rename: "
