@@ -970,16 +970,15 @@ was dropped stays dropped, and the kept-aside parts sit before the newer results
 
 The fourth web run (2026-11-16) dropped nothing: every turn's results fit the room, so the memory was never asked
 and nothing changed (the loop 212 against 212 on the 9B, 204 against 207 on the 4B). Holding a result in mind
-was still the model's load. So the prompt the model picks its next step from now shows only the last three results
-whole (`StepRecall.WHOLE_LAST`); each longer one before them is one line, its first, saying it is kept aside and
-can be recalled. A short result (under 120 tokens) stays whole: its line would save nothing. The answer is still
-written from every result whole. A read made again of a folded result gets it back whole rather than "its result
-is above".
+was still the model's load. So the prompt the model picks its next step from was tried showing only the last three
+results whole, each longer one before them folded to one line, its first, saying it was kept aside and could be
+recalled.
 
 Measured the same day (the fifth run), the folding made the loop worse: 203 of 259 on the 9B (was 212) and 201 on
 the 4B (was 204). A model shown one line of a note it read answered from that line, or read the note again. So the
-folding is **off by default**: the model sees every result whole while they fit, and the memory only brings back
-what the room dropped. `-PstepMemory=fold` turns the folding on, to measure it again.
+folding was **removed**: the model sees every result whole while they fit, and the memory only brings back what
+the room dropped. A read made again of a result the room dropped gets it back whole rather than "its result is
+above".
 
 ### What it does not do
 
