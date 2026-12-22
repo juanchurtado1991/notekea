@@ -19,9 +19,9 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.platform.LocalWindowCloseGuard
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.view.EditorPaneTools
@@ -30,19 +30,31 @@ import app.notekea.shell.presentation.follow.FollowEditors
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** What is half typed in a note's title or in one of its properties is that note's, however the note is left. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class EditorDraftsScreenTest {
-    private val fixture = EditorViewModels(Dispatchers.Default)
+    private val fixture = EditorViewModels(Dispatchers.Unconfined)
     private val viewModel by lazy { fixture.create() }
     private val guard = WindowCloseGuard()
     private val told = mutableListOf<VaultTreeIntent>()
     private var path by mutableStateOf<RelativePath?>(AREPAS)
+
+    // On the test's own thread, so nothing moves on the screen between a step and the next.
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(Dispatchers.Unconfined)
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
 
     private fun editorTest(test: ComposeUiTest.() -> Unit) = runComposeUiTest {
         fixture.putOnDisk(AREPAS, NOTE)
