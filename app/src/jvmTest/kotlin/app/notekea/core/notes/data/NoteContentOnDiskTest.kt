@@ -1,5 +1,6 @@
 package app.notekea.core.notes.data
 
+import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
@@ -10,6 +11,10 @@ import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
 
 /** Notes on real files: what the disk does and the in-memory file system does not. */
 class NoteContentOnDiskTest : VaultOnDiskTestBase() {
@@ -35,6 +40,22 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
             store.readText(vaultPath, NOTE)
         )
     }
+
+    @Test
+    fun `of many writers that read the same text at once, one writes and the others are told it changed`() =
+        runBlocking {
+            val onDisk = OkioNoteContentStore(FileSystem.SYSTEM, JvmAppDispatchers(), NioNoteFileAttributes())
+
+            val written = List(ROUNDS) { round ->
+                onDisk.write(vaultPath, NOTE, TEXT)
+
+                List(WRITERS) { writer ->
+                    async(Dispatchers.IO) { onDisk.replace(vaultPath, NOTE, TEXT, "$round $writer") }
+                }.awaitAll().count { it is Outcome.Success }
+            }
+
+            assertEquals(List(ROUNDS) { 1 }, written)
+        }
 
     @Test
     fun `a note with the longest name the disk takes can be saved`() = runTest(
@@ -83,6 +104,8 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
         }
 
     companion object {
+        const val ROUNDS = 20
+        const val WRITERS = 8
         private const val EDITED = "# Arepas\n\nEdited.\n"
         private const val TEXT = "# Arepas\n"
         private val NOTE = RelativePath("Arepas.md")
