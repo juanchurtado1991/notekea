@@ -14,8 +14,7 @@ sealed interface ChatVaultChange {
         override val vaultPath: String,
         val from: RelativePath,
         val to: RelativePath,
-        val rewritten: List<RelativePath> = emptyList(),
-        val originals: Map<RelativePath, String> = emptyMap()
+        val rewritten: List<RelativePath> = emptyList()
     ) : ChatVaultChange
 
     data class Trashed(

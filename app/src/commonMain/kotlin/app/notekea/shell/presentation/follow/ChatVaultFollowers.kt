@@ -32,15 +32,10 @@ internal fun followChatVaultChange(change: ChatVaultChange, viewModels: Workspac
                 viewModels
             )
 
-            if (change.rewritten.isNotEmpty()) {
-                followTreeEffect(
-                    VaultTreeEffect.LinksRewritten(
-                        change.rewritten,
-                        change.originals
-                    ),
-                    viewModels
-                )
-            }
+            followTreeEffect(
+                VaultTreeEffect.NotesRewritten(change.rewritten),
+                viewModels
+            )
         }
 
         is ChatVaultChange.Trashed -> {

@@ -35,6 +35,7 @@ import app.notekea.tree.domain.Trash
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -174,7 +175,8 @@ class VaultActionRunner(
         if (takenBack(journal, vaultPath)) Outcome.Success(Unit) else cannot
     }
 
-    // Each step of the journal undone, newest first, one that fails never stopping the rest; whether all were.
+    // Each step of the journal undone, newest first, one that fails never stopping the rest; whether all of the plan
+    // was, which what went to the trash never is.
     private suspend fun takenBack(journal: ActionJournal, vaultPath: String): Boolean {
         val undone = journal.undoSteps.asReversed().map { step ->
             try {
@@ -187,7 +189,7 @@ class VaultActionRunner(
             }
         }
 
-        return undone.all { it }
+        return undone.all { it } && journal.trashed.isEmpty()
     }
 
     private suspend fun runStep(
@@ -279,7 +281,14 @@ class VaultActionRunner(
         }
 
         ActionKind.SET_THEME -> {
+            val before = appearanceStore.observe().first()
             val isKnown = setTheme(step.theme.orEmpty())
+
+            writer.journal.undoSteps += { _ ->
+                appearanceStore.update { it.copy(mode = before.mode, theme = before.theme) }
+                true
+            }
+
             val unknown = ActionProblem.Missing(step.kind, ActionField.THEME)
             if (isKnown) Outcome.Success(Unit) else Outcome.Failure(unknown)
         }

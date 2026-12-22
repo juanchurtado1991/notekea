@@ -1,7 +1,6 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.cards.presentation.StudyContent
 import app.notekea.cards.presentation.StudyEffect
@@ -19,37 +18,24 @@ import app.notekea.tree.presentation.model.VaultTreeState
  */
 @Composable
 internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState) {
-    val study = viewModels.study
+    FollowTool(
+        viewModels.study,
+        state.tree.notes,
+        viewModels.isShown(Workspace.STUDY),
+        { StudyIntent.OnNotesChange(state.tree.notes.values) },
+        StudyIntent::OnShownChange
+    ) { effect ->
+        when (effect) {
+            is StudyEffect.OpenNote -> {
+                viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(effect.path))
+            }
 
-    val isShown = viewModels.isShown(Workspace.STUDY)
-
-    LaunchedEffect(study, state.tree.notes) {
-        study.onIntent(StudyIntent.OnNotesChange(state.tree.notes.values))
-    }
-
-    LaunchedEffect(study, isShown) {
-        study.onIntent(StudyIntent.OnShownChange(isShown))
-    }
-
-    LaunchedEffect(study) {
-        study.effects.collect { effect ->
-            when (effect) {
-                is StudyEffect.OpenNote -> {
-                    open(viewModels, effect.path)
-                }
-
-                is StudyEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(effect.path, effect.original)
-                }
+            is StudyEffect.NoteRewritten -> {
+                viewModels.noteRewritten(effect.path)
             }
         }
     }
 }
-
-private fun open(
-    viewModels: WorkspaceViewModels,
-    path: app.notekea.core.notes.domain.RelativePath
-) = viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(path))
 
 @Preview
 @Composable

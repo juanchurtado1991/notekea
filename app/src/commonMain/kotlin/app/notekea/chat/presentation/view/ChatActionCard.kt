@@ -66,7 +66,7 @@ private const val LEFT_OUT_ALPHA = 0.45f
 
 /**
  * The card of an action turn: one line per step with every note it touches and the start of the text it writes, with Do
- * it and Cancel; once done, the same lines under "Done:" with Undo.
+ * it and Cancel; once done, the same lines under "Done:", with Undo where any of it can be taken back.
  */
 @Composable
 internal fun ChatActionCard(
@@ -130,6 +130,7 @@ internal fun ChatActionCard(
             CardFooter(
                 status,
                 action.chosen.size to action.steps.size,
+                action.done?.canUndo == true,
                 { onIntent(ChatIntent.OnActionConfirm(entryId)) },
                 { onIntent(ChatIntent.OnActionCancel(entryId)) },
                 { onIntent(ChatIntent.OnActionUndo(entryId)) }
@@ -142,6 +143,7 @@ internal fun ChatActionCard(
 private fun CardFooter(
     status: ActionStatus,
     chosen: Pair<Int, Int>,
+    canUndo: Boolean,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     onUndo: () -> Unit
@@ -182,11 +184,13 @@ private fun CardFooter(
             }
 
             ActionStatus.DONE -> {
-                NotekeaButton(
-                    replyString(Res.string.chat_action_undo),
-                    onUndo,
-                    style = NotekeaButtonStyle.TEXT
-                )
+                if (canUndo) {
+                    NotekeaButton(
+                        replyString(Res.string.chat_action_undo),
+                        onUndo,
+                        style = NotekeaButtonStyle.TEXT
+                    )
+                }
             }
 
             ActionStatus.UNDONE -> {

@@ -31,8 +31,7 @@ internal class ChatChangeReporter(
                 vaultPath,
                 from,
                 to,
-                links?.updated.orEmpty(),
-                links?.originals.orEmpty()
+                links?.updated.orEmpty()
             )
         )
     }
@@ -59,9 +58,11 @@ internal class ChatChangeReporter(
                 it in before
             }.toSet()
 
-        journal.undoSteps += { path ->
-            bookmarks(path) { Bookmarks(it.paths - added) }
-            true
+        if (added.isNotEmpty()) {
+            journal.undoSteps += { path ->
+                bookmarks(path) { Bookmarks(it.paths - added) }
+                true
+            }
         }
 
         return Outcome.Success(Unit)

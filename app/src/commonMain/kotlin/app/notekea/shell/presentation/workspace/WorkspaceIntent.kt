@@ -48,6 +48,12 @@ sealed interface WorkspaceIntent {
     /** Opens [path] in the other pane, created if needed. */
     data class OnOpenBeside(val path: RelativePath) : WorkspaceIntent
 
+    /** Shows [path] and [other] side by side. */
+    data class OnCompare(
+        val path: RelativePath,
+        val other: RelativePath
+    ) : WorkspaceIntent
+
     /** `Mod+Shift+D` or the tab menu's Split right: the active tab moves to a new pane on the right. */
     data object OnSplitRight : WorkspaceIntent
 
@@ -67,11 +73,16 @@ sealed interface WorkspaceIntent {
 
     data class OnDeleted(val path: RelativePath) : WorkspaceIntent
 
-    /** A folder grid card for [path] needs its picture, at most [size] pixels. */
-    data class OnCoverRequest(
+    /** A folder grid card for [path] came into view and shows its picture, at most [size] pixels. */
+    data class OnCardShown(
         val path: RelativePath,
         val size: IntSize
     ) : WorkspaceIntent,
+        FeedIntent
+
+    /** The card for [path] left the screen, and its picture with it. */
+    data class OnCardHidden(val path: RelativePath) :
+        WorkspaceIntent,
         FeedIntent
 
     /** `Mod+Shift+\`, the toolbar's Outline or the panel's hide button. */

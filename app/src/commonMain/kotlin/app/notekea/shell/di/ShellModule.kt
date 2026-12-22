@@ -30,11 +30,10 @@ import app.notekea.shell.presentation.onboarding.OnboardingViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceTools
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.sync.domain.VaultEdits
-import app.notekea.tree.domain.FileWatcher
 import app.notekea.tree.domain.OpenDailyNoteUseCase
+import app.notekea.tree.domain.SharedFileWatcher
 import app.notekea.tree.domain.Trash
 import app.notekea.vault.domain.VaultImporter
-import kotlinx.coroutines.flow.map
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -51,10 +50,7 @@ val shellModule = module {
     factoryOf(::VaultActionFinder)
 
     // Sync commits after a pause in the vault's changes, which the tree's watcher sees.
-    single<VaultEdits> {
-        val watcher = get<FileWatcher>()
-        VaultEdits { vaultPath -> watcher.watch(vaultPath = vaultPath).map { } }
-    }
+    single<VaultEdits> { VaultEdits(get<SharedFileWatcher>()::changesIn) }
 
     single<CardMaker> { CardsForChat(makeCards = get()) }
 

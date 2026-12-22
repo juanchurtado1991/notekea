@@ -11,6 +11,7 @@ import app.notekea.shell.data.ChatRunnerFixture.Companion.VAULT
 import app.notekea.shell.domain.ChatVaultChange
 import app.notekea.tree.domain.Bookmarks
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -62,6 +63,82 @@ class ChatStepsDoneTest {
         assertEquals(
             listOf(Outcome.Failure(ActionProblem.CannotUndo), edited),
             listOf(undone, store.texts[HOME])
+        )
+    }
+
+    @Test
+    fun `a tag the disk refuses fails the step instead of saying done`() = runTest {
+        store.texts[HOME] = "# Home\n"
+        store.refused += HOME
+
+        assertEquals(
+            Outcome.Failure(ActionProblem.NotWritten("Home")),
+            fixture.run(notes, ActionStep(ActionKind.ADD_TAG, listOf(HOME), tag = "food"))
+        )
+    }
+
+    @Test
+    fun `Undo removes the folders made, and says it could not while one holds a note`() = runTest {
+        val files = fixture.operations.existing
+        val empty = fixture.undo(fixture.run(notes, folder("Projects/2026")))
+        val afterEmpty = files.toSet()
+
+        val made = fixture.run(notes, folder("Archive"))
+        files += ARCHIVED
+        val used = fixture.undo(made)
+
+        assertEquals(
+            listOf(Outcome.Success(Unit), emptySet<RelativePath>()) to
+                listOf(Outcome.Failure(ActionProblem.CannotUndo), setOf(ARCHIVE, ARCHIVED)),
+            listOf(empty, afterEmpty) to listOf(used, files.toSet())
+        )
+    }
+
+    @Test
+    fun `Undo brings back the theme the plan changed`() = runTest {
+        val before = fixture.appearance.observe().first()
+        val done = fixture.run(notes, ActionStep(ActionKind.SET_THEME, theme = "dark forest"))
+        val changed = fixture.appearance.observe().first()
+
+        val undone = fixture.undo(done)
+
+        assertEquals(
+            listOf(true, Outcome.Success(Unit), before),
+            listOf(changed != before, undone, fixture.appearance.observe().first())
+        )
+    }
+
+    @Test
+    fun `a plan that fails leaves no folder it made`() = runTest {
+        fixture.run(
+            notes,
+            folder("Archive/2026"),
+            ActionStep(ActionKind.APPEND_TEXT, listOf(DRAFT), text = "x")
+        )
+
+        assertEquals(emptySet(), fixture.operations.existing.toSet())
+    }
+
+    @Test
+    fun `what went to the trash is never said undone, and alone offers no Undo`() = runTest {
+        fixture.operations.existing += listOf(HOME, PLAN)
+        store.texts[DRAFT] = "# Draft\n"
+        val alone = fixture.run(notes, ActionStep(ActionKind.TRASH, listOf(PLAN)))
+
+        val mixed = fixture.run(
+            notes,
+            ActionStep(ActionKind.APPEND_TEXT, listOf(DRAFT), text = "x"),
+            ActionStep(ActionKind.TRASH, listOf(HOME))
+        )
+
+        assertEquals(
+            listOf(false, true, Outcome.Failure(ActionProblem.CannotUndo), "# Draft\n"),
+            listOf(
+                alone.valueOrNull()?.canUndo,
+                mixed.valueOrNull()?.canUndo,
+                fixture.undo(mixed),
+                store.texts[DRAFT]
+            )
         )
     }
 

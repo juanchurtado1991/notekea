@@ -1,7 +1,6 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
@@ -15,34 +14,26 @@ import app.notekea.tree.presentation.model.VaultTreeState
  */
 @Composable
 internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState) {
-    val tasks = viewModels.tasks
-
-    val isShown = viewModels.isShown(Workspace.TASKS)
-
-    LaunchedEffect(tasks, state.tree.notes) {
-        tasks.onIntent(TasksIntent.OnNotesChange(state.tree.notes.values))
-    }
-
-    LaunchedEffect(tasks, isShown) {
-        tasks.onIntent(TasksIntent.OnShownChange(isShown))
-    }
-
-    LaunchedEffect(tasks) {
-        tasks.effects.collect { effect ->
-            when (effect) {
-                is TasksEffect.OpenNote -> {
-                    viewModels.openNote(
+    FollowTool(
+        viewModels.tasks,
+        state.tree.notes,
+        viewModels.isShown(Workspace.TASKS),
+        { TasksIntent.OnNotesChange(state.tree.notes.values) },
+        TasksIntent::OnShownChange
+    ) { effect ->
+        when (effect) {
+            is TasksEffect.OpenNote -> {
+                viewModels.openNote(
+                    effect.path,
+                    EditorIntent.OnRevealRequest(
                         effect.path,
-                        EditorIntent.OnRevealRequest(
-                            effect.path,
-                            effect.range
-                        )
+                        effect.range
                     )
-                }
+                )
+            }
 
-                is TasksEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(effect.path, effect.original)
-                }
+            is TasksEffect.NoteRewritten -> {
+                viewModels.noteRewritten(effect.path)
             }
         }
     }

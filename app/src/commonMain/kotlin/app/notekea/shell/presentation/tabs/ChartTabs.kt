@@ -1,9 +1,12 @@
 package app.notekea.shell.presentation.tabs
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,12 +27,18 @@ import app.notekea.charts.presentation.view.ChartPicture
 import app.notekea.charts.presentation.view.ChartSamples
 import app.notekea.charts.presentation.view.ChartsContent
 import app.notekea.core.notes.domain.ChartFile
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.presentation.ChartNameDialog
+import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
+import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.KeepBeforeWindowClose
+import app.notekea.core.presentation.platform.LocalPlatformConventions
 import app.notekea.resources.Res
 import app.notekea.resources.charts_loading
 import app.notekea.resources.charts_unreadable
@@ -39,6 +48,7 @@ import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
@@ -56,12 +66,17 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
 
     val actions = remember(charts) { cardActionsOf(charts) }
 
-    ChartsContent(
-        state,
-        { charts.onIntent(ChartsIntent.OnCreate) },
-        { charts.onIntent(ChartsIntent.OnFindChange(it)) },
-        actions
-    )
+    Column(Modifier.fillMaxSize()) {
+        SaveError(state.saveError)
+
+        ChartsContent(
+            state,
+            { charts.onIntent(ChartsIntent.OnCreate) },
+            { charts.onIntent(ChartsIntent.OnFindChange(it)) },
+            actions,
+            Modifier.weight(1f)
+        )
+    }
 
     state.renaming?.let {
         ChartNameDialog(
@@ -105,26 +120,17 @@ internal fun ChartTab(path: RelativePath, vaultPath: String) {
 private fun ChartPane(path: RelativePath, vaultPath: String) {
     val charts = chartsOf(vaultPath)
 
-    val chart by remember(charts, path) {
-        charts
-            .state
-            .map {
-                it.open[path]
-            }.distinctUntilChanged()
-    }.collectAsState(null)
-
-    val isUnreadable by remember(charts, path) {
-        charts
-            .state
-            .map {
-                path in it.unreadable
-            }.distinctUntilChanged()
-    }.collectAsState(false)
-
+    val chart = partOf(charts, path) { it.drawn[path] }
+    val isUnreadable = partOf(charts, path) { path in it.unreadable }
+    val saveError = partOf(charts, path) { it.saveError }
     val actions = remember(charts, path) { actionsOf(charts, path) }
 
-    chart?.let {
-        ChartEditor(it, actions, ChartFile.nameOf(path))
+    if (chart != null) {
+        Column(Modifier.fillMaxSize()) {
+            SaveError(saveError)
+            ChartEditor(chart, actions, ChartFile.nameOf(path), Modifier.weight(1f))
+        }
+
         return
     }
 
@@ -140,6 +146,28 @@ private fun ChartPane(path: RelativePath, vaultPath: String) {
         } else {
             NotekeaProgressIndicator(stringResource(Res.string.charts_loading))
         }
+    }
+}
+
+// One part of the charts' state, about [path]: its reader is drawn again only when that part changes.
+@Composable
+private fun <T> partOf(charts: ChartsViewModel, path: RelativePath, part: (ChartsState) -> T): T {
+    val parts = remember(charts, path) {
+        charts.state.map { part(it) }.distinctUntilChanged()
+    }
+
+    val shown by parts.collectAsState(part(charts.state.value))
+    return shown
+}
+
+/** Why the disk refused the last chart written: its change is kept, and written with the next one. */
+@Composable
+private fun SaveError(error: NotesError?) {
+    error?.let {
+        ErrorBanner(
+            notesErrorMessage(it, LocalPlatformConventions.current),
+            Modifier.padding(NotekeaDimensions.SpacingM)
+        )
     }
 }
 
@@ -160,20 +188,17 @@ private fun actionsOf(charts: ChartsViewModel, path: RelativePath) = ChartEditor
     { charts.onIntent(ChartsIntent.OnDragEnd(path)) }
 )
 
-/** The chart at [path] as a note shows it: the open one as it is being edited, else as its file has it. */
+/** The chart at [path] as a note shows it: as it is being edited when it is open, else as its file has it. */
 @Composable
 internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modifier) {
     val charts = chartsOf(vaultPath)
 
-    val chart by remember(charts, path) {
-        charts
-            .state
-            .map {
-                it.open[path] ?: it.embedded[path]
-            }.distinctUntilChanged()
-    }.collectAsState(null)
+    val chart = partOf(charts, path) { it.drawn[path] }
 
-    LaunchedEffect(charts, path) { charts.onIntent(ChartsIntent.OnEmbed(path)) }
+    DisposableEffect(charts, path) {
+        charts.onIntent(ChartsIntent.OnEmbedShown(path, true))
+        onDispose { charts.onIntent(ChartsIntent.OnEmbedShown(path, false)) }
+    }
 
     Box(modifier, Alignment.Center) {
         chart?.let {
@@ -188,7 +213,7 @@ internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modi
 
 /**
  * What the charts follow while the vault is open: its `.canvas` files, whether the list shows and which charts are open
- * in a pane; a chart to open goes to a tab.
+ * in a pane; a chart to open goes to a tab, and closing waits for the changes not saved yet.
  */
 @Composable
 internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState) {
@@ -209,6 +234,12 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
 
     LaunchedEffect(charts, isListShown, open) {
         charts.onIntent(ChartsIntent.OnShownChange(isListShown, open))
+    }
+
+    KeepBeforeWindowClose {
+        val flushed = CompletableDeferred<Boolean>()
+        charts.onIntent(ChartsIntent.OnFlushRequest(flushed))
+        flushed.await()
     }
 
     LaunchedEffect(charts) {
@@ -268,6 +299,14 @@ private fun ChartTabPreview() {
             ChartEditorActions({}),
             "Orders"
         )
+    }
+}
+
+@Preview
+@Composable
+private fun SaveErrorPreview() {
+    NotekeaPreviewThemes {
+        SaveError(NotesError.OperationFailed("charts/Orders.canvas"))
     }
 }
 

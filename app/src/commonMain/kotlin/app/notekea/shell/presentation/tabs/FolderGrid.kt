@@ -14,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -48,7 +48,8 @@ private const val PREVIEW_WIDTH_DP = 720
 
 /**
  * A folder in a tab: its name, its total [fileCount] and a grid of [cards] for its direct children. Note and image
- * cards show [covers], asked for with [onCoverNeeded] as they come into view. [cardMenu] wraps each card with its menu.
+ * cards show [covers], told of with [onCardShown] and [onCardHidden] as they come into view and leave it. [cardMenu]
+ * wraps each card with its menu.
  */
 @Composable
 fun FolderGrid(
@@ -57,7 +58,8 @@ fun FolderGrid(
     cards: List<TreeRow>,
     covers: Map<RelativePath, ImageBitmap?>,
     onOpen: (RelativePath) -> Unit,
-    onCoverNeeded: (RelativePath, IntSize) -> Unit,
+    onCardShown: (RelativePath, IntSize) -> Unit,
+    onCardHidden: (RelativePath) -> Unit,
     cardMenu: @Composable (TreeRow, @Composable () -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -92,7 +94,8 @@ fun FolderGrid(
                     cards,
                     covers,
                     onOpen,
-                    onCoverNeeded,
+                    onCardShown,
+                    onCardHidden,
                     cardMenu
                 )
             }
@@ -105,7 +108,8 @@ private fun Cards(
     cards: List<TreeRow>,
     covers: Map<RelativePath, ImageBitmap?>,
     onOpen: (RelativePath) -> Unit,
-    onCoverNeeded: (RelativePath, IntSize) -> Unit,
+    onCardShown: (RelativePath, IntSize) -> Unit,
+    onCardHidden: (RelativePath) -> Unit,
     cardMenu: @Composable (TreeRow, @Composable () -> Unit) -> Unit
 ) {
     // The largest a card is drawn, in pixels: below twice the narrowest card, or the grid would fit another column.
@@ -133,7 +137,10 @@ private fun Cards(
             }
 
             if (hasCover) {
-                LaunchedEffect(card.path) { onCoverNeeded(card.path, coverSize) }
+                DisposableEffect(card.path, coverSize) {
+                    onCardShown(card.path, coverSize)
+                    onDispose { onCardHidden(card.path) }
+                }
             }
 
             cardMenu(card) {
@@ -172,6 +179,7 @@ private fun FolderGridPreview() {
                 emptyMap(),
                 {},
                 { _, _ -> },
+                {},
                 { _, card -> card() }
             )
         }
@@ -192,6 +200,7 @@ private fun FolderGridEmptyPreview() {
                 emptyMap(),
                 {},
                 { _, _ -> },
+                {},
                 { _, card -> card() }
             )
         }

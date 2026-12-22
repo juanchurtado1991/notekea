@@ -2,7 +2,6 @@ package app.notekea.shell.presentation.tabs
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,37 +41,29 @@ internal fun FollowTools(
  */
 @Composable
 private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) {
-    val query = viewModels.query
-
-    val isShown = viewModels.isShown(Workspace.QUERY)
-
     val dialogs = LocalWindowDialogs.current
 
-    LaunchedEffect(query, state.tree.notes) {
-        query.onIntent(QueryIntent.OnNotesChange(state.tree.notes.values))
-    }
+    FollowTool(
+        viewModels.query,
+        state.tree.notes,
+        viewModels.isShown(Workspace.QUERY),
+        { QueryIntent.OnNotesChange(state.tree.notes.values) },
+        QueryIntent::OnShownChange
+    ) { effect ->
+        when (effect) {
+            is QueryEffect.OpenNote -> {
+                viewModels.openNote(
+                    effect.path,
+                    EditorIntent.OnFocusRequest(effect.path)
+                )
+            }
 
-    LaunchedEffect(query, isShown) {
-        query.onIntent(QueryIntent.OnShownChange(isShown))
-    }
+            QueryEffect.OpenModelSettings -> {
+                dialogs.shown = WindowDialog.AI_MODEL
+            }
 
-    LaunchedEffect(query) {
-        query.effects.collect { effect ->
-            when (effect) {
-                is QueryEffect.OpenNote -> {
-                    viewModels.openNote(
-                        effect.path,
-                        EditorIntent.OnFocusRequest(effect.path)
-                    )
-                }
-
-                QueryEffect.OpenModelSettings -> {
-                    dialogs.shown = WindowDialog.AI_MODEL
-                }
-
-                is QueryEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(effect.path, effect.original)
-                }
+            is QueryEffect.NoteRewritten -> {
+                viewModels.noteRewritten(effect.path)
             }
         }
     }

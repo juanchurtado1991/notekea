@@ -1,21 +1,17 @@
 package app.notekea.shell.presentation.workspace
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntSize
-import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 import app.notekea.core.presentation.BaseViewModel
-import app.notekea.core.presentation.designsystem.images.decodedImage
-import app.notekea.core.presentation.designsystem.images.scaledToCover
 import app.notekea.shell.domain.Workspace
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 /** The tabs and panes of the vault at [vaultPath], saved on every change and restored when the vault opens again. */
 class WorkspaceViewModel(
@@ -24,7 +20,7 @@ class WorkspaceViewModel(
 ) : BaseViewModel<WorkspaceState, WorkspaceIntent, WorkspaceEffect>(
         WorkspaceState()
     ) {
-    private val filePreviews = TreeFilePreviews(
+    private val pictures = VaultPictures(
         vaultPath,
         tools.attachmentStore,
         tools.dispatchers
@@ -38,8 +34,11 @@ class WorkspaceViewModel(
     private var saved: Workspace? = null
     private var treeLoaded = false
 
-    // The file each cover was read from, so a picture changed on disk is read again.
-    private val coverSources = mutableMapOf<RelativePath, NoteFile?>()
+    // The cards in view and the size each is drawn at.
+    private val coverSizes = mutableMapOf<RelativePath, IntSize>()
+
+    private val previews = ShownFiles(::sourceOf, ::readPreview)
+    private val covers = ShownFiles(::sourceOf, ::readCover)
 
     private val panelRestored = CompletableDeferred<Unit>()
 
@@ -113,6 +112,10 @@ class WorkspaceViewModel(
                 change { it.openBeside(intent.path) }
             }
 
+            is WorkspaceIntent.OnCompare -> {
+                change { it.compare(intent.path, intent.other) }
+            }
+
             is WorkspaceIntent.OnTabMove -> {
                 change {
                     it.move(intent.path, intent.toPane, intent.toIndex)
@@ -131,8 +134,14 @@ class WorkspaceViewModel(
                 change { it.without(intent.path) }
             }
 
-            is WorkspaceIntent.OnCoverRequest -> {
-                readCover(intent.path, intent.size)
+            is WorkspaceIntent.OnCardShown -> {
+                coverSizes[intent.path] = intent.size
+                readPictures()
+            }
+
+            is WorkspaceIntent.OnCardHidden -> {
+                coverSizes -= intent.path
+                readPictures()
             }
 
             is WorkspaceIntent.SidePanel -> {
@@ -169,21 +178,11 @@ class WorkspaceViewModel(
         reduce { it.copy(transform(it.workspace)) }
         val hasNewTabs = state.value.workspace != before && state.value.isRestored
         if (hasNewTabs) saveTabs()
-        readPreviews()
+        readPictures()
     }
 
     private fun changeTree(intent: WorkspaceIntent.OnTreeChange) {
         reduce { it.copy(tree = intent.tree) }
-
-        val stale = coverSources
-            .filter { (path, source) ->
-                sourceOf(path = path) != source
-            }.keys
-
-        if (stale.isNotEmpty()) {
-            stale.forEach { coverSources.remove(it) }
-            reduce { it.copy(covers = it.covers - stale) }
-        }
 
         // The tree remembered from the last run can still list files deleted while Notekea was closed (1.11-10), so
         // the tabs come back against the scanned one.
@@ -194,7 +193,7 @@ class WorkspaceViewModel(
             restoreIfReady()
         }
 
-        readPreviews()
+        readPictures()
     }
 
     /** Once the vault's files are known, the last run's tabs come back, those of files that are gone closed. */
@@ -216,7 +215,7 @@ class WorkspaceViewModel(
         reduce { it.copy(restored, true) }
 
         saveTabs()
-        readPreviews()
+        readPictures()
     }
 
     private fun saveTabs() {
@@ -227,86 +226,48 @@ class WorkspaceViewModel(
         }
     }
 
-    /**
-     * Reads each pane's shown file when unread or changed on disk, and drops files no tab holds: a full-size image can
-     * take tens of megabytes.
-     */
-    private fun readPreviews() {
-        val open = state.value.workspace.panes
-            .flatMapTo(mutableSetOf()) { it.tabs }
-
-        if (state.value.previews.keys
-                .any { it !in open }
-        ) {
-            reduce {
-                it.copy(
-                    previews = it.previews.filterKeys { path ->
-                        path in open
-                    }
-                )
-            }
-        }
-
+    /** The pictures on screen, the panes' files and the cards in view, read when they need it; the others let go. */
+    private fun readPictures() {
         val current = state.value
 
-        current
-            .workspace
-            .panes
+        val shown = current.workspace.panes
             .mapNotNull { it.activePath }
-            .forEach { path ->
-                val file = current.tree.attachments[path] ?: return@forEach
-                if (current.previews[path]?.file == file) return@forEach
+            .filter { it in current.tree.attachments && isPicture(it) }
+            .toSet()
 
-                launchGuarded(::showUnexpectedError) {
-                    val preview = filePreviews.of(file)
-                    reduce { it.copy(previews = it.previews + (path to preview)) }
-                }
-            }
-    }
+        previews.show(shown)
+        covers.show(coverSizes.keys)
 
-    /** Reads a folder grid card's picture at [size]; only the [MAX_COVERS] newest are kept. */
-    private fun readCover(path: RelativePath, size: IntSize) {
-        if (path in coverSources) return
-        coverSources[path] = sourceOf(path)
-
-        launchLogged(COVER_ERROR_MESSAGE, Severity.Warn) {
-            val tree = state.value.tree
-
-            val picture = if (path.isMarkdown) {
-                tools.getNoteCover(
-                    vaultPath,
-                    path,
-                    tree.attachments.keys
-                )
-            } else {
-                path.takeIf {
-                    AttachmentKind.of(name = it.name) == AttachmentKind.IMAGE
-                }
-            }
-
-            val image = picture?.let { imageOf(it, size) }
-
-            val held = state.value.covers.keys - path + path
-
-            val dropped = held
-                .take(
-                    (held.size - MAX_COVERS).coerceAtLeast(0)
-                ).toSet()
-
-            dropped.forEach { coverSources.remove(it) }
-
-            reduce { it.copy(covers = it.covers - path + (path to image) - dropped) }
+        reduce {
+            it.copy(
+                previews = it.previews.filterKeys { path -> path in shown },
+                covers = it.covers.filterKeys { path -> path in coverSizes }
+            )
         }
     }
 
-    private suspend fun imageOf(path: RelativePath, size: IntSize): ImageBitmap? {
-        val bytes = tools.attachmentStore.read(vaultPath, path).valueOrNull()
-            ?: return null
-
-        val image = decodedImage(bytes, tools.dispatchers.default)
-
-        return image?.scaledToCover(size.width, size.height)
+    private fun readPreview(path: RelativePath): Job = launchGuarded(::showUnexpectedError) {
+        val file = state.value.tree.attachments[path] ?: return@launchGuarded
+        val preview = pictures.preview(file)
+        reduce { it.copy(previews = it.previews + (path to preview)) }
     }
+
+    private fun readCover(path: RelativePath): Job = launchLogged(COVER_ERROR_MESSAGE, Severity.Warn) {
+        val picture = if (path.isMarkdown) {
+            tools.getNoteCover(
+                vaultPath,
+                path,
+                state.value.tree.attachments.keys
+            )
+        } else {
+            path.takeIf(::isPicture)
+        }
+
+        val image = picture?.let { pictures.cover(it, coverSizes.getValue(path)) }
+        reduce { it.copy(covers = it.covers + (path to image)) }
+    }
+
+    private fun isPicture(path: RelativePath): Boolean = AttachmentKind.of(path.name) == AttachmentKind.IMAGE
 
     private fun sourceOf(path: RelativePath): NoteFile? = state.value.tree.let {
         it.notes[path]?.file ?: it.attachments[path]
@@ -330,10 +291,8 @@ class WorkspaceViewModel(
         emit(WorkspaceEffect.UnexpectedError)
     }
 
-    companion object {
-        /** More than a screen of cards, so scrolling back is quick. */
-        const val MAX_COVERS = 60
-        private const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error in the editor's tabs"
-        private const val COVER_ERROR_MESSAGE = "A card's picture could not be read"
+    private companion object {
+        const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error in the editor's tabs"
+        const val COVER_ERROR_MESSAGE = "A card's picture could not be read"
     }
 }

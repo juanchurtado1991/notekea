@@ -110,7 +110,7 @@ private fun ReportLoaded(vaultPath: String, isLoading: Boolean) {
 internal fun ClipsOf(
     clip: ClipViewModel,
     workspace: WorkspaceViewModel,
-    onRewritten: (RelativePath, String) -> Unit = { _, _ -> }
+    onRewritten: (RelativePath) -> Unit = {}
 ) {
     val state by clip.state.collectAsState()
 
@@ -121,10 +121,8 @@ internal fun ClipsOf(
                     workspace.onIntent(WorkspaceIntent.OnOpen(effect.path))
                 }
 
-                // A note an update rewrote is read again by an editor that has it open, its unsaved edits kept on
-                // the text it was rewritten from.
                 is ClipEffect.Rewritten -> {
-                    effect.originals.forEach { (path, original) -> onRewritten(path, original) }
+                    onRewritten(effect.path)
                 }
             }
         }
