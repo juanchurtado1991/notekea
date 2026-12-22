@@ -11,7 +11,6 @@ import com.testbuddy.SuiteBuilder
 
 private const val SAMPLE_READY = "41 notes ready to search"
 private const val ALREADY_LINKED = "Already linked"
-private const val WAIT_MILLIS = 10_000L
 private const val OPEN_AREPAS =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
         "diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y baja hasta Related, al pie de la nota."
@@ -56,7 +55,7 @@ private fun SuiteBuilder.newLinkLeftOut() {
 
 /** The header sits below Related's rows at the note's foot, made only when it is scrolled to. */
 private fun CaseScope.expectAlreadyLinked() {
-    ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         runCatching { scrollTo(ALREADY_LINKED) }.isSuccess
     }
 }

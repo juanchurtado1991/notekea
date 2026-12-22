@@ -16,7 +16,6 @@ private const val OPEN_PLAYGROUND = "1. En Notekea, abre la Playground Vault (mi
 private const val OPEN_APPEARANCE =
     "Haz clic en Ajustes (el engranaje abajo en la barra estrecha de la izquierda) y en Apariencia"
 private const val THEME = "Forest"
-private const val SELECTED_MILLIS = 10_000L
 
 /** The color theme cases: Settings → Appearance's mode and themes. */
 fun SuiteBuilder.appearanceCases() {
@@ -153,7 +152,7 @@ private fun SuiteBuilder.systemMode() {
 
 /** Waits until the card or segment showing [text] is the chosen one. */
 private fun CaseScope.expectChosen(text: String) {
-    ui.waitUntil(timeoutMillis = SELECTED_MILLIS) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         ui
             .onAllNodes(
                 isSelected() and

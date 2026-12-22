@@ -3,7 +3,7 @@ package app.notekea.autotest
 import app.notekea.ai.data.BundledModelCatalogSource
 import app.notekea.ai.domain.ModelCatalog
 import app.notekea.ai.domain.ModelFile
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.data.JvmAppDispatchers
 import com.testbuddy.Precondition
 import kotlinx.coroutines.runBlocking

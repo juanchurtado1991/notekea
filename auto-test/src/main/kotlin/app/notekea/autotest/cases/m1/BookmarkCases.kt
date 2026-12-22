@@ -18,12 +18,13 @@ import app.notekea.autotest.openVault
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.titleField
+import app.notekea.autotest.top
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
-import com.testbuddy.isShown
+import com.testbuddy.shownNodes
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -87,13 +88,13 @@ private fun SuiteBuilder.bookmarksOpen() {
         // The plate shows twice in the sidebar, as a bookmark and in the tree; folded, only the tree's is left.
         click(BOOKMARKS)
 
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             shownCount(name = PLATE) == 1
         }
 
         click(BOOKMARKS)
 
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             shownCount(name = PLATE) == 2
         }
     }
@@ -106,7 +107,7 @@ private fun SuiteBuilder.bookmarksReorder() {
     ) {
         bookmarkFour()
 
-        val welcomeTop = highest(WELCOME).fetchSemanticsNode().boundsInRoot.top
+        val welcomeTop = highest(WELCOME).top()
 
         val ideas = highest("Ideas")
 
@@ -169,7 +170,7 @@ private fun SuiteBuilder.bookmarksFollow() {
         expectText("Delete this folder?")
         clickLast("Delete folder")
 
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             shownCount(name = "Ideas") == 0
         }
 
@@ -257,7 +258,7 @@ private fun CaseScope.shown(name: String): List<SemanticsNodeInteraction> {
     expectText(name)
     var rows = emptyList<SemanticsNodeInteraction>()
 
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         rows = shownNow(name)
         rows.isNotEmpty()
     }
@@ -274,20 +275,12 @@ private fun inSidebar(name: String): SemanticsMatcher = hasText(text = name) and
 }
 
 // No waiting inside: it runs within the waits of expectBookmarkOrder, which cannot hold other waits.
-private fun CaseScope.shownNow(name: String): List<SemanticsNodeInteraction> {
-    val nodes = ui.onAllNodes(inSidebar(name))
-    val count = nodes.fetchSemanticsNodes().size
-
-    return (0 until count)
-        .map {
-            nodes[it]
-        }.filter { it.isShown() }
-}
+private fun CaseScope.shownNow(name: String): List<SemanticsNodeInteraction> = ui.shownNodes(inSidebar(name))
 
 private fun CaseScope.shownCount(name: String): Int = shownNow(name).size
 
 private fun CaseScope.expectBookmarkOrder(names: List<String>) {
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         // A row can leave between being found and being measured, while the sidebar is drawn anew: not yet.
         runCatching {
             val tops = names.map { name ->
@@ -298,8 +291,6 @@ private fun CaseScope.expectBookmarkOrder(names: List<String>) {
         }.getOrDefault(false)
     }
 }
-
-private fun SemanticsNodeInteraction.top(): Float = fetchSemanticsNode().boundsInRoot.top
 
 private fun snapshot(folder: Path): Set<String> = Files.walk(folder).use { paths ->
     paths

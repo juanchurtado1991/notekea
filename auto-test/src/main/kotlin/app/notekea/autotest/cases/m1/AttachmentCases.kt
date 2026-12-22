@@ -1,12 +1,12 @@
 package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.cursorToNoteStart
+import app.notekea.autotest.editableText
 import app.notekea.autotest.noteText
 import app.notekea.autotest.renameInTree
 import com.testbuddy.CaseScope
@@ -47,7 +47,7 @@ private fun SuiteBuilder.embedsInEdit() {
 
         expectFile(IMAGES_FILE, "A line at the top.\n$original")
 
-        val body = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        val body = field.editableText()
 
         if (!body.startsWith("A line at the top.")) {
             throw com.testbuddy.CaseFailure("expected the new line first")
@@ -109,7 +109,7 @@ private fun SuiteBuilder.embeddedNotes() {
 
         ui.waitUntilAtLeastOneExists(
             hasSetTextAction() and hasText("Shopping basics"),
-            10_000
+            waitMillis
         )
     }
 }

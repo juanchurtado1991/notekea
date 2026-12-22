@@ -36,8 +36,8 @@ internal class ManagerSession(
         ).also { it.start() }
     }
 ) {
-    private val resultStore = ResultStore(folders.work.resolve(RESULTS))
-    private val answerStore = AnswerStore(folders.work.resolve(ANSWERS))
+    private val resultStore = resultStore(folders.work.resolve(RESULTS))
+    private val answerStore = answerStore(folders.work.resolve(ANSWERS))
     private val position = PositionStore(folders.work.resolve(POSITION))
     private val manualData = ManualData(suite.dataSources, folders.data)
     private val mutableState = MutableStateFlow(restoredState())

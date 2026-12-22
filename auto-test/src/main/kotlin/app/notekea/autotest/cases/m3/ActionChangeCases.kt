@@ -17,7 +17,6 @@ private const val ARCHIVED_NOTE = "$PLAYGROUND/Archive/Packing checklist.md"
 private const val LISBON_NOTE = "$PLAYGROUND/Travel/Lisbon trip.md"
 private const val CAFE_NOTE = "$RECIPES/Café con leche.md"
 private const val FOOD = "food"
-private const val CHANGE_MILLIS = 10_000L
 
 /** The action cases that change the vault or the window, with a chat model. */
 internal fun SuiteBuilder.actionChangeCases() {
@@ -138,7 +137,7 @@ private fun CaseScope.expectFileWithout(path: String, text: String) {
     val file = file(path)
 
     val isGone = runCatching {
-        ui.waitUntil(timeoutMillis = CHANGE_MILLIS) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             !Files.readString(file).contains(text)
         }
     }.isSuccess

@@ -7,9 +7,6 @@ import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import com.testbuddy.CaseScope
 
-// A switch shows its new state once the choice is saved: a relaunch before that read the old one (macOS, busy).
-private const val SAVED_MILLIS = 10_000L
-
 /** Waits until the switch [label] is off, which it shows once the choice is saved. */
 internal fun CaseScope.expectSwitchOff(label: String) {
     expectSwitch(label, isOff(), "off")
@@ -23,8 +20,9 @@ internal fun CaseScope.expectSwitchOn(label: String) {
 private fun CaseScope.expectSwitch(label: String, state: SemanticsMatcher, said: String) {
     step("Expect “$label” $said")
 
+    // A relaunch before the choice is saved read the old one (macOS, busy).
     ui.waitUntilAtLeastOneExists(
         hasContentDescription(value = label) and state,
-        SAVED_MILLIS
+        waitMillis
     )
 }

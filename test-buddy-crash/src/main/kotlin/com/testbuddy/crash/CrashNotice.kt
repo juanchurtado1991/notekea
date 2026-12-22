@@ -39,7 +39,7 @@ public fun CrashNotice(
             CrashNoticeContent(
                 report,
                 crashBuddy.config,
-                { CrashActions.copy(report.text) },
+                { copyToClipboard(report.text) },
                 { url -> CrashActions.report(report.text, url) },
                 crashBuddy::close
             )

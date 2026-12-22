@@ -22,8 +22,8 @@ class AnswerStoreTest {
             ManualAnswer.NotRun("4")
         )
 
-        AnswerStore(file = file).save(answers)
-        assertEquals(answers.associateBy { it.id }, AnswerStore(file).load())
+        answerStore(file).save(answers)
+        assertEquals(answers.associateBy { it.id }, answerStore(file).load())
     }
 
     // The code review of 2026-11-22: a note pasted from a Windows file was cut at its first line when read back.
@@ -37,15 +37,15 @@ class AnswerStoreTest {
             )
         )
 
-        AnswerStore(file = file).save(answers)
-        assertEquals(answers.associateBy { it.id }, AnswerStore(file).load())
+        answerStore(file).save(answers)
+        assertEquals(answers.associateBy { it.id }, answerStore(file).load())
     }
 
     @Test
     fun `no file and unreadable lines give no answers`() {
-        assertEquals(emptyMap(), AnswerStore(file).load())
+        assertEquals(emptyMap(), answerStore(file).load())
         Files.createDirectories(file.parent)
         file.writeText("\n7\tunknown\n")
-        assertEquals(emptyMap(), AnswerStore(file).load())
+        assertEquals(emptyMap(), answerStore(file).load())
     }
 }

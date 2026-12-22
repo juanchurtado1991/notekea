@@ -1,33 +1,14 @@
 package com.testbuddy.app
 
 import com.testbuddy.CaseResult
-import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Keeps the automatic results in [file], so an app closed after the automatic part still reports them. */
-internal class ResultStore(private val file: Path) {
-    fun load(): Map<String, CaseResult> {
-        if (!Files.isRegularFile(file)) return emptyMap()
-
-        return Files
-            .readAllLines(file)
-            .mapNotNull(::parse)
-            .associateBy { it.id }
-    }
-
-    fun save(results: Collection<CaseResult>) {
-        Files.createDirectories(file.parent)
-        Files.write(file, results.map(::line))
-    }
-
-    private fun line(result: CaseResult): String = when (result) {
+/** A [CaseResult] as a list of texts and back, for the runner's output and the results kept on disk. */
+internal object CaseResultFields {
+    fun of(result: CaseResult): List<String> = when (result) {
         is CaseResult.Passed -> {
-            listOf(
-                result.id,
-                PASSED,
-                result.duration.inWholeMilliseconds.toString()
-            )
+            listOf(result.id, PASSED, result.duration.inWholeMilliseconds.toString())
         }
 
         is CaseResult.Skipped -> {
@@ -39,17 +20,14 @@ internal class ResultStore(private val file: Path) {
                 result.id,
                 FAILED,
                 result.duration.inWholeMilliseconds.toString(),
-                result.message.replace(Regex("\\s+"), " "),
+                result.message,
                 result.screenshot?.toString().orEmpty()
-            ) + result.steps.map { it.replace(Regex("\\s+"), " ") }
+            ) + result.steps
         }
-    }.joinToString(SEPARATOR)
+    }
 
-    private fun parse(line: String): CaseResult? {
-        val fields = line.split(SEPARATOR)
-
+    fun parse(fields: List<String>): CaseResult? {
         val id = fields.firstOrNull()?.takeIf { it.isNotBlank() } ?: return null
-
         val duration = fields.getOrNull(2)?.toLongOrNull()?.milliseconds
 
         return when (fields.getOrNull(1)) {
@@ -82,10 +60,11 @@ internal class ResultStore(private val file: Path) {
         }
     }
 
-    private companion object {
-        const val SEPARATOR = "\t"
-        const val PASSED = "passed"
-        const val FAILED = "failed"
-        const val SKIPPED = "skipped"
-    }
+    private const val PASSED = "passed"
+    private const val FAILED = "failed"
+    private const val SKIPPED = "skipped"
 }
+
+/** Keeps the automatic results in [file], so an app closed after the automatic part still reports them. */
+internal fun resultStore(file: Path): LineStore<CaseResult> =
+    LineStore(file, CaseResultFields::of, CaseResultFields::parse) { it.id }

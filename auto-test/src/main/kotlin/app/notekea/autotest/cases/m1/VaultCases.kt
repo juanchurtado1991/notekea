@@ -7,6 +7,7 @@ import app.notekea.autotest.leaveVault
 import app.notekea.autotest.notekea
 import app.notekea.autotest.openVault
 import app.notekea.autotest.relaunch
+import app.notekea.autotest.top
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
@@ -230,6 +231,4 @@ private fun CaseScope.openAnother(name: String, shownText: String) {
 private fun CaseScope.top(text: String): Float = ui
     .onAllNodes(hasText(text))
     .onFirst()
-    .fetchSemanticsNode()
-    .boundsInRoot
-    .top
+    .top()

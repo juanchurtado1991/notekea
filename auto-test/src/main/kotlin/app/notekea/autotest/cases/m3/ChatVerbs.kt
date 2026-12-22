@@ -1,18 +1,19 @@
 package app.notekea.autotest.cases.m3
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import app.notekea.autotest.cases.m1.AREPAS_FLOUR
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.cases.m1.openPlaygroundNote
+import app.notekea.autotest.left
 import app.notekea.autotest.notekea
 import app.notekea.autotest.pressInWindow
 import app.notekea.chat.domain.language.SpokenLanguage
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
+import com.testbuddy.nodes
 import kotlin.time.Duration.Companion.minutes
 
 private val HEADER = Regex("^(Scope|Outcome): ")
@@ -69,31 +70,7 @@ internal fun CaseScope.send(question: String) {
 
 /** Waits until a reply is being written: the field's button turned into Stop. */
 internal fun CaseScope.awaitReplyStart(running: String = STOP) {
-    try {
-        ui.waitUntil(timeoutMillis = START_MILLIS) { isRunning(running) }
-    } catch (exception: ComposeTimeoutException) {
-        throw CaseFailure(message = "expected a reply to start, none did").apply {
-            initCause(exception)
-        }
-    }
-}
-
-/**
- * Waits for a step of the reply to be the one going on ([text], its line in the list of steps). The steps before it ask
- * the model too, which on a loaded laptop takes longer than a text's usual wait, so the model's own time is given.
- */
-internal fun CaseScope.awaitStep(text: String) {
-    step("Wait for the step “$text”")
-
-    try {
-        ui.waitUntil(timeoutMillis = REPLY_MILLIS) {
-            ui.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
-        }
-    } catch (exception: ComposeTimeoutException) {
-        throw CaseFailure(message = "expected the step “$text”, it never came").apply {
-            initCause(exception)
-        }
-    }
+    waitFor("expected a reply to start, none did", START_MILLIS) { isRunning(running) }
 }
 
 /**
@@ -106,14 +83,8 @@ internal fun CaseScope.awaitReply(running: String = STOP) {
     // A reply starts at once; one that ended before the first look has nothing to wait for.
     runCatching { awaitReplyStart(running) }
 
-    try {
-        ui.waitUntil(timeoutMillis = REPLY_MILLIS) {
-            !isRunning(running)
-        }
-    } catch (exception: ComposeTimeoutException) {
-        throw CaseFailure(message = "expected the reply to end, it was still being written").apply {
-            initCause(exception)
-        }
+    waitFor("expected the reply to end, it was still being written", REPLY_MILLIS) {
+        !isRunning(running)
     }
 
     ui.waitForIdle()
@@ -122,11 +93,7 @@ internal fun CaseScope.awaitReply(running: String = STOP) {
 /** Opens the chat's ⋯ menu: the rightmost More, as the editor's toolbar has one too. */
 internal fun CaseScope.chatMenu() {
     step("Click the chat's More button")
-    val more = ui.onAllNodes(hasContentDescription(MORE))
-
-    val chats = List(size = more.fetchSemanticsNodes().size) {
-        more[it]
-    }.maxByOrNull { it.fetchSemanticsNode().boundsInRoot.left }
+    val chats = ui.nodes(hasContentDescription(MORE)).maxByOrNull { it.left() }
         ?: throw CaseFailure("expected the chat's More button, it did not appear")
 
     chats.clickWhenStill()
@@ -144,13 +111,7 @@ internal fun CaseScope.copiedChat(): String {
     chatMenu()
     click(COPY_CHAT)
 
-    try {
-        ui.waitUntil(timeoutMillis = START_MILLIS) { clipboard.copies > before }
-    } catch (exception: ComposeTimeoutException) {
-        throw CaseFailure(message = "expected Copy chat to copy the chat, it did not").apply {
-            initCause(exception)
-        }
-    }
+    waitFor("expected Copy chat to copy the chat, it did not", START_MILLIS) { clipboard.copies > before }
 
     return requireNotNull(clipboard.copied)
 }

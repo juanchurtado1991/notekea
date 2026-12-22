@@ -4,7 +4,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.copyToRecursively
-import kotlin.io.path.deleteRecursively
 
 /**
  * The test data every case gets a fresh copy of: the vaults of `smoke-data/vaults` (Personal Notes, Work Obsidian,
@@ -22,12 +21,7 @@ object SmokeData {
 
         // Each process left its 10,000 files in the temp folder, which Linux empties while it starts: 20 copies in
         // an evening of checks (2026-12-11).
-        Runtime.getRuntime().addShutdownHook(
-            Thread {
-                root.toFile().walkBottomUp().forEach { it.setWritable(true) }
-                root.deleteRecursively()
-            }
-        )
+        root.deleteOnExit()
 
         val bundle = BundledSmokeData.extract(root.resolve("bundle"))
         val data = root.resolve("data")

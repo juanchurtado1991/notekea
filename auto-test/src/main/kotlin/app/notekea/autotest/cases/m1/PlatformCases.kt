@@ -4,6 +4,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import app.notekea.autotest.closeWindowWith
+import app.notekea.autotest.left
 import app.notekea.autotest.typeAtEnd
 import app.notekea.core.platform.data.JvmSystemEnvironment
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
@@ -158,23 +159,13 @@ private fun SuiteBuilder.xdgDataHome() {
     }
 }
 
-private fun CaseScope.pressDelete() {
-    if (system == HostSystem.MACOS) {
-        press(Mod + Key.Backspace)
-    } else {
-        press(Key.Delete)
-    }
-}
-
 private fun CaseScope.left(text: String): Float = ui
     .onAllNodes(hasText(text))
     .onFirst()
-    .fetchSemanticsNode()
-    .boundsInRoot
-    .left
+    .left()
 
 private fun CaseScope.expectAppDataFile() {
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         Files.list(folders.appData).use { it.findAny().isPresent }
     }
 }

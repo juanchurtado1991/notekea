@@ -43,7 +43,6 @@ import app.notekea.tree.data.VaultFolderTrash
 import app.notekea.tree.domain.FileRevealer
 import app.notekea.tree.domain.Trash
 import app.notekea.vault.domain.FolderPicker
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
 import org.koin.core.Koin
@@ -124,26 +123,17 @@ class CaseApp(
     }
 
     private fun startPastWelcomeInEnglish() {
-        val store = koin.get<AppPreferencesStore>()
-
         runBlocking {
-            store.save(
-                preferences = store.observe().first().copy(
-                    hasSeenWelcome = true,
-                    language = AppLanguage.ENGLISH
-                )
-            )
+            koin.get<AppPreferencesStore>().update {
+                it.copy(AppLanguage.ENGLISH, hasSeenWelcome = true)
+            }
         }
     }
 
     /** Whether the next Notekea started on this data shows the first-run welcome (false) or not. */
     fun setWelcomeSeen(isSeen: Boolean) {
-        val store = koin.get<AppPreferencesStore>()
-
         runBlocking {
-            store.save(
-                preferences = store.observe().first().copy(hasSeenWelcome = isSeen)
-            )
+            koin.get<AppPreferencesStore>().update { it.copy(hasSeenWelcome = isSeen) }
         }
     }
 

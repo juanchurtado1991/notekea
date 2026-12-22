@@ -3,6 +3,7 @@ package app.notekea.autotest.cases.m1
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performTextReplacement
 import app.notekea.autotest.cursorToNoteStart
+import app.notekea.autotest.hasLabel
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason

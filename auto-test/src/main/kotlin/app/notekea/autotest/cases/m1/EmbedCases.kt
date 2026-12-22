@@ -11,11 +11,13 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import app.notekea.autotest.cursorToNoteStart
+import app.notekea.autotest.editableText
 import app.notekea.autotest.noteText
+import app.notekea.autotest.top
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.SuiteBuilder
-import com.testbuddy.isShown
+import com.testbuddy.shownNodes
 
 private const val EMBEDS = "Embeds practice"
 private const val EMBEDS_TEXT = "A chain of notes, each embedding the next"
@@ -87,7 +89,7 @@ private fun SuiteBuilder.nestedEmbeds() {
         expectOrderInNote(listOf("Loop A", "Loop B", CIRCULAR))
         scrollNoteTo("Pantry")
 
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             ui
                 .onAllNodes(hasContentDescription("Arepas plate.png"))
                 .fetchSemanticsNodes()
@@ -146,7 +148,7 @@ private fun SuiteBuilder.embedsInEdit() {
         scrollNoteTo("Shopping basics › Dairy")
         val field = noteText(EMBEDS_TEXT)
 
-        val text = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        val text = field.editableText()
 
         field.clickWhenStill()
         // The empty line above the embed, which is a card and takes no text.
@@ -249,7 +251,7 @@ private fun CaseScope.scrollPassTo(text: String, stepMillis: Long): Boolean {
 
         if (top != null) {
             // Near the column's top, so what follows it (a frame's buttons) is on screen too.
-            val columnTop = column.fetchSemanticsNode().boundsInRoot.top
+            val columnTop = column.top()
 
             column.performSemanticsAction(SemanticsActions.ScrollBy) {
                 it(
@@ -271,14 +273,9 @@ private fun CaseScope.scrollPassTo(text: String, stepMillis: Long): Boolean {
 }
 
 private fun CaseScope.firstShownTop(text: String): Float? {
-    val nodes = ui.onAllNodes(hasText(text = text) and inNote)
-    val count = nodes.fetchSemanticsNodes().size
-
-    return (0 until count)
-        .map {
-            nodes[it]
-        }.filter { it.isShown() }
-        .minOfOrNull { it.fetchSemanticsNode().boundsInRoot.top }
+    return ui
+        .shownNodes(hasText(text = text) and inNote)
+        .minOfOrNull { it.top() }
 }
 
 private val hasVerticalScroll = SemanticsMatcher.keyIsDefined(

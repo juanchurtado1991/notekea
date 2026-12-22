@@ -2,17 +2,15 @@ package app.notekea.smokerun
 
 import androidx.compose.runtime.Composable
 import app.notekea.autotest.CaseApp
+import app.notekea.autotest.deleteOnExit
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.deleteRecursively
 
 /**
  * The real app for an automated smoke run: a [CaseApp] on copies of the smoke vaults named
  * [vaults] (and what [prepare] writes into their folder), with its data in a temporary folder instead of the user's.
  */
-@OptIn(ExperimentalPathApi::class)
 internal class SmokeRunApp(
     vaults: List<String>,
     prepare: (vaults: File) -> Unit = {}
@@ -54,14 +52,7 @@ internal class SmokeRunApp(
      */
     override fun close() {
         app.close()
-
-        Runtime.getRuntime().addShutdownHook(
-            Thread {
-                // Git writes its objects read-only (the sync run's vaults), which Windows refuses to delete.
-                root.toFile().walkBottomUp().forEach { it.setWritable(true) }
-                root.deleteRecursively()
-            }
-        )
+        root.deleteOnExit()
     }
 
     companion object {

@@ -1,7 +1,6 @@
 package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
@@ -10,6 +9,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import app.notekea.autotest.clickInTree
+import app.notekea.autotest.editableText
 import app.notekea.autotest.expectNoResult
 import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.noteText
@@ -198,9 +198,7 @@ private fun SuiteBuilder.templateReplacesSelection() {
         val field = noteText(KICKOFF_TEXT)
 
         val start = field
-            .fetchSemanticsNode()
-            .config[SemanticsProperties.EditableText]
-            .text
+            .editableText()
             .indexOf("Goals")
 
         field.performTextInputSelection(
@@ -258,7 +256,7 @@ private fun SuiteBuilder.panelsFirstWidth() {
 
 /** Waits until the tree's name field of a new entry, showing [name], has the keyboard. */
 private fun CaseScope.waitForNameField(name: String) {
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         ui
             .onAllNodes(isFocused() and hasSetTextAction() and hasText(name))
             .fetchSemanticsNodes()

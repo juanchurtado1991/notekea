@@ -89,7 +89,7 @@ private fun SuiteBuilder.namesInOrder() {
 
 private fun CaseScope.expectPictures(atLeast: Int) {
     val holds = runCatching {
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             ui
                 .onAllNodes(matcher = hasContentDescription(PLATE))
                 .fetchSemanticsNodes()

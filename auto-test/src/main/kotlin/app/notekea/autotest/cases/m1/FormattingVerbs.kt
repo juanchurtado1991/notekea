@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
+import app.notekea.autotest.editableText
 import app.notekea.autotest.noteText
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -26,10 +27,7 @@ internal fun CaseScope.editor(part: String = FORMATTING_TEXT): SemanticsNodeInte
 )
 
 /** The open note's text as the editor holds it. */
-internal fun CaseScope.editorText(part: String = FORMATTING_TEXT): String = editor(part = part)
-    .fetchSemanticsNode()
-    .config[SemanticsProperties.EditableText]
-    .text
+internal fun CaseScope.editorText(part: String = FORMATTING_TEXT): String = editor(part).editableText()
 
 /** Selects [words] in the note, as a person dragging over them. */
 internal fun CaseScope.select(words: String, part: String = FORMATTING_TEXT) {
@@ -69,7 +67,7 @@ internal fun CaseScope.cursorAtEnd(part: String = FORMATTING_TEXT) {
 /** Waits until the note's text holds [text], as the editor shows it. */
 internal fun CaseScope.expectInNote(text: String, part: String = FORMATTING_TEXT) {
     val holds = runCatching {
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             runCatching {
                 text in editorText(part)
             }.getOrDefault(false)

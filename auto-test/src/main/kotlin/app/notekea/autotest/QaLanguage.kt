@@ -4,7 +4,6 @@ import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.data.PropertiesFileSettingsFactory
 import app.notekea.core.preferences.data.SettingsAppPreferencesStore
 import app.notekea.core.preferences.domain.AppLanguage
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
@@ -26,9 +25,7 @@ object QaLanguage {
         )
 
         runBlocking {
-            store.save(
-                store.observe().first().copy(AppLanguage.SPANISH)
-            )
+            store.update { it.copy(AppLanguage.SPANISH) }
         }
 
         Files.createFile(marker)

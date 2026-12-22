@@ -120,7 +120,7 @@ private fun SuiteBuilder.noteLinks() {
 
         clickWords("the web")
 
-        ui.waitUntil(timeoutMillis = 10_000) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             "https://example.com" in notekea().uriHandler.opened
         }
 

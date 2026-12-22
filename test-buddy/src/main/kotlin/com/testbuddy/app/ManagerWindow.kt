@@ -14,6 +14,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
 import com.testbuddy.Suite
 import com.testbuddy.crash.AppEnvironment
+import com.testbuddy.crash.copyToClipboard
 import java.awt.GraphicsEnvironment
 import kotlin.system.exitProcess
 
@@ -98,7 +99,7 @@ private fun managerActions(
         session::previousCase,
         { restart() },
         { DesktopActions.pickPicture(texts.addScreenshot) },
-        DesktopActions::copy,
+        ::copyToClipboard,
         { DesktopActions.open(folders.report) }
     )
 }

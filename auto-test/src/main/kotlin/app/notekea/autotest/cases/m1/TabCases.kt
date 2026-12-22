@@ -1,6 +1,7 @@
 package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -15,7 +16,7 @@ import com.testbuddy.ShortcutModifier.Ctrl
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.ShortcutModifier.Shift
 import com.testbuddy.SuiteBuilder
-import com.testbuddy.isShown
+import com.testbuddy.shownNodes
 
 private const val NESTED_NOTE = "Broken properties"
 private const val PASTA_TEXT = "Add tomatoes"
@@ -175,7 +176,7 @@ private fun SuiteBuilder.tabShortcuts() {
 }
 
 private fun CaseScope.expectIcon(label: String) {
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         ui
             .onAllNodes(hasContentDescription(label))
             .fetchSemanticsNodes()
@@ -183,15 +184,10 @@ private fun CaseScope.expectIcon(label: String) {
     }
 }
 
-/** Waits until the open note shows [text]: the note's field holds it and is on screen. */
-internal fun CaseScope.expectShown(text: String) {
-    ui.waitUntil(timeoutMillis = 10_000) {
-        val nodes = ui.onAllNodes(
-            hasSetTextAction() and hasText(text, true)
-        )
-
-        val count = nodes.fetchSemanticsNodes().size
-
-        (0 until count).any { nodes[it].isShown() }
-    }
+/** Waits until something [matcher] finds is on screen: by default the open note's field, holding [text]. */
+internal fun CaseScope.expectShown(
+    text: String,
+    matcher: SemanticsMatcher = hasSetTextAction() and hasText(text, true)
+) {
+    ui.waitUntil(timeoutMillis = waitMillis) { ui.shownNodes(matcher).isNotEmpty() }
 }

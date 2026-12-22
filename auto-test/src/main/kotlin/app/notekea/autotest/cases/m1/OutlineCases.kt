@@ -2,8 +2,6 @@ package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onFirst
@@ -14,6 +12,8 @@ import app.notekea.autotest.expectNoOutline
 import app.notekea.autotest.expectNoSidePanel
 import app.notekea.autotest.expectSidePanel
 import app.notekea.autotest.inOutline
+import app.notekea.autotest.left
+import app.notekea.autotest.noteField
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.showOutline
@@ -196,9 +196,9 @@ private fun SuiteBuilder.outlineInMargin() {
 }
 
 private fun CaseScope.typeInNoteBody(text: String) {
-    val body = hasSetTextAction() and hasContentDescription("Note text")
+    val body = noteField
 
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         ui.onAllNodes(body).fetchSemanticsNodes().isNotEmpty()
     }
 
@@ -214,7 +214,7 @@ private fun CaseScope.typeInNoteBody(text: String) {
 private fun CaseScope.expectSelected(heading: String) {
     showOutline()
 
-    ui.waitUntil(timeoutMillis = 10_000) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         ui
             .onAllNodes(
                 isSelected() and hasAnyDescendant(hasText(heading))
@@ -227,6 +227,4 @@ private fun CaseScope.expectSelected(heading: String) {
 private fun CaseScope.left(text: String): Float = ui
     .onAllNodes(inOutline(text), true)
     .onFirst()
-    .fetchSemanticsNode()
-    .boundsInRoot
-    .left
+    .left()
