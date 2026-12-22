@@ -81,7 +81,7 @@ class LinkResolver(
     fun wikiTarget(path: RelativePath): String = if (isUniqueName(path.nameWithoutExtension)) {
         path.nameWithoutExtension
     } else {
-        withoutMarkdownExtension(path.value)
+        RelativePath.withoutMarkdownExtension(path.value)
     }
 
     /** Whether a bare `[[name]]` would point to exactly one note or attachment. */
@@ -114,16 +114,15 @@ class LinkResolver(
         )?.let { ResolvedLink(it, false) }
     }
 
-    /**
-     * Exactly as written, else ignoring case; a target without extension names a note (`[text](Note)` opens `Note.md`).
-     */
+    /** Exactly as written, else ignoring case; else the note of that name (`[text](Note)` opens `Note.md`). */
     private fun fileAt(folder: RelativePath, target: String): RelativePath? {
         val path = resolvedFrom(folder, target) ?: return null
 
-        val note = RelativePath(path.value + RelativePath.MARKDOWN_EXTENSION)
-        val hasExtension = EXTENSION_MARK in path.name
+        val note = RelativePath(
+            RelativePath.withoutMarkdownExtension(path.value) + RelativePath.MARKDOWN_EXTENSION
+        )
 
-        return listOfNotNull(path, note.takeUnless { hasExtension })
+        return listOf(path, note)
             .firstNotNullOfOrNull { candidate ->
                 candidate.takeIf {
                     it in files
@@ -166,20 +165,5 @@ class LinkResolver(
         }
 
         return exact ?: attachments.singleOrNull { it.value.lowercase().endsWith(suffix) }
-    }
-
-    companion object {
-        private const val EXTENSION_MARK = '.'
-
-        fun withoutMarkdownExtension(target: String): String {
-            val isMarkdown = target.endsWith(
-                RelativePath.MARKDOWN_EXTENSION,
-                true
-            )
-
-            if (!isMarkdown) return target
-
-            return target.dropLast(RelativePath.MARKDOWN_EXTENSION.length)
-        }
     }
 }

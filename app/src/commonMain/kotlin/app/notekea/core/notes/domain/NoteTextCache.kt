@@ -19,9 +19,22 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): Map<RelativePath, NoteText> {
-        val stale = lock.withLock {
+        lock.withLock {
             entries.keys.retainAll(notes.mapTo(HashSet()) { it.file.path })
+        }
 
+        return freshTexts(vaultPath, notes)
+    }
+
+    /** The body of the one [note], the others kept; null when it cannot be read. */
+    suspend fun bodyOf(vaultPath: String, note: NoteEntry): String? =
+        freshTexts(vaultPath, listOf(note))[note.file.path]?.body
+
+    private suspend fun freshTexts(
+        vaultPath: String,
+        notes: Collection<NoteEntry>
+    ): Map<RelativePath, NoteText> {
+        val stale = lock.withLock {
             notes.filter { note ->
                 entries[note.file.path]?.isFreshFor(file = note.file) != true
             }

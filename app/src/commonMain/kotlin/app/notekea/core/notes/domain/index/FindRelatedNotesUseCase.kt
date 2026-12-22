@@ -62,10 +62,7 @@ class FindRelatedNotesUseCase(
         )
             ?: return Outcome.Failure(IndexRunError.Index)
 
-        val words = WORD
-            .findAll(input = text.lowercase())
-            .map { it.value }
-            .toSet()
+        val words = PassageSnippet.wordsOf(text)
 
         val related = best.take(n = LIMIT).mapNotNull {
             relatedOf(vaultPath, it, words)
@@ -169,6 +166,5 @@ class FindRelatedNotesUseCase(
 
         // The nearest chunks of each of the open note's chunks: enough for eight notes after the linked ones go.
         private const val CANDIDATES = 30
-        private val WORD = Regex("\\p{L}{3,}")
     }
 }

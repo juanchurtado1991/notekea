@@ -23,7 +23,7 @@ class ObsidianVaultSettingsWriter(
         folder: String
     ): Outcome<Unit, NotesError> = write(
         vaultPath,
-        APP_FILE,
+        ObsidianSettingsFiles.APP,
         mapOf(ATTACHMENTS to folder)
     )
 
@@ -33,7 +33,7 @@ class ObsidianVaultSettingsWriter(
         format: String
     ): Outcome<Unit, NotesError> = write(
         vaultPath,
-        DAILY_NOTES_FILE,
+        ObsidianSettingsFiles.DAILY_NOTES,
         mapOf(FOLDER to folder, FORMAT to format)
     )
 
@@ -42,7 +42,7 @@ class ObsidianVaultSettingsWriter(
         folder: String
     ): Outcome<Unit, NotesError> = write(
         vaultPath,
-        TEMPLATES_FILE,
+        ObsidianSettingsFiles.TEMPLATES,
         mapOf(FOLDER to folder)
     )
 
@@ -51,7 +51,7 @@ class ObsidianVaultSettingsWriter(
         fileName: String,
         fields: Map<String, String>
     ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
-        val folder: Path = vaultPath.toPath() / SETTINGS_FOLDER
+        val folder: Path = vaultPath.toPath() / ObsidianSettingsFiles.FOLDER
         val file = folder / fileName
 
         try {
@@ -73,15 +73,11 @@ class ObsidianVaultSettingsWriter(
 
             Outcome.Success(Unit)
         } catch (_: IOException) {
-            Outcome.Failure(NotesError.OperationFailed("$SETTINGS_FOLDER/$fileName"))
+            Outcome.Failure(NotesError.OperationFailed("${ObsidianSettingsFiles.FOLDER}/$fileName"))
         }
     }
 
     private companion object {
-        const val SETTINGS_FOLDER = ".obsidian"
-        const val APP_FILE = "app.json"
-        const val DAILY_NOTES_FILE = "daily-notes.json"
-        const val TEMPLATES_FILE = "templates.json"
         const val ATTACHMENTS = "attachmentFolderPath"
         const val FOLDER = "folder"
         const val FORMAT = "format"

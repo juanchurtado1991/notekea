@@ -13,69 +13,52 @@ import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
 
 /**
- * Turns an unlinked mention into `[[target]]`, or `[[target|words]]` when written differently, as short as stays
- * unambiguous; a Markdown link for a name a wiki link cannot hold. Written only if the words still name [note] and the
- * file is unchanged.
+ * Turns unlinked mentions into `[[target]]`, or `[[target|words]]` when written differently, as short as stays
+ * unambiguous; a Markdown link for a name a wiki link cannot hold. A place whose words no longer name its note is left,
+ * and nothing is written to a file changed meanwhile.
  */
 class LinkMentionUseCase(
     private val noteContentStore: NoteContentStore,
     private val applyLinkUpdates: ApplyLinkUpdatesUseCase
 ) {
+    /** [named] are the places in [source]'s body, by the note each names; null when none was linked. */
     suspend operator fun invoke(
         vaultPath: String,
-        mention: NoteMention,
-        note: NoteEntry,
-        notes: Collection<RelativePath>
-    ): Boolean {
-        val target = note.file.path
-        val names = listOf(target.nameWithoutExtension) + note.metadata.aliases
-
-        val original = noteContentStore.read(
-            vaultPath,
-            mention.source
-        ) ?: return false
-
+        source: RelativePath,
+        named: Map<RelativePath, IntRange>,
+        notes: Map<RelativePath, NoteEntry>
+    ): NoteRewrite? {
+        val original = noteContentStore.read(vaultPath, source) ?: return null
         val document = NoteDocument.fromText(original)
-        if (mention.range.last >= document.body.length) return false
-        val words = document.body.substring(mention.range)
+        val resolver = LinkResolver(notes.keys)
 
-        if (names.none {
-                it.trim().equals(words, true)
-            }
-        ) {
-            return false
+        // From the last to the first, so the places found still hold.
+        val body = named.entries.sortedByDescending { it.value.first }.fold(document.body) { body, (target, range) ->
+            val words = notes[target]?.let { wordsNaming(it, body, range) } ?: return@fold body
+            val link = linkTo(target, words, resolver.wikiTarget(target), source, isTableRow(body, range.first))
+            body.replaceRange(range, link)
         }
 
-        val link = linkTo(
-            target,
-            words,
-            notes,
-            mention.source,
-            isTableRow(document.body, mention.range.first)
-        )
+        if (body == document.body) return null
+        val rewrite = NoteRewrite(source, original, document.copy(body = body).toText())
+        return applyLinkUpdates.ifUnchanged(vaultPath, rewrite)
+    }
 
-        val body = document.body.replaceRange(mention.range, link)
-
-        val rewrite = NoteRewrite(
-            mention.source,
-            original,
-            document.copy(body = body).toText(),
-            1
-        )
-
-        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite) != null
+    private fun wordsNaming(note: NoteEntry, body: String, range: IntRange): String? {
+        if (range.last >= body.length) return null
+        val words = body.substring(range)
+        val names = listOf(note.file.path.nameWithoutExtension) + note.metadata.aliases
+        return words.takeIf { names.any { it.trim().equals(words, true) } }
     }
 
     /** For a name that would end a wiki link early (`C# notes`), `[words](C%23%20notes.md)`. */
     private fun linkTo(
         target: RelativePath,
         words: String,
-        notes: Collection<RelativePath>,
+        wikiTarget: String,
         source: RelativePath,
         isInTable: Boolean
     ): String {
-        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(target)
-
         if (!isWikiLinkable(wikiTarget)) {
             return markdownLink(words, target, source)
         }

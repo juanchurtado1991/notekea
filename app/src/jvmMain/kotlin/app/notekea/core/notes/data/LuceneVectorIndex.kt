@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.index.NoteChunk
 import app.notekea.core.notes.domain.index.RankFusion
 import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
+import app.notekea.core.platform.data.Sha256
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -37,7 +38,6 @@ import org.apache.lucene.util.BytesRef
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.MessageDigest
 
 /**
  * [VectorIndex] on Lucene, one index per vault in [indexRoot], named by a hash of the vault's path. Each chunk is a
@@ -258,16 +258,11 @@ class LuceneVectorIndex(
 
     /** The vault's index folder: a hash of its path, so no path is written in the folder's name. */
     private fun folderOf(vaultPath: String): Path {
-        val hash = MessageDigest
-            .getInstance(
-                SHA_256
-            ).digest(vaultPath.toByteArray(Charsets.UTF_8))
+        val hash = Sha256.of(vaultPath.toByteArray(Charsets.UTF_8))
 
         return Path.of(
             indexRoot,
-            hash
-                .take(n = FOLDER_BYTES)
-                .joinToString("") { "%02x".format(it) }
+            Sha256.hexOf(hash.copyOf(FOLDER_BYTES))
         )
     }
 
@@ -286,7 +281,6 @@ class LuceneVectorIndex(
 
         // Lucene refuses a query of over 1,024 clauses, and a pasted page is no sharper a question for its last words.
         private const val MAX_QUERY_TERMS = 256
-        private const val SHA_256 = "SHA-256"
         private const val LOG_TAG = "LuceneVectorIndex"
         private const val UNAVAILABLE_MESSAGE = "The search index is unavailable"
     }

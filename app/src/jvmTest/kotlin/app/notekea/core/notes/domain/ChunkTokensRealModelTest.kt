@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.TokenEstimate
 import net.ladenthin.llama.LlamaModel
 import net.ladenthin.llama.parameters.ModelParameters
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -24,7 +23,7 @@ class ChunkTokensRealModelTest {
             ).enableEmbedding()
 
         val overs = LlamaModel(parameters.setCtxSize(CONTEXT_TOKENS)).use { model ->
-            notes().flatMap { file ->
+            smokeNotes().flatMap { file ->
                 chunkNote(
                     note = NOTE,
                     text = file.readText()
@@ -62,22 +61,9 @@ class ChunkTokensRealModelTest {
         assertEquals(emptyList(), overs)
     }
 
-    private fun notes(): List<File> = File(SMOKE_DATA)
-        .walkTopDown()
-        .filter {
-            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
-        }.filterNot { file ->
-            file
-                .path
-                .split(File.separator)
-                .any { it.startsWith(SCRATCH) }
-        }.toList()
-
     private companion object {
         val NOTE = RelativePath("Note.md")
         const val MODEL_PROPERTY = "notekea.embedding.model"
-        const val SMOKE_DATA = "../smoke-data"
-        const val SCRATCH = "scratch"
         const val CONTEXT_TOKENS = 512
         const val SPECIAL_TOKENS = 2
         val UNSPACED_TEXTS = listOf(

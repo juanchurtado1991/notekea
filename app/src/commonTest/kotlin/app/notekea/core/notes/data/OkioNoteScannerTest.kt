@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultListing
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.ForwardingFileSystem
@@ -24,10 +23,10 @@ class OkioNoteScannerTest {
     private val fakeFileSystem = FakeFileSystem().apply { allowSymlinks = true }
 
     @Test
-    fun `notes and folders are listed recursively with their size and date`() = runScannerTest {
-        writeNote("Welcome.md")
-        writeNote("Projects/Garden/Tomato plan.md")
-        writeNote("Recipes/README.MD")
+    fun `notes and folders are listed recursively with their size and date`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("Welcome.md")
+        fakeFileSystem.writeNote("Projects/Garden/Tomato plan.md")
+        fakeFileSystem.writeNote("Recipes/README.MD")
 
         assertEquals(
             Outcome.Success(
@@ -45,42 +44,43 @@ class OkioNoteScannerTest {
     }
 
     @Test
-    fun `hidden entries and links are skipped, other files listed apart, empty folders kept`() = runScannerTest {
-        listOf(
-            ".obsidian/app.md",
-            ".trash/old.md",
-            "Ideas/.draft.md",
-            "attachments/shopping.txt"
-        ).forEach { writeNote(it) }
+    fun `hidden entries and links are skipped, other files listed apart, empty folders kept`() =
+        runTest(testDispatcher) {
+            listOf(
+                ".obsidian/app.md",
+                ".trash/old.md",
+                "Ideas/.draft.md",
+                "attachments/shopping.txt"
+            ).forEach { fakeFileSystem.writeNote(it) }
 
-        fakeFileSystem.createDirectories(vaultPath("Empty"))
-        writeNote("Ideas/Reading list.md")
+            fakeFileSystem.createDirectories(vaultPath("Empty"))
+            fakeFileSystem.writeNote("Ideas/Reading list.md")
 
-        fakeFileSystem.createSymlink(
-            vaultPath("Ideas/loop"),
-            VAULT.toPath()
-        )
+            fakeFileSystem.createSymlink(
+                vaultPath("Ideas/loop"),
+                VAULT.toPath()
+            )
 
-        fakeFileSystem.createSymlink(
-            vaultPath("link.md"),
-            vaultPath("Ideas/Reading list.md")
-        )
+            fakeFileSystem.createSymlink(
+                vaultPath("link.md"),
+                vaultPath("Ideas/Reading list.md")
+            )
 
-        assertEquals(
-            Outcome.Success(
-                VaultListing(
-                    paths("Empty", "Ideas", "attachments"),
-                    listOf(expectedNoteFile("Ideas/Reading list.md")),
-                    listOf(expectedNoteFile("attachments/shopping.txt"))
-                )
-            ),
-            sortedFiles(scanner().scan(VAULT))
-        )
-    }
+            assertEquals(
+                Outcome.Success(
+                    VaultListing(
+                        paths("Empty", "Ideas", "attachments"),
+                        listOf(expectedNoteFile("Ideas/Reading list.md")),
+                        listOf(expectedNoteFile("attachments/shopping.txt"))
+                    )
+                ),
+                sortedFiles(scanner().scan(VAULT))
+            )
+        }
 
     @Test
-    fun `a vault that is a symbolic link is followed`() = runScannerTest {
-        writeNote("Welcome.md")
+    fun `a vault that is a symbolic link is followed`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("Welcome.md")
 
         fakeFileSystem.createSymlink(
             LINKED_VAULT.toPath(),
@@ -99,35 +99,36 @@ class OkioNoteScannerTest {
     }
 
     @Test
-    fun `a missing vault, a file or a dangling link is missing and an unreadable vault is denied`() = runScannerTest {
-        writeNote("Welcome.md")
+    fun `a missing vault, a file or a dangling link is missing and an unreadable vault is denied`() =
+        runTest(testDispatcher) {
+            fakeFileSystem.writeNote("Welcome.md")
 
-        fakeFileSystem.createSymlink(
-            LINKED_VAULT.toPath(),
-            MISSING.toPath()
-        )
+            fakeFileSystem.createSymlink(
+                LINKED_VAULT.toPath(),
+                MISSING.toPath()
+            )
 
-        val file = "$VAULT/Welcome.md"
+            val file = "$VAULT/Welcome.md"
 
-        assertEquals(
-            listOf(MISSING, file, LINKED_VAULT).map {
-                Outcome.Failure(NotesError.VaultMissing(it))
-            },
-            listOf(MISSING, file, LINKED_VAULT).map { scanner().scan(it) }
-        )
+            assertEquals(
+                listOf(MISSING, file, LINKED_VAULT).map {
+                    Outcome.Failure(NotesError.VaultMissing(it))
+                },
+                listOf(MISSING, file, LINKED_VAULT).map { scanner().scan(it) }
+            )
 
-        assertEquals(
-            Outcome.Failure(NotesError.PermissionDenied(VAULT)),
-            scanner(
-                fileSystem = unlistable(VAULT.toPath())
-            ).scan(VAULT)
-        )
-    }
+            assertEquals(
+                Outcome.Failure(NotesError.PermissionDenied(VAULT)),
+                scanner(
+                    fileSystem = unlistable(VAULT.toPath())
+                ).scan(VAULT)
+            )
+        }
 
     @Test
-    fun `a subfolder that cannot be listed is shown empty`() = runScannerTest {
-        writeNote("Welcome.md")
-        writeNote("Private/secret.md")
+    fun `a subfolder that cannot be listed is shown empty`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("Welcome.md")
+        fakeFileSystem.writeNote("Private/secret.md")
 
         assertEquals(
             Outcome.Success(
@@ -143,50 +144,29 @@ class OkioNoteScannerTest {
     }
 
     @Test
-    fun `stat describes a visible note and nothing else`() = runScannerTest {
-        listOf("Welcome.md", ".obsidian/app.md", "attachments/shopping.txt").forEach {
-            writeNote(it)
+    fun `stat describes a visible file, a note or not, and nothing else`() = runTest(testDispatcher) {
+        listOf("Welcome.md", ".obsidian/app.md", ".obsidian/app.json", "attachments/plate.png").forEach {
+            fakeFileSystem.writeNote(it)
         }
 
         fakeFileSystem.createDirectories(vaultPath("Folder.md"))
-
-        assertEquals(
-            listOf(expectedNoteFile("Welcome.md"), null, null, null, null),
-            listOf(
-                "Welcome.md",
-                ".obsidian/app.md",
-                "attachments/shopping.txt",
-                "Folder.md",
-                "Gone.md"
-            ).map { scanner().stat(VAULT, RelativePath(it)) }
-        )
-    }
-
-    @Test
-    fun `statAttachment describes a visible file that is not a note and nothing else`() = runScannerTest {
-        listOf("Welcome.md", ".obsidian/app.json", "attachments/plate.png").forEach {
-            writeNote(it)
-        }
-
         fakeFileSystem.createDirectories(vaultPath("Photos.png"))
 
         assertEquals(
             listOf(
-                expectedNoteFile("attachments/plate.png"),
-                null,
-                null,
-                null,
-                null
+                expectedNoteFile("Welcome.md"),
+                expectedNoteFile("attachments/plate.png")
             ),
             listOf(
-                "attachments/plate.png",
                 "Welcome.md",
+                "attachments/plate.png",
+                ".obsidian/app.md",
                 ".obsidian/app.json",
+                "Folder.md",
                 "Photos.png",
+                "Gone.md",
                 "Gone.png"
-            ).map {
-                scanner().statAttachment(VAULT, RelativePath(it))
-            }
+            ).mapNotNull { scanner().stat(VAULT, RelativePath(it)) }
         )
     }
 
@@ -206,10 +186,6 @@ class OkioNoteScannerTest {
         .map {
             RelativePath(it)
         }.toSet()
-
-    private fun runScannerTest(block: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) { block() }
 
     private fun scanner(fileSystem: FileSystem = fakeFileSystem): OkioNoteScanner = OkioNoteScanner(
         fileSystem,
@@ -238,16 +214,7 @@ class OkioNoteScannerTest {
         }
     }
 
-    private fun vaultPath(path: String): Path = VAULT.toPath() / path
-
-    private fun writeNote(path: String) {
-        val file = vaultPath(path)
-        file.parent?.let { fakeFileSystem.createDirectories(it) }
-        fakeFileSystem.write(file) { writeUtf8(CONTENT) }
-    }
-
     companion object {
-        private const val CONTENT = "# Note\n"
         private const val DENIED = "Permission denied"
         private const val LINKED_VAULT = "/home/ana/Linked"
         private const val MISSING = "/home/ana/Missing"

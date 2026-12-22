@@ -2,7 +2,6 @@ package app.notekea.core.presentation.designsystem.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +21,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -32,29 +30,15 @@ private const val PREVIEW_COUNT = 4
 private const val PREVIEW_FILES = "Files"
 private const val PREVIEW_WIDTH_DP = 280
 
-/** Only a header with a [shortcutHint] has a tooltip: one repeating the title would cover the section's first row. */
+/** With [onToggle], a click folds or opens the section. */
 @Composable
 fun NotekeaSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     isOpen: Boolean = true,
     onToggle: (() -> Unit)? = null,
-    count: Int? = null,
-    shortcutHint: String? = null
+    count: Int? = null
 ) {
-    Box(modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingXs)) {
-        if (shortcutHint == null) {
-            HeaderRow(title, isOpen, onToggle, count)
-        } else {
-            NotekeaTooltip(title, shortcutHint) {
-                HeaderRow(title, isOpen, onToggle, count)
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeaderRow(title: String, isOpen: Boolean, onToggle: (() -> Unit)?, count: Int?) {
     val colors = MaterialTheme.colorScheme
     val muted = colors.onSurfaceVariant
     val shape = MaterialTheme.shapes.small
@@ -62,8 +46,9 @@ private fun HeaderRow(title: String, isOpen: Boolean, onToggle: (() -> Unit)?, c
     val click = onToggle?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
 
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
+            .padding(horizontal = NotekeaDimensions.SpacingXs)
             .heightIn(min = NotekeaDimensions.CompactControlSize)
             .focusBorder(color = colors.primary, shape = shape)
             .clip(shape = shape)

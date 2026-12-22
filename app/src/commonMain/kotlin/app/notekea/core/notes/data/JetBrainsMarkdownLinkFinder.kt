@@ -1,6 +1,7 @@
 package app.notekea.core.notes.data
 
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.NoteLink
@@ -51,16 +52,13 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
     private fun isNoteTarget(target: String): Boolean {
         val name = target.substringAfterLast(PATH_SEPARATOR)
 
-        val isNote = target.endsWith(
-            MARKDOWN_EXTENSION,
-            true
-        ) ||
+        val isNote = target.endsWith(RelativePath.MARKDOWN_EXTENSION, true) ||
             (name.isNotEmpty() && EXTENSION_MARK !in name)
 
         return isNote && !hasScheme(target)
     }
 
-    private fun hasScheme(target: String): Boolean = SCHEME.containsMatchIn(target)
+    private fun hasScheme(target: String): Boolean = MarkdownPatterns.SCHEME.containsMatchIn(target)
 
     // [[target]], [[target#heading]], [[target^block]], [[target|alias]], embeds too: the note's name alone, before
     // its heading or block; inside a table the alias's bar is escaped ([[target\|alias]]), and that backslash is not
@@ -118,12 +116,8 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
 
     companion object {
         private const val EXTENSION_MARK = '.'
-        private const val MARKDOWN_EXTENSION = ".md"
         private const val PATH_SEPARATOR = "/"
         private const val ANGLE_OPEN = "<"
         private const val TITLE_QUOTES = "\"'"
-
-        // https://, mailto:, obsidian:// and the like: a link that leaves the vault.
-        private val SCHEME = Regex("""^[A-Za-z][A-Za-z0-9+.-]*:""")
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.compositeOver
 import app.notekea.core.appearance.domain.ColorTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertSame
 
 class ColorThemeSchemesTest {
     @Test
@@ -48,15 +47,18 @@ class ColorThemeSchemesTest {
     }
 
     @Test
-    fun `Harbor keeps its own palette`() {
-        assertSame(
-            HarborSchemes.light,
-            ColorThemeSchemes.of(ColorTheme.HARBOR, false)
+    fun `Harbor keeps its own palette, with dark text on its orange accent and its own text on selection`() {
+        val light = ColorThemeSchemes.of(ColorTheme.HARBOR, false)
+        val dark = ColorThemeSchemes.of(ColorTheme.HARBOR, true)
+
+        assertEquals(
+            listOf(Color(0xFF1868DB), Color(0xFFFFFFFF), Color(0xFF1558BC), Color(0xFFE06C00), Color(0xFF1F1F21)),
+            listOf(light.primary, light.onPrimary, light.onPrimaryContainer, light.tertiary, light.onTertiary)
         )
 
-        assertSame(
-            HarborSchemes.dark,
-            ColorThemeSchemes.of(ColorTheme.HARBOR, true)
+        assertEquals(
+            listOf(Color(0xFF669DF1), Color(0xFF1F1F21), Color(0xFFCECFD2), Color(0xFFF68909), Color(0xFF1F1F21)),
+            listOf(dark.primary, dark.onPrimary, dark.onPrimaryContainer, dark.tertiary, dark.onTertiary)
         )
     }
 

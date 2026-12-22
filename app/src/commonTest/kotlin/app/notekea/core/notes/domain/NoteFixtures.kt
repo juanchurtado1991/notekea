@@ -28,5 +28,7 @@ object NoteFixtures {
         metadata
     )
 
+    fun path(value: String): RelativePath = RelativePath(value)
+
     fun tags(vararg values: String): NoteMetadata = NoteMetadata.NONE.copy(values.toList())
 }

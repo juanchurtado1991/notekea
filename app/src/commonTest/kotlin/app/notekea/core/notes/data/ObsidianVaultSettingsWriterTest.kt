@@ -6,9 +6,6 @@ import app.notekea.core.notes.domain.NotesError
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
-import okio.ForwardingFileSystem
-import okio.IOException
-import okio.Path
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
@@ -26,7 +23,7 @@ class ObsidianVaultSettingsWriterTest {
     @Test
     fun `a write that fails leaves the settings file as it was and no temporary file behind`() =
         runTest(testDispatcher) {
-            val outcome = writer(fileSystem = refusingMoves()).setAttachmentFolder(
+            val outcome = writer(fileSystem = disk.refusingMoves()).setAttachmentFolder(
                 VAULT,
                 "Files"
             )
@@ -50,7 +47,7 @@ class ObsidianVaultSettingsWriterTest {
     // The code review of 2026-11-22: one refusal, as Windows gives while Obsidian reads, failed it.
     @Test
     fun `a move refused for a moment is tried again, and the field is set`() = runTest(testDispatcher) {
-        val outcome = writer(fileSystem = refusingMoves(2)).setAttachmentFolder(
+        val outcome = writer(fileSystem = disk.refusingMoves(2)).setAttachmentFolder(
             VAULT,
             "Files"
         )
@@ -63,20 +60,6 @@ class ObsidianVaultSettingsWriterTest {
                 disk.list(dir = FOLDER).map { it.name }
             )
         )
-    }
-
-    /** A file system that refuses the first [times] moves, every move unless told. */
-    private fun refusingMoves(times: Int = Int.MAX_VALUE): FileSystem = object : ForwardingFileSystem(disk) {
-        private var refused = 0
-
-        override fun atomicMove(source: Path, target: Path) {
-            if (refused < times) {
-                refused++
-                throw IOException("File in use")
-            }
-
-            super.atomicMove(source, target)
-        }
     }
 
     private fun writer(fileSystem: FileSystem) = ObsidianVaultSettingsWriter(

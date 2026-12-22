@@ -34,11 +34,9 @@ import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
-import app.notekea.core.presentation.designsystem.components.feedback.StatusIndicator
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRail
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRailItem
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolbarGroups
-import app.notekea.core.presentation.designsystem.components.layout.StatusBarItem
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPalette
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteItem
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTab
@@ -57,8 +55,7 @@ internal fun TabsSection() {
             NotekeaTab(
                 label,
                 selectedTab == index,
-                { selectedTab = index },
-                badgeCount = BADGE_SAMPLE_COUNT.takeIf { index == BADGE_TAB_INDEX }
+                { selectedTab = index }
             )
         }
     }
@@ -153,12 +150,6 @@ internal fun PaletteSection() {
 
 @Composable
 internal fun FeedbackSection() {
-    Row {
-        StatusBarItem(STATUS_INDEXED, {}, indicator = StatusIndicator.ACTIVE)
-        StatusBarItem(STATUS_MODEL, {})
-        StatusBarItem(STATUS_SYNC, {}, indicator = StatusIndicator.ERROR)
-    }
-
     Row(
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically

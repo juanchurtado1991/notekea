@@ -24,6 +24,7 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.index.IndexRunError
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -41,7 +42,7 @@ import kotlin.test.assertEquals
  * property chips are read as buttons, and a checkbox says its state from the resources.
  */
 class RowFocusAndRolesScreenTest {
-    private var frame = 0L
+    private val clock = SceneClock()
 
     @Test
     fun `an action row draws the focus border`() {
@@ -118,7 +119,7 @@ class RowFocusAndRolesScreenTest {
                     }
                 }
             }.use { scene ->
-                settle(scene)
+                clock.settle(scene)
 
                 buttons = scene.nodes().count {
                     it.config.getOrNull(SemanticsProperties.Role) == Role.Button
@@ -141,7 +142,7 @@ class RowFocusAndRolesScreenTest {
                         NotekeaCheckbox(checked, {}, ACTION)
                     }
                 }.use { scene ->
-                    settle(scene)
+                    clock.settle(scene)
 
                     said +=
                         scene.nodes().firstNotNullOf {
@@ -176,11 +177,11 @@ class RowFocusAndRolesScreenTest {
                     content()
                 }
             }.use { scene ->
-                settle(scene)
+                clock.settle(scene)
 
                 repeat(tabs) {
                     scene.sendKeyEvent(keyDown(Key.Tab))
-                    settle(scene)
+                    clock.settle(scene)
                 }
 
                 val row = scene
@@ -204,7 +205,7 @@ class RowFocusAndRolesScreenTest {
     private fun ImageComposeScene.pixelAt(position: Offset): Int {
         val pixels = IntArray(1)
 
-        render(nanoTime = (frame++) * FRAME_NANOS).toComposeImageBitmap().readPixels(
+        clock.render(this).toComposeImageBitmap().readPixels(
             pixels,
             position.x.toInt(),
             position.y.toInt(),
@@ -215,17 +216,11 @@ class RowFocusAndRolesScreenTest {
         return pixels.single()
     }
 
-    private fun settle(scene: ImageComposeScene) {
-        repeat(SETTLE_FRAMES) { scene.render((frame++) * FRAME_NANOS) }
-    }
-
     companion object {
         private const val COURSE = "course"
         private const val ACTION = "Find a note"
-        private const val FRAME_NANOS = 16_000_000L
         private const val HEIGHT = 300
         private const val LINKED = "Weekly menu"
-        private const val SETTLE_FRAMES = 4
         private const val WIDTH = 320
     }
 }

@@ -2,11 +2,13 @@ package app.notekea.core.notes.domain.mentions
 
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
+import app.notekea.core.notes.domain.links.NoteRewrite
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,10 +57,10 @@ class LinkMentionUseCaseTest {
 
         val linked = linkMention(
             VAULT,
-            mentionAt(7 until 20),
-            entry(target.value),
-            listOf(target, LISBON)
-        )
+            LISBON,
+            mapOf(target to (7 until 20)),
+            notesOf(entry(target.value))
+        ) != null
 
         assertEquals(
             true to "We ate [Pan \\[del dia\\]](../Recipes/Pan%20[del%20dia].md).",
@@ -81,14 +83,35 @@ class LinkMentionUseCaseTest {
 
         val linked = linkMention(
             VAULT,
-            mentionAt(7..10),
-            note,
-            NOTES
-        )
+            LISBON,
+            mapOf(note.file.path to 7..10),
+            notesOf(note)
+        ) != null
 
         assertEquals(
             false to "We ate tacos.",
             linked to store.texts.getValue(LISBON)
+        )
+    }
+
+    @Test
+    fun `several names are linked in one write, and one changed since is left`() = runTest {
+        val text = "We ate arepas in Bogotá with tacos."
+        val bogota = entry("Travel/Bogotá.md")
+        val hogao = entry("Recipes/Hogao.md")
+        store.texts[LISBON] = text
+
+        val places = mapOf(note to "arepas", bogota to "Bogotá", hogao to "tacos").entries.associate { (named, words) ->
+            val start = text.indexOf(words)
+            named.file.path to (start until start + words.length)
+        }
+
+        val rewrite = linkMention(VAULT, LISBON, places, notesOf(note, bogota, hogao))
+        val linked = "We ate [[Arepas|arepas]] in [[Bogotá]] with tacos."
+
+        assertEquals(
+            listOf(NoteRewrite(LISBON, text, linked), linked),
+            listOf(rewrite, store.texts[LISBON])
         )
     }
 
@@ -99,25 +122,18 @@ class LinkMentionUseCaseTest {
 
         val linked = linkMention(
             VAULT,
-            mentionAt(start until start + words.length),
-            note,
-            NOTES
-        )
+            LISBON,
+            mapOf(note.file.path to (start until start + words.length)),
+            notesOf(note)
+        ) != null
 
         return linked to store.texts.getValue(LISBON)
     }
 
-    private fun mentionAt(range: IntRange) = NoteMention(
-        LISBON,
-        range,
-        1,
-        "",
-        IntRange.EMPTY
-    )
+    private fun notesOf(vararg named: NoteEntry) = (named.toList() + entry(LISBON.value)).associateBy { it.file.path }
 
     private companion object {
         const val AREPAS = "Recipes/Arepas.md"
         val LISBON = RelativePath("Travel/Lisbon.md")
-        val NOTES = listOf(RelativePath(AREPAS), LISBON)
     }
 }

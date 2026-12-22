@@ -9,7 +9,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okio.FileHandle
@@ -33,7 +32,7 @@ class OkioNoteContentStoreTest {
     private val attributes = FakeNoteFileAttributes()
 
     @Test
-    fun `text round-trips exactly, byte order mark and windows line endings included`() = runStoreTest {
+    fun `text round-trips exactly, byte order mark and windows line endings included`() = runTest(testDispatcher) {
         val text = "\uFEFF# Arepas\r\n\r\nSee [[Café con leche]].\r\n"
         writeNote(ORIGINAL)
 
@@ -51,10 +50,10 @@ class OkioNoteContentStoreTest {
     }
 
     @Test
-    fun `a failed write leaves the note as it was and no temporary file behind`() = runStoreTest {
+    fun `a failed write leaves the note as it was and no temporary file behind`() = runTest(testDispatcher) {
         writeNote(ORIGINAL)
 
-        val outcome = store(fileSystem = refusingMoves()).write(
+        val outcome = store(fileSystem = fakeFileSystem.refusingMoves()).write(
             VAULT,
             NOTE,
             "changed"
@@ -72,11 +71,11 @@ class OkioNoteContentStoreTest {
     }
 
     @Test
-    fun `a write cancelled between two tries of the move leaves no temporary file behind`() = runStoreTest {
+    fun `a write cancelled between two tries of the move leaves no temporary file behind`() = runTest(testDispatcher) {
         writeNote(ORIGINAL)
 
         val write = launch {
-            store(fileSystem = refusingMoves()).write(
+            store(fileSystem = fakeFileSystem.refusingMoves()).write(
                 VAULT,
                 NOTE,
                 TEXT
@@ -93,10 +92,10 @@ class OkioNoteContentStoreTest {
     }
 
     @Test
-    fun `a temporary file that cannot be removed does not hide the failed save`() = runStoreTest {
+    fun `a temporary file that cannot be removed does not hide the failed save`() = runTest(testDispatcher) {
         writeNote(ORIGINAL)
 
-        val refusingDeletes = object : ForwardingFileSystem(refusingMoves()) {
+        val refusingDeletes = object : ForwardingFileSystem(fakeFileSystem.refusingMoves()) {
             override fun delete(path: Path, mustExist: Boolean) = throw IOException(DENIED)
         }
 
@@ -113,66 +112,68 @@ class OkioNoteContentStoreTest {
     }
 
     @Test
-    fun `a move refused for a moment, as Windows does while the note is being read, is tried again`() = runStoreTest {
-        writeNote(ORIGINAL)
+    fun `a move refused for a moment, as Windows does while the note is being read, is tried again`() =
+        runTest(testDispatcher) {
+            writeNote(ORIGINAL)
 
-        val outcome = store(fileSystem = refusingMoves(3)).write(
-            VAULT,
-            NOTE,
-            TEXT
-        )
-
-        assertEquals(
-            Outcome.Success(value = Unit) to TEXT,
-            outcome to store().read(VAULT, NOTE)
-        )
-
-        assertEquals(
-            listOf("Arepas.md"),
-            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
-        )
-    }
-
-    @Test
-    fun `a save reaches the disk before it replaces the note, so a power cut cannot lose both`() = runStoreTest {
-        writeNote(ORIGINAL)
-        val steps = mutableListOf<String>()
-
-        val recording = object : ForwardingFileSystem(fakeFileSystem) {
-            override fun openReadWrite(
-                file: Path,
-                mustCreate: Boolean,
-                mustExist: Boolean
-            ): FileHandle = RecordingFileHandle(
-                super.openReadWrite(
-                    file,
-                    mustCreate,
-                    mustExist
-                ),
-                { steps += "flush" }
+            val outcome = store(fileSystem = fakeFileSystem.refusingMoves(3)).write(
+                VAULT,
+                NOTE,
+                TEXT
             )
 
-            override fun atomicMove(source: Path, target: Path) {
-                steps += "move"
-                super.atomicMove(source, target)
-            }
+            assertEquals(
+                Outcome.Success(value = Unit) to TEXT,
+                outcome to store().read(VAULT, NOTE)
+            )
+
+            assertEquals(
+                listOf("Arepas.md"),
+                fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
+            )
         }
 
-        store(fileSystem = recording).write(VAULT, NOTE, TEXT)
+    @Test
+    fun `a save reaches the disk before it replaces the note, so a power cut cannot lose both`() =
+        runTest(testDispatcher) {
+            writeNote(ORIGINAL)
+            val steps = mutableListOf<String>()
 
-        assertEquals(
-            listOf("flush", "move"),
-            steps
-        )
+            val recording = object : ForwardingFileSystem(fakeFileSystem) {
+                override fun openReadWrite(
+                    file: Path,
+                    mustCreate: Boolean,
+                    mustExist: Boolean
+                ): FileHandle = RecordingFileHandle(
+                    super.openReadWrite(
+                        file,
+                        mustCreate,
+                        mustExist
+                    ),
+                    { steps += "flush" }
+                )
 
-        assertEquals(
-            TEXT,
-            store().read(VAULT, NOTE)
-        )
-    }
+                override fun atomicMove(source: Path, target: Path) {
+                    steps += "move"
+                    super.atomicMove(source, target)
+                }
+            }
+
+            store(fileSystem = recording).write(VAULT, NOTE, TEXT)
+
+            assertEquals(
+                listOf("flush", "move"),
+                steps
+            )
+
+            assertEquals(
+                TEXT,
+                store().read(VAULT, NOTE)
+            )
+        }
 
     @Test
-    fun `the temporary file takes the note's attributes before it replaces the note`() = runStoreTest {
+    fun `the temporary file takes the note's attributes before it replaces the note`() = runTest(testDispatcher) {
         writeNote(ORIGINAL)
         var noteAtCopy: String? = null
 
@@ -199,23 +200,24 @@ class OkioNoteContentStoreTest {
     }
 
     @Test
-    fun `the temporary name has the same short length for every note, however long its name is`() = runStoreTest {
-        val longest = RelativePath("$FOLDER/${"é".repeat(126)}.md")
+    fun `the temporary name has the same short length for every note, however long its name is`() =
+        runTest(testDispatcher) {
+            val longest = RelativePath("$FOLDER/${"é".repeat(126)}.md")
 
-        store().write(VAULT, NOTE, TEXT)
+            store().write(VAULT, NOTE, TEXT)
 
-        store().write(VAULT, longest, TEXT)
+            store().write(VAULT, longest, TEXT)
 
-        assertEquals(
-            listOf(TEMPORARY_NAME_BYTES, TEMPORARY_NAME_BYTES),
-            attributes.copies.map { (_, temporary) ->
-                temporary.substringAfterLast("/").length
-            }
-        )
-    }
+            assertEquals(
+                listOf(TEMPORARY_NAME_BYTES, TEMPORARY_NAME_BYTES),
+                attributes.copies.map { (_, temporary) ->
+                    temporary.substringAfterLast("/").length
+                }
+            )
+        }
 
     @Test
-    fun `a note that is gone says so, and reads as null for who only needs the text`() = runStoreTest {
+    fun `a note that is gone says so, and reads as null for who only needs the text`() = runTest(testDispatcher) {
         val gone = RelativePath("Gone.md")
 
         assertEquals(
@@ -229,7 +231,7 @@ class OkioNoteContentStoreTest {
 
     @Test
     fun `a note in another encoding is never read as text, so it is never rewritten with replaced bytes`() =
-        runStoreTest {
+        runTest(testDispatcher) {
             val latin1 = byteArrayOf('c'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte())
 
             fakeFileSystem.write(VAULT.toPath() / NOTE.value) { write(latin1) }
@@ -239,26 +241,6 @@ class OkioNoteContentStoreTest {
                 store().readText(VAULT, NOTE)
             )
         }
-
-    /** A file system that refuses the first [times] moves, every move unless told. */
-    private fun refusingMoves(times: Int = Int.MAX_VALUE): FileSystem = object : ForwardingFileSystem(
-        fakeFileSystem
-    ) {
-        private var refused = 0
-
-        override fun atomicMove(source: Path, target: Path) {
-            if (refused < times) {
-                refused++
-                throw IOException(DENIED)
-            }
-
-            super.atomicMove(source, target)
-        }
-    }
-
-    private fun runStoreTest(block: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) { block() }
 
     private fun store(fileSystem: FileSystem = fakeFileSystem): OkioNoteContentStore = OkioNoteContentStore(
         fileSystem,

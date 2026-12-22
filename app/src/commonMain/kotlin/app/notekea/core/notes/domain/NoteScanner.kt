@@ -9,9 +9,6 @@ import app.notekea.core.domain.Outcome
 interface NoteScanner {
     suspend fun scan(vaultPath: String): Outcome<VaultListing, NotesError>
 
-    /** Null when it no longer exists or is not a visible Markdown file. */
+    /** A note or any other file; null when it no longer exists, is hidden or is a folder. */
     suspend fun stat(vaultPath: String, path: RelativePath): NoteFile?
-
-    /** Null when it no longer exists, is hidden or is a note. */
-    suspend fun statAttachment(vaultPath: String, path: RelativePath): NoteFile?
 }

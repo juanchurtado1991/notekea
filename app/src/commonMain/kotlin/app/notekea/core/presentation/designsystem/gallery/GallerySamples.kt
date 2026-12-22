@@ -1,8 +1,6 @@
 package app.notekea.core.presentation.designsystem.gallery
 
 // The sample texts and sizes of the design system gallery, a developer tool (`ARCHITECTURE.md` §7).
-internal const val BADGE_SAMPLE_COUNT = 12
-internal const val BADGE_TAB_INDEX = 1
 internal const val BUTTON_CANCEL = "Cancel"
 internal const val BUTTON_DELETE = "Delete note"
 internal const val BUTTON_DISABLED = "Disabled"
@@ -82,9 +80,6 @@ internal const val SPLIT_OVERLAY = "Float the panel over the content, or put it 
 internal const val SPLIT_SIDE = "Move the panel to the other side"
 internal const val SPLIT_START = "Sidebar — drag the edge"
 internal const val SPLIT_TOGGLE = "Hide or show the sidebar"
-internal const val STATUS_INDEXED = "Indexed 1,204 notes"
-internal const val STATUS_MODEL = "Model: ready"
-internal const val STATUS_SYNC = "Sync: conflict"
 internal const val TREE_COUNT_PROJECTS = "12"
 internal const val TREE_FOLDER_GARDEN = "Garden"
 internal const val TREE_FOLDER_PROJECTS = "Projects"

@@ -88,14 +88,57 @@ fun ImageComposeScene.clickDescription(
         ?.contains(element = description) == true
 }
 
+/** Moves the pointer to [position], presses and releases it, then renders [frames]. */
+fun ImageComposeScene.click(position: Offset, frames: () -> Unit) {
+    sendPointerEvent(PointerEventType.Move, position)
+    sendPointerEvent(PointerEventType.Press, position)
+    sendPointerEvent(PointerEventType.Release, position)
+    frames()
+}
+
+/** Drags with the main button in [steps] equal moves, rendering [frames] after each and after letting go. */
+fun ImageComposeScene.drag(
+    from: Offset,
+    to: Offset,
+    steps: Int,
+    frames: () -> Unit
+) {
+    val pressed = PointerButtons(isPrimaryPressed = true)
+
+    sendPointerEvent(PointerEventType.Move, from)
+
+    sendPointerEvent(
+        PointerEventType.Press,
+        from,
+        buttons = pressed,
+        button = PointerButton.Primary
+    )
+
+    (1..steps).forEach { step ->
+        sendPointerEvent(
+            PointerEventType.Move,
+            from + (to - from) * (step.toFloat() / steps),
+            buttons = pressed
+        )
+
+        frames()
+    }
+
+    sendPointerEvent(
+        PointerEventType.Release,
+        to,
+        buttons = PointerButtons(),
+        button = PointerButton.Primary
+    )
+
+    frames()
+}
+
 private fun ImageComposeScene.clickNode(
     occurrence: Int,
     frames: () -> Unit,
     isTarget: (SemanticsNode) -> Boolean
 ) {
-    val center: Offset = nodes().filter(predicate = isTarget)[occurrence].boundsInRoot.center
-    sendPointerEvent(PointerEventType.Move, center)
-    sendPointerEvent(PointerEventType.Press, center)
-    sendPointerEvent(PointerEventType.Release, center)
-    frames()
+    val center = nodes().filter(predicate = isTarget)[occurrence].boundsInRoot.center
+    click(center, frames)
 }

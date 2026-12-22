@@ -20,29 +20,26 @@ suspend fun embedChunks(
     title: String,
     chunks: List<NoteChunk>
 ): Outcome<List<Pair<NoteChunk, FloatArray>>, EmbeddingError> {
-    var kept = chunks
+    var tooLong: EmbeddingError? = null
 
-    while (true) {
-        val texts = kept.map {
-            embeddingText(title, it, textEmbedder.maxTokens)
-        }
+    val kept = chunks.mapNotNull { chunk ->
+        val text = embeddingText(title, chunk, textEmbedder.maxTokens)
 
-        when (val embedded = textEmbedder.embed(texts)) {
+        when (val embedded = textEmbedder.embed(listOf(text))) {
             is Outcome.Success -> {
-                return Outcome.Success(kept.zip(embedded.value))
+                chunk to embedded.value.single()
             }
 
             is Outcome.Failure -> {
-                val error = embedded.error
-
-                if (error !is EmbeddingError.TextTooLong || kept.size == 1) {
-                    return Outcome.Failure(error)
-                }
-
-                kept = kept.filterIndexed { index, _ -> index != error.index }
+                if (embedded.error !is EmbeddingError.TextTooLong) return embedded
+                tooLong = embedded.error
+                null
             }
         }
     }
+
+    val refusal = tooLong?.takeIf { kept.isEmpty() } ?: return Outcome.Success(kept)
+    return Outcome.Failure(refusal)
 }
 
 /** [chunk] after its [title] and headings, cut to fit [maxTokens]: a character is at most a token. */

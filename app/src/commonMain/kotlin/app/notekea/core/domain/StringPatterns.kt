@@ -20,5 +20,8 @@ object StringPatterns {
 
     val WHITESPACE = Regex("\\s+")
 
+    /** One blank line or more, spaces on them or not: what parts two paragraphs. */
+    val PARAGRAPH_BREAK = Regex("\\n\\s*\\n")
+
     fun isIndent(char: Char): Boolean = char == SPACE_CHAR || char == TAB_CHAR
 }

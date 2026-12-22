@@ -1,7 +1,6 @@
 package app.notekea.core.notes.data
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FuzzyMatcher
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NaturalNameComparator
@@ -10,10 +9,7 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.search.domain.NoteMatchField
 import app.notekea.search.domain.SearchNoteContentUseCase
 import app.notekea.search.domain.SearchNotesUseCase
-import app.notekea.tree.data.OkioNoteMetadataReader
-import app.notekea.tree.domain.FakeFileWatcher
-import app.notekea.tree.domain.FakeNoteMetadataCache
-import app.notekea.tree.domain.ObserveVaultTreeUseCase
+import app.notekea.tree.data.treeOnDisk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -143,22 +139,7 @@ class SmokeQuickSwitcherTest {
         )
     }
 
-    private suspend fun loadNotes(): Collection<NoteEntry> {
-        val observeVaultTree = ObserveVaultTreeUseCase(
-            OkioNoteScanner(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            OkioNoteMetadataReader(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            FakeFileWatcher(),
-            FakeNoteMetadataCache()
-        )
-
-        return (observeVaultTree(vaultPath = VAULT).first() as Outcome.Success).value.notes.values
-    }
+    private suspend fun loadNotes(): Collection<NoteEntry> = treeOnDisk(VAULT, dispatchers).notes.values
 
     companion object {
         private const val AREPAS = "Recipes/Arepas.md"

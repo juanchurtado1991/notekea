@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -59,7 +60,7 @@ class CompactControlsScreenTest {
                     }
                 }
             }.use { scene ->
-                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
+                SceneClock(3).settle(scene)
 
                 heights = scene
                     .nodes()
@@ -89,12 +90,10 @@ class CompactControlsScreenTest {
 
     companion object {
         private const val FIELD = "field"
-        private const val FRAME_NANOS = 16_000_000L
         private const val HEIGHT = 400
         private const val LONG_PLACEHOLDER = "Nombre de la carpeta"
         private const val NARROW = "narrow"
         private const val NARROW_DP = 100
-        private const val SETTLE_FRAMES = 3
         private const val WIDTH = 400
     }
 }

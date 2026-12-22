@@ -26,7 +26,7 @@ class FakeTextEmbedder(
             return Outcome.Failure(it)
         }
 
-        val vectors = texts.mapIndexed { index, text ->
+        val vectors = texts.map { text ->
             if (millisPerText > 0) delay(millisPerText) else yield()
 
             val words = WORD
@@ -36,7 +36,7 @@ class FakeTextEmbedder(
 
             if (words.size > maxTokens) {
                 return Outcome.Failure(
-                    EmbeddingError.TextTooLong(index, words.size)
+                    EmbeddingError.TextTooLong(words.size)
                 )
             }
 

@@ -30,25 +30,6 @@ class FakeAttachmentStore(
         }
     }
 
-    /** Folders with no file in them, which [folders] lists beside those of the files. */
-    val emptyFolders = mutableListOf<RelativePath>()
-
-    override suspend fun folders(vaultPath: String): List<RelativePath> {
-        val holding = contents.keys.flatMap { file ->
-            generateSequence(seed = file.parent) { it.parent }
-                .takeWhile { !it.isRoot }
-                .toList()
-        }
-
-        // As the disk does: the hidden ones (.obsidian, .trash) are no folders to offer.
-        return (holding + emptyFolders).distinct().filterNot { folder ->
-            folder
-                .value
-                .split('/')
-                .any { it.startsWith(".") }
-        }
-    }
-
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
@@ -98,9 +79,4 @@ class FakeAttachmentStore(
     ): RelativePath? = absolutePath
         .takeIf { it.startsWith("$vaultPath/") }
         ?.let { RelativePath(it.removePrefix("$vaultPath/")) }
-
-    override fun absolutePath(
-        vaultPath: String,
-        path: RelativePath
-    ): String = "$vaultPath/${path.value}"
 }

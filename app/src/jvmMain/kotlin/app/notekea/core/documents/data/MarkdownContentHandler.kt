@@ -4,6 +4,7 @@ import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentPart
 import app.notekea.core.documents.domain.DocumentPartKind
 import app.notekea.core.documents.domain.DocumentText
+import app.notekea.core.domain.StringPatterns
 import org.xml.sax.Attributes
 import org.xml.sax.SAXException
 import org.xml.sax.helpers.DefaultHandler
@@ -126,7 +127,7 @@ internal class MarkdownContentHandler(
 
     override fun characters(ch: CharArray, start: Int, length: Int) {
         if (isInHead) return
-        val piece = String(ch, start, length).replace(WHITESPACE, " ")
+        val piece = String(ch, start, length).replace(StringPatterns.WHITESPACE, " ")
         val isSpaceAgain = piece.isBlank() && (line.isEmpty() || line.endsWith(' '))
         if (isSpaceAgain) return
         line.append(piece)
@@ -250,7 +251,6 @@ internal class MarkdownContentHandler(
         const val HEAD_CELL = "th"
         const val MAX_HEADING = 6
         val BLOCKS = setOf("p", "div", "blockquote", "pre", "br", "ul", "ol", "table", "section", "article")
-        val WHITESPACE = Regex("\\s+")
         val LABELS = mapOf(
             DocumentPartKind.PAGE to "Page",
             DocumentPartKind.SLIDE to "Slide",

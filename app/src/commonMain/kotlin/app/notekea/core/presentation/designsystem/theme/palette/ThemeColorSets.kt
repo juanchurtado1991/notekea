@@ -3,9 +3,34 @@ package app.notekea.core.presentation.designsystem.theme.palette
 import androidx.compose.ui.graphics.Color
 import app.notekea.core.appearance.domain.ColorTheme
 
-/** The light and dark colors of the themes beside Harbor; every text, link and button reaches WCAG AA. */
+/**
+ * The light and dark colors of every theme, and the error roles they share; every text, link and button reaches WCAG
+ * AA. Text on Harbor's orange accent and dark-theme blue is dark because white there misses it.
+ */
 internal object ThemeColorSets {
+    val ErrorDark = Color(0xFFFD9891)
+    val ErrorLight = Color(0xFFAE2E24)
+    val OnErrorDark = Color(0xFF1F1F21)
+    val OnErrorLight = Color(0xFFFFFFFF)
+
     val light: Map<ColorTheme, ThemeColors> = mapOf(
+        ColorTheme.HARBOR to ThemeColors(
+            Color(0xFFF8F8F8),
+            Color(0xFFFFFFFF),
+            Color(0xFFEFEFF0),
+            Color(0xFFF2F2F3),
+            Color(0xFFF0F1F2),
+            Color(0xFF292A2E),
+            Color(0xFF505258),
+            Color(0xFF1868DB),
+            Color(0xFFFFFFFF),
+            Color(0xFFE9F2FE),
+            Color(0xFF1558BC),
+            Color(0xFFDDDEE1),
+            Color(0xFFEBECED),
+            Color(0xFFE06C00),
+            Color(0xFF1F1F21)
+        ),
         ColorTheme.PAPER to ThemeColors(
             Color(0xFFF6F3EC),
             Color(0xFFFCFAF5),
@@ -105,6 +130,22 @@ internal object ThemeColorSets {
     )
 
     val dark: Map<ColorTheme, ThemeColors> = mapOf(
+        ColorTheme.HARBOR to ThemeColors(
+            Color(0xFF18191A),
+            Color(0xFF1F1F21),
+            Color(0xFF232325),
+            Color(0xFF1C1D1E),
+            Color(0xFF2B2C2F),
+            Color(0xFFCECFD2),
+            Color(0xFFA9ABAF),
+            Color(0xFF669DF1),
+            Color(0xFF1F1F21),
+            Color(0xFF1C2B42),
+            Color(0xFFCECFD2),
+            Color(0xFF3D3F43),
+            Color(0xFF2B2C2F),
+            Color(0xFFF68909)
+        ),
         ColorTheme.PAPER to ThemeColors(
             Color(0xFF1F1D1B),
             Color(0xFF262422),

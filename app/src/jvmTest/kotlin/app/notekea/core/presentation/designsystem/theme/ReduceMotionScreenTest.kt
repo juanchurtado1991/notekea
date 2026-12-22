@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
 import app.notekea.core.appearance.domain.Appearance
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaSplitPane
 import kotlin.test.Test
@@ -64,7 +65,7 @@ class ReduceMotionScreenTest {
     private fun isSlidingAfterClose(reduceMotion: Boolean): Boolean {
         var isVisible by mutableStateOf(true)
         var contentWidth = 0
-        var frame = 0L
+        val clock = SceneClock(3)
 
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
@@ -87,9 +88,9 @@ class ReduceMotionScreenTest {
                     )
                 }
             }.use { scene ->
-                scene.render(frame++ * FRAME_NANOS)
+                clock.render(scene)
                 isVisible = false
-                repeat(FRAMES) { scene.render(frame++ * FRAME_NANOS) }
+                clock.settle(scene)
             }
         }
 
@@ -97,8 +98,6 @@ class ReduceMotionScreenTest {
     }
 
     private companion object {
-        const val FRAMES = 3
-        const val FRAME_NANOS = 16_000_000L
         const val PANEL = "Panel"
         const val PANEL_WIDTH = 100
         const val SIZE = 400

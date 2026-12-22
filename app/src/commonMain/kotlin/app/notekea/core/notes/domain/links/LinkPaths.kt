@@ -97,7 +97,7 @@ fun resolvedFrom(folder: RelativePath, target: String): RelativePath? {
 
 /** From [source]'s folder for `./` or `../`, else from the root; without `.md`; null when it climbs above the vault. */
 fun wikiPath(target: String, source: RelativePath): RelativePath? {
-    val written = LinkResolver.withoutMarkdownExtension(target.trim())
+    val written = RelativePath.withoutMarkdownExtension(target.trim())
     val first = written.substringBefore(RelativePath.SEPARATOR)
     val isRelative = first == CURRENT || first == PARENT
 

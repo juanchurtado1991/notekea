@@ -149,4 +149,16 @@ class NoteDocumentTest {
             document.copy(body = "Hello\nmore\n").toText()
         )
     }
+
+    @Test
+    fun `text added is the body's last paragraph, in the note's own line endings`() {
+        val written = listOf("---\na: 1\n---\n", "Plan\n\n\n", "One\r\nTwo\r\n").map {
+            NoteDocument.fromText(it).withAppended("[[Home]]").toText()
+        }
+
+        assertEquals(
+            listOf("---\na: 1\n---\n[[Home]]\n", "Plan\n\n[[Home]]\n", "One\r\nTwo\r\n\r\n[[Home]]\r\n"),
+            written
+        )
+    }
 }
