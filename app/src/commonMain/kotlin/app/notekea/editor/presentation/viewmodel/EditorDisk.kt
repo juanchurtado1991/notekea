@@ -3,8 +3,10 @@ package app.notekea.editor.presentation.viewmodel
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
+import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.editor.domain.CarriedEdit
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.presentation.model.EditorConflict
@@ -20,6 +22,7 @@ internal class EditorDisk(
     private val host: EditorHost,
     private val vaultPath: String,
     private val noteContentStore: NoteContentStore,
+    private val noteFileOperations: NoteFileOperations,
     private val observeNoteOnDisk: ObserveNoteOnDiskUseCase,
     private val saving: EditorSaving,
     private val hasPendingProperties: () -> Boolean,
@@ -150,7 +153,8 @@ internal class EditorDisk(
     }
 
     /**
-     * Brings back a file that is gone; one that came back meanwhile is replaced only if it holds what was last seen.
+     * Brings back a file that is gone, with its folders if they are gone too; one that came back meanwhile is replaced
+     * only if it holds what was last seen.
      */
     suspend fun restore() {
         val path = host.state.value.notePath ?: return
@@ -163,6 +167,9 @@ internal class EditorDisk(
 
         if (isBack) {
             host.reduce { it.copy(isDeleted = false) }
+        } else {
+            val refused = createMissingFolders(noteFileOperations, vaultPath, path.folder)
+            if (refused != null) return host.reduce { it.copy(saveError = refused.error) }
         }
 
         saving.write(

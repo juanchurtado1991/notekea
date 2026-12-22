@@ -63,6 +63,7 @@ class EditorViewModels(
     fun create(): EditorViewModel = EditorViewModel(
         VAULT,
         store,
+        operations,
         SaveNoteUseCase(store),
         ObserveNoteOnDiskUseCase(scanner),
         RenameEntryUseCase(
