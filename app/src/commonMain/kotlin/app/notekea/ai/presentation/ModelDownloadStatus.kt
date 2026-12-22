@@ -6,7 +6,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelError
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaStatusRing
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusLabel
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes

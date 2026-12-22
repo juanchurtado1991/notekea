@@ -24,7 +24,7 @@ class InstalledModelSetupSource(
 
         val catalog = catalogSource.load()
 
-        val model = catalog.models.firstOrNull { it.size == size }
+        val model = catalog.modelOf(size)
             ?: return Outcome.Failure(LlmError.NoModel)
 
         val isInstalled = ModelFiles

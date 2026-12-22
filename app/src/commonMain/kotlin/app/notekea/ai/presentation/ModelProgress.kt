@@ -5,21 +5,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.ai.domain.InstallProgress
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
+import app.notekea.core.presentation.formatSpeed
 import app.notekea.resources.Res
 import app.notekea.resources.models_cancel
 import app.notekea.resources.models_pause
@@ -55,9 +55,7 @@ internal fun ModelProgress(
         Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         NotekeaProgressBar(
-            fraction = downloading?.let {
-                it.doneBytes.toFloat() / it.totalBytes.coerceAtLeast(1)
-            },
+            fraction = downloading?.fraction,
             label = stringResource(Res.string.models_progress_label),
             modifier = Modifier.fillMaxWidth()
         )
@@ -66,14 +64,12 @@ internal fun ModelProgress(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
-            Text(
+            NotekeaMutedText(
                 progressText(
                     status.progress,
                     status.isPaused
                 ).orEmpty(),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                Modifier.weight(1f)
             )
 
             if (downloading != null) {

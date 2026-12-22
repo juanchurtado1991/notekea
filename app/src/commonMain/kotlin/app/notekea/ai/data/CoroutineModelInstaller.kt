@@ -11,7 +11,7 @@ import app.notekea.ai.domain.ModelError
 import app.notekea.ai.domain.ModelFile
 import app.notekea.ai.domain.ModelFiles
 import app.notekea.ai.domain.ModelInstaller
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.ai.domain.ModelStorage
 import app.notekea.core.domain.AppDispatchers
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +19,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okio.IOException
+import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 
 /**
@@ -43,15 +46,19 @@ class CoroutineModelInstaller(
 ) : ModelInstaller {
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private val current = MutableStateFlow<InstallSession?>(null)
-    private val job = MutableStateFlow<Job?>(null)
-    private val counted = MutableStateFlow<Counted?>(null)
+
+    @Volatile
+    private var job: Job? = null
+
+    @Volatile
+    private var counted: Counted? = null
 
     override val session: StateFlow<InstallSession?> = current.asStateFlow()
 
     override fun start(model: ChatModel) {
-        val previous = job.value
+        val previous = job
 
-        val resumed = counted.value?.takeIf { it.size == model.size }?.files
+        val resumed = counted?.takeIf { it.size == model.size }?.files
 
         current.value =
             InstallSession(
@@ -59,7 +66,7 @@ class CoroutineModelInstaller(
                 InstallProgress.Downloading(0, 0)
             )
 
-        job.value = scope.launch {
+        job = scope.launch {
             previous?.cancelAndJoin()
 
             // Review 2026-12-11: a disk error outside the download (the models folder not writable) ended the job
@@ -67,11 +74,15 @@ class CoroutineModelInstaller(
             try {
                 installWithSpeed(model, resumed)
             } catch (_: IOException) {
-                current.update {
-                    it?.copy(progress = InstallProgress.Failed(ModelError.Storage))
-                }
+                show(InstallProgress.Failed(ModelError.Storage))
             }
         }
+    }
+
+    // An installation paused or replaced writes nothing: the session shown is no longer its own.
+    private suspend fun show(progress: InstallProgress) {
+        currentCoroutineContext().ensureActive()
+        current.update { it?.copy(progress = progress) }
     }
 
     private suspend fun installWithSpeed(model: ChatModel, resumed: List<ModelFile>?) {
@@ -79,7 +90,7 @@ class CoroutineModelInstaller(
 
         val files = resumed ?: ModelFiles.missing(storage, model, reranker)
 
-        counted.value = Counted(model.size, files)
+        counted = Counted(model.size, files)
 
         val speed = DownloadSpeedMeter(clock)
 
@@ -88,35 +99,34 @@ class CoroutineModelInstaller(
                 ?.let { it.copy(bytesPerSecond = speed.measure(it.doneBytes)) }
                 ?: progress
 
-            current.update { it?.copy(progress = measured) }
+            show(measured)
 
             if (progress == InstallProgress.Installed) {
                 activeModelStore.save(model.size)
-                counted.value = null
+                counted = null
                 current.value = null
             }
         }
     }
 
     override fun pause() {
-        job.value?.cancel()
+        job?.cancel()
         current.update { it?.copy(isPaused = true) }
     }
 
     override fun cancel() {
         val size = current.value?.size ?: return
 
-        val previous = job.value
+        val previous = job
         current.value = null
-        counted.value = null
+        counted = null
 
-        job.value = scope.launch {
+        job = scope.launch {
             previous?.cancelAndJoin()
 
             val model = catalogSource
                 .load()
-                .models
-                .firstOrNull { it.size == size }
+                .modelOf(size)
                 ?.file
 
             // Cancelled a moment after it finished: the model is the one in use now, and is not deleted under it.

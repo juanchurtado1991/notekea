@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.llm.domain.ModelSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

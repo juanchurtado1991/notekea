@@ -1,6 +1,6 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 
 /**
  * A chat model as Settings → AI model shows it: its [downloadBytes], whether it [isInstalled], whether it [fits]

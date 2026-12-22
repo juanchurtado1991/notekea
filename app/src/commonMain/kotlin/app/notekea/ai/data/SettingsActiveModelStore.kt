@@ -1,17 +1,12 @@
 package app.notekea.ai.data
 
 import app.notekea.ai.domain.ActiveModelStore
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.preferences.data.HeldSetting
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 
 /** [ActiveModelStore] on Multiplatform Settings: `models.active`, by the size's id, read once and then held. */
 class SettingsActiveModelStore(
@@ -26,7 +21,7 @@ class SettingsActiveModelStore(
 
     override fun observe(): Flow<ModelSize?> = held.observe().map { it.size }
 
-    override suspend fun save(size: ModelSize?) = held.save(Kept(size))
+    override suspend fun save(size: ModelSize?) = held.update { Kept(size) }
 
     private fun write(kept: Kept) {
         if (kept.size == null) {

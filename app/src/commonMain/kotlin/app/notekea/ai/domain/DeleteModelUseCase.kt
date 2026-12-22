@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.flow.first
 
 /**
@@ -14,10 +15,7 @@ class DeleteModelUseCase(
     suspend operator fun invoke(size: ModelSize, keepsInstalledReranker: Boolean = false) {
         val catalog = catalogSource.load()
 
-        catalog
-            .models
-            .firstOrNull { it.size == size }
-            ?.let { storage.delete(it.file) }
+        catalog.modelOf(size)?.let { storage.delete(it.file) }
 
         if (activeModelStore.observe().first() == size) activeModelStore.save(null)
 

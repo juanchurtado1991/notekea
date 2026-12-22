@@ -4,18 +4,14 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
-import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.FakeActiveModelStore
-import app.notekea.ai.domain.FakeHardwareProbe
-import app.notekea.ai.domain.FakeModelCatalogSource
 import app.notekea.ai.domain.FakeModelInstaller
 import app.notekea.ai.domain.FakeModelStorage
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
-import app.notekea.ai.domain.ModelSize
-import app.notekea.ai.domain.RecommendModelUseCase
 import app.notekea.core.appearance.domain.FakeAppearanceStore
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.clickText
@@ -23,10 +19,7 @@ import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConvent
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.texts
 import app.notekea.settings.presentation.SettingsDialog
-import app.notekea.settings.presentation.appearance.AppearanceViewModel
-import app.notekea.settings.presentation.help.SettingsHelpViewModel
 import app.notekea.settings.presentation.testSettingsViewModels
-import kotlinx.coroutines.flow.emptyFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -42,20 +35,7 @@ class ModelManagerScreenTest {
     private val activeModelStore = FakeActiveModelStore()
     private val installer = FakeModelInstaller()
 
-    private fun viewModel() = ModelManagerViewModel(
-        FakeModelCatalogSource(),
-        FakeHardwareProbe(),
-        storage,
-        activeModelStore,
-        installer,
-        RecommendModelUseCase(),
-        DeleteModelUseCase(
-            storage,
-            activeModelStore,
-            FakeModelCatalogSource()
-        ),
-        PreviewPlatformConventions.linux
-    )
+    private fun viewModel() = modelManagerViewModel(storage, activeModelStore, installer)
 
     private fun render(check: (ImageComposeScene) -> Unit) {
         val viewModel = viewModel()
