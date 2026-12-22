@@ -1,5 +1,6 @@
 package app.notekea.sync.data
 
+import app.notekea.core.domain.files.FileLimits
 import co.touchlab.kermit.Logger
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
@@ -7,20 +8,18 @@ import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
 
 /**
- * Files no Git host takes (GitHub refuses any over 100 MB): one is left out of the repository, in its own exclude file,
- * before it is committed; once committed, every push would be refused. It stays in the vault, only not synced, and
- * waits in [LeftOutNotice] for the person to be told.
+ * Files no Git host takes (GitHub refuses any over [FileLimits.MAX_SYNCED_BYTES]): one is left out of the repository,
+ * in its own exclude file, before it is committed; once committed, every push would be refused. It stays in the vault,
+ * only not synced, and waits in [LeftOutNotice] for the person to be told.
  */
 internal object LargeFiles {
-    const val MAX_BYTES = 100L * 1024 * 1024
-    private const val REMOTE_REFS = "refs/remotes/origin/"
     private val logger = Logger.withTag("Sync")
 
     /**
      * Leaves out of [git] the files among [changed], new or already in it, that are over [maxBytes]; their paths. One
      * the remote already holds that large stays: its host takes it, and leaving it out would delete it everywhere.
      */
-    fun leaveOut(git: Git, changed: Set<String>, maxBytes: Long = MAX_BYTES): List<String> {
+    fun leaveOut(git: Git, changed: Set<String>, maxBytes: Long = FileLimits.MAX_SYNCED_BYTES): List<String> {
         val workTree = git.repository.workTree
 
         val over = changed.filter {
@@ -67,7 +66,7 @@ internal object LargeFiles {
     private fun takenByRemote(git: Git, paths: List<String>, maxBytes: Long): Set<String> {
         val repository = git.repository
 
-        val tree = repository.resolve("$REMOTE_REFS${repository.branch}^{tree}") ?: return emptySet()
+        val tree = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}^{tree}") ?: return emptySet()
 
         return repository.newObjectReader().use { reader ->
             paths.filterTo(mutableSetOf()) { path ->

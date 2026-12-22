@@ -16,18 +16,19 @@ object ConflictCopies {
 
     /** The note [copy] is the conflict copy of, or null when it is not one. */
     fun noteOf(copy: RelativePath): RelativePath? {
-        val name = copy.name
-        val dot = name.lastIndexOf(char = '.').takeIf { it > 0 } ?: name.length
-        val stem = name.substring(0, dot)
+        val (stem, extension) = partsOf(copy.name)
         if (!stem.endsWith(CONFLICT)) return null
-        val original = stem.removeSuffix(suffix = CONFLICT) + name.substring(dot)
-        return copy.parent?.child(original) ?: RelativePath(original)
+        return copy.folder.child(stem.removeSuffix(CONFLICT) + extension)
     }
 
     private fun suffixed(path: RelativePath, suffix: String): RelativePath {
-        val name = path.name
-        val dot = name.lastIndexOf(char = '.').takeIf { it > 0 } ?: name.length
-        val renamed = name.substring(0, dot) + suffix + name.substring(dot)
-        return path.parent?.child(renamed) ?: RelativePath(renamed)
+        val (stem, extension) = partsOf(path.name)
+        return path.folder.child(stem + suffix + extension)
+    }
+
+    // A name and its extension with the dot; a name that only starts with a dot has none.
+    private fun partsOf(name: String): Pair<String, String> {
+        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+        return name.substring(0, dot) to name.substring(dot)
     }
 }

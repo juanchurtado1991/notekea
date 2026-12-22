@@ -1,10 +1,8 @@
 package app.notekea.sync.data
 
-import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.ConflictChoice
-import app.notekea.sync.domain.PullResult
 import app.notekea.sync.domain.SyncError
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
@@ -15,18 +13,15 @@ import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.UnknownHostException
-import java.nio.file.Files
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * Sync on real repositories: two vaults of one remote, a bare repository on disk (`file://`, no network), through
  * [JGitRepository] as the app uses it.
  */
 class JGitRepositoryTest : TwoComputers("notekea-sync") {
-    private fun sync(vault: File): Outcome<PullResult, SyncError> = runBlocking {
+    private fun sync(vault: File): Outcome<Unit, SyncError> = runBlocking {
         git.commitAll(vault.path, "change")
         val pulled = git.pull(vault.path, null)
         git.push(vault.path, null)
@@ -104,15 +99,15 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
         laptop.write("Ideas/Plan.md", "# Plan\n\nBuy seeds.\n")
 
         sync(laptop)
-        val pulled = sync(vault = desktop) as Outcome.Success
+        val pulled = sync(desktop)
 
         assertEquals(
-            listOf<Any?>("# Plan\n\nBuy seeds.\n", null, 1, emptyList<RelativePath>()),
+            listOf<Any?>("# Plan\n\nBuy seeds.\n", null, Outcome.Success(Unit), emptyList<RelativePath>()),
             listOf(
                 desktop.read("Ideas/Plan.md"),
                 desktop.read("Plan.md.notekea-tmp"),
-                pulled.value.changed,
-                pulled.value.conflicts
+                pulled,
+                runBlocking { git.conflicts(desktop.path) }
             )
         )
     }
@@ -134,7 +129,7 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
 
         desktop.write("Plan.md", "desktop\n")
 
-        val pulled = sync(vault = desktop) as Outcome.Success
+        val pulled = sync(desktop)
         val conflicts = runBlocking { git.conflicts(desktop.path) }
 
         val texts = listOf(
@@ -149,14 +144,14 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
 
         assertEquals(
             listOf<Any?>(
-                listOf(RelativePath("Plan.md")),
+                Outcome.Success(Unit),
                 listOf(RelativePath("Plan.md")),
                 listOf("laptop\n", "desktop\n", "only on the laptop\n"),
                 "desktop\n",
                 emptyList<RelativePath>()
             ),
             listOf(
-                pulled.value.conflicts,
+                pulled,
                 conflicts,
                 texts,
                 desktop.read("Plan (mine).md"),
