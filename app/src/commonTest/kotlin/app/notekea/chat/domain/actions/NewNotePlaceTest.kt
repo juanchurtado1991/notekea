@@ -168,4 +168,23 @@ class NewNotePlaceTest {
             listOf(placed[0].folder, placed[1].notes, placed[2].notes, placed[2].target)
         )
     }
+
+    @Test
+    fun `a new note placed elsewhere is followed where the plan renames and moves it`() {
+        val steps = listOf(
+            ActionStep(ActionKind.CREATE_NOTE, title = "Summary"),
+            ActionStep(ActionKind.RENAME, listOf(RelativePath("Summary.md")), title = "Report"),
+            ActionStep(ActionKind.ADD_TAG, listOf(RelativePath("Report.md")), tag = "work"),
+            ActionStep(ActionKind.MOVE, listOf(RelativePath("Report.md")), target = RelativePath("Archive")),
+            ActionStep(ActionKind.BOOKMARK, listOf(RelativePath("Archive/Report.md")))
+        )
+
+        assertEquals(
+            listOf("Recipes/Summary.md", "Recipes/Report.md", "Recipes/Report.md", "Archive/Report.md"),
+            NewNotePlace
+                .placed(steps, 0, RelativePath("Recipes"))
+                .drop(1)
+                .map { it.notes.single().value }
+        )
+    }
 }
