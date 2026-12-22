@@ -258,6 +258,15 @@ A1 to A13 and simplicity S1 to S10. Twenty-two review rounds; the editor's block
 base `a76cab840` did, checked by a fuzz of 66,000 notes, and where the base differs from CommonMark and GFM is a
 limit kept on purpose.
 
+### Redundancy in main 2026-12-21
+
+`refactor/redundancy`. Two reviews of the whole of main looked for what is written twice: about 150 findings, then a
+second pass over the result. One copy of each now: folder names and broken links for the chat, dates in ISO, words
+without accents, the file size limit, the guard of a SQL query, PNG and SHA-256, menus and popups of the design system,
+the packaging workflow (`package.yml`), and the fakes and steps of the tests. `ModelTier` joined `ModelSize`, and
+`ClipError` joined `PageProblem`. Where the copies disagreed the better rule stayed, for the bugs that hid in the other
+one see `CHANGELOG.md`. The reply language stopped being "Spanish or not": it is a locale.
+
 ### Answer quality
 
 `docs/history.md`, "Answer quality". What the chat's answers measured on the answer evaluation set (3.4), item by item
