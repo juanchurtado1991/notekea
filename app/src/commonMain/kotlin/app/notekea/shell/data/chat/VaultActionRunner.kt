@@ -110,7 +110,8 @@ class VaultActionRunner(
             finder,
             vaultPath,
             journal,
-            newNoteDefaults
+            newNoteDefaults,
+            reporter
         )
 
         // A plan is done whole or not at all: what it did before the step that failed, threw or was cancelled is

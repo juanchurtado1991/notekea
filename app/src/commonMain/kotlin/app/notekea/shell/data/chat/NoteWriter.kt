@@ -33,7 +33,8 @@ internal class NoteWriter(
     private val finder: VaultActionFinder,
     private val vaultPath: String,
     val journal: ActionJournal,
-    private val defaults: NewNoteDefaults
+    private val defaults: NewNoteDefaults,
+    private val reporter: ChatChangeReporter
 ) {
     suspend fun createNote(step: ActionStep): Outcome<Unit, ActionProblem> {
         val draft = step.content.firstOrNull()
@@ -326,7 +327,7 @@ internal class NoteWriter(
     )
 
     /** A write's result as the plan's: what was written kept for Undo, or why the note [name] was not. */
-    private fun recorded(
+    private suspend fun recorded(
         written: Outcome<NoteRewrite?, RewriteProblem>,
         name: String
     ): Outcome<Unit, ActionProblem> = when (written) {
@@ -348,13 +349,17 @@ internal class NoteWriter(
 
     /**
      * Keeps a change already written, so Undo writes it back unless the note changed again; one not written back is a
-     * failed Undo step, never counted as done.
+     * failed Undo step, never counted as done. The window is told both times.
      */
-    private fun record(rewrite: NoteRewrite) {
+    private suspend fun record(rewrite: NoteRewrite) {
         journal.changed += rewrite.path
 
         journal.undoSteps += { vault ->
-            applyLinkUpdates.ifUnchanged(vault, rewrite.reversed()) != null
+            val undone = applyLinkUpdates.ifUnchanged(vault, rewrite.reversed())
+            if (undone != null) reporter.rewritten(vault, rewrite.path)
+            undone != null
         }
+
+        reporter.rewritten(vaultPath, rewrite.path)
     }
 }
