@@ -17,6 +17,12 @@ sealed interface ChatVaultChange {
         val rewritten: List<RelativePath> = emptyList()
     ) : ChatVaultChange
 
+    /** The text of the note at [path] was written again, or taken back. */
+    data class Rewritten(
+        override val vaultPath: String,
+        val path: RelativePath
+    ) : ChatVaultChange
+
     data class Trashed(
         override val vaultPath: String,
         val path: RelativePath
