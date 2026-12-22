@@ -30,19 +30,7 @@ val bundleSampleVault = tasks
     .register<Sync>("bundleSampleVault") {
         from(rootProject.file("smoke-data/vaults/Sample Vault"))
         into(bundledSampleVault.map { it.dir("sample-vault") })
-
-        doLast {
-            val root = destinationDir
-
-            val files = root
-                .walkTopDown()
-                .filter { it.isFile }
-                .map { it.relativeTo(root).invariantSeparatorsPath }
-                .filter { it != "index.txt" }
-                .sorted()
-
-            root.resolve("index.txt").writeText(files.joinToString(separator = "\n", postfix = "\n"))
-        }
+        writeIndex()
     }
 private val appDescription = "Local-first notes, compatible with Obsidian vaults"
 private val appVendor = "Notekea"
@@ -164,17 +152,15 @@ tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().config
     workerMaxHeapSize.set("1024m")
 }
 
-tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.KtLintCheckTask>().configureEach {
-    dependsOn(tasks.matching { it.name.startsWith("ksp") })
-    if (name.contains("KotlinScripts")) {
-        enabled = false
-    }
-}
-
-tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.KtLintFormatTask>().configureEach {
-    dependsOn(tasks.matching { it.name.startsWith("ksp") })
-    if (name.contains("KotlinScripts")) {
-        enabled = false
+listOf(
+    org.jlleitschuh.gradle.ktlint.tasks.KtLintCheckTask::class,
+    org.jlleitschuh.gradle.ktlint.tasks.KtLintFormatTask::class
+).forEach { type ->
+    tasks.withType(type).configureEach {
+        dependsOn(tasks.matching { it.name.startsWith("ksp") })
+        if (name.contains("KotlinScripts")) {
+            enabled = false
+        }
     }
 }
 
@@ -208,19 +194,16 @@ compose.desktop {
             // Each installer adds Notekea to the system's launcher with the app's logo: the Start menu and the desktop
             // on Windows, Applications (and so Launchpad) on macOS, the applications menu on Linux.
             windows {
-                iconFile.set(project.file("packaging/icon.ico"))
                 menu = true
                 menuGroup = appPackageName
                 shortcut = true
                 upgradeUuid = windowsUpgradeUuid
             }
             macOS {
-                iconFile.set(project.file("packaging/icon.icns"))
                 bundleID = appBundleId
                 dockName = appPackageName
             }
             linux {
-                iconFile.set(project.file("packaging/icon.png"))
                 shortcut = true
                 // jpackage writes the menu group as the desktop entry's category, the menu folder Notekea shows in.
                 menuGroup = linuxAppCategory
@@ -246,27 +229,29 @@ tasks.withType<Test>().configureEach {
     systemProperty("user.language", "en")
     systemProperty("user.country", "US")
 }
-tasks.register<Test>("modelTest") {
-    description = "Runs the tests that load the bundled embedding model"
+
+/** Registers a task running only jvmTest's tests named by [pattern], with the bundled embedding model downloaded. */
+fun registerModelTest(name: String, pattern: String, configure: Test.() -> Unit) = tasks.register<Test>(name) {
     group = "verification"
     testClassesDirs = jvmTest.get().testClassesDirs
     classpath = jvmTest.get().classpath
     useJUnit()
-    filter { includeTestsMatching(modelTestPattern) }
+    filter { includeTestsMatching(pattern) }
     dependsOn(downloadEmbeddingModel)
     systemProperty(EmbeddingModel.TEST_PROPERTY, EmbeddingModel.file(project).asFile.absolutePath)
+    configure()
+}
+
+registerModelTest("modelTest", modelTestPattern) {
+    description = "Runs the tests that load the bundled embedding model"
 }
 
 // The tests that load a chat model and its reranker (named *ChatModelTest) need files of gigabytes the build does not
 // download: they run by hand, `./gradlew :app:chatModelTest -PchatModels=<folder>`, the folder holding the catalog's
 // files (docs/HANDOFF.md, M3). Never in check nor in the nightly build.
-tasks.register<Test>("chatModelTest") {
+// The answer evaluation (3.4) indexes the sample vaults with the bundled embedding model.
+registerModelTest("chatModelTest", chatModelTestPattern) {
     description = "Runs the tests that load a chat model, from the folder given as -PchatModels"
-    group = "verification"
-    testClassesDirs = jvmTest.get().testClassesDirs
-    classpath = jvmTest.get().classpath
-    useJUnit()
-    filter { includeTestsMatching(chatModelTestPattern) }
     systemProperty(chatModelsSystemProperty, providers.gradleProperty(chatModelsGradleProperty).getOrElse(""))
     systemProperty("notekea.chat.size", providers.gradleProperty("chatSize").getOrElse("compact"))
     systemProperty("notekea.chat.gpu", providers.gradleProperty("chatGpu").getOrElse("true"))
@@ -307,9 +292,6 @@ tasks.register<Test>("chatModelTest") {
     systemProperty("notekea.chat.replayOnly", isReplayOnly.toString())
     systemProperty("notekea.roleplay", providers.gradleProperty("rolePlay").getOrElse(""))
     systemProperty("notekea.stepmemory", providers.gradleProperty("stepMemory").getOrElse(""))
-    // The answer evaluation (3.4) indexes the sample vaults with the bundled embedding model.
-    dependsOn(downloadEmbeddingModel)
-    systemProperty(EmbeddingModel.TEST_PROPERTY, EmbeddingModel.file(project).asFile.absolutePath)
     maxHeapSize = "2g"
     outputs.upToDateWhen { false }
 }

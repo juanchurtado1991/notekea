@@ -58,14 +58,9 @@ object VideoPlayerNatives {
     }
 
     // The folder names ComposeMediaPlayer's jar uses for each system.
-    private fun platform(): String {
-        val os = System.getProperty("os.name").lowercase()
-        val isArm = System.getProperty("os.arch").let { "aarch64" in it || "arm" in it }
-
-        return when {
-            "win" in os -> if (isArm) "win32-arm64" else "win32-x86-64"
-            "mac" in os -> if (isArm) "darwin-aarch64" else "darwin-x86-64"
-            else -> if (isArm) "linux-aarch64" else "linux-x86-64"
-        }
+    private fun platform(): String = when {
+        BuildHost.isWindows -> if (BuildHost.isArm) "win32-arm64" else "win32-x86-64"
+        BuildHost.isMac -> if (BuildHost.isArm) "darwin-aarch64" else "darwin-x86-64"
+        else -> if (BuildHost.isArm) "linux-aarch64" else "linux-x86-64"
     }
 }
