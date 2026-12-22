@@ -258,6 +258,17 @@ A1 to A13 and simplicity S1 to S10. Twenty-two review rounds; the editor's block
 base `a76cab840` did, checked by a fuzz of 66,000 notes, and where the base differs from CommonMark and GFM is a
 limit kept on purpose.
 
+### Review of main 2026-12-22
+
+`fix/main-review-1222`. Six reviews of main by area, after the redundancy round, found 35 defects. Most came from two
+causes. One was a text held by something shorter lived than what it belonged to: a title in its composable, the
+editor's effects in a screen that was not showing, a queued rename that rebuilt the past from the tree as it was now, a
+new note's path copied in the steps that used it. The other was a check and its write with room for another write
+between them: notes, study cards, a sync's merge. The rest were single rules that were wrong: tags in a list of several
+lines read as none, unknown canvas members dropped by the codec, French told as Spanish by the words they share, a link
+judged by an index that never holds charts or new notes, sums done again inside a time. One old test changed: a note
+written between a sync's commit and its merge used to stop the pull, and is now kept beside the remote's.
+
 ### Redundancy in main 2026-12-21
 
 `refactor/redundancy`. Two reviews of the whole of main looked for what is written twice: about 150 findings, then a

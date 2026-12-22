@@ -221,6 +221,12 @@ Built in #142:
   two asked of the model instead of a list of words. Text no disk takes is kept aside and asked about before closing, and
   forgotten once saved. The web's search never carries a file dropped on the chat, and a page that states its
   publication date has no section but the pages under it, unless it was clipped as one before.
+- **What is typed is never lost on the way (2026-12-22, `fix/main-review-1222`):** a title or property not confirmed is
+  kept on closing or on opening another note; every write over a note's text is checked and written under one lock per
+  note; a sync commits what was saved while it downloaded before it merges; a canvas keeps the members Notekea does not
+  know. In the chat, a new note's changes follow it to another folder or leave the card with it, a document renamed
+  keeps its extension, and a pasted text split into notes keeps every part. A file or folder named after a title never
+  starts with a dot nor ends in one.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
