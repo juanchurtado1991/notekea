@@ -28,4 +28,25 @@ data class ChatAction(
     val chosen: List<ActionStep> get() = steps.filterIndexed { index, _ ->
         index !in left
     }
+
+    /**
+     * The step at [index] left out, or back: the steps that need a note it makes go out with it, and those that make a
+     * note it needs come back with it.
+     */
+    fun toggled(index: Int): ChatAction {
+        val isLeaving = index !in left
+
+        val along = generateSequence(setOf(index)) { found ->
+            val more = steps.indices.filter { step ->
+                found.any { if (isLeaving) isFor(step, it) else isFor(it, step) }
+            }
+
+            (found + more).takeIf { it.size > found.size }
+        }.last()
+
+        return copy(left = if (isLeaving) left + along else left - along)
+    }
+
+    // Whether the step at [index] needs a note the one at [maker] makes.
+    private fun isFor(index: Int, maker: Int): Boolean = steps[index].needed.any { it in steps[maker].made }
 }
