@@ -129,7 +129,7 @@ class CoroutineModelInstallerTest {
     // Review 2026-12-11: a disk error outside the download left the installation at 0 % for ever.
     @Test
     fun `a disk that cannot be written ends the installation failed`() = runTest(testDispatcher) {
-        storage.broken = okio.IOException("The models folder cannot be written.")
+        storage.isBroken = true
         installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
@@ -143,13 +143,13 @@ class CoroutineModelInstallerTest {
     fun `a disk error of an installation already replaced is not shown on the new one`() = runTest(testDispatcher) {
         val disk = Job()
         storage.diskWait = disk
-        storage.broken = okio.IOException("The models folder cannot be written.")
+        storage.isBroken = true
         installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
         val shown = mutableListOf<InstallProgress?>()
         backgroundScope.launch { installer.session.collect { shown += it?.progress } }
-        storage.broken = null
+        storage.isBroken = false
         installer.start(ModelCatalogs.medium)
         advanceUntilIdle()
         disk.complete()
