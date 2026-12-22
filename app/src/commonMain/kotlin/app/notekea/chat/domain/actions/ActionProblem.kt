@@ -45,6 +45,9 @@ sealed interface ActionProblem {
     /** A pasted text longer than the notes it can become ([words] in it). */
     data class TextTooLong(val words: Int) : ActionProblem
 
+    /** A part of a pasted text could not be made into notes: none is made, as they would not hold the whole text. */
+    data object NotesUnread : ActionProblem
+
     /** The model or the notes failed while the step's text was written. */
     data class Failed(val error: ChatError) : ActionProblem
 
