@@ -60,27 +60,62 @@ class ReplyLanguageTest {
 
     // Words Spanish shares with others ("la", "de", "en") were counted for Spanish alone.
     @Test
-    fun `words several languages share tell none of them`() {
+    fun `a text is in the language that has words of its own in it, whatever words it shares with others`() {
         assertEquals(
-            listOf("French", "French", "French", null, "Italian", "Portuguese", "Spanish", "Spanish"),
+            listOf("French", "French", "French", "French", "Italian", "Portuguese", "Portuguese", "Spanish"),
             listOf(
                 "Quelles sont les recettes de la semaine ?",
                 "Résume la réunion de lundi avec Paul de la banque",
                 "Combien de pages de la thèse restent ?",
-                "Welke recepten heb ik met kip en rijst en wat kost de maaltijd?",
+                "J'ai terminé le rapport de la semaine",
                 "quali sono le ricette della settimana",
                 "o que decidimos na reunião de segunda",
-                "que hay en la nota de Ana",
+                "cria uma nota com a lista de compras",
                 "crea una nota sobre Lisboa"
             ).map { SpokenLanguage.of(it) }
         )
     }
 
     @Test
-    fun `a short text made of words languages share is still told`() {
-        assertEquals(
-            listOf("Spanish", "Spanish", "Spanish"),
-            listOf("notas de Ana", "nota de la casa", "abre la nota").map { SpokenLanguage.of(it) }
+    fun `a text made only of words languages share is the first of them`() {
+        val texts = listOf(
+            "busca la receta de arepas",
+            "renombra la carpeta de compras",
+            "mover la receta de arepas a cocina",
+            "Resume este documento por favor",
+            "rename note Casa de la Playa",
+            "que hay en la nota de Ana",
+            "notas de Ana",
+            "nota de la casa",
+            "abre la nota",
+            "terminé Dune"
         )
+
+        assertEquals(texts.map { "Spanish" }, texts.map { SpokenLanguage.of(it) })
+    }
+
+    @Test
+    fun `a Spanish name in an English request leaves it in English`() {
+        assertEquals(
+            listOf("English", "English", "English"),
+            listOf(
+                "summarize my notes in Casa de la Playa",
+                "move note to Casa de Campo",
+                "notes about Casa de la Playa"
+            ).map { SpokenLanguage.of(it) }
+        )
+    }
+
+    @Test
+    fun `a few shared words among many others tell no language`() {
+        assertEquals(
+            null,
+            SpokenLanguage.of("Welke recepten heb ik met kip en rijst en wat kost de maaltijd?")
+        )
+    }
+
+    @Test
+    fun `the letters of an address tell no language`() {
+        assertEquals("Spanish", SpokenLanguage.of("recorta esta página para mis notas: https://x.com/docs/overview"))
     }
 }
