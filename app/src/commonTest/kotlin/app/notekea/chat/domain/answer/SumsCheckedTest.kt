@@ -68,4 +68,19 @@ class SumsCheckedTest {
 
         assertEquals("The budget is 4500 + 300 = 4800 dollars.", answer.text)
     }
+
+    @Test
+    fun `a time or a length of two units is no plain number to do again`() {
+        val right = listOf(
+            "Leave at 9:30 + 2 = 11:30.",
+            "1 h 30 + 45 = 2 h 15",
+            "45 + 30 = 1 h 15",
+            "10:00 - 1 = 9:00"
+        )
+
+        assertEquals(
+            right + "20 + 25 = 45 min",
+            (right + "20 + 25 = 50 min").map { SumsChecked.corrected(it) }
+        )
+    }
 }
