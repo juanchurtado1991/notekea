@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.tools.ToolCall
@@ -22,7 +21,6 @@ import app.notekea.core.notes.domain.RelativePath
 internal object ChangeChecks {
     private const val MOST_TASKS = 15
     private const val MOST_TRASHED = 10
-    private const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."
 
     // `{"value": 2}`, `{ "priority" : "high" }`: an object around the value a broken call wrote.
     private val OBJECT = Regex(
@@ -155,19 +153,14 @@ internal object ChangeChecks {
         ?.let { context.isTemplate(it) } == true
 
     /**
-     * A change the vault cannot take, told before the card: a new note where one exists, a task matching no open task
-     * of the note. [checked] is the step the plan's check found, [before] the steps before it.
+     * A change the vault cannot take, told before the card: a task matching no open task of the note. [checked] is
+     * the step the plan's check found, [before] the steps before it.
      */
     fun impossible(
         checked: ActionStep,
         before: List<ActionStep>,
-        context: ToolContext,
-        tool: String
+        context: ToolContext
     ): String? = when (checked.kind) {
-        ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES -> {
-            existing(checked, context, tool)
-        }
-
         ActionKind.COMPLETE_TASK -> {
             unmatched(checked, before, context)
         }
@@ -206,36 +199,6 @@ internal object ChangeChecks {
         return "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed: none is trashed, the " +
             "ones proposed before taken out too. Answer that the chat trashes a few notes at a time, and that " +
             "many are trashed by selecting them in the file list and pressing Delete."
-    }
-
-    // A new note where one is, or of the name of one the last answer wrote, changed or cited: "agenda: …" after a
-    // meeting note must not make a second "Meeting with Marta" at the root. Notes of one name in two
-    // folders are otherwise two notes, and a template is never the note its name stands for. A note written over its
-    // own source is [WrittenOverItself]'s to tell.
-    private fun existing(step: ActionStep, context: ToolContext, tool: String): String? {
-        val path = NoteFileName.pathIn(step.title, step.newNoteFolder)
-
-        val there = context.notes.firstOrNull { note ->
-            val file = note.file.path
-            val isSource = file in step.notes
-            val isHere = file.value.equals(path.value, true)
-            val isNamed = file.name.equals(path.name, true)
-
-            val isLast = file.bare() in context.lastNotes || file.nameWithoutExtension in context.lastNotes
-
-            val isTemplate = context.isTemplate(file)
-
-            !isSource && (
-                isHere || (
-                    isNamed &&
-                        isLast &&
-                        !isTemplate
-                )
-            )
-        } ?: return null
-
-        return "A note \"${nameOf(there.file.path)}\" is already there. To change it, use append, add_task " +
-            "or set_property on it; for a new note, call $tool with another title."
     }
 
     private fun unmatched(
@@ -294,7 +257,7 @@ internal object ChangeChecks {
             earlier.kind in ActionKind.ONE_NEW_FILE &&
                 step.kind in ActionKind.ONE_NEW_FILE &&
                 isWrittenOver &&
-                isSamePlace(earlier, step)
+                NotePlace.of(earlier).isSame(NotePlace.of(step))
 
         // A change naming no note is the open note's, never one inside another's list: "this note and Ideas" set
         // twice had the second take the first's place, and the open note was left out (the code review of 2026-12-11).
@@ -309,8 +272,8 @@ internal object ChangeChecks {
             isRewritten(earlier, step)
     }
 
-    // The notes [step] names, in its list or as its one note.
-    private fun namedOf(step: PlannedStep): Set<String> = (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
+    /** The notes [step] names, in its list or as its one note. */
+    fun namedOf(step: PlannedStep): Set<String> = (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
 
     // Text added to a note again, starting as it did: the same text written over, not appended once more. Or a note
     // written again whole once more: beside the first, it would find the note changed at Do it. The last takes its
@@ -361,23 +324,9 @@ internal object ChangeChecks {
         .filter { it.length >= REPEATED_LETTERS }
         .toSet()
 
-    // One note however it is written: with or without its folder or ".md", in any case ("Arepas de queso" and
-    // "Recipes/Arepas de queso.md").
-    fun isSameNote(one: String?, other: String?): Boolean {
-        val names = listOf(one, other).map {
-            it
-                ?.trim()
-                ?.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
-                ?.lowercase() ?: return false
-        }
-
-        val isFoldered = names.all {
-            '/' in it
-        }
-
-        val keys = if (isFoldered) names else names.map { it.substringAfterLast('/') }
-        return keys[0] == keys[1]
-    }
+    // One note however it is written, "Arepas de queso" and "Recipes/Arepas de queso.md"; one not named is none.
+    fun isSameNote(one: String?, other: String?): Boolean =
+        one != null && other != null && NotePlace.named(one).isSame(NotePlace.named(other))
 
     // The first line, or its label when it has one: "Basil care tips to prevent flowering: …" is one start, however
     // the line after it differs.
@@ -392,32 +341,6 @@ internal object ChangeChecks {
             .find(line)
             ?.groupValues
             ?.get(index = 1) ?: line
-    }
-
-    // The same title, in the same folder or with one of them naming none.
-    private fun isSamePlace(one: PlannedStep, other: PlannedStep): Boolean {
-        val isSameTitle = one[ActionField.TITLE].equals(
-            other[ActionField.TITLE],
-            true
-        )
-
-        val folders = listOf(one, other).mapNotNull { step ->
-            step[ActionField.FOLDER]?.trim('/')?.lowercase()
-        }
-
-        return isSameTitle && folders.distinct().size <= 1
-    }
-
-    /** An empty new note where the proposal writes one of that title already: it would take the written one's place. */
-    fun writtenAlready(step: PlannedStep, context: ToolContext): String? {
-        val title = step[ActionField.TITLE]
-
-        val isWritten = step.kind == ActionKind.CREATE_NOTE && context.work.changes.any { other ->
-            val isSame = other[ActionField.TITLE].equals(title, true)
-            other.kind == ActionKind.WRITE_FROM_NOTES && isSame
-        }
-
-        return if (isWritten) WRITTEN_ALREADY else null
     }
 
     private fun nameOf(path: RelativePath): String = path.bare()

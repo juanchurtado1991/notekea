@@ -50,23 +50,17 @@ internal object TemplateNote {
         val isFromPage = context.web.pagesRead.isNotEmpty()
         if (isFromPage) return null
 
-        val folder = step[ActionField.FOLDER]
+        val place = NotePlace.of(step)
 
         return context
             .work
             .changes
             .lastOrNull { other ->
-                val place = other[ActionField.FOLDER]
-                val isSameFolder = folder == null || folder.equals(place, true)
-
-                val isSameTitle = other[ActionField.TITLE].equals(
-                    step[ActionField.TITLE],
-                    true
-                )
+                val made = NotePlace.of(other)
 
                 other.kind == ActionKind.CREATE_NOTE &&
-                    isSameTitle &&
-                    isSameFolder
+                    made.name == place.name &&
+                    (place.folder == null || place.folder == made.folder)
             }?.get(field = ActionField.TEMPLATE)
     }
 

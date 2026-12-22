@@ -4,17 +4,17 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A change to the vault as a tool: it only adds a step of [kind] to the proposal on the card. A step the vault cannot
@@ -83,28 +83,29 @@ class ChangeTool(
         val refused = notAddedOf(
             call,
             step,
-            context.work.changes - listOfNotNull(earlier).toSet(),
             context,
-            words
+            words,
+            earlier
         )
 
-        if (refused != null) return ToolResult(refused)
+        if (refused != null) return toldOf(refused)
 
-        val again = ChangeAgain.heldOf(
+        // Held once for a question: notes the task may not mean, a word it does not write.
+        val held = AppendedAgain.heldOf(
             step,
             context,
             name,
             earlier
-        )
+        ) ?: MeantNotes.heldOf(step, context, name)
+            ?: UnwrittenWords.of(name, step, context)
 
-        if (again != null) return ToolResult(again)
-
-        val held = heldOf(step, context)
-
-        if (held != null) return ToolResult(held)
+        if (held != null) return toldOf(held)
 
         return added(step, called, earlier = earlier, context = context)
     }
+
+    // A refusal that sends the model to the person is marked so: the question it then asks is not held back.
+    private fun toldOf(said: String): ToolResult = ToolResult(said, isAsking = AskUserTool.NAME in said)
 
     // A chart drawn again keeps its new drawing, in the folder the first named when it names none: the drawing put
     // right in the task's folder never lands where the app puts charts.
@@ -140,13 +141,13 @@ class ChangeTool(
     private suspend fun notAddedOf(
         call: ToolCall,
         step: PlannedStep,
-        before: List<PlannedStep>,
         context: ToolContext,
-        words: NewNoteWords
+        words: NewNoteWords,
+        earlier: PlannedStep?
     ): String? {
         // Checked with the changes before it, so a note moved into a folder the turn creates is found there.
         val checked = checkPlan(
-            before + step,
+            context.work.changes - listOfNotNull(earlier).toSet() + step,
             context.notes,
             context.openNote,
             context.web.pagesRead,
@@ -178,35 +179,21 @@ class ChangeTool(
         ) ?: ChangeChecks.impossible(
             found.last(),
             found.dropLast(1),
-            context,
-            name
+            context
         )
 
-        return refused?.let { "$name: not added. $it" }
-    }
+        if (refused != null) return "$name: not added. $refused"
 
-    // A step held once for a question: several notes for one, a name notes share, a word the task does not write.
-    private fun heldOf(step: PlannedStep, context: ToolContext): String? {
-        val many = manyOf(step, context)
-
-        if (many != null) return many
-
-        val shared = sharedOf(step, context)
-
-        // A task its frame says means several ("tag both of my Goals 2027 notes") means each: nothing to ask.
-        val isSeveral = context.frame?.isSeveral == true
-
-        val isShared =
-            shared.isNotEmpty() &&
-                !isSeveral &&
-                context.work.warn("$name shared")
-
-        if (isShared) {
-            return "$name: not added yet. ${shared.joinToString(" ")} If the task does not " +
-                "say which, ask_user with them as the options; if it does, call $name again."
-        }
-
-        return UnwrittenWords.of(name, step, context)
+        return NewNoteCheck.heldOf(
+            step,
+            found.last(),
+            context,
+            name,
+            earlier
+        ) ?: ChangeMisuse
+            .emptyNote(context.task, step, words)
+            ?.takeIf { isFirstMisuse(context) }
+            ?.let { "$name: not added. $it" }
     }
 
     private fun added(
@@ -242,70 +229,6 @@ class ChangeTool(
         )
     }
 
-    // Several notes named where the task's frame says it means one, told once. A new note's notes are what it is
-    // written from, not what it changes: "the garden" may take two (the loop's fifth run asked which garden note for
-    // "a note Garden budget").
-    private fun manyOf(step: PlannedStep, context: ToolContext): String? {
-        val frame = context.frame?.takeIf { it.count == FrameCount.ONE } ?: return null
-
-        val isMany = FolderWhole.isSeveral(step, context)
-        val isWarned = isMany && context.work.warn(name)
-        if (!isWarned) return null
-
-        val one = frame
-            .words
-            ?.takeIf { it.isNotBlank() }
-            ?.let { "\"$it\", one" } ?: "one note"
-
-        val open = "If the task means one of them and does not say which, ask_user with them as the options; " +
-            "if it means them all, call $name again."
-
-        val next = frame.meant?.let {
-            "The task means ${it.bare()}: call " +
-                "$name again with only that note."
-        } ?: open
-
-        return "$name: not added yet. The task says $one, and this names ${step.notes.size} notes. $next"
-    }
-
-    // A note named by a name other notes share (Home/Budget 2026, Work/Budget 2026), its folder not in the task.
-    private fun sharedOf(step: PlannedStep, context: ToolContext): List<String> {
-        val frame = context.frame
-
-        return (step.notes + listOfNotNull(step[ActionField.NOTE])).mapNotNull { named ->
-            val name = RelativePath(named).nameWithoutExtension
-
-            val sharing = context.notes.filter {
-                it.file.path.nameWithoutExtension
-                    .equals(name, true)
-            }
-
-            val paths = sharing.map { it.file.path }
-
-            // The one the task's words tell apart, when it is the one called: "in the lab budget", Lab/Budget.
-            val told = NamedApart.of(context.task, sharing)?.file?.path
-
-            val isTold = told != null &&
-                told.bare().equals(
-                    named.removeSuffix(RelativePath.MARKDOWN_EXTENSION),
-                    true
-                )
-
-            // Said when the frame names one of them as meant; with no frame, nothing is held back for it.
-            val isSaid =
-                frame == null ||
-                    frame.notes.count { it in paths } == 1 ||
-                    isTold
-
-            if (paths.size < 2 || isSaid) {
-                null
-            } else {
-                "${paths.size} notes are named \"$name\": " +
-                    paths.joinToString { it.bare() } + "."
-            }
-        }
-    }
-
     // A folder no one named, beside the changes the proposal holds, is left out, not asked about: "ok save that"
     // makes the note and asks nothing of a folder of its title.
     private fun unaskedOf(step: PlannedStep, context: ToolContext): String? {
@@ -332,9 +255,7 @@ class ChangeTool(
                 words.template.isNotEmpty()
             )?.takeIf { kind == ActionKind.CREATE_NOTE }
 
-        val pasted = pastedTwiceOf(step, context)
-        val written = ChangeChecks.writtenAlready(step, context)
-        val refused = template ?: pasted ?: written ?: unaskedOf(step, context)
+        val refused = template ?: unaskedOf(step, context)
         if (refused != null) return refused
 
         val otherwise = AskedOtherwise.heldOf(step, context)
@@ -351,27 +272,11 @@ class ChangeTool(
         val isLoose = kind == ActionKind.APPEND_TEXT && embeds == false
         if (isLoose) return LOOSE_APPEND
 
-        val wrong = misuse(context.task, step)
-            ?: ChangeMisuse.emptyNote(context.task, step, words)
-
-        return wrong?.takeIf { context.work.warn("$name misuse") }
+        return misuse(context.task, step)?.takeIf { isFirstMisuse(context) }
     }
 
-    // The text the task gives ([PastedText]) is one note's, not a note of each of its lines, each holding all of
-    // them. Notes by topic are notes_from_text's.
-    private fun pastedTwiceOf(step: PlannedStep, context: ToolContext): String? {
-        val title = step[ActionField.TITLE]
-
-        val isAnother =
-            kind == ActionKind.CREATE_NOTE &&
-                PastedText.of(request = context.task) != null &&
-                context.work.changes.any { other ->
-                    val isSame = other[ActionField.TITLE].equals(title, true)
-                    other.kind == ActionKind.CREATE_NOTE && !isSame
-                }
-
-        return if (isAnother) PASTED_TWICE else null
-    }
+    // Whether a call another tool is for was not told yet: it is told once.
+    private fun isFirstMisuse(context: ToolContext): Boolean = context.work.told.add(Told.MISUSE, name)
 
     // A new note that takes the text the task gives ([PastedText]): appended again, it would be written twice.
     private fun pastedOf(context: ToolContext): String {
@@ -462,9 +367,6 @@ class ChangeTool(
 
         const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
         const val NAMED_NOTE = " The change is of the note named alone."
-        const val PASTED_TWICE =
-            "The text the task gives goes into one note, which the proposal holds already. Call propose; for " +
-                "notes by topic, notes_from_text."
         const val PASTED_NOTE = " It holds the text the task gives, under its title: add nothing more to it."
 
         // What a model writes in a field it leaves empty: the field is left out.
