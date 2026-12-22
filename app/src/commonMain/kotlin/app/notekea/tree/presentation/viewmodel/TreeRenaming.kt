@@ -48,6 +48,11 @@ internal class TreeRenaming(
     // Renames done on disk that a tree read before them does not show yet.
     private val pending = mutableListOf<Pair<RelativePath, RelativePath>>()
 
+    // The links to [LinkUpdate.from] still to be updated, or being so: [LinkUpdate.to] is where the entry is now, renamed again or not.
+    private class LinkUpdate(val from: RelativePath, var to: RelativePath)
+
+    private val linkUpdates = mutableListOf<LinkUpdate>()
+
     /**
      * [tree] with the renames it was read too early to show: a tree scanned a moment before a rename would put the
      * old name back until the next change. A rename is forgotten once a tree holds its new name, beside which the old
@@ -166,7 +171,10 @@ internal class TreeRenaming(
         pending.removeAll { it.first == to }
         pending += from to to
         bookmarks.change { it.renamed(from, to) }
-        return host.launch { updateLinks(from, to) }
+        linkUpdates.forEach { it.to = it.to.rebased(from, to) }
+        val update = LinkUpdate(from, to)
+        linkUpdates += update
+        return host.launch { updateLinks(update) }
     }
 
     /** Calls [then] once the links of the renames made so far are updated. */
@@ -184,12 +192,17 @@ internal class TreeRenaming(
         }
     }
 
-    /** Rewrites the links to [from] in the notes that had them, now that it is [to]; nothing when none link to it. */
-    private suspend fun updateLinks(from: RelativePath, to: RelativePath) {
+    /** Rewrites the links in the notes that had them to where [update]'s entry is; nothing when none link to it. */
+    private suspend fun updateLinks(update: LinkUpdate) {
         val result = updatingLinks.withLock {
             // The vault's notes are not known until its first scan ends.
             host.state.first { !it.isLoading }
-            linksUpdated(from, to)
+
+            try {
+                linksUpdated(update)
+            } finally {
+                linkUpdates -= update
+            }
         } ?: return
 
         logger.i {
@@ -202,13 +215,14 @@ internal class TreeRenaming(
     }
 
     /** A rename meanwhile may have moved a note from under the update, so the vault is gone through again. */
-    private suspend fun linksUpdated(from: RelativePath, to: RelativePath): LinkUpdateResult? {
+    private suspend fun linksUpdated(update: LinkUpdate): LinkUpdateResult? {
+        val from = update.from
         val updated = mutableListOf<RelativePath>()
         var skipped = emptyList<RelativePath>()
 
         do {
             val seen = renames
-
+            val to = update.to
             val tree = host.state.value.tree
 
             // The attachments too: a renamed folder of pictures takes the links into it along (A5).
