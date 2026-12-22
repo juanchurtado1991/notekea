@@ -42,4 +42,16 @@ class PastedNoteTest {
             (written as Outcome.Success).value.content.single()
         )
     }
+
+    @Test
+    fun `a pasted text is marked as the person's own`() = runTest {
+        val written = composeNotes(
+            ActionStep(ActionKind.CREATE_NOTE, title = "Install notes"),
+            TurnTask("make a note Install notes with this:\n$pasted"),
+            VAULT,
+            emptyList()
+        )
+
+        assertEquals(true, (written as Outcome.Success).value.isGiven)
+    }
 }

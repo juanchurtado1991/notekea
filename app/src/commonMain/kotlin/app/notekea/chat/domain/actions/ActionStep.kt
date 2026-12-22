@@ -29,7 +29,9 @@ data class ActionStep(
     val pages: List<ReadPage> = emptyList(),
     val content: List<NoteDraft> = emptyList(),
     // The figures a note written again no longer holds, shown on the card.
-    val dropped: List<String> = emptyList()
+    val dropped: List<String> = emptyList(),
+    // Whether [content] is the person's own text, dictated or pasted, and none of the model's.
+    val isGiven: Boolean = false
 ) {
     /**
      * The folder the note a new note's step writes goes to: the one asked for, else, written from notes, beside them

@@ -12,7 +12,9 @@ data class ProposedChange(
     val notes: List<RelativePath>,
     val start: String,
     val title: String?,
-    val property: String? = null
+    val property: String? = null,
+    val pages: List<String> = emptyList(),
+    val isGiven: Boolean = false
 ) {
     companion object {
         /** How much of a written text is kept: enough to know later what it was. */
