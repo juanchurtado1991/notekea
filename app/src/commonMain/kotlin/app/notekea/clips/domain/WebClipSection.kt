@@ -18,37 +18,15 @@ object WebClipSection {
     private const val SHARED_SHARE_DIVISOR = 5
     private val SITE_SUFFIX = Regex("\\s[-|–—]\\s[^-|–—]+$")
 
-    /**
-     * Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). The index and the folder of its
-     * pages are named [name], by default as [nameOf] names them.
-     */
-    fun notesOf(
-        done: SectionStep.Done,
-        today: String,
-        levels: Int = 1,
-        name: String = nameOf(done)
-    ): List<Pair<RelativePath, String>> = notesOfCleaned(
-        cleaned(done),
-        today,
-        levels,
-        name
-    )
-
-    /** The section's title, once [cleaned], as a file name: its index's and its folder's. */
-    fun nameOf(
-        done: SectionStep.Done
-    ): String = WebClipNote.nameOf(cleaned(done).main.title)
-
     /** Whether a section of [pages] pages, its index included, is enough to tell the site's repeated text apart. */
     fun isCleanable(pages: Int): Boolean = pages >= MIN_SHARED
 
     /**
-     * [done] without what every page repeats (the site's menu, read as text on some sites) and without the site's name
-     * after each title ("Axiom - traceloop").
+     * A section's [clips], its index first, without what every page repeats (the site's menu, read as text on some
+     * sites) and without the site's name after each title ("Axiom - traceloop").
      */
-    fun cleaned(done: SectionStep.Done): SectionStep.Done {
-        val clips = listOf(done.main) + done.pages
-        if (!isCleanable(clips.size)) return done
+    fun cleaned(clips: List<WebClip>): List<WebClip> {
+        if (!isCleanable(clips.size)) return clips
 
         val shared = clips
             .flatMap { it.article.paragraphs.distinct() }
@@ -59,27 +37,21 @@ object WebClipSection {
             }.keys
 
         val suffix = SITE_SUFFIX
-            .find(done.main.title)
+            .find(clips.first().title)
             ?.value
             ?.takeIf { suffix ->
-                done.pages.any { it.title.endsWith(suffix) }
-            }
+                clips.drop(1).any { it.title.endsWith(suffix) }
+            }.orEmpty()
 
-        fun WebClip.trimmed() = copy(
-            title = suffix?.let { title.removeSuffix(it) } ?: title,
-            article = article.copy(
-                paragraphs = withoutMenus(
-                    paragraphs = article.paragraphs.filterNot {
-                        it in shared
-                    }
-                ).ifEmpty { article.paragraphs }
+        return clips.map { clip ->
+            val article = clip.article
+            val own = withoutMenus(article.paragraphs.filterNot { it in shared })
+
+            clip.copy(
+                title = clip.title.removeSuffix(suffix),
+                article = article.copy(paragraphs = own.ifEmpty { article.paragraphs })
             )
-        )
-
-        return done.copy(
-            done.main.trimmed(),
-            done.pages.map { it.trimmed() }
-        )
+        }
     }
 
     // A run of many lines of a few words each is a menu read as text ("Community", "Support", "Start now", …).
@@ -108,11 +80,15 @@ object WebClipSection {
         end: Int
     ): Boolean = end < isShort.size && isShort[end] == isShort[start]
 
-    private fun notesOfCleaned(
+    /**
+     * Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). The index and the folder of its
+     * pages are named [name].
+     */
+    fun notesOf(
         done: SectionStep.Done,
         today: String,
-        levels: Int,
-        name: String
+        levels: Int = 1,
+        name: String = WebClipNote.nameOf(done.main.title)
     ): List<Pair<RelativePath, String>> {
         val folder = WebClipNote.FOLDER.child(name.lowercase())
         val taken = mutableSetOf<String>()

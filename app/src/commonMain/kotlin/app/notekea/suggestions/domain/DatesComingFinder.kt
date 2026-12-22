@@ -5,7 +5,6 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.templates.DailyNotes
 
 /**
  * Dates written in the person's notes that come after today and within a month: `2027-10-31`, or `31/10/2027` when
@@ -13,15 +12,13 @@ import app.notekea.core.notes.domain.templates.DailyNotes
  * tab has those), and one in code, a link or an address are left out. One suggestion a date of a note.
  */
 internal class DatesComingFinder {
-    private val dailyNotes = DailyNotes()
-
     fun of(look: VaultLook): List<Suggestion.DateComing> {
         val last = look.today.plusDays(MONTH_DAYS)
 
         return look
             .written
             .filter {
-                dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
+                look.dayOf(it.file.path) == null
             }.flatMap { note ->
                 val path = note.file.path
                 val body = look.texts[path]?.body.orEmpty()
@@ -65,7 +62,7 @@ internal class DatesComingFinder {
     }
 
     private fun datesIn(text: String): List<CalendarDate> {
-        val iso = ISO.findAll(input = text).mapNotNull { CalendarDate.ofIso(it.value) }
+        val iso = CalendarDate.ISO_DAY_ALONE.findAll(input = text).mapNotNull { CalendarDate.ofIso(it.value) }
         val slashed = SLASHED.findAll(input = text).mapNotNull { slashedDate(it) }
         return (iso + slashed).toList()
     }
@@ -100,7 +97,6 @@ internal class DatesComingFinder {
         const val MONTH_DAYS = 30L
         const val MONTHS = 12
         const val MOST_WORDS = 140
-        val ISO = Regex("(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
         val SLASHED = Regex("(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(\\d{4})(?![\\d/])")
     }
 }

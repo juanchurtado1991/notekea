@@ -1,5 +1,6 @@
 package app.notekea.clips.data
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.WebAddress
 import org.jsoup.nodes.Element
@@ -12,7 +13,7 @@ internal object HtmlInline {
 
     /** [text] on one line, its runs of spaces one space, no space before a point or a comma. */
     fun tidy(text: String): String = text
-        .replace(SPACES, replacement = " ")
+        .replace(StringPatterns.WHITESPACE, replacement = " ")
         .replace(SPACE_BEFORE_MARK, "$1")
         .trim()
 
@@ -82,12 +83,7 @@ internal object HtmlInline {
 
         if (isPlain) return text
 
-        val safe = address
-            .replace(oldValue = "(", newValue = "%28")
-            .replace(oldValue = ")", newValue = "%29")
-            .replace(" ", "%20")
-
-        return "[$text]($safe)"
+        return "[$text](${WebAddress.asLinkTarget(address)})"
     }
 
     // The spaces the element had around its words stay outside its marks: "a <b>b </b>c" is "a **b** c".
@@ -97,7 +93,6 @@ internal object HtmlInline {
         return before + marked + after
     }
 
-    private val SPACES = Regex("\\s+")
     private val SPACE_BEFORE_MARK = Regex(" ([.,;:!?)])")
     private val FOOTNOTE = Regex("\\[?[\\w ]{1,12}]?")
 }

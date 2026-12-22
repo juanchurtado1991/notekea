@@ -94,7 +94,7 @@ private fun RelatedRow(note: RelatedNote, actions: ConnectionActions) {
     ) {
         NotekeaPassageRow(
             path.nameWithoutExtension,
-            folderOf(path),
+            path.folder.value,
             note.snippet.text,
             note.snippet.keywords,
             looks.iconOf(path.value),

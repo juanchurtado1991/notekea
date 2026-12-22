@@ -4,14 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.clips.domain.UpdateStep
@@ -19,6 +16,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -41,21 +39,21 @@ private const val DIALOG_WIDTH_DP = 520
  * what it did, how many notes it updated, added and left as they were; Cancel stops it, what is written stays.
  */
 @Composable
-fun ClipUpdateDialog(state: ClipState, onIntent: (ClipIntent) -> Unit) {
-    if (!state.isUpdateShown) return
+fun ClipUpdateDialog(state: ClipUpdateState, onIntent: (ClipIntent) -> Unit) {
+    if (!state.isShown) return
     val dismiss = { onIntent(ClipIntent.OnUpdateDismiss) }
-    val done = state.update as? UpdateStep.Done
+    val done = state.step as? UpdateStep.Done
 
     NotekeaFormDialog(
         stringResource(Res.string.clip_update_title),
         dismiss,
         Modifier.width(DIALOG_WIDTH_DP.dp)
     ) {
-        val reading = state.update as? UpdateStep.Reading
+        val reading = state.step as? UpdateStep.Reading
 
         when {
             done != null -> Summary(done)
-            state.hasUpdateFailed -> Failure()
+            state.hasFailed -> Failure()
             else -> Progress(reading)
         }
 
@@ -63,7 +61,7 @@ fun ClipUpdateDialog(state: ClipState, onIntent: (ClipIntent) -> Unit) {
             Modifier.fillMaxWidth(),
             Arrangement.End
         ) {
-            val isOver = done != null || state.hasUpdateFailed
+            val isOver = done != null || state.hasFailed
             val close = if (isOver) Res.string.clip_update_close else Res.string.clip_cancel
             val style = if (isOver) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.TEXT
             NotekeaButton(stringResource(close), dismiss, style = style)
@@ -84,12 +82,10 @@ private fun Progress(reading: UpdateStep.Reading?) {
         )
     }
 
-    Text(
+    NotekeaMutedText(
         text,
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis
+        maxLines = 2
     )
 
     val fraction = reading?.let {
@@ -130,11 +126,7 @@ private fun Summary(done: UpdateStep.Done) {
     Text(text, style = MaterialTheme.typography.bodyMedium)
 
     if (done.failed > 0) {
-        Text(
-            stringResource(Res.string.clip_update_failed, done.failed),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        NotekeaMutedText(stringResource(Res.string.clip_update_failed, done.failed))
     }
 }
 
@@ -144,25 +136,25 @@ private fun ClipUpdateDialogPreview() {
     NotekeaPreviewThemes {
         Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
             ClipUpdateDialog(
-                ClipState(
-                    isUpdateShown = true,
-                    update = UpdateStep.Reading(
+                ClipUpdateState(
+                    UpdateStep.Reading(
                         11,
                         45,
                         "https://developer.android.com/develop/ui/compose/layouts"
-                    )
+                    ),
+                    true
                 ),
                 {}
             )
 
             ClipUpdateDialog(
-                ClipState(
-                    isUpdateShown = true,
-                    update = UpdateStep.Done(
+                ClipUpdateState(
+                    UpdateStep.Done(
                         listOf(RelativePath("Web sources/Docs.md")),
                         unchanged = 27,
                         failed = 1
-                    )
+                    ),
+                    true
                 ),
                 {}
             )

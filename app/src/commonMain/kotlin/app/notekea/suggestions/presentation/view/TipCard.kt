@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -53,11 +54,7 @@ internal fun TipCard(
             )
         }
 
-        Text(
-            stringResource(bodyOf(tip)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        NotekeaMutedText(stringResource(bodyOf(tip)))
 
         Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             if (tip.tryIt != null) {

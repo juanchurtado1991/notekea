@@ -6,8 +6,8 @@ import app.notekea.charts.domain.ChartEdge
 import app.notekea.charts.domain.ChartNode
 import app.notekea.charts.domain.ChartNodeKind
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.data.jsonOrNull
 import com.ghost.serialization.Ghost
-import com.ghost.serialization.exception.GhostJsonException
 
 /**
  * [ChartCodec] over Ghost: a node of another kind than text keeps its file, address or label as it was, and so does one
@@ -17,11 +17,7 @@ class GhostChartCodec : ChartCodec {
     override fun read(json: String): Chart? {
         if (json.isBlank()) return Chart.EMPTY
 
-        val canvas = try {
-            Ghost.deserialize<CanvasDto>(json.encodeToByteArray())
-        } catch (_: GhostJsonException) {
-            return null
-        }
+        val canvas = jsonOrNull { Ghost.deserialize<CanvasDto>(json.encodeToByteArray()) } ?: return null
 
         return Chart(
             canvas.nodes.map { nodeOf(it) },

@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal class UpdatedSection(
     private val section: SourceSection,
-    private val tools: UpdateWebSourcesUseCase,
+    private val notes: WebSourceNotes,
     private val vaultPath: String,
     private val today: String
 ) {
@@ -19,7 +19,7 @@ internal class UpdatedSection(
     suspend fun run(onPage: suspend (url: String) -> Unit): UpdateStep.Done {
         val clips = section.notes.associateWith { note ->
             onPage(note.source)
-            tools.clipOf(note.source)
+            notes.clipOf(note.source)
         }
 
         val fresh = newPages(
@@ -34,7 +34,7 @@ internal class UpdatedSection(
         val isUncleanable = WebClipSection.isCleanable(section.notes.size) &&
             !WebClipSection.isCleanable(read.size)
 
-        val cleaned = cleaned(read)
+        val cleaned = WebClipSection.cleaned(read).associateBy { it.url }
         var result = UpdateStep.Done()
 
         clips.forEach { (note, clip) ->
@@ -69,7 +69,7 @@ internal class UpdatedSection(
     suspend fun add(urls: List<String>, onPage: suspend (url: String) -> Unit): List<RelativePath> {
         val clips = urls.mapNotNull { url ->
             onPage(url)
-            tools.clipOf(url)
+            notes.clipOf(url)
         }
 
         return added(clips)
@@ -80,7 +80,7 @@ internal class UpdatedSection(
     private suspend fun rewritten(note: SourceNote, article: String?): Boolean? {
         article ?: return null
 
-        val latest = tools.read(vaultPath, note.path) ?: return null
+        val latest = notes.read(vaultPath, note.path) ?: return null
 
         val isGone = WebSourceNote.looksGone(latest, article)
 
@@ -90,7 +90,7 @@ internal class UpdatedSection(
 
         if (isSame) return false
 
-        val isWritten = tools.write(
+        val isWritten = notes.write(
             vaultPath,
             note.path,
             WebSourceNote.updated(latest, article, today)
@@ -118,7 +118,7 @@ internal class UpdatedSection(
             .map { PageAddress.keyOf(it) }
             .toMutableSet()
 
-        val linked = tools
+        val linked = notes
             .pagesOf(
                 url = index.source,
                 levels = WebSourceNote.levelsOf(index.text)
@@ -128,28 +128,13 @@ internal class UpdatedSection(
 
         return linked.mapNotNull { url ->
             onPage(url)
-            val clip = tools.clipOf(url) ?: return@mapNotNull null
+            val clip = notes.clipOf(url) ?: return@mapNotNull null
 
             // Where the link ended, once followed: a page a note already has, or one two links led to.
             val isNew = known.add(PageAddress.keyOf(clip.url))
             known += PageAddress.keyOf(url)
             clip.takeIf { isNew }
         }
-    }
-
-    // The clips by their address, without the site's menus and name, when they are a section and not a page alone.
-    private fun cleaned(clips: List<WebClip>): Map<String, WebClip> {
-        val main = clips.firstOrNull() ?: return emptyMap()
-
-        val done = WebClipSection.cleaned(
-            SectionStep.Done(
-                main,
-                clips.drop(1),
-                emptyList()
-            )
-        )
-
-        return (listOf(done.main) + done.pages).associateBy { it.url }
     }
 
     // Each new page as a note under a name no note of the folder has, the person's own included, then in the index.
@@ -173,7 +158,7 @@ internal class UpdatedSection(
             val name = WebClipSection.uniqueName(wanted, taken)
             val path = section.folder.child("$name${RelativePath.MARKDOWN_EXTENSION}")
 
-            val isWritten = tools.create(
+            val isWritten = notes.create(
                 vaultPath,
                 path,
                 WebClipNote.textOf(clip, today)
@@ -184,12 +169,12 @@ internal class UpdatedSection(
 
         val links = written.map { (_, name) -> "${section.folder.name}/$name|$name" }
 
-        val latest = tools.read(
+        val latest = notes.read(
             vaultPath,
             index.path
         ) ?: return written.map { it.first }
 
-        tools.write(
+        notes.write(
             vaultPath,
             index.path,
             WebSourceNote.withPages(latest, links)

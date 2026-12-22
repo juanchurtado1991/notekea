@@ -1,8 +1,7 @@
 package app.notekea.suggestions.presentation
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.FakeClock
-import app.notekea.core.domain.time.FakeLocalCalendar
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
@@ -21,7 +20,6 @@ import app.notekea.suggestions.domain.FactCheck
 import app.notekea.suggestions.domain.FactLines
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.FolderChoice
-import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.ModelLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarks
@@ -30,13 +28,13 @@ import app.notekea.suggestions.domain.Tip
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Instant
 
 /** The Suggestions tab: what is found, hidden for good or a week, a dot for news, tips learnt by use. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,6 +42,7 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()
     private val marksStore = InMemoryMarks()
     private val preferences = FakeSuggestionPreferencesStore()
+    private val days = MutableStateFlow(CalendarDate(2026, 12, 5))
     private val steps = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
     private val viewModel by lazy {
@@ -58,12 +57,9 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
                 ApplyLinkUpdatesUseCase(contents),
                 TodayNote { null }
             ),
-            LinkMentionsUseCase(
-                LinkMentionUseCase(
-                    contents,
-                    ApplyLinkUpdatesUseCase(contents)
-                ),
-                contents
+            LinkMentionUseCase(
+                contents,
+                ApplyLinkUpdatesUseCase(contents)
             ),
             ModelLooks(
                 FactLines(JetBrainsMarkdownLinkFinder()),
@@ -75,8 +71,7 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
             preferences,
             NoteTextCache(contents),
             FakeVaultSettingsReader(),
-            FakeClock(NOW),
-            FakeLocalCalendar(),
+            days,
             FakeAppDispatchers(testDispatcher),
             steps
         )
@@ -156,6 +151,18 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `a new day brings back what was snoozed until it, with no other change`() = runTest(testDispatcher) {
+        vaultOf("Arepas.md" to "Serve with [[Hogao]]")
+        viewModel.onIntent(SuggestionsIntent.OnSnooze(LINK))
+        advanceUntilIdle()
+        val snoozed = ids()
+        days.value = days.value.plusDays(7)
+        advanceUntilIdle()
+
+        assertEquals(listOf(emptyList(), listOf(LINK)), listOf(snoozed, ids()))
+    }
+
     private class InMemoryMarks : SuggestionMarksStore {
         var marks = SuggestionMarks()
 
@@ -167,8 +174,6 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     }
 
     private companion object {
-        // 2026-12-05, noon.
-        val NOW = Instant.parse("2026-12-05T12:00:00Z")
         const val LINK = "link|Arepas.md|hogao"
         const val PEPPER = "link|Arepas.md|ají"
     }

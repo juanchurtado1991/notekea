@@ -1,13 +1,12 @@
 package app.notekea.suggestions.domain
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
-import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.mentions.MentionFinder
-import app.notekea.core.notes.domain.templates.DailyNotes
 
 /**
  * Notes that write another's name without linking it, one suggestion a note with the notes it names. Only a name
@@ -18,22 +17,15 @@ class MentionsFinder(
     private val linkFinder: LinkFinder,
     private val mentionFinder: MentionFinder
 ) {
-    private val dailyNotes = DailyNotes()
-
     fun of(look: VaultLook): List<Suggestion.Mentions> {
         val names = namesOf(look)
-
-        val resolver = LinkResolver(
-            look.notes.map { it.file.path },
-            look.attachments
-        )
 
         return look.written.mapNotNull { note ->
             val path = note.file.path
             val body = look.texts[path]?.body ?: return@mapNotNull null
 
             val linked = linkFinder.find(markdown = body).mapNotNull {
-                resolver.closest(it, path)
+                look.resolver.closest(it, path)
             }
 
             val candidates = candidatesOf(
@@ -65,7 +57,7 @@ class MentionsFinder(
     private fun namesOf(look: VaultLook): Map<String, Pair<RelativePath, String>> = look
         .written
         .filter {
-            dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
+            look.dayOf(it.file.path) == null
         }.flatMap { note ->
             namesOf(note = note).map {
                 keyOf(name = it) to (note.file.path to it)
@@ -85,7 +77,7 @@ class MentionsFinder(
             .filter { isDistinct(it) }
 
     private fun isDistinct(name: String): Boolean {
-        val words = name.split(WHITESPACE).filter { it.isNotEmpty() }
+        val words = name.split(StringPatterns.WHITESPACE).filter { it.isNotEmpty() }
 
         val isOneCapitalized =
             words.size == 1 &&
@@ -176,7 +168,6 @@ class MentionsFinder(
         const val LEAST_LETTERS = 4
         const val MOST_WORDS = 5
         const val SENTENCE_ENDS = ".!?:\n"
-        val WHITESPACE = Regex("\\s+")
         val WORD = Regex("[\\p{L}\\p{N}'’-]+")
     }
 }

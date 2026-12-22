@@ -4,7 +4,6 @@ import app.notekea.core.notes.domain.FuzzyMatcher
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
  * The notes the quick switcher lists for `query`, best first: matched by name, alias or frontmatter title
@@ -58,7 +57,7 @@ class SearchNotesUseCase(
             }
 
             if (RelativePath.SEPARATOR in query) {
-                val path = LinkResolver.withoutMarkdownExtension(note.file.path.value)
+                val path = RelativePath.withoutMarkdownExtension(note.file.path.value)
 
                 add(
                     Candidate(NoteMatchField.PATH, path, 0)

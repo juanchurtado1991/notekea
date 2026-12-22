@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +16,7 @@ class SectionSourcesTest {
                 FetchedPage(url, it)
             )
         }
-            ?: Outcome.Failure(ClipError.Refused(404))
+            ?: Outcome.Failure(PageProblem.REFUSED)
     }
 
     @Test
@@ -29,7 +30,7 @@ class SectionSourcesTest {
                 "<urlset><url><loc>https://x.com/docs/integrations/other</loc></url></urlset>"
         )
 
-        val found = FindSectionUseCase(fetcher = fetcher(pages))("https://x.com/docs/integrations/introduction")
+        val found = findSectionWith(fetcher(pages))("https://x.com/docs/integrations/introduction")
 
         assertEquals(
             listOf("https://x.com/docs/integrations/axiom.md"),
@@ -43,8 +44,8 @@ class SectionSourcesTest {
 
         val html = "<a href=/develop/ui>UI</a> <a href=/develop/xr>XR</a> <a href=/studio>Studio</a>"
 
-        val fromSitemap = FindSectionUseCase(
-            fetcher = fetcher(
+        val fromSitemap = findSectionWith(
+            fetcher(
                 mapOf(
                     page to html,
                     "https://x.com/sitemap.xml" to "<urlset><url><loc>https://x.com/develop/ui</loc></url></urlset>"
@@ -53,7 +54,7 @@ class SectionSourcesTest {
         )(url = page) as Outcome.Success
 
         val alone = fetcher(mapOf(page to html))
-        val fromLinks = FindSectionUseCase(fetcher = alone)(url = page) as Outcome.Success
+        val fromLinks = findSectionWith(alone)(url = page) as Outcome.Success
 
         assertEquals(
             listOf(

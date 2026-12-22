@@ -22,6 +22,10 @@ data class SearchIndexState(
     val isNoticeDismissed: Boolean = false,
     val isDetailsOpen: Boolean = false
 ) {
+    /** Whether the index can be searched: a run has ended and none is under way. */
+    val isReady: Boolean
+        get() = !isRunning && readyNotes != null
+
     /** Whether the first run's notice shows: a first run large enough to take a while, not dismissed. */
     val showsNotice: Boolean
         get() =

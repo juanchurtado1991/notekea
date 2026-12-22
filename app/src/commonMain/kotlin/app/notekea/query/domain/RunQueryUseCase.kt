@@ -2,7 +2,6 @@ package app.notekea.query.domain
 
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 // Property names ignore case too: `Status` and `status` are one property, as the catalog shows them.
@@ -23,10 +22,7 @@ class RunQueryUseCase {
         val columns = query.shownColumns
 
         val rows = sorted(notes = found, sort = query.sort).map { note ->
-            QueryRow(
-                note.file.path,
-                columns.map { propertyOf(note, it) }
-            )
+            rowOf(note, columns)
         }
 
         val known = notes.flatMapTo(HashSet()) { note ->
@@ -43,8 +39,24 @@ class RunQueryUseCase {
         )
     }
 
+    /** [result], its rows as they are, showing [columns] of [notes]: a query's columns changed, its notes not. */
+    fun withColumns(
+        result: QueryResult,
+        columns: List<String>,
+        notes: Collection<NoteEntry>
+    ): QueryResult {
+        val byPath = notes.associateBy { it.file.path }
+        val rows = result.rows.mapNotNull { row -> byPath[row.path]?.let { rowOf(it, columns) } }
+        return result.copy(rows = rows, columns = columns)
+    }
+
+    private fun rowOf(note: NoteEntry, columns: List<String>): QueryRow = QueryRow(
+        note.file.path,
+        columns.map { note.metadata.propertyNamed(it) }
+    )
+
     private fun passes(note: NoteEntry, filter: QueryFilter): Boolean {
-        val value = propertyOf(note, filter.property)?.value
+        val value = note.metadata.propertyNamed(filter.property)?.value
 
         return when (filter.condition) {
             QueryCondition.IN_FOLDER -> {
@@ -83,14 +95,6 @@ class RunQueryUseCase {
         }
     }
 
-    /** The note's property named [name], whatever its case. */
-    private fun propertyOf(
-        note: NoteEntry,
-        name: String
-    ): NoteProperty? = note.metadata.properties.firstOrNull {
-        it.key.equals(name, true)
-    }
-
     // A hand-written "books" means the folder Books, but only at a folder's end: "Book" is not "Books/".
     private fun isInFolder(
         note: NoteEntry,
@@ -104,7 +108,7 @@ class RunQueryUseCase {
         value: PropertyValue,
         other: String
     ): Boolean = values.compare(value = value, other = other) == 0 ||
-        values.textsOf(value = value).any {
+        value.texts.any {
             it.equals(
                 other.trim(),
                 true
@@ -114,7 +118,7 @@ class RunQueryUseCase {
     private fun contains(
         value: PropertyValue,
         other: String
-    ): Boolean = values.textsOf(value = value).any {
+    ): Boolean = value.texts.any {
         it.contains(
             other.trim(),
             true
@@ -135,7 +139,7 @@ class RunQueryUseCase {
         if (sort == null) return notes.sortedWith(byName)
 
         val keyed = notes.map { note ->
-            note to propertyOf(note, sort.property)?.value
+            note to note.metadata.propertyNamed(sort.property)?.value
         }
 
         val (shown, missing) = keyed.partition {
@@ -173,13 +177,9 @@ class RunQueryUseCase {
         else -> 2
     }
 
-    private fun writtenOf(value: PropertyValue): String = values
-        .textsOf(
-            value = value
-        ).joinToString(LIST_SEPARATOR)
+    private fun writtenOf(value: PropertyValue): String = value.texts.joinToString()
 
     private companion object {
         const val FOLDER_MARK = '/'
-        const val LIST_SEPARATOR = ", "
     }
 }

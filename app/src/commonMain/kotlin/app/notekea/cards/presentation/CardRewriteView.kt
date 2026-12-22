@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.cards.domain.ProposedCard
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
@@ -47,7 +48,7 @@ internal fun CardRewrite(
         }
 
         isRewriting -> {
-            Said(stringResource(Res.string.study_rewriting))
+            NotekeaMutedText(stringResource(Res.string.study_rewriting))
         }
 
         else -> {
@@ -62,11 +63,9 @@ internal fun CardRewrite(
                     Res.string.study_struggling
                 }
 
-                Text(
+                NotekeaMutedText(
                     stringResource(said),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Modifier.weight(1f)
                 )
 
                 if (!isRewriteFailed) {
@@ -107,15 +106,6 @@ private fun Proposal(rewrite: ProposedCard, onUse: () -> Unit, onKeep: () -> Uni
             )
         }
     }
-}
-
-@Composable
-private fun Said(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 @Preview

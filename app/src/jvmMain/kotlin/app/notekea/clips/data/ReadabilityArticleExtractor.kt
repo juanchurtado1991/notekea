@@ -3,10 +3,10 @@ package app.notekea.clips.data
 import app.notekea.clips.domain.Article
 import app.notekea.clips.domain.ArticleBlocks
 import app.notekea.clips.domain.ArticleExtractor
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.web.domain.PageProblem
 import net.dankito.readability4j.Readability4J
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
@@ -17,7 +17,7 @@ import org.jsoup.nodes.Element
  * ([PageDescription]), and one with neither is not one.
  */
 class ReadabilityArticleExtractor : ArticleExtractor {
-    override fun extract(page: FetchedPage): Outcome<Article, ClipError> {
+    override fun extract(page: FetchedPage): Outcome<Article, PageProblem> {
         val document = Jsoup.parse(page.html, page.url)
         StreamedParts.place(document)
 
@@ -52,7 +52,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
 
         // No article: what the page says of itself, an app or a home page; its few words are menus.
         val paragraphs = if (words < least) PageDescription.of(document) else found
-        if (paragraphs.isEmpty()) return Outcome.Failure(ClipError.NotArticle)
+        if (paragraphs.isEmpty()) return Outcome.Failure(PageProblem.NOT_ARTICLE)
 
         val title = parsed
             ?.title

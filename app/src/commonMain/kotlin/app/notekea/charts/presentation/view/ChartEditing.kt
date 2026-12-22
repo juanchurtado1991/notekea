@@ -13,6 +13,8 @@ import app.notekea.charts.domain.ChartGeometry
 import app.notekea.charts.domain.ChartNode
 import app.notekea.charts.domain.ChartNodeKind
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.domain.Point
+import app.notekea.core.domain.toggled
 
 /**
  * What the editor of one chart holds while it shows, none of it saved: where the canvas is ([view]), the boxes and
@@ -73,7 +75,7 @@ internal class ChartEditing(private val chart: () -> Chart) {
 
         chosen = when {
             id == null -> if (isAdding) chosen else emptySet()
-            isAdding -> if (id in chosen) chosen - id else chosen + id
+            isAdding -> chosen.toggled(id)
             id in chosen -> chosen
             else -> setOf(id)
         }
@@ -129,7 +131,7 @@ internal class ChartEditing(private val chart: () -> Chart) {
     }
 
     /** The middle of the canvas as it shows in [size], where a new box goes. */
-    fun middleOf(size: Size): ChartGeometry.Point? = view?.canvasOf(
+    fun middleOf(size: Size): Point? = view?.canvasOf(
         Offset(
             size.width / 2,
             size.height / 2

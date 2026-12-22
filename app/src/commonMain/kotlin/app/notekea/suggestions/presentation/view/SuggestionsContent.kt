@@ -14,14 +14,13 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
@@ -175,11 +174,9 @@ private fun LazyGridScope.tips(learnt: Int, onIntent: (SuggestionsIntent) -> Uni
                 Res.string.suggestions_tips_tomorrow
             }
 
-            Text(
+            NotekeaMutedText(
                 stringResource(words),
-                Modifier.padding(NotekeaDimensions.SpacingS),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                Modifier.padding(NotekeaDimensions.SpacingS)
             )
         }
     }

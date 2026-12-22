@@ -1,7 +1,7 @@
 package app.notekea.search.data
 
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.notes.data.isDatabaseFailure
+import app.notekea.core.notes.data.guarded
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.db.NotekeaDatabase
@@ -26,7 +26,7 @@ class SqlDelightIndexStateStore(
     override suspend fun read(vaultPath: String): List<IndexedNote> = withContext(
         dispatchers.io
     ) {
-        guarded(emptyList()) {
+        guarded(logger, FAILED_MESSAGE, emptyList()) {
             queries
                 .selectStates(vault = vaultPath)
                 .executeAsList()
@@ -51,7 +51,7 @@ class SqlDelightIndexStateStore(
         vaultPath: String,
         note: IndexedNote
     ) = withContext(dispatchers.io) {
-        guarded<Unit>(Unit) {
+        guarded<Unit>(logger, FAILED_MESSAGE, Unit) {
             queries.upsertState(
                 vaultPath,
                 note.file.path.value,
@@ -68,22 +68,14 @@ class SqlDelightIndexStateStore(
         vaultPath: String,
         path: RelativePath
     ) = withContext(dispatchers.io) {
-        guarded<Unit>(Unit) { queries.deleteState(vaultPath, path.value) }
+        guarded<Unit>(logger, FAILED_MESSAGE, Unit) { queries.deleteState(vaultPath, path.value) }
     }
 
     override suspend fun clear(vaultPath: String): Boolean = withContext(dispatchers.io) {
-        guarded(false) {
+        guarded(logger, FAILED_MESSAGE, false) {
             queries.deleteVault(vaultPath)
             true
         }
-    }
-
-    private fun <T> guarded(fallback: T, block: () -> T): T = try {
-        block()
-    } catch (exception: Exception) {
-        if (!isDatabaseFailure(exception)) throw exception
-        logger.w(exception) { FAILED_MESSAGE }
-        fallback
     }
 
     companion object {

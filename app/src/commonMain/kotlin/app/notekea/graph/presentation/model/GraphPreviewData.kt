@@ -1,6 +1,7 @@
 package app.notekea.graph.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.graph.domain.GraphEdge
 
 internal object GraphPreviewData {
     private const val RADIUS = 11f
@@ -47,9 +48,9 @@ internal object GraphPreviewData {
             )
         ),
         lines = listOf(
-            GraphLine(AREPAS, MENU, false),
-            GraphLine(AREPAS, TASKS, false),
-            GraphLine(AREPAS, GARDEN, true)
+            GraphEdge(AREPAS, MENU, false),
+            GraphEdge(AREPAS, TASKS, false),
+            GraphEdge(AREPAS, GARDEN, true)
         ),
         preview = GraphPreview(
             MENU,

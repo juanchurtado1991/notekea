@@ -51,13 +51,7 @@ class RelatedNotesViewModel(
         this.text = text
 
         if (isOtherNote) {
-            reduce {
-                RelatedNotesState(
-                    note,
-                    isIndexReady = it.isIndexReady,
-                    isLoading = note != null
-                )
-            }
+            reduce { RelatedNotesState(note, isIndexReady = it.isIndexReady) }
         }
 
         if (note == null) {
@@ -88,14 +82,12 @@ class RelatedNotesViewModel(
                         it.copy(
                             related = outcome.value.related,
                             linked = outcome.value.linked,
-                            isTooLong = outcome.value.isTooLong,
-                            isLoading = false,
                             error = null
                         )
                     }
 
                     is Outcome.Failure -> {
-                        it.copy(isLoading = false, error = outcome.error)
+                        it.copy(error = outcome.error)
                     }
                 }
             }
@@ -104,7 +96,7 @@ class RelatedNotesViewModel(
 
     private fun logUnexpectedError(throwable: Throwable) {
         logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
-        reduce { it.copy(isLoading = false, error = IndexRunError.Index) }
+        reduce { it.copy(error = IndexRunError.Index) }
     }
 
     private companion object {

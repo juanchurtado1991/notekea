@@ -1,35 +1,16 @@
 package app.notekea.query.presentation.viewmodel
 
-import androidx.lifecycle.viewModelScope
-import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.time.FakeLocalCalendar
-import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.llm.domain.FakeModelReadinessSource
-import app.notekea.core.notes.domain.CreateNotes
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
-import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
-import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
-import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.query.data.GhostQueryJsonReader
-import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryKey
-import app.notekea.query.domain.QueryPreferencesStore
 import app.notekea.query.domain.QuerySort
 import app.notekea.query.domain.QueryValueKind
-import app.notekea.query.domain.QueryYaml
-import app.notekea.query.domain.RunQueryUseCase
-import app.notekea.query.domain.SaveQueryUseCase
-import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.domain.VaultQuery
 import app.notekea.query.presentation.model.QueryEffect
 import app.notekea.query.presentation.model.QueryEffect.NoteRewritten
@@ -37,61 +18,18 @@ import app.notekea.query.presentation.model.QueryIntent
 import app.notekea.query.presentation.model.QueryNotice
 import app.notekea.query.presentation.viewmodel.QueryTestData.DUNE
 import app.notekea.query.presentation.viewmodel.QueryTestData.NOTES
-import app.notekea.query.presentation.viewmodel.QueryTestData.VAULT
 import app.notekea.query.presentation.viewmodel.QueryTestData.note
 import app.notekea.query.presentation.viewmodel.QueryTestData.rating
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class QueryViewModelTest : ViewModelTestBase() {
-    private val store = FakeNoteContentStore()
-    private val preferences = KeptQuery()
-    private val viewModel by lazy {
-        val apply = ApplyLinkUpdatesUseCase(store)
-
-        QueryViewModel(
-            VAULT,
-            RunQueryUseCase(),
-            BuildQueryCatalogUseCase(),
-            SetPropertyUseCase(store, apply),
-            SaveQueryUseCase(store, apply, QueryYaml()),
-            preferences,
-            TranslateQueryUseCase(FakeLlmEngine(), GhostQueryJsonReader()),
-            FakeLocalCalendar(),
-            Clock.System,
-            FakeAppDispatchers(testDispatcher),
-            FakePropertyPreferencesStore(),
-            CreateNotes.withoutProperties(FakeNoteFileOperations()),
-            FakeModelReadinessSource()
-        )
-    }
-
-    @AfterTest
-    fun tearDown() {
-        viewModel.viewModelScope.cancel()
-    }
-
-    private fun test(block: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher,
-        testBody = block
-    )
-
-    private fun TestScope.show() {
-        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES))
-        viewModel.onIntent(QueryIntent.OnShownChange(true))
-        advanceUntilIdle()
-    }
-
+internal class QueryViewModelTest : QueryViewModelTestBase() {
     private fun names(): List<String> = viewModel
         .state
         .value
@@ -100,30 +38,31 @@ class QueryViewModelTest : ViewModelTestBase() {
         .map { it.path.nameWithoutExtension }
 
     @Test
-    fun `nothing runs until the tab shows, and then it lists the notes and what they offer`() = test {
-        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES))
-        advanceUntilIdle()
-        val before = viewModel.state.value.isLoading
+    fun `nothing runs until the tab shows, and then it lists the notes and what they offer`() =
+        runTest(testDispatcher) {
+            viewModel.onIntent(QueryIntent.OnNotesChange(NOTES))
+            advanceUntilIdle()
+            val before = viewModel.state.value.isLoading
 
-        show()
+            show()
 
-        assertTrue(before)
+            assertTrue(before)
 
-        assertEquals(
-            listOf("Dune", "Emma"),
-            names()
-        )
+            assertEquals(
+                listOf("Dune", "Emma"),
+                names()
+            )
 
-        assertEquals(
-            listOf(
-                QueryKey("rating", QueryValueKind.NUMBER)
-            ),
-            viewModel.state.value.catalog.keys
-        )
-    }
+            assertEquals(
+                listOf(
+                    QueryKey("rating", QueryValueKind.NUMBER)
+                ),
+                viewModel.state.value.catalog.keys
+            )
+        }
 
     @Test
-    fun `a closed tab stops following the vault`() = test {
+    fun `a closed tab stops following the vault`() = runTest(testDispatcher) {
         show()
         viewModel.onIntent(QueryIntent.OnShownChange(false))
         viewModel.onIntent(QueryIntent.OnNotesChange(NOTES.take(1)))
@@ -136,7 +75,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the last column shown can be hidden`() = test {
+    fun `the last column shown can be hidden`() = runTest(testDispatcher) {
         val rated = QueryFilter(
             QueryCondition.MORE_THAN,
             "rating",
@@ -152,7 +91,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a block runs on the note a cell just wrote, before the scan`() = test {
+    fun `a block runs on the note a cell just wrote, before the scan`() = runTest(testDispatcher) {
         store.texts[DUNE] = BEFORE
         show()
         val version = viewModel.state.value.notesVersion
@@ -174,7 +113,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the vault's root is no folder to choose`() = test {
+    fun `the vault's root is no folder to choose`() = runTest(testDispatcher) {
         val file = NoteFile(RelativePath("Inbox.md"), null, null)
         val inbox = NoteEntry(file, NoteMetadata.NONE)
         viewModel.onIntent(QueryIntent.OnNotesChange(NOTES + inbox))
@@ -184,7 +123,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `clicking Save again and again leaves one block and says it is there`() = test {
+    fun `clicking Save again and again leaves one block and says it is there`() = runTest(testDispatcher) {
         store.texts[DUNE] = "Dune\n"
         show()
 
@@ -208,7 +147,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a note about a save goes once the query changes`() = test {
+    fun `a note about a save goes once the query changes`() = runTest(testDispatcher) {
         store.texts[DUNE] = "Dune\n"
         show()
         viewModel.onIntent(QueryIntent.OnSave(DUNE))
@@ -219,7 +158,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the result counts the vault's notes, not only those found`() = test {
+    fun `the result counts the vault's notes, not only those found`() = runTest(testDispatcher) {
         show()
 
         viewModel.onIntent(
@@ -243,7 +182,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the vault's change reaches the table`() = test {
+    fun `the vault's change reaches the table`() = runTest(testDispatcher) {
         show()
         viewModel.onIntent(QueryIntent.OnNotesChange(NOTES.take(1)))
         advanceUntilIdle()
@@ -251,7 +190,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `filters are added, changed and removed, and the result follows each`() = test {
+    fun `filters are added, changed and removed, and the result follows each`() = runTest(testDispatcher) {
         show()
 
         val more = QueryFilter(
@@ -287,7 +226,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the query is kept for the next run, and read back from it`() = test {
+    fun `the query is kept for the next run, and read back from it`() = runTest(testDispatcher) {
         preferences.query = VaultQuery(columns = listOf("rating"))
         show()
 
@@ -309,26 +248,27 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `choosing a column keeps the ones shown until then, and choosing it again hides it`() = test {
-        preferences.query = VaultQuery(sort = QuerySort("rating"))
-        show()
+    fun `choosing a column keeps the ones shown until then, and choosing it again hides it`() =
+        runTest(testDispatcher) {
+            preferences.query = VaultQuery(sort = QuerySort("rating"))
+            show()
 
-        viewModel.onIntent(QueryIntent.OnColumnToggle("author"))
-        advanceUntilIdle()
-        val shown = viewModel.state.value.query.columns
-        viewModel.onIntent(QueryIntent.OnColumnToggle("author"))
-        advanceUntilIdle()
+            viewModel.onIntent(QueryIntent.OnColumnToggle("author"))
+            advanceUntilIdle()
+            val shown = viewModel.state.value.query.columns
+            viewModel.onIntent(QueryIntent.OnColumnToggle("author"))
+            advanceUntilIdle()
 
-        assertEquals(
-            listOf("rating", "author"),
-            shown
-        )
+            assertEquals(
+                listOf("rating", "author"),
+                shown
+            )
 
-        assertEquals(listOf("rating"), viewModel.state.value.query.columns)
-    }
+            assertEquals(listOf("rating"), viewModel.state.value.query.columns)
+        }
 
     @Test
-    fun `a cell writes its note, tells its editors and shows the value at once`() = test {
+    fun `a cell writes its note, tells its editors and shows the value at once`() = runTest(testDispatcher) {
         preferences.query = VaultQuery(columns = listOf("rating"))
         store.texts[DUNE] = "---\nrating: 5\n---\nDune\n"
         show()
@@ -365,7 +305,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a cell that cannot be written says so and keeps the old value`() = test {
+    fun `a cell that cannot be written says so and keeps the old value`() = runTest(testDispatcher) {
         preferences.query = VaultQuery(columns = listOf("rating"))
         show()
         val before = viewModel.state.value.result
@@ -388,7 +328,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `saving writes a block in the note and says where, until it is dismissed`() = test {
+    fun `saving writes a block in the note and says where, until it is dismissed`() = runTest(testDispatcher) {
         preferences.query = VaultQuery(columns = listOf("rating"))
         store.texts[DUNE] = "Dune\n"
         show()
@@ -412,7 +352,7 @@ class QueryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a note chosen in the table opens`() = test {
+    fun `a note chosen in the table opens`() = runTest(testDispatcher) {
         val effects = mutableListOf<QueryEffect>()
 
         val collector = launch {

@@ -1,5 +1,6 @@
 package app.notekea.graph.domain
 
+import app.notekea.core.domain.Point
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.math.PI
 import kotlin.math.cos
@@ -13,8 +14,8 @@ import kotlin.math.sqrt
  */
 class GraphLayout {
     /** [depths] as rings around (0, 0), folders side by side, the same way every time. */
-    fun rings(graph: NoteGraph, depths: Map<RelativePath, Int>): Map<RelativePath, GraphPoint> {
-        val points = HashMap<RelativePath, GraphPoint>()
+    fun rings(graph: NoteGraph, depths: Map<RelativePath, Int>): Map<RelativePath, Point> {
+        val points = HashMap<RelativePath, Point>()
 
         // Each ring sits past the one inside it: a crowded inner ring measured alone would land outside a sparse
         // outer one, and the rings would cross.
@@ -56,7 +57,7 @@ class GraphLayout {
         graph: NoteGraph,
         rounds: Int = ROUNDS,
         onRound: suspend () -> Unit = {}
-    ): Map<RelativePath, GraphPoint> {
+    ): Map<RelativePath, Point> {
         val index = graph.nodes.withIndex().associate { (i, node) ->
             node.path to i
         }
@@ -96,7 +97,7 @@ class GraphLayout {
         }
 
         return graph.nodes.indices.associate {
-            graph.nodes[it].path to GraphPoint(
+            graph.nodes[it].path to Point(
                 x[it],
                 y[it]
             )
@@ -182,18 +183,18 @@ class GraphLayout {
     ): Long = (column.toLong() shl Int.SIZE_BITS) xor (row.toLong() and INT_MASK)
 
     // A sunflower spiral: an even start, and the same one every time.
-    private fun spiral(index: Int): GraphPoint = pointAt(
+    private fun spiral(index: Int): Point = pointAt(
         index * GOLDEN_ANGLE,
         SPIRAL_STEP * sqrt(index.toFloat())
     )
 
-    private fun pointAt(angle: Float, radius: Float): GraphPoint = GraphPoint(
+    private fun pointAt(angle: Float, radius: Float): Point = Point(
         cos(angle) * radius,
         sin(angle) * radius
     )
 
     private companion object {
-        val ORIGIN = GraphPoint(0f, 0f)
+        val ORIGIN = Point(0f, 0f)
         const val TURN = (2 * PI).toFloat()
         const val START_ANGLE = (-PI / 2).toFloat()
         const val RING_TWIST = 0.4f

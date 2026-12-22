@@ -9,6 +9,7 @@ import app.notekea.clips.domain.SectionRanker
 import app.notekea.clips.domain.SupportCheck
 import app.notekea.clips.domain.UpdateWebSourcesUseCase
 import app.notekea.clips.domain.WebClipWriter
+import app.notekea.clips.domain.WebSourceNotes
 import app.notekea.clips.domain.WebSourceSearch
 import app.notekea.clips.presentation.ClipViewModel
 import org.koin.core.module.dsl.factoryOf
@@ -23,6 +24,7 @@ val clipsModule = module {
     factoryOf(::DescribeSectionUseCase)
     factoryOf(::FindSectionUseCase)
     factoryOf(::ClipSectionUseCase)
+    factoryOf(::WebSourceNotes)
     factoryOf(::UpdateWebSourcesUseCase)
     factoryOf(::WebSourceSearch)
     factoryOf(::WebClipWriter)

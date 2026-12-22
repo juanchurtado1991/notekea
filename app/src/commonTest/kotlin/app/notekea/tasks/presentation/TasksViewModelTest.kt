@@ -4,8 +4,7 @@ import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.FakeLocalCalendar
-import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.domain.time.LocalMoment
+import app.notekea.core.domain.time.days
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFile
@@ -23,6 +22,7 @@ import app.notekea.tasks.domain.TaskWhen
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -47,8 +47,7 @@ class TasksViewModelTest : ViewModelTestBase() {
                 store,
                 ApplyLinkUpdatesUseCase(store)
             ),
-            FixedClock,
-            FixedCalendar,
+            flowOf(TODAY),
             FakeAppDispatchers(testDispatcher)
         )
     }
@@ -57,11 +56,6 @@ class TasksViewModelTest : ViewModelTestBase() {
     fun tearDown() {
         viewModel.viewModelScope.cancel()
     }
-
-    private fun test(block: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher,
-        testBody = block
-    )
 
     private fun TestScope.show() {
         viewModel.onIntent(TasksIntent.OnNotesChange(listOf(NOTE)))
@@ -73,7 +67,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         .flatMap { it.rows }
 
     @Test
-    fun `nothing runs until the tab shows`() = test {
+    fun `nothing runs until the tab shows`() = runTest(testDispatcher) {
         viewModel.onIntent(TasksIntent.OnNotesChange(listOf(NOTE)))
         advanceUntilIdle()
         val before = viewModel.state.value.isLoading
@@ -89,7 +83,7 @@ class TasksViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `grouping by date uses today`() = test {
+    fun `grouping by date uses today`() = runTest(testDispatcher) {
         show()
         viewModel.onIntent(TasksIntent.OnGroupingChange(TaskGrouping.DATE))
         advanceUntilIdle()
@@ -105,7 +99,7 @@ class TasksViewModelTest : ViewModelTestBase() {
 
     // Bug hunt K7: "today" was only worked out on a change, so it went stale while the tab stayed open overnight.
     @Test
-    fun `the tasks are listed again at local midnight while the tab shows`() = test {
+    fun `the tasks are listed again at local midnight while the tab shows`() = runTest(testDispatcher) {
         val start = TODAY.plusDays(-1).epochDay * SECONDS_IN_DAY + LATE_EVENING
 
         val tickingClock = object : Clock {
@@ -121,8 +115,7 @@ class TasksViewModelTest : ViewModelTestBase() {
                 store,
                 ApplyLinkUpdatesUseCase(store)
             ),
-            tickingClock,
-            FakeLocalCalendar(),
+            days(tickingClock, FakeLocalCalendar()),
             FakeAppDispatchers(testDispatcher)
         )
 
@@ -143,31 +136,32 @@ class TasksViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `checking a task writes that one character, tells the editors and leaves the list at once`() = test {
-        store.texts[PATH] = TEXT
-        show()
-        viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
-        val effect = viewModel.effects.first()
-        advanceUntilIdle()
+    fun `checking a task writes that one character, tells the editors and leaves the list at once`() =
+        runTest(testDispatcher) {
+            store.texts[PATH] = TEXT
+            show()
+            viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
+            val effect = viewModel.effects.first()
+            advanceUntilIdle()
 
-        assertEquals(
-            "- [x] Write\n- [ ] Ship\n",
-            store.texts[PATH]
-        )
+            assertEquals(
+                "- [x] Write\n- [ ] Ship\n",
+                store.texts[PATH]
+            )
 
-        assertEquals(
-            TasksEffect.NoteRewritten(PATH, TEXT),
-            effect
-        )
+            assertEquals(
+                TasksEffect.NoteRewritten(PATH, TEXT),
+                effect
+            )
 
-        assertEquals(
-            listOf("Ship"),
-            rows().map { it.task.text }
-        )
-    }
+            assertEquals(
+                listOf("Ship"),
+                rows().map { it.task.text }
+            )
+        }
 
     @Test
-    fun `a second click before the list changes neither undoes the first nor fails`() = test {
+    fun `a second click before the list changes neither undoes the first nor fails`() = runTest(testDispatcher) {
         store.texts[PATH] = TEXT
         show()
         val row = rows().first()
@@ -185,7 +179,7 @@ class TasksViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `another task now at the same place is left alone`() = test {
+    fun `another task now at the same place is left alone`() = runTest(testDispatcher) {
         store.texts[PATH] = "- [ ] Something much longer\n- [ ] Ship\n"
         show()
         viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
@@ -200,7 +194,7 @@ class TasksViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a note whose task moved is left alone, and says so`() = test {
+    fun `a note whose task moved is left alone, and says so`() = runTest(testDispatcher) {
         store.texts[PATH] = "New first line\n$TEXT"
         show()
         viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
@@ -215,7 +209,7 @@ class TasksViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `opening a task selects it in its note`() = test {
+    fun `opening a task selects it in its note`() = runTest(testDispatcher) {
         show()
         viewModel.onIntent(TasksIntent.OnTaskOpen(rows().first()))
 
@@ -231,14 +225,6 @@ class TasksViewModelTest : ViewModelTestBase() {
         val first = model.state.value.list.groups
             .first()
         return (first as TaskGroup.OfDate).date
-    }
-
-    private object FixedClock : Clock {
-        override fun now(): Instant = Instant.fromEpochMilliseconds(0)
-    }
-
-    private object FixedCalendar : LocalCalendar {
-        override fun momentOf(instant: Instant) = LocalMoment(TODAY)
     }
 
     private companion object {

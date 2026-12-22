@@ -30,21 +30,16 @@ class LinkNotesUseCase(
         val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(target)
 
         // A name with `#`, `^`, `|` or brackets would end a wiki link early: such a note gets a Markdown link.
-        val written = if (isWikiLinkable(wikiTarget)) {
+        val link = if (isWikiLinkable(wikiTarget)) {
             "[[$wikiTarget]]"
         } else {
             markdownLink(target.nameWithoutExtension, target, source)
         }
 
-        val link = "$written\n"
-        val kept = document.body.trimEnd()
-        val body = if (kept.isEmpty()) link else "$kept\n\n$link"
-
         val rewrite = NoteRewrite(
             source,
             original,
-            document.copy(body = body).toText(),
-            1
+            document.withAppended(link).toText()
         )
 
         return applyLinkUpdates.ifUnchanged(vaultPath, rewrite)

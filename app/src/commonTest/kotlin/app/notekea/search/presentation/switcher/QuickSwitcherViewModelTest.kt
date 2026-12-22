@@ -1,6 +1,5 @@
 package app.notekea.search.presentation.switcher
 
-import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -20,12 +19,10 @@ import app.notekea.search.domain.SearchNoteContentUseCase
 import app.notekea.search.domain.SearchNotesUseCase
 import app.notekea.search.domain.SearchPassagesUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -79,32 +76,33 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the palette opens on the most recent notes, and typing finds names and aliases at once`() = runSwitcherTest {
-        send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
-        val recent = names()
-        send(QuickSwitcherIntent.OnQueryChange("cakes"))
+    fun `the palette opens on the most recent notes, and typing finds names and aliases at once`() =
+        runViewModelTest(::viewModel) {
+            send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
+            val recent = names()
+            send(QuickSwitcherIntent.OnQueryChange("cakes"))
 
-        assertEquals(
-            listOf("Arepas", "Café con leche", "Pasta e fagioli", "Welcome"),
-            recent
-        )
+            assertEquals(
+                listOf("Arepas", "Café con leche", "Pasta e fagioli", "Welcome"),
+                recent
+            )
 
-        assertEquals(
-            listOf(
-                QuickSwitcherRow(
-                    RelativePath(AREPAS),
-                    "Arepas",
-                    detailRanges = listOf(5..9),
-                    folder = "Recipes",
-                    detail = "Corn cakes"
-                )
-            ),
-            viewModel.state.value.rows
-        )
-    }
+            assertEquals(
+                listOf(
+                    QuickSwitcherRow(
+                        RelativePath(AREPAS),
+                        "Arepas",
+                        detailRanges = listOf(5..9),
+                        folder = "Recipes",
+                        detail = "Corn cakes"
+                    )
+                ),
+                viewModel.state.value.rows
+            )
+        }
 
     @Test
-    fun `content search waits for a pause in typing, then shows the matching lines`() = runSwitcherTest {
+    fun `content search waits for a pause in typing, then shows the matching lines`() = runViewModelTest(::viewModel) {
         send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT))
         send(QuickSwitcherIntent.OnQueryChange("co"))
         advanceTimeBy(TYPING_PAUSE_MILLIS)
@@ -136,7 +134,7 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a slow search never replaces the results of a newer one`() = runSwitcherTest {
+    fun `a slow search never replaces the results of a newer one`() = runViewModelTest(::viewModel) {
         // The content search for "corn" is still reading notes when Tab switches to names, which answer at once.
         store.onRead = {
             store.onRead = {}
@@ -157,35 +155,37 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `arrows wrap around, and enter opens the selected note and closes the palette`() = runSwitcherTest {
-        val effects = effectsOf(viewModel)
-        send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
-        send(QuickSwitcherIntent.OnSelectPrevious)
-        val wrapped = viewModel.state.value.selectedIndex
-        send(QuickSwitcherIntent.OnSelectNext)
-        send(QuickSwitcherIntent.OnSelectNext)
-        send(QuickSwitcherIntent.OnConfirm)
+    fun `arrows wrap around, and enter opens the selected note and closes the palette`() =
+        runViewModelTest(::viewModel) {
+            val effects = effectsOf(viewModel)
+            send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
+            send(QuickSwitcherIntent.OnSelectionMove(-1))
+            val wrapped = viewModel.state.value.selectedIndex
+            send(QuickSwitcherIntent.OnSelectionMove(1))
+            send(QuickSwitcherIntent.OnSelectionMove(1))
+            send(QuickSwitcherIntent.OnConfirm)
 
-        assertEquals(
-            3 to listOf(QuickSwitcherEffect.OpenNote(RelativePath(CAFE))),
-            wrapped to effects
-        )
+            assertEquals(
+                3 to listOf(QuickSwitcherEffect.OpenNote(RelativePath(CAFE))),
+                wrapped to effects
+            )
 
-        assertEquals(QuickSwitcherState(), viewModel.state.value)
-    }
-
-    @Test
-    fun `enter right after the text opens a result of that text, not of the text before`() = runSwitcherTest {
-        val effects = effectsOf(viewModel)
-        send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
-        viewModel.onIntent(QuickSwitcherIntent.OnQueryChange("Welcome"))
-        send(QuickSwitcherIntent.OnConfirm)
-        val welcome = QuickSwitcherEffect.OpenNote(RelativePath(WELCOME))
-        assertEquals(listOf(welcome), effects)
-    }
+            assertEquals(QuickSwitcherState(), viewModel.state.value)
+        }
 
     @Test
-    fun `closing without choosing says so, so the keyboard can go back to the note`() = runSwitcherTest {
+    fun `enter right after the text opens a result of that text, not of the text before`() =
+        runViewModelTest(::viewModel) {
+            val effects = effectsOf(viewModel)
+            send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
+            viewModel.onIntent(QuickSwitcherIntent.OnQueryChange("Welcome"))
+            send(QuickSwitcherIntent.OnConfirm)
+            val welcome = QuickSwitcherEffect.OpenNote(RelativePath(WELCOME))
+            assertEquals(listOf(welcome), effects)
+        }
+
+    @Test
+    fun `closing without choosing says so, so the keyboard can go back to the note`() = runViewModelTest(::viewModel) {
         val effects = effectsOf(viewModel)
         send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
         send(QuickSwitcherIntent.OnClose)
@@ -197,7 +197,7 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `tab switches between names and content, keeping the text`() = runSwitcherTest {
+    fun `tab switches between names and content, keeping the text`() = runViewModelTest(::viewModel) {
         send(
             QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES, "corn")
         )
@@ -218,53 +218,55 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a tag opens content search with the tag typed, and clicking a result opens it`() = runSwitcherTest {
-        val effects = effectsOf(viewModel)
+    fun `a tag opens content search with the tag typed, and clicking a result opens it`() =
+        runViewModelTest(::viewModel) {
+            val effects = effectsOf(viewModel)
 
-        send(
-            QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT, "#drinks")
-        )
-
-        val found = names()
-        send(QuickSwitcherIntent.OnRowClick(RelativePath(CAFE)))
-
-        assertEquals(listOf("Café con leche"), found)
-
-        assertEquals(
-            listOf(QuickSwitcherEffect.OpenNote(RelativePath(CAFE))),
-            effects
-        )
-    }
-
-    @Test
-    fun `a note chosen to link is linked instead of opened, and linking stays on names`() = runSwitcherTest {
-        val effects = effectsOf(viewModel)
-
-        send(
-            QuickSwitcherIntent.OnOpen(
-                QuickSwitcherMode.NOTES,
-                "cafe",
-                LINK
+            send(
+                QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT, "#drinks")
             )
-        )
 
-        send(QuickSwitcherIntent.OnModeSwitch)
-        val mode = viewModel.state.value.mode
-        send(QuickSwitcherIntent.OnConfirm)
-        send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
+            val found = names()
+            send(QuickSwitcherIntent.OnRowClick(RelativePath(CAFE)))
 
-        assertEquals(
-            Triple(
-                QuickSwitcherMode.NOTES,
-                listOf(QuickSwitcherEffect.LinkNote(RelativePath(CAFE))),
-                QuickSwitcherPurpose.OPEN
-            ),
-            Triple(mode, effects.toList(), viewModel.state.value.purpose)
-        )
-    }
+            assertEquals(listOf("Café con leche"), found)
+
+            assertEquals(
+                listOf(QuickSwitcherEffect.OpenNote(RelativePath(CAFE))),
+                effects
+            )
+        }
 
     @Test
-    fun `closing the palette keeps what it knows about the index`() = runSwitcherTest {
+    fun `a note chosen to link is linked instead of opened, and linking stays on names`() =
+        runViewModelTest(::viewModel) {
+            val effects = effectsOf(viewModel)
+
+            send(
+                QuickSwitcherIntent.OnOpen(
+                    QuickSwitcherMode.NOTES,
+                    "cafe",
+                    LINK
+                )
+            )
+
+            send(QuickSwitcherIntent.OnModeSwitch)
+            val mode = viewModel.state.value.mode
+            send(QuickSwitcherIntent.OnConfirm)
+            send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
+
+            assertEquals(
+                Triple(
+                    QuickSwitcherMode.NOTES,
+                    listOf(QuickSwitcherEffect.LinkNote(RelativePath(CAFE))),
+                    QuickSwitcherPurpose.OPEN
+                ),
+                Triple(mode, effects.toList(), viewModel.state.value.purpose)
+            )
+        }
+
+    @Test
+    fun `closing the palette keeps what it knows about the index`() = runViewModelTest(::viewModel) {
         send(QuickSwitcherIntent.OnIndexChange(false))
         send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT))
         send(QuickSwitcherIntent.OnClose)
@@ -272,7 +274,7 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `notes that change while the palette is open update the results`() = runSwitcherTest {
+    fun `notes that change while the palette is open update the results`() = runViewModelTest(::viewModel) {
         send(
             QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES, "ideas")
         )
@@ -313,17 +315,6 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
 
     private fun names(): List<String> = viewModel.state.value.rows
         .map { it.name }
-
-    /** Runs [body], then stops the ViewModel's scope so no search outlives the test. */
-    private fun runSwitcherTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
 
     companion object {
         private val LINK = QuickSwitcherPurpose.LINK

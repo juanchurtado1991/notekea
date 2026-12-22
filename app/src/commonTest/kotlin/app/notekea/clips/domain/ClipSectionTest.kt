@@ -3,6 +3,7 @@ package app.notekea.clips.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -32,7 +33,7 @@ class ClipSectionTest {
             """.trimIndent()
         )
 
-        val links = SectionLinks.of(page)
+        val links = SectionLinks.within(page.url, SectionLinks.linksIn(page))
 
         assertEquals(
             listOf(
@@ -48,9 +49,9 @@ class ClipSectionTest {
     fun `at most thirty pages are taken, the rest counted as left out`() {
         val html = (1..34).joinToString("\n") { "<a href=\"/docs/a/page-$it\">$it</a>" }
 
-        val links = SectionLinks.of(
-            FetchedPage("https://x.com/docs/a/intro", html)
-        )
+        val page = FetchedPage("https://x.com/docs/a/intro", html)
+        val all = SectionLinks.within(page.url, SectionLinks.linksIn(page))
+        val links = all.capped(all.urls)
 
         assertEquals(
             30 to 4,
@@ -73,15 +74,7 @@ class ClipSectionTest {
                     }
 
                     else -> {
-                        Outcome.Success(
-                            Article(
-                                page
-                                    .url
-                                    .substringAfterLast(delimiter = '/')
-                                    .replaceFirstChar { it.uppercase() },
-                                listOf("About ${page.url}.")
-                            )
-                        )
+                        Outcome.Success(articleOf(page))
                     }
                 }
             },
@@ -181,7 +174,7 @@ class ClipSectionTest {
     }
 
     private companion object {
-        val NOT_ARTICLE = Outcome.Failure(ClipError.NotArticle)
+        val NOT_ARTICLE = Outcome.Failure(PageProblem.NOT_ARTICLE)
         const val INDEXED = "## Pages\n\nGuides to send traces to observability platforms.\n\n" +
             "- [[docs/Axiom|Axiom]] — Send traces to Axiom"
         const val PAGES = "## Pages\n\n- [[overview/Axiom|Axiom]]\n- [[overview/Datadog|Datadog]]"

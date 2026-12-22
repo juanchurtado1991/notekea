@@ -1,6 +1,5 @@
 package app.notekea.clips.domain
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.index.PassageSnippet

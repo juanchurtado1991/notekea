@@ -5,8 +5,10 @@ import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.suggestions.domain.SuggestionKind
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 
 /**
  * What the model says of the vault: the folder a root note belongs in and lines that tell a linked note's facts
@@ -18,15 +20,16 @@ class ModelLooks(
     private val folderChoice: FolderChoice,
     private val llmEngine: LlmEngine
 ) {
-    private val dailyNotes = DailyNotes()
-    private val checked = mutableMapOf<String, Boolean>()
-    private val chosen = mutableMapOf<String, RelativePath?>()
+    // Read and pruned while the model is asked, on other threads.
+    private val answers = MutableStateFlow(Answers())
 
-    /** What the model already said of [look]'s notes, as they are now; what it was asked of before is let go. */
-    fun of(look: VaultLook, kinds: Set<SuggestionKind>): List<Suggestion> {
+    /**
+     * What the model already said of [look]'s notes, as they are now, and whether it has more to be asked; what it was
+     * asked of before is let go.
+     */
+    fun of(look: VaultLook, kinds: Set<SuggestionKind>): Said {
         val questions = questionsOf(look, kinds)
-        checked.keys.retainAll(questions.facts.map { it.first }.toSet())
-        chosen.keys.retainAll(questions.roots.map { it.first }.toSet())
+        val (checked, chosen) = answers.updateAndGet { it.onlyOf(questions) }
 
         val facts = questions
             .facts
@@ -41,7 +44,10 @@ class ModelLooks(
                 }?.let { Suggestion.Folder(path, it) }
         }
 
-        return facts + folders
+        val isFactAsked = questions.facts.all { it.first in checked }
+        val hasQuestions = !isFactAsked || questions.roots.any { it.first !in chosen }
+
+        return Said(facts + folders, hasQuestions)
     }
 
     /**
@@ -61,25 +67,27 @@ class ModelLooks(
             questions
                 .facts
                 .filter {
-                    it.first !in checked
+                    it.first !in answers.value.checked
                 }.forEach { (key, fact) ->
-                    checked[key] = check(fact)
+                    val isTold = check(fact)
+                    answers.update { it.copy(it.checked + (key to isTold)) }
                     onAnswer()
                 }
 
             questions
                 .roots
                 .filter {
-                    it.first !in chosen
+                    it.first !in answers.value.chosen
                 }.forEach { (key, path) ->
                     val text = look.texts[path]?.body.orEmpty()
 
-                    chosen[key] = folderChoice.of(
+                    val folder = folderChoice.of(
                         path.nameWithoutExtension,
                         text,
                         questions.folders
                     )
 
+                    answers.update { it.copy(chosen = it.chosen + (key to folder)) }
                     onAnswer()
                 }
 
@@ -87,16 +95,6 @@ class ModelLooks(
         } catch (failure: LlmException) {
             ModelLook.FAILED
         }
-    }
-
-    fun hasQuestions(look: VaultLook, kinds: Set<SuggestionKind>): Boolean {
-        val questions = questionsOf(look, kinds)
-
-        val isFactAsked = questions.facts.all {
-            it.first in checked
-        }
-
-        return !isFactAsked || questions.roots.any { it.first !in chosen }
     }
 
     private suspend fun check(fact: FactLine): Boolean = factCheck.contradicts(
@@ -135,20 +133,8 @@ class ModelLooks(
 
     // The vault's folders, each by its notes' names, as the model is shown them.
     private fun foldersOf(look: VaultLook): Map<RelativePath, List<String>> = look
-        .written
-        .mapNotNull { note ->
-            note
-                .file
-                .path
-                .parent
-                ?.takeUnless { it.isRoot }
-                ?.let {
-                    it to note.file.path
-                }
-        }.groupBy(
-            { it.first },
-            { it.second.nameWithoutExtension }
-        )
+        .byFolder
+        .mapValues { (_, notes) -> notes.map { it.file.path.nameWithoutExtension } }
 
     // The notes at the root but the daily notes, kept there by their date's name, with when they changed.
     private fun rootNotesOf(look: VaultLook) = look
@@ -157,7 +143,7 @@ class ModelLooks(
             it.file.path.parent == null || it.file.path.parent
                 ?.isRoot == true
         }.filter {
-            dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
+            look.dayOf(it.file.path) == null
         }.map {
             it.file.path to it.file.modifiedAt
         }
@@ -175,6 +161,23 @@ class ModelLooks(
 
     // A line is asked again when it or the other note's lines on it change.
     private fun keyOf(fact: FactLine): String = "${fact.source.value}|${fact.target.value}|${fact.line}|${fact.excerpt}"
+
+    data class Said(
+        val suggestions: List<Suggestion>,
+        val hasQuestions: Boolean
+    )
+
+    // What the model said, by question: whether two lines tell a fact differently, and a note's folder.
+    private data class Answers(
+        val checked: Map<String, Boolean> = emptyMap(),
+        val chosen: Map<String, RelativePath?> = emptyMap()
+    ) {
+        fun onlyOf(questions: Questions): Answers {
+            val facts = questions.facts.map { it.first }.toSet()
+            val roots = questions.roots.map { it.first }.toSet()
+            return Answers(checked.filterKeys { it in facts }, chosen.filterKeys { it in roots })
+        }
+    }
 
     private class Questions(
         val facts: List<Pair<String, FactLine>>,

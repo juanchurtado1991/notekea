@@ -25,12 +25,6 @@ internal fun reduceOpened(
     purpose = purpose
 )
 
-/** Moves the selection by [step], wrapping around at both ends. */
-internal fun reduceSelectionMove(state: QuickSwitcherState, step: Int): QuickSwitcherState {
-    if (state.rows.isEmpty()) return state
-    return state.copy(selectedIndex = (state.selectedIndex + step).mod(state.rows.size))
-}
-
 internal fun noteRowOf(result: NoteSearchResult): QuickSwitcherRow {
     val path = result.note.file.path
     val isName = result.field == NoteMatchField.NAME

@@ -1,12 +1,14 @@
 package app.notekea.clips.data
 
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
@@ -17,6 +19,7 @@ import io.ktor.http.charset
 import io.ktor.http.contentLength
 import kotlinx.coroutines.withContext
 import java.net.InetAddress
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.UnknownHostException
 
@@ -29,7 +32,7 @@ class KtorPageFetcher(
     private val dispatchers: AppDispatchers
 ) : PageFetcher {
 
-    override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> = withContext(dispatchers.io) {
+    override suspend fun fetch(url: String): Outcome<FetchedPage, PageProblem> = withContext(dispatchers.io) {
         var current = url
 
         repeat(MAX_REDIRECTS) {
@@ -54,13 +57,12 @@ class KtorPageFetcher(
             }
         }
 
-        Outcome.Failure(ClipError.Refused(TOO_MANY_REDIRECTS))
+        Outcome.Failure(PageProblem.REFUSED)
     }
 
     private suspend fun stepOf(response: HttpResponse, url: String): Step {
         val status = response.status.value
-        val refusal = Outcome.Failure(ClipError.Refused(status))
-        val refused = Step.Done(refusal)
+        val refused = Step.Done(Outcome.Failure(PageProblem.REFUSED))
 
         val location = response.headers[HttpHeaders.Location]?.takeIf {
             status in REDIRECTS
@@ -90,40 +92,46 @@ class KtorPageFetcher(
             Outcome.Success(
                 FetchedPage(url, it)
             )
-        } ?: Outcome.Failure(ClipError.TooLarge)
+        } ?: Outcome.Failure(PageProblem.TOO_LARGE)
 
         return Step.Done(outcome)
     }
 
     // An address Notekea may fetch: http or https to a host on the internet.
-    private fun checked(url: String): ClipError? {
-        val uri = runCatching { URI(url) }.getOrNull() ?: return ClipError.BadAddress
+    private fun checked(url: String): PageProblem? {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return PageProblem.BAD_ADDRESS
         val scheme = uri.scheme?.lowercase()
-        val host = uri.host ?: return ClipError.BadAddress
-        if (scheme != HTTP && scheme != HTTPS) return ClipError.BadAddress
+        val host = uri.host ?: return PageProblem.BAD_ADDRESS
+        if (scheme != HTTP && scheme != HTTPS) return PageProblem.BAD_ADDRESS
 
         val addresses = try {
             InetAddress.getAllByName(host).toList()
         } catch (_: UnknownHostException) {
-            return ClipError.Offline
+            return PageProblem.OFFLINE
         }
 
         val isLocal = addresses.any { LocalRefusingDns.isLocal(it) }
 
-        return if (isLocal) ClipError.LocalAddress else null
+        return if (isLocal) PageProblem.LOCAL_ADDRESS else null
     }
 
-    private fun errorOf(exception: Exception): ClipError {
-        val name = exception::class.simpleName.orEmpty()
-
+    private fun errorOf(exception: Exception): PageProblem {
         val isLocal = generateSequence<Throwable>(exception) { it.cause }.any {
             it is LocalRefusingDns.Refused
         }
 
-        return when {
-            isLocal -> ClipError.LocalAddress
-            "Timeout" in name -> ClipError.TooSlow
-            else -> ClipError.Offline
+        if (isLocal) return PageProblem.LOCAL_ADDRESS
+
+        return when (exception) {
+            is HttpRequestTimeoutException,
+            is ConnectTimeoutException,
+            is SocketTimeoutException -> {
+                PageProblem.TOO_SLOW
+            }
+
+            else -> {
+                PageProblem.OFFLINE
+            }
         }
     }
 
@@ -131,7 +139,7 @@ class KtorPageFetcher(
     private sealed interface Step {
         data class Redirect(val to: String) : Step
 
-        data class Done(val outcome: Outcome<FetchedPage, ClipError>) : Step
+        data class Done(val outcome: Outcome<FetchedPage, PageProblem>) : Step
     }
 
     companion object {
@@ -154,7 +162,6 @@ class KtorPageFetcher(
         private const val HTTPS = "https"
         private const val USER_AGENT = "Notekea (web clip)"
         private const val MAX_REDIRECTS = 5
-        private const val TOO_MANY_REDIRECTS = 310
 
         // A news page weighs 4 MB with its scripts (CNN's).
         private const val MAX_BYTES = 10 * 1024 * 1024

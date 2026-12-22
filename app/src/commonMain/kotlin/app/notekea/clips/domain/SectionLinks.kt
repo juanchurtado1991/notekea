@@ -49,7 +49,7 @@ data class SectionLinks(
     fun aboutOf(url: String): String = about[url] ?: wordsOf(url)
 
     /** At most [MAX_PAGES], the first of [chosen] (the most valuable first), kept in the site's own order. */
-    fun capped(chosen: List<String> = urls): SectionLinks {
+    fun capped(chosen: List<String>): SectionLinks {
         val kept = chosen.take(MAX_PAGES).toSet()
 
         // The rest in the same order of value, then any page the order left out.
@@ -106,12 +106,6 @@ data class SectionLinks(
             RegexOption.IGNORE_CASE
         )
 
-        /** The links [page] writes under its path, at most [MAX_PAGES]. */
-        fun of(page: FetchedPage): SectionLinks = within(
-            page.url,
-            linksIn(page)
-        ).capped()
-
         /** The deepest the links are followed, and the most pages a clip that goes deeper than one level takes. */
         const val MAX_DEPTH = 3
 
@@ -146,11 +140,7 @@ data class SectionLinks(
 
             val knownKeys = known.map { keyOf(it, origin) }.toSet()
 
-            return linksIn(page = page)
-                .map { WebAddress.withoutFragment(it.substringBefore('?')) }
-                .filter {
-                    it.startsWith(origin) && isPage(it)
-                }.distinctBy { keyOf(it, origin) }
+            return pagesAt(origin, linksIn(page = page))
                 .filter {
                     val key = keyOf(it, origin)
                     key.startsWith(folder) && key !in knownKeys
@@ -187,11 +177,7 @@ data class SectionLinks(
             val (origin, path) = partsOf(url) ?: return none(url)
             val self = normalized(path)
 
-            val pages = candidates
-                .map { WebAddress.withoutFragment(it.substringBefore('?')) }
-                .filter {
-                    it.startsWith(origin) && isPage(it)
-                }.distinctBy { keyOf(it, origin) }
+            val pages = pagesAt(origin, candidates)
                 .filter {
                     keyOf(url = it, origin = origin) != self
                 }
@@ -229,6 +215,13 @@ data class SectionLinks(
                 isUnderPage = !isBeside
             )
         }
+
+        // The pages of [candidates] at [origin], once each, without their query and fragment.
+        private fun pagesAt(origin: String, candidates: List<String>): List<String> = candidates
+            .map { WebAddress.withoutFragment(it.substringBefore('?')) }
+            .filter {
+                it.startsWith(origin) && isPage(it)
+            }.distinctBy { keyOf(it, origin) }
 
         // An address of a page, not of a file or of something the site's software serves to programs.
         private fun isPage(url: String): Boolean {

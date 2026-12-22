@@ -1,8 +1,9 @@
 package app.notekea.clips.domain
 
-import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.NoteDocument
+import app.notekea.core.notes.domain.NoteParts
 
 /**
  * A page a site serves as Markdown for machines (a docs page's `.md`, an llms.txt entry) read as its [Article]: title
@@ -31,7 +32,9 @@ internal object MarkdownArticle {
             .replace(COMMENT, "")
             .trim()
 
-        val blocks = blocksOf(text = bare)
+        val blocks = NoteParts
+            .blocksOf(bare)
+            .map { it.trim() }
             .filterNot {
                 LineMarks.of(line = it).quoteDepth > 0 && "llms.txt" in it
             }
@@ -50,33 +53,10 @@ internal object MarkdownArticle {
 
         val paragraphs = blocks.filterNot { it == heading }
 
-        val words = paragraphs.sumOf { it.split(Regex("\\s+")).size }
+        val words = paragraphs.sumOf { it.split(StringPatterns.WHITESPACE).size }
 
         if (title == null || words < MIN_WORDS) return null
 
         return Article(title, paragraphs)
-    }
-
-    // Blocks split at blank lines, a fenced code block kept as one.
-    private fun blocksOf(text: String): List<String> {
-        val blocks = mutableListOf<String>()
-        val current = StringBuilder()
-        val fences = FenceTracker()
-
-        text.lines().forEach { line ->
-            fences.read(line)
-            val isFenced = fences.isOpen
-
-            if (line.isBlank() && !isFenced) {
-                if (current.isNotBlank()) blocks += current.toString().trim()
-                current.clear()
-            } else {
-                current.append(line).append('\n')
-            }
-        }
-
-        if (current.isNotBlank()) blocks += current.toString().trim()
-
-        return blocks
     }
 }

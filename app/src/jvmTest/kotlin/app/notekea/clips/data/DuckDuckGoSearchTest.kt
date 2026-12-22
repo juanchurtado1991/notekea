@@ -1,8 +1,8 @@
 package app.notekea.clips.data
 
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebResult
 import app.notekea.core.web.domain.WebSearchProblem
 import kotlinx.coroutines.test.runTest
@@ -79,7 +79,7 @@ class DuckDuckGoSearchTest {
 
     @Test
     fun `a refusal is a block, and a page with no results is nothing found`() = runTest {
-        val refused = DuckDuckGoSearch { Outcome.Failure(ClipError.Refused(403)) }
+        val refused = DuckDuckGoSearch { Outcome.Failure(PageProblem.REFUSED) }
 
         val empty = DuckDuckGoSearch { url ->
             Outcome.Success(

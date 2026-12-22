@@ -1,5 +1,7 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.web.domain.PageProblem
+
 /** Where a clip stands, as the clip dialog and the chat show it. */
 sealed interface ClipStep {
     data object Fetching : ClipStep
@@ -12,5 +14,5 @@ sealed interface ClipStep {
 
     data class Done(val clip: WebClip) : ClipStep
 
-    data class Failed(val error: ClipError) : ClipStep
+    data class Failed(val error: PageProblem) : ClipStep
 }

@@ -6,7 +6,6 @@ import app.notekea.core.presentation.effectsOf
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -58,7 +57,7 @@ class GraphCenterTest : GraphViewModelFixture() {
         {
             viewModel.onIntent(GraphIntent.OnShownChange(true))
             viewModel.onIntent(GraphIntent.OnOpen(AREPAS))
-            dispatcher.scheduler.advanceUntilIdle()
+            testDispatcher.scheduler.advanceUntilIdle()
         }
     ) {
         val state = viewModel.state.value

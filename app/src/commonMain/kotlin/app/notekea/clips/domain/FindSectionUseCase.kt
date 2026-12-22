@@ -1,7 +1,9 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -12,7 +14,7 @@ import kotlinx.coroutines.coroutineScope
  */
 class FindSectionUseCase(
     private val fetcher: PageFetcher,
-    private val ranker: SectionRanker? = null
+    private val ranker: SectionRanker
 ) {
     /**
      * The pages under the page at [url]. With a [depth] over 1 and no index of the site to list them, the pages
@@ -23,7 +25,7 @@ class FindSectionUseCase(
         depth: Int = 1,
         most: Int = SectionLinks.MAX_DEEP_PAGES,
         onFound: suspend (pages: Int) -> Unit = {}
-    ): Outcome<SectionLinks, ClipError> {
+    ): Outcome<SectionLinks, PageProblem> {
         val page = when (val fetched = fetcher.fetch(url.trim())) {
             is Outcome.Success -> fetched.value
             is Outcome.Failure -> return fetched
@@ -82,7 +84,7 @@ class FindSectionUseCase(
         if (found.urls.size <= SectionLinks.MAX_PAGES) return Outcome.Success(found)
 
         // More than can be clipped: the pages closest to the one pasted first (500 of Kotlin's, its Android ones).
-        val ranked = ranker?.ranked(page, found) ?: found.urls
+        val ranked = ranker.ranked(page, found) ?: found.urls
 
         return Outcome.Success(found.capped(ranked))
     }
@@ -143,7 +145,7 @@ class FindSectionUseCase(
         val words = html
             .replace(NOT_TEXT, replacement = " ")
             .replace(TAG, replacement = " ")
-            .split(SPACES)
+            .split(StringPatterns.WHITESPACE)
             .count { it.isNotEmpty() }
 
         return words / links < WORDS_A_LINK
@@ -217,7 +219,6 @@ class FindSectionUseCase(
         )
 
         val TAG = Regex("<[^>]+>")
-        val SPACES = Regex("\\s+")
 
         // "- [Axiom](https://x.com/axiom.md): Send traces to Axiom": its text, address and what follows its colon.
         val ENTRY = Regex("${MarkdownPatterns.WEB_LINK.pattern}(?::[ \\t]*([^\\n]*))?")

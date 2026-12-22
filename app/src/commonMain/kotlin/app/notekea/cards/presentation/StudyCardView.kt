@@ -69,6 +69,8 @@ private val PREVIEW_CARD = StudyCard(
  */
 @Composable
 internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyIntent) -> Unit) {
+    val shown = state.shown
+
     Header(
         card.note.nameWithoutExtension,
         state.position,
@@ -88,22 +90,22 @@ internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyI
                 textAlign = TextAlign.Center
             )
 
-            val choices = state.choices
+            val choices = shown.choices
 
             when {
                 choices != null -> {
                     Options(
                         choices,
-                        state.chosen,
+                        shown.chosen,
                         { onIntent(StudyIntent.OnChoose(it)) }
                     )
                 }
 
-                state.isMakingChoices && !state.isShown -> {
+                shown.isMakingChoices && !shown.isAnswerShown -> {
                     Making()
                 }
 
-                state.isShown -> {
+                shown.isAnswerShown -> {
                     HorizontalDivider()
 
                     Text(
@@ -116,16 +118,16 @@ internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyI
 
             val source = card.source
 
-            if (state.isShown && source != null) {
+            if (shown.isAnswerShown && source != null) {
                 Source(source, card.isOutdated) {
                     if (card.isStruggling && !card.isOutdated) {
                         CardRewrite(
-                            state.isRewriting,
-                            state.isRewriteFailed,
+                            shown.isRewriting,
+                            shown.isRewriteFailed,
                             { onIntent(StudyIntent.OnRewrite) },
                             { onIntent(StudyIntent.OnUseRewrite) },
                             { onIntent(StudyIntent.OnKeepCard) },
-                            state.rewrite
+                            shown.rewrite
                         )
                     }
                 }
@@ -133,7 +135,7 @@ internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyI
         }
     }
 
-    Buttons(state, onIntent)
+    Buttons(shown, onIntent)
 }
 
 @Composable
@@ -261,7 +263,7 @@ private fun Making() {
 }
 
 @Composable
-private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
+private fun Buttons(shown: ShownCard, onIntent: (StudyIntent) -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         Arrangement.spacedBy(
@@ -270,7 +272,7 @@ private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
         )
     ) {
         when {
-            state.chosen != null -> {
+            shown.chosen != null -> {
                 NotekeaButton(
                     stringResource(Res.string.study_continue),
                     { onIntent(StudyIntent.OnNext) },
@@ -278,9 +280,9 @@ private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
                 )
             }
 
-            state.choices != null -> {}
+            shown.choices != null -> {}
 
-            state.isShown -> {
+            shown.isAnswerShown -> {
                 Grades(onIntent)
             }
 
@@ -336,7 +338,7 @@ private fun StudyCardViewPreview() {
                 StudyState(
                     false,
                     listOf(PREVIEW_CARD),
-                    isMakingChoices = true
+                    ShownCard(isMakingChoices = true)
                 ),
                 PREVIEW_CARD,
                 {}

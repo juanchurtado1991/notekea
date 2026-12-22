@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,11 +14,11 @@ class RobustClipTest {
                 FetchedPage(url, it)
             )
         }
-            ?: Outcome.Failure(ClipError.Refused(404))
+            ?: Outcome.Failure(PageProblem.REFUSED)
     }
 
     private suspend fun found(url: String, html: String): List<String> {
-        val section = FindSectionUseCase(fetcher = fetcher(mapOf(url to html)))(url)
+        val section = findSectionWith(fetcher(mapOf(url to html)))(url)
         return (section as Outcome.Success).value.urls
     }
 
@@ -95,7 +96,7 @@ class RobustClipTest {
         val site = fetcher(pages + ("https://y.org/sitemap.xml" to sitemap))
 
         val others = pages.keys.map { url ->
-            val section = FindSectionUseCase(fetcher = site)(url)
+            val section = findSectionWith(site)(url)
             (section as Outcome.Success).value.isOtherSubjects
         }
 
@@ -160,7 +161,7 @@ class RobustClipTest {
 
             val list = (1..6).joinToString("") { "<a href=\"/guide/page-$it\">Page $it</a> about it. " }
 
-            val finder = FindSectionUseCase(fetcher(chain + ("https://x.com/guide/" to list)))
+            val finder = findSectionWith(fetcher(chain + ("https://x.com/guide/" to list)))
 
             val deep = finder(
                 url = "https://x.com/docs/",

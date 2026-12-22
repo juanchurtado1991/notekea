@@ -1,6 +1,6 @@
 package app.notekea.query.domain
 
-import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.domain.time.CalendarDate
 
 /**
  * Rules for editing a query's filters a row at a time: where a new rule starts, what its field, condition and value may
@@ -67,7 +67,7 @@ object QueryRuleDrafts {
         }
 
         QueryValueKind.DATE -> {
-            MomentFormat().parseDate(text = text, pattern = MomentFormat.ISO_DATE) != null
+            CalendarDate.ofExactIso(text) != null
         }
 
         QueryValueKind.CHECKBOX -> {

@@ -4,21 +4,23 @@ package app.notekea.query.domain
 sealed interface QueryTranslation {
     data class Query(val query: VaultQuery) : QueryTranslation
 
+    sealed interface Failure : QueryTranslation
+
     /** It names a property the vault does not have; [suggestions] are the closest the vault has. */
     data class UnknownProperty(
         val property: String,
         val suggestions: List<String>
-    ) : QueryTranslation
+    ) : Failure
 
     /** It names a folder the vault does not have; [suggestions] are the closest folders. */
     data class UnknownFolder(
         val folder: String,
         val suggestions: List<String>
-    ) : QueryTranslation
+    ) : Failure
 
     /** No chat model is in use to read the request. */
-    data object NoModel : QueryTranslation
+    data object NoModel : Failure
 
     /** The model failed, or wrote no query. */
-    data object Failed : QueryTranslation
+    data object Failed : Failure
 }

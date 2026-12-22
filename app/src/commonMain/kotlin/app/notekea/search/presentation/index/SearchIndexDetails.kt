@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.ElapsedTime
@@ -22,6 +20,7 @@ import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
+import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.elapsedTimeText
@@ -48,10 +47,10 @@ import app.notekea.resources.search_index_unreadable
 import app.notekea.search.domain.IndexProgress
 import app.notekea.search.domain.SkipReason
 import app.notekea.search.domain.SkippedNote
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val FACT_LABEL_DP = 90
 private const val SECONDS_PER_MINUTE = 60
@@ -113,11 +112,10 @@ internal fun ColumnScope.SearchIndexDetails(
 
 @Composable
 private fun RunProgress(state: SearchIndexState, progress: IndexProgress) {
-    LinearProgressIndicator(
-        { state.fraction },
-        Modifier.fillMaxWidth(),
-        MaterialTheme.colorScheme.primary,
-        MaterialTheme.colorScheme.surfaceVariant
+    NotekeaProgressBar(
+        stringResource(Res.string.search_index_title),
+        state.fraction,
+        Modifier.fillMaxWidth()
     )
 
     val counts = stringResource(
@@ -186,11 +184,9 @@ private fun Skipped(skipped: List<SkippedNote>) {
 @Composable
 private fun Fact(label: String, value: String) {
     Row {
-        Text(
+        NotekeaMutedText(
             label,
-            Modifier.width(FACT_LABEL_DP.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            Modifier.width(FACT_LABEL_DP.dp)
         )
 
         Text(

@@ -189,7 +189,7 @@ private fun subtitleOf(mention: NoteMention): String {
         ""
     }
 
-    return listOf(folderOf(mention.source), times)
+    return listOf(mention.source.folder.value, times)
         .filter { it.isNotEmpty() }
         .joinToString(SUBTITLE_SEPARATOR)
 }

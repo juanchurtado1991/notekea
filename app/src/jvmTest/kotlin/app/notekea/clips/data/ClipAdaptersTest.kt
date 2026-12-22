@@ -1,9 +1,9 @@
 package app.notekea.clips.data
 
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.runBlocking
 import java.net.InetAddress
 import kotlin.test.Test
@@ -33,8 +33,8 @@ class ClipAdaptersTest {
         ).map { (fetcher.fetch(url = it) as Outcome.Failure).error }
 
         assertEquals(
-            List(size = 5) { ClipError.LocalAddress } +
-                List(2) { ClipError.BadAddress },
+            List(size = 5) { PageProblem.LOCAL_ADDRESS } +
+                List(2) { PageProblem.BAD_ADDRESS },
             refused
         )
     }
@@ -65,7 +65,7 @@ class ClipAdaptersTest {
                 "Sleep and memory",
                 true,
                 false,
-                Outcome.Failure(ClipError.NotArticle)
+                Outcome.Failure(PageProblem.NOT_ARTICLE)
             ),
             listOf(
                 article.title,
@@ -107,7 +107,7 @@ class ClipAdaptersTest {
             "<body><form><input name='login'/><button>Sign in</button></form></body></html>"
 
         assertEquals(
-            Outcome.Failure(ClipError.NotArticle),
+            Outcome.Failure(PageProblem.NOT_ARTICLE),
             extractor.extract(FetchedPage(URL, page))
         )
     }

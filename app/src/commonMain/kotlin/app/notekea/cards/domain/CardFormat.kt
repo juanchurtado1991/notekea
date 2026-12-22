@@ -3,10 +3,10 @@ package app.notekea.cards.domain
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.CardLine
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.StudyDeck
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The cards of a note tagged `#flashcards` as Obsidian's Spaced Repetition plugin writes them: a `Question::Answer`
@@ -160,7 +160,7 @@ object CardFormat {
     fun isCardLine(line: String): Boolean = SEPARATOR in line || CardLine.isSchedule(line)
 
     /** Whether [text] is long enough to be a card's sentence, told from another when looked for in its note. */
-    fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
+    fun isSentence(text: String): Boolean = TextFolder.lettersAndDigits(text).length >= MIN_SENTENCE
 
     /**
      * Whether [text] is a fact by its name, a card's sentence however short ("servings: 6"): a value that says
@@ -174,8 +174,7 @@ object CardFormat {
             ?.get(index = 1)
             ?: return false
 
-        val unlinked = MarkdownPatterns.LINK.replace(value, "")
-        val said = CardPatterns.ADDRESS.replace(unlinked, "")
+        val said = CardPatterns.saidOf(value)
         val isSaid = said.any { it.isLetterOrDigit() }
         return isSaid && !CardPatterns.isFlag(said)
     }
@@ -183,7 +182,7 @@ object CardFormat {
     /** Whether [sentence] is written in [text], case, spaces and marks aside, the cards' own comments left out. */
     fun isQuoted(sentence: String, text: String): Boolean {
         val unsourced = SOURCE.replace(text, "")
-        if (isSentence(sentence)) return plain(text = sentence) in plain(unsourced)
+        if (isSentence(sentence)) return TextFolder.lettersAndDigits(sentence) in TextFolder.lettersAndDigits(unsourced)
 
         // A short fact is found by its whole words: "servings: 6" is not in "servings: 60".
         return isNamedFact(sentence) && " ${wordsOf(sentence)} " in " ${wordsOf(unsourced)} "
@@ -249,9 +248,7 @@ object CardFormat {
         StringPatterns.EMPTY
     }
 
-    private fun plain(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
-
-    // As written, but for its case: a fact quoted is the note's own words, as a sentence is ([plain]).
+    // As written, but for its case: a fact quoted is the note's own words, as a sentence is ([isSentence]).
     private fun wordsOf(text: String): String = CardPatterns
         .WORD
         .findAll(input = text.lowercase())

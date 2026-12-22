@@ -1,5 +1,6 @@
 package app.notekea.charts.domain
 
+import app.notekea.core.domain.Point
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -72,23 +73,19 @@ object ChartGeometry {
     // The middle of the side of [node] that faces [toward]'s middle: left or right when they are wider apart than
     // high, else top or bottom.
     private fun sideOf(node: ChartNode, toward: ChartNode): Point {
-        val middle = middleOf(node)
-        val other = middleOf(toward)
-        val isAcross = abs(other.x - middle.x) > abs(other.y - middle.y)
-        val halfWidth = node.width / 2f
-        val halfHeight = node.height / 2f
+        val dx = (toward.x + toward.width / 2f) - (node.x + node.width / 2f)
+        val dy = (toward.y + toward.height / 2f) - (node.y + node.height / 2f)
+        val isAcross = abs(dx) > abs(dy)
 
-        return when {
-            isAcross && other.x > middle.x -> Point(middle.x + halfWidth, middle.y)
-            isAcross -> Point(middle.x - halfWidth, middle.y)
-            other.y > middle.y -> Point(middle.x, middle.y + halfHeight)
-            else -> Point(middle.x, middle.y - halfHeight)
+        val side = when {
+            isAcross && dx > 0 -> ChartSide.RIGHT
+            isAcross -> ChartSide.LEFT
+            dy > 0 -> ChartSide.BOTTOM
+            else -> ChartSide.TOP
         }
-    }
 
-    private fun middleOf(
-        node: ChartNode
-    ): Point = Point(node.x + node.width / 2f, node.y + node.height / 2f)
+        return ChartSides.pointOf(node, side)
+    }
 
     // The distance from a point to the segment between [ends].
     private fun distance(x: Float, y: Float, ends: Ends): Float {
@@ -113,11 +110,6 @@ object ChartGeometry {
         0f,
         ChartLayout.WIDTH.toFloat(),
         ChartLayout.HEIGHT.toFloat()
-    )
-
-    data class Point(
-        val x: Float,
-        val y: Float
     )
 
     /** Where an arrow starts and where its head is. */

@@ -1,5 +1,7 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.web.domain.PageProblem
+
 /** Where a section's clip stands. */
 sealed interface SectionStep {
     /** Page [done] + 1 of [total] is being clipped. */
@@ -19,5 +21,5 @@ sealed interface SectionStep {
     ) : SectionStep
 
     /** The page itself could not be clipped; nothing is written. */
-    data class Failed(val error: ClipError) : SectionStep
+    data class Failed(val error: PageProblem) : SectionStep
 }

@@ -1,29 +1,32 @@
 package app.notekea.clips.presentation
 
-import app.notekea.clips.domain.Article
 import app.notekea.clips.domain.AutomaticWebUpdate
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
 import app.notekea.clips.domain.DescribeSectionUseCase
 import app.notekea.clips.domain.FetchedPage
-import app.notekea.clips.domain.FindSectionUseCase
 import app.notekea.clips.domain.SupportCheck
+import app.notekea.clips.domain.UpdateStep
 import app.notekea.clips.domain.UpdateWebSourcesUseCase
 import app.notekea.clips.domain.WebClipWriter
+import app.notekea.clips.domain.WebSourceNotes
+import app.notekea.clips.domain.articleOf
+import app.notekea.clips.domain.findSectionWith
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.FakeNoteScanner
+import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.preferences.domain.FakeWebUpdateLog
 import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -63,28 +66,20 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             )
         },
         { page ->
-            Outcome.Success(
-                Article(
-                    page
-                        .url
-                        .substringAfterLast(delimiter = '/')
-                        .replaceFirstChar { it.uppercase() },
-                    listOf("About ${page.url}.")
-                )
-            )
+            Outcome.Success(articleOf(page))
         },
         engine,
         SupportCheck(engine)
     )
 
-    private val attachments = FakeAttachmentStore()
+    private val scanner = FakeNoteScanner()
 
     private fun viewModel() = ClipViewModel(
         VAULT,
         clip,
-        FindSectionUseCase({ url ->
+        findSectionWith({ url ->
             if (isOffline) {
-                Outcome.Failure(ClipError.Offline)
+                Outcome.Failure(PageProblem.OFFLINE)
             } else {
                 Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
             }
@@ -92,13 +87,15 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         ClipSectionUseCase(clip),
         DescribeSectionUseCase(engine),
         UpdateWebSourcesUseCase(
-            clip,
-            FindSectionUseCase({ url ->
-                Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
-            }),
-            attachments,
-            store,
-            files
+            WebSourceNotes(
+                clip,
+                findSectionWith({ url ->
+                    Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
+                }),
+                scanner,
+                store,
+                files
+            )
         ),
         WebClipWriter(files, store),
         FakeLocalCalendar(),
@@ -126,7 +123,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     @Test
     fun `a page that links pages under its path asks first, and writes nothing until answered`() =
         runTest(testDispatcher) {
-            val state = asked().state.value
+            val state = asked().state.value.dialog
 
             assertEquals(
                 listOf<Any?>(true, 2, PREFIX, emptyMap<Any, Any>()),
@@ -200,7 +197,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             viewModel.onIntent(ClipIntent.OnClipPage)
             advanceUntilIdle()
 
-            val state = viewModel.state.value
+            val state = viewModel.state.value.dialog
 
             assertEquals(
                 listOf(true, true, false, false),
@@ -243,7 +240,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         viewModel.onIntent(ClipIntent.OnClipSection)
         advanceUntilIdle()
 
-        val state = viewModel.state.value
+        val state = viewModel.state.value.dialog
 
         assertEquals(
             listOf(true, true, false),
@@ -260,7 +257,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     fun `an update that breaks is shown as failed in its dialog`() = runTest(testDispatcher) {
         val viewModel = viewModel()
 
-        attachments.contents[RelativePath("web sources/Old.md")] = ByteArray(0)
+        scanner.addNote(NoteFile(RelativePath("web sources/Old.md"), null, null))
         store.onRead = { error("The disk broke") }
 
         viewModel.onIntent(
@@ -269,16 +266,9 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
         advanceUntilIdle()
 
-        val state = viewModel.state.value
+        val state = viewModel.state.value.update
 
-        assertEquals(
-            listOf<Any?>(true, true, null),
-            listOf(
-                state.hasUpdateFailed,
-                state.isUpdateShown,
-                state.update
-            )
-        )
+        assertEquals(ClipUpdateState(isShown = true, hasFailed = true), state)
     }
 
     // The code review of 2026-11-22: the update named the notes it rewrote only, so unsaved edits undid it.
@@ -293,7 +283,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         }
 
         store.texts[note] = CLIPPED
-        attachments.contents[note] = ByteArray(0)
+        scanner.addNote(NoteFile(note, null, null))
         viewModel.onIntent(ClipIntent.OnUpdate(note))
         advanceUntilIdle()
         collector.cancel()
@@ -303,6 +293,25 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                 ClipEffect.Rewritten(mapOf(note to CLIPPED))
             ),
             effects
+        )
+    }
+
+    @Test
+    fun `clipping leaves what is known of the last update and its dialog as they were`() = runTest(testDispatcher) {
+        val viewModel = viewModel()
+        viewModel.onIntent(ClipIntent.OnUpdate(WebSourcesFolder.PATH, true))
+        advanceUntilIdle()
+        val updated = viewModel.state.value.update
+
+        asked(viewModel = viewModel).onIntent(ClipIntent.OnClipPage)
+        advanceUntilIdle()
+        val clipped = viewModel.state.value.update
+        viewModel.onIntent(ClipIntent.OnOpen)
+        viewModel.onIntent(ClipIntent.OnDismiss)
+
+        assertEquals(
+            listOf(ClipUpdateState(UpdateStep.Done(), true, 0), updated, updated),
+            listOf(updated, clipped, viewModel.state.value.update)
         )
     }
 

@@ -2,7 +2,7 @@ package app.notekea.cards.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.EvalModels
 import app.notekea.chat.eval.FairText
 import app.notekea.chat.eval.ReplyCache

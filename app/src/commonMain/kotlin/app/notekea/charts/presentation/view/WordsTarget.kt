@@ -1,7 +1,6 @@
 package app.notekea.charts.presentation.view
 
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartGeometry
@@ -24,20 +23,7 @@ internal class WordsTarget(
             val node = chart.nodeOf(id)
 
             if (node != null) {
-                val topLeft = view.screenOf(
-                    node.x.toFloat(),
-                    node.y.toFloat()
-                )
-
-                val frame = Rect(
-                    topLeft,
-                    Size(
-                        node.width * view.scale,
-                        node.height * view.scale
-                    )
-                )
-
-                return WordsTarget(node.text, frame, true) {
+                return WordsTarget(node.text, view.rectOf(node), true) {
                     ChartEdit.Write(id, it)
                 }
             }

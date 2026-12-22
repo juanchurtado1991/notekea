@@ -10,13 +10,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaLoadingLine
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaNotice
@@ -25,6 +25,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryResult
+import app.notekea.query.domain.QueryTranslation
 import app.notekea.query.presentation.kanban.KanbanBoard
 import app.notekea.query.presentation.kanban.KanbanHeader
 import app.notekea.query.presentation.model.QueryIntent
@@ -168,30 +169,8 @@ internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Un
             stringResource(Res.string.query_write_failed)
         }
 
-        is QueryNotice.UnknownProperty -> {
-            unknownText(
-                Res.string.query_describe_unknown,
-                Res.string.query_describe_unknown_alone,
-                notice.property,
-                notice.suggestions
-            )
-        }
-
-        is QueryNotice.UnknownFolder -> {
-            unknownText(
-                Res.string.query_describe_unknown_folder,
-                Res.string.query_describe_unknown_folder_alone,
-                notice.folder,
-                notice.suggestions
-            )
-        }
-
-        QueryNotice.NoModel -> {
-            stringResource(Res.string.query_describe_no_model)
-        }
-
-        QueryNotice.NotUnderstood -> {
-            stringResource(Res.string.query_describe_failed)
+        is QueryNotice.NotTranslated -> {
+            failureText(notice.failure)
         }
 
         null -> {
@@ -208,6 +187,35 @@ internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Un
         { onIntent(QueryIntent.OnNoticeDismiss) },
         Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS)
     )
+}
+
+@Composable
+private fun failureText(failure: QueryTranslation.Failure): String = when (failure) {
+    is QueryTranslation.UnknownProperty -> {
+        unknownText(
+            Res.string.query_describe_unknown,
+            Res.string.query_describe_unknown_alone,
+            failure.property,
+            failure.suggestions
+        )
+    }
+
+    is QueryTranslation.UnknownFolder -> {
+        unknownText(
+            Res.string.query_describe_unknown_folder,
+            Res.string.query_describe_unknown_folder_alone,
+            failure.folder,
+            failure.suggestions
+        )
+    }
+
+    QueryTranslation.NoModel -> {
+        stringResource(Res.string.query_describe_no_model)
+    }
+
+    QueryTranslation.Failed -> {
+        stringResource(Res.string.query_describe_failed)
+    }
 }
 
 // "No note has … Did you mean …?", or only the first part when the vault has nothing close: "Did you mean ?" said
@@ -227,14 +235,12 @@ private fun unknownText(
 @Composable
 internal fun UnknownProperties(unknown: List<String>) {
     unknown.forEach { property ->
-        Text(
+        NotekeaMutedText(
             stringResource(resource = Res.string.query_unknown_property, property),
             Modifier.padding(
                 NotekeaDimensions.SpacingM,
                 NotekeaDimensions.SpacingXs
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         )
     }
 }

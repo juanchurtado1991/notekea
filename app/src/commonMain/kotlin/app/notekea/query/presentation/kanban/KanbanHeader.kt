@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolButton
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolMenu
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
@@ -87,11 +87,7 @@ internal fun KanbanHeader(
 
             val count = stringResource(resource = Res.string.query_count_of, result.rows.size, result.total)
 
-            Text(
-                count,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(count)
         }
 
         if (state.view == QueryView.BOARD) GroupMenu(state, onIntent)

@@ -1,11 +1,9 @@
 package app.notekea.search.domain
 
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.forEachLineOutsideCode
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
-import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NaturalNameComparator
@@ -55,11 +53,7 @@ class SearchNoteContentUseCase(
     }
 
     private fun termsOf(query: String): Terms? {
-        val (tags, words) = query
-            .trim()
-            .split(WHITESPACE)
-            .filter { it.isNotEmpty() }
-            .partition { MarkdownSyntax.isTagWritten(it) }
+        val (tags, words) = SearchTerms.of(query)
 
         val hasNoTerms = tags.isEmpty() && words.isEmpty()
 
@@ -72,7 +66,7 @@ class SearchNoteContentUseCase(
     }
 
     private fun matchOf(note: NoteEntry, text: NoteText, terms: Terms): ContentSearchResult? {
-        val wordHits = terms.words.map { word -> occurrences(text.folded, word) }
+        val wordHits = terms.words.map { word -> SearchTerms.occurrencesOf(text.folded, word) }
 
         if (wordHits.any { it.isEmpty() }) return null
         val inlineTags = if (terms.tags.isEmpty()) emptyList() else inlineTagsOf(text.body)
@@ -80,15 +74,12 @@ class SearchNoteContentUseCase(
         val frontmatterTags = note.metadata.tags.map { TextFolder.fold(it) }
 
         val tagHits = terms.tags.map { tag ->
-            inlineTags.filter { isTag(it.name, tag) }.map { it.range }
+            inlineTags.filter { MarkdownSyntax.isTagUnder(it.name, tag) }.map { it.range }
         }
 
         val hasEveryTag = terms.tags.indices.all { i ->
             tagHits[i].isNotEmpty() || frontmatterTags.any {
-                isTag(
-                    it,
-                    terms.tags[i]
-                )
+                MarkdownSyntax.isTagUnder(it, terms.tags[i])
             }
         }
 
@@ -145,20 +136,6 @@ class SearchNoteContentUseCase(
         return start until end
     }
 
-    private fun occurrences(
-        text: String,
-        word: String
-    ): List<IntRange> = generateSequence(seed = text.indexOf(word)) { previous ->
-        text
-            .indexOf(
-                string = word,
-                startIndex = previous + word.length
-            ).takeIf { it >= 0 }
-    }.takeWhile { it >= 0 }
-        .map {
-            it until it + word.length
-        }.toList()
-
     /** `#tags` written in the body, with their folded names and places. */
     private fun inlineTagsOf(body: String): List<InlineTag> {
         val tags = mutableListOf<InlineTag>()
@@ -177,11 +154,6 @@ class SearchNoteContentUseCase(
         return tags
     }
 
-    private fun isTag(
-        name: String,
-        tag: String
-    ): Boolean = name == tag || name.startsWith(tag + NESTED_TAG_SEPARATOR)
-
     /**
      * The line of [body] holding [first] as plain text, shortened around the first match when long, with [hits] moved
      * into it.
@@ -191,17 +163,15 @@ class SearchNoteContentUseCase(
         hits: List<IntRange>,
         first: Int
     ): Pair<String, List<IntRange>> {
-        val lineStart = body.lineStartAt(first)
-
-        val lineEnd = body.lineEndAt(first)
+        val line = lineAround(body, first)
 
         val plain = markdownLineStripper.strip(
-            body.substring(lineStart, lineEnd),
+            body.substring(line),
             hits
                 .filter {
-                    it.first >= lineStart && it.last < lineEnd
+                    it.first in line && it.last in line
                 }.map {
-                    it.first - lineStart..it.last - lineStart
+                    it.first - line.first..it.last - line.first
                 }
         )
 
@@ -240,7 +210,5 @@ class SearchNoteContentUseCase(
         private const val CONTEXT_BEFORE = 40
         private const val ELLIPSIS = "…"
         private const val MAX_SNIPPET_LENGTH = 160
-        private const val NESTED_TAG_SEPARATOR = "/"
-        private val WHITESPACE = Regex("\\s+")
     }
 }

@@ -1,6 +1,5 @@
 package app.notekea.graph.presentation.viewmodel
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -25,8 +24,7 @@ internal class GraphRelatedNotes(
 
         val entry = notes[note] ?: return emptyList()
 
-        val text = noteTextCache.textsOf(vaultPath = vaultPath, notes = listOf(entry))[note]?.body
-            ?: return emptyList()
+        val text = noteTextCache.bodyOf(vaultPath, entry) ?: return emptyList()
 
         val found = findRelatedNotes(vaultPath, note, text, notes.keys).valueOrNull()
             ?: return emptyList()

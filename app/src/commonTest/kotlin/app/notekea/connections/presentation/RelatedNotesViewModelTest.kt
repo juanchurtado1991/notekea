@@ -5,25 +5,20 @@ import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
-import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.core.notes.domain.index.IndexRunError
+import app.notekea.core.notes.domain.indexNotes
 import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.search.domain.FakeIndexStateStore
-import app.notekea.search.domain.IndexVaultUseCase
-import app.notekea.search.domain.PlanIndexUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Instant
 
 /**
  * The Related section: it follows the open note, searches once the person pauses typing and when
@@ -67,19 +62,14 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
             RelatedNotesIntent.OnNoteChange("Quartz counters.", KITCHEN)
         )
 
-        val whileLoading = viewModel.state.value.let {
-            it.isLoading to it.related
-        }
+        val afterwards = viewModel.state.value.related
 
         assertEquals(
             SOUP,
             garden.first()
         )
 
-        assertEquals(
-            true to emptyList(),
-            whileLoading
-        )
+        assertEquals(emptyList(), afterwards)
     }
 
     @Test
@@ -167,34 +157,16 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
         assertEquals(true, viewModel.state.value.isLinkedOpen)
     }
 
-    private suspend fun indexed() {
-        val notes = listOf(
-            SOUP to "Ripe tomatoes roasted with basil.",
-            KITCHEN to "Quartz counters and a sink.",
-            GARDEN to "Tomatoes and basil grow in the beds."
-        ).map { (path, text) ->
-            contents.texts[path] = text
-
-            NoteFile(
-                path,
-                text.length.toLong(),
-                DATE
-            )
-        }
-
-        IndexVaultUseCase(
-            planIndex = PlanIndexUseCase(),
-            chunkNote = chunkNote,
-            noteContentStore = contents,
-            textEmbedder = embedder,
-            vectorIndex = index,
-            indexStateStore = FakeIndexStateStore()
-        )(VAULT, notes).last()
-    }
+    private suspend fun indexed() = index.indexNotes(
+        contents,
+        embedder,
+        SOUP to "Ripe tomatoes roasted with basil.",
+        KITCHEN to "Quartz counters and a sink.",
+        GARDEN to "Tomatoes and basil grow in the beds."
+    )
 
     private companion object {
         const val VAULT = "/home/ana/Notes"
-        val DATE = Instant.parse("2026-11-03T10:00:00Z")
         val SOUP = RelativePath("Recipes/Tomato soup.md")
         val KITCHEN = RelativePath("Projects/Kitchen.md")
         val GARDEN = RelativePath("Projects/Garden.md")

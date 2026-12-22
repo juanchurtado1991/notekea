@@ -1,5 +1,6 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
@@ -28,7 +29,7 @@ object WebClipNote {
     /** [title] as a file or folder name: no character a file system or a link refuses, at most [MAX_NAME] long. */
     fun nameOf(title: String): String = title
         .replace(UNSAFE, " ")
-        .replace(Regex("\\s+"), " ")
+        .replace(StringPatterns.WHITESPACE, " ")
         .trim()
         .take(n = MAX_NAME)
         .ifEmpty { "Web page" }

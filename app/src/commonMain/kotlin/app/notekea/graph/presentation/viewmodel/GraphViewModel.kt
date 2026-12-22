@@ -1,6 +1,7 @@
 package app.notekea.graph.presentation.viewmodel
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.toggled
 import app.notekea.core.notes.domain.FuzzyMatcher
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NoteEntry
@@ -11,6 +12,7 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
 import app.notekea.graph.domain.BuildNoteGraphUseCase
+import app.notekea.graph.domain.GraphEdge
 import app.notekea.graph.domain.GraphLayout
 import app.notekea.graph.domain.GraphPreferences
 import app.notekea.graph.domain.GraphPreferencesStore
@@ -20,13 +22,12 @@ import app.notekea.graph.presentation.model.GraphDirection
 import app.notekea.graph.presentation.model.GraphDot
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
-import app.notekea.graph.presentation.model.GraphLine
 import app.notekea.graph.presentation.model.GraphScope
 import app.notekea.graph.presentation.model.GraphState
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.coroutineContext
 
 /**
  * The graph tab for the vault at [vaultPath]: it opens around the note it was opened from, on rings, and asks for one
@@ -72,9 +73,6 @@ class GraphViewModel(
         host
     )
     private var openedFrom: RelativePath? = null
-
-    // The center the notes no longer hold, until a rename tells where it went or another note is chosen.
-    private var lostCenter: RelativePath? = null
     private val relatedNotes = GraphRelatedNotes(vaultPath, findRelatedNotes, noteTextCache)
     private val previews = GraphPreviews(vaultPath, noteTextCache, markdownLineStripper)
     private var isShown = false
@@ -189,13 +187,11 @@ class GraphViewModel(
     }
 
     private fun rename(from: RelativePath, to: RelativePath) {
-        val lost = lostCenter
-        lostCenter = null
         openedFrom = openedFrom?.rebased(from, to)
 
         change {
             it.copy(
-                center = (it.center ?: lost)?.rebased(from, to),
+                center = it.center?.rebased(from, to),
                 selected = it.selected?.rebased(from, to)
             )
         }
@@ -214,7 +210,6 @@ class GraphViewModel(
 
     private fun open(note: RelativePath?) {
         openedFrom = note
-        lostCenter = null
         change { it.copy(center = note, selected = note, scope = GraphScope.THIS_NOTE) }
     }
 
@@ -245,11 +240,7 @@ class GraphViewModel(
     }
 
     private fun toggleFolder(folder: String) {
-        change {
-            val excluded = it.excludedFolders
-            val isExcluded = folder in excluded
-            it.copy(excludedFolders = if (isExcluded) excluded - folder else excluded + folder)
-        }
+        change { it.copy(excludedFolders = it.excludedFolders.toggled(folder)) }
 
         launchGuarded(::logUnexpectedError) {
             val preferences = GraphPreferences(state.value.excludedFolders)
@@ -284,17 +275,7 @@ class GraphViewModel(
 
             val shown = whole.withoutFolders(current.excludedFolders)
 
-            // A center missing from the notes is kept aside: they may still be loading, or a rename that moved
-            // it may come after them. Before any note comes it stays the center, so the graph opens on it then.
-            val wanted = current.center ?: lostCenter
-
-            val center = wanted?.takeIf {
-                it in notes
-            }
-
-            lostCenter = wanted.takeIf { center == null }
-
-            val keptCenter = if (notes.isEmpty()) wanted else center
+            val center = current.center?.takeIf { it in notes }
 
             val (dots, lines) = when {
                 current.scope == GraphScope.WHOLE_VAULT -> vaultOf(shown)
@@ -306,7 +287,8 @@ class GraphViewModel(
                 search.withMatches(
                     it.copy(
                         false,
-                        center = keptCenter,
+                        // Before any note comes none is missing: the graph opens on its center when they do.
+                        missingCenter = current.center.takeIf { center == null && notes.isNotEmpty() },
                         dots = dots,
                         lines = lines,
                         folders = folders,
@@ -320,7 +302,7 @@ class GraphViewModel(
         }
     }
 
-    private suspend fun vaultOf(graph: NoteGraph): Pair<List<GraphDot>, List<GraphLine>> {
+    private suspend fun vaultOf(graph: NoteGraph): Pair<List<GraphDot>, List<GraphEdge>> {
         val shown = if (state.value.showsOrphans) graph else graph.withoutOrphans()
 
         val points = withContext(dispatchers.default) {
@@ -330,14 +312,14 @@ class GraphViewModel(
             )
         }
 
-        return dotsOf(graph = shown, points = points, depths = emptyMap()) to linesOf(shown)
+        return dotsOf(graph = shown, points = points, depths = emptyMap()) to shown.edges
     }
 
     /** The notes around [center], on rings; those close in meaning go on a ring outside the last. */
     private suspend fun aroundOf(
         graph: NoteGraph,
         center: RelativePath
-    ): Pair<List<GraphDot>, List<GraphLine>> {
+    ): Pair<List<GraphDot>, List<GraphEdge>> {
         val depth = state.value.depth
 
         val depths = graph.depthsFrom(center, depth).toMutableMap()
@@ -366,11 +348,7 @@ class GraphViewModel(
             layout.rings(around, depths)
         }
 
-        return dotsOf(graph = around, points = points, depths = depths) to linesOf(around)
-    }
-
-    private fun linesOf(graph: NoteGraph): List<GraphLine> = graph.edges.map {
-        GraphLine(it.first, it.second, it.isRelated)
+        return dotsOf(graph = around, points = points, depths = depths) to around.edges
     }
 
     private fun showPreviewNow() {

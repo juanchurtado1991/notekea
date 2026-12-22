@@ -1,6 +1,5 @@
 package app.notekea.cards.domain
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
 
 /**
@@ -13,25 +12,8 @@ class ReplaceCardUseCase(private val noteContentStore: NoteContentStore) {
         vaultPath: String,
         card: StudyCard,
         with: ProposedCard
-    ): AnsweredCard? {
-        val text = noteContentStore.read(vaultPath, card.note) ?: return null
-
-        val found = CardFormat.located(text, card) ?: return null
-
+    ): AnsweredCard? = changeCard(noteContentStore, vaultPath, card) { text, found ->
         val content = CardFormat.replaced(text, found, with)
-
-        val written = noteContentStore.write(
-            vaultPath,
-            card.note,
-            content
-        )
-
-        if (written is Outcome.Failure) return null
-
-        val replaced = CardFormat
-            .cardsOf(note = card.note, text = content)
-            .firstOrNull { it.line == found.line }
-
-        return replaced?.let { AnsweredCard(it, text) }
+        content to CardFormat.cardsOf(card.note, content).firstOrNull { it.line == found.line }
     }
 }

@@ -1,5 +1,6 @@
 package app.notekea.charts.domain
 
+import app.notekea.core.domain.Point
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,10 +19,10 @@ class ChartSidesTest {
 
         assertEquals(
             listOf(
-                ChartGeometry.Point(100f, 0f),
-                ChartGeometry.Point(200f, 35f),
-                ChartGeometry.Point(100f, 70f),
-                ChartGeometry.Point(0f, 35f)
+                Point(100f, 0f),
+                Point(200f, 35f),
+                Point(100f, 70f),
+                Point(0f, 35f)
             ),
             dots
         )
@@ -57,8 +58,8 @@ class ChartSidesTest {
                 "bottom",
                 "top",
                 ChartGeometry.Ends(
-                    ChartGeometry.Point(100f, 70f),
-                    ChartGeometry.Point(500f, 0f)
+                    Point(100f, 70f),
+                    Point(500f, 0f)
                 )
             ),
             listOf(

@@ -1,13 +1,13 @@
 package app.notekea.graph.presentation.viewmodel
 
+import app.notekea.core.domain.Point
 import app.notekea.core.notes.domain.FuzzyMatcher
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.graph.domain.GraphEdge
 import app.notekea.graph.domain.GraphNode
-import app.notekea.graph.domain.GraphPoint
 import app.notekea.graph.domain.NoteGraph
 import app.notekea.graph.presentation.model.GraphDirection
 import app.notekea.graph.presentation.model.GraphDot
-import app.notekea.graph.presentation.model.GraphLine
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -23,7 +23,7 @@ private const val SIDE_WEIGHT = 2f
 /** [graph] placed at [points]: more links make a bigger dot, farther rings smaller ones; the center is never small. */
 internal fun dotsOf(
     graph: NoteGraph,
-    points: Map<RelativePath, GraphPoint>,
+    points: Map<RelativePath, Point>,
     depths: Map<RelativePath, Int>
 ): List<GraphDot> = graph.nodes.mapNotNull { node ->
     points[node.path]?.let { point ->
@@ -72,18 +72,11 @@ internal fun noteTowards(
     direction: GraphDirection,
     selected: RelativePath,
     dots: List<GraphDot>,
-    lines: List<GraphLine>
+    lines: List<GraphEdge>
 ): RelativePath? {
     val from = dots.firstOrNull { it.path == selected } ?: return null
 
-    val joined = lines
-        .mapNotNull {
-            when (selected) {
-                it.first -> it.second
-                it.second -> it.first
-                else -> null
-            }
-        }.toSet()
+    val joined = lines.mapNotNull { it.other(selected) }.toSet()
 
     return dots
         .filter {
@@ -104,14 +97,8 @@ internal fun noteTowards(
 /** The notes a link joins to [path]; related notes are not. */
 internal fun connectedTo(
     path: RelativePath,
-    lines: List<GraphLine>
-): List<RelativePath> = lines.filter { !it.isRelated }.mapNotNull {
-    when (path) {
-        it.first -> it.second
-        it.second -> it.first
-        else -> null
-    }
-}
+    lines: List<GraphEdge>
+): List<RelativePath> = lines.filter { !it.isRelated }.mapNotNull { it.other(path) }
 
 // Lower is better; null when the note lies the other way. Being off to the side counts more than being far.
 private fun scoreOf(direction: GraphDirection, dx: Float, dy: Float): Float? {

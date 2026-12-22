@@ -21,8 +21,8 @@ class WebUpdateStatusTest {
             val intents = mutableListOf<ClipIntent>()
 
             var state by mutableStateOf(
-                ClipState(
-                    update = UpdateStep.Reading(11, 45, "https://x.com/docs")
+                ClipUpdateState(
+                    UpdateStep.Reading(11, 45, "https://x.com/docs")
                 )
             )
 
@@ -36,7 +36,7 @@ class WebUpdateStatusTest {
             }
 
             onNodeWithText("Web sources · 12 of 45").performClick()
-            state = state.copy(update = UpdateStep.Done())
+            state = state.copy(step = UpdateStep.Done())
             waitForIdle()
 
             onNodeWithText("Web sources", true).assertDoesNotExist()

@@ -1,9 +1,10 @@
 package app.notekea.suggestions.domain
 
+import app.notekea.core.domain.lineAt
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkKind
-import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
  * The lines a note writes about another it links that hold a number (an amount, a date, a count), each with the
@@ -12,11 +13,6 @@ import app.notekea.core.notes.domain.links.LinkResolver
  */
 class FactLines(private val linkFinder: LinkFinder) {
     fun of(look: VaultLook): List<FactLine> {
-        val resolver = LinkResolver(
-            look.notes.map { it.file.path },
-            look.attachments
-        )
-
         return look.written.flatMap { note ->
             val path = note.file.path
             val body = look.texts[path]?.body ?: return@flatMap emptyList()
@@ -25,9 +21,10 @@ class FactLines(private val linkFinder: LinkFinder) {
                 .find(markdown = body)
                 .filter { it.kind == LinkKind.WIKI }
                 .mapNotNull { link ->
-                    val target = resolver.closest(link, path)?.takeIf { it != path }
+                    val target = look.resolver.closest(link, path)?.takeIf { it != path }
                     val other = target?.let { look.texts[it]?.body } ?: return@mapNotNull null
-                    val (place, line) = lineAround(body, link.targetStart)
+                    val (start, written) = body.lineAt(link.targetStart)
+                    val line = written.trim()
                     val words = wordsOf(line)
 
                     val hasNumber = DIGIT.containsMatchIn(
@@ -42,7 +39,7 @@ class FactLines(private val linkFinder: LinkFinder) {
                         path,
                         target,
                         line,
-                        place,
+                        start until start + written.length,
                         excerpt
                     )
                 }.distinctBy {
@@ -60,24 +57,14 @@ class FactLines(private val linkFinder: LinkFinder) {
         }.take(n = MOST_LINES)
         .joinToString("\n") { it.trim() }
 
-    private fun wordsOf(line: String): Set<String> = WORD
-        .findAll(
-            input = line.replace(MarkdownPatterns.WIKI_LINK, " ").lowercase()
-        ).map { it.value }
-        .filter { it.length >= LEAST_LETTERS }
+    private fun wordsOf(line: String): Set<String> = TextFolder
+        .words(line.replace(MarkdownPatterns.WIKI_LINK, " "), LEAST_LETTERS, false)
         .toSet()
-
-    private fun lineAround(body: String, index: Int): Pair<IntRange, String> {
-        val start = body.lastIndexOf(char = '\n', startIndex = index) + 1
-        val end = body.indexOf(char = '\n', startIndex = index).takeIf { it >= 0 } ?: body.length
-        return (start until end) to body.substring(start, end).trim()
-    }
 
     private companion object {
         const val LEAST_SHARED = 2
         const val LEAST_LETTERS = 4
         const val MOST_LINES = 8
         val DIGIT = Regex("\\d")
-        val WORD = Regex("\\p{L}+")
     }
 }
