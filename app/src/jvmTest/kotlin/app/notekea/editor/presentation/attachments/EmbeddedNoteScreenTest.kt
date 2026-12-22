@@ -5,7 +5,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.presentation.UiThread
@@ -33,16 +32,15 @@ class EmbeddedNoteScreenTest {
             ) {
                 NotekeaTheme(false) {
                     AttachmentBlock(
-                        AttachmentView(
+                        AttachmentView.Note(
                             Embed(
                                 0..0,
                                 TARGET,
                                 EmbedKind.WIKI,
                                 true
                             ),
-                            AttachmentKind.NOTE,
                             PATH,
-                            noteText = TEXT
+                            TEXT
                         ),
                         { intents += it }
                     )

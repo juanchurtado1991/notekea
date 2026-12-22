@@ -1,18 +1,10 @@
 package app.notekea.core.notes.domain
 
-/**
- * An image Notekea draws, a video played in place, a note shown in place, or any other file as a chip opened with the
- * system's app. [of] tells by extension.
- */
+/** An image Notekea draws, a video played in place, or any other file as a chip. [of] tells by extension. */
 enum class AttachmentKind {
     IMAGE,
     VIDEO,
     OTHER,
-
-    NOTE,
-
-    /** Shown as its card and opened in the browser. */
-    YOUTUBE,
 
     /** A JSON Canvas chart, drawn in place and opened in its editor. */
     CHART;

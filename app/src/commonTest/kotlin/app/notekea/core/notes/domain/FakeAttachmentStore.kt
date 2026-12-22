@@ -6,7 +6,7 @@ import kotlinx.coroutines.CompletableDeferred
 /**
  * A vault's files in memory, like the disk: a write or copy to a path in use fails with [NotesError.NameTaken], and
  * every file written is also seen by [fileOperations]. [outside] holds files outside the vault, by absolute path, to
- * copy from. [listingFails] makes listing fail; a copy takes until [copied] completes; every call goes through [gate].
+ * copy from. A copy takes until [copied] completes; every call goes through [gate].
  */
 class FakeAttachmentStore(
     private val fileOperations: FakeNoteFileOperations = FakeNoteFileOperations()
@@ -14,21 +14,10 @@ class FakeAttachmentStore(
     val contents = mutableMapOf<RelativePath, ByteArray>()
     val outside = mutableMapOf<String, ByteArray>()
     val gate = Gate()
-    var listingFails = false
     var copied: CompletableDeferred<Unit>? = null
 
     /** Every file read, in order, so a test can tell a picture decoded again from one kept. */
     val reads = mutableListOf<RelativePath>()
-
-    override suspend fun files(vaultPath: String): Outcome<List<RelativePath>, NotesError> {
-        gate.pass()
-
-        return if (listingFails) {
-            Outcome.Failure(NotesError.OperationFailed(vaultPath))
-        } else {
-            Outcome.Success(contents.keys.sortedBy { it.value })
-        }
-    }
 
     override suspend fun read(
         vaultPath: String,

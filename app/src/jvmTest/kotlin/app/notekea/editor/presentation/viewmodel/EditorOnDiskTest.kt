@@ -38,6 +38,7 @@ import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
+import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.model.SaveStatus
@@ -208,8 +209,7 @@ class EditorOnDiskTest {
 
         awaitUntil {
             viewModel.state.value.attachments
-                .singleOrNull()
-                ?.path != null
+                .singleOrNull() is AttachmentView.File
         }
 
         runBlocking(main) { viewModel.viewModelScope.cancel() }
@@ -220,10 +220,10 @@ class EditorOnDiskTest {
             Triple("Intro\n\n![[${outside.fileName}]]\n\n", copied, "%PDF"),
             Triple(
                 viewModel.buffer.text.toString(),
-                viewModel.state.value.attachments
-                    .single()
-                    .path
-                    ?.value,
+                (
+                    viewModel.state.value.attachments
+                        .single() as AttachmentView.File
+                ).path.value,
                 vault.resolve(copied).readText()
             )
         )
@@ -232,7 +232,7 @@ class EditorOnDiskTest {
     }
 
     /** The real attachment adapters on the temporary vault; the system's picker and clipboard are fakes. */
-    private fun attachmentTools(dispatchers: JvmAppDispatchers): AttachmentTools {
+    private fun attachmentTools(scanner: OkioNoteScanner, dispatchers: JvmAppDispatchers): AttachmentTools {
         val attachmentStore = OkioAttachmentStore(
             FileSystem.SYSTEM,
             dispatchers
@@ -244,6 +244,7 @@ class EditorOnDiskTest {
         )
 
         return AttachmentTools(
+            scanner,
             attachmentStore,
             settings,
             AttachFileUseCase(
@@ -287,7 +288,7 @@ class EditorOnDiskTest {
                 scanner,
                 dispatchers
             ),
-            attachmentTools(dispatchers),
+            attachmentTools(scanner, dispatchers),
             fillTemplate(store, dispatchers),
             propertyTools(),
             keepUnsavedText = KeepUnsavedTextUseCase(

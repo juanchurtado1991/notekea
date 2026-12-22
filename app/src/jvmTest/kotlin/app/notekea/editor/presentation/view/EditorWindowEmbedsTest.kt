@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -30,9 +29,8 @@ class EditorWindowEmbedsTest {
             TextRange(0)
         )
 
-        val file = AttachmentView(
+        val file = AttachmentView.File(
             EmbedFinder().embeds(FILE_NOTE).single(),
-            AttachmentKind.OTHER,
             RelativePath("Recipes/$FILE")
         )
 

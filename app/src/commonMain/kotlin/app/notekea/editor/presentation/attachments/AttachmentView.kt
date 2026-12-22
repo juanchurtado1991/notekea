@@ -6,20 +6,39 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.EmbedProblem
 
-/**
- * One file embedded in the open note: [path] is null when missing; [problem] is what keeps an embedded note from
- * showing.
- */
-data class AttachmentView(
-    val embed: Embed,
-    val kind: AttachmentKind,
-    val path: RelativePath?,
-    val image: ImageBitmap? = null,
-    val noteText: String? = null,
-    val nested: List<AttachmentView> = emptyList(),
-    val problem: EmbedProblem? = null,
-    val youTubeId: String? = null
-) {
-    /** Shown as a picture: an image that was found, read and decoded. */
-    val isPicture: Boolean get() = kind == AttachmentKind.IMAGE && image != null
+/** What the open note shows for one of its embeds. */
+sealed interface AttachmentView {
+    val embed: Embed
+
+    /** A file of the vault; [image] is the picture itself, or the poster of a PDF or video, once read. */
+    data class File(
+        override val embed: Embed,
+        val path: RelativePath,
+        val image: ImageBitmap? = null
+    ) : AttachmentView {
+        val kind: AttachmentKind get() = AttachmentKind.of(path.name)
+    }
+
+    /** A file the vault does not have. */
+    data class Missing(override val embed: Embed) : AttachmentView
+
+    data class YouTube(
+        override val embed: Embed,
+        val id: String,
+        val thumbnail: ImageBitmap?
+    ) : AttachmentView
+
+    data class Note(
+        override val embed: Embed,
+        val path: RelativePath,
+        val text: String,
+        val nested: List<AttachmentView> = emptyList()
+    ) : AttachmentView
+
+    /** Why an embedded note does not show; [path] is null for a missing one. */
+    data class Notice(
+        override val embed: Embed,
+        val problem: EmbedProblem,
+        val path: RelativePath? = null
+    ) : AttachmentView
 }

@@ -35,6 +35,7 @@ internal class EditorFiles(
 ) {
     private val attachments = EditorAttachments(
         vaultPath,
+        tools.noteScanner,
         tools.attachmentStore,
         tools.vaultSettingsReader,
         tools.attachFile,

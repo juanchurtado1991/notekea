@@ -51,17 +51,18 @@ class SmokeTabsTest {
 
         assertEquals(
             "attachments/Arepas plate.png" to listOf(
-                "Arepas plate.png" to FolderCard.Kind.IMAGE,
-                "broken.png" to FolderCard.Kind.IMAGE,
-                "Market photo.jpg" to FolderCard.Kind.IMAGE,
-                "shopping.txt" to FolderCard.Kind.FILE,
-                "Weekly menu.pdf" to FolderCard.Kind.FILE
+                "Arepas plate.png",
+                "broken.png",
+                "Market photo.jpg",
+                "shopping.txt",
+                "Weekly menu.pdf"
             ),
-            cover?.value to FolderCards(naturalNameComparator = NaturalNameComparator())
-                .of(folder = RelativePath("attachments"), tree = tree)
-                .map {
-                    it.path.name to it.kind
-                }
+            cover?.value to FlattenTreeUseCase(NaturalNameComparator())(
+                tree,
+                emptySet(),
+                TreeSort.NAME,
+                RelativePath("attachments")
+            ).map { it.shownName }
         )
     }
 

@@ -10,13 +10,15 @@ import kotlin.time.Instant
 /**
  * Turns the vault tree into the rows the sidebar shows: inside each folder, subfolders first by name, then notes and
  * other files together by name or most recently modified first (entries without a date last). Only the contents of
- * expanded folders are listed. Each folder shows how many files it holds, counting its subfolders.
+ * expanded folders are listed. Each folder shows how many files it holds, counting its subfolders. A folder's grid
+ * shows the rows of its `folder` alone.
  */
 class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparator) {
     operator fun invoke(
         tree: VaultTree,
         expandedFolders: Set<RelativePath>,
-        sort: TreeSort
+        sort: TreeSort,
+        folder: RelativePath = RelativePath.ROOT
     ): List<TreeRow> {
         val index = TreeIndex(
             tree.folders.groupBy { it.folder },
@@ -28,7 +30,7 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
         return buildList {
             addChildren(
                 index,
-                RelativePath.ROOT,
+                folder,
                 0,
                 expandedFolders,
                 sort

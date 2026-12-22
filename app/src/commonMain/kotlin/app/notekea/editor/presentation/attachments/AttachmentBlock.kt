@@ -3,7 +3,6 @@ package app.notekea.editor.presentation.attachments
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,64 +49,24 @@ fun AttachmentBlock(
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val image = view.image
-    val path = view.path
-    val noteText = view.noteText
-    val problem = view.problem
-
-    when {
-        problem != null -> {
-            EmbedNoticeBlock(
-                view,
-                problem,
-                onIntent,
-                modifier
-            )
+    when (view) {
+        is AttachmentView.Notice -> {
+            EmbedNoticeBlock(view, onIntent, modifier)
         }
 
-        path != null && noteText != null -> {
-            EmbeddedNote(
-                path,
-                view.embed.target,
-                noteText,
-                view.nested,
-                onIntent,
-                modifier
-            )
+        is AttachmentView.Note -> {
+            EmbeddedNote(view, onIntent, modifier)
         }
 
-        view.youTubeId != null -> {
-            YouTubeEmbed(
-                view.youTubeId,
-                title = view.embed.label,
-                thumbnail = view.image,
-                modifier = modifier
-            )
+        is AttachmentView.YouTube -> {
+            YouTubeEmbed(view, modifier)
         }
 
-        path != null && view.kind == AttachmentKind.VIDEO -> {
-            VideoEmbed(
-                path,
-                thumbnail = view.image,
-                onIntent = onIntent,
-                modifier = modifier
-            )
+        is AttachmentView.File -> {
+            FileBlock(view, onIntent, modifier)
         }
 
-        view.isPicture && image != null -> {
-            NotekeaAttachmentImage(
-                image,
-                view.embed.label ?: view.embed.target,
-                modifier,
-                view.embed.width?.dp
-            )
-        }
-
-        path != null -> {
-            FileBlock(path, view, onIntent, modifier)
-        }
-
-        else -> {
+        is AttachmentView.Missing -> {
             NotekeaMissingFile(
                 stringResource(Res.string.attachment_missing),
                 view.embed.target,
@@ -121,63 +80,53 @@ fun AttachmentBlock(
 
 /** A YouTube video card that opens the video in the browser; showing it never uses the network, only a click does. */
 @Composable
-private fun YouTubeEmbed(id: String, modifier: Modifier, title: String?, thumbnail: ImageBitmap?) {
+private fun YouTubeEmbed(view: AttachmentView.YouTube, modifier: Modifier) {
     val browser = LocalUriHandler.current
-    val shown = title ?: stringResource(Res.string.video_youtube_untitled)
+    val shown = view.embed.label ?: stringResource(Res.string.video_youtube_untitled)
 
     NotekeaVideoCard(
         shown,
         stringResource(Res.string.video_youtube),
         stringResource(Res.string.video_play),
-        { browser.openUri(YouTubeLinks.pageOf(id)) },
+        { browser.openUri(YouTubeLinks.pageOf(view.id)) },
         modifier,
-        thumbnail
+        view.thumbnail
     )
 }
 
 /** A video card whose play button opens the video in a tab of its own. */
 @Composable
-private fun VideoEmbed(
-    path: RelativePath,
-    onIntent: (EditorIntent) -> Unit,
-    modifier: Modifier,
-    thumbnail: ImageBitmap?
-) {
+private fun VideoEmbed(video: AttachmentView.File, onOpen: () -> Unit, modifier: Modifier) {
+    val path = video.path
     val format = path.extension.uppercase()
 
     NotekeaVideoCard(
         path.name.substringBeforeLast('.'),
         stringResource(Res.string.video_local_subtitle, format),
         stringResource(Res.string.video_play),
-        { onIntent(EditorIntent.OnAttachmentOpen(path)) },
+        onOpen,
         modifier,
-        thumbnail
+        video.image
     )
 }
 
-/**
- * An embedded note: its title (a click opens it) and its rendered text, with working links and its own embeds
- * ([nested]).
- */
+/** An embedded note: its title (a click opens it) and its rendered text, with working links and its own embeds. */
 @Composable
 private fun EmbeddedNote(
-    path: RelativePath,
-    target: String,
-    text: String,
-    nested: List<AttachmentView>,
+    note: AttachmentView.Note,
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier
 ) {
-    val section = MarkdownPatterns.anchorOfTarget(target)
+    val section = MarkdownPatterns.anchorOfTarget(note.embed.target)
 
     NotekeaEmbeddedNote(
-        listOf(path.nameWithoutExtension, section)
+        listOf(note.path.nameWithoutExtension, section)
             .filter { it.isNotBlank() }
             .joinToString(SECTION_SEPARATOR),
         stringResource(Res.string.embedded_note_open),
-        { onIntent(EditorIntent.OnLinkClick(noteLinkOf(path))) },
+        { onIntent(EditorIntent.OnLinkClick(noteLinkOf(note.path))) },
         modifier
-    ) { ReadingView(text, nested, onIntent) }
+    ) { ReadingView(note.text, note.nested, onIntent) }
 }
 
 // What a click on a file's chip does: a tab of Notekea for the files it shows, the file's app for the others.
@@ -206,18 +155,16 @@ private fun AttachmentBlockPreview() {
     NotekeaPreviewThemes {
         Column {
             AttachmentBlock(
-                AttachmentView(
+                AttachmentView.File(
                     embed,
-                    AttachmentKind.OTHER,
                     RelativePath(PREVIEW_FILE)
                 ),
                 {}
             )
 
             AttachmentBlock(
-                AttachmentView(embed, AttachmentKind.OTHER, null),
-                {
-                }
+                AttachmentView.Missing(embed),
+                {}
             )
         }
     }
@@ -226,25 +173,43 @@ private fun AttachmentBlockPreview() {
 private const val PREVIEW_FILE = "attachments/menu.pdf"
 internal const val SECTION_SEPARATOR = " › "
 
-// A file found in the vault: a chart drawn whole, a document's card with its first page, or a chip.
+// A file found in the vault: a video's card, a picture, a chart drawn whole, a document's card with its first page, or
+// a chip.
 @Composable
 private fun FileBlock(
-    path: RelativePath,
-    view: AttachmentView,
+    file: AttachmentView.File,
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier
 ) {
     val chartPicture = LocalChartPicture.current
-    val image = view.image
+    val path = file.path
+    val image = file.image
     val onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path)) }
     val hint = stringResource(hintOf(path))
 
     when {
-        chartPicture != null && view.kind == AttachmentKind.CHART -> {
+        file.kind == AttachmentKind.VIDEO -> {
+            VideoEmbed(file, onOpen, modifier)
+        }
+
+        chartPicture != null && file.kind == AttachmentKind.CHART -> {
             ChartEmbed(path, chartPicture, onOpen, modifier)
         }
 
-        image != null -> {
+        image == null -> {
+            NotekeaFileChip(path.name, hint, onOpen, modifier)
+        }
+
+        file.kind == AttachmentKind.IMAGE -> {
+            NotekeaAttachmentImage(
+                image,
+                file.embed.label ?: file.embed.target,
+                modifier,
+                file.embed.width?.dp
+            )
+        }
+
+        else -> {
             NotekeaDocumentCard(
                 path.name,
                 hint,
@@ -252,10 +217,6 @@ private fun FileBlock(
                 onOpen,
                 modifier
             )
-        }
-
-        else -> {
-            NotekeaFileChip(path.name, hint, onOpen, modifier)
         }
     }
 }

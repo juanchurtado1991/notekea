@@ -2,6 +2,7 @@ package app.notekea.editor.domain
 
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.relativeTo
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import java.io.File
@@ -15,6 +16,7 @@ import kotlin.test.assertEquals
 class SmokeAttachmentsTest {
     private val note = RelativePath("Editor/Images and files.md")
     private val embeds = EmbedFinder().embeds(File(SMOKE_NOTE).readText())
+    private val fileEmbeds = embeds.filter { EmbedTarget.isFile(it.target) }
     private val files = File(PERSONAL_NOTES)
         .walkTopDown()
         .filter {
@@ -53,7 +55,7 @@ class SmokeAttachmentsTest {
                 Triple("attachments/Weekly menu.pdf", null, false),
                 Triple("attachments/Arepas plate.png", 80, false)
             ),
-            embeds.map {
+            fileEmbeds.map {
                 Triple(
                     resolver.resolve(it, note)?.value,
                     it.width,
@@ -67,11 +69,7 @@ class SmokeAttachmentsTest {
     fun `1_8-13 the note embeds Shopping basics whole and its Dairy section`() {
         val shopping = File(SHOPPING_NOTE).readText()
 
-        val notes = EmbedFinder()
-            .embeds(
-                text = File(SMOKE_NOTE).readText(),
-                includeNotes = true
-            ).filter { it.isNote }
+        val notes = embeds - fileEmbeds.toSet()
 
         assertEquals(
             listOf("Shopping basics", "Shopping basics#Dairy"),

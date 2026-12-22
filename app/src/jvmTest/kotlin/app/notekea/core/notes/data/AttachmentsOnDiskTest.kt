@@ -23,85 +23,65 @@ class AttachmentsOnDiskTest : VaultOnDiskTestBase() {
     )
 
     @Test
-    fun `a file without read permission is unreadable, and a missing file or vault says so`() =
-        runTest(testDispatcher) {
-            // Windows has no POSIX permissions to take away.
-            if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runTest
+    fun `a file without read permission is unreadable, and a missing file says so`() = runTest(testDispatcher) {
+        // Windows has no POSIX permissions to take away.
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runTest
 
-            val file = vault.resolve("private.png").also { Files.write(it, PNG) }
+        val file = vault.resolve("private.png").also { Files.write(it, PNG) }
 
-            val private = RelativePath("private.png")
-            Files.setPosixFilePermissions(file, emptySet())
+        val private = RelativePath("private.png")
+        Files.setPosixFilePermissions(file, emptySet())
 
-            assertEquals(
-                listOf<Any>(
-                    NotesError.Unreadable(private.value),
-                    NotesError.EntryMissing(IMAGE.value),
-                    NotesError.VaultMissing("$vaultPath/gone")
-                ),
-                listOf(
-                    (
-                        store.read(vaultPath = vaultPath, path = private) as Outcome.Failure
-                    ).error,
-                    (
-                        store.read(vaultPath = vaultPath, path = IMAGE) as Outcome.Failure
-                    ).error,
-                    (store.files(vaultPath = "$vaultPath/gone") as Outcome.Failure).error
-                )
+        assertEquals(
+            listOf<Any>(
+                NotesError.Unreadable(private.value),
+                NotesError.EntryMissing(IMAGE.value)
+            ),
+            listOf(
+                (
+                    store.read(vaultPath = vaultPath, path = private) as Outcome.Failure
+                ).error,
+                (
+                    store.read(vaultPath = vaultPath, path = IMAGE) as Outcome.Failure
+                ).error
             )
-        }
+        )
+    }
 
     @Test
-    fun `files are written and copied into new folders, never over another, and listed without hidden ones`() =
-        runTest(testDispatcher) {
-            val outside = Files.createTempFile(TEMP_PREFIX, ".pdf").also { Files.write(it, PDF) }
+    fun `files are written and copied into new folders, never over another`() = runTest(testDispatcher) {
+        val outside = Files.createTempFile(TEMP_PREFIX, ".pdf").also { Files.write(it, PDF) }
 
-            Files.createDirectories(vault.resolve(".obsidian"))
-            Files.write(vault.resolve(".obsidian/workspace.json"), PDF)
-            Files.write(vault.resolve("Welcome.md"), PDF)
+        val written = store.write(vaultPath, IMAGE, PNG)
 
-            val written = store.write(vaultPath, IMAGE, PNG)
+        val again = store.write(vaultPath, IMAGE, PDF)
 
-            val again = store.write(vaultPath, IMAGE, PDF)
+        val copied = store.copy(
+            vaultPath,
+            outside.toString(),
+            MENU
+        )
 
-            val copied = store.copy(
-                vaultPath,
-                outside.toString(),
-                MENU
-            )
+        assertEquals(
+            listOf<Any>(
+                Outcome.Success(Unit),
+                NotesError.NameTaken(IMAGE.name),
+                Outcome.Success(Unit)
+            ),
+            listOf(written, (again as Outcome.Failure).error, copied)
+        )
 
-            assertEquals(
-                listOf<Any>(
-                    Outcome.Success(Unit),
-                    NotesError.NameTaken(IMAGE.name),
-                    Outcome.Success(Unit)
-                ),
-                listOf(written, (again as Outcome.Failure).error, copied)
-            )
+        assertEquals(
+            listOf(PNG.toList(), PDF.toList()),
+            listOf(IMAGE, MENU).map {
+                (
+                    store.read(vaultPath = vaultPath, path = it) as Outcome.Success
+                ).value.toList()
+            }
+        )
 
-            assertEquals(
-                listOf(PNG.toList(), PDF.toList()),
-                listOf(IMAGE, MENU).map {
-                    (
-                        store.read(vaultPath = vaultPath, path = it) as Outcome.Success
-                    ).value.toList()
-                }
-            )
-
-            assertEquals(
-                listOf(
-                    "Welcome.md",
-                    "attachments/Pasted image.png",
-                    "attachments/docs/menu.pdf"
-                ),
-                (store.files(vaultPath = vaultPath) as Outcome.Success)
-                    .value
-                    .map { it.value }
-                    .sorted()
-            )
-
-            Files.delete(outside)
-        }
+        Files.delete(outside)
+    }
 
     @Test
     fun `a path is inside the vault only below its folder`() {

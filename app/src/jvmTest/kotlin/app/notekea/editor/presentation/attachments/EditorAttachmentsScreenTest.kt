@@ -13,7 +13,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.clickDescription
@@ -109,22 +108,13 @@ class EditorAttachmentsScreenTest {
         }
 
         return listOf(
-            AttachmentView(
+            AttachmentView.File(
                 embeds[0],
-                AttachmentKind.IMAGE,
                 RelativePath(PLATE),
                 picture
             ),
-            AttachmentView(
-                embeds[1],
-                AttachmentKind.OTHER,
-                MENU
-            ),
-            AttachmentView(
-                embeds[2],
-                AttachmentKind.IMAGE,
-                null
-            )
+            AttachmentView.File(embeds[1], MENU),
+            AttachmentView.Missing(embeds[2])
         )
     }
 

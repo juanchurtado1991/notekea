@@ -6,7 +6,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaEmbedNotice
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -37,11 +36,11 @@ private const val PREVIEW_TARGET = "Weekend menu"
  */
 @Composable
 internal fun EmbedNoticeBlock(
-    view: AttachmentView,
-    problem: EmbedProblem,
+    view: AttachmentView.Notice,
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val problem = view.problem
     val target = view.embed.target
     val name = MarkdownPatterns.noteOfTarget(target).trim()
 
@@ -130,18 +129,15 @@ private fun messageOf(
 private fun EmbedNoticeBlockPreview() {
     NotekeaPreviewThemes {
         EmbedNoticeBlock(
-            AttachmentView(
+            AttachmentView.Notice(
                 Embed(
                     0..0,
                     PREVIEW_TARGET,
                     EmbedKind.WIKI,
                     true
                 ),
-                AttachmentKind.NOTE,
-                null,
-                problem = EmbedProblem.MISSING_NOTE
+                EmbedProblem.MISSING_NOTE
             ),
-            EmbedProblem.MISSING_NOTE,
             {}
         )
     }

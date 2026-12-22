@@ -6,10 +6,13 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.AttachmentStore
+import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultListing
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.YouTubeLinks
+import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.editor.domain.AttachFileUseCase
@@ -30,6 +33,7 @@ import app.notekea.editor.domain.YouTubeDetails
  */
 class EditorAttachments(
     private val vaultPath: String,
+    private val noteScanner: NoteScanner,
     private val attachmentStore: AttachmentStore,
     private val vaultSettingsReader: VaultSettingsReader,
     private val attachFile: AttachFileUseCase,
@@ -39,7 +43,7 @@ class EditorAttachments(
 ) {
     private val embedFinder = EmbedFinder()
     private val embeddedNoteText = EmbeddedNoteText()
-    private var files: List<RelativePath>? = null
+    private var listed: ListedFiles? = null
     private var folderSetting: String? = null
     private val images = mutableMapOf<RelativePath, CachedImage>()
 
@@ -49,8 +53,6 @@ class EditorAttachments(
 
     // Counts the readings of a note's embeds, so a picture no reading has used since the last one is let go.
     private var reading = 0
-    private var noteResolver: LinkResolver? = null
-    private var noteResolverFiles: List<RelativePath>? = null
 
     /**
      * The files and notes embedded in [text] of [note], resolved, each embedded note with its own embeds, down to
@@ -77,7 +79,7 @@ class EditorAttachments(
         text: String,
         chain: List<RelativePath>
     ): List<AttachmentView> {
-        val embeds = embedFinder.embeds(text, true)
+        val embeds = embedFinder.embeds(text)
 
         if (embeds.isEmpty()) return emptyList()
 
@@ -85,7 +87,7 @@ class EditorAttachments(
 
         // A file or note added, moved or renamed outside Notekea since the last listing is found by listing again once.
         val isAnyMissing = views.any {
-            it.path == null && it.kind != AttachmentKind.YOUTUBE
+            it is AttachmentView.Missing || (it is AttachmentView.Notice && it.path == null)
         }
 
         return if (isAnyMissing) {
@@ -100,71 +102,42 @@ class EditorAttachments(
         }
     }
 
-    /** The [embeds] of [note], resolved among [files]. */
+    /** The [embeds] of [note], resolved among the files of [vault]. */
     private suspend fun viewsAmong(
-        files: List<RelativePath>,
+        vault: ListedFiles,
         embeds: List<Embed>,
         note: RelativePath,
         chain: List<RelativePath>
     ): List<AttachmentView> {
         val resolver = AttachmentResolver(
-            files,
+            vault.files,
             AttachmentFolder(setting = folderSetting).folderFor(note)
         )
 
-        val notes = noteResolverOf(files)
-
         return embeds.mapNotNull { embed ->
-            // A note embedded inside a sentence stays a link, so only notes on their own line are read.
-            if (embed.isNote) {
-                return@mapNotNull embed.takeIf { it.isOwnLine }?.let { noteView(it, notes, chain) }
+            val videoId = YouTubeLinks.idOf(embed.target)
+            val file = resolver.resolve(embed, note)
+
+            when {
+                videoId != null -> AttachmentView.YouTube(embed, videoId, youTubePictureOf(videoId))
+                file != null -> AttachmentView.File(embed, file, pictureOf(file))
+                else -> noteView(embed, vault.notes, chain)
             }
-
-            YouTubeLinks.idOf(embed.target)?.let {
-                return@mapNotNull AttachmentView(
-                    embed,
-                    AttachmentKind.YOUTUBE,
-                    null,
-                    youTubeId = it,
-                    image = youTubePictureOf(it)
-                )
-            }
-
-            fileView(
-                embed,
-                resolver.resolve(embed, note)
-            )
         }
     }
 
-    /** The vault's notes as links resolve them, rebuilt only when the files were listed again. */
-    private fun noteResolverOf(files: List<RelativePath>): LinkResolver = noteResolver?.takeIf {
-        noteResolverFiles === files
-    }
-        ?: LinkResolver(notePaths = files.filter { it.isMarkdown }).also {
-            noteResolver = it
-            noteResolverFiles = files
+    /** The picture of the file at [path]: an image read, or the poster of a PDF or video once made ([makePosters]). */
+    private suspend fun pictureOf(path: RelativePath): ImageBitmap? =
+        if (AttachmentKind.of(path.name) == AttachmentKind.IMAGE) {
+            imageOf(path)
+        } else {
+            images[path]?.also { images[path] = it.copy(reading) }?.image
         }
-
-    /** A file [embed] found at [path] (null when missing), with its picture read when it is an image. */
-    private suspend fun fileView(embed: Embed, path: RelativePath?): AttachmentView {
-        val kind = AttachmentKind.of(path?.name ?: embed.target)
-
-        val image = when {
-            path == null -> null
-
-            kind == AttachmentKind.IMAGE -> imageOf(path)
-
-            // A PDF's first page and a video's frame, once made ([makePosters]); the card shows without it until then.
-            else -> images[path]?.also { images[path] = it.copy(reading) }?.image
-        }
-
-        return AttachmentView(embed, kind, path, image)
-    }
 
     /**
-     * The note [embed] shows inside the last note of [chain], or why it cannot be shown. Null for an embed of a section
-     * of the same note (`![[#Heading]]`), which stays a link.
+     * The note [embed], which names no file of the vault, shows inside the last note of [chain], or why it cannot be
+     * shown. Null for what stays a link: a note embedded in a sentence and a section of the same note
+     * (`![[#Heading]]`).
      */
     private suspend fun noteView(
         embed: Embed,
@@ -172,41 +145,38 @@ class EditorAttachments(
         chain: List<RelativePath>
     ): AttachmentView? {
         val name = MarkdownPatterns.noteOfTarget(embed.target)
-        if (name.isBlank()) return null
+        val path = notes.closestWiki(name, chain.last())
+        val isLink = !embed.isOwnLine || name.isBlank()
 
-        val view = AttachmentView(embed, AttachmentKind.NOTE, null)
-
-        val path = notes.closestWiki(
-            name,
-            chain.last()
-        )
-            ?: return view.copy(problem = EmbedProblem.MISSING_NOTE)
-
-        val problem = when {
-            path in chain -> EmbedProblem.CIRCULAR
-            chain.size >= EmbedProblem.MAX_EMBED_DEPTH + 1 -> EmbedProblem.TOO_DEEP
-            else -> null
+        return when {
+            path == null && EmbedTarget.isFile(embed.target) -> AttachmentView.Missing(embed)
+            isLink -> null
+            path == null -> AttachmentView.Notice(embed, EmbedProblem.MISSING_NOTE)
+            path in chain -> AttachmentView.Notice(embed, EmbedProblem.CIRCULAR, path)
+            chain.size > EmbedProblem.MAX_EMBED_DEPTH -> AttachmentView.Notice(embed, EmbedProblem.TOO_DEEP, path)
+            else -> readNoteView(embed, path, chain)
         }
+    }
 
-        if (problem != null) {
-            return view.copy(path = path, problem = problem)
-        }
-
+    private suspend fun readNoteView(
+        embed: Embed,
+        path: RelativePath,
+        chain: List<RelativePath>
+    ): AttachmentView {
         val bytes = attachmentStore.read(vaultPath, path).valueOrNull()
-            ?: return view.copy(problem = EmbedProblem.MISSING_NOTE)
+            ?: return AttachmentView.Notice(embed, EmbedProblem.MISSING_NOTE)
 
-        val text = textOf(bytes) ?: return view.copy(
-            path = path,
-            problem = EmbedProblem.UNREADABLE_NOTE
-        )
+        val text = textOf(bytes)
+            ?: return AttachmentView.Notice(embed, EmbedProblem.UNREADABLE_NOTE, path)
 
         val shown = embeddedNoteText.of(text, embed.target)
-            ?: return view.copy(path = path, problem = EmbedProblem.MISSING_SECTION)
+            ?: return AttachmentView.Notice(embed, EmbedProblem.MISSING_SECTION, path)
 
-        return view.copy(
-            path = path,
-            noteText = shown,
-            nested = viewsIn(
+        return AttachmentView.Note(
+            embed,
+            path,
+            shown,
+            viewsIn(
                 path,
                 shown,
                 chain + path
@@ -245,7 +215,7 @@ class EditorAttachments(
             val shownWidth = width ?: if (withDefaultWidth) defaultWidth(attached.value) else null
 
             Outcome.Success(
-                EmbedText(files = vaultFiles(true)).of(
+                EmbedText(vaultFiles(true).files).of(
                     attached.value,
                     shownWidth
                 )
@@ -264,32 +234,32 @@ class EditorAttachments(
     }
 
     /** The vault's files other than notes, listed again, as one may have been added outside Notekea. */
-    suspend fun files(): List<RelativePath> = vaultFiles(true)
+    suspend fun files(): List<RelativePath> = vaultFiles(true).files
 
     /** The embed of the vault's file [path]: `![[name]]`, or with its path when another file has its name. */
     suspend fun embedOf(path: RelativePath): String {
-        val embeds = EmbedText(vaultFiles())
+        val embeds = EmbedText(vaultFiles().files)
         return embeds.of(path)
     }
 
     /** Lists the vault's files again and forgets the pictures, after the vault changed outside Notekea. */
     fun forgetFiles() {
-        files = null
+        listed = null
         images.clear()
     }
 
-    private suspend fun vaultFiles(refresh: Boolean = false): List<RelativePath> {
-        if (refresh || files == null) {
+    private suspend fun vaultFiles(refresh: Boolean = false): ListedFiles {
+        if (refresh || listed == null) {
             folderSetting = vaultSettingsReader.attachmentFolderPath(vaultPath)
 
             // A listing that failed says nothing about the vault: the last one stays, and the next reading tries again.
-            attachmentStore
-                .files(vaultPath)
+            noteScanner
+                .scan(vaultPath)
                 .valueOrNull()
-                ?.let { files = it }
+                ?.let { listed = ListedFiles(it) }
         }
 
-        return files.orEmpty()
+        return listed ?: ListedFiles(VaultListing(emptySet(), emptyList()))
     }
 
     /**
@@ -299,12 +269,12 @@ class EditorAttachments(
     suspend fun makePosters(views: List<AttachmentView>): Boolean {
         val missing = views
             .flatMap {
-                listOf(it) + it.nested
-            }.mapNotNull {
-                it.path?.takeIf { path ->
-                    it.image == null && FilePosters.has(path)
-                }
-            }.distinct()
+                listOf(it) + (it as? AttachmentView.Note)?.nested.orEmpty()
+            }.filterIsInstance<AttachmentView.File>()
+            .filter {
+                it.image == null && FilePosters.has(it.path)
+            }.map { it.path }
+            .distinct()
             .filterNot {
                 it in images
             }
@@ -367,6 +337,12 @@ class EditorAttachments(
         val reading: Int,
         val image: ImageBitmap?
     )
+
+    /** The vault as last listed: its files that are not notes, and its notes as links resolve them. */
+    private class ListedFiles(listing: VaultListing) {
+        val files = listing.attachments.map { it.path }
+        val notes by lazy { LinkResolver(listing.files.map { it.path }) }
+    }
 
     companion object {
         /** The widest a new image is embedded, in dp, so it fits beside its text. */
