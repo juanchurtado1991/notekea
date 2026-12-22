@@ -25,6 +25,9 @@ internal class JGitMerge(
     private val repository: Repository = git.repository
 
     fun bring(theirs: ObjectId) {
+        // What was saved while the remote answered: going back to the last commit would take it away.
+        commit(SAVED_MESSAGE)
+
         val before = repository.resolve(HEAD)
         if (before == null) return fastForward(theirs)
 
@@ -166,6 +169,7 @@ internal class JGitMerge(
     companion object {
         const val HEAD = "HEAD"
         const val MERGE_MESSAGE = "Notekea: sync"
+        const val SAVED_MESSAGE = "Notekea: saved during the sync"
         const val NOT_MERGED = "The remote's changes could not be brought in"
         const val FILE_AND_FOLDER =
             "A note and a folder (or another kind of file) share a name here and on the remote, rename one:"
