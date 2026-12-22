@@ -66,21 +66,40 @@ class SectionSourcesTest {
     }
 
     @Test
-    fun `a news page's day or folder is never a section`() {
-        val related = listOf("https://x.com/2026/11/11/eeuu/other-story", "https://x.com/es/news/other-story/")
+    fun `the pages beside one that says when it was published are never its section, those under it are`() = runTest {
+        val shared = "<meta property=\"article:published_time\" content=\"2026-11-11\">"
+        val searched = "<script type=\"application/ld+json\">{\"datePublished\": \"2026-11-11\"}</script>"
+
+        val pages = mapOf(
+            "https://x.com/2026/11/11/eeuu/story" to "$shared<a href=\"/2026/11/11/eeuu/other-story\">Other</a>",
+            "https://x.com/es/news/story/" to "$searched<a href=\"/es/news/other-story/\">Other</a>",
+            "https://x.com/aktuelles/story" to "$shared<a href=\"/aktuelles/other-story\">Other</a>",
+            "https://x.com/manual" to "$shared<a href=\"/manual/install\">Install</a>"
+        )
+
+        val sitemap = "<urlset><url><loc>https://x.com/es/news/other-story/</loc></url></urlset>"
+        val site = fetcher(pages + ("https://x.com/sitemap.xml" to sitemap))
+
+        val counts = pages.keys.map { url ->
+            val section = findSectionWith(site)(url)
+            (section as Outcome.Success).value.urls.size
+        }
 
         assertEquals(
-            listOf(0, 0),
-            listOf(
-                SectionLinks
-                    .within("https://x.com/2026/11/11/eeuu/story", related)
-                    .urls
-                    .size,
-                SectionLinks
-                    .within("https://x.com/es/news/story/", related)
-                    .urls
-                    .size
-            )
+            listOf(0, 0, 0, 1),
+            counts
+        )
+    }
+
+    @Test
+    fun `a manual that keeps hundreds of pages in one folder is its section, the first thirty of them`() = runTest {
+        val url = "https://x.com/docs/handbook/intro"
+        val html = (1..250).joinToString("") { "<a href=\"/docs/handbook/page-$it\">P</a>" }
+        val section = findSectionWith(fetcher(mapOf(url to html)))(url) as Outcome.Success
+
+        assertEquals(
+            listOf(30, 220),
+            listOf(section.value.urls.size, section.value.more)
         )
     }
 
