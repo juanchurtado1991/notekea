@@ -118,6 +118,62 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             assertTrue(fixture.drafts.drafts.isEmpty())
         }
 
+    // Only leaving the note deleted the draft: after a crash it came back over what was written since.
+    @Test
+    fun `a draft saved again does not come back over newer text, the note never left`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            refuseNoteAndCopy()
+            type("Typed here")
+            open(WELCOME)
+            store.refused.clear()
+            open(AREPAS)
+
+            listOf("Typed here, saved", "Newer text").forEach {
+                type(it)
+                viewModel.onIntent(EditorIntent.OnSaveShortcut)
+                runCurrent()
+            }
+
+            val reopened = fixture.create()
+            reopened.onIntent(EditorIntent.OnOpen(AREPAS))
+            runCurrent()
+            val shown = reopened.buffer.text.toString() to reopened.state.value.hasConflict
+            reopened.viewModelScope.cancel()
+
+            assertEquals("Newer text" to false, shown)
+        }
+
+    @Test
+    fun `a link update told late leaves the question a draft asks`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+        refuseNoteAndCopy()
+        type("Typed here")
+        open(WELCOME)
+        store.refused.clear()
+        store.texts[AREPAS] = "See [[Reina]].\n"
+        open(AREPAS)
+
+        viewModel.onIntent(EditorIntent.OnNoteRewritten(AREPAS))
+        advanceTimeBy(TWO_SECONDS_MILLIS)
+        runCurrent()
+
+        assertEquals(
+            Triple(true, "Typed here", "See [[Reina]].\n"),
+            Triple(viewModel.state.value.hasConflict, viewModel.buffer.text.toString(), store.texts[AREPAS])
+        )
+    }
+
+    @Test
+    fun `closing hears that text is not safe when keeping it fails unexpectedly`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+        refuseNoteAndCopy()
+        fixture.drafts.onWrite = { error("bug") }
+        type("Typed here")
+
+        assertEquals(false, flush())
+    }
+
     @Test
     fun `closing hears that text is only in memory while no disk takes it, and that it is safe once one does`() =
         runViewModelTest(::viewModel) {

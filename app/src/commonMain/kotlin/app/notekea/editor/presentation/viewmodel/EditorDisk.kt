@@ -113,6 +113,10 @@ internal class EditorDisk(
         // next save would undo both, so the question stays.
         if (isOtherConflict) return
 
+        // The question is about a draft kept over an older text: the editor holds this file already.
+        val isDraftAsked = host.state.value.hasConflict && fileText == saving.onDisk
+        if (isDraftAsked) return
+
         val isTaken = carry(document)
         host.reduce { it.copy(conflict = if (isTaken) null else EditorConflict(fileText), isDeleted = false) }
         saving.onBehind()
