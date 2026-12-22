@@ -79,6 +79,12 @@ class PageBodyTest {
         )
     }
 
+    // Kept as sent, a page's code never read the same as its note, and every update rewrote it.
+    @Test
+    fun `a page's Windows line endings are read as line feeds`() = runTest {
+        assertEquals("<pre>a\nb</pre>", read("<pre>a\r\nb</pre>".toByteArray(), maxBytes = PAGE))
+    }
+
     private companion object {
         const val MAX = 16
         const val PAGE = 1_024
