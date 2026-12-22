@@ -74,19 +74,19 @@ internal object ChatRules {
         told("another note changed", CHANGES, STANDS, null) { call, state ->
             FrameChoice.changedOf(call, state)
         },
-        Correction("the meant note unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
+        told("the meant note unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.meantOf(state)
         },
         told("a namesake in the answer", ANSWERS, STANDS, null) { _, state ->
             FrameChoice.mixedOf(state)
         },
-        Correction("several notes, some unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
+        told("several notes, some unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.severalOf(state)
         },
         Correction("must ask", Move.ENDS - Move.ASK, YIELDS, Move.ASK) { _, state ->
             UnsettledEnd.heldOf(state)
         },
-        Correction("notes of the topic unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
+        told("notes of the topic unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.topicOf(state)
         }
     )

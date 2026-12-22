@@ -141,8 +141,9 @@ says itself whether it asks the person and what it takes out of the proposal (`R
 A third review looked for bugs, leaks, patches and shorter code; what it found is fixed here, each with its test:
 unsaved text kept aside (`UnsavedDraftStore`, `WindowCloseGuard.mayClose`), one `NoteTextCache` per open vault, one
 file watcher per vault (`SharedFileWatcher`), pictures read while shown (`VaultPictures`, `ShownFiles`), one save for
-charts, undo that says what it left. What must be read before an answer is one rule, and the loop reads it itself
-(`MustRead`). **Left:** a failed Remember, Forget or Trust is only logged (showing it needs a design); a draft kept
+charts, undo that says what it left. What must be read before an answer is one rule
+(`MustRead`): the loop reads what a conclusion was drawn from unread, and tells the model to read the rest (read for it
+too, whole, the pool lost: 383 of 435 against 386). **Left:** a failed Remember, Forget or Trust is only logged (showing it needs a design); a draft kept
 aside is found by the note's path, so renaming the note outside Notekea leaves it behind; a chart's embed is read again
 when scrolled back.
 

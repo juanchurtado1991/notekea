@@ -14,9 +14,10 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The notes and pages a turn must read before it answers and has not: each case says which and when, and the loop
- * reads them itself, as the model's own calls. Told to read, a small model still answers unread. `ChatRules` says how
- * each stands with the other rules.
+ * The notes and pages a turn must read before it answers and has not. The loop itself reads what a conclusion was drawn
+ * from unread, and the next page; what the task means beside what was read, the model is told to read: it picks the
+ * part it needs, where whole notes read for it crowd out the rest (pool of 2026-12-22, 383 against 386). `ChatRules`
+ * says how each stands with the other rules.
  */
 internal object MustRead {
     /**
@@ -69,63 +70,43 @@ internal object MustRead {
     }
 
     /** An answer with the one note the task means unread and another read. */
-    fun meantOf(state: TurnState): Hold? {
-        val meant = FrameChoice.unreadOf(state) ?: return null
-
-        return Hold(
-            "(Not done: the task means ${meant.bare()}, and you had not read it. It is read above: answer from it.)",
-            listOf(readOf(meant))
-        )
+    fun meantOf(state: TurnState): String? = FrameChoice.unreadOf(state)?.let {
+        "(Not done: the task means ${it.bare()}, and you have not read it. Read it and answer from it.)"
     }
 
     /** An answer about several notes with some unread, or about every one with some only outlined. */
-    fun severalOf(state: TurnState): Hold? {
+    fun severalOf(state: TurnState): String? {
         val frame = state.frame ?: return null
         val reads = state.turn.reads
         val unread = frame.notes - reads.opened
 
         return when {
-            frame.count == FrameCount.SEVERAL && unread.isNotEmpty() -> holdOf(
-                "the task means each of ${namesOf(frame.notes)}, and",
-                unread,
-                "answer from all of them"
-            )
+            frame.count == FrameCount.SEVERAL && unread.isNotEmpty() -> {
+                "(Not done: the task means each of ${namesOf(frame.notes)}, and you have not read " +
+                    "${namesOf(unread)}. Read it, then answer from all of them.)"
+            }
 
-            // Not read by the loop: which of the outlined the task means is the model's to say.
-            frame.count == FrameCount.EVERY && reads.glanced.isNotEmpty() -> Hold(
+            frame.count == FrameCount.EVERY && reads.glanced.isNotEmpty() -> {
                 "(Not done: you only outlined ${namesOf(reads.glanced)}: its headings say not what it holds. Read " +
                     "each the task means, then answer.)"
-            )
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 
     /** An answer with notes unread on the topic of those read, that write the task's words. */
-    fun topicOf(state: TurnState): Hold? {
+    fun topicOf(state: TurnState): String? {
         // A namesake the answer must leave out is not read for it.
         val related = state.turn.reads.related - FrameChoice.namesakesOf(state).toSet()
         if (related.isEmpty()) return null
+        val isOne = related.size == 1
 
-        return holdOf(
-            "about the same topic as what you read, and writing the task's words,",
-            related,
-            "answer from all you read, above all before saying the notes do not hold something"
-        )
-    }
-
-    // The [unread] notes read, and what is told of them: above only those the loop had room for.
-    private fun holdOf(why: String, unread: List<RelativePath>, then: String): Hold {
-        fun told(above: String) = "(Not done: $why you had not read ${namesOf(unread)}. $above$then.)"
-
-        return Hold(
-            told("${isOf(unread)} read above: "),
-            unread.map(::readOf),
-            toldShort = { made ->
-                val left = unread.drop(made)
-                told("Only ${namesOf(unread.take(made))} fit above. Read ${namesOf(left)} too, still unread, then ")
-            }
-        )
+        return "(Not done: ${namesOf(related)} ${if (isOne) "is" else "are"} about the same topic as what you read " +
+            "and write the task's words, and you have not read ${if (isOne) "it" else "them"}. Read before you " +
+            "answer, above all before saying the notes do not hold something.)"
     }
 
     // The first page the turn may read, while it has read none, once. One kept as a note is read by its clip.
@@ -185,8 +166,6 @@ internal object MustRead {
     private fun readOf(note: RelativePath): ToolCall = ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to note.bare()))
 
     private fun namesOf(notes: List<RelativePath>): String = notes.joinToString { it.bare() }
-
-    private fun isOf(notes: List<RelativePath>): String = if (notes.size == 1) "It is" else "They are"
 
     // The calls that conclude from the text found: the answer, and the figures worked out from it.
     private val CONCLUDING = setOf(AnswerTool.NAME, TallyTool.NAME, DaysTool.NAME, CalculateTool.NAME)
