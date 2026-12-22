@@ -15,7 +15,8 @@ interface ModelStorage {
     /** The bytes of [file] downloaded so far, 0 when none. */
     suspend fun partialBytes(file: ModelFile): Long
 
-    suspend fun freeBytes(): Long
+    /** The room left on the models folder's disk, or [ModelError.Storage] when the folder cannot be written. */
+    suspend fun freeBytes(): Outcome<Long, ModelError>
 
     /** Checks the downloaded bytes against [ModelFile.sha256] and installs them, or deletes them when they differ. */
     suspend fun verifyAndInstall(file: ModelFile): Outcome<Unit, ModelError>

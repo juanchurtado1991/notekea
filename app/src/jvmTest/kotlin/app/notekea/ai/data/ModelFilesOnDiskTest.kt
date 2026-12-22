@@ -187,7 +187,7 @@ class ModelFilesOnDiskTest {
 
         assertEquals(
             true,
-            storage.freeBytes() > 0
+            requireNotNull(storage.freeBytes().valueOrNull()) > 0
         )
     }
 
@@ -202,6 +202,11 @@ class ModelFilesOnDiskTest {
                 Outcome.Failure(ModelError.Storage)
             ),
             finished
+        )
+
+        assertEquals<Any>(
+            listOf(false, 0L, Outcome.Failure(ModelError.Storage)),
+            listOf(storage.isInstalled(file), storage.partialBytes(file), storage.freeBytes())
         )
     }
 
