@@ -7,7 +7,9 @@ import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.effectsOf
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.EditorVaultEffect
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -70,6 +72,13 @@ abstract class EditorViewModelTestBase : ViewModelTestBase() {
 
     protected fun TestScope.collectEffects(): List<EditorEffect> {
         val effects = effectsOf(viewModel)
+        return effects
+    }
+
+    protected fun TestScope.collectVaultEffects(): List<EditorVaultEffect> {
+        val effects = mutableListOf<EditorVaultEffect>()
+        backgroundScope.launch { viewModel.vaultEffects.collect { effects += it } }
+        runCurrent()
         return effects
     }
 

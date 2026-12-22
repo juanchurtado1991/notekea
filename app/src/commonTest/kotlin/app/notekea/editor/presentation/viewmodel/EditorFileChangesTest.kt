@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.EditorVaultEffect
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.model.SaveStatus
 import kotlinx.coroutines.CompletableDeferred
@@ -325,7 +326,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     @Test
     fun `the title renames the note after saving it, and says so for the links to it to follow`() =
         runViewModelTest(::viewModel) {
-            val effects = collectEffects()
+            val effects = collectVaultEffects()
             open(AREPAS)
             type("Saved before the rename")
             commitTitle("Arepas reina")
@@ -341,7 +342,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
                 Triple(
                     renamed,
                     listOf(AREPAS to renamed),
-                    listOf<EditorEffect>(EditorEffect.Renamed(AREPAS, renamed))
+                    listOf<EditorVaultEffect>(EditorVaultEffect.Renamed(AREPAS, renamed))
                 ),
                 Triple(viewModel.state.value.notePath, operations.moves, effects)
             )

@@ -3,8 +3,8 @@ package app.notekea.editor.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.EditorVaultEffect
 import app.notekea.editor.presentation.model.PropertyIntent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,7 +22,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
     @Test
     fun `leaving a note with a conflict keeps its text in a copy beside it, and says so`() =
         runViewModelTest(::viewModel) {
-            val effects = collectEffects()
+            val effects = collectVaultEffects()
             open(AREPAS)
             type("Typed here")
             changeOutside("---\ntags: [recipe]\n---\nFrom another app\n")
@@ -31,15 +31,15 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
             assertEquals(
                 "---\ntags: [recipe]\n---\nTyped here" to
-                    EditorEffect.UnsavedKept(AREPAS, COPY),
-                store.texts[COPY] to effects.filterIsInstance<EditorEffect.UnsavedKept>().single()
+                    EditorVaultEffect.UnsavedKept(AREPAS, COPY),
+                store.texts[COPY] to effects.filterIsInstance<EditorVaultEffect.UnsavedKept>().single()
             )
         }
 
     @Test
     fun `closing the window with a failed save keeps the text, once however many times it is asked`() =
         runViewModelTest(::viewModel) {
-            val effects = collectEffects()
+            val effects = collectVaultEffects()
             open(AREPAS)
             store.refused += AREPAS
             type("Typed here")
@@ -51,13 +51,13 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
             assertEquals(
                 "---\ntags: [recipe]\n---\nTyped here" to 1,
-                store.texts[COPY] to effects.filterIsInstance<EditorEffect.UnsavedKept>().size
+                store.texts[COPY] to effects.filterIsInstance<EditorVaultEffect.UnsavedKept>().size
             )
         }
 
     @Test
     fun `when even the copy cannot be written, the text comes back with the note`() = runViewModelTest(::viewModel) {
-        val effects = collectEffects()
+        val effects = collectVaultEffects()
         open(AREPAS)
         store.refused += AREPAS
         operations.failure = NotesError.OperationFailed(AREPAS.value)
@@ -67,11 +67,11 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
         open(AREPAS)
 
         assertEquals(
-            "Typed here" to EditorEffect.UnsavedKept(AREPAS, null),
+            "Typed here" to EditorVaultEffect.UnsavedKept(AREPAS, null),
             viewModel
                 .buffer
                 .text
-                .toString() to effects.filterIsInstance<EditorEffect.UnsavedKept>().single()
+                .toString() to effects.filterIsInstance<EditorVaultEffect.UnsavedKept>().single()
         )
     }
 
@@ -246,7 +246,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
     @Test
     fun `leaving a saved note keeps nothing`() = runViewModelTest(::viewModel) {
-        val effects = collectEffects()
+        val effects = collectVaultEffects()
         open(AREPAS)
         type("Typed here")
 
@@ -254,7 +254,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
         assertEquals(
             "---\ntags: [recipe]\n---\nTyped here" to emptyList(),
-            store.texts[AREPAS] to effects.filterIsInstance<EditorEffect.UnsavedKept>()
+            store.texts[AREPAS] to effects.filterIsInstance<EditorVaultEffect.UnsavedKept>()
         )
     }
 

@@ -23,6 +23,7 @@ import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
+import app.notekea.editor.presentation.model.EditorVaultEffect
 import app.notekea.editor.presentation.model.PickerPurpose
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.model.SaveStatus
@@ -32,7 +33,10 @@ import app.notekea.editor.presentation.properties.EditorProperties
 import app.notekea.editor.presentation.properties.PropertyTools
 import app.notekea.editor.presentation.reading.ReadLink
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -56,10 +60,19 @@ class EditorViewModel(
 ) : BaseViewModel<EditorState, EditorIntent, EditorEffect>(EditorState()) {
     val buffer = TextFieldState()
 
+    private val vaultEffectChannel = Channel<EditorVaultEffect>(Channel.BUFFERED)
+
+    /** What happened to the note's file, for the window: it is told even with no note in the editor's pane. */
+    val vaultEffects: Flow<EditorVaultEffect> = vaultEffectChannel.receiveAsFlow()
+
     private val host = object :
         EditorHost,
         ViewModelHost<EditorState, EditorEffect> by hostOf(::showUnexpectedError) {
         override val buffer: TextFieldState get() = this@EditorViewModel.buffer
+
+        override fun emitToVault(effect: EditorVaultEffect) {
+            vaultEffectChannel.trySend(effect)
+        }
     }
     private val find = EditorFind(host)
     private val textEdits = EditorTextEdits(host)

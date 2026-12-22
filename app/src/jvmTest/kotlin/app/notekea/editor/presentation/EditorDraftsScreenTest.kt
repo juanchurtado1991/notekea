@@ -26,6 +26,8 @@ import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
+import app.notekea.shell.presentation.follow.FollowEditors
+import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -39,6 +41,7 @@ class EditorDraftsScreenTest {
     private val fixture = EditorViewModels(Dispatchers.Default)
     private val viewModel by lazy { fixture.create() }
     private val guard = WindowCloseGuard()
+    private val told = mutableListOf<VaultTreeIntent>()
     private var path by mutableStateOf<RelativePath?>(AREPAS)
 
     private fun editorTest(test: ComposeUiTest.() -> Unit) = runComposeUiTest {
@@ -52,6 +55,7 @@ class EditorDraftsScreenTest {
         setContent {
             NotekeaTheme(false) {
                 CompositionLocalProvider(LocalWindowCloseGuard provides guard) {
+                    FollowEditors(listOf(viewModel)) { told += it }
                     path?.let { Editor(it) }
                 }
             }
@@ -115,6 +119,18 @@ class EditorDraftsScreenTest {
             )
         }
 
+    @Test
+    fun `the tree is told of a rename made as the pane stops showing a note`() = editorTest {
+        typeTitle()
+        path = null
+        waitUntil(timeoutMillis = TIMEOUT) { told.isNotEmpty() }
+
+        assertEquals(
+            listOf<VaultTreeIntent>(VaultTreeIntent.OnEntryRenamed(AREPAS, REINA)),
+            told
+        )
+    }
+
     private fun ComposeUiTest.typeTitle() {
         onNodeWithContentDescription("Note title").run {
             performClick()
@@ -154,7 +170,6 @@ class EditorDraftsScreenTest {
         val RENAMED = listOf(AREPAS to REINA)
         val CALLBACKS = EditorCallbacks(
             onClosed = {},
-            onRenamed = {},
             onOpenLink = {},
             onOpenFile = {},
             onSearchTag = {},
@@ -163,7 +178,6 @@ class EditorDraftsScreenTest {
             onRequestTemplate = {},
             onPropertySettings = {},
             onBookmarkToggle = {},
-            onUnsavedKept = {},
             onDayStep = {},
             onRevealFolder = {},
             onBeforeOpen = {}
