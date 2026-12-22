@@ -165,7 +165,7 @@ class UnreadConclusionTurnTest {
         )
 
         return turn(
-            task,
+            TurnTask(task),
             VAULT,
             listOf(entry(readings.value), entry(suppliers.value)),
             ActionContext(

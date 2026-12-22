@@ -7,8 +7,8 @@ import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.Outcome
 
 /**
@@ -24,7 +24,7 @@ class ProposalCheck(
     suspend fun stepOf(
         proposal: AgentProposal,
         unreadable: List<String>,
-        task: String,
+        task: TurnTask,
         vault: ProposalVault,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
@@ -37,7 +37,7 @@ class ProposalCheck(
         // that gives the note its text has what to write.
         val isWrittenBlind =
             unreadable.isNotEmpty() &&
-                PastedText.of(request = task) == null &&
+                task.given == null &&
                 shaped.any { it.kind in ActionKind.ONE_NEW_NOTE }
 
         if (isWrittenBlind) {
@@ -81,7 +81,7 @@ class ProposalCheck(
     // others are still proposed. Nothing written stops the turn.
     private suspend fun writtenOf(
         checked: List<ActionStep>,
-        task: String,
+        task: TurnTask,
         vault: ProposalVault,
         summary: String,
         report: suspend (AgentStep) -> Unit

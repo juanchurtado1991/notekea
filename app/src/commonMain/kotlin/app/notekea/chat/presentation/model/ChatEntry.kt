@@ -15,8 +15,8 @@ import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourcePage
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.PageProgress
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.core.notes.domain.RelativePath
@@ -77,7 +77,7 @@ data class ChatEntry(
     // to tell ("ok"), as the reply the model writes.
     val language: ReplyLanguage = ReplyLanguage.of(question),
     // The request the loop worked on: the question, unless a button or an earlier question back worded it.
-    val task: String = question,
+    val task: TurnTask = TurnTask(question),
     // What the turn asked the person back, which the next message answers.
     val askedBack: String? = null,
     // What the turn sets out to do, the title of its folded steps; null until routed, and for an earlier session.
@@ -89,9 +89,9 @@ data class ChatEntry(
     val isSaveOffered: Boolean = false
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
-    fun taskAnswered(reply: String): String = askedBack
-        ?.let { "$task${PastedText.ASKED_BACK}$it${PastedText.ANSWERS}$reply" }
-        ?: reply
+    fun taskAnswered(reply: String): TurnTask = askedBack
+        ?.let { task.answered(it, reply) }
+        ?: TurnTask(reply)
 
     /**
      * Whether the conversation keeps it from the moment it is asked; a question about a page's links is only buttons,

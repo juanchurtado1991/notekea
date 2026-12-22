@@ -5,6 +5,7 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
@@ -44,7 +45,7 @@ class WebSearchToolTest {
                 ToolContext(
                     VAULT,
                     emptyList(),
-                    "look up how to water tomatoes in a greenhouse",
+                    TurnTask("look up how to water tomatoes in a greenhouse"),
                     null,
                     country = "CO"
                 )
@@ -70,7 +71,7 @@ class WebSearchToolTest {
             val context = ToolContext(
                 VAULT,
                 emptyList(),
-                "busca en internet cómo regar tomates",
+                TurnTask("busca en internet cómo regar tomates"),
                 null,
                 asksFirst = asksFirst
             )
@@ -99,7 +100,7 @@ class WebSearchToolTest {
         val context = ToolContext(
             VAULT,
             emptyList(),
-            "busca en internet cómo regar tomates",
+            TurnTask("busca en internet cómo regar tomates"),
             null,
             trust = SourceTrust(emptyList(), listOf(line)),
             asksFirst = false
@@ -141,7 +142,7 @@ class WebSearchToolTest {
             val context = ToolContext(
                 VAULT,
                 emptyList(),
-                query,
+                TurnTask(query),
                 null,
                 country = "CR",
                 words = SaidWords(

@@ -19,7 +19,7 @@ internal object TopicNotes {
         context: ToolContext,
         cache: NoteTextCache
     ): List<RelativePath> {
-        val words = FrameWords.of(context.task)
+        val words = FrameWords.of(context.task.text)
         val isAboutNothing = words.isEmpty() || isBlank(text)
         if (isAboutNothing) return emptyList()
 

@@ -13,6 +13,7 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
@@ -97,7 +98,7 @@ class PageSourcesTest {
         }
 
         val steps = runTurn(
-            "lee $PAGE y guárdame una nota con las fuentes",
+            TurnTask("lee $PAGE y guárdame una nota con las fuentes"),
             VAULT,
             emptyList(),
             ActionContext("2026-12-02"),
@@ -129,7 +130,7 @@ class PageSourcesTest {
         val context = ToolContext(
             VAULT,
             emptyList(),
-            "lee $PAGE y guárdame una nota con las fuentes",
+            TurnTask("lee $PAGE y guárdame una nota con las fuentes"),
             null
         )
 
@@ -171,7 +172,7 @@ class PageSourcesTest {
         val context = ToolContext(
             VAULT,
             emptyList(),
-            "lee $read y guárdame una nota con las fuentes",
+            TurnTask("lee $read y guárdame una nota con las fuentes"),
             null
         )
 
@@ -214,7 +215,7 @@ class PageSourcesTest {
             val context = ToolContext(
                 VAULT,
                 emptyList(),
-                "investiga el dulce de leche y guárdame una nota con las fuentes",
+                TurnTask("investiga el dulce de leche y guárdame una nota con las fuentes"),
                 null
             )
 

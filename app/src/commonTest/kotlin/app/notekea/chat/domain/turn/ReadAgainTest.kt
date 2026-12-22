@@ -53,7 +53,7 @@ class ReadAgainTest {
             """{"tool":"answer","text":"It says so."}"""
         )
 
-        runTurn("what does the lease say?", VAULT, notes, ActionContext("2026-11-16"), null).toList()
+        runTurn(TurnTask("what does the lease say?"), VAULT, notes, ActionContext("2026-11-16"), null).toList()
 
         val prompts = engine.generated
             .filter { it.first().text.startsWith(LOOP_PROMPT) }

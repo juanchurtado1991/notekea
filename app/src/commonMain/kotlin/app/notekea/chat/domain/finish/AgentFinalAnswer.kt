@@ -6,6 +6,7 @@ import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -28,7 +29,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
      * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all.
      */
     suspend fun written(
-        task: String,
+        task: TurnTask,
         found: List<Found>,
         summary: String,
         memory: List<String>,
@@ -44,11 +45,11 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val looked = found.filter { it.isResult }
         if (looked.isEmpty()) return FoundAnswer(summary)
         val found = saidOf(memory = memory) + Found.textsOf(looked)
-        val held = heldOf(task, looked, found, conclusion)
+        val held = heldOf(task.text, looked, found, conclusion)
         if (held == Held.NOTHING) return FoundAnswer("", held)
 
         val messages = FoundAnswerPrompt.answer(
-            task,
+            task.text,
             found,
             conclusion,
             language,
@@ -82,7 +83,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             first
         } else {
             keptOf(
-                task,
+                task.newest.words,
                 first,
                 messages,
                 // What a task of no note lacks is not pushed back in: a trip "in April" would be told as the best time
@@ -109,7 +110,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val answer = AnswerLinks
             .kept(
                 answer = ToolTraces.without(text),
-                known = (Found.textsOf(looked) + task).joinToString("\n")
+                known = (Found.textsOf(looked) + task.text).joinToString("\n")
             ).ifEmpty { summary }
 
         return FoundAnswer(answer, held)
@@ -143,7 +144,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     // when it is one and loses fewer; a not found reply is never pushed into an answer, and a second that does not
     // fit the context leaves the first.
     private suspend fun keptOf(
-        task: String,
+        asked: String,
         first: String,
         messages: List<ChatMessage>,
         conclusion: String,
@@ -160,7 +161,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                     conclusion,
                     looked,
                     answer,
-                    task
+                    asked
                 )
             }
         }

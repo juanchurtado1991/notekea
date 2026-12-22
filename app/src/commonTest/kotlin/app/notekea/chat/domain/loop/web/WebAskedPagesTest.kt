@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.loop.web
 
+import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,12 +11,17 @@ import kotlin.test.assertEquals
 class WebAskedPagesTest {
     @Test
     fun `the pages asked are the person's and the ticked ones, never those of a file attached`() {
-        val attached = "creame una nota de este pdf\n\nDaniela Pérez\nProyectos: https://www.galerias.com.sv/ y " +
-            "https://www.millennium-plaza.com/"
+        val attached = TurnTask(
+            "creame una nota de este pdf",
+            "Daniela Pérez\nProyectos: https://www.galerias.com.sv/ y https://www.millennium-plaza.com/"
+        )
 
-        val ticked = "busca en internet qué es Ghost\n\nhttps://ghost.dev/\nhttps://github.com/ghost"
+        val ticked = TurnTask(
+            "busca en internet qué es Ghost",
+            pages = listOf("https://ghost.dev/", "https://github.com/ghost")
+        )
 
-        val written = "guarda https://ghost.dev/docs como nota"
+        val written = TurnTask("guarda https://ghost.dev/docs como nota")
 
         assertEquals(
             listOf(
@@ -31,7 +37,8 @@ class WebAskedPagesTest {
     // the sources ticked under it.
     @Test
     fun `a page a file names is no page to keep, and ticked sources come under any question`() {
-        val attached = "creame una nota de este pdf\n\nPortafolio en https://daniela.dev/ con mis proyectos."
+        val attached =
+            TurnTask("creame una nota de este pdf", "Portafolio en https://daniela.dev/\n\nhttps://daniela.dev/cv")
 
         val ticked = "busca en internet qué es Ghost\n\nes una librería, creo\n\nhttps://ghost.dev/"
 
@@ -39,7 +46,7 @@ class WebAskedPagesTest {
             listOf(false, listOf("https://ghost.dev/")),
             listOf(
                 WebAsked.isOnePageGiven(attached),
-                WebAsked.pagesOf(ticked)
+                WebAsked.pagesOf(TurnTask(ticked))
             )
         )
     }

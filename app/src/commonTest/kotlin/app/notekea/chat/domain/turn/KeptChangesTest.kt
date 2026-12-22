@@ -78,7 +78,7 @@ class KeptChangesTest {
         }
 
         val last = runTurn(
-            task,
+            TurnTask(task),
             VAULT,
             listOf(entry(sapiens.value)),
             ActionContext(

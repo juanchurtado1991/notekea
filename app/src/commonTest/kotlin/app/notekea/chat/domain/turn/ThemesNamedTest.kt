@@ -55,7 +55,7 @@ class ThemesNamedTest {
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            "crea una carpeta",
+            TurnTask("crea una carpeta"),
             VAULT,
             emptyList(),
             ActionContext(

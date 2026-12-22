@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +17,7 @@ class AnswerItemsLostTest {
     private fun contextOf(answer: String?) = ToolContext(
         VAULT,
         emptyList(),
-        "add them to my reading list",
+        TurnTask("add them to my reading list"),
         null,
         lastAnswer = answer
     )

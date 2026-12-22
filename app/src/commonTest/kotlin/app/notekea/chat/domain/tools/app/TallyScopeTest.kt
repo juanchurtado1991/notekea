@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.app
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -28,7 +29,7 @@ class TallyScopeTest {
         ToolContext(
             VAULT,
             listOf(home, trip).map { entry(it.value) },
-            "how much did the house cost?",
+            TurnTask("how much did the house cost?"),
             home,
             scope = setOf(home)
         ),
@@ -54,7 +55,7 @@ class TallyScopeTest {
                 ToolContext(
                     VAULT,
                     emptyList(),
-                    "how much is left?",
+                    TurnTask("how much is left?"),
                     null
                 ),
                 "how" to "difference",

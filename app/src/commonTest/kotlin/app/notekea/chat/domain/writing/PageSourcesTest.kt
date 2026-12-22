@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -78,7 +79,7 @@ class PageSourcesTest {
 
         val written = compose(
             ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Arepas"),
-            "write a note of this page",
+            TurnTask("write a note of this page"),
             VAULT,
             emptyList()
         )

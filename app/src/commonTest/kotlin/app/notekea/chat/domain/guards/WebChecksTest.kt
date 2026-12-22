@@ -16,6 +16,7 @@ import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
@@ -129,7 +130,7 @@ class WebChecksTest {
         task: String,
         paths: List<String> = emptyList()
     ): List<AgentStep> = runTurn(
-        task,
+        TurnTask(task),
         VAULT,
         paths.map { entry(it) },
         ActionContext(
@@ -470,7 +471,7 @@ class WebChecksTest {
     @Test
     fun `a note written from the web is given the web's tools, and one written from the notes is not`() {
         fun namesOf(task: String, isWeb: Boolean) = toolsets
-            .of(kind = WorkKind.WRITE, task = task, isWeb = isWeb)
+            .of(kind = WorkKind.WRITE, task = TurnTask(task), isWeb = isWeb)
             .tools
             .map { it.name }
 

@@ -5,6 +5,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteFixtures.tags
@@ -39,7 +40,7 @@ class NewNoteFolderTest {
         val context = ToolContext(
             VAULT,
             notes,
-            "make a note for my new dish from the recipe template",
+            TurnTask("make a note for my new dish from the recipe template"),
             null,
             newNotes = newNotes,
             words = SaidWords(WordsQuestions.NEW_NOTE to listOf("the recipe template"))
@@ -78,7 +79,7 @@ class NewNoteFolderTest {
         val context = ToolContext(
             VAULT,
             notes,
-            "write a note for my new dish, use the recipe template",
+            TurnTask("write a note for my new dish, use the recipe template"),
             null
         )
 

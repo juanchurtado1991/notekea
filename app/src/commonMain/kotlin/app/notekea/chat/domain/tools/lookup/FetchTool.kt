@@ -55,7 +55,7 @@ class FetchTool(
 
         // What the model reads is the page's start and, further on in it and in the other pages read, the parts
         // closest to the task: the note it may write is still written from the pages kept whole.
-        val further = pagePassages.further(context.task, context.web)
+        val further = pagePassages.further(context.task.text, context.web)
         val shown = shownOf(read.text, further)
 
         return ToolResult(

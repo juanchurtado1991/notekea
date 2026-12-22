@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -42,7 +43,7 @@ class GeneralPartTest {
                 listOf(recipe),
                 title = "Arepas de queso"
             ),
-            "crea una nota con la receta de arepas de queso",
+            TurnTask("crea una nota con la receta de arepas de queso"),
             VAULT,
             listOf(entry(recipe.value))
         )
@@ -107,7 +108,7 @@ class GeneralPartTest {
 
         val written = compose(
             ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Arepas"),
-            "write a note of this page",
+            TurnTask("write a note of this page"),
             VAULT,
             emptyList()
         )
@@ -136,7 +137,7 @@ class GeneralPartTest {
 
         compose(
             ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Flights"),
-            "si, guárdalo",
+            TurnTask("si, guárdalo"),
             VAULT,
             emptyList()
         )
@@ -153,7 +154,7 @@ class GeneralPartTest {
                 listOf(recipe),
                 title = "Origin"
             ),
-            "crea una nota sobre el origen de las especies",
+            TurnTask("crea una nota sobre el origen de las especies"),
             VAULT,
             listOf(entry(recipe.value))
         )
@@ -190,7 +191,7 @@ class GeneralPartTest {
                 listOf(dune),
                 title = "Summary of Dune"
             ),
-            "summarize my Dune note in a new note",
+            TurnTask("summarize my Dune note in a new note"),
             VAULT,
             listOf(entry(dune.value))
         )

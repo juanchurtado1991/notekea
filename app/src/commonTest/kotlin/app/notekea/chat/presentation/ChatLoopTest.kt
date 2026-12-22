@@ -110,6 +110,7 @@ class ChatLoopTest : ViewModelTestBase() {
             viewModel.state.value.entries
                 .last()
                 .task
+                .text
         )
     }
 
@@ -124,7 +125,13 @@ class ChatLoopTest : ViewModelTestBase() {
         viewModel.onIntent(ChatIntent.OnRequest("Make study cards of the folder Work"))
         advanceUntilIdle()
         val state = viewModel.state.value
-        val shown = listOf(state.entries.last().task, state.question, state.attached?.name)
+        val shown = listOf(
+            state.entries
+                .last()
+                .task.text,
+            state.question,
+            state.attached?.name
+        )
         val expected = listOf("Make study cards of the folder Work", "half typed", "Budget.txt")
         assertEquals(expected, shown)
     }
@@ -157,7 +164,7 @@ class ChatLoopTest : ViewModelTestBase() {
                     "open the budget\n\nAsked back: Which budget?\nThe person answers: the one at home\n\n" +
                         "Asked back: Which budget?\nThe person answers: Work/Budget 2026"
                 ),
-                listOf(typed.question, typed.task, chosen.task)
+                listOf(typed.question, typed.task.text, chosen.task.text)
             )
         }
 
@@ -183,6 +190,7 @@ class ChatLoopTest : ViewModelTestBase() {
             viewModel.state.value.entries
                 .last()
                 .task
+                .text
         )
     }
 

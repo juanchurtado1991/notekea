@@ -8,6 +8,7 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
@@ -33,7 +34,7 @@ class NewNoteOfTargetTest {
         listOf("Projects/Budget 2026.md", "Books/Deep Work.md").map { path ->
             entry(path)
         },
-        task,
+        TurnTask(task),
         null,
         frame = frame,
         routed = routed,

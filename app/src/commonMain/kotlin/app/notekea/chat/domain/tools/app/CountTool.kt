@@ -55,7 +55,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         // A place the task does not write and the vault does not hold ("none" for "how many notes do I have?") is
         // left out: the whole vault is counted, as when no place is given.
         val isMadeUp = notesIn(where = written, context = context) == null &&
-            !ChangeMisuse.isWritten(written, context.task)
+            !ChangeMisuse.isWritten(written, context.task.words)
 
         val where = if (isMadeUp) "" else written
         val place = where.ifEmpty { "the vault" }

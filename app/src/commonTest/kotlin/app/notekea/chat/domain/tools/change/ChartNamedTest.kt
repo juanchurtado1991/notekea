@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -18,7 +19,7 @@ class ChartNamedTest {
             listOf("Recipes/Arepas.md", "Recipes/Cómo preparar Arepas.canvas").map {
                 entry(it)
             },
-            "agrégale al gráfico un paso para servirlas con queso",
+            TurnTask("agrégale al gráfico un paso para servirlas con queso"),
             null
         )
 
@@ -66,7 +67,7 @@ class ChartNamedTest {
             listOf("Recipes/Arepas.md", "Recipes/Cómo preparar Arepas.canvas").map {
                 entry(it)
             },
-            "agrégale al gráfico un paso",
+            TurnTask("agrégale al gráfico un paso"),
             null
         )
 

@@ -182,7 +182,7 @@ class ChatAttachingTest : ViewModelTestBase() {
     }
 
     private fun tasksOf(viewModel: ChatViewModel): List<String> = viewModel.state.value.entries
-        .map { it.task }
+        .map { it.task.text }
 
     private fun TestScope.dropped(path: String): ChatViewModel {
         val viewModel = started()

@@ -22,7 +22,7 @@ internal object UnfilledText {
             state
                 .found
                 .filter { it.isResult }
-                .map { it.text } + state.task
+                .map { it.text } + state.task.text
         ) ?: return null
 
         // Words left to be filled may be what is asked for.

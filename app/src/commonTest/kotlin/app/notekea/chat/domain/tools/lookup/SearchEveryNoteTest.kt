@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.lookup
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -46,7 +47,7 @@ class SearchEveryNoteTest {
             ToolContext(
                 VAULT,
                 days.map { entry(it.value) },
-                "tag the journal notes that mention the garden with garden-days",
+                TurnTask("tag the journal notes that mention the garden with garden-days"),
                 null
             ),
             SearchTool.QUERY to "garden"
@@ -70,7 +71,7 @@ class SearchEveryNoteTest {
             ToolContext(
                 VAULT,
                 days.map { entry(it.value) },
-                "conecta el grafico Ecosistema Qwen y Study Cards con la nota de Qwen 4",
+                TurnTask("conecta el grafico Ecosistema Qwen y Study Cards con la nota de Qwen 4"),
                 null,
                 charts = setOf(chart)
             ),
@@ -94,7 +95,7 @@ class SearchEveryNoteTest {
             ToolContext(
                 VAULT,
                 days.take(n = 2).map { entry(it.value) },
-                "which notes mention the garden and work?",
+                TurnTask("which notes mention the garden and work?"),
                 null
             ),
             SearchTool.QUERY to "¿\"garden\" (work)?"
@@ -117,7 +118,7 @@ class SearchEveryNoteTest {
             ToolContext(
                 VAULT,
                 days.take(n = 2).map { entry(it.value) },
-                "every note that writes cat and cafe",
+                TurnTask("every note that writes cat and cafe"),
                 null
             ),
             SearchTool.QUERY to "cat cafe"
@@ -142,7 +143,7 @@ class SearchEveryNoteTest {
                 ToolContext(
                     VAULT,
                     days.take(n = 3).map { entry(it.value) },
-                    "which notes mention an invoice?",
+                    TurnTask("which notes mention an invoice?"),
                     null
                 ),
                 SearchTool.QUERY to query
@@ -173,7 +174,7 @@ class SearchEveryNoteTest {
                 ToolContext(
                     VAULT,
                     days.map { entry(it.value) },
-                    "which notes are about meetings?",
+                    TurnTask("which notes are about meetings?"),
                     null
                 ),
                 SearchTool.QUERY to query

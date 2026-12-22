@@ -7,7 +7,6 @@ import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.RelativePath
 
 /** Whether a new note is new: what it stands against ([NewNoteClash]), each told in one place. */
@@ -55,7 +54,7 @@ internal object NewNoteCheck {
             .changes
             .partition { NotePlace.of(it).name == name }
 
-        val isGiven = PastedText.of(request = context.task) != null
+        val isGiven = context.task.given != null
 
         return when {
             same.any { it.kind == ActionKind.WRITE_FROM_NOTES } -> NewNoteClash.Written
@@ -102,7 +101,7 @@ internal object NewNoteCheck {
 
         val isNamesake =
             step.kind == ActionKind.WRITE_FROM_NOTES &&
-                !ChangeMisuse.isWritten(step[ActionField.TITLE].orEmpty(), context.task) &&
+                !ChangeMisuse.isWritten(step[ActionField.TITLE].orEmpty(), context.task.words) &&
                 context.notes.any { NotePlace.of(it.file.path).name == name }
 
         return if (isNamesake) NewNoteClash.Namesake else null

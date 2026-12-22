@@ -3,7 +3,6 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatStep
@@ -38,22 +37,17 @@ class SavedAnswerTest {
                 "Tienes 2 libros: Dune [1] y Sapiens [2].\n\n[1] [[Dune]]\n[2] [[Sapiens]]",
                 REQUEST
             ),
-            listOf(PastedText.of(request), PastedText.wordsOf(request))
+            listOf(request.given, request.words)
         )
     }
 
-    // The review of #249: an answer holding the request's own markers was cut at them.
+    // The review of #249: an answer holding the task's own leads was cut at them.
     @Test
-    fun `an answer with no sources, or one holding the request's markers, is kept whole`() {
-        val marked = "Uno.${PastedText.GOES_ON}dos.${PastedText.ASKED_BACK}tres."
+    fun `an answer with no sources, or one holding the words of a longer task, is kept as written`() {
+        val marked = "Uno.\n\nGoing on with it: dos.\n\nAsked back: tres."
         val entry = answered.copy(answer = marked, sources = emptyList())
 
-        val kept = PastedText.of(SavedAnswer.requestOf(REQUEST, entry))
-
-        assertEquals(
-            marked.replace("\n\n", "\n"),
-            kept
-        )
+        assertEquals(marked, SavedAnswer.requestOf(REQUEST, entry).given)
     }
 
     // The review of #249: a question back is no answer to keep, nor a web page's answer or a reply of no note.

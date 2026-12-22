@@ -2,7 +2,6 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.frame.FrameInputs
@@ -10,6 +9,7 @@ import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.TurnFrames
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.turn.TurnSetup
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.eval.blind.BlindExams
@@ -17,8 +17,13 @@ import app.notekea.chat.eval.blind.BlindPool
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.search.eval.EvalVault
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -26,10 +31,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * Records the frame's decisions on the development exams and the unsealed blind pool, never the sealed exams, for
@@ -104,7 +105,7 @@ class FrameSnapshotChatModelTest {
                     async {
                         slots.withPermit {
                             val route = router.route(
-                                case.task,
+                                TurnTask(case.task),
                                 vaultGuide.skillsOf(indexed.path, notes)
                             )
 

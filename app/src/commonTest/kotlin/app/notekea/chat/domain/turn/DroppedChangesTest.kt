@@ -47,7 +47,7 @@ class DroppedChangesTest {
         }
 
         val last = runTurn(
-            "set the status of Sapiens to read",
+            TurnTask("set the status of Sapiens to read"),
             VAULT,
             listOf(entry("Books/Sapiens.md")),
             ActionContext("2026-12-09", notes = listOf("Books/Sapiens")),

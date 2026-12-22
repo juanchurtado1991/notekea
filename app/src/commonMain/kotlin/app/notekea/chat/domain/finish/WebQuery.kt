@@ -2,7 +2,6 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.model.fieldsOf
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
@@ -18,9 +17,8 @@ class WebQuery(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
-    /** The query [task] asks the web for, in its own words; null when the model's is not made of them. */
-    suspend fun of(task: String): String? {
-        val said = PastedText.wordsOf(task)
+    /** The query a request in the words [said] asks the web for, in them; null when the model's is not made of them. */
+    suspend fun of(said: String): String? {
         val reply = "{\n  \"$QUERY\": \"${said.take(MOST_CHARS)}\"\n}"
 
         // A model that failed has no query, as one whose query is not made of the request's words.

@@ -2,14 +2,20 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.eval.blind.BlindPool
 import app.notekea.chat.eval.web.WebExamCase.Kind
 import app.notekea.chat.eval.web.WebExams
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.llm.domain.ModelSize
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -17,11 +23,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * Whether the router says a request needs the web, on ten unsealed exams of the chat's pool (none needs it) and ten of
@@ -79,7 +80,7 @@ class WebNeedEvalChatModelTest {
                 .map { asked ->
                     async {
                         slots.withPermit {
-                            asked to router.route(asked.task, emptyList()).isWeb
+                            asked to router.route(TurnTask(asked.task), emptyList()).isWeb
                         }
                     }
                 }.awaitAll()

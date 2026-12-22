@@ -4,6 +4,7 @@ import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -30,7 +31,7 @@ class FolderWholeTest {
         val context = ToolContext(
             VAULT,
             notes.map { entry(it) },
-            task,
+            TurnTask(task),
             null,
             frame = TaskFrame(
                 emptyList(),

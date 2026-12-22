@@ -1,0 +1,86 @@
+package app.notekea.chat.domain.turn
+
+/**
+ * What a turn works on: the message [said] with the [file] sent, the answer [kept] or the [pages] ticked under it, what
+ * was said [after] it, and the [choice] a button took. Only [text] writes it for the model.
+ */
+data class TurnTask(
+    val said: String,
+    val file: String? = null,
+    val kept: String? = null,
+    val pages: List<String> = emptyList(),
+    val after: List<TaskPart> = emptyList(),
+    val choice: TaskChoice? = null
+) {
+    /** The task as the model reads it. */
+    val text: String get() = openedWith(KEPT) + after.joinToString("") { it.text }
+
+    /** The text the first message gives a new note, kept as written: the lines under its first; null for none. */
+    val given: String?
+        get() = openedWith("\n")
+            .trim()
+            .substringAfter('\n', "")
+            .trim()
+            .ifEmpty { null }
+
+    /** The person's own words: the first message's first paragraph, those that go on with it and their answers. */
+    val words: String
+        get() {
+            val first = said.trim().substringBefore("\n\n")
+
+            return after.withIndex().joinToString("", first) { (index, part) ->
+                when (part) {
+                    is TaskPart.Answered -> "\n${part.answer}"
+
+                    // After an answer it is read with its lead, as the measured prompts have it.
+                    is TaskPart.GoesOn -> if (index > answeredAt) part.text else "\n${part.message}"
+                }
+            }
+        }
+
+    /** Each message apart, with the answers to what was asked back of it: the oldest first. */
+    val messages: List<TurnTask>
+        get() = after.fold(listOf(copy(after = emptyList()))) { all, part ->
+            when (part) {
+                is TaskPart.GoesOn -> all + TurnTask(part.message)
+                is TaskPart.Answered -> all.dropLast(1) + all.last().with(part)
+            }
+        }
+
+    val newest: TurnTask get() = messages.last()
+
+    /** The task before its [newest] message; null when it goes on with none. */
+    val earlier: TurnTask?
+        get() = after
+            .indexOfLast { it is TaskPart.GoesOn }
+            .takeIf { it >= 0 }
+            ?.let { copy(after = after.take(it)) }
+
+    /** The task until the chat first asked back, and what followed: its questions and the person's answers. */
+    val unanswered: TurnTask get() = copy(after = after.take(answeredAt))
+    val answers: String get() = after.drop(answeredAt).joinToString("") { it.text }
+
+    fun goingOn(message: String): TurnTask = with(TaskPart.GoesOn(message))
+
+    fun answered(question: String, answer: String): TurnTask = with(TaskPart.Answered(question, answer))
+
+    /** The web searched for this task, as its offer asks. */
+    fun searched(): TurnTask = copy(said = "$SEARCH$said", choice = TaskChoice.Web)
+
+    private val answeredAt: Int
+        get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
+
+    private fun with(part: TaskPart): TurnTask = copy(after = after + part)
+
+    private fun openedWith(lead: String): String = listOfNotNull(
+        said,
+        file?.let { "\n\n$it" },
+        kept?.let { "$lead$it" },
+        pages.takeIf { it.isNotEmpty() }?.joinToString("\n", "\n\n")
+    ).joinToString("")
+
+    private companion object {
+        const val KEPT = "\n\nThe answer to keep:\n"
+        const val SEARCH = "Search the web: "
+    }
+}

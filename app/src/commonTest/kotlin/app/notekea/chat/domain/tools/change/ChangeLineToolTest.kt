@@ -8,6 +8,7 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -35,7 +36,7 @@ class ChangeLineToolTest {
     private fun contextOf(entry: String? = null) = ToolContext(
         VAULT,
         listOf(entry(day.value)),
-        "move the interview with Ana to 16:00",
+        TurnTask("move the interview with Ana to 16:00"),
         null,
         frame = entry?.let {
             TaskFrame(
@@ -238,7 +239,7 @@ class ChangeLineToolTest {
                     )
                 )
             ),
-            "set the rating of Sapiens to 3",
+            TurnTask("set the rating of Sapiens to 3"),
             null
         )
 

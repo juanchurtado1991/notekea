@@ -1,7 +1,7 @@
 package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.loop.web.WebAsked
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
@@ -18,7 +18,7 @@ internal class ChatAnswering(
     private val host: ChatHost
 ) {
     /** [entry] answered, the loop working on [task]: their own message, or the request a button they chose words. */
-    suspend fun answer(entry: ChatEntry, task: String) {
+    suspend fun answer(entry: ChatEntry, task: TurnTask) {
         val id = entry.id
         val asked = followedOf(entry, task)
         val replaced = if (asked != task) replacedBefore(id) else null
@@ -70,16 +70,16 @@ internal class ChatAnswering(
     // A message that only goes on with the request before it ("créala") is worked on with that
     // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file. One
     // that asks to keep the answer before it ("ok save that") does what Save as note does.
-    private suspend fun followedOf(entry: ChatEntry, task: String): String {
-        if (task != entry.question) return task
+    private suspend fun followedOf(entry: ChatEntry, task: TurnTask): TurnTask {
+        if (task.choice != null || task.text != entry.question) return task
         val earlier = keeping.lastKeptBefore(entry.id)
 
         // A request that only showed a note is not gone on with: "conecta las notas relacionadas" after "abre la nota
         // de Python" would open it again.
         val going = earlier?.takeUnless { it.action?.isOver == true }
 
-        val asked = searchedOf(task, earlier)
-            ?: savedOf(task, earlier)
+        val asked = searchedOf(entry.question, earlier)
+            ?: savedOf(entry.question, earlier)
             ?: router.requestOf(task, going?.task)
 
         if (asked != task) host.update(entry.id) { it.copy(task = asked) }
@@ -94,19 +94,19 @@ internal class ChatAnswering(
         ?.steps
         .orEmpty()
 
-    // The request the web's offer under [earlier] words, when [task] takes it; else null. "dale" is no word that asks
-    // for the web, yet taken as the offer's answer: else the notes are searched again.
-    private suspend fun searchedOf(task: String, earlier: ChatEntry?): String? {
+    // The request the web's offer under [earlier] makes, when [message] takes it; else null. "dale" is no word
+    // that asks for the web, yet taken as the offer's answer: else the notes are searched again.
+    private suspend fun searchedOf(message: String, earlier: ChatEntry?): TurnTask? {
         val offering = earlier?.takeIf { it.canSearchWeb } ?: return null
-        val isTaken = router.isSearchTaken(task, offering.task)
-        return WebAsked.offerOf(question = offering.task).takeIf { isTaken }
+        val isTaken = router.isSearchTaken(message, offering.task.text)
+        return offering.task.searched().takeIf { isTaken }
     }
 
-    // The request Save as note words for [earlier]'s answer, when [task] asks to keep it; else null.
-    private suspend fun savedOf(task: String, earlier: ChatEntry?): String? {
+    // The request Save as note words for [earlier]'s answer, when [message] asks to keep it; else null.
+    private suspend fun savedOf(message: String, earlier: ChatEntry?): TurnTask? {
         val kept = earlier?.takeIf { SavedAnswer.isKeepable(it) } ?: return null
-        val isAsked = router.isSaveAsked(task, kept.answer)
-        return SavedAnswer.requestOf(request = task, entry = kept).takeIf { isAsked }
+        val isAsked = router.isSaveAsked(message, kept.answer)
+        return SavedAnswer.requestOf(request = message, entry = kept).takeIf { isAsked }
     }
 
     // The card of the request entry [id] goes on with, if it still waits, is replaced by the one this turn makes:

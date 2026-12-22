@@ -3,7 +3,7 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.domain.model.CopiedWords
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.model.fieldsOf
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
@@ -19,11 +19,9 @@ internal class RequestReader(
      * What [task] asks for; null when the reply cannot be read. Messages a request continues are read apart, newest
      * first, and what the newest leaves unsaid comes from the one before.
      */
-    suspend fun of(task: String): Asked? {
-        val messages = task.split(PastedText.GOES_ON).reversed()
-
-        val read = messages.map { message ->
-            readOf(PastedText.wordsOf(message)) ?: return null
+    suspend fun of(task: TurnTask): Asked? {
+        val read = task.messages.reversed().map { message ->
+            readOf(message.words) ?: return null
         }
 
         val changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty()

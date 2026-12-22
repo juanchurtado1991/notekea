@@ -5,7 +5,6 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
@@ -52,7 +51,7 @@ internal object AsWritten {
 
             // An answer to keep is the note: made from the template, "save it in Meetings" would keep none of it. Any
             // other second line leaves the template the person names.
-            val isGiven = called.kind == ActionKind.CREATE_NOTE && PastedText.KEPT in task
+            val isGiven = called.kind == ActionKind.CREATE_NOTE && task.kept != null
 
             if (isTemplate) {
                 isGiven || (!(isAsked && (isVaults || isNamed)) && !(isNote && isNamed))
@@ -73,7 +72,7 @@ internal object AsWritten {
         // Asked only of a tag the task does not write.
         val named = tag
             ?.takeIf {
-                called.kind == ActionKind.ADD_TAG && it.lowercase() !in task.lowercase()
+                called.kind == ActionKind.ADD_TAG && it.lowercase() !in task.text.lowercase()
             }?.let { context.wordsFor(WordsQuestions.TAG) }
             ?.let { MarkdownSyntax.tagNameOf(it, true) }
 
@@ -87,7 +86,7 @@ internal object AsWritten {
     /** What the task says of the note [step] makes: with no text given, or written from a note of templates. */
     suspend fun wordsOf(step: PlannedStep, context: ToolContext): NewNoteWords {
         val isEmpty = step.kind == ActionKind.CREATE_NOTE &&
-            (step[ActionField.TEMPLATE] != null || PastedText.of(request = context.task) == null)
+            (step[ActionField.TEMPLATE] != null || context.task.given == null)
 
         val isFromTemplate = step.kind == ActionKind.WRITE_FROM_NOTES &&
             step.notes.any { ChangeChecks.isTemplate(it, context) }

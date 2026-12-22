@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -106,7 +107,7 @@ class DraftedConclusionTest {
             ),
             frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
-            "what is pending for the launch?",
+            TurnTask("what is pending for the launch?"),
             VAULT,
             listOf(launch, trip).map { entry(it.value) },
             ActionContext(

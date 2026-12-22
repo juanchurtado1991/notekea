@@ -4,6 +4,9 @@ import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.writing.ClipAsked
+import app.notekea.chat.domain.writing.ClipRequest
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.chat.domain.writing.PageProgress
@@ -81,7 +84,9 @@ class ClipSectionChatTest {
         clipper
     )
 
-    private suspend fun clipped(request: String, url: String = URL) = compose(
+    private suspend fun clipped(request: String, url: String = URL) = clipped(TurnTask(request), url)
+
+    private suspend fun clipped(request: TurnTask, url: String = URL) = compose(
         ActionStep(ActionKind.CLIP_URL, url = url),
         request,
         "/vault",
@@ -91,8 +96,8 @@ class ClipSectionChatTest {
     @Test
     fun `a page with links under its path is asked about, and each answer clips what it says`() = runTest {
         val asked = clipped(request = "clip $URL") as Outcome.Failure
-        val only = clipped(request = "clip only $URL") as Outcome.Success
-        val whole = clipped(request = "clip $URL with its linked pages") as Outcome.Success
+        val only = clipped(ClipRequest.of(URL, ClipAsked(true))) as Outcome.Success
+        val whole = clipped(ClipRequest.of(URL, ClipAsked(isSection = true))) as Outcome.Success
         engine.reply = { """{"pages":"linked","every":false,"levels":0,"site":false}""" }
         val spanish = clipped(request = "recorta $URL con sus enlaces") as Outcome.Success
 
@@ -149,7 +154,7 @@ class ClipSectionChatTest {
 
         compose(
             ActionStep(ActionKind.CLIP_URL, url = URL),
-            "clip $URL with its linked pages, 2 levels deep",
+            ClipRequest.of(URL, ClipAsked(isSection = true, depth = 2)),
             "/vault",
             emptyList(),
             onProgress = { progress += it }
@@ -157,7 +162,7 @@ class ClipSectionChatTest {
 
         engine.reply = { """{"pages":"unsaid","every":false,"levels":3,"site":false}""" }
         clipped("recorta $URL a 3 niveles")
-        clipped("clip $URL with its linked pages")
+        clipped(ClipRequest.of(URL, ClipAsked(isSection = true)))
         engine.reply = { """{"pages":"linked","every":false,"levels":9,"site":false}""" }
         clipped("clip $URL 9 levels deep")
         engine.reply = { """{"pages":"linked","every":true,"levels":0,"site":true}""" }

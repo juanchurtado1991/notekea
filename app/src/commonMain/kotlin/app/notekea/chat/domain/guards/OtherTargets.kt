@@ -50,7 +50,7 @@ internal class OtherTargets(
         if (isSaid) return null
 
         // A note whose whole name the task writes is the one: only its own entries can still be open.
-        val alike = alikeOf(target, state).takeUnless { isWhollyNamed(target, it, state.task) }
+        val alike = alikeOf(target, state).takeUnless { isWhollyNamed(target, it, state.task.text) }
         val notes = alike?.let { notesOf(it, frame, state) }.orEmpty()
 
         notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(it) }
@@ -139,7 +139,7 @@ internal class OtherTargets(
 
     // The notes whose names write the request's words as the target's does, the target among them.
     private fun alikeOf(target: RelativePath, state: TurnState): List<NoteEntry> {
-        val words = FrameWords.of(state.task)
+        val words = FrameWords.of(state.task.text)
 
         val shared = wordsOf(target).filter { FrameWords.holds(words, it) }
 
@@ -168,7 +168,7 @@ internal class OtherTargets(
 
         val group = FrameCandidates
             .of(
-                task = state.task,
+                task = state.task.text,
                 paths = alike.map { it.file.path },
                 texts = texts
             ).map { it.copy(lines = it.entries.take(SHOWN)) }
@@ -181,7 +181,7 @@ internal class OtherTargets(
 
         if (isNamed) return emptyList()
 
-        return asking.markedNotesOf(state.task, group, state.memory).orEmpty()
+        return asking.markedNotesOf(state.task.text, group, state.memory).orEmpty()
     }
 
     // The entries the request could be about, marked by the model: those of the changed line's section, or, when
@@ -208,7 +208,7 @@ internal class OtherTargets(
             it.kind in ADDING
         }
 
-        val cover = line?.let { RequestCover.of(state.task, it, target, texts, paths) }
+        val cover = line?.let { RequestCover.of(state.task.text, it, target, texts, paths) }
 
         val entries = when {
             cover != null -> {
@@ -244,7 +244,7 @@ internal class OtherTargets(
 
         val note = FrameCandidates.Candidate(target, "", shown)
 
-        val marked = asking.markedEntriesOf(state.task, note, state.memory) ?: return Look.Settled
+        val marked = asking.markedEntriesOf(state.task.text, note, state.memory) ?: return Look.Settled
 
         return when {
             // Two marked say it is open; the one meant may be one not marked: a short list goes whole.

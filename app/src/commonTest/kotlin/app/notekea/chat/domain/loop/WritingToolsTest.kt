@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.tools.app.CalculateTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -10,7 +11,7 @@ class WritingToolsTest {
     @Test
     fun `writing works out its figures with the app`() {
         val names = loopToolsets()
-            .of(kind = WorkKind.WRITE, task = "ponle un total a la tabla", isWeb = false)
+            .of(kind = WorkKind.WRITE, task = TurnTask("ponle un total a la tabla"), isWeb = false)
             .tools
             .map { it.name }
 

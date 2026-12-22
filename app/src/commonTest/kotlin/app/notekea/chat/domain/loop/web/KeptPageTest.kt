@@ -17,6 +17,7 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
@@ -129,7 +130,7 @@ class KeptPageTest {
         val named = notes.map { bins.bare() }
 
         val steps = turn(
-            task,
+            TurnTask(task),
             VAULT,
             notes,
             ActionContext("2026-12-02", notes = named),

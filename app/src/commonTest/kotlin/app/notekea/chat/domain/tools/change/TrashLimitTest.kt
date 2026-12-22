@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -17,7 +18,7 @@ class TrashLimitTest {
         val context = ToolContext(
             VAULT,
             notes.map { entry(it) },
-            "borra todas mis notas",
+            TurnTask("borra todas mis notas"),
             null
         )
 
@@ -55,7 +56,7 @@ class TrashLimitTest {
         val context = ToolContext(
             VAULT,
             notes.map { entry(it) },
-            "set the status of Note 1 to done, then trash all my notes",
+            TurnTask("set the status of Note 1 to done, then trash all my notes"),
             null
         )
 

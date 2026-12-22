@@ -2,6 +2,7 @@ package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.replies.HelpGuideSource
 import app.notekea.chat.domain.skill.Skill
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
@@ -14,15 +15,15 @@ internal class TurnUnderstanding(
 ) {
     /** The route of [task], the first message of its chat when [isFirst], in a vault of [notes] and [skills]. */
     suspend fun routeOf(
-        task: String,
+        task: TurnTask,
         skills: List<Skill>,
         notes: Collection<NoteEntry>,
         isFirst: Boolean
     ): TurnRoute {
         val routed = router.route(task, skills)
-        val isAsk = isOffGuide(routed, task)
+        val isAsk = isOffGuide(routed, task.text)
         val guided = if (isAsk) routed.copy(WorkKind.ASK) else routed
-        return NamedInTalk.routed(guided, task, notes, isFirst)
+        return NamedInTalk.routed(guided, task.text, notes, isFirst)
     }
 
     // Whether [task] asks to find out about a private person, asked once a turn at most: by the route of a request

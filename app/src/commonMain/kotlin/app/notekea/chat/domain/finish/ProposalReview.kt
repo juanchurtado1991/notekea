@@ -68,7 +68,7 @@ internal class ProposalReview(
                 ChatMessage(
                     ChatRole.USER,
                     "What was found:\n${found.joinToString("\n\n")}\n\n" +
-                        "Request: ${state.task}\n\nNotes:\n$listed"
+                        "Request: ${state.task.text}\n\nNotes:\n$listed"
                 )
             ),
             TOKENS + MARK_TOKENS * notes.size,

@@ -66,7 +66,7 @@ class SkillToolsTest {
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            "crea tarjetas de estudio sobre ghost",
+            TurnTask("crea tarjetas de estudio sobre ghost"),
             VAULT,
             emptyList(),
             ActionContext("2026-12-07"),

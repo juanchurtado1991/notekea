@@ -1,8 +1,11 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.chat.domain.turn.TaskChoice
+import app.notekea.chat.domain.turn.TurnTask
+
 /**
- * The request the app writes when the person answers its question about a page's links ([SectionAsked]), read back in
- * one format so nothing is read into the app's own words.
+ * The task of an answer to the question of a page's links ([SectionAsked]): the choice, and the words that tell it to
+ * the model.
  */
 object ClipRequest {
     private const val ONLY = "clip only "
@@ -12,11 +15,9 @@ object ClipRequest {
     private const val FULL = ", the whole documentation"
     private const val COUNT_FIRST = ", count first"
 
-    private val WRITTEN = Regex(
-        "$CLIP(\\S+)($LINKED|$EVERY)($FULL|, (\\d+) levels deep)?($COUNT_FIRST)?"
-    )
+    fun of(url: String, asked: ClipAsked): TurnTask = TurnTask(saidOf(url, asked), choice = TaskChoice.Clip(asked))
 
-    fun of(url: String, asked: ClipAsked): String {
+    private fun saidOf(url: String, asked: ClipAsked): String {
         if (asked.isOnly) return "$ONLY$url"
 
         val depth = when {
@@ -28,24 +29,5 @@ object ClipRequest {
         val linked = if (asked.isEvery) EVERY else LINKED
         val count = if (asked.isCounted) COUNT_FIRST else ""
         return "$CLIP$url$linked$depth$count"
-    }
-
-    /** What [request] asks when the app wrote it ([of]); null for the person's own words. */
-    fun askedIn(request: String): ClipAsked? {
-        val said = request.trim()
-        val isOnly = said.startsWith(ONLY) && ' ' !in said.removePrefix(ONLY)
-        if (isOnly) return ClipAsked(true)
-
-        val (_, linked, deep, levels, count) =
-            WRITTEN.matchEntire(said)?.destructured ?: return null
-
-        val depth = if (deep == FULL) ClipAsked.FULL_DEPTH else levels.toIntOrNull() ?: 1
-
-        return ClipAsked(
-            isSection = true,
-            isEvery = linked == EVERY,
-            isCounted = count.isNotEmpty(),
-            depth = depth
-        )
     }
 }

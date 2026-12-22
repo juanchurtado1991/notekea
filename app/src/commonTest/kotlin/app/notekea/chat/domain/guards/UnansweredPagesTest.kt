@@ -9,6 +9,7 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
@@ -71,7 +72,7 @@ class UnansweredPagesTest {
         }
 
         val steps = turn(
-            task,
+            TurnTask(task),
             VAULT,
             emptyList(),
             ActionContext("2026-12-02", notes = emptyList()),

@@ -4,7 +4,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
  */
 class AskedTemplateTest {
     // What the tool says of the new note the model asked for with Templates/Meeting, for [task].
-    private suspend fun saidFor(task: String, template: String = ""): String {
+    private suspend fun saidFor(task: TurnTask, template: String = ""): String {
         val context = ToolContext(
             VAULT,
             listOf("Templates/Meeting.md", "Meetings/1-1 Ana.md").map { entry(it) },
@@ -39,8 +39,8 @@ class AskedTemplateTest {
         assertEquals(
             listOf(false, true),
             listOf(
-                saidFor(asked, "la plantilla de reuniones"),
-                saidFor(unasked)
+                saidFor(TurnTask(asked), "la plantilla de reuniones"),
+                saidFor(TurnTask(unasked))
             ).map {
                 leftOut in it
             }
@@ -51,7 +51,7 @@ class AskedTemplateTest {
     @Test
     fun `an answer to keep is never made from a template, its text would be lost`() = runTest {
         val said = saidFor(
-            "creala como nota en Meetings${PastedText.KEPT}El lanzamiento es en noviembre.",
+            TurnTask("creala como nota en Meetings", kept = "El lanzamiento es en noviembre."),
             "Meetings"
         )
 
@@ -62,7 +62,7 @@ class AskedTemplateTest {
     @Test
     fun `a second line under the request leaves the template it names`() = runTest {
         val said = saidFor(
-            "crea una nota de reunión con Ana usando la plantilla de reuniones\n\ngracias!",
+            TurnTask("crea una nota de reunión con Ana usando la plantilla de reuniones\n\ngracias!"),
             "Templates/Meeting"
         )
 

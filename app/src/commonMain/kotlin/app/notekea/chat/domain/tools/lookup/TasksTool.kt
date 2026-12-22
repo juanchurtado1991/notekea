@@ -11,7 +11,6 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.DatePhrases
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.time.CalendarDate
 
 /** The vault's open tasks with when each is due and the day it writes; only those due between two days, if given. */

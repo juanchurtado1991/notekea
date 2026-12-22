@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -15,7 +16,7 @@ class ChartTurnAppendTest {
         val context = ToolContext(
             VAULT,
             listOf(entry("Recipes/Arepas.md")),
-            "agrégale al gráfico un paso para servirlas con queso",
+            TurnTask("agrégale al gráfico un paso para servirlas con queso"),
             null,
             skill = BuiltInSkills.all.first { it.name == "flowchart" }
         )

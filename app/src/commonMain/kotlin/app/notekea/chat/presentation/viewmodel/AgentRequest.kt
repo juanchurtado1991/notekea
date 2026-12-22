@@ -2,6 +2,7 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.core.notes.domain.RelativePath
 
@@ -11,7 +12,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal class AgentRequest(
     val entry: ChatEntry,
-    val task: String,
+    val task: TurnTask,
     val history: List<ChatExchange>,
     val lastNotes: List<String>,
     val lastProperties: List<String>,

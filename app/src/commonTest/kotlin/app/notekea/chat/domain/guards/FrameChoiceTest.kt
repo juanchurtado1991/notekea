@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -76,7 +77,7 @@ class FrameChoiceTest {
             ),
             frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
-            "tag my call w marta as a meeting",
+            TurnTask("tag my call w marta as a meeting"),
             VAULT,
             listOf(vendor, review).map { entry(it.value) },
             ActionContext(

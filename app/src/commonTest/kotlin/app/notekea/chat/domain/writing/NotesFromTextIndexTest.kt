@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -33,7 +34,7 @@ class NotesFromTextIndexTest {
             folder = RelativePath("Garden")
         )
 
-        val written = compose(step, PASTED, VAULT, emptyList()) as Outcome.Success
+        val written = compose(step, TurnTask(PASTED), VAULT, emptyList()) as Outcome.Success
         val content = written.value.content
 
         assertEquals(

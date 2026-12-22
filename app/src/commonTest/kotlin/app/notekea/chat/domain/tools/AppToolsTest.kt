@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.chat.domain.tools.app.DateTool
 import app.notekea.chat.domain.tools.app.DaysTool
 import app.notekea.chat.domain.tools.app.TallyTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -60,7 +61,7 @@ class AppToolsTest {
             ),
             entry("Books/Dune.md")
         ),
-        "how much is the rent a year?",
+        TurnTask("how much is the rent a year?"),
         null,
         today
     )
@@ -68,7 +69,7 @@ class AppToolsTest {
     private suspend fun said(
         tool: ChatTool,
         vararg arguments: Pair<String, String>,
-        task: String = context.task
+        task: TurnTask = context.task
     ): String = replyOf(
         tool,
         ToolContext(
@@ -172,7 +173,7 @@ class AppToolsTest {
                 said(count, "what" to "open tasks"),
                 said(count, "what" to "done tasks"),
                 // A place the person names that the vault lacks is said; one the model made up counts the vault.
-                said(count, "what" to "notes", "where" to "Trips", task = "how many notes are in Trips?"),
+                said(count, "what" to "notes", "where" to "Trips", task = TurnTask("how many notes are in Trips?")),
                 said(count, "what" to "servings", "where" to "Recipes")
             )
         )

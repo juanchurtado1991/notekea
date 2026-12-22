@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -16,7 +17,7 @@ class ClipUnwrittenTest {
             val context = ToolContext(
                 VAULT,
                 listOf(entry("Projects/Trip to Lisbon.md")),
-                task,
+                TurnTask(task),
                 null
             )
 

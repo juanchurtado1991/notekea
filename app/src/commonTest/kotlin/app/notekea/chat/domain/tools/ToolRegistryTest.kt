@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools
 
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -36,7 +37,7 @@ class ToolRegistryTest {
     private val context = ToolContext(
         VAULT,
         listOf(entry("Recipes/Arepas.md")),
-        "read the arepas",
+        TurnTask("read the arepas"),
         null
     )
 

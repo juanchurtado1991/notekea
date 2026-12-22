@@ -24,7 +24,7 @@ object MemoryCheck {
             text.isEmpty() -> "a memory line cannot be empty"
             text.length > MOST_CHARS -> "a memory line is one short fact, $MOST_CHARS characters at most"
             SECRET.containsMatchIn(text) -> "the memory never holds numbers of accounts, cards or IDs"
-            !isFromPerson(text, context.task) -> "remember only what the person said, in their own words"
+            !isFromPerson(text, context.task.text) -> "remember only what the person said, in their own words"
             missing != null -> "no note or folder \"$missing\" is in the vault"
             else -> unkeptOf(text, context)
         }

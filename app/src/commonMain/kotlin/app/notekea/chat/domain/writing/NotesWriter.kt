@@ -12,6 +12,7 @@ import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.llm.domain.ChatMessage
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -35,7 +36,7 @@ internal class NotesWriter(
     /** The body for [step] and how many notes it was written from. */
     suspend fun bodyOf(
         step: ActionStep,
-        request: String,
+        request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): String {
@@ -52,7 +53,7 @@ internal class NotesWriter(
             // A piece digested at once is as long as the context reads beside the digest's instructions and answer.
             val pieceTokens = tokens - PROMPT_TOKENS - DIGEST_TOKENS
             val pieceChars = (pieceTokens.toLong() * chars / read).toInt()
-            digested(request, sources, pieceChars)
+            digested(request.text, sources, pieceChars)
         } else {
             sources
         }
@@ -68,7 +69,7 @@ internal class NotesWriter(
             given,
             WritePrompt.askedFor(
                 words,
-                chars + request.length
+                chars + request.text.length
             ),
             isGeneral
         )
@@ -90,13 +91,13 @@ internal class NotesWriter(
         )
 
         // A body the notes hold nothing for is no note: the turn says so instead and offers the web.
-        if (isNotInNotes(first, request, given)) {
+        if (isNotInNotes(first, request.text, given)) {
             throw ComposeProblem(ActionProblem.NotInNotes)
         }
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
-        val wrong = problemsOf(first, sources, request)
+        val wrong = problemsOf(first, sources, request.text)
 
         val text = if (wrong == null) {
             first
@@ -113,7 +114,7 @@ internal class NotesWriter(
             text,
             sources,
             step.pages,
-            request,
+            request.text,
             isGeneral
         )
     }

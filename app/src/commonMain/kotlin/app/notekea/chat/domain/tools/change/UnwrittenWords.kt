@@ -17,13 +17,13 @@ internal object UnwrittenWords {
         val tag = step[ActionField.TAG]
             ?.let { MarkdownSyntax.tagNameOf(it, true) }
             ?.takeIf {
-                it.lowercase() !in context.task.lowercase()
+                it.lowercase() !in context.task.text.lowercase()
             }
 
         // A property is a word of its own: "I finished reading Sapiens, mark it" writes no "read", so none is set
         // beside its finished: false.
         val property = step[ActionField.PROPERTY]?.takeIf {
-            !MemoryLines.says(context.task, it)
+            !MemoryLines.says(context.task.text, it)
         }
 
         val unwritten = tag ?: property ?: return null

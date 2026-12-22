@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -52,7 +53,7 @@ class WrittenPropertiesTest {
                 text = "the books, each with its author",
                 notes = listOf(dune)
             ),
-            "make a note that lists my books with their authors",
+            TurnTask("make a note that lists my books with their authors"),
             VAULT,
             listOf(book)
         )

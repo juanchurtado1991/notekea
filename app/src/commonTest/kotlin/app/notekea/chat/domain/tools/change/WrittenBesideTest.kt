@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -18,7 +19,7 @@ class WrittenBesideTest {
         listOf("Recipes/Arepas.md", "Recipes/Tacos.md", "Recipes/Summary.md").map {
             entry(it)
         },
-        "write a note Summary of my arepas and tacos recipes",
+        TurnTask("write a note Summary of my arepas and tacos recipes"),
         null
     )
 

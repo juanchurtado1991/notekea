@@ -53,7 +53,7 @@ class DigestTool(
     ): String = "${targetOf(call, context)}: ${call.text(QUESTION)}"
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val question = call.text(name = QUESTION).ifEmpty { context.task }
+        val question = call.text(name = QUESTION).ifEmpty { context.task.text }
         val names = call.list(name = NOTES).take(MAX_NOTES)
         if (names.isEmpty()) return ToolResult("digest: name the notes to read.")
 

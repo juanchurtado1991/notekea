@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.ChatMessage
@@ -104,7 +105,7 @@ class TurnEndTest {
         language: String? = null,
         notes: List<String> = listOf("Books/Dune.md", "Books/Sapiens.md")
     ): List<AgentStep> = loopTurn(engine = model, cache = cache, toolsets = toolsets)(
-        task,
+        TurnTask(task),
         VAULT,
         notes.map { entry(it) },
         ActionContext(

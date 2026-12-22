@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -59,7 +60,7 @@ class ProposalNotInNotesTest {
         return check.stepOf(
             AgentProposal(steps = listOf(frogs)),
             emptyList(),
-            "crea una nota sobre ranas",
+            TurnTask("crea una nota sobre ranas"),
             ProposalVault(
                 VAULT,
                 listOf(entry(recipes.value)),

@@ -9,6 +9,7 @@ import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
@@ -41,7 +42,7 @@ class ComposeNotesUseCase(
 
     suspend operator fun invoke(
         step: ActionStep,
-        request: String,
+        request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep> = emptyList(),
@@ -87,7 +88,7 @@ class ComposeNotesUseCase(
 
     private suspend fun composed(
         step: ActionStep,
-        request: String,
+        request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): ActionStep {
@@ -101,7 +102,7 @@ class ComposeNotesUseCase(
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
-                Drafted(textNotes.of(step, request))
+                Drafted(textNotes.of(step, request.text))
             }
 
             else -> {
@@ -232,7 +233,7 @@ class ComposeNotesUseCase(
     // of the one page it pastes.
     private suspend fun clipped(
         step: ActionStep,
-        request: String,
+        request: TurnTask,
         onProgress: suspend (PageProgress) -> Unit
     ): Outcome<ActionStep, ActionProblem> {
         val clipping = clipper ?: return problem(ActionProblem.PageFailed(PageProblem.REFUSED))
@@ -267,7 +268,7 @@ class ComposeNotesUseCase(
         if (!asked.isOnly) {
             val section = clipping.sectionOf(
                 url,
-                SpokenLanguage.of(request)
+                SpokenLanguage.of(request.text)
             )
 
             val linked = section.valueOrNull()?.takeIf { found ->
@@ -285,21 +286,21 @@ class ComposeNotesUseCase(
 
     // A page the model found is clipped alone. So is one of several the request pastes, as the sources of research,
     // unless it asks for their linked pages: the question would stop the research for a choice it never offered.
-    private suspend fun clipAskedOf(url: String, request: String): ClipAsked {
-        val pasted = UrlsNamed.writtenIn(request)
+    private suspend fun clipAskedOf(url: String, request: TurnTask): ClipAsked {
+        val pasted = UrlsNamed.writtenIn(request.text)
         if (url !in pasted) return ClipAsked(true)
         val asked = clipReader.of(request)
         val isAlone = pasted.size == 1 || asked.isSection
         return if (isAlone) asked else asked.copy(true)
     }
 
-    private suspend fun newNote(step: ActionStep, request: String): Drafted {
+    private suspend fun newNote(step: ActionStep, request: TurnTask): Drafted {
         val title = step.title.orEmpty()
         val what = step.text
         if (step.template != null) return Drafted(emptyList())
 
         // The text the request gives the note is its body, as written; with none and nothing asked of it, it is empty.
-        val pasted = PastedText.of(request)
+        val pasted = request.given
 
         if (pasted != null) {
             val draft = NoteDraft(
@@ -314,7 +315,7 @@ class ComposeNotesUseCase(
 
         val body = WrittenReply.of(
             llmEngine,
-            WritePrompt.fromRequest(request, what),
+            WritePrompt.fromRequest(request.text, what),
             FREE_TOKENS
         )
 
@@ -328,12 +329,12 @@ class ComposeNotesUseCase(
 
     private suspend fun fromNotes(
         step: ActionStep,
-        request: String,
+        request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): Drafted {
         // With nothing to write it from, the note is what the person dictated, as they said it.
-        val dictated = DictatedNote.textOf(step, request)
+        val dictated = DictatedNote.textOf(step, request.text)
 
         val (body, isKept) = if (dictated != null) {
             dictated to false
@@ -389,13 +390,13 @@ class ComposeNotesUseCase(
     // The body [write] gives, or, when the notes it is written from hold nothing to read (an untitled note left
     // empty), the text the request gives the note, which is then the person's own (true).
     private suspend fun unreadOr(
-        request: String,
+        request: TurnTask,
         write: suspend () -> String
     ): Pair<String, Boolean> = try {
         write() to false
     } catch (problem: ComposeProblem) {
         val isUnread = problem.problem is ActionProblem.NothingToRead
-        val pasted = PastedText.of(request)?.takeIf { isUnread } ?: throw problem
+        val pasted = request.given?.takeIf { isUnread } ?: throw problem
         pasted to true
     }
 

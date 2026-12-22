@@ -1,20 +1,23 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.prompt.ClipPrompt
+import app.notekea.chat.domain.turn.TaskChoice
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
 /** What a request to clip a page says of the pages it links, read by the model in whatever language it is written. */
 internal class ClipReader(private val llmEngine: LlmEngine) {
-    /** The app's own request is what the person chose in its question; any other is asked. Unread, it says neither. */
-    suspend fun of(
-        request: String
-    ): ClipAsked = ClipRequest.askedIn(request) ?: askedOf(replyTo(request))
+    /** What the person chose in the chat's question, until they say more; else the model's. Unread, it says neither. */
+    suspend fun of(request: TurnTask): ClipAsked {
+        val chosen = (request.choice as? TaskChoice.Clip)?.takeIf { request.after.isEmpty() }
+        return chosen?.asked ?: askedOf(replyTo(request.words))
+    }
 
-    private suspend fun replyTo(request: String): String = ModelQuestion
+    private suspend fun replyTo(words: String): String = ModelQuestion
         .jsonOf(
             llmEngine,
-            ClipPrompt.of(PastedText.wordsOf(request)),
+            ClipPrompt.of(words),
             MAX_TOKENS,
             ClipPrompt.SCHEMA
         ).orEmpty()

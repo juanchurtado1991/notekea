@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -21,7 +22,7 @@ class ChartPlacedTest {
             val context = ToolContext(
                 VAULT,
                 listOf("Projects/Plan.md").map { entry(it) },
-                "make a chart of the pros and cons of working from home in Projects",
+                TurnTask("make a chart of the pros and cons of working from home in Projects"),
                 null
             )
 

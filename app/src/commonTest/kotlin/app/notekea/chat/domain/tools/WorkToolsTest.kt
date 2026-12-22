@@ -4,6 +4,7 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.reading.ListTool
 import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -14,7 +15,7 @@ class WorkToolsTest {
     private val context = ToolContext(
         VAULT,
         emptyList(),
-        "compare the two leases",
+        TurnTask("compare the two leases"),
         null
     )
 

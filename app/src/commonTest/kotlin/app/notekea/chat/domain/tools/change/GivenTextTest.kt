@@ -3,7 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -19,11 +19,11 @@ class GivenTextTest {
     @Test
     fun `write_note for a text the task gives is told to keep it with create_note`() {
         val answer = "Your vault holds 40 notes:\n- Books: Dune, Sapiens"
-        val kept = "ok save that${PastedText.KEPT}$answer"
+        val kept = TurnTask("ok save that", kept = answer)
 
-        val told = ChangeMisuse.givenRewritten(kept, step).orEmpty()
+        val told = ChangeMisuse.givenRewritten(kept, step)?.said.orEmpty()
         // The review: a file attached is written from, its text no note to keep as it is.
-        val asked = "write a note summing up this file\n\nChapter 1. The desert planet."
+        val asked = TurnTask("write a note summing up this file", "Chapter 1. The desert planet.")
         val alone = ChangeMisuse.givenRewritten(asked, step)
 
         assertEquals(

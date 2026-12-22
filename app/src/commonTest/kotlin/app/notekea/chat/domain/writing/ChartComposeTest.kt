@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -41,7 +42,7 @@ class ChartComposeTest {
             title = "Pedidos",
             text = text
         ),
-        "haz un diagrama de los pedidos",
+        TurnTask("haz un diagrama de los pedidos"),
         VAULT,
         emptyList(),
         drawn = drawn

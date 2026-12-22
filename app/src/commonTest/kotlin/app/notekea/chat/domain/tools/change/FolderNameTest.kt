@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -21,7 +22,7 @@ class FolderNameTest {
             "crea una carpeta Clientes" to "Clientes",
             "crea una carpeta\\n\\nAsked back: ¿Qué nombre?\\nThe person answers: sky" to "sky"
         ).map { (task, name) ->
-            ChangeMisuse.folderUnnamed(task = task, step = folder(name)) != null
+            ChangeMisuse.folderUnnamed(task = TurnTask(task), step = folder(name)) != null
         }
 
         assertEquals(
@@ -39,7 +40,7 @@ class FolderNameTest {
             Triple("Start a new note called Art", "Art", "Art"),
             Triple("in my Artwork folder, write a note called Art", "Artwork", "Art")
         ).map { (task, folder, title) ->
-            ChangeMisuse.isPlaceWritten(folder, title = title, task = task)
+            ChangeMisuse.isPlaceWritten(folder, title = title, task = TurnTask(task))
         }
 
         assertEquals(

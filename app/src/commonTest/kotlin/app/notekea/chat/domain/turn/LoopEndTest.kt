@@ -44,7 +44,7 @@ class LoopEndTest {
     )
 
     private suspend fun stepsOf(task: String): List<AgentStep> = runTurn(
-        task,
+        TurnTask(task),
         VAULT,
         listOf(entry(arepas.value)),
         ActionContext("2026-11-27", notes = listOf("Recipes/Arepas")),

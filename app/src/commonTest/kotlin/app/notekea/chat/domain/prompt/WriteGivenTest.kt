@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.prompt
 
+import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -7,7 +8,7 @@ import kotlin.test.assertEquals
 class WriteGivenTest {
     private fun isGiven(request: String, isGeneral: Boolean = true): Boolean = WritePrompt
         .fromNotes(
-            request = request,
+            request = TurnTask(request),
             what = "the note",
             sources = listOf("[[Arepas]]" to "Corn flour and water."),
             isGeneral = isGeneral

@@ -8,6 +8,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.CardMaker
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.NoteDraft
@@ -94,7 +95,7 @@ class ProposalLeftOutTest {
     private suspend fun endOf(proposal: AgentProposal): AgentStep = check.stepOf(
         proposal,
         emptyList(),
-        "clip $REPOSITORY and $DOCS, and write a summary of Ghost",
+        TurnTask("clip $REPOSITORY and $DOCS, and write a summary of Ghost"),
         ProposalVault(
             VAULT,
             listOf(entry(ghost.value)),

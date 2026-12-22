@@ -2,10 +2,10 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.clips.data.DuckDuckGoSearch
 import app.notekea.clips.data.KtorPageFetcher
 import app.notekea.clips.data.ReadabilityArticleExtractor
@@ -19,13 +19,10 @@ import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.search.eval.EvalVault
 import app.notekea.shell.data.chat.ClipsForChat
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
-import org.junit.Assume.assumeTrue
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
@@ -33,6 +30,10 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 
 /**
  * A person played by hand: the chat's loop on `Agent Eval`, with the memory and the web, takes one message at a time
@@ -140,7 +141,7 @@ class RolePlayChatModelTest {
                 .contextOf(notes = notes)
                 .copy(history = history.toList())
 
-            val steps = loop(asked, indexed.path, notes, context, null).toList()
+            val steps = loop(TurnTask(asked), indexed.path, notes, context, null).toList()
 
             File(talk, "out-$number.md").writeText(steps.joinToString("\n") { "- $it" })
 

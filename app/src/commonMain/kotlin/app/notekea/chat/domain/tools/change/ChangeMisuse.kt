@@ -4,7 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.UrlsNamed
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.TextFolder
 
@@ -14,13 +14,13 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal object ChangeMisuse {
     /** create_note for a note the task says what to hold, in its own [words]: it would be made empty. */
-    fun emptyNote(task: String, step: PlannedStep, words: NewNoteWords): String? {
-        // The text the task gives the note goes in it with create_note (`PastedText`): nothing else to read.
+    fun emptyNote(task: TurnTask, step: PlannedStep, words: NewNoteWords): String? {
+        // The text the task gives the note goes in it with create_note ([TurnTask.given]): nothing else to read.
         val isFilled =
             step.kind == ActionKind.CREATE_NOTE &&
                 words.holds.isNotEmpty() &&
                 step[ActionField.TEMPLATE] == null &&
-                PastedText.of(request = task) == null
+                task.given == null
 
         return if (isFilled) {
             "create_note makes an empty note, and the task says what the note holds. Read the notes it is " +
@@ -31,46 +31,51 @@ internal object ChangeMisuse {
     }
 
     /**
-     * write_note for an answer the person asks to keep ([PastedText.KEPT]), which is not written again from the notes;
+     * write_note for an answer the person asks to keep ([TurnTask.kept]), which is not written again from the notes;
      * a file or page given may be written from.
      */
-    fun givenRewritten(task: String, step: PlannedStep): String? {
-        if (PastedText.KEPT !in task) return null
+    fun givenRewritten(task: TurnTask, step: PlannedStep): Refusal? {
+        if (task.kept == null) return null
 
-        return "The task gives the note's text, the answer to keep: call create_note with the note's title, and " +
-            "the app keeps that text as written. write_note writes from notes, never the text the task gives."
+        return Refusal(
+            "The task gives the note's text, the answer to keep: call create_note with the note's title, and " +
+                "the app keeps that text as written. write_note writes from notes, never the text the task gives."
+        )
     }
 
     /** create_folder with a name the task does not write: the person names it, not the model. */
-    fun folderUnnamed(task: String, step: PlannedStep): String? {
+    fun folderUnnamed(task: TurnTask, step: PlannedStep): Refusal? {
         val name = step[ActionField.FOLDER] ?: return null
-        if (isWritten(name, task)) return null
-        return "The task does not name the folder. Ask the person for its name with ask_user."
+        if (isWritten(name, task.words)) return null
+        return Refusal("The task does not name the folder. Ask the person for its name with ask_user.", isAsking = true)
     }
 
     /** make_cards with nothing to make them from, or of a folder the task does not name. */
-    fun cardsUnasked(task: String, step: PlannedStep): String? {
+    fun cardsUnasked(task: TurnTask, step: PlannedStep): Refusal? {
         val isNamed =
             step[ActionField.NOTE] != null ||
                 step[ActionField.FOLDER] != null ||
                 step.notes.isNotEmpty()
 
-        if (!isNamed) return "make_cards needs the note to make them from, or the folder for each of its notes."
+        if (!isNamed) {
+            return Refusal("make_cards needs the note to make them from, or the folder for each of its notes.")
+        }
+
         return folderUnnamed(task, step)
     }
 
     /**
-     * Whether every word of [value] is one of [task]'s own, accents aside: a name the person wrote, not made up nor
-     * taken from pasted text.
+     * Whether every word of [value] is one of the person's own [words], accents aside: a name the person
+     * wrote, not made up nor taken from pasted text.
      */
-    fun isWritten(value: String, task: String): Boolean = MemoryLines.says(PastedText.wordsOf(task), value)
+    fun isWritten(value: String, words: String): Boolean = MemoryLines.says(words, value)
 
     /**
      * Whether [task] names [value] as a place, its words written once more than the new note's [title] writes them ("a
      * new note called Focus" names no folder).
      */
-    fun isPlaceWritten(value: String, task: String, title: String?): Boolean {
-        val written = TextFolder.words(PastedText.wordsOf(task))
+    fun isPlaceWritten(value: String, task: TurnTask, title: String?): Boolean {
+        val written = TextFolder.words(task.words)
         val named = TextFolder.words(title.orEmpty())
 
         // The title's words, whole and in their order, taken out once: "Art" is not the "art" of "Start".
@@ -82,12 +87,14 @@ internal object ChangeMisuse {
     }
 
     /** clip of an address the task does not write: a page is clipped only from an address the person wrote. */
-    fun unwrittenClipped(task: String, step: PlannedStep): String? {
+    fun unwrittenClipped(task: TurnTask, step: PlannedStep): Refusal? {
         // Any address the task writes stands for the clip's, written a little otherwise ("…/a/" for "…/a").
-        val isWritten = UrlsNamed.writtenIn(task).isNotEmpty()
+        val isWritten = UrlsNamed.writtenIn(task.text).isNotEmpty()
         if (step[ActionField.URL] == null || isWritten) return null
 
-        return "clip saves an address the task writes, and the task writes none: to keep what a page read said, " +
-            "call write_note with the page's address in notes, a title of its own and text, what the note holds."
+        return Refusal(
+            "clip saves an address the task writes, and the task writes none: to keep what a page read said, " +
+                "call write_note with the page's address in notes, a title of its own and text, what the note holds."
+        )
     }
 }

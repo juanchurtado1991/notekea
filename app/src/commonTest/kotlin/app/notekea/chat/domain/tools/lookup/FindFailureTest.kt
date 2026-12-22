@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -19,7 +20,7 @@ class FindFailureTest {
     private val context = ToolContext(
         VAULT,
         emptyList(),
-        "Archive my ideas: move the notes tagged idea into Archive/Ideas.",
+        TurnTask("Archive my ideas: move the notes tagged idea into Archive/Ideas."),
         null
     )
 

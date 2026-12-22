@@ -7,6 +7,7 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -61,7 +62,7 @@ class SecondNewNoteTest {
             ),
             frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
-            "new meeting note for a call with Marta, use my meeting template",
+            TurnTask("new meeting note for a call with Marta, use my meeting template"),
             VAULT,
             listOf(entry("Templates/Meeting.md")),
             ActionContext("2026-12-12", notes = listOf("Templates/Meeting")),

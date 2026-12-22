@@ -33,7 +33,7 @@ internal class TurnState(
     // Whether the request is about a private person, when the router asked it.
     aboutPerson: Boolean? = null
 ) {
-    val task: String get() = turn.task
+    val task: TurnTask get() = turn.task
     val frame: TaskFrame? get() = turn.frame
     val kind: WorkKind? get() = turn.routed
     val reading: Asked? get() = turn.reading

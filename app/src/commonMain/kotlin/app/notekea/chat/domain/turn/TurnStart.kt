@@ -39,7 +39,7 @@ internal class TurnStart(
     private val vaultSettings: VaultSettingsReader?
 ) {
     suspend fun FlowCollector<AgentStep>.started(
-        task: String,
+        task: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         context: ActionContext,
@@ -49,7 +49,7 @@ internal class TurnStart(
         openNote: RelativePath?,
         scope: Set<RelativePath>?
     ): TurnState {
-        val relevant = TurnSetup.relevantOf(task, remembered, route.isWeb)
+        val relevant = TurnSetup.relevantOf(task.text, remembered, route.isWeb)
 
         val own = TurnSetup.ownOf(notes)
 
@@ -57,7 +57,7 @@ internal class TurnStart(
         val looked = TurnSetup.lookedOf(own, scope)
 
         val frame = TurnSetup
-            .frameOf(task, vaultPath, looked, relevant, route.kind, context, frames, openNote)
+            .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, frames, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(
@@ -66,7 +66,7 @@ internal class TurnStart(
             task,
             openNote,
             today = CalendarDate.ofIso(context.today),
-            country = TurnSetup.countryOf(task, remembered),
+            country = TurnSetup.countryOf(task.text, remembered),
             trust = SourceTrust(sourceSites?.sitesOf(vaultPath).orEmpty(), remembered),
             frame = frame,
             scope = scope,
@@ -110,7 +110,7 @@ internal class TurnStart(
             system,
             tools,
             turn,
-            budgetOf(system, task, named),
+            budgetOf(system, task.text, named),
             memory,
             route.isWeb,
             route.isPrivate,

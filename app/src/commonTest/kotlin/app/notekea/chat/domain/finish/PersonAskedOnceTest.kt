@@ -13,6 +13,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -92,7 +93,7 @@ class PersonAskedOnceTest {
             ToolContext(
                 VAULT,
                 listOf(entry(arepas.value)),
-                task,
+                TurnTask(task),
                 null
             ),
             ContextBudget(

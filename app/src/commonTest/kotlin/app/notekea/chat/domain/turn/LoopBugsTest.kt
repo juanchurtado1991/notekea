@@ -63,7 +63,7 @@ class LoopBugsTest {
         }
 
         return runTurn(
-            task,
+            TurnTask(task),
             VAULT,
             notes,
             ActionContext(

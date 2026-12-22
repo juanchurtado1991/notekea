@@ -59,7 +59,7 @@ class HelpOffGuideTest {
         }
 
         val steps = turn(
-            task,
+            TurnTask(task),
             VAULT,
             listOf(entry("Arepas.md")),
             ActionContext("2026-12-14", notes = listOf("Arepas")),

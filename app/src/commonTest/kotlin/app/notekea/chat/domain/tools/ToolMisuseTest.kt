@@ -7,6 +7,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.TasksTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.domain.time.CalendarDate
@@ -37,7 +38,7 @@ class ToolMisuseTest {
             entry("Projects/Kitchen renovation.md"),
             entry("Meetings/2026-10-21 Kickoff.md")
         ),
-        task,
+        TurnTask(task),
         null,
         reading = Asked("", asked, time = time, place = place),
         words = SaidWords(WordsQuestions.NEW_NOTE to listOf("", holds))

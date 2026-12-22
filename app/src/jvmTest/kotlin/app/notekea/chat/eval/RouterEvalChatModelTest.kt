@@ -2,13 +2,19 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.llm.domain.ModelSize
 import com.fasterxml.jackson.databind.ObjectMapper
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -16,11 +22,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * The loop's router on the action evaluation's requests: each routed to the kind of work whose tools can do its first
@@ -73,7 +74,7 @@ class RouterEvalChatModelTest {
                         slots.withPermit {
                             val asked = request.get("request").asText()
                             val action = request.get("steps")[0].get("action").asText()
-                            val kind = router.route(asked, emptyList()).kind
+                            val kind = router.route(TurnTask(asked), emptyList()).kind
                             Triple(asked, action, kind)
                         }
                     }

@@ -43,7 +43,7 @@ class TurnStartTest {
         val router = TurnRouter(engine, GhostModelJson())
 
         val route = router.route(
-            "write a note about soil",
+            TurnTask("write a note about soil"),
             listOf(
                 Skill(name, "A way.", "")
             )
@@ -72,7 +72,7 @@ class TurnStartTest {
         assertEquals(
             WorkKind.ASK,
             router
-                .route("find the phone of Laura I saved in a note", emptyList())
+                .route(TurnTask("find the phone of Laura I saved in a note"), emptyList())
                 .kind
         )
     }
@@ -95,7 +95,7 @@ class TurnStartTest {
                 if (isWorkAsked) routed else """{"web":"$web","changes":[],"person":"no"}"""
             }
 
-            router.route("research compost", emptyList()).isWeb
+            router.route(TurnTask("research compost"), emptyList()).isWeb
         }
 
         // The work's schema has no web field: "web" is one of its works only.
@@ -126,7 +126,7 @@ class TurnStartTest {
             }
 
             val route = router.route(
-                "find my neighbour's home address",
+                TurnTask("find my neighbour's home address"),
                 emptyList()
             )
 
@@ -160,7 +160,7 @@ class TurnStartTest {
         flow<AgentStep> {
             val state = with(start) {
                 started(
-                    "how do I water tomatoes?",
+                    TurnTask("how do I water tomatoes?"),
                     VAULT,
                     emptyList(),
                     ActionContext("2026-11-14"),

@@ -1,7 +1,7 @@
 package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatEntry
 
 /**
@@ -26,27 +26,14 @@ internal object SavedAnswer {
             !entry.isAnswering
     }
 
-    /**
-     * [request] with [entry]'s answer under it after a blank line, as the text a new note is made of; markers in the
-     * request lose their blank line so none cuts it.
-     */
-    fun requestOf(request: String, entry: ChatEntry): String {
+    /** [request] with [entry]'s answer to keep under it, as the text a new note is made of. */
+    fun requestOf(request: String, entry: ChatEntry): TurnTask {
         val sources = entry
             .sources
             .distinctBy { it.number }
             .joinToString("\n") { "[${it.number}] [[${it.note.nameWithoutExtension}]]" }
 
         val cited = if (sources.isEmpty()) "" else "\n\n$sources"
-
-        val answer = MARKERS.fold(entry.answer.trim()) { text, marker ->
-            text.replace(
-                marker,
-                marker.removePrefix("\n")
-            )
-        }
-
-        return "$request${PastedText.KEPT}$answer$cited"
+        return TurnTask(request, kept = "${entry.answer.trim()}$cited")
     }
-
-    private val MARKERS = listOf(PastedText.ASKED_BACK, PastedText.GOES_ON)
 }

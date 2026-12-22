@@ -51,7 +51,7 @@ class AnswerLanguageTest {
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            "viste en github?",
+            TurnTask("viste en github?"),
             VAULT,
             listOf(entry(ghost.value)),
             ActionContext("2026-12-07", language = "Spanish"),

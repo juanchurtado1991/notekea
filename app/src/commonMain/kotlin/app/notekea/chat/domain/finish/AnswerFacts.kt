@@ -2,7 +2,6 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
@@ -15,14 +14,14 @@ import app.notekea.core.domain.time.CalendarDate
  */
 internal object AnswerFacts {
     /**
-     * The dates and figures of [conclusion] that [found] writes as well and [answer] does not. A name the [task] says
-     * is no loss: asked about "the Lisbon trip", an answer without "Lisbon" is not written again.
+     * The dates and figures of [conclusion] that [found] writes as well and [answer] does not. A name the words
+     * [asked] say is no loss: asked about "the Lisbon trip", an answer without "Lisbon" is not written again.
      */
     fun lost(
         conclusion: String,
         found: List<Found>,
         answer: String,
-        task: String = ""
+        asked: String = ""
     ): List<String> {
         val told = Found.textsOf(found).joinToString("\n")
         val backed = digitsOf(factsOf(told))
@@ -46,7 +45,7 @@ internal object AnswerFacts {
         val isAlike = isSameLanguage(conclusion, answer)
         if (!isAlike) return facts.distinct()
 
-        val names = namesLost(conclusion, told, answer, task)
+        val names = namesLost(conclusion, told, answer, asked)
         val tasks = tasksLost(conclusion, found, answer)
 
         return (facts + names + tasks).distinct()
@@ -86,15 +85,13 @@ internal object AnswerFacts {
         conclusion: String,
         backed: String,
         answer: String,
-        task: String
+        words: String
     ): List<String> {
         val said = answer.lowercase()
 
-        // The newest message's own words, each whole: "mañana" says no Ana.
-        val newest = PastedText.newestOf(task)
-
+        // Each word whole: "mañana" says no Ana.
         val asked = ASKED
-            .findAll(input = PastedText.wordsOf(newest).lowercase())
+            .findAll(input = words.lowercase())
             .map { it.value }
             .toSet()
 

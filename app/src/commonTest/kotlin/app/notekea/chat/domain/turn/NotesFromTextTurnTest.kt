@@ -55,7 +55,7 @@ class NotesFromTextTurnTest {
         }
 
         val last = runTurn(
-            "make notes of this in a Garden folder:\n\n$PASTED",
+            TurnTask("make notes of this in a Garden folder:\n\n$PASTED"),
             VAULT,
             listOf(entry("Home.md")),
             ActionContext("2026-11-27", notes = listOf("Home")),

@@ -6,9 +6,9 @@ import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -26,7 +26,8 @@ class PointedAppendTest {
         made: String? = null,
         place: String = "",
         change: AskedChange = AskedChange.ADD_TEXT,
-        others: List<String> = emptyList()
+        others: List<String> = emptyList(),
+        kept: String? = null
     ): Int {
         val target = framed?.let { RelativePath("$it.md") }
 
@@ -34,7 +35,7 @@ class PointedAppendTest {
             VAULT,
             (listOf("Home.md", "Journal/2026-10-25.md", "Projects/Garden.md") + others)
                 .map { entry(it) },
-            task,
+            TurnTask(task, kept = kept),
             null,
             reading = Asked("", setOf(change), place = place),
             frame = target?.let {
@@ -90,20 +91,23 @@ class PointedAppendTest {
                 // Practice web 14 (2026-12-15): the answer kept in the note named in another language.
                 addedTo(
                     "Projects/Garden",
-                    "ponlo en la nota del huerto${PastedText.KEPT}San Marzano is from Campania.",
-                    place = "en la nota del huerto"
+                    "ponlo en la nota del huerto",
+                    place = "en la nota del huerto",
+                    kept = "San Marzano is from Campania."
                 ),
                 // Held-out web 3 (2026-12-15): only the answer's own text names the note, or the frame guesses it.
                 addedTo(
                     "Projects/Garden",
-                    "si guárdalo${PastedText.KEPT}The garden train to Sintra costs 2,55 €.",
-                    "Projects/Garden"
+                    "si guárdalo",
+                    "Projects/Garden",
+                    kept = "The garden train to Sintra costs 2,55 €."
                 ),
                 addedTo(
                     "Projects/Garden",
-                    "guárdalo en la carpeta Projects${PastedText.KEPT}The garden beds need mulch.",
+                    "guárdalo en la carpeta Projects",
                     place = "en la carpeta Projects",
-                    change = AskedChange.NEW_NOTE
+                    change = AskedChange.NEW_NOTE,
+                    kept = "The garden beds need mulch."
                 )
             )
         )
@@ -148,7 +152,7 @@ class PointedAppendTest {
             val context = ToolContext(
                 VAULT,
                 listOf(entry("Projects/Trip to Lisbon.md")),
-                "$message${PastedText.KEPT}The train from Lisbon costs 2,55 €.",
+                TurnTask(message, kept = "The train from Lisbon costs 2,55 €."),
                 RelativePath("Projects/Trip to Lisbon.md"),
                 reading = Asked("", setOf(change), place = place)
             )

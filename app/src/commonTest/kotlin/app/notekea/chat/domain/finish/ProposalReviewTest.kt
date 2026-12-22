@@ -9,6 +9,7 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -65,7 +66,7 @@ class ProposalReviewTest {
         ToolContext(
             VAULT,
             listOf(entry("Home.md")),
-            task,
+            TurnTask(task),
             null
         ),
         ContextBudget(engine, 4_096, "", 500)

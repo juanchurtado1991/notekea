@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.time.CalendarDate
@@ -49,7 +50,7 @@ internal object RulesOfApp {
         ToolContext(
             VAULT,
             notes,
-            task,
+            TurnTask(task),
             null,
             CalendarDate.ofIso(today),
             TurnSetup.countryOf(task, emptyList()),

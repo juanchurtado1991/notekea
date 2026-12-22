@@ -8,6 +8,7 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DateTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -25,7 +26,7 @@ class TemplateNoteTest {
         val context = ToolContext(
             VAULT,
             NOTES.map { entry(it) },
-            task,
+            TurnTask(task),
             null,
             words = SaidWords(
                 WordsQuestions.NEW_NOTE to listOf(if ("template" in task) "template" else "")
@@ -95,7 +96,7 @@ class TemplateNoteTest {
                 val context = ToolContext(
                     VAULT,
                     NOTES.map { entry(it) },
-                    "new meeting note for a call with Marta about the sidebar, use my meeting template",
+                    TurnTask("new meeting note for a call with Marta about the sidebar, use my meeting template"),
                     null,
                     words = SaidWords(WordsQuestions.NEW_NOTE to listOf("my meeting template"))
                 )
@@ -162,7 +163,7 @@ class TemplateNoteTest {
         val context = ToolContext(
             VAULT,
             NOTES.map { entry(it) },
-            task,
+            TurnTask(task),
             null,
             CalendarDate(2026, 12, 11),
             words = SaidWords(WordsQuestions.NEW_NOTE to listOf("the template"))

@@ -2,15 +2,21 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.eval.blind.BlindExams
 import app.notekea.chat.eval.blind.BlindPool
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.search.eval.EvalVault
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -20,11 +26,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.test.AfterTest
-import kotlin.test.Test
 
 /**
  * The agent's evaluation: the tasks of each set worked by the one loop on its vault with the real models, its moves and
@@ -241,7 +242,7 @@ class AgentEvalChatModelTest {
                         slots.withPermit {
                             val start = System.nanoTime()
                             val context = AgentEvalSetup.contextOf(notes)
-                            val steps = loop(case.task, indexed.path, notes, context, null).toList()
+                            val steps = loop(TurnTask(case.task), indexed.path, notes, context, null).toList()
                             val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
                             AgentResult(case, steps, seconds, case.check(steps.last()))
                         }
