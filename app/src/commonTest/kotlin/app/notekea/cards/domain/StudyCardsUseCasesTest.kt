@@ -91,6 +91,24 @@ class StudyCardsUseCasesTest {
         )
     }
 
+    // The answer was written over what was saved between the note's reading and its writing.
+    @Test
+    fun `a note saved as its card is about to be written keeps what was saved`() = runTest {
+        val read = "#flashcards\nCapital of Peru::Lima"
+        val saved = "$read\nWritten meanwhile."
+        val card = CardFormat.cardsOf(note, read).single()
+
+        store.staleReads += read
+        store.texts[note] = saved
+
+        val answered = AnswerCardUseCase(store)(VAULT, card, CardAnswer.GOOD, today)
+
+        assertEquals(
+            listOf<Any?>(null, saved),
+            listOf(answered, store.texts[note])
+        )
+    }
+
     @Test
     fun `only cards of a line of the note that backs them are kept, and none twice`() = runTest {
         store.texts[note] = PERU

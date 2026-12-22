@@ -45,6 +45,22 @@ class TemplateUseCasesTest {
         )
     }
 
+    // The template was written over what was saved between the note's reading and its writing.
+    @Test
+    fun `a note saved as its template is about to be written keeps what was saved`() = runTest {
+        val note = RelativePath("Untitled.md")
+        store.texts[meeting] = "# {{title}}\n"
+        store.texts[note] = "Written meanwhile."
+        store.staleReads += listOf("# {{title}}\n", "")
+
+        val applied = ApplyTemplateUseCase(fillTemplate, store)(VAULT, note, meeting)
+
+        assertEquals(
+            listOf<Any?>(Outcome.Failure(NotesError.ChangedOnDisk(note.value)), "Written meanwhile."),
+            listOf(applied, store.texts[note])
+        )
+    }
+
     @Test
     fun `a template's properties that end its file stay properties above the note's text`() = runTest {
         val note = RelativePath("Untitled.md")

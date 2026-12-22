@@ -129,6 +129,26 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
+    // A field was written over what the chat learnt between the note's reading and its writing.
+    @Test
+    fun `a memory note changed as a field is about to be written keeps the change, and it is said`() =
+        runTest(testDispatcher) {
+            store.texts[MemoryNote.PATH] = note
+            val viewModel = viewModelOf()
+            advanceUntilIdle()
+
+            val learnt = note + "- My sister is Ana <!-- 2026-11-15, chat -->\n"
+            store.staleReads += note
+            store.texts[MemoryNote.PATH] = learnt
+            viewModel.onIntent(MemorySettingsIntent.OnFieldCommit(MemoryField.COUNTRY, "Colombia"))
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf<Any?>(learnt, true),
+                listOf(store.texts[MemoryNote.PATH], viewModel.state.value.hasFailed)
+            )
+        }
+
     // A note that could not be read was taken for a missing one, and a field replaced all of it.
     @Test
     fun `a memory note that cannot be read is left as it is, and said`() = runTest(testDispatcher) {

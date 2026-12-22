@@ -296,6 +296,26 @@ class UpdateWebSourcesTest {
         assertEquals(emptyList(), done.added)
     }
 
+    // The page was written over what was saved between the note's reading and its writing.
+    @Test
+    fun `a note saved as its page is about to be written keeps what was saved`() = runTest {
+        note("web sources/Sleep.md", "https://y.com/sleep", "Old text.")
+        val path = RelativePath("web sources/Sleep.md")
+        val saved = textOf(path.value) + "Written meanwhile."
+
+        onFetch = {
+            contents.staleReads += textOf(path.value)
+            contents.texts[path] = saved
+        }
+
+        val done = update("/vault", path, "2026-11-13").toList().last()
+
+        assertEquals(
+            listOf<Any?>(UpdateStep.Done(failed = 1), saved),
+            listOf(done, contents.texts[path])
+        )
+    }
+
     @Test
     fun `a link that redirects to a page a note has is not a new page, however often it is updated`() = runTest {
         links = "<a href=/docs/latest>Axiom</a>"
