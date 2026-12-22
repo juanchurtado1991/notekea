@@ -4,11 +4,15 @@ import app.notekea.core.notes.domain.TextFolder
 
 /** The setting a text names ("¿dónde pongo el token?" → [SettingsPlace.SYNC_TOKEN]), by the longest of its words. */
 object SettingsPlaces {
-    /** The place [text] names, or null; a tie goes to one of [topic], the section open. */
-    fun named(text: String, topic: SettingsTopic? = null): SettingsPlace? {
+    /** The place among [places] that [text] names, or null; a tie goes to one of [topic], the section open. */
+    fun named(
+        text: String,
+        topic: SettingsTopic? = null,
+        places: List<SettingsPlace> = SettingsPlace.entries
+    ): SettingsPlace? {
         val plain = TextFolder.spaced(text)
 
-        return SettingsPlace.entries
+        return places
             .map { place ->
                 val score = place.words.maxOf { word ->
                     val wanted = TextFolder.spaced(word)

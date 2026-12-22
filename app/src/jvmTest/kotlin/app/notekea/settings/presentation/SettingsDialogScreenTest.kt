@@ -1,6 +1,7 @@
 package app.notekea.settings.presentation
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
@@ -19,6 +20,7 @@ import kotlin.test.assertEquals
 class SettingsDialogScreenTest {
     private var dismissed = 0
     private var asked by mutableStateOf(SettingsSection.GENERAL)
+    private var requests by mutableIntStateOf(0)
 
     private fun ComposeUiTest.showSettings() {
         val viewModels = testSettingsViewModels()
@@ -32,7 +34,8 @@ class SettingsDialogScreenTest {
                     { _, _ -> },
                     null,
                     asked,
-                    viewModels
+                    viewModels,
+                    requests
                 )
             }
         }
@@ -55,5 +58,16 @@ class SettingsDialogScreenTest {
 
         asked = SettingsSection.SHORTCUTS
         onNodeWithText("New note").assertExists()
+    }
+
+    @Test
+    fun `About asked for again comes back from another section`() = runComposeUiTest {
+        asked = SettingsSection.ABOUT
+        showSettings()
+        onNodeWithText("Appearance").performClick()
+        onNodeWithText("Copy diagnostics").assertDoesNotExist()
+
+        requests++
+        onNodeWithText("Copy diagnostics").assertExists()
     }
 }

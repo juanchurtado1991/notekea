@@ -133,7 +133,7 @@ internal fun FollowChat(
                 }
 
                 ChatEffect.OpenModelSettings -> {
-                    dialogs.shown = WindowDialog.AI_MODEL
+                    dialogs.show(WindowDialog.AI_MODEL)
                 }
 
                 is ChatEffect.Open -> {
@@ -161,7 +161,7 @@ internal fun AiStatusOf(searchIndex: SearchIndexViewModel, modelDownload: ModelD
     LaunchedEffect(modelDownload) {
         modelDownload.effects.collect { effect ->
             when (effect) {
-                ModelDownloadEffect.OpenSettings -> dialogs.shown = WindowDialog.AI_MODEL
+                ModelDownloadEffect.OpenSettings -> dialogs.show(WindowDialog.AI_MODEL)
             }
         }
     }

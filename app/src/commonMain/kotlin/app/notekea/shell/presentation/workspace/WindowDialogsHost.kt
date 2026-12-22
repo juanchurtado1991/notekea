@@ -31,17 +31,18 @@ fun WindowDialogsHost(
 ) {
     // Mod+, opens Settings from anywhere, the welcome screen too (5.2).
     WindowShortcut(platformConventions.settingsShortcut) {
-        dialogs.shown = WindowDialog.SETTINGS
+        dialogs.show(WindowDialog.SETTINGS)
     }
 
     dialogs.shown?.let { dialog ->
         SettingsDialog(
-            { dialogs.shown = null },
+            { dialogs.close() },
             platformConventions,
             vaultPath = vaultPath,
             aiModelSection = aiModelSection,
             syncSection = syncSection,
-            initialSection = sectionOf(dialog)
+            initialSection = sectionOf(dialog),
+            asked = dialogs.asked
         )
     }
 }

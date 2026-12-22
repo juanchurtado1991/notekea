@@ -13,8 +13,8 @@ import app.notekea.settings.domain.SettingsHelpStep
 import kotlinx.coroutines.Job
 
 /**
- * Ask about Settings: the [helper] answers a question about the open section with the earlier ones, and the setting the
- * question names is shown at once; Show shows it again. Asking follows [modelReadiness], as the chat does.
+ * Ask about Settings: the [helper] answers a question about the open section with the earlier ones, and the setting it
+ * names is shown at once; Show shows it again. Asking follows [modelReadiness], as the chat does.
  */
 class SettingsHelpViewModel(
     private val helper: SettingsHelpSource,
@@ -72,6 +72,7 @@ class SettingsHelpViewModel(
                 .collect { step -> show(step) }
 
             reduce { it.copy(isAnswering = false) }
+            if (asked == null) shownByReply(topic)
         }
     }
 
@@ -88,6 +89,16 @@ class SettingsHelpViewModel(
                 it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(reply = text)
             )
         }
+    }
+
+    // Not named in the question, the setting the reply names in the section open is shown once it is written: a
+    // reply's common words ("claro", "recuerda") named settings of other sections, and the dialog jumped there.
+    private fun shownByReply(topic: SettingsTopic) {
+        val last = state.value.exchanges.lastOrNull() ?: return
+        val inSection = SettingsPlace.entries.filter { it.topic == topic }
+        val named = SettingsPlaces.named(last.reply, places = inSection) ?: return
+        reduce { it.copy(it.exchanges.dropLast(n = 1) + last.copy(place = named)) }
+        spotlight(named)
     }
 
     private fun spotlight(place: SettingsPlace) {

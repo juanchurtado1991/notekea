@@ -59,7 +59,7 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
             }
 
             QueryEffect.OpenModelSettings -> {
-                dialogs.shown = WindowDialog.AI_MODEL
+                dialogs.show(WindowDialog.AI_MODEL)
             }
 
             is QueryEffect.NoteRewritten -> {

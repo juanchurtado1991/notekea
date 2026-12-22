@@ -143,7 +143,7 @@ private fun WorkspaceBody(
             sidePanel,
             findNote,
             askSwitchVault,
-            { dialogs.shown = it },
+            { dialogs.show(it) },
             suggestionCountOf(viewModels),
             dueCardsOf(viewModels)
         ),
@@ -356,7 +356,7 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
             context.viewModels,
             pane,
             path,
-            { dialogs.shown = it }
+            { dialogs.show(it) }
         ),
         context.viewModels.editors.tools[pane],
         context.sidePanel.outline,

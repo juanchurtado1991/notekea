@@ -57,12 +57,13 @@ fun SettingsDialog(
     syncSection: @Composable (Modifier, SettingsSpotlight?) -> Unit,
     vaultPath: String?,
     initialSection: SettingsSection = SettingsSection.GENERAL,
-    viewModels: SettingsViewModels = SettingsViewModels.fromKoin(vaultPath)
+    viewModels: SettingsViewModels = SettingsViewModels.fromKoin(vaultPath),
+    asked: Int = 0
 ) {
     val help by viewModels.help.state.collectAsState()
 
-    // macOS's menus stay reachable over the dialog, and can ask for another section.
-    var section by remember(initialSection) { mutableStateOf(initialSection) }
+    // macOS's menus stay reachable over the dialog, and can ask for another section, or for the same one again.
+    var section by remember(initialSection, asked) { mutableStateOf(initialSection) }
     val spotlight = help.spotlight
 
     DisposableEffect(viewModels.help) {
