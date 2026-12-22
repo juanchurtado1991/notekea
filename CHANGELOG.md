@@ -109,6 +109,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A title or a property typed without pressing Enter is kept when the window closes or another note opens, always in the
+  note it was typed in.
+- Links, tabs and bookmarks follow a title changed just before going to the graph or a PDF.
+- Links stay right when a note or folder is renamed or moved again while its links are still being updated.
+- A tag added from the chat no longer takes out the ones a note lists over several lines; tags the app cannot read are
+  left as they are, and the chat says so.
+- What is saved while a sync downloads is kept, in a conflict copy when the other computer changed the same note.
+- Editing a canvas keeps what Obsidian's plugins wrote in it.
+- Two changes to one note at the same moment, the editor's and a link update's, no longer write over each other.
+- A text pasted in the chat becomes notes with no part of it lost: a part the model garbles is asked again, and notes
+  of the same title are joined.
+- The chat answers a French question in French, no longer in Spanish for the words both languages share, and writes a
+  note again in a language it does not know by name, such as Japanese.
+- An answer about every note uses the notes the app read itself, the chat's sums leave times and durations as written,
+  and it no longer says it made up a text you gave it.
+- The chat no longer refuses a link to a chart or to a note of the same card, nor points it at an older note of the
+  same name; a document it renames keeps its extension.
+- On a card of the chat, a new note put in another folder takes along the changes that need it, and left out, leaves
+  them out too.
+- An open note shows what the chat changed in it, with no question about a change on disk.
+- A study card just answered no longer comes back while the deck is read again.
+- A clipped list keeps the spaces between its words, a page with Windows line endings is not written again at every
+  update, and a title that starts with a dot (".NET") no longer makes a hidden note.
+- Updating one web source no longer puts off the automatic update of the others.
+- A vault opened through a symbolic link shows what changes outside the app.
+- A task in a note that mixes line endings can be checked in the Tasks tab.
+- Restore works when the note's folder is gone too, and a new note with a deleted note's name opens with its own text.
+- A video compression that cannot start says so and takes its banner away, a middle click works when the mouse moves a
+  little, a name typed with an input method is no longer garbled, a callout follows a change of its fold mark, and
+  closing after a crash no longer waits for an answer nobody can give.
 - A note whose text was once kept aside, as no disk took it, no longer opens with that old text after a crash when it
   was saved since; a link updated in it meanwhile no longer answers the question it asks.
 - "Search the web" after a question about a file dropped on the chat searches for the question alone: the file's text
