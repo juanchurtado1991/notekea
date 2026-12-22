@@ -24,6 +24,10 @@ internal object SumsChecked {
     private val BEFORE = Regex("(?:[×*/÷·^+\\-–]|(?<!\\p{L})[xX])\\s*$")
     private const val LOOK_BACK = 8
 
+    // A figure of two parts, a time or a length ("9:30", "2 h 15"), of which the sum reads one alone.
+    private val PART_BEFORE = Regex("\\d(?::|[ \\t]?\\p{L}+[ \\t]?)$")
+    private val PART_AFTER = Regex("^(?::|[ \\t]?\\p{L}+[ \\t]?)\\d{1,2}(?![\\d.,]*\\d)")
+
     // Groups of three after a mark are thousands ("4,500", "1.250.000"), in English or Spanish; never after a 0.
     private val THOUSANDS = Regex("^[1-9]\\d{0,2}(?:[.,]\\d{3})+$")
     private const val MARKS = ".,"
@@ -35,22 +39,27 @@ internal object SumsChecked {
         val after = RESULT_AFTER.replace(text) { match ->
             val (terms, equals, result) = match.destructured
             val right = rightResult(terms, result)
-            val isPart = isPartOf(text, match.range.first)
+            val isPart = isPartOf(text, match.range)
             if (isPart) match.value else "$terms$equals$right"
         }
 
         return RESULT_BEFORE.replace(after) { match ->
             val (result, open, terms, close) = match.destructured
             val right = rightResult(terms, result)
-            val isPart = isPartOf(after, match.range.first)
+            val isPart = isPartOf(after, match.range)
             if (isPart) match.value else "$right$open$terms$close"
         }
     }
 
-    // Whether the numbers at [at] of [text] end an expression written before them: only a whole sum is done again.
-    private fun isPartOf(text: String, at: Int): Boolean {
-        val start = (at - LOOK_BACK).coerceAtLeast(0)
-        return BEFORE.containsMatchIn(text.substring(start, at))
+    // Whether the numbers at [at] of [text] end an expression written before them, or its first or last is part of a
+    // figure that goes on: only a whole sum is done again.
+    private fun isPartOf(text: String, at: IntRange): Boolean {
+        val start = (at.first - LOOK_BACK).coerceAtLeast(0)
+        val before = text.substring(start, at.first)
+
+        return BEFORE.containsMatchIn(before) ||
+            PART_BEFORE.containsMatchIn(before) ||
+            PART_AFTER.containsMatchIn(text.substring(at.last + 1))
     }
 
     // The result as it was written when it is right, or when a number cannot be read; else the sum done again.
