@@ -136,6 +136,18 @@ class OkioNoteMetadataReaderTest {
             )
         }
 
+    // The cut line was read as ended by a line feed alone: every task of the note was one place off.
+    @Test
+    fun `a line cut in a note with Windows line endings leaves its tasks where they are`() = runTest(testDispatcher) {
+        // Its return at the end of a part read, and in the middle of one.
+        val places = listOf(1024 * 1024 - 1, 2 * 1024 * 1024 - 1, LONG_LINE + 5).map { length ->
+            writeNote("Intro\r\n- [ ] Write\r\n" + "x".repeat(length) + "\r\nEnd\r\n")
+            readNote()?.tasks?.map { it.stateIndex to it.endIndex }
+        }
+
+        assertEquals(List(3) { listOf(9 to 17) }, places)
+    }
+
     @Test
     fun `windows line endings, a byte order mark and fences with trailing spaces are accepted`() =
         runTest(testDispatcher) {
