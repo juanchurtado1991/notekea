@@ -379,6 +379,30 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         }
 
     @Test
+    fun `a note that failed to load is opened again when it is asked for again`() = runViewModelTest(::viewModel) {
+        store.unreadable += AREPAS
+        open(AREPAS)
+        val failed = viewModel.state.value.loadError
+        store.unreadable -= AREPAS
+
+        open(AREPAS)
+
+        val state = viewModel.state.value
+
+        assertEquals(
+            listOf<Any?>(NotesError.Unreadable(AREPAS.value), "# Arepas\n", null, false, false, null),
+            listOf(
+                failed,
+                viewModel.buffer.text.toString(),
+                state.loadError,
+                state.hasConflict,
+                state.isDeleted,
+                state.saveError
+            )
+        )
+    }
+
+    @Test
     fun `a refused title is explained until it is edited, and the same title changes nothing`() =
         runViewModelTest(::viewModel) {
             open(AREPAS)
