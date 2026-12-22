@@ -1,5 +1,5 @@
--- Task places in notes with mixed line endings, and tags in lists over several lines: the notes already cached have them
--- wrong, so they are read again from disk.
+-- Task places in notes with mixed line endings and tags in lists over several lines were cached wrong: the notes
+-- already cached are read again from disk.
 DELETE FROM note_cache;
 DELETE FROM note_cache_tag;
 DELETE FROM note_cache_text_tag;
