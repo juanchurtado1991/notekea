@@ -129,7 +129,7 @@ internal object ChatRules {
         Correction("a change of several", PROPOSES, YIELDS, Move.ASK, EVERY_TIME) { call, state ->
             otherTargets.heldOf(call, state)
         },
-        told("notes left out", CONCLUDES, STANDS, null, EVERY_TIME) { call, state ->
+        Correction("notes left out", CONCLUDES, STANDS, null, EVERY_TIME) { call, state ->
             members.heldOf(call, state)
         }
     )

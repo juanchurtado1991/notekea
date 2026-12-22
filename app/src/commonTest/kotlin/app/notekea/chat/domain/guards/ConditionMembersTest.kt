@@ -325,6 +325,19 @@ class ConditionMembersTest {
         assertEquals("", held)
     }
 
+    @Test
+    fun `a note the code reads for the answer is among what the final answer is written from`() = runTest {
+        heldAnswering("Kickoff", "Design review", isReadWhenTold = false)
+
+        val answered = engine
+            .generated
+            .last { messages ->
+                listOf(LOOP_PROMPT, ROUTER_PROMPT, MEETS).none { messages.first().text.startsWith(it) }
+            }.joinToString { it.text }
+
+        assertEquals(true, "Meetings/Budget:\n$OCTOBER" in answered)
+    }
+
     private companion object {
         const val ANSWER = """{"tool":"answer","text":"Kickoff: the launch is in November. Design review: none."}"""
 
