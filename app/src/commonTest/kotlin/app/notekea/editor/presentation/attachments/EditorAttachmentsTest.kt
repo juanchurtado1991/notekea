@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.attachments
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.notes.domain.AttachmentKind
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
@@ -23,6 +24,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 /** The files and notes the open note embeds, over real use cases, an in-memory vault and a real PNG. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,14 +33,14 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
     fun `a listing that fails keeps the last one, so the files already found stay found`() =
         runViewModelTest(::viewModel) {
             open("![[menu.pdf]]\n")
-            fixture.attachmentStore.listingFails = true
+            fixture.scanner.failure = NotesError.PermissionDenied(VAULT)
 
             type("![[menu.pdf]]\n![[gone.png]]\n")
 
             assertEquals(
-                listOf(RelativePath("Recipes/menu.pdf"), null),
+                listOf("Recipes/menu.pdf", null),
                 viewModel.state.value.attachments
-                    .map { it.path }
+                    .map { (it as? AttachmentView.File)?.path?.value }
             )
         }
 
@@ -49,16 +51,25 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 listOf(
-                    listOf("attachments/plate.png", AttachmentKind.IMAGE, true),
-                    listOf("Recipes/menu.pdf", AttachmentKind.OTHER, false),
-                    listOf("attachments/broken.png", AttachmentKind.IMAGE, false),
-                    listOf(null, AttachmentKind.IMAGE, false)
+                    Triple("attachments/plate.png", AttachmentKind.IMAGE, true),
+                    Triple("Recipes/menu.pdf", AttachmentKind.OTHER, false),
+                    Triple("attachments/broken.png", AttachmentKind.IMAGE, false),
+                    null
                 ),
                 viewModel
                     .state
                     .value
                     .attachments
-                    .map { listOf(it.path?.value, it.kind, it.isPicture) }
+                    .map { view ->
+                        (view as? AttachmentView.File)?.let {
+                            Triple(it.path.value, it.kind, it.image != null)
+                        }
+                    }
+            )
+
+            assertIs<AttachmentView.Missing>(
+                viewModel.state.value.attachments
+                    .last()
             )
 
             assertEquals(
@@ -76,11 +87,12 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
         assertEquals(
             listOf(
-                listOf(AttachmentKind.VIDEO, "attachments/Arepas.mp4"),
-                listOf(AttachmentKind.OTHER, "Recipes/menu.pdf")
+                AttachmentKind.VIDEO to "attachments/Arepas.mp4",
+                AttachmentKind.OTHER to "Recipes/menu.pdf"
             ),
             viewModel.state.value.attachments
-                .map { listOf(it.kind, it.path?.value) }
+                .filterIsInstance<AttachmentView.File>()
+                .map { it.kind to it.path.value }
         )
     }
 
@@ -92,13 +104,14 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                     "See https://www.youtube.com/watch?v=dQw4w9WgXcQ\n![](https://example.com/video)\n"
             )
 
+            val video = assertIs<AttachmentView.YouTube>(
+                viewModel.state.value.attachments
+                    .single()
+            )
+
             assertEquals(
-                listOf(listOf(AttachmentKind.YOUTUBE, "dQw4w9WgXcQ", "Cómo hacer arepas")),
-                viewModel
-                    .state
-                    .value
-                    .attachments
-                    .map { listOf(it.kind, it.youTubeId, it.embed.label) }
+                VIDEO_ID to "Cómo hacer arepas",
+                video.id to video.embed.label
             )
         }
 
@@ -168,7 +181,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                     .state
                     .value
                     .attachments
-                    .map { Triple(it.embed.target, it.problem, it.noteText) }
+                    .map { Triple(it.embed.target, problemOf(it), textOf(it)) }
             )
 
             assertEquals(
@@ -205,10 +218,10 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             open("![[One]]\n")
 
             val one = viewModel.state.value.attachments
-                .single()
+                .single() as AttachmentView.Note
 
-            val two = one.nested.first()
-            val three = two.nested.first()
+            val two = one.nested.first() as AttachmentView.Note
+            val three = two.nested.first() as AttachmentView.Note
 
             assertEquals(
                 listOf(
@@ -218,7 +231,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                 ),
                 listOf(one, two, three).map { view ->
                     view.nested.map {
-                        it.embed.target to it.problem
+                        it.embed.target to problemOf(it)
                     }
                 }
             )
@@ -234,10 +247,11 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
         type("![[Later]]\nMore\n")
 
         assertEquals(
-            "Now here" to null,
-            viewModel.state.value.attachments.single().run {
-                noteText to problem
-            }
+            "Now here",
+            textOf(
+                viewModel.state.value.attachments
+                    .single()
+            )
         )
     }
 
@@ -257,10 +271,41 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
         type("![[Later]]\nMore\n")
 
         assertEquals(
-            moved to null,
-            viewModel.state.value.attachments.single().run {
-                path to problem
-            }
+            moved,
+            (
+                viewModel.state.value.attachments
+                    .single() as AttachmentView.Note
+            ).path
         )
     }
+
+    @Test
+    fun `the vault tells a file from a note, and only what it does not have goes by its name`() =
+        runViewModelTest(::viewModel) {
+            listOf("Release 1.2.md", "Node.js.md", "bag.zip", "LICENSE").forEach {
+                fixture.attachmentStore.contents[RelativePath(it)] = it.encodeToByteArray()
+            }
+
+            open(
+                listOf("Release 1.2", "Node.js", "bag.zip", "LICENSE", "Release 1.3", "menu.zip")
+                    .joinToString("") { "![[$it]]\n" }
+            )
+
+            assertEquals(
+                listOf<Any>("Release 1.2.md", "Node.js.md", "bag.zip", "LICENSE", EmbedProblem.MISSING_NOTE, "missing"),
+                viewModel.state.value.attachments.map {
+                    when (it) {
+                        is AttachmentView.Note -> it.text
+                        is AttachmentView.File -> it.path.value
+                        is AttachmentView.Notice -> it.problem
+                        is AttachmentView.Missing -> "missing"
+                        is AttachmentView.YouTube -> it.id
+                    }
+                }
+            )
+        }
+
+    private fun problemOf(view: AttachmentView) = (view as? AttachmentView.Notice)?.problem
+
+    private fun textOf(view: AttachmentView) = (view as? AttachmentView.Note)?.text
 }

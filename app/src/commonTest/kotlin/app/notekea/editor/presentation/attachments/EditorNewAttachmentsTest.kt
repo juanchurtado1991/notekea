@@ -101,9 +101,10 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                 listOf(
                     viewModel.buffer.text.toString(),
                     fixture.youTube.fetched,
-                    viewModel.state.value.attachments
-                        .single()
-                        .image != null
+                    (
+                        viewModel.state.value.attachments
+                            .single() as AttachmentView.YouTube
+                    ).thumbnail != null
                 )
             )
         }

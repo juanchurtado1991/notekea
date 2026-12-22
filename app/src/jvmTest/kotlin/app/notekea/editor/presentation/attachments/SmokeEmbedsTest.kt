@@ -45,7 +45,7 @@ class SmokeEmbedsTest {
                 "Weekend menu" to EmbedProblem.MISSING_NOTE
             ),
             practiceViews().filter { it.embed.isOwnLine }.map {
-                it.embed.target to it.problem
+                it.embed.target to (it as? AttachmentView.Notice)?.problem
             }
         )
     }
@@ -54,21 +54,20 @@ class SmokeEmbedsTest {
     fun `1_15-02 the chain nests three notes deep with the plate, and the loop stops where it comes back`() =
         runTest(testDispatcher) {
             val views = practiceViews()
-            val pantry = views.first()
-            val shelf = pantry.nested.last()
-            val bin = shelf.nested.single()
+            val pantry = views.first() as AttachmentView.Note
+            val shelf = pantry.nested.last() as AttachmentView.Note
+            val bin = shelf.nested.single() as AttachmentView.Note
+            val loop = (views[1] as AttachmentView.Note).nested.single() as AttachmentView.Note
 
             assertEquals(
-                listOf(
-                    listOf(AttachmentKind.IMAGE to null, AttachmentKind.NOTE to null),
-                    listOf(AttachmentKind.NOTE to null),
-                    listOf(AttachmentKind.NOTE to EmbedProblem.TOO_DEEP),
-                    listOf(AttachmentKind.NOTE to EmbedProblem.CIRCULAR)
-                ),
-                listOf(pantry, shelf, bin, views[1].nested.single()).map { view ->
-                    view.nested.map {
-                        it.kind to it.problem
-                    }
+                AttachmentKind.IMAGE,
+                (pantry.nested.first() as AttachmentView.File).kind
+            )
+
+            assertEquals(
+                listOf(EmbedProblem.TOO_DEEP, EmbedProblem.CIRCULAR),
+                listOf(bin, loop).map {
+                    (it.nested.single() as AttachmentView.Notice).problem
                 }
             )
         }
@@ -84,7 +83,7 @@ class SmokeEmbedsTest {
                 ),
                 practiceViews()
                     .filter { it.embed.target.startsWith("Blocks#^") }
-                    .mapNotNull { it.noteText }
+                    .mapNotNull { (it as? AttachmentView.Note)?.text }
             )
         }
 

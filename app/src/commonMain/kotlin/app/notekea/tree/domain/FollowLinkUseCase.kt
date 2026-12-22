@@ -7,15 +7,17 @@ import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.createMissingFolders
+import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.links.wikiPath
 
 /**
- * Where a link clicked in a note leads, resolved among `notes` from the note `source` ([LinkResolver]). A wiki link
- * to a name several notes share opens the closest one; one to a missing note creates it where the link says
- * ([wikiPath]), unless it leaves the vault or cannot be a file. A Markdown link to a missing file is reported instead.
+ * Where a link clicked in a note leads, resolved among `notes` and `attachments` from the note `source`
+ * ([LinkResolver]). A wiki link to a name several notes share opens the closest one; one to a missing note creates it
+ * where the link says ([wikiPath]), unless it leaves the vault or cannot be a file. A Markdown link to a missing file,
+ * or a wiki link to one ([EmbedTarget]), is reported instead.
  */
 class FollowLinkUseCase(
     private val createNote: CreateNoteUseCase,
@@ -25,6 +27,7 @@ class FollowLinkUseCase(
     suspend operator fun invoke(
         vaultPath: String,
         notes: Set<RelativePath>,
+        attachments: Set<RelativePath>,
         source: RelativePath,
         target: String,
         kind: LinkKind
@@ -36,7 +39,7 @@ class FollowLinkUseCase(
             kind
         )
 
-        val resolved = LinkResolver(notePaths = notes).closest(link, source)
+        val resolved = LinkResolver(notes, attachments).closest(link, source)
 
         return when {
             resolved != null -> {
@@ -45,7 +48,7 @@ class FollowLinkUseCase(
                 )
             }
 
-            kind != LinkKind.WIKI -> {
+            kind != LinkKind.WIKI || EmbedTarget.isFile(target) -> {
                 Outcome.Failure(NotesError.EntryMissing(target))
             }
 

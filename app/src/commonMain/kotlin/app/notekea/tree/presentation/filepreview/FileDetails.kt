@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
@@ -131,7 +130,6 @@ private fun FileDetailsPreview() {
                         null,
                         null
                     ),
-                    AttachmentKind.IMAGE,
                     ImageBitmap(
                         PREVIEW_WIDTH,
                         PREVIEW_HEIGHT,

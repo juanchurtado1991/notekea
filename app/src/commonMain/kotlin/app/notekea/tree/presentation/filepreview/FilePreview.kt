@@ -1,7 +1,6 @@
 package app.notekea.tree.presentation.filepreview
 
 import androidx.compose.ui.graphics.ImageBitmap
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteFile
 
 /**
@@ -10,7 +9,6 @@ import app.notekea.core.notes.domain.NoteFile
  */
 data class FilePreview(
     val file: NoteFile,
-    val kind: AttachmentKind,
     val image: ImageBitmap? = null,
     val isUnreadable: Boolean = false
 )

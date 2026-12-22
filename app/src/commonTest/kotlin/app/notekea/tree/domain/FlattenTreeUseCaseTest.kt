@@ -167,6 +167,27 @@ class FlattenTreeUseCaseTest {
         )
     }
 
+    @Test
+    fun `a folder's grid holds what is directly inside it, with each subfolder's own count`() {
+        val withMenu = tree
+            .withNote(entry("Projects/Garden/Beds/North.md"))
+            .withAttachment(NoteFixtures.file("Projects/Map.png"))
+
+        assertEquals(
+            listOf(
+                folder("Projects/Garden", 0, 2),
+                TreeRow.File(RelativePath("Projects/Map.png"), 0, null),
+                note("Projects/Roadmap.md", 0)
+            ),
+            flattenTree(
+                withMenu,
+                emptySet(),
+                TreeSort.NAME,
+                RelativePath("Projects")
+            ).map(::withoutDates)
+        )
+    }
+
     private fun folder(
         path: String,
         depth: Int,

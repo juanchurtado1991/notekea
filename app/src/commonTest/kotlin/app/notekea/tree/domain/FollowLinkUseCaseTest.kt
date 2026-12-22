@@ -192,14 +192,57 @@ class FollowLinkUseCaseTest {
         )
     }
 
+    // A click on [[menu.zip]] made a note "menu.zip.md" beside the file.
+    @Test
+    fun `a link to a file of the vault opens it, and one to a file it lacks is reported and makes no note`() = runTest {
+        val files = setOf("Recipes/menu.zip", "Recipes/menu.pdf").map { RelativePath(it) }.toSet()
+
+        val opened = listOf(
+            follow("menu.zip", LinkKind.WIKI, attachments = files),
+            follow("menu.pdf", LinkKind.MARKDOWN_ENCODED, AREPAS, attachments = files)
+        )
+
+        assertEquals(
+            listOf("Recipes/menu.zip", "Recipes/menu.pdf").map {
+                Outcome.Success(FollowedLink(RelativePath(it), false))
+            },
+            opened
+        )
+
+        assertEquals(
+            Outcome.Failure(NotesError.EntryMissing("menu.zip")),
+            follow("menu.zip", LinkKind.WIKI)
+        )
+
+        assertEquals(emptySet(), operations.existing)
+    }
+
+    @Test
+    fun `a note with a dot in its name opens, and one without an extension's letters is created`() = runTest {
+        val node = RelativePath("Node.js.md")
+
+        assertEquals(
+            listOf(
+                FollowedLink(node, false),
+                FollowedLink(RelativePath("Release 1.2.md"), true)
+            ),
+            listOf(
+                follow("Node.js", LinkKind.WIKI, notes = notes + node),
+                follow("Release 1.2", LinkKind.WIKI)
+            ).map { (it as Outcome.Success).value }
+        )
+    }
+
     private suspend fun follow(
         target: String,
         kind: LinkKind,
         source: String = WELCOME,
-        notes: Set<RelativePath> = this.notes
+        notes: Set<RelativePath> = this.notes,
+        attachments: Set<RelativePath> = emptySet()
     ): Outcome<FollowedLink, NotesError> = followLink(
         VAULT,
         notes,
+        attachments,
         RelativePath(source),
         target,
         kind

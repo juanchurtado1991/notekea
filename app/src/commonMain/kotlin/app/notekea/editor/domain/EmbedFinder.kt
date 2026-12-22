@@ -8,12 +8,12 @@ import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.notes.domain.links.percentDecoded
 
 /**
- * The embedded files of a note's text, as Obsidian reads them: `![[file|300]]`, `![alt](path)` (in `<…>` or
- * percent-encoded, `|300` after the alt) and `![Title](https://youtu.be/…)`. Embedded notes are found only when asked
- * for; anything in code is left out.
+ * The embeds of a note's text, as Obsidian reads them: `![[file|300]]` and `![[Note]]`, which only the vault tells
+ * apart, `![alt](path)` of a file (in `<…>` or percent-encoded, `|300` after the alt) and
+ * `![Title](https://youtu.be/…)`. Anything in code is left out.
  */
 class EmbedFinder {
-    fun embeds(text: String, includeNotes: Boolean = false): List<Embed> {
+    fun embeds(text: String): List<Embed> {
         val embeds = mutableListOf<Embed>()
 
         text.forEachLineOutsideCode { start, end ->
@@ -24,8 +24,7 @@ class EmbedFinder {
         }
 
         return embeds.filter {
-            val isShown = EmbedTarget.isFile(it.target) || isYouTube(it.target)
-            if (it.isNote) includeNotes else isShown
+            it.kind == EmbedKind.WIKI || EmbedTarget.isFile(it.target) || isYouTube(it.target)
         }
     }
 
@@ -68,8 +67,7 @@ class EmbedFinder {
                     ?.groupValues
                     ?.get(index = 1)
                     ?.toInt()
-            },
-            !EmbedTarget.isFile(target)
+            }
         )
     }
 

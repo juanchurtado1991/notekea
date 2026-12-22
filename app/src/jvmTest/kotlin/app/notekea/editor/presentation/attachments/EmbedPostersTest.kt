@@ -55,9 +55,9 @@ class EmbedPostersTest {
                     listOf("menu.pdf", "trip.mp4")
                 ),
                 listOf(
-                    before.map { it.image != null },
+                    pictured(before),
                     made,
-                    after.map { it.image != null },
+                    pictured(after),
                     again,
                     asked
                 )
@@ -65,7 +65,7 @@ class EmbedPostersTest {
         }
 
     private fun pictured(views: List<AttachmentView>): List<Boolean> = views.map {
-        it.image != null
+        (it as AttachmentView.File).image != null
     }
 
     private fun attachments() = onDiskAttachments(vault, dispatchers) { _, path ->

@@ -5,7 +5,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.AttachmentKind
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
+import app.notekea.core.notes.domain.links.EmbedTarget
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -40,7 +42,8 @@ internal fun AttachmentMenu(
 ) {
     val browser = LocalUriHandler.current
     val onOpen = view?.let { openOf(it, browser, onIntent) }
-    val isFile = view != null && view.kind !in listOf(AttachmentKind.NOTE, AttachmentKind.YOUTUBE)
+    val file = view?.takeIf { it is AttachmentView.File || it is AttachmentView.Missing }?.embed
+    val isPicture = file != null && AttachmentKind.of(EmbedTarget.nameOf(file.target)) == AttachmentKind.IMAGE
 
     val open = NotekeaMenuItem(
         label = stringResource(Res.string.card_menu_open),
@@ -51,19 +54,19 @@ internal fun AttachmentMenu(
     val replace = NotekeaMenuItem(
         label = stringResource(Res.string.card_menu_replace),
         onClick = {
-            view?.let { onIntent(EditorIntent.OnAttachmentLocate(it.embed)) }
+            file?.let { onIntent(EditorIntent.OnAttachmentLocate(it)) }
         },
         icon = NotekeaIcons.ReplaceFile
-    ).takeIf { isFile }
+    ).takeIf { file != null }
 
     val title = NotekeaMenuItem(
         label = stringResource(Res.string.card_menu_title),
         onClick = { onIntent(EditorIntent.OnPieceEdit(card.range)) },
         icon = NotekeaIcons.Rename
-    ).takeIf { view?.kind == AttachmentKind.YOUTUBE }
+    ).takeIf { view is AttachmentView.YouTube }
 
-    val width = widthItem(card = card, width = view?.embed?.width, onIntent = onIntent)
-        .takeIf { view?.kind == AttachmentKind.IMAGE }
+    val width = widthItem(card = card, width = file?.width, onIntent = onIntent)
+        .takeIf { isPicture }
 
     val remove = NotekeaMenuItem(
         stringResource(Res.string.card_menu_remove),
@@ -87,24 +90,29 @@ private fun openOf(
     browser: UriHandler,
     onIntent: (EditorIntent) -> Unit
 ): (() -> Unit)? {
-    val path = view.path
-    val videoId = view.youTubeId
+    val openNote = { path: RelativePath ->
+        { onIntent(EditorIntent.OnLinkClick(noteLinkOf(path))) }
+    }
 
-    return when {
-        videoId != null -> {
-            { browser.openUri(YouTubeLinks.pageOf(videoId)) }
+    return when (view) {
+        is AttachmentView.YouTube -> {
+            { browser.openUri(YouTubeLinks.pageOf(view.id)) }
         }
 
-        path == null -> {
+        is AttachmentView.File -> {
+            { onIntent(EditorIntent.OnAttachmentOpen(view.path)) }
+        }
+
+        is AttachmentView.Note -> {
+            openNote(view.path)
+        }
+
+        is AttachmentView.Notice -> {
+            view.path?.let(openNote)
+        }
+
+        is AttachmentView.Missing -> {
             null
-        }
-
-        view.kind == AttachmentKind.NOTE -> {
-            { onIntent(EditorIntent.OnLinkClick(noteLinkOf(path))) }
-        }
-
-        else -> {
-            { onIntent(EditorIntent.OnAttachmentOpen(path)) }
         }
     }
 }

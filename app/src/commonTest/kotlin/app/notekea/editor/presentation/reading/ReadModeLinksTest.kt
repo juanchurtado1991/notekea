@@ -1,6 +1,7 @@
 package app.notekea.editor.presentation.reading
 
 import app.notekea.core.notes.domain.links.LinkKind
+import app.notekea.editor.presentation.model.EditorIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -120,6 +121,22 @@ class ReadModeLinksTest {
         assertEquals(
             body,
             ReadModeLinks().prepare(body)
+        )
+    }
+
+    @Test
+    fun `an embed named as a file that the note did not find as one opens as the link to its note`() {
+        val sent = mutableListOf<EditorIntent>()
+
+        openLink(ReadLink.File("Node.js#Usage"), emptyList()) { sent += it }
+
+        assertEquals(
+            listOf<EditorIntent>(
+                EditorIntent.OnLinkClick(
+                    ReadLink.Note("Node.js", LinkKind.WIKI)
+                )
+            ),
+            sent
         )
     }
 

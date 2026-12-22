@@ -2,7 +2,7 @@ package app.notekea.tree.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** The note a clicked link leads to; [isNew] when it did not exist and was created by the click. */
+/** The note or file a clicked link leads to; [isNew] when it is a note created by the click. */
 data class FollowedLink(
     val path: RelativePath,
     val isNew: Boolean
