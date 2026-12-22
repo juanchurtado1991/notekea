@@ -276,6 +276,26 @@ class UpdateWebSourcesTest {
         assertEquals(emptyList(), done.added)
     }
 
+    // The index keeps the name as it was made then, "acme inc.", and a new page's is "Acme Inc".
+    @Test
+    fun `a deleted page an old index lists with a dot at its end is not clipped back`() = runTest {
+        links = "<a href=/docs/axiom>Axiom</a> <a href=/docs/acme-inc.>Acme</a>"
+        articles["https://x.com/docs/acme-inc."] = "Send traces to Acme."
+
+        note(
+            "web sources/Docs.md",
+            "https://x.com/docs",
+            "Intro, rewritten this week.",
+            "## Pages\n\n- [[docs/Axiom|Axiom]]\n- [[docs/Acme-inc.|Acme-inc.]]\n\n"
+        )
+
+        note("web sources/docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+
+        val done = update("/vault", RelativePath("web sources"), "2026-11-13").toList().last() as UpdateStep.Done
+
+        assertEquals(emptyList(), done.added)
+    }
+
     @Test
     fun `a link that redirects to a page a note has is not a new page, however often it is updated`() = runTest {
         links = "<a href=/docs/latest>Axiom</a>"
