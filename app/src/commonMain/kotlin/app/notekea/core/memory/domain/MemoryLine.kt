@@ -31,6 +31,20 @@ data class MemoryLine(
                 }.toList()
         }
 
+    /** [text] without the [names] said as one of [said] (lowercase); null when it settles no other. */
+    fun without(said: Set<String>): String? {
+        if (names.none { it.said.lowercase() in said }) return text
+
+        val quoted = QUOTED.findAll(text.take(firstLinkAt(text))).toList()
+        val kept = quoted.filter { it.groupValues[1].lowercase() !in said }
+        if (kept.isEmpty()) return null
+
+        return text.replaceRange(
+            quoted.first().range.first..quoted.last().range.last,
+            kept.joinToString { it.value }
+        )
+    }
+
     /** "[said]" means [note], a title or a path. */
     data class Named(
         val said: String,

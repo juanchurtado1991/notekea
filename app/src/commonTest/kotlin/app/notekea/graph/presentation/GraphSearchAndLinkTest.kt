@@ -16,17 +16,11 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         val effects = effectsOf(viewModel)
 
         send(GraphIntent.OnOpen(AREPAS))
-        val text = store.texts.getValue(AREPAS)
-
         send(GraphIntent.OnLink(TASKS))
         send(GraphIntent.OnLinkUndo)
 
-        // Each starts from the text the one before left, so an editor with unsaved edits can make it too.
         assertEquals(
-            listOf<GraphEffect>(
-                GraphEffect.NoteRewritten(AREPAS, text),
-                GraphEffect.NoteRewritten(AREPAS, "$text\n\n[[Tasks]]\n")
-            ),
+            List<GraphEffect>(2) { GraphEffect.NoteRewritten(AREPAS) },
             effects
         )
     }

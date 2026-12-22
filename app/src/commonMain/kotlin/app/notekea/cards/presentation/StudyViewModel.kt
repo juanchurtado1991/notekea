@@ -224,7 +224,8 @@ class StudyViewModel(
             it.copy(
                 due = it.due.drop(1),
                 shown = ShownCard(),
-                reviewed = it.reviewed + 1
+                reviewed = it.reviewed + 1,
+                hasFailed = false
             )
         }
 
@@ -235,21 +236,24 @@ class StudyViewModel(
                 answerCard(vaultPath, card, answer, CalendarDate.today(localCalendar, clock))
             }
 
-            // With the text before: without it, unsaved edits take the schedule out again.
-            if (answered != null) {
-                emit(
-                    StudyEffect.NoteRewritten(
-                        card.note,
-                        answered.original
-                    )
-                )
+            if (answered == null) {
+                reduce { it.copy(reviewed = (it.reviewed - 1).coerceAtLeast(0)) }
+                return@launchLogged notWritten()
             }
 
+            emit(StudyEffect.NoteRewritten(card.note))
+
             reduce { current ->
-                val next = listOfNotNull(current.nextDate, answered?.card?.due).minOrNull()
+                val next = listOfNotNull(current.nextDate, answered.due).minOrNull()
                 current.copy(nextDate = next)
             }
         }
+    }
+
+    // Said, and the cards read again: the one not written comes back, unless its note no longer has it.
+    private fun notWritten() {
+        reduce { it.copy(hasFailed = true) }
+        load()
     }
 
     // The hard card shown written anew; what comes back is kept only while that card still shows.
@@ -275,21 +279,20 @@ class StudyViewModel(
     private fun useRewrite() {
         val card = state.value.current ?: return
         val with = state.value.shown.rewrite ?: return
+        reduce { it.copy(hasFailed = false) }
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val replaced = writing.withLock {
                 replaceCard(vaultPath, card, with)
-            } ?: return@launchLogged
+            } ?: return@launchLogged notWritten()
 
             made.remove(keyOf(card))
 
-            emit(
-                StudyEffect.NoteRewritten(card.note, replaced.original)
-            )
+            emit(StudyEffect.NoteRewritten(card.note))
 
             reduce {
                 if (!isCurrent(it, card)) return@reduce it
-                it.copy(due = listOf(replaced.card) + it.due.drop(1), shown = ShownCard())
+                it.copy(due = listOf(replaced) + it.due.drop(1), shown = ShownCard())
             }
 
             askCurrent()

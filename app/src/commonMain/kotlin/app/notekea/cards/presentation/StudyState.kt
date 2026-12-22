@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The Study tab: the chosen [deck]'s cards [due] today (all [decks]' when null), the first on screen ([shown]),
- * how many [reviewed] and when the next comes back.
+ * how many [reviewed] and when the next comes back; [hasFailed] when the last answer or new wording was not written.
  */
 data class StudyState(
     val isLoading: Boolean = true,
@@ -18,7 +18,8 @@ data class StudyState(
     val nextDate: CalendarDate? = null,
     val deck: RelativePath? = null,
     val decks: List<FolderDeck> = emptyList(),
-    val allDue: Int = 0
+    val allDue: Int = 0,
+    val hasFailed: Boolean = false
 ) {
     val current: StudyCard? get() = due.firstOrNull()
 

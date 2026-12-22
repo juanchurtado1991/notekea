@@ -13,10 +13,10 @@ internal suspend fun changeCard(
     vaultPath: String,
     card: StudyCard,
     change: (text: String, found: StudyCard) -> Pair<String, StudyCard?>
-): AnsweredCard? {
+): StudyCard? {
     val text = noteContentStore.read(vaultPath, card.note) ?: return null
     val found = CardFormat.located(text, card) ?: return null
     val (content, changed) = change(text, found)
     if (noteContentStore.write(vaultPath, card.note, content) is Outcome.Failure) return null
-    return changed?.let { AnsweredCard(it, text) }
+    return changed
 }

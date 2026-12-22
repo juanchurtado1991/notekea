@@ -9,6 +9,7 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
@@ -110,12 +111,19 @@ class MemorySettingsViewModel(
             .sorted()
 
         reduce { it.copy(folders = folders) }
-        using.withLock { show(noteContentStore.read(vault, MemoryNote.PATH)) }
+        using.withLock { read(vault)?.let(::show) }
     }
 
-    private fun show(note: String?) {
-        val text = note.orEmpty()
+    // The memory's note, empty when there is none yet. One that cannot be read is null, and said: taken for an empty
+    // one, the next change would be written over it.
+    private suspend fun read(vault: String): String? {
+        val read = noteContentStore.readText(vault, MemoryNote.PATH)
+        if (read.errorOrNull() is NotesError.EntryMissing) return ""
+        if (read is Outcome.Failure) reduce { it.copy(hasFailed = true) }
+        return read.valueOrNull()
+    }
 
+    private fun show(text: String) {
         val fields = MemoryField.entries.associateWith {
             MemoryEdit.fieldOf(text, it.section, it.prefix)
         }
@@ -147,11 +155,11 @@ class MemorySettingsViewModel(
 
         launchGuarded(::logError) {
             using.withLock {
-                val before = noteContentStore.read(vault, MemoryNote.PATH)
-                val after = change(before.orEmpty())
-                if (after == before.orEmpty()) return@withLock
+                val before = read(vault) ?: return@withLock
+                val after = change(before)
+                if (after == before) return@withLock
 
-                if (before == null) {
+                if (before.isEmpty()) {
                     noteFileOperations.createFolder(vault, MemoryNote.FOLDER)
                 }
 
@@ -181,7 +189,7 @@ class MemorySettingsViewModel(
                 )
             }
 
-            show(noteContentStore.read(vault, MemoryNote.PATH))
+            read(vault)?.let(::show)
         }
     }
 

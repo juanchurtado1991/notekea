@@ -74,7 +74,7 @@ class WebSourceNotes(
                 }
 
                 SourceSection(
-                    WebSourcesFolder.PATH.child(key),
+                    folderOf(key, paths),
                     read,
                     read.firstOrNull {
                         it.path.parent?.let(WebSourcesFolder::isItself) == true
@@ -84,9 +84,17 @@ class WebSourceNotes(
             }.filter { it.notes.isNotEmpty() }
     }
 
-    // "Web sources/Docs.md" and "Web sources/Docs/Page.md" are both of the section "Docs".
+    // The folder the section's pages are in, as it is written on disk; the one a clip would make when it has none.
+    private fun folderOf(key: String, paths: List<RelativePath>): RelativePath = paths
+        .flatMap { it.ancestors }
+        .firstOrNull { it.parent?.let(WebSourcesFolder::isItself) == true }
+        ?: paths.first().folder.child(key)
+
+    // "web sources/Docs.md" and "web sources/docs/Page.md" are both of the section "docs": the folder is lowercase.
     private fun keyOf(path: RelativePath): String {
-        val inside = path.value.drop(WebSourcesFolder.PATH.value.length + RelativePath.SEPARATOR.length)
+        val inside = path.value
+            .drop(WebSourcesFolder.PATH.value.length + RelativePath.SEPARATOR.length)
+            .lowercase()
 
         val first = inside.substringBefore(RelativePath.SEPARATOR)
 
