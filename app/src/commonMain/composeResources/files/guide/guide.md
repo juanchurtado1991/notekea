@@ -361,7 +361,8 @@ your notes first, and the sources are listed under it apart, From your notes and
 - **Approving sources:** as you asked for the web, the pages found are read. To choose them first, turn on Settings →
   Chat memory → Ask before reading web pages: the sources found are then listed, and only the ticked ones are read.
   Sites you trust come ticked; the new ones wait for you, with Remember ▾ to always or never trust their site. Sites you marked as not trusted are
-  left out and counted. Your trust is kept in notekea/Memory.md under Sources, and you can write rules in
+  left out and counted. Your trust is kept in notekea/Memory.md under Sources, as "Trusted: fao.org" or "Not trusted:
+  x.com"; a site you name there in other words always waits for you. You can write rules in
   notekea/Notekea.md ("I prefer official sources").
 - **Answers and notes:** answers cite each page's link. To make notes, the chat clips the pages you approved.
 - **Limits:** at most three searches and eight pages a request. Searches go through DuckDuckGo, which may stop
@@ -376,7 +377,7 @@ source and clipped, writes notes about it with the AI model and keeps only the s
 the article itself under Original text. When the page has other pages under its own path, such as a documentation's
 section, Notekea asks first: only this page, or this page and those, saying in a sentence what they offer. It finds
 them in the site's llms.txt (its pages written for machines, clean of menus), else its sitemap, else the page's
-links; news and blog pages are never a section. The 30 closest to the page are the default; All N pages clips every
+links; the pages beside a dated article are never its section. The 30 closest to the page are the default; All N pages clips every
 one. With them, each becomes a note in a folder named after the page, and the page's note lists them under Pages with
 what each is for. A page the site also serves as Markdown (page.md) is read from it. Say "with its linked pages",
 "all its pages" or "only" in the chat to answer before it asks. A page's YouTube videos are kept under Videos, as

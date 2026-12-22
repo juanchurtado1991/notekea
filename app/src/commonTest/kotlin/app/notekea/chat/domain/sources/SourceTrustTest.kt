@@ -45,9 +45,9 @@ class SourceTrustTest {
 
     // Any site a line of the memory named was trusted, unless the line said "not trusted" or "never" as expected.
     @Test
-    fun `a line in other words trusts no site it names`() {
+    fun `a site a line names in other words is only mentioned, though the vault's sources hold it`() {
         val said = SourceTrust(
-            emptyList(),
+            listOf("x.com"),
             listOf(
                 "Avoid x.com",
                 "blogdetomates.com is not reliable",
@@ -56,8 +56,8 @@ class SourceTrustTest {
         )
 
         assertEquals(
-            listOf(SourceTrust.Trust.NEW, SourceTrust.Trust.NEW, SourceTrust.Trust.TRUSTED),
-            listOf("x.com", "blogdetomates.com", "fao.org").map { said.of(it) }
+            listOf(SourceTrust.Trust.MENTIONED, SourceTrust.Trust.MENTIONED, SourceTrust.Trust.TRUSTED),
+            listOf("www.x.com", "blogdetomates.com", "fao.org").map { said.of(it) }
         )
     }
 

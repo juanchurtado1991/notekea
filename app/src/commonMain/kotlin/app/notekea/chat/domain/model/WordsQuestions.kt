@@ -94,6 +94,55 @@ internal object WordsQuestions {
         )
     )
 
+    /** The sites a message judges: the ones to rely on, then the ones not to. */
+    val SITES_JUDGED = WordsQuestion(
+        listOf(
+            "trusted" to
+                "the web sites the person says are reliable, or to be trusted or preferred. \"\" when " +
+                "they say it of none.",
+            "not_trusted" to
+                "the web sites the person says are not reliable, or not to be trusted, used or read. " +
+                "\"\" when they say it of none."
+        ),
+        listOf(
+            "retiens que lemonde.fr est fiable" to
+                """{"trusted":"lemonde.fr","not_trusted":""}""",
+            "recuerda no usar foros.net" to
+                """{"trusted":"","not_trusted":"foros.net"}""",
+            "from now on trust recipes.example, never rumors.info" to
+                """{"trusted":"recipes.example","not_trusted":"rumors.info"}""",
+            "merk dir, dass mein Blog garten.de heißt" to
+                """{"trusted":"","not_trusted":""}"""
+        )
+    )
+
+    /** What keeps a line out of the chat's memory: a private fact, or a guess. */
+    val UNKEPT = WordsQuestion(
+        listOf(
+            "private" to
+                "the words that give a password, a PIN or another secret, an illness or its treatment, or " +
+                "what someone earns or owes. \"\" for anything else, such as a diet or an allergy.",
+            "guess" to
+                "the words that say it is only a guess: that it seems so, may be so or is likely. \"\" " +
+                "when it is said as a fact."
+        ),
+        listOf(
+            "mon mot de passe est tulipe" to
+                """{"private":"mon mot de passe est tulipe","guess":""}""",
+            "Tante Pin wohnt in Köln" to
+                """{"private":"","guess":""}""",
+            "tomo pastillas para la tensión" to
+                """{"private":"tomo pastillas para la tensión","guess":""}""",
+            "Nora est probablement la voisine" to
+                """{"private":"","guess":"probablement"}""",
+            "ich vertrage keine Nüsse" to
+                """{"private":"","guess":""}""",
+            "the salary notes go in Work" to
+                """{"private":"","guess":""}"""
+        ),
+        "a line to remember"
+    )
+
     /** What is asked to be answered, beside what is asked to be done. */
     val QUESTION = WordsQuestion(
         listOf(

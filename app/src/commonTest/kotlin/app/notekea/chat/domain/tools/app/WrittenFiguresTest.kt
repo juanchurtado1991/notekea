@@ -82,19 +82,27 @@ class WrittenFiguresTest {
 
     // T5: every day's spending was added, also the days the task did not ask about.
     @Test
-    fun `the lines a word of the task picks out are added apart from the others`() {
-        val counted = WrittenFigures.of(
-            "spent",
-            "Japan journal",
-            listOf("Japan journal" to journal),
-            "how much did I spend in Tokyo?"
-        )
+    fun `only the lines that write a word, or whose heading does, are listed and added`() {
+        val counted = listOf("Tokyo", "Osaka").map {
+            WrittenFigures.of(
+                "spent",
+                "Japan journal",
+                listOf("Japan journal" to journal),
+                it
+            )
+        }
 
         assertEquals(
-            "Of them, the 2 that write \"tokyo\" add up to 16200, and the other 1 to 19600",
-            counted
-                ?.substringAfter("35800.\n")
-                ?.substringBefore(delimiter = ":")
+            listOf(
+                "count: \"spent\" is written on 2 lines in Japan journal, only those with \"Tokyo\":",
+                "These 2 figures add up to 16200.",
+                "count: \"spent\" is written on 3 lines in Japan journal, none with \"Osaka\":",
+                "These 3 figures add up to 35800."
+            ),
+            counted.flatMap {
+                val lines = it.orEmpty().lines()
+                listOf(lines.first(), lines.last())
+            }
         )
     }
 
@@ -128,21 +136,19 @@ class WrittenFiguresTest {
 
     // An accent the person leaves out, or the note does, hid every line (2026-12-21).
     @Test
-    fun `a word is found with or without its accents, in the lines and in the task`() {
+    fun `a word is found with or without its accents, and so is the one that picks its lines`() {
         val notes = "## Café\nPropina: 10\n\n## Avión\nPropina: 20\n\n## Avión de vuelta\nPropina: 30"
 
         val counted = WrittenFigures.of(
             "propína",
             "Viaje",
             listOf("Viaje" to notes),
-            "cuánta propina di en el avion?"
+            "avion"
         )
 
         assertEquals(
-            "Of them, the 2 that write \"avion\" add up to 50, and the other 1 to 10",
-            counted
-                ?.substringAfter("60.\n")
-                ?.substringBefore(delimiter = ":")
+            "These 2 figures add up to 50.",
+            counted?.substringAfterLast("\n")
         )
     }
 }

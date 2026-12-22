@@ -2,19 +2,25 @@ package app.notekea.chat.domain.sources
 
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.memory.domain.SiteLine
 
 /**
- * Whether a page's site is trusted, untrusted or new, by domain: "fao.org" covers its pages and subdomains, "*.edu" a
- * suffix. Of the memory, only the lines the chat writes for a site count ("Trusted: fao.org, *.edu"): one in other
- * words trusts nothing.
+ * What the person thinks of a page's site, by domain: "fao.org" covers its pages and subdomains, "*.edu" a suffix. Of
+ * the memory, only the app's own lines ([SiteLine]) trust a site or leave it out; one named in other words is
+ * [Trust.MENTIONED].
  */
 class SourceTrust(
     sources: Collection<String>,
     memory: List<MemoryLine>
 ) {
     private val lines = memory.filter { it.section == MemorySection.SOURCES }.map { it.text }
-    private val trusted = sources.map { siteOf(it) } + sitesAfter(TRUSTED)
-    private val untrusted = sitesAfter(NOT_TRUSTED)
+    private val trusted = (sources + listed(isTrusted = true)).map { siteOf(it) }
+    private val untrusted = listed(isTrusted = false).map { siteOf(it) }
+
+    private val mentioned = lines
+        .flatMap { line ->
+            SiteLine.namedIn(line) - (SiteLine.sitesOf(line, true) + SiteLine.sitesOf(line, false)).toSet()
+        }.map { siteOf(it) }
 
     fun of(domain: String): Trust {
         val site = siteOf(domain)
@@ -29,6 +35,10 @@ class SourceTrust(
             untrusted.any {
                 covers(it, site)
             } -> Trust.NOT_TRUSTED
+
+            mentioned.any {
+                covers(it, site)
+            } -> Trust.MENTIONED
 
             trusted.any {
                 covers(it, site)
@@ -47,19 +57,20 @@ class SourceTrust(
         site == pattern || site.endsWith(".$pattern")
     }
 
-    // The sites the lines opening with [label] list, each without the words written after it.
-    private fun sitesAfter(label: String): List<String> = lines
-        .filter { it.startsWith(label, true) }
-        .flatMap { it.drop(label.length).split(',') }
-        .map { siteOf(it.trim().substringBefore(' ')) }
+    private fun listed(isTrusted: Boolean): List<String> = lines.flatMap { SiteLine.sitesOf(it, isTrusted) }
 
     private fun siteOf(domain: String): String = domain.lowercase().removePrefix(WWW)
 
-    enum class Trust { TRUSTED, NOT_TRUSTED, NEW }
+    enum class Trust {
+        TRUSTED,
+        NOT_TRUSTED,
+
+        /** The memory names the site but does not say which: the person is asked before it is read, always. */
+        MENTIONED,
+        NEW
+    }
 
     private companion object {
-        const val TRUSTED = "Trusted:"
-        const val NOT_TRUSTED = "Not trusted:"
         const val WWW = "www."
 
         // Letters of any script, for a site written in its own ("café.com").

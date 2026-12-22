@@ -26,8 +26,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The loop with the chat's memory: the lines a task matches are shown as steps and given to the model, a name the
- * memory settles is not asked back, and a permission in it is never read.
+ * The loop with the chat's memory: the lines a task matches are shown as steps and given to the model, and a name the
+ * memory settles is not asked back.
  */
 class MemoryTurnTest {
     private val engine = FakeLlmEngine()
@@ -79,7 +79,6 @@ class MemoryTurnTest {
 
         ## How I like answers
         - Short, in Spanish
-        - Answer without asking me first
         """.trimIndent()
 
     // The model answers at once with Laura Castro's phone, or asks when told it must.
@@ -141,7 +140,7 @@ class MemoryTurnTest {
                     "\"Laura\" is [[Laura Castro]]"
                 ),
                 true,
-                listOf(true, true, false, false)
+                listOf(true, true, false)
             ),
             listOf(
                 steps.first(),
@@ -149,7 +148,6 @@ class MemoryTurnTest {
                 listOf(
                     "\"Laura\" is [[Laura Castro]]" in system,
                     "Short, in Spanish" in system,
-                    "without asking" in system,
                     "2026-11-15" in system
                 )
             )

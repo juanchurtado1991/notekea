@@ -7,6 +7,7 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.domain.toggled
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.memory.domain.SiteLine
 
 /**
  * Acts on the chat's memory and web sources: a line kept or forgotten at once, the click its approval; a source ticked
@@ -27,7 +28,7 @@ internal class ChatRemembering(
 
             is ChatIntent.OnSourceTrust -> write(
                 ActionKind.REMEMBER,
-                if (intent.isTrusted) "Trusted: ${intent.domain}" else "Not trusted: ${intent.domain}",
+                SiteLine.of(intent.domain, intent.isTrusted),
                 MemorySection.SOURCES
             )
 

@@ -16,4 +16,9 @@ data class SectionAsked(
     val isCounted: Boolean = false,
     // The pages are the site's other subjects, as an encyclopedia's articles: a pasted page is not asked about them.
     val isOtherSubjects: Boolean = false
-)
+) {
+    companion object {
+        /** The most pages the model writes notes of; a longer section is clipped without them. */
+        const val MOST_SUMMARIZED = 40
+    }
+}

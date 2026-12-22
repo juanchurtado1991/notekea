@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.tasks.NoteTask
@@ -16,7 +17,8 @@ import kotlin.test.assertEquals
 
 /** What count says of tasks and of a property's figures. */
 class CountToolTest {
-    private val count = CountTool(NoteTextCache(FakeNoteContentStore()))
+    private val store = FakeNoteContentStore()
+    private val count = CountTool(NoteTextCache(store))
 
     private fun task(isDone: Boolean) = NoteTask(
         0,
@@ -62,6 +64,24 @@ class CountToolTest {
                 "count: 1 done tasks in the vault."
             ),
             listOf("completed tasks", "open tasks", "done tasks").map { said(it) }
+        )
+    }
+
+    // "How much did I spend in Tokyo" was answered with every day's spending.
+    @Test
+    fun `a word's figures are added with how to have some of them, and those alone when asked`() = runTest {
+        store.texts[RelativePath("Water.md")] = "## Tokyo\nSpent: 10\nSpent: 20\n\n## Kyoto\nSpent: 5"
+
+        val whole = said("spent")
+        val some = replyOf(count, context, CountTool.WHAT to "spent", CountTool.ONLY to "tokyo")
+
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                "add up to 35." in whole,
+                "call count again with only" in whole,
+                some.endsWith("These 2 figures add up to 30.")
+            )
         )
     }
 

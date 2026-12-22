@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.core.memory.domain.MemoryLine
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -21,7 +21,7 @@ internal object FrameMemory {
             .flatMap { it.names }
             .filter { named -> wordsOf(named.said).containsMatchIn(said) }
             .flatMap { named ->
-                group.filter { isNamed(it, named.note) }
+                group.filter { MemoryLines.isLinkTo(named.note, it.path.value) }
             }.distinct()
 
         return meant.singleOrNull()
@@ -31,17 +31,5 @@ internal object FrameMemory {
     private fun wordsOf(said: String): Regex {
         val words = Regex.escape(TextFolder.fold(said))
         return Regex("(?<!\\p{L})$words(?!\\p{L})")
-    }
-
-    // A wikilink names a note by its title or by its path: [[Laura Castro]], [[Work/Budget 2026]].
-    private fun isNamed(candidate: FrameCandidates.Candidate, note: String): Boolean {
-        val isTitle = candidate.path.nameWithoutExtension.equals(note, true)
-
-        val isPath = candidate.path.bare().equals(
-            note.removeSuffix(RelativePath.MARKDOWN_EXTENSION),
-            true
-        )
-
-        return isTitle || isPath
     }
 }
