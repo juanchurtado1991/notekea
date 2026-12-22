@@ -21,6 +21,7 @@ internal class TextNotesComposer(
     suspend fun of(step: ActionStep, request: String): List<NoteDraft> {
         val noFolder = ActionProblem.Missing(step.kind, ActionField.FOLDER)
         val folder = step.folder ?: throw ComposeProblem(noFolder)
+        val noText = ActionProblem.Missing(step.kind, ActionField.TEXT)
 
         val parts = TextParts.of(request)
 
@@ -31,27 +32,23 @@ internal class TextNotesComposer(
         val made = mutableListOf<Pair<String, String>>()
 
         parts.forEach { part ->
-            val json = WrittenReply.of(
-                llmEngine,
-                TextNotesPrompt.messages(
-                    request,
-                    part,
-                    made.map { it.first }
-                ),
-                PART_TOKENS,
-                TextNotesPrompt.SCHEMA
-            )
+            val titles = made.map { it.first }
 
-            made += notesReader.readNotes(json).orEmpty()
+            made += notesOf(part, request, titles)
+                ?: halvesOf(part, request, titles)
+                ?: throw ComposeProblem(noText)
         }
 
-        if (made.isEmpty()) throw ComposeProblem(ActionProblem.Missing(step.kind, ActionField.TEXT))
+        if (made.isEmpty()) throw ComposeProblem(noText)
 
+        // Two parts on one topic may give their notes one title: one note then holds both texts.
         val titled = made
-            .map { (title, text) ->
-                NoteFileName.of(title = title) to text
-            }.distinctBy { it.first.lowercase() }
-            .take(MAX_TEXT_NOTES)
+            .map { (title, text) -> NoteFileName.of(title = title) to text }
+            .groupBy { it.first.lowercase() }
+            .values
+            .map { same ->
+                same.first().first to same.joinToString(StringPatterns.BLANK_LINE) { it.second }
+            }
 
         // The index is the folder's note: a part titled as the folder is its own text, not a second note in its place.
         val (own, notes) = titled.partition {
@@ -77,9 +74,40 @@ internal class TextNotesComposer(
             }
     }
 
+    // The notes of [part]; null when the reply is not a list of notes, as one cut at its limit.
+    private suspend fun notesOf(
+        part: String,
+        request: String,
+        titles: List<String>
+    ): List<Pair<String, String>>? {
+        val json = WrittenReply.of(
+            llmEngine,
+            TextNotesPrompt.messages(request, part, titles),
+            PART_TOKENS,
+            TextNotesPrompt.SCHEMA
+        )
+
+        return notesReader.readNotes(json)?.ifEmpty { null }
+    }
+
+    // The notes of a [part] whose reply could not be read, asked again of its halves, shorter to write; null when one
+    // still cannot be: without it the notes would not hold the whole text.
+    private suspend fun halvesOf(
+        part: String,
+        request: String,
+        titles: List<String>
+    ): List<Pair<String, String>>? {
+        val made = mutableListOf<Pair<String, String>>()
+
+        TextParts.of(part, TextParts.PART_CHARS / 2).forEach { half ->
+            made += notesOf(half, request, titles + made.map { it.first }) ?: return null
+        }
+
+        return made
+    }
+
     private companion object {
         const val PART_TOKENS = 1_400
         const val MAX_PARTS = 5
-        const val MAX_TEXT_NOTES = 15
     }
 }
