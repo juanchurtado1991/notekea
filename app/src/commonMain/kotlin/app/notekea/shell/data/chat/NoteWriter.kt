@@ -46,7 +46,9 @@ internal class NoteWriter(
         // Made empty for a template, which brings its own title: "# Meeting with Ana" came twice (the user suite).
         val text = draft?.text ?: if (step.template != null) "" else titled
 
-        val created = create(path, defaults.on(text))
+        val made = defaults.on(text)
+
+        val created = create(path, made)
 
         if (created is Outcome.Failure) return created
 
@@ -60,14 +62,19 @@ internal class NoteWriter(
         )
 
         // A template that could not be read leaves the note its title, never empty (review of #214).
-        if (applied is Outcome.Failure) {
-            noteContentStore.write(vaultPath, path, titled)
+        // One the person wrote in meanwhile is theirs: it stays as it is, and Undo leaves it.
+        val filled = if (applied is Outcome.Failure) {
+            noteContentStore.replace(vaultPath, path, made, titled)
+        } else {
+            applied
         }
 
         // Undo compares with the text the template made, or a note made from one stayed after Undo (A11).
-        noteContentStore
-            .read(vaultPath, path)
-            ?.let { journal.madeTexts[path] = it }
+        if (filled is Outcome.Success) {
+            noteContentStore
+                .read(vaultPath, path)
+                ?.let { journal.madeTexts[path] = it }
+        }
 
         return created
     }

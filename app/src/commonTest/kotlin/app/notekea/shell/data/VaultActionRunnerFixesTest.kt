@@ -7,9 +7,9 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 /**
  * The chat's changes: task markers, fresh ticks, Undo of a note written in, missing notes, ambiguous links, templates.
@@ -321,6 +321,28 @@ class VaultActionRunnerFixesTest {
         note: RelativePath,
         text: String
     ) = ActionStep(ActionKind.APPEND_TEXT, listOf(note), text = text)
+
+    @Test
+    fun `a new note written in while its template is filled in is left as the person has it`() = runTest {
+        val standup = RelativePath("Standup.md")
+        store.texts[TEMPLATE] = "## Agenda\n"
+
+        store.onRead = {
+            if (store.reads.count { it == standup } == 2) store.texts[standup] = "Mine"
+        }
+
+        val made = fixture.run(
+            notes,
+            ActionStep(ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
+        )
+
+        fixture.undo(made)
+
+        assertEquals(
+            listOf("Mine", false),
+            listOf(store.texts[standup], standup in fixture.trash.trashed)
+        )
+    }
 
     private companion object {
         val HOME = RelativePath("Home.md")
