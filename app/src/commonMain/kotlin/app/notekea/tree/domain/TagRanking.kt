@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.NoteEntry
  */
 class TagRanking {
     fun byUse(notes: Collection<NoteEntry>): List<String> = notes
-        .flatMap { (it.metadata.tags + it.metadata.textTags).distinct() }
+        .flatMap { it.allTags.distinct() }
         .groupingBy { it }
         .eachCount()
         .entries

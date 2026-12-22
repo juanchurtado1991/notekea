@@ -8,11 +8,10 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.tree.domain.Bookmarks
 import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeRow
-import app.notekea.tree.domain.TreeSort
 
 /**
- * [isLoading] covers the first scan only; [rows] are [tree] flattened with [expandedFolders] and [sort]; [marked] are
- * entries chosen beside the selected one, acted on together.
+ * [isLoading] covers the first scan only; [rows] are [tree] flattened with the folders and sort of
+ * [preferences]; [marked] are entries chosen beside the selected one, acted on together.
  */
 data class VaultTreeState(
     val vaultPath: String,
@@ -20,10 +19,7 @@ data class VaultTreeState(
     val isLoading: Boolean = true,
     val tree: VaultTree = VaultTree.EMPTY,
     val rows: List<TreeRow> = emptyList(),
-    val expandedFolders: Set<RelativePath> = emptySet(),
-    val sort: TreeSort = TreeSort.NAME,
-    val sidebarWidthDp: Int = TreePreferences.DEFAULT_SIDEBAR_WIDTH_DP,
-    val isSidebarCollapsed: Boolean = false,
+    val preferences: TreePreferences = TreePreferences.DEFAULT,
     val selectedPath: RelativePath? = null,
     val marked: Set<RelativePath> = emptySet(),
     val dayNeighbors: DayNeighbors? = null,
@@ -38,9 +34,16 @@ data class VaultTreeState(
     val actionError: NotesError? = null,
     val hasUnexpectedError: Boolean = false
 ) {
+    /** Whether [tree] is the vault's: read at least once, and not failed. */
+    val isLoaded: Boolean
+        get() = !isLoading && loadError == null
+
     /** The entries chosen together: those marked with Mod+click or Shift+click ([marked]) and the selected one. */
     val chosen: Set<RelativePath>
         get() = marked + listOfNotNull(selectedPath)
+
+    fun withPreferences(transform: (TreePreferences) -> TreePreferences): VaultTreeState =
+        copy(preferences = transform(preferences))
 
     fun isChosen(path: RelativePath): Boolean = path == selectedPath || path in marked
 

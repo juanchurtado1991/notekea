@@ -37,13 +37,12 @@ sealed interface VaultTreeIntent {
     data object OnDeleteConfirm : VaultTreeIntent
 
     /**
-     * Asks to delete [path] (the selected entry when none); [isWithChosen] (the tree's Delete key and its menu), every
-     * entry chosen with it when it is one of several. A deletion asked elsewhere (a chart's) is of that entry only.
+     * Asks to delete [path] (the selected entry when none), and every entry chosen with it when it is one of several.
      */
-    data class OnDeleteRequest(
-        val path: RelativePath? = null,
-        val isWithChosen: Boolean = false
-    ) : VaultTreeIntent
+    data class OnDeleteRequest(val path: RelativePath? = null) : VaultTreeIntent
+
+    /** Deletes [path] alone, already confirmed outside the tree (a chart, in its tab). */
+    data class OnDelete(val path: RelativePath) : VaultTreeIntent
 
     /** The note editor renamed [from] to [to] and updated the links to it as [links] says. */
     data class OnEntryRenamed(
@@ -60,8 +59,8 @@ sealed interface VaultTreeIntent {
 
     data object OnCollapseAll : VaultTreeIntent
 
-    /** Opens a file that is not a note with the system's app for it; null opens the selected one. */
-    data class OnFileOpen(val path: RelativePath? = null) : Selection
+    /** Opens a file that is not a note with the system's app for it. */
+    data class OnFileOpen(val path: RelativePath) : Selection
 
     /** A link in the open note [source] was clicked: select the note it leads to, creating a missing wiki link's. */
     data class OnFollowLink(
@@ -106,13 +105,19 @@ sealed interface VaultTreeIntent {
 
     data object OnRenameConfirm : Selection
 
+    /** Renames [path] to a [name] already typed outside the tree (a chart, in its tab). */
+    data class OnRename(
+        val path: RelativePath,
+        val name: String
+    ) : Selection
+
     data class OnRenameRequest(val path: RelativePath? = null) : Selection
 
     data class OnRenameTextChange(val text: String) : Selection
 
     data object OnRetryClick : Selection
 
-    data class OnRevealRequest(val path: RelativePath? = null) : Selection
+    data class OnRevealRequest(val path: RelativePath) : Selection
 
     /** A row was clicked: it is selected and opens in a tab, behind the current one when [inBackground]. */
     data class OnRowClick(
@@ -149,6 +154,9 @@ sealed interface VaultTreeIntent {
     data class OnSidebarResize(val widthDp: Int) : Selection
 
     data object OnSidebarToggle : Selection
+
+    /** The chat was asked for the sidebar: it shows, and stays when it already does. */
+    data object OnSidebarShow : Selection
 
     data object OnSelectPrevious : Selection
 

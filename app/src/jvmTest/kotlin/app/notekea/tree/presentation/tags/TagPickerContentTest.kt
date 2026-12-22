@@ -2,10 +2,11 @@ package app.notekea.tree.presentation.tags
 
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,17 +39,11 @@ class TagPickerContentTest {
                     )
                 }
             }.use { scene ->
-                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
+                val clock = SceneClock(3)
+                clock.settle(scene)
 
                 listOf(FIRST_ROW, SECOND_ROW).forEach { position ->
-                    scene.sendPointerEvent(PointerEventType.Press, position)
-
-                    scene.sendPointerEvent(
-                        PointerEventType.Release,
-                        position
-                    )
-
-                    scene.render(SETTLE_FRAMES * FRAME_NANOS)
+                    scene.click(position) { clock.render(scene) }
                 }
             }
         }
@@ -64,8 +59,6 @@ class TagPickerContentTest {
 
     companion object {
         private const val DENSITY = 1.5f
-        private const val FRAME_NANOS = 16_000_000L
-        private const val SETTLE_FRAMES = 3
         private const val WINDOW_HEIGHT = 640
         private const val WINDOW_WIDTH = 1200
         private val FIRST_ROW = Offset(600f, 200f)

@@ -13,7 +13,6 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-private const val EXTENSION_MARK = "."
 private const val PDF_EXTENSION = "pdf"
 private val PREVIEW_FILES = listOf("plate.png", "menu.pdf", "song.mp3", "list.txt")
 private val MEDIA_EXTENSIONS = setOf("mp3", "wav", "ogg", "m4a", "flac", "mp4", "mov", "webm", "mkv")
@@ -56,7 +55,4 @@ private fun fileTintOfPreview() {
     }
 }
 
-private fun extensionOf(path: RelativePath): String = path
-    .name
-    .substringAfterLast(EXTENSION_MARK, "")
-    .lowercase()
+private fun extensionOf(path: RelativePath): String = path.extension.lowercase()

@@ -2,6 +2,7 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
@@ -21,8 +22,9 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlin.time.TimeSource
 
 /**
@@ -55,6 +57,12 @@ class VaultTreeViewModel(
             transform
         )
 
+        override fun create(
+            isFolder: Boolean,
+            onCreated: (RelativePath) -> Unit,
+            make: suspend () -> Outcome<RelativePath, NotesError>
+        ) = this@VaultTreeViewModel.create(isFolder, onCreated, make)
+
         override fun open(path: RelativePath?) = this@VaultTreeViewModel.open(path)
 
         override fun reveal(path: RelativePath) = this@VaultTreeViewModel.reveal(path)
@@ -72,7 +80,8 @@ class VaultTreeViewModel(
     init {
         launchGuarded(::showUnexpectedError) {
             val preferences = treePreferencesStore.read(vaultPath)
-            updateTree { restorePreferences(it, preferences) }
+            updateTree { it.copy(preferences = preferences) }
+            launchGuarded(::showUnexpectedError) { savePreferences() }
             dailyNotes.loadSettings()
             templates.loadSettings()
             bookmarks.load()
@@ -95,7 +104,15 @@ class VaultTreeViewModel(
             }
 
             VaultTreeIntent.OnDeleteConfirm -> {
-                delete()
+                val asked = state.value.pendingDelete
+
+                // Asked no more before the trash ends, so a second Enter does not trash the entry again.
+                reduce { it.copy(pendingDelete = emptyList(), marked = emptySet()) }
+                delete(asked)
+            }
+
+            is VaultTreeIntent.OnDelete -> {
+                delete(listOf(intent.path))
             }
 
             is VaultTreeIntent.OnEntryRenamed -> {
@@ -105,14 +122,7 @@ class VaultTreeViewModel(
             is VaultTreeIntent.OnDeleteRequest -> {
                 reduce { state ->
                     val path = intent.path ?: state.selectedPath
-
-                    val asked = if (intent.isWithChosen) {
-                        path?.let(state::actedOn)
-                    } else {
-                        listOfNotNull(path)
-                    }
-
-                    state.copy(pendingDelete = asked.orEmpty())
+                    state.copy(pendingDelete = path?.let(state::actedOn).orEmpty())
                 }
             }
 
@@ -125,11 +135,11 @@ class VaultTreeViewModel(
             }
 
             VaultTreeIntent.OnExpandAll -> {
-                updateTree { it.copy(expandedFolders = it.tree.folders) }
+                updateTree { state -> state.withPreferences { it.copy(state.tree.folders) } }
             }
 
             VaultTreeIntent.OnCollapseAll -> {
-                updateTree { it.copy(expandedFolders = emptySet()) }
+                updateTree { state -> state.withPreferences { it.copy(emptySet()) } }
             }
 
             is VaultTreeIntent.OnFollowLink -> {
@@ -137,7 +147,7 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnNewFolderClick -> {
-                create(intent.baseName, true)
+                create(true, {}) { createFolder(vaultPath, targetFolder(state.value), intent.baseName) }
             }
 
             is VaultTreeIntent.OnMoveInto -> {
@@ -153,11 +163,13 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnDuplicate -> {
-                duplicate(intent)
+                create(false, {}) { newNotes.duplicateNote(vaultPath, intent.path, intent.suffix) }
             }
 
             is VaultTreeIntent.OnNewNoteClick -> {
-                create(intent.baseName, false)
+                create(false, { open(it) }) {
+                    newNotes.createNote(vaultPath, targetFolder(state.value), intent.baseName)
+                }
             }
 
             VaultTreeIntent.OnNewNoteFromTemplateClick -> {
@@ -203,6 +215,10 @@ class VaultTreeViewModel(
 
             VaultTreeIntent.OnRenameConfirm -> {
                 renaming.confirm()
+            }
+
+            is VaultTreeIntent.OnRename -> {
+                renaming.rename(intent.path, intent.name)
             }
 
             is VaultTreeIntent.OnRenameRequest -> {
@@ -270,11 +286,17 @@ class VaultTreeViewModel(
             }
 
             VaultTreeIntent.OnSidebarToggle -> {
-                updateTree { it.copy(isSidebarCollapsed = !it.isSidebarCollapsed) }
+                updateTree { state ->
+                    state.withPreferences { it.copy(isSidebarCollapsed = !it.isSidebarCollapsed) }
+                }
+            }
+
+            VaultTreeIntent.OnSidebarShow -> {
+                updateTree(::withSidebarShown)
             }
 
             is VaultTreeIntent.OnSortChange -> {
-                updateTree { it.copy(sort = intent.sort) }
+                updateTree { state -> state.withPreferences { it.copy(sort = intent.sort) } }
             }
 
             is VaultTreeIntent.OnFileOpen -> {
@@ -331,55 +353,23 @@ class VaultTreeViewModel(
      * sidebar if it was hidden; a note chosen in the quick switcher goes to [reveal].
      */
     private fun revealInTree(path: RelativePath) {
-        updateTree { reduceReveal(state = it, path = path).copy(isSidebarCollapsed = false) }
+        updateTree { withSidebarShown(reduceReveal(it, path)) }
     }
 
-    /**
-     * Creates a note or folder in the selected folder; a hidden sidebar opens first, so the new entry is seen where it
-     * went, with its name ready to type.
-     */
-    private fun create(baseName: String, isFolder: Boolean) {
-        if (state.value.isSidebarCollapsed) {
-            updateTree { it.copy(isSidebarCollapsed = false) }
-        }
-
+    private fun create(
+        isFolder: Boolean,
+        onCreated: (RelativePath) -> Unit,
+        make: suspend () -> Outcome<RelativePath, NotesError>
+    ) {
         launchGuarded(::showUnexpectedError) {
-            val folder = targetFolder(state.value)
-
-            val outcome = if (isFolder) {
-                createFolder(vaultPath, folder, baseName)
-            } else {
-                newNotes.createNote(vaultPath, folder, baseName)
-            }
-
+            val outcome = make()
             updateTree { reduceCreated(it, outcome, isFolder) }
-
-            if (!isFolder) open(outcome.valueOrNull())
+            outcome.valueOrNull()?.let(onCreated)
         }
     }
 
-    private fun duplicate(intent: VaultTreeIntent.OnDuplicate) {
-        launchGuarded(::showUnexpectedError) {
-            val outcome = newNotes.duplicateNote(
-                vaultPath,
-                intent.path,
-                intent.suffix
-            )
-
-            // As a new note: it shows in the tree with its name ready to change.
-            updateTree { reduceCreated(it, outcome, false) }
-        }
-    }
-
-    // Each entry asked about goes to the trash in turn; one refused stops there, saying why.
-    private fun delete() {
-        val paths = state.value.pendingDelete.ifEmpty {
-            return
-        }
-
-        // Asked no more before the trash ends, so a second Enter does not trash the entry again.
-        reduce { it.copy(pendingDelete = emptyList(), marked = emptySet()) }
-
+    // Each entry goes to the trash in turn; one refused stops there, saying why.
+    private fun delete(paths: List<RelativePath>) {
         launchGuarded(::showUnexpectedError) {
             for (path in paths) {
                 val outcome = trash.moveToTrash(vaultPath, path)
@@ -443,8 +433,8 @@ class VaultTreeViewModel(
     }
 
     private fun resizeSidebar(widthDp: Int) {
-        updateTree {
-            it.copy(sidebarWidthDp = TreePreferences.clampSidebarWidth(widthDp))
+        updateTree { state ->
+            state.withPreferences { it.copy(sidebarWidthDp = TreePreferences.clampSidebarWidth(widthDp)) }
         }
     }
 
@@ -466,18 +456,23 @@ class VaultTreeViewModel(
         reduce { it.copy(isLoading = false, hasUnexpectedError = true) }
     }
 
-    /** Applies [transform], flattens the rows again and saves the expanded folders and sort if they changed. */
-    private fun updateTree(transform: (VaultTreeState) -> VaultTreeState) {
-        val before = state.value
+    /** Saves the preferences as they change after the restored ones, one write at a time, so the last one stays. */
+    private suspend fun savePreferences() {
+        state.map { it.preferences }.distinctUntilChanged().drop(1).collect { preferences ->
+            launchGuarded(::showUnexpectedError) { treePreferencesStore.write(vaultPath, preferences) }.join()
+        }
+    }
 
+    /** Applies [transform], and flattens the rows again if their tree, open folders or sort changed. */
+    private fun updateTree(transform: (VaultTreeState) -> VaultTreeState) {
         reduce { current ->
             val next = transform(current)
 
             // A change of selection, rename or dialog leaves the rows as they are: flattening walks the whole vault.
             val isLayoutSame =
                 next.tree === current.tree &&
-                    next.expandedFolders == current.expandedFolders &&
-                    next.sort == current.sort
+                    next.preferences.expandedFolders == current.preferences.expandedFolders &&
+                    next.preferences.sort == current.preferences.sort
 
             if (isLayoutSame) {
                 next
@@ -485,24 +480,14 @@ class VaultTreeViewModel(
                 next.copy(
                     rows = flattenTree(
                         next.tree,
-                        next.expandedFolders,
-                        next.sort
+                        next.preferences.expandedFolders,
+                        next.preferences.sort
                     )
                 )
             }
         }
 
-        val after = state.value
         dailyNotes.update()
-        val preferences = preferencesOf(after)
-
-        val hasNewPreferences = preferences != preferencesOf(before) && !after.isLoading
-
-        if (hasNewPreferences) {
-            launchGuarded(::showUnexpectedError) {
-                treePreferencesStore.write(vaultPath, preferences)
-            }
-        }
     }
 
     companion object {

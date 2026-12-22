@@ -6,6 +6,7 @@ import app.notekea.core.notes.domain.CreateNoteUseCase
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
@@ -81,38 +82,9 @@ class FollowLinkUseCase(
             }
 
             else -> {
-                when (val folders = createFolders(vaultPath, folder)) {
-                    is Outcome.Failure -> {
-                        folders
-                    }
-
-                    is Outcome.Success -> {
-                        createAt(vaultPath, folder, path.name)
-                    }
-                }
+                createMissingFolders(noteFileOperations, vaultPath, folder)
+                    ?: createAt(vaultPath, folder, path.name)
             }
-        }
-    }
-
-    private suspend fun createFolders(
-        vaultPath: String,
-        folder: RelativePath
-    ): Outcome<Unit, NotesError> {
-        val isFolderThere = folder.isRoot || noteFileOperations.exists(vaultPath, folder)
-
-        if (isFolderThere) {
-            return Outcome.Success(Unit)
-        }
-
-        val above = createFolders(vaultPath, folder.folder)
-
-        return if (above is Outcome.Failure) {
-            above
-        } else {
-            noteFileOperations.createFolder(
-                vaultPath,
-                folder
-            )
         }
     }
 

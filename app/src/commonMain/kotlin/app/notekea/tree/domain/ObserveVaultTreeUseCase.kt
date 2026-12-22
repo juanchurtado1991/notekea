@@ -84,32 +84,12 @@ class ObserveVaultTreeUseCase(
 
             if (isOldCase) return@fold current
 
-            val note = if (path.isMarkdown) {
-                noteScanner.stat(vaultPath, path)
-            } else {
-                null
-            }
-
-            val attachment = if (path.isMarkdown) {
-                null
-            } else {
-                noteScanner.statAttachment(vaultPath, path)
-            }
+            val file = noteScanner.stat(vaultPath, path)
 
             when {
-                note != null -> {
-                    current.withNote(
-                        entryOf(vaultPath, note)
-                    )
-                }
-
-                attachment != null -> {
-                    current.withAttachment(attachment)
-                }
-
-                else -> {
-                    current.without(path)
-                }
+                file == null -> current.without(path)
+                path.isMarkdown -> current.withNote(entryOf(vaultPath, file))
+                else -> current.withAttachment(file)
             }
         }
 

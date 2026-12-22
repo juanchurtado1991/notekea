@@ -41,7 +41,7 @@ class TagPickerViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(TagPickerIntent.OnOpen("weekend plan"))
         viewModel.onIntent(TagPickerIntent.OnConfirm)
         viewModel.onIntent(TagPickerIntent.OnOpen())
-        viewModel.onIntent(TagPickerIntent.OnSelectPrevious)
+        viewModel.onIntent(TagPickerIntent.OnSelectionMove(-1))
         viewModel.onIntent(TagPickerIntent.OnRowClick(1))
         viewModel.onIntent(TagPickerIntent.OnOpen())
         viewModel.onIntent(TagPickerIntent.OnClose)

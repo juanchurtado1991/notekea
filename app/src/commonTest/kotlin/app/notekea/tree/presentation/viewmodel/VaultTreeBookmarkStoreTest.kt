@@ -1,10 +1,12 @@
 package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.tree.domain.Bookmarks
 import app.notekea.tree.presentation.model.BookmarkIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,7 +14,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeBookmarkStoreTest : VaultTreeViewModelTestBase() {
     @Test
-    fun `a bookmark saved behind the tree's back is kept by its next change, and shown`() = runTreeTest {
+    fun `a bookmark saved behind the tree's back is kept by its next change, and shown`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         bookmarkStore.saved[VAULT] = Bookmarks(listOf(path(ROADMAP)))
 
@@ -29,7 +31,7 @@ class VaultTreeBookmarkStoreTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `the bookmarks are read again when the store says they changed`() = runTreeTest {
+    fun `the bookmarks are read again when the store says they changed`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         bookmarkStore.saved[VAULT] = Bookmarks(listOf(path(ROADMAP)))
 

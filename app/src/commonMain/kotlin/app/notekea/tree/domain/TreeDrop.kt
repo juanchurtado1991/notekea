@@ -16,10 +16,12 @@ object TreeDrop {
         }
 
         val isSame = folder == dragged.folder
-        val isInside = folder == dragged || (!folder.isRoot && folder.isWithin(dragged))
 
         return folder.takeIf {
-            !isSame && !isInside
+            !isSame && !isIntoItself(dragged, folder)
         }
     }
+
+    /** Whether [folder] is [dragged] or inside it: nothing moves there. */
+    fun isIntoItself(dragged: RelativePath, folder: RelativePath): Boolean = !folder.isRoot && folder.isWithin(dragged)
 }

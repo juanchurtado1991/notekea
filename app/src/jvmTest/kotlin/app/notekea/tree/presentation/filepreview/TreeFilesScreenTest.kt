@@ -18,6 +18,7 @@ import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.tree.domain.FlattenTreeUseCase
+import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeSort
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
@@ -116,7 +117,7 @@ class TreeFilesScreenTest {
                 expanded,
                 TreeSort.NAME
             ),
-            expanded,
+            TreePreferences(expanded, TreeSort.NAME),
             selectedPath = PLATE
         )
     }
