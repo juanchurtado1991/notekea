@@ -117,25 +117,27 @@ class OkioNoteMetadataReader(
         val isLast = !source.request(MAX_LINE_BYTES)
         if (isLast) return source.readUtf8().ifEmpty { null }?.let { TextLine(it, StringPatterns.EMPTY) }
 
-        val start = TextLine(source.readUtf8(MAX_LINE_BYTES), StringPatterns.NEW_LINE)
+        val start = source.readUtf8(MAX_LINE_BYTES)
+        var isAfterReturn = start.endsWith(LineEnds.RETURN)
 
         while (true) {
             val next = source.indexOf(NEW_LINE, 0, MAX_LINE_BYTES)
 
             if (next != -1L) {
+                if (next > 0) isAfterReturn = source.buffer[next - 1] == RETURN
                 source.skip(next + 1)
-                break
+                val end = if (isAfterReturn) StringPatterns.WINDOWS_NEW_LINE else StringPatterns.NEW_LINE
+                return TextLine(start, end)
             }
 
             if (!source.request(MAX_LINE_BYTES)) {
                 source.skip(source.buffer.size)
-                break
+                return TextLine(start, StringPatterns.EMPTY)
             }
 
+            isAfterReturn = source.buffer[MAX_LINE_BYTES - 1] == RETURN
             source.skip(MAX_LINE_BYTES)
         }
-
-        return start
     }
 
     private fun endedLineOf(written: String): TextLine {
@@ -159,5 +161,6 @@ class OkioNoteMetadataReader(
         const val MAX_TEXT_CHARACTERS = 1024 * 1024
         private const val MAX_LINE_BYTES = 1024L * 1024
         private const val NEW_LINE = '\n'.code.toByte()
+        private const val RETURN = '\r'.code.toByte()
     }
 }
