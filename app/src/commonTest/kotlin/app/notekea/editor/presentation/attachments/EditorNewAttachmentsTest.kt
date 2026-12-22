@@ -211,6 +211,18 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
         }
 
     @Test
+    fun `a compression that breaks takes its progress away with it`() = runViewModelTest(::viewModel) {
+        open("")
+        fixture.videos.sizes[BIG_VIDEO] = 300_000_000L
+        fixture.videos.steps = listOf(CompressStep.Compressing(0.1f))
+        fixture.videos.failure = IllegalStateException("bug")
+
+        send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
+
+        assertEquals(null, viewModel.state.value.videoCompression)
+    }
+
+    @Test
     fun `a file Notekea does not show opens with the system's app, and a failure is shown until dismissed`() =
         runViewModelTest(::viewModel) {
             open("![[menu.zip]]")
