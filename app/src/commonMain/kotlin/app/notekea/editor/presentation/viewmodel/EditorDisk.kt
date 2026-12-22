@@ -193,7 +193,7 @@ internal class EditorDisk(
      * The file changed or is gone. It is read here, alone with the saves, so one that holds the last save is the
      * editor's own and is ignored; anything else reloads or asks.
      */
-    private suspend fun onTouched() {
+    suspend fun onTouched() {
         val path = host.state.value.notePath ?: return
         val current = read(path)
         if (isUnreadable(current)) return

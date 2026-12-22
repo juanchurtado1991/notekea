@@ -348,6 +348,17 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         }
 
     @Test
+    fun `a new note with the name of the one deleted shows its own text when it opens`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            store.texts[AREPAS] = "New note\n"
+
+            open(AREPAS)
+
+            assertEquals("New note\n", viewModel.buffer.text.toString())
+        }
+
+    @Test
     fun `a refused title is explained until it is edited, and the same title changes nothing`() =
         runViewModelTest(::viewModel) {
             open(AREPAS)
