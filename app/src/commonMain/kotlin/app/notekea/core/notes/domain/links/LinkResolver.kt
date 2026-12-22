@@ -77,17 +77,19 @@ class LinkResolver(
         )
     }
 
-    /** Its name when unique in the vault, else its path. */
-    fun wikiTarget(path: RelativePath): String = if (isUniqueName(path.nameWithoutExtension)) {
+    /** Its name when no other note or attachment of the vault has it, else its path. */
+    fun wikiTarget(path: RelativePath): String = if (named(path.nameWithoutExtension).singleOrNull() == path) {
         path.nameWithoutExtension
     } else {
         RelativePath.withoutMarkdownExtension(path.value)
     }
 
     /** Whether a bare `[[name]]` would point to exactly one note or attachment. */
-    fun isUniqueName(name: String): Boolean {
+    fun isUniqueName(name: String): Boolean = named(name).size == 1
+
+    private fun named(name: String): List<RelativePath> {
         val key = name.lowercase()
-        return byLowerName[key].orEmpty().size + attachmentsByLowerName[key].orEmpty().size == 1
+        return byLowerName[key].orEmpty() + attachmentsByLowerName[key].orEmpty()
     }
 
     private fun resolveMarkdown(target: String, source: RelativePath): ResolvedLink? {

@@ -153,6 +153,18 @@ class LinkResolverTest {
         LinkKind.MARKDOWN_ANGLE
     )
 
+    @Test
+    fun `a note not in the vault yet is named by its path when another has its name`() {
+        val resolver = LinkResolver(listOf(RelativePath("A/Plan.md")))
+
+        assertEquals(
+            listOf("B/Plan", "Plan"),
+            listOf("B/Plan.md", "A/Plan.md").map {
+                resolver.wikiTarget(RelativePath(it))
+            }
+        )
+    }
+
     private companion object {
         val A_NOTE = RelativePath("A/b.md")
     }
