@@ -128,15 +128,19 @@ by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
 **2026-12-22, `fix/main-review-1222` (one pull request):** a review of the whole of main found 35 defects, nine of which
-could lose text or break links; all are fixed at their cause, each with a test that fails without it (what each was:
-`docs/history.md`, "Review of main 2026-12-22"). What to know to go on: a note is written over what was read only with
-`NoteContentStore.replace`, under one lock per note; a title or property edit carries the visit it was typed in
-(`EditorIntent`), and the editor's effects that concern the vault are collected by the window (`EditorVaultEffect`,
-`FollowEditors`); names made from a title follow `TitleAsFileName`. Left open: `SpokenLanguage` still tells the language
-by lists of words, now with the words languages share counted for each. That is an exception to the rule against word
-lists: the version without them (`refactor/no-word-lists`) makes the model name the language in every request, which
-changes every prompt and needs its own measurement. A save in the milliseconds of a sync's merge itself is not
-protected.
+could lose text or break links; all are fixed at their cause, each with a test that fails without it except the
+workflows' permissions (what each was: `docs/history.md`, "Review of main 2026-12-22"). What to know to go on: a note is
+written over what was read only with `NoteContentStore.replace`, under one lock per note; a title or property edit
+carries the visit it was typed in (`EditorIntent`), and the editor's effects that concern the vault are collected by the
+window (`EditorVaultEffect`, `FollowEditors`); names made from a title follow `TitleAsFileName`; a chat plan's paths
+when a step is left out or placed elsewhere are `PlanPaths`'s; closing the window waits for the fields through
+`BeforeWindowClose`, the last registered first, three seconds each. Left open: `SpokenLanguage` still tells the language
+by lists of words; a word languages share now counts for each, and one language must have a word of its own to win
+("notes de la réunion" is still told as Spanish). That is an exception to the rule against word lists: the version
+without them (`refactor/no-word-lists`) makes the model name the language in every request, which changes every prompt
+and needs its own measurement. A save in the milliseconds of a sync's merge itself is not protected, tasks after a line
+of over 1 MiB can have wrong places, and on a chat card a rename left out whose old name a new note takes makes the plan
+fail and be taken back. The smoke test by hand is not run.
 
 **2026-12-21, `refactor/redundancy` (one pull request, measured):** every rule, constant, dialog, workflow and
 test helper written twice now has one place, found by two reviews of the whole of main, about 7,000 lines fewer. Where
