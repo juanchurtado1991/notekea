@@ -1,5 +1,6 @@
 package app.notekea.documents.data
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.documents.domain.PageMark
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.text.PDFTextStripper
@@ -11,7 +12,6 @@ import org.apache.pdfbox.text.TextPosition
  */
 internal object PageTextPositions {
     private const val LOOKED_FOR = 80
-    private val SPACES = Regex("\\s+")
 
     fun marksOf(document: PDDocument, page: Int, passage: String): List<PageMark> {
         val letters = mutableListOf<TextPosition>()
@@ -30,7 +30,7 @@ internal object PageTextPositions {
         val pageText = kept.joinToString("") { it.unicode }.lowercase()
 
         val wanted = passage
-            .replace(SPACES, "")
+            .replace(StringPatterns.WHITESPACE, "")
             .lowercase()
             .take(LOOKED_FOR)
 

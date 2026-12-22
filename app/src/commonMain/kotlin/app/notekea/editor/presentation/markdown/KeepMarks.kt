@@ -5,8 +5,6 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.ui.text.TextRange
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Keeps the hidden marks whole, as [MarkEditing] says: the field takes them for part of the text beside them, so a key
@@ -21,26 +19,17 @@ internal class KeepMarks(private val shown: () -> ShownText) : InputTransformati
         if (!hasMarks) return
         val editing = MarkEditing(shown)
 
-        if (changes.changeCount == 0) {
+        val before = originalChangedRange()
+        val after = changedRange()
+
+        if (before == null || after == null) {
             selection = editing.settled(selection)
             return
         }
 
-        var start = Int.MAX_VALUE
-        var end = 0
-        var newStart = Int.MAX_VALUE
-        var newEnd = 0
-
-        for (change in 0 until changes.changeCount) {
-            val before = changes.getOriginalRange(change)
-            val after = changes.getRange(change)
-            start = min(start, before.min)
-            end = max(end, before.max)
-            newStart = min(newStart, after.min)
-            newEnd = max(newEnd, after.max)
-        }
-
-        val text = asCharSequence().substring(newStart, newEnd)
+        val start = before.min
+        val end = before.max
+        val text = asCharSequence().substring(after.min, after.max)
 
         val edit = if (start == end) {
             editing.insertion(start, text)

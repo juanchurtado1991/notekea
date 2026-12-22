@@ -3,7 +3,6 @@ package app.notekea.editor.presentation.viewmodel
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,36 +12,35 @@ import kotlin.test.assertEquals
 class EditorRewriteCarryTest : EditorViewModelTestBase() {
     // The edits were rebased onto the rewritten file as they were, so their save wrote the old link back.
     @Test
-    fun `a rewrite of the text the edits were made on is made on them too, and the save keeps both`() = runEditorTest {
-        store.texts[AREPAS] = ORIGINAL
-        open(AREPAS)
-        type("# Arepas, mine\n\nSee [[Menu]].\n")
+    fun `a rewrite of the text the edits were made on is made on them too, and the save keeps both`() =
+        runViewModelTest(::viewModel) {
+            store.texts[AREPAS] = ORIGINAL
+            open(AREPAS)
+            type("# Arepas, mine\n\nSee [[Menu]].\n")
 
-        rewrite()
+            rewrite()
 
-        assertEquals(
-            "# Arepas, mine\n\nSee [[Dinner]].\n",
-            viewModel.buffer.text.toString()
-        )
+            assertEquals(
+                "# Arepas, mine\n\nSee [[Dinner]].\n",
+                viewModel.buffer.text.toString()
+            )
 
-        advanceTimeBy(SECOND_MILLIS + 1)
-        runCurrent()
+            autosave()
 
-        assertEquals(
-            false to "$HEADER# Arepas, mine\n\nSee [[Dinner]].\n",
-            viewModel.state.value.hasConflict to store.texts[AREPAS]
-        )
-    }
+            assertEquals(
+                false to "$HEADER# Arepas, mine\n\nSee [[Dinner]].\n",
+                viewModel.state.value.hasConflict to store.texts[AREPAS]
+            )
+        }
 
     @Test
-    fun `an edit to the rewritten link asks, keeping both the edit and the rewrite`() = runEditorTest {
+    fun `an edit to the rewritten link asks, keeping both the edit and the rewrite`() = runViewModelTest(::viewModel) {
         store.texts[AREPAS] = ORIGINAL
         open(AREPAS)
         type("# Arepas\n\nSee [[Menus]].\n")
 
         rewrite()
-        advanceTimeBy(SECOND_MILLIS + 1)
-        runCurrent()
+        autosave()
 
         assertEquals(
             Triple(true, "# Arepas\n\nSee [[Menus]].\n", REWRITTEN),

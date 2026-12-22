@@ -1,12 +1,11 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.notes.domain.NoteDocument
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterPatch
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
-import java.io.File
+import app.notekea.core.notes.domain.smokeNotes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -20,7 +19,7 @@ class PropertiesRoundTripTest {
 
     @Test
     fun `every smoke-data note keeps its frontmatter byte for byte when its properties are written back unchanged`() {
-        val changed = notes().flatMap { file ->
+        val changed = smokeNotes().flatMap { file ->
             val header = NoteDocument.fromText(file.readText()).header
             val content = reader.read(header)
             val properties = (content as? FrontmatterContent.Properties)?.properties.orEmpty()
@@ -44,20 +43,7 @@ class PropertiesRoundTripTest {
         assertEquals(emptyList(), changed)
     }
 
-    private fun notes(): List<File> = File(SMOKE_DATA)
-        .walkTopDown()
-        .filter {
-            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
-        }.filterNot { file ->
-            file
-                .path
-                .split(File.separator)
-                .any { it.startsWith(SCRATCH) }
-        }.toList()
-
     companion object {
         private const val BROKEN_ON_PURPOSE = "Broken properties.md"
-        private const val SCRATCH = "scratch"
-        private const val SMOKE_DATA = "../smoke-data"
     }
 }

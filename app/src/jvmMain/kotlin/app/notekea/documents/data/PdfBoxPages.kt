@@ -1,5 +1,6 @@
 package app.notekea.documents.data
 
+import app.notekea.core.data.pngBytes
 import app.notekea.core.documents.data.PdfFonts
 import app.notekea.core.documents.domain.DocumentError
 import app.notekea.core.domain.AppDispatchers
@@ -16,9 +17,7 @@ import kotlinx.coroutines.withContext
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.rendering.PDFRenderer
-import java.io.ByteArrayOutputStream
 import java.io.File
-import javax.imageio.ImageIO
 
 /**
  * [PdfPages] with PDFBox: the PDFs open while their tabs read them (a few at a time, the one read longest ago closed
@@ -54,12 +53,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         vaultPath,
         path
     ) { document ->
-        val image = PDFRenderer(document).renderImage(page, scale)
-
-        ByteArrayOutputStream().use { bytes ->
-            ImageIO.write(image, PNG, bytes)
-            bytes.toByteArray()
-        }
+        PDFRenderer(document).renderImage(page, scale).pngBytes()
     }
 
     override suspend fun marks(
@@ -131,7 +125,6 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     }
 
     private companion object {
-        const val PNG = "png"
         const val MOST_OPEN = 3
         const val LOAD_FACTOR = 0.75f
     }

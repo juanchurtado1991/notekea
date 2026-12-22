@@ -13,6 +13,8 @@ import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.FakeNoteScanner
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
@@ -22,7 +24,6 @@ import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeAttachmentPicker
 import app.notekea.editor.domain.FakeClipboardReader
-import app.notekea.editor.domain.FakeLocalTimeFormatter
 import app.notekea.editor.domain.FakeNoteTimesReader
 import app.notekea.editor.domain.FakeVideoCompressor
 import app.notekea.editor.domain.FakeYouTubeDetails
@@ -64,10 +65,7 @@ class EditorViewModels(
         VAULT,
         store,
         SaveNoteUseCase(store),
-        ObserveNoteOnDiskUseCase(
-            scanner,
-            store
-        ),
+        ObserveNoteOnDiskUseCase(scanner),
         RenameAndUpdateLinksUseCase(
             scanner,
             RenameEntryUseCase(
@@ -89,7 +87,7 @@ class EditorViewModels(
                 attachmentStore,
                 settings,
                 operations,
-                FakeLocalTimeFormatter(),
+                FakeLocalCalendar(),
                 FakeClock(Instant.parse(NOW))
             ),
             opener,
@@ -108,6 +106,12 @@ class EditorViewModels(
         noteInfoTools = noteInfoTools(),
         handCards = HandCards(CardFormat::handAdded)
     )
+
+    fun putOnDisk(path: RelativePath, text: String) {
+        store.texts[path] = text
+        scanner.addNote(file(path.value))
+        operations.existing += path
+    }
 
     private fun noteInfoTools(): NoteInfoTools = NoteInfoTools(
         GetNoteStatsUseCase(JetBrainsMarkdownLinkFinder()),

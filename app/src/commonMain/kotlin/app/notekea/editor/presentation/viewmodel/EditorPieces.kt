@@ -321,7 +321,4 @@ internal class EditorPieces(
         textEdits.releasePickerSelection(isCancelled)
         host.emit(EditorEffect.FocusText)
     }
-
-    private companion object {
-    }
 }

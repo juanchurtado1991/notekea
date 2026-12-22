@@ -2,6 +2,7 @@ package app.notekea.editor.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.platform.data.Sha256
 import app.notekea.editor.domain.FilePosters
 import app.notekea.editor.domain.FilesShownHere
 import kotlinx.coroutines.NonCancellable
@@ -11,7 +12,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.MessageDigest
 
 /**
  * [FilePosters] on the desktop: a PDF's first page ([pdfPage], a PNG) and a video's first frame that is not black
@@ -64,17 +64,12 @@ internal class DesktopFilePosters(
     private fun nameOf(file: File): String {
         val key = "${file.absolutePath}|${file.length()}|${file.lastModified()}"
 
-        val digest = MessageDigest
-            .getInstance(SHA_256)
-            .digest(key.toByteArray())
-            .joinToString("") { HEX.format(it) }
+        val digest = Sha256.hexOf(Sha256.of(key.toByteArray()))
 
         return "$digest$PNG"
     }
 
     private companion object {
-        const val SHA_256 = "SHA-256"
-        const val HEX = "%02x"
         const val PNG = ".png"
     }
 }

@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.templates.TemplateListing
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.notes.domain.templates.Templates
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionMoved
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
 
 /**
@@ -53,16 +54,9 @@ class TemplatePickerViewModel(
                 choose(intent.index)
             }
 
-            TemplatePickerIntent.OnSelectNext -> {
-                reduce { moved(it, 1) }
-            }
-
-            TemplatePickerIntent.OnSelectPrevious -> {
+            is TemplatePickerIntent.OnSelectionMove -> {
                 reduce {
-                    moved(
-                        it,
-                        -1
-                    )
+                    it.copy(selectedIndex = paletteSelectionMoved(it.selectedIndex, intent.step, it.rows.size))
                 }
             }
 
@@ -183,12 +177,6 @@ class TemplatePickerViewModel(
             hasFolder = listing != TemplateListing.NoFolder,
             hasTemplates = found.isNotEmpty()
         )
-    }
-
-    /** Moves the selection by [step], wrapping around at both ends. */
-    private fun moved(state: TemplatePickerState, step: Int): TemplatePickerState {
-        if (state.rows.isEmpty()) return state
-        return state.copy(selectedIndex = (state.selectedIndex + step).mod(state.rows.size))
     }
 
     private fun createdNote(path: RelativePath): NoteEntry = NoteEntry(

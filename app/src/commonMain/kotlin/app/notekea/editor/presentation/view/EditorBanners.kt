@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,11 +16,13 @@ import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.domain.CompressError
+import app.notekea.editor.presentation.model.EditorConflict
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.EditorState
@@ -135,11 +135,7 @@ private fun CompressionBanner(compression: VideoCompression, onCancel: () -> Uni
             Modifier.weight(1f),
             Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(label)
 
             NotekeaProgressBar(
                 label,
@@ -199,7 +195,7 @@ private fun EditorBannersPreview() {
             EditorBanners(
                 EditorPreviewData.state().copy(
                     loadError = NotesError.OperationFailed(EditorPreviewData.path.value),
-                    hasConflict = true,
+                    conflict = EditorConflict(),
                     isDeleted = true,
                     saveError = NotesError.OperationFailed(EditorPreviewData.path.value)
                 ),

@@ -3,13 +3,10 @@ package app.notekea.editor.presentation.view
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -18,15 +15,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.domain.TableAction
 import app.notekea.editor.domain.TableEditing
 import app.notekea.editor.presentation.model.EditorIntent
-import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -192,19 +184,10 @@ class EditorTableCellsTest {
     private fun ComposeUiTest.show() {
         val editing = TableEditing()
 
-        setContent {
-            NotekeaTheme(false) {
-                EditorContent(
-                    EditorState(RelativePath(NOTE)),
-                    buffer,
-                    PreviewPlatformConventions.linux,
-                    { intent ->
-                        if (intent is EditorIntent.OnTableEdit) {
-                            actions += intent.action
-                            write(editing, intent.action)
-                        }
-                    }
-                )
+        showEditor(buffer) { intent ->
+            if (intent is EditorIntent.OnTableEdit) {
+                actions += intent.action
+                write(editing, intent.action)
             }
         }
     }
@@ -231,9 +214,6 @@ class EditorTableCellsTest {
 
     private fun ComposeUiTest.bar(label: String) = onAllNodes(hasContentDescription(label))
 
-    /** The body's field: the note's title is the first text field of the editor. */
-    private fun ComposeUiTest.field() = onAllNodes(matcher = hasSetTextAction())[1]
-
     /** The text of the cell the cursor is in: what lies between the pipes around it. */
     private fun cursorCell(): String {
         val text = buffer.text.toString()
@@ -249,28 +229,9 @@ class EditorTableCellsTest {
             ).trim()
     }
 
-    /** The text the field lays out: its semantics' text is the note's, not what is shown of it. */
-    private fun ComposeUiTest.fieldText(): String? {
-        val layouts = mutableListOf<TextLayoutResult>()
-
-        field()
-            .fetchSemanticsNode()
-            .config
-            .getOrNull(SemanticsActions.GetTextLayoutResult)
-            ?.action
-            ?.invoke(layouts)
-
-        return layouts
-            .firstOrNull()
-            ?.layoutInput
-            ?.text
-            ?.text
-    }
-
     companion object {
         private const val BAND_ABOVE_HEADER_TEXT = -30f
         private const val BODY =
             "# Arepas\n\n| Item | Qty |\n| :-- | --: |\n| Corn flour | 2 |\n| Salt | 1 |\n\nAfter the table.\n"
-        private const val NOTE = "Recipes/Arepas.md"
     }
 }

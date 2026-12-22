@@ -9,6 +9,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -111,11 +112,12 @@ class EditorSteadyBlocksTest {
                     )
                 }
             }.use { scene ->
-                repeat(FRAMES) { scene.render(it * FRAME_NANOS) }
+                val clock = SceneClock(10, SceneClock.MENU_FRAME_NANOS)
+                clock.settle(scene)
 
                 found = paintedIn(
-                    scene
-                        .render(FRAMES * FRAME_NANOS)
+                    clock
+                        .render(scene)
                         .toComposeImageBitmap()
                         .toPixelMap()
                 )
@@ -160,8 +162,6 @@ class EditorSteadyBlocksTest {
     }
 
     private companion object {
-        const val FRAMES = 10
-        const val FRAME_NANOS = 160_000_000L
         const val HEIGHT = 900
         const val LINE = "Next."
         const val TEXT_TOP = 110

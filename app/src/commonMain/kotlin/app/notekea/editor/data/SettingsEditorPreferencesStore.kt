@@ -1,7 +1,6 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 import app.notekea.editor.domain.EditorPreferencesStore
 import com.russhwolf.settings.Settings

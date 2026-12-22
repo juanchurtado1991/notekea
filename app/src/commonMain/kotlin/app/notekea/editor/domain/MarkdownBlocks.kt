@@ -5,12 +5,13 @@ import app.notekea.core.domain.StringPatterns.BLANK_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextEdit
 
 /** The blocks the formatting toolbar writes, always on lines of their own and holding the selection if any. */
 class MarkdownBlocks {
-    /** How a block action builds its text from the selection; null for other actions. */
-    fun of(action: FormatAction): ((String?) -> Pair<String, IntRange>)? = when (action) {
+    /** How [action] builds its text from the selection. */
+    fun of(action: FormatAction.Block): (String?) -> Pair<String, IntRange> = when (action) {
         is FormatAction.Callout -> {
             { selected -> callout(action, selected) }
         }
@@ -30,10 +31,6 @@ class MarkdownBlocks {
                 MarkdownSyntax.DIVIDER to
                     (MarkdownSyntax.DIVIDER.length until MarkdownSyntax.DIVIDER.length)
             }
-        }
-
-        else -> {
-            null
         }
     }
 
@@ -101,17 +98,9 @@ class MarkdownBlocks {
     }
 
     private fun table(action: FormatAction.Table): Pair<String, IntRange> {
-        val line = { cells: List<String> ->
-            cells.joinToString(
-                MarkdownSyntax.TABLE_CELL_SEPARATOR,
-                MarkdownSyntax.TABLE_ROW_START,
-                MarkdownSyntax.TABLE_ROW_END
-            )
-        }
-
-        val divider = line(action.columnNames.map { MarkdownSyntax.TABLE_DIVIDER_CELL })
-        val row = line(action.columnNames.map { action.cellText })
-        val lines = listOf(line(action.columnNames), divider) + List(action.rows) { row }
+        val divider = TableRow.written(action.columnNames.map { MarkdownSyntax.TABLE_DIVIDER_CELL })
+        val row = TableRow.written(action.columnNames.map { action.cellText })
+        val lines = listOf(TableRow.written(action.columnNames), divider) + List(action.rows) { row }
         val headerStart = MarkdownSyntax.TABLE_ROW_START.length
 
         val firstHeader = action.columnNames.firstOrNull().orEmpty()

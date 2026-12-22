@@ -1,6 +1,5 @@
 package app.notekea.templates.presentation
 
-import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
@@ -14,12 +13,10 @@ import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.effectsOf
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -43,7 +40,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `it lists the folder's templates, typing finds them by name, and Enter chooses one for its target`() =
-        runPickerTest {
+        runViewModelTest(::viewModel) {
             val effects = effectsOf(viewModel)
             send(TemplatePickerIntent.OnTreeChange(TREE))
 
@@ -75,7 +72,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `the vault's settings name the folder, read again at every opening`() = runPickerTest {
+    fun `the vault's settings name the folder, read again at every opening`() = runViewModelTest(::viewModel) {
         send(TemplatePickerIntent.OnTreeChange(TREE))
         settings.templates = TemplateSettings.DEFAULT.copy("Snippets")
         send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
@@ -87,32 +84,33 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `without a templates folder, Create makes it with the example, which is listed at once`() = runPickerTest {
-        send(TemplatePickerIntent.OnTreeChange(VaultTree.EMPTY))
-        send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
-        val before = viewModel.state.value.hasFolder
+    fun `without a templates folder, Create makes it with the example, which is listed at once`() =
+        runViewModelTest(::viewModel) {
+            send(TemplatePickerIntent.OnTreeChange(VaultTree.EMPTY))
+            send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
+            val before = viewModel.state.value.hasFolder
 
-        send(
-            TemplatePickerIntent.OnCreateFolderClick(
-                "Meeting notes",
-                "# {{title}}"
+            send(
+                TemplatePickerIntent.OnCreateFolderClick(
+                    "Meeting notes",
+                    "# {{title}}"
+                )
             )
-        )
 
-        assertEquals(
-            listOf(false, true, listOf("Meeting notes"), "# {{title}}"),
-            listOf(
-                before,
-                viewModel.state.value.hasFolder,
-                names(),
-                store.texts[RelativePath("templates/Meeting notes.md")]
+            assertEquals(
+                listOf(false, true, listOf("Meeting notes"), "# {{title}}"),
+                listOf(
+                    before,
+                    viewModel.state.value.hasFolder,
+                    names(),
+                    store.texts[RelativePath("templates/Meeting notes.md")]
+                )
             )
-        )
-    }
+        }
 
     @Test
     fun `closing without choosing says so, and an empty folder or a search matching nothing is told apart`() =
-        runPickerTest {
+        runViewModelTest(::viewModel) {
             val effects = effectsOf(viewModel)
 
             send(
@@ -146,16 +144,6 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
         // The effects' collector runs in the background scope, which waiting until idle does not wait for.
         runCurrent()
-    }
-
-    private fun runPickerTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
     }
 
     companion object {

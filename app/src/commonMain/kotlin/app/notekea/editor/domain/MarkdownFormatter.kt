@@ -30,16 +30,19 @@ class MarkdownFormatter {
         val start = minOf(selectionStart, selectionEnd).coerceIn(0..text.length)
         val end = maxOf(selectionStart, selectionEnd).coerceIn(0..text.length)
 
-        lineStyleOf(action)?.let { (style, placeholder) ->
-            return styleLines(
-                text,
-                start,
-                end,
-                style,
-                placeholder
-            )
+        return when (action) {
+            is FormatAction.Line -> styleLines(text, start, end, action.style, action.placeholder)
+            is FormatAction.Block -> block(text, start, end, action)
+            is FormatAction.Inline -> inline(text, start, end, action)
         }
+    }
 
+    private fun block(
+        text: String,
+        start: Int,
+        end: Int,
+        action: FormatAction.Block
+    ): TextEdit {
         if (action is FormatAction.Embed && isTableRow(text, start)) {
             // In a table the file goes into the cell, its `|` escaped so the row keeps its columns.
             val markdown = action.markdown.replace(
@@ -50,69 +53,33 @@ class MarkdownFormatter {
             return TextEdit(start, end, markdown, start + markdown.length, start + markdown.length)
         }
 
-        blocks.of(action)?.let { build ->
-            // A table or a divider holds no text: it goes after the selection, which stays in the note.
-            val holdsNothing = action is FormatAction.Table || action == FormatAction.Divider
+        // A table or a divider holds no text: it goes after the selection, which stays in the note.
+        val holdsNothing = action is FormatAction.Table || action == FormatAction.Divider
 
-            // After an embedded file or a divider, typing goes on under it.
-            return blocks.edit(
-                text,
-                if (holdsNothing) end else start,
-                end,
-                action is FormatAction.Embed || action == FormatAction.Divider,
-                build
-            )
-        }
-
-        return inline(text, start, end, action)
-    }
-
-    /** The line style a line action applies, with its placeholder; null for other actions. */
-    private fun lineStyleOf(action: FormatAction): Pair<LineStyle, String>? = when (action) {
-        is FormatAction.Heading -> LineStyle.Heading(level = action.level) to action.placeholder
-        is FormatAction.BulletList -> LineStyle.Bullet to action.placeholder
-        is FormatAction.NumberedList -> LineStyle.Numbered to action.placeholder
-        is FormatAction.Checklist -> LineStyle.Checklist to action.placeholder
-        is FormatAction.Quote -> LineStyle.Quote to action.placeholder
-        else -> null
+        // After an embedded file or a divider, typing goes on under it.
+        return blocks.edit(
+            text,
+            if (holdsNothing) end else start,
+            end,
+            action is FormatAction.Embed || action == FormatAction.Divider,
+            blocks.of(action)
+        )
     }
 
     private fun inline(
         text: String,
         start: Int,
         end: Int,
-        action: FormatAction
+        action: FormatAction.Inline
     ): TextEdit = when (action) {
-        is FormatAction.Bold -> {
+        is FormatAction.Wrap -> {
             wrap(
                 text,
                 start,
                 end,
-                MarkdownSyntax.BOLD,
+                action.mark,
                 action.placeholder
             )
-        }
-
-        is FormatAction.Italic -> {
-            wrap(
-                text,
-                start,
-                end,
-                MarkdownSyntax.ITALIC,
-                action.placeholder
-            )
-        }
-
-        is FormatAction.Strikethrough -> {
-            wrap(text, start, end, MarkdownSyntax.STRIKETHROUGH, action.placeholder)
-        }
-
-        is FormatAction.Highlight -> {
-            wrap(text, start, end, MarkdownSyntax.HIGHLIGHT, action.placeholder)
-        }
-
-        is FormatAction.InlineCode -> {
-            wrap(text, start, end, MarkdownSyntax.INLINE_CODE, action.placeholder)
         }
 
         is FormatAction.NoteLink -> {
@@ -126,10 +93,6 @@ class MarkdownFormatter {
 
         is FormatAction.Tag -> {
             tag(text, start, end, action)
-        }
-
-        else -> {
-            error(NOT_INLINE_MESSAGE + action)
         }
     }
 
@@ -380,8 +343,4 @@ class MarkdownFormatter {
         start + before.length,
         start + before.length + selected.length
     )
-
-    companion object {
-        private const val NOT_INLINE_MESSAGE = "Not an inline action: "
-    }
 }

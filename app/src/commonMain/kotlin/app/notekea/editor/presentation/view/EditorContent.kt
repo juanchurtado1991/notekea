@@ -29,6 +29,7 @@ import app.notekea.core.presentation.platform.FileDropHandlers
 import app.notekea.core.presentation.platform.LocalFileDrop
 import app.notekea.core.presentation.platform.PressedModifiers
 import app.notekea.editor.presentation.find.FindState
+import app.notekea.editor.presentation.model.EditorConflict
 import app.notekea.editor.presentation.model.EditorHeaderData
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
@@ -257,7 +258,7 @@ private fun EditorContentLoadingPreview() {
 @Preview
 @Composable
 private fun EditorContentConflictPreview() {
-    EditorPreviewFrame(EditorPreviewData.state().copy(hasConflict = true))
+    EditorPreviewFrame(EditorPreviewData.state().copy(conflict = EditorConflict()))
 }
 
 @Preview

@@ -281,22 +281,12 @@ private fun LazyListScope.blocks(
                     isDeck = state.isDeck
                 )
             } else {
-                EditorBlock(
+                PageBlock(
+                    page,
+                    block,
                     items.textOf(page.buffer.text, block),
-                    items.blocks.start(block),
                     state.attachments,
                     onIntent,
-                    { position, drawnHeight, isExtending ->
-                        page.click(
-                            block,
-                            position,
-                            drawnHeight,
-                            isExtending
-                        )
-                    },
-                    { row, column, x ->
-                        page.clickCell(block, row, column, x)
-                    },
                     state.isDeck,
                     marks
                 )

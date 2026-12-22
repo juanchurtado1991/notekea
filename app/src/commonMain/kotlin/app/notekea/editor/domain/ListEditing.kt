@@ -4,6 +4,7 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
+import app.notekea.core.domain.lineNumberAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.ListLine
@@ -239,11 +240,7 @@ class ListEditing {
         ) + bounded.coerceIn(0..shifted[index].length)
     }
 
-    private fun lineIndexOf(text: String, offset: Int): Int {
-        var count = 0
-        for (index in 0 until offset) if (text[index] == NEW_LINE_CHAR) count++
-        return count
-    }
+    private fun lineIndexOf(text: String, offset: Int): Int = text.lineNumberAt(offset) - 1
 
     private fun lineStartOf(lines: List<String>, index: Int): Int = lines.take(n = index).sumOf {
         it.length + 1

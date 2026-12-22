@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -75,10 +76,11 @@ class EditorFindMarksScreenTest {
                     )
                 }
             }.use { scene ->
-                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
+                val clock = SceneClock(frameNanos = SceneClock.MENU_FRAME_NANOS)
+                clock.settle(scene)
 
-                scene
-                    .render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
+                clock
+                    .render(scene)
                     .toComposeImageBitmap()
                     .readPixels(pixels)
             }
@@ -90,9 +92,7 @@ class EditorFindMarksScreenTest {
     companion object {
         private const val BLOCKS_APART_PX = 60
         private const val BODY = "# Arepas\n\nMix the corn flour.\n\nRest the dough.\n\nServe with corn."
-        private const val FRAME_NANOS = 160_000_000L
         private const val QUERY = "corn"
-        private const val SETTLE_FRAMES = 4
         private const val WINDOW_HEIGHT = 600
         private const val WINDOW_WIDTH = 900
     }

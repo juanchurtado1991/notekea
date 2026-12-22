@@ -1,7 +1,8 @@
 package app.notekea.editor.domain
 
-import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.TableAlignment
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextEdit
 
 /**
@@ -66,14 +67,14 @@ class TableEditing {
 
     /** One blank line under the [table], replacing whatever was there until [blockEnd], and the cursor after it. */
     private fun after(text: String, table: TableText, blockEnd: Int): TextEdit {
-        val isReady = text.startsWith(BLANK_LINE, table.end)
+        val isReady = text.startsWith(StringPatterns.BLANK_LINE, table.end)
 
-        val cursor = table.end + BLANK_LINE.length
+        val cursor = table.end + StringPatterns.BLANK_LINE.length
 
         return TextEdit(
             if (isReady) cursor else table.end,
             if (isReady) cursor else blockEnd,
-            if (isReady) "" else BLANK_LINE,
+            if (isReady) "" else StringPatterns.BLANK_LINE,
             cursor,
             cursor
         )
@@ -143,13 +144,7 @@ class TableEditing {
         fun written(): String {
             val lines = cells.take(n = 1) + listOf(alignments.map { it.mark }) + cells.drop(1)
 
-            return lines.joinToString("\n") {
-                it.joinToString(
-                    MarkdownSyntax.TABLE_CELL_SEPARATOR,
-                    MarkdownSyntax.TABLE_ROW_START,
-                    MarkdownSyntax.TABLE_ROW_END
-                )
-            }
+            return lines.joinToString(StringPatterns.NEW_LINE) { TableRow.written(it) }
         }
 
         private fun withRow(at: Int): Grid = copy(
@@ -184,9 +179,5 @@ class TableEditing {
         private fun <T> List<T>.without(index: Int): List<T> = filterIndexed { at, _ ->
             at != index
         }
-    }
-
-    companion object {
-        private const val BLANK_LINE = "\n\n"
     }
 }

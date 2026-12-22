@@ -30,7 +30,6 @@ import app.notekea.editor.presentation.properties.PropertyTools
 import app.notekea.editor.presentation.reading.ReadLink
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -147,7 +146,7 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnListKey -> {
-                textEdits.editList(intent.action)
+                textEdits.editList(intent.edit)
             }
 
             is EditorIntent.OnTableEdit -> {
@@ -216,8 +215,12 @@ class EditorViewModel(
                 saving.runSave { open(state.value.notePath, true) }
             }
 
-            EditorIntent.OnFlushRequest -> {
-                saving.runSave { flush() }
+            is EditorIntent.OnFlushRequest -> {
+                saving
+                    .runSave {
+                        saveNow()
+                        keepWhatWasNotSaved()
+                    }.invokeOnCompletion { intent.done.complete(Unit) }
             }
 
             is EditorIntent.OnHandOver -> {
@@ -397,10 +400,12 @@ class EditorViewModel(
         saving.forget()
         focus.leave(path)
 
+        // Settings → Properties are the app's, not the note's: they stay when another note opens.
         reduce {
             EditorState(
                 path,
-                path != null
+                path != null,
+                propertyPreferences = it.propertyPreferences
             )
         }
 
@@ -444,12 +449,6 @@ class EditorViewModel(
             path,
             document.copy(body = body)
         )
-    }
-
-    private suspend fun flush() {
-        saveNow()
-        keepWhatWasNotSaved()
-        emit(EditorEffect.Flushed)
     }
 
     /** After [saveNow], keeps whatever the file still does not hold, never dropping it. */

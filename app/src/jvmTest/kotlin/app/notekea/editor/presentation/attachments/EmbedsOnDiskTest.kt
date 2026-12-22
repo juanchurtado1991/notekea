@@ -1,24 +1,16 @@
 package app.notekea.editor.presentation.attachments
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.data.ObsidianVaultSettingsReader
-import app.notekea.core.notes.data.OkioAttachmentStore
-import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.data.JvmLocalTimeFormatter
-import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.EmbedProblem
-import app.notekea.editor.domain.FakeYouTubeDetails
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import okio.FileSystem
 import java.nio.file.Files
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * Embedded notes on real files: a temporary vault whose notes embed each other in a chain, around
@@ -29,14 +21,6 @@ class EmbedsOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
     private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
-    private val store = OkioAttachmentStore(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
-    private val settings = ObsidianVaultSettingsReader(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
 
     @AfterTest
     fun deleteVault() {
@@ -57,7 +41,7 @@ class EmbedsOnDiskTest {
                     .let { Files.writeString(it, text) }
             }
 
-            val views = attachments().viewsOf(
+            val views = onDiskAttachments(vault, dispatchers).viewsOf(
                 RelativePath("Menu.md"),
                 "![[Arepas#^dough]]\n![[Arepas]]\n![[Weekend menu]]\n"
             )
@@ -85,7 +69,7 @@ class EmbedsOnDiskTest {
         runTest(testDispatcher) {
             Files.write(vault.resolve("Latin.md"), byteArrayOf(0x41, 0xE9.toByte()))
 
-            val view = attachments()
+            val view = onDiskAttachments(vault, dispatchers)
                 .viewsOf(
                     RelativePath("Menu.md"),
                     "![[Latin]]\n"
@@ -96,24 +80,6 @@ class EmbedsOnDiskTest {
                 view.problem to view.noteText
             )
         }
-
-    private fun attachments() = EditorAttachments(
-        vault.toString(),
-        store,
-        settings,
-        AttachFileUseCase(
-            store,
-            settings,
-            OkioNoteFileOperations(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            JvmLocalTimeFormatter(),
-            Clock.System
-        ),
-        FakeYouTubeDetails(),
-        dispatchers
-    )
 
     companion object {
         private const val TEMP_PREFIX = "notekea-embeds"

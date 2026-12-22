@@ -1,8 +1,8 @@
 package app.notekea.editor.presentation.toolbar
 
-import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
-import app.notekea.core.domain.markdown.ListLine
+import app.notekea.editor.domain.LineStyle
 import app.notekea.editor.presentation.markdown.HighlightKind
 import app.notekea.editor.presentation.markdown.MarkdownHighlighter
 
@@ -19,10 +19,7 @@ class ActiveFormats {
 
         val lineStart = text.lineStartAt(position)
 
-        val lineEnd = text
-            .indexOf(char = NEW_LINE_CHAR, startIndex = position)
-            .takeIf { it >= 0 }
-            ?: text.length
+        val lineEnd = text.lineEndAt(position)
 
         val line = text.substring(lineStart, lineEnd)
 
@@ -36,11 +33,9 @@ class ActiveFormats {
                 FORMATS[it.kind]
             }
 
-        val item = ListLine.of(line)
-
         val list = when {
-            item.isTask -> ToolbarFormat.CHECKLIST
-            item.isItem && item.number == null -> ToolbarFormat.BULLET_LIST
+            LineStyle.Checklist.matches(line) -> ToolbarFormat.CHECKLIST
+            LineStyle.Bullet.matches(line) -> ToolbarFormat.BULLET_LIST
             else -> null
         }
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.input.pointer.PointerKeyboardModifiers
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -28,7 +29,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(InternalComposeUiApi::class)
 class EditorBlocksScreenTest {
-    private var frame = 0L
+    private val clock = SceneClock(frameNanos = SceneClock.MENU_FRAME_NANOS)
 
     @Test
     fun `a click on a drawn block puts the cursor in it, and a shift click selects up to another`() {
@@ -62,7 +63,7 @@ class EditorBlocksScreenTest {
 
         render(buffer) { scene, focus ->
             focus.requestFocus()
-            settle(scene)
+            clock.settle(scene)
 
             // The block keeps the blank line after it: one arrow to it, another out of the block.
             listOf(Key.DirectionRight, Key.DirectionRight).forEach {
@@ -114,7 +115,7 @@ class EditorBlocksScreenTest {
 
         render(buffer) { scene, focus ->
             focus.requestFocus()
-            settle(scene)
+            clock.settle(scene)
 
             press(scene, Key.Backspace)
 
@@ -130,7 +131,7 @@ class EditorBlocksScreenTest {
 
             // The heading's block ends before its blank line's break, which Delete takes.
             buffer.edit { selection = TextRange("# Arepas\n".length) }
-            settle(scene)
+            clock.settle(scene)
 
             press(scene, Key.Delete)
 
@@ -154,12 +155,12 @@ class EditorBlocksScreenTest {
                 PointerEventType.Move to REST_LINE
             ).forEach { (type, position) ->
                 scene.sendPointerEvent(type, position)
-                settle(scene)
+                clock.settle(scene)
             }
 
             scene.sendPointerEvent(PointerEventType.Release, REST_LINE)
 
-            settle(scene)
+            clock.settle(scene)
 
             assertTrue(
                 buffer.selection.start in rangeOf("# Arepas") &&
@@ -176,7 +177,7 @@ class EditorBlocksScreenTest {
 
         render(buffer) { scene, focus ->
             focus.requestFocus()
-            settle(scene)
+            clock.settle(scene)
 
             press(scene, Key.Backspace)
 
@@ -214,7 +215,7 @@ class EditorBlocksScreenTest {
                     )
                 }
             }.use { scene ->
-                settle(scene)
+                clock.settle(scene)
                 actions(scene, focus)
             }
         }
@@ -229,7 +230,7 @@ class EditorBlocksScreenTest {
             )
         }
 
-        settle(scene)
+        clock.settle(scene)
     }
 
     private fun press(scene: ImageComposeScene, key: Key, isShiftPressed: Boolean = false) {
@@ -239,14 +240,7 @@ class EditorBlocksScreenTest {
             )
         }
 
-        settle(scene)
-    }
-
-    private fun settle(scene: ImageComposeScene) {
-        repeat(SETTLE_FRAMES) {
-            frame += FRAME_NANOS
-            scene.render(frame)
-        }
+        clock.settle(scene)
     }
 
     companion object {
@@ -255,12 +249,10 @@ class EditorBlocksScreenTest {
         private const val SERVE = "Serve hot."
         private const val BODY = "# Arepas\n\n$MIX\n\n$REST\n\n$SERVE"
         private const val DRAG_START_PX = 30f
-        private const val FRAME_NANOS = 160_000_000L
         private const val LONG_BLOCKS = 200
 
         // Not the heading's name: a first heading that repeats the title hides once the cursor leaves it.
         private const val NOTE = "Recipes/Breakfast.md"
-        private const val SETTLE_FRAMES = 4
         private const val WINDOW_HEIGHT = 600
         private const val WINDOW_WIDTH = 900
         private val HEADING_LINE = Offset(140f, 148f)

@@ -171,15 +171,7 @@ private fun FollowCurrent(listState: LazyListState, index: () -> Int) {
     val currentIndex by rememberUpdatedState(index)
 
     LaunchedEffect(listState, reduceMotion) {
-        snapshotFlow { currentIndex() }.collectLatest { row ->
-            val isVisible = listState.layoutInfo.visibleItemsInfo.any {
-                it.index == row && it.offset >= 0
-            }
-
-            if (row >= 0 && !isVisible) {
-                listState.followItem(row, reduceMotion)
-            }
-        }
+        snapshotFlow { currentIndex() }.collectLatest { listState.followItem(it, reduceMotion) }
     }
 }
 

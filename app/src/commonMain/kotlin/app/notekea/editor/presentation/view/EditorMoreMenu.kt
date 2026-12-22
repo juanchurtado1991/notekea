@@ -22,19 +22,18 @@ import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.properties.addPropertySections
 import app.notekea.editor.presentation.toolbar.FormatActions
 import app.notekea.editor.presentation.toolbar.ToolbarFit
+import app.notekea.editor.presentation.toolbar.ToolbarTool
 import app.notekea.editor.presentation.toolbar.formatActions
 import app.notekea.editor.presentation.toolbar.shortcutLabel
 import app.notekea.resources.Res
 import app.notekea.resources.format_attach
 import app.notekea.resources.format_attach_hint
-import app.notekea.resources.format_bullet_list
 import app.notekea.resources.format_callout
 import app.notekea.resources.format_callout_folded
 import app.notekea.resources.format_callout_folded_hint
 import app.notekea.resources.format_callout_hint
 import app.notekea.resources.format_chart
 import app.notekea.resources.format_chart_hint
-import app.notekea.resources.format_checklist
 import app.notekea.resources.format_code_block
 import app.notekea.resources.format_code_plain
 import app.notekea.resources.format_divider
@@ -43,7 +42,6 @@ import app.notekea.resources.format_inline_code
 import app.notekea.resources.format_more
 import app.notekea.resources.format_note_embed
 import app.notekea.resources.format_note_embed_hint
-import app.notekea.resources.format_note_link
 import app.notekea.resources.format_numbered_list
 import app.notekea.resources.format_query
 import app.notekea.resources.format_query_hint
@@ -53,8 +51,6 @@ import app.notekea.resources.format_study_card
 import app.notekea.resources.format_study_card_hint
 import app.notekea.resources.format_table
 import app.notekea.resources.format_table_size
-import app.notekea.resources.format_tag
-import app.notekea.resources.format_template
 import app.notekea.resources.format_web_link
 import app.notekea.resources.properties_add
 import org.jetbrains.compose.resources.StringResource
@@ -70,41 +66,15 @@ private fun overflowItems(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
-    val format = { action: FormatAction -> onIntent(EditorIntent.OnFormat(action)) }
+    val links = ToolbarTool.links(platformConventions).takeUnless { fit.showsLinks }
 
-    val links = listOf(
-        moreItem(
-            NotekeaIcons.NoteLink,
-            Res.string.format_note_link,
-            platformConventions.shortcutLabel(
-                platformConventions.noteLinkShortcut
-            )
-        ) { onIntent(EditorIntent.OnNoteLinkRequest) },
-        moreItem(
-            NotekeaIcons.Tag,
-            Res.string.format_tag
-        ) { onIntent(EditorIntent.OnTagRequest) }
-    )
+    val lists = (ToolbarTool.lists(actions) + ToolbarTool.template(platformConventions)).takeUnless { fit.showsLists }
 
-    val lists = listOf(
-        moreItem(
-            NotekeaIcons.Checklist,
-            Res.string.format_checklist
-        ) { format(actions.checklist) },
-        moreItem(
-            NotekeaIcons.BulletList,
-            Res.string.format_bullet_list
-        ) { format(actions.bulletList) },
-        moreItem(
-            NotekeaIcons.Template,
-            Res.string.format_template,
-            platformConventions.shortcutLabel(
-                platformConventions.templateShortcut
-            )
-        ) { onIntent(EditorIntent.OnTemplateRequest) }
-    )
-
-    return listOfNotNull(links.takeUnless { fit.showsLinks }, lists.takeUnless { fit.showsLists })
+    return listOfNotNull(links, lists).map { tools ->
+        tools.map { tool ->
+            moreItem(tool.icon, tool.label, tool.shortcutHint) { onIntent(tool.intent) }
+        }
+    }
 }
 
 /** More: the buttons that do not fit ([fit]) first, then the ones used less often. */

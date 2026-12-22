@@ -8,10 +8,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
-import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -25,16 +21,7 @@ class EditorBlockClickTest {
     fun `a click on a line of a drawn list puts the cursor on that line`() = runComposeUiTest {
         val buffer = TextFieldState(BODY, TextRange(0))
 
-        setContent {
-            NotekeaTheme(false) {
-                EditorContent(
-                    EditorState(RelativePath(NOTE)),
-                    buffer,
-                    PreviewPlatformConventions.linux,
-                    {}
-                )
-            }
-        }
+        showEditor(buffer)
 
         // The text field holds the whole note, so the line is also in it.
         onNode(
@@ -55,7 +42,6 @@ class EditorBlockClickTest {
 
     private companion object {
         const val CLICKED = "Serve them warm"
-        const val NOTE = "Recipes/Arepas.md"
 
         const val BODY =
             "# Arepas\n\n- Mix the corn flour\n- Add the warm water\n- Knead the dough\n- Rest it\n- Shape the " +

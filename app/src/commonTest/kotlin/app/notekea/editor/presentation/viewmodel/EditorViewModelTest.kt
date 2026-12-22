@@ -6,6 +6,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.SaveStatus
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -19,31 +20,32 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorViewModelTest : EditorViewModelTestBase() {
     @Test
-    fun `an opened note shows its body, and edits are saved a second after the last keystroke`() = runEditorTest {
-        open(AREPAS)
+    fun `an opened note shows its body, and edits are saved a second after the last keystroke`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
 
-        val opened = viewModel.buffer.text.toString()
+            val opened = viewModel.buffer.text.toString()
 
-        type("# Arepas reina\n")
-        advanceTimeBy(HALF_SECOND_MILLIS)
-        val beforeTheDelay = store.texts.getValue(AREPAS)
-        advanceTimeBy(SECOND_MILLIS)
-        runCurrent()
+            type("# Arepas reina\n")
+            advanceTimeBy(HALF_SECOND_MILLIS)
+            val beforeTheDelay = store.texts.getValue(AREPAS)
+            advanceTimeBy(SECOND_MILLIS)
+            runCurrent()
 
-        assertEquals(
-            listOf(
-                "# Arepas\n",
-                AREPAS_TEXT,
-                "---\ntags: [recipe]\n---\n# Arepas reina\n"
-            ),
-            listOf(opened, beforeTheDelay, store.texts.getValue(AREPAS))
-        )
+            assertEquals(
+                listOf(
+                    "# Arepas\n",
+                    AREPAS_TEXT,
+                    "---\ntags: [recipe]\n---\n# Arepas reina\n"
+                ),
+                listOf(opened, beforeTheDelay, store.texts.getValue(AREPAS))
+            )
 
-        assertEquals(SaveStatus.SAVED, viewModel.state.value.saveStatus)
-    }
+            assertEquals(SaveStatus.SAVED, viewModel.state.value.saveStatus)
+        }
 
     @Test
-    fun `typing shows unsaved, and undoing every edit leaves nothing to save`() = runEditorTest {
+    fun `typing shows unsaved, and undoing every edit leaves nothing to save`() = runViewModelTest(::viewModel) {
         open(AREPAS)
 
         type("# Changed\n")
@@ -64,8 +66,8 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `save, opening another note and closing the window all save at once`() = runEditorTest {
-        val effects = collectEffects()
+    fun `save, opening another note and closing the window all save at once`() = runViewModelTest(::viewModel) {
+        val flushed = CompletableDeferred<Unit>()
         open(AREPAS)
 
         type("Saved by the shortcut")
@@ -76,7 +78,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         open(WELCOME)
         val bySwitch = store.texts.getValue(AREPAS)
         type("Saved before closing")
-        viewModel.onIntent(EditorIntent.OnFlushRequest)
+        viewModel.onIntent(EditorIntent.OnFlushRequest(flushed))
         runCurrent()
 
         assertEquals(
@@ -88,11 +90,24 @@ class EditorViewModelTest : EditorViewModelTestBase() {
             listOf(bySave, bySwitch, store.texts.getValue(WELCOME))
         )
 
-        assertEquals(listOf<EditorEffect>(EditorEffect.Flushed), effects)
+        assertEquals(true, flushed.isCompleted)
     }
 
     @Test
-    fun `the editor's own save is not taken for an outside change`() = runEditorTest {
+    fun `a last save that fails unexpectedly still lets the window close`() = runViewModelTest(::viewModel) {
+        val flushed = CompletableDeferred<Unit>()
+        open(AREPAS)
+        type("Typed")
+        store.onRead = { error("a bug") }
+
+        viewModel.onIntent(EditorIntent.OnFlushRequest(flushed))
+        runCurrent()
+
+        assertEquals(true, flushed.isCompleted)
+    }
+
+    @Test
+    fun `the editor's own save is not taken for an outside change`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("Mine")
         viewModel.onIntent(EditorIntent.OnSaveShortcut)
@@ -111,7 +126,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `the folder above the title asks the window to show it in Files`() = runEditorTest {
+    fun `the folder above the title asks the window to show it in Files`() = runViewModelTest(::viewModel) {
         val effects = collectEffects()
         open(AREPAS)
 
@@ -127,7 +142,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `leaving the text saves at once`() = runEditorTest {
+    fun `leaving the text saves at once`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("Saved on focus loss")
 
@@ -141,7 +156,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `a note that cannot be read shows the error until a retry opens it`() = runEditorTest {
+    fun `a note that cannot be read shows the error until a retry opens it`() = runViewModelTest(::viewModel) {
         val missing = RelativePath("Missing.md")
         open(missing)
         val failed = viewModel.state.value.loadError
@@ -162,24 +177,25 @@ class EditorViewModelTest : EditorViewModelTestBase() {
 
     // The code review of 2026-11-22: a note that failed to open kept the text of the note before it, still editable.
     @Test
-    fun `a note that cannot be read leaves no text of the note before it, and nothing to edit`() = runEditorTest {
-        open(AREPAS)
-        store.unreadable += WELCOME
+    fun `a note that cannot be read leaves no text of the note before it, and nothing to edit`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            store.unreadable += WELCOME
 
-        open(WELCOME)
+            open(WELCOME)
 
-        assertEquals(
-            Triple(NotesError.Unreadable(WELCOME.value), "", false),
-            Triple(
-                viewModel.state.value.loadError,
-                viewModel.buffer.text.toString(),
-                viewModel.state.value.isEditable
+            assertEquals(
+                Triple(NotesError.Unreadable(WELCOME.value), "", false),
+                Triple(
+                    viewModel.state.value.loadError,
+                    viewModel.buffer.text.toString(),
+                    viewModel.state.value.isEditable
+                )
             )
-        )
-    }
+        }
 
     @Test
-    fun `a refused save is shown and the next save succeeds`() = runEditorTest {
+    fun `a refused save is shown and the next save succeeds`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         store.refused += AREPAS
 
@@ -206,7 +222,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `a focus request for the open note gives its text the keyboard at once`() = runEditorTest {
+    fun `a focus request for the open note gives its text the keyboard at once`() = runViewModelTest(::viewModel) {
         val effects = collectEffects()
         open(AREPAS)
         viewModel.onIntent(EditorIntent.OnFocusRequest())
@@ -215,25 +231,26 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `a focus request for a note chosen in the quick switcher waits until it has opened`() = runEditorTest {
-        val effects = collectEffects()
-        open(AREPAS)
+    fun `a focus request for a note chosen in the quick switcher waits until it has opened`() =
+        runViewModelTest(::viewModel) {
+            val effects = collectEffects()
+            open(AREPAS)
 
-        viewModel.onIntent(EditorIntent.OnFocusRequest(WELCOME))
-        runCurrent()
-        val beforeOpening = effects.toList()
-        open(WELCOME)
+            viewModel.onIntent(EditorIntent.OnFocusRequest(WELCOME))
+            runCurrent()
+            val beforeOpening = effects.toList()
+            open(WELCOME)
 
-        assertEquals(
-            emptyList<EditorEffect>() to listOf<EditorEffect>(
-                EditorEffect.FocusText
-            ),
-            beforeOpening to effects
-        )
-    }
+            assertEquals(
+                emptyList<EditorEffect>() to listOf<EditorEffect>(
+                    EditorEffect.FocusText
+                ),
+                beforeOpening to effects
+            )
+        }
 
     @Test
-    fun `a focus request is dropped when another note opens instead`() = runEditorTest {
+    fun `a focus request is dropped when another note opens instead`() = runViewModelTest(::viewModel) {
         val effects = collectEffects()
         open(AREPAS)
         viewModel.onIntent(EditorIntent.OnFocusRequest(WELCOME))

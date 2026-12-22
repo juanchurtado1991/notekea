@@ -1,5 +1,6 @@
 package app.notekea.editor.data
 
+import app.notekea.core.data.pngBytes
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.editor.domain.ClipboardReader
@@ -9,9 +10,7 @@ import java.awt.Toolkit
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.UnsupportedFlavorException
 import java.awt.image.BufferedImage
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import javax.imageio.ImageIO
 import kotlin.time.Duration
 
 /**
@@ -68,10 +67,7 @@ class AwtClipboardReader(selectionTimeout: Duration? = null) : ClipboardReader {
                 }
             }
 
-        return ByteArrayOutputStream().use { output ->
-            ImageIO.write(buffered, PNG_FORMAT, output)
-            output.toByteArray()
-        }
+        return buffered.pngBytes()
     }
 
     private fun isAvailable(flavor: DataFlavor): Boolean = try {
@@ -87,8 +83,6 @@ class AwtClipboardReader(selectionTimeout: Duration? = null) : ClipboardReader {
     }
 
     companion object {
-        private const val PNG_FORMAT = "png"
-
         // How long Java's X11 clipboard waits for the owner of a selection, in milliseconds.
         private const val SELECTION_TIMEOUT_PROPERTY = "sun.awt.datatransfer.timeout"
     }

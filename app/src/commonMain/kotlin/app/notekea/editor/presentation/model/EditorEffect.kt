@@ -10,9 +10,6 @@ sealed interface EditorEffect {
     /** The user closed a note that was deleted outside Notekea, so nothing is selected anymore. */
     data object Closed : EditorEffect
 
-    /** Everything pending was saved (or could not be), so the window may close. */
-    data object Flushed : EditorEffect
-
     /** A link to [target] was clicked in [source]; it opens in a background tab when [inBackground]. */
     data class OpenLink(
         val source: RelativePath,

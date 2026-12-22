@@ -7,29 +7,23 @@ import app.notekea.core.notes.domain.RelativePath
  * words.
  */
 sealed interface FormatAction {
-    data class Bold(val placeholder: String) : FormatAction
+    /** Written on lines of its own. */
+    sealed interface Block : FormatAction
 
-    data class Italic(val placeholder: String) : FormatAction
+    /** Written inside its line, in place of the selection. */
+    sealed interface Inline : FormatAction
 
-    data class Strikethrough(val placeholder: String) : FormatAction
+    /** A format written as the same [mark] on both sides (`**`, `*`, `~~`, `==`, `` ` ``). */
+    data class Wrap(
+        val mark: String,
+        val placeholder: String
+    ) : Inline
 
-    data class Highlight(val placeholder: String) : FormatAction
-
-    data class InlineCode(val placeholder: String) : FormatAction
-
-    /** A heading of [level] 1 (large) to 6 (small). */
-    data class Heading(
-        val level: Int,
+    /** A way to start the selected lines: a heading, a list or a quote. */
+    data class Line(
+        val style: LineStyle,
         val placeholder: String
     ) : FormatAction
-
-    data class BulletList(val placeholder: String) : FormatAction
-
-    data class NumberedList(val placeholder: String) : FormatAction
-
-    data class Checklist(val placeholder: String) : FormatAction
-
-    data class Quote(val placeholder: String) : FormatAction
 
     /** An Obsidian callout of [type] (as written after `[!`), closed when [isFolded]. */
     data class Callout(
@@ -37,19 +31,19 @@ sealed interface FormatAction {
         val title: String,
         val placeholder: String,
         val isFolded: Boolean
-    ) : FormatAction
+    ) : Block
 
     /** A table with a header of [columnNames] and [rows] rows of [cellText], the first header selected to type over. */
     data class Table(
         val columnNames: List<String>,
         val rows: Int,
         val cellText: String
-    ) : FormatAction
+    ) : Block
 
-    data object Divider : FormatAction
+    data object Divider : Block
 
     /** An embedded file, [markdown] written as is on a line of its own, in place of the selection. */
-    data class Embed(val markdown: String) : FormatAction
+    data class Embed(val markdown: String) : Block
 
     /**
      * A link to the note at [path] from [source]: `[[target]]`, with [target] its name (or path when the name is not
@@ -59,11 +53,11 @@ sealed interface FormatAction {
         val target: String,
         val path: RelativePath,
         val source: RelativePath?
-    ) : FormatAction
+    ) : Inline
 
     /** A web link, [markdown] as its dialog wrote it, in place of the selection. */
-    data class WebLink(val markdown: String) : FormatAction
+    data class WebLink(val markdown: String) : Inline
 
     /** A `#tag` named [name], in place of the selection. */
-    data class Tag(val name: String) : FormatAction
+    data class Tag(val name: String) : Inline
 }

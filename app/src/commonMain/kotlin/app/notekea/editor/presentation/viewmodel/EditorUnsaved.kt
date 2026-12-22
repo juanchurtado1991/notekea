@@ -4,6 +4,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
+import app.notekea.editor.presentation.model.EditorConflict
 import app.notekea.editor.presentation.model.EditorEffect
 
 /**
@@ -54,7 +55,7 @@ internal class EditorUnsaved(
         val draft = drafts.remove(path) ?: return null
 
         if (draft.basedOn != onDisk) {
-            host.reduce { it.copy(hasConflict = true) }
+            host.reduce { it.copy(conflict = EditorConflict(onDisk)) }
         }
 
         return draft.body

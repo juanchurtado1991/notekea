@@ -4,8 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
-import app.notekea.core.domain.lineEndAt
-import app.notekea.core.domain.lineStartAt
+import app.notekea.core.domain.lineAt
 
 /** Tells [onTyped] the line each key writes in, by its start, or null when the key ends it. */
 internal class TypedLine(
@@ -21,15 +20,6 @@ internal class TypedLine(
             NEW_LINE_CHAR in text.substring(range.min, range.max)
         }
 
-        if (isBroken || !selection.collapsed) return onTyped(null)
-        val start = text.lineStartAt(selection.end)
-        val end = text.lineEndAt(selection.end)
-
-        onTyped(
-            IndexedValue(
-                start,
-                text.substring(start, end)
-            )
-        )
+        onTyped(if (isBroken || !selection.collapsed) null else text.lineAt(selection.end))
     }
 }

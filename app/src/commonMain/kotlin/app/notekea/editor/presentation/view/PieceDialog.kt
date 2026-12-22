@@ -3,12 +3,9 @@ package app.notekea.editor.presentation.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,8 +23,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.WebAddress
@@ -35,8 +30,10 @@ import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaDialogButtons
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaFieldLabel
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledTextField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -294,11 +291,7 @@ private fun LanguageField(language: String, onChange: (String) -> Unit, modifier
     val choices = if (isOffered) offered else listOf(language to language) + offered
 
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        NotekeaFieldLabel(label)
 
         NotekeaPopUpButton(
             current.ifEmpty { plain },
@@ -331,30 +324,23 @@ private fun PieceField(
         Modifier
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        NotekeaTextField(
-            value,
-            onChange,
-            modifier
-                .fillMaxWidth()
-                .then(other = height)
-                .semantics { contentDescription = label },
-            singleLine = !isCode,
-            errorText = error,
-            isCode = isCode,
-            onSubmit = onSubmit
-        )
-    }
+    NotekeaLabeledTextField(
+        label,
+        value,
+        onChange,
+        modifier.then(other = height),
+        errorText = error,
+        isCode = isCode,
+        onSubmit = onSubmit
+    )
 }
 
 @Composable
-private fun PieceButtons(onSave: () -> Unit, onClose: () -> Unit, onRemoveLink: (() -> Unit)?) {
+private fun PieceButtons(
+    onSave: () -> Unit,
+    onClose: () -> Unit,
+    onRemoveLink: (() -> Unit)?
+) {
     Row(
         Modifier.fillMaxWidth(),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS)
@@ -367,15 +353,19 @@ private fun PieceButtons(onSave: () -> Unit, onClose: () -> Unit, onRemoveLink: 
             )
         }
 
-        Spacer(Modifier.weight(1f))
-
-        NotekeaButton(
-            stringResource(Res.string.piece_cancel),
-            onClose,
-            style = NotekeaButtonStyle.SECONDARY
+        NotekeaDialogButtons(
+            listOf(
+                {
+                    NotekeaButton(
+                        stringResource(Res.string.piece_cancel),
+                        onClose,
+                        style = NotekeaButtonStyle.SECONDARY
+                    )
+                },
+                { NotekeaButton(stringResource(Res.string.piece_save), onSave) }
+            ),
+            Modifier.weight(1f)
         )
-
-        NotekeaButton(stringResource(Res.string.piece_save), onSave)
     }
 }
 

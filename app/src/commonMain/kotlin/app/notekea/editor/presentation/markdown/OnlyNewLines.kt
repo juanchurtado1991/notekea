@@ -4,8 +4,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Keeps the edited text to `\n` breaks: text that reaches the field by itself (its own Paste menu, Shift+Insert) loses
@@ -16,16 +14,9 @@ internal object OnlyNewLines : InputTransformation {
     private const val CARRIAGE_RETURN = '\r'
 
     override fun TextFieldBuffer.transformInput() {
-        var start = length
-        var end = 0
+        val changed = changedRange() ?: return
 
-        for (change in 0 until changes.changeCount) {
-            val range = changes.getRange(change)
-            start = min(start, range.min)
-            end = max(end, range.max)
-        }
-
-        for (index in minOf(end, length - 1) - 1 downTo start) {
+        for (index in minOf(changed.max, length - 1) - 1 downTo changed.min) {
             val isCrLf = charAt(index = index) == CARRIAGE_RETURN &&
                 charAt(index = index + 1) == NEW_LINE_CHAR
 

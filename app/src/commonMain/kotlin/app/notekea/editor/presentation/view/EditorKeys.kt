@@ -4,7 +4,6 @@ import androidx.compose.foundation.text.input.delete
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
@@ -97,11 +96,7 @@ internal class EditorKeys(
         val isEnter = event.type == KeyEventType.KeyDown &&
             (event.key == Key.Enter || event.key == Key.NumPadEnter)
 
-        val isAlone =
-            !event.isShiftPressed &&
-                !event.isCtrlPressed &&
-                !event.isAltPressed &&
-                !event.isMetaPressed
+        val isAlone = !event.isShiftPressed && !event.hasCommandKey
 
         val completion = if (isEnter && isAlone) page.lineCompletion() else null
         return completion?.let { EditorIntent.OnLineComplete }
@@ -109,11 +104,7 @@ internal class EditorKeys(
 
     /** Enter, Tab, Shift+Tab or Backspace where they edit a list; null where the key types as usual. */
     private fun listKey(event: KeyEvent): EditorIntent? {
-        val isIgnored =
-            event.type != KeyEventType.KeyDown ||
-                event.isCtrlPressed ||
-                event.isMetaPressed ||
-                event.isAltPressed
+        val isIgnored = event.type != KeyEventType.KeyDown || event.hasCommandKey
 
         if (isIgnored) return null
 
@@ -126,14 +117,9 @@ internal class EditorKeys(
 
         val selection = page.buffer.selection
 
-        val edit = listEditing.edit(
-            page.buffer.text.toString(),
-            selection.start,
-            selection.end,
-            action
-        )
-
-        return edit?.let { EditorIntent.OnListKey(action) }
+        return listEditing
+            .edit(page.buffer.text.toString(), selection.start, selection.end, action)
+            ?.let { EditorIntent.OnListKey(it) }
     }
 
     /** Select all, and the keys that move the cursor out of the shown blocks; Shift selects up to there. */
@@ -171,10 +157,7 @@ internal class EditorKeys(
 
         val after = (shown.max + 1).takeIf { it <= length }
 
-        val isPlain =
-            !event.isCtrlPressed &&
-                !event.isAltPressed &&
-                !event.isMetaPressed
+        val isPlain = !event.hasCommandKey
 
         val key = event.key
 
@@ -220,10 +203,7 @@ internal class EditorKeys(
         val shown = page.mode.range
         val place = page.shown.toShown(selection.end)
 
-        val isPlain =
-            !event.isCtrlPressed &&
-                !event.isAltPressed &&
-                !event.isMetaPressed
+        val isPlain = !event.hasCommandKey
 
         val start = when {
             !selection.collapsed || !isPlain -> null

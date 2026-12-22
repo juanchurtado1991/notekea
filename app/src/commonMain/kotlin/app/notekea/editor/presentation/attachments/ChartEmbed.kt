@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
@@ -55,15 +56,13 @@ internal fun ChartEmbed(
             style = MaterialTheme.typography.labelLarge
         )
 
-        Text(
+        NotekeaMutedText(
             stringResource(Res.string.attachment_tab_hint),
             Modifier.padding(
                 NotekeaDimensions.SpacingM,
                 end = NotekeaDimensions.SpacingM,
                 bottom = NotekeaDimensions.SpacingS
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant
+            )
         )
     }
 }

@@ -1,9 +1,11 @@
 package app.notekea.editor.presentation.view
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -11,12 +13,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.TestTags
+import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.presentation.platform.LocalPlatformConventions
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.presentation.model.PieceDraft
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The dialog of a code block, a query, a link or a video's title. */
 @OptIn(ExperimentalTestApi::class)
@@ -132,21 +138,39 @@ class PieceDialogTest {
         )
     }
 
-    private fun ComposeUiTest.show(content: PieceContent, range: IntRange? = null) = setContent {
-        NotekeaTheme(false) {
-            PieceDialog(
-                PieceDraft(content, range),
-                { saved += it },
-                { picked += it },
-                {
-                    removed++
-                },
-                {}
-            )
+    // The redundancy review of 2026-12-21: the buttons were laid out by hand, Cancel first on Windows too.
+    @Test
+    fun `Windows shows Save before Cancel`() = runComposeUiTest {
+        show(PieceContent.Code("kotlin", "val a = 1"), buttonOrder = DialogButtonOrder.PRIMARY_THEN_CANCEL)
+        val save = onNodeWithText(SAVE).getUnclippedBoundsInRoot()
+        val cancel = onNodeWithText(CANCEL).getUnclippedBoundsInRoot()
+        assertTrue(save.left < cancel.left)
+    }
+
+    private fun ComposeUiTest.show(
+        content: PieceContent,
+        range: IntRange? = null,
+        buttonOrder: DialogButtonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY
+    ) = setContent {
+        val conventions = PreviewPlatformConventions.linux.copy(dialogButtonOrder = buttonOrder)
+
+        CompositionLocalProvider(LocalPlatformConventions provides conventions) {
+            NotekeaTheme(false) {
+                PieceDialog(
+                    PieceDraft(content, range),
+                    { saved += it },
+                    { picked += it },
+                    {
+                        removed++
+                    },
+                    {}
+                )
+            }
         }
     }
 
     private companion object {
+        const val CANCEL = "Cancel"
         const val MISSING = "Write a web address, such as https://example.com."
         const val REMOVE = "Remove link"
         const val SAVE = "Save"

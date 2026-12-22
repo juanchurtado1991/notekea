@@ -2,6 +2,8 @@ package app.notekea.editor.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteFileOperations
@@ -20,9 +22,11 @@ class AttachFileUseCase(
     private val attachmentStore: AttachmentStore,
     private val vaultSettingsReader: VaultSettingsReader,
     private val noteFileOperations: NoteFileOperations,
-    private val localTimeFormatter: LocalTimeFormatter,
+    private val localCalendar: LocalCalendar,
     private val clock: Clock
 ) {
+    private val momentFormat = MomentFormat()
+
     suspend operator fun invoke(
         vaultPath: String,
         note: RelativePath,
@@ -94,19 +98,19 @@ class AttachFileUseCase(
     private fun linkable(name: String): String = name
         .replace(oldChar = '[', newChar = '(')
         .replace(oldChar = ']', newChar = ')')
-        .replace(regex = LINK_BREAKERS, replacement = " ")
+        .replace(regex = MarkdownPatterns.LINK_BREAKERS, replacement = " ")
         .replace(SPACES, " ")
         .trim()
 
     /** A pasted screenshot or image, named as Obsidian names it. */
-    fun pastedImage(bytes: ByteArray): AttachmentSource = AttachmentSource.Content(
-        PASTED_IMAGE_PREFIX + localTimeFormatter.compact(clock.now()) + PNG_EXTENSION,
-        bytes
-    )
+    fun pastedImage(bytes: ByteArray): AttachmentSource {
+        val time = momentFormat.format(localCalendar.momentOf(clock.now()), COMPACT_TIME)
+        return AttachmentSource.Content(PASTED_IMAGE_PREFIX + time + PNG_EXTENSION, bytes)
+    }
 
     companion object {
+        private const val COMPACT_TIME = "YYYYMMDDHHmmss"
         private const val EXTENSION_MARK = "."
-        private val LINK_BREAKERS = MarkdownPatterns.LINK_BREAKERS
         private const val PASTED_IMAGE_PREFIX = "Pasted image "
         private const val PNG_EXTENSION = ".png"
         private val SPACES = Regex(" {2,}")

@@ -1,6 +1,7 @@
 package app.notekea.editor.presentation.markdown
 
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.domain.forEachLine
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -19,11 +20,8 @@ class MarkdownHighlighter {
         val lineMarks = mutableListOf<LineMark>()
         val fences = FenceTracker()
         var isInQuote = false
-        var lineStart = 0
 
-        while (lineStart <= text.length) {
-            val newline = text.indexOf(NEW_LINE_CHAR, lineStart)
-            val lineEnd = if (newline < 0) text.length else newline
+        text.forEachLine { lineStart, lineEnd ->
             val line = text.substring(lineStart, lineEnd)
             val isCode = fences.read(line)
 
@@ -52,9 +50,6 @@ class MarkdownHighlighter {
                     elements += it.elements
                 }
             }
-
-            if (newline < 0) break
-            lineStart = newline + 1
         }
 
         return MarkdownReading(
@@ -101,17 +96,12 @@ class MarkdownHighlighter {
         val blocks = mutableListOf<IntRange>()
         val fences = FenceTracker()
         var blockStart = 0
-        var lineStart = 0
 
-        while (lineStart <= text.length) {
-            val newline = text.indexOf(NEW_LINE_CHAR, lineStart)
-            val lineEnd = if (newline < 0) text.length else newline
+        text.forEachLine { lineStart, lineEnd ->
             val wasOpen = fences.isOpen
             fences.read(text, lineStart, lineEnd)
             if (wasOpen && !fences.isOpen) blocks += blockStart until lineEnd
             if (!wasOpen && fences.isOpen) blockStart = lineStart
-            if (newline < 0) break
-            lineStart = newline + 1
         }
 
         if (fences.isOpen) blocks += blockStart until text.length

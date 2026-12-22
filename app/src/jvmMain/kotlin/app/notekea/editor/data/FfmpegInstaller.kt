@@ -1,5 +1,6 @@
 package app.notekea.editor.data
 
+import app.notekea.core.platform.data.Sha256
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -16,7 +17,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 /**
@@ -71,7 +71,7 @@ internal class FfmpegInstaller(
     private suspend fun download(tool: FfmpegTool, onDownload: suspend (Float) -> Unit): Path? {
         Files.createDirectories(folder)
         val jar = folder.resolve("${tool.jarName}$PART")
-        val digest = MessageDigest.getInstance(SHA_256)
+        val digest = Sha256.digest()
         var received = 0L
         var shownPercent = -1L
 
@@ -100,7 +100,7 @@ internal class FfmpegInstaller(
             }
         }
 
-        val sha = digest.digest().joinToString("") { "%02x".format(it) }
+        val sha = Sha256.hexOf(digest.digest())
         val isWhole = received == tool.size && sha == tool.sha256
         if (isWhole) return jar
 
@@ -148,7 +148,6 @@ internal class FfmpegInstaller(
         private const val LOG_TAG = "FfmpegInstaller"
         private const val DONE = "installed"
         private const val PART = ".part"
-        private const val SHA_256 = "SHA-256"
         private const val JAR_ROOT = "org/bytedeco/ffmpeg"
         private const val JNI = "jni"
         private const val BUFFER_BYTES = 64 * 1024

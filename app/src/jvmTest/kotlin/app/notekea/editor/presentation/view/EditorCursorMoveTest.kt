@@ -9,6 +9,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -18,7 +19,7 @@ import kotlin.test.assertEquals
 
 /** The page while the cursor goes from block to block: nothing jumps, and nothing comes a frame late. */
 class EditorCursorMoveTest {
-    private var frame = 0L
+    private val clock = SceneClock(12)
 
     // The list followed the text field's key, so the page jumped with the cursor.
     @Test
@@ -37,7 +38,7 @@ class EditorCursorMoveTest {
                     Offset(0f, 1f)
                 )
 
-                settle(scene)
+                clock.settle(scene)
             }
 
             val before = pixels(scene)
@@ -72,7 +73,7 @@ class EditorCursorMoveTest {
                     .filter { (_, to) ->
                         buffer.edit { selection = TextRange(to) }
                         val first = pixels(scene)
-                        settle(scene)
+                        clock.settle(scene)
                         different(painted = first to pixels(scene)) > 0
                     }.map { (move, _) -> "$block: $move" }
             }
@@ -83,17 +84,11 @@ class EditorCursorMoveTest {
 
     private fun go(scene: ImageComposeScene, buffer: TextFieldState, to: Int) {
         buffer.edit { selection = TextRange(to) }
-        settle(scene)
-    }
-
-    private fun settle(scene: ImageComposeScene) = repeat(FRAMES) {
-        frame += FRAME_NANOS
-        scene.render(frame)
+        clock.settle(scene)
     }
 
     private fun pixels(scene: ImageComposeScene): IntArray {
-        frame += FRAME_NANOS
-        val image = scene.render(frame).toComposeImageBitmap()
+        val image = clock.render(scene).toComposeImageBitmap()
         return IntArray(size = image.width * image.height).also { image.readPixels(it) }
     }
 
@@ -117,7 +112,7 @@ class EditorCursorMoveTest {
                     )
                 }
             }.use { scene ->
-                settle(scene)
+                clock.settle(scene)
                 result = Result.success(actions(scene, buffer))
             }
         }
@@ -126,8 +121,6 @@ class EditorCursorMoveTest {
     }
 
     private companion object {
-        const val FRAMES = 12
-        const val FRAME_NANOS = 16_000_000L
         const val HEIGHT = 500
         const val LINES = 12
         const val SCROLLS = 3

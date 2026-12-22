@@ -1,6 +1,5 @@
 package app.notekea.editor.domain
 
-import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.delay
@@ -9,15 +8,11 @@ import kotlinx.coroutines.flow.flow
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Watches the note open in the editor and reports when its file changes or disappears, checking size and date every
- * [POLL_INTERVAL] and reading the text only when they change. The first report is the first change after collection
- * starts.
+ * Tells when the file of the note open in the editor changes, disappears or comes back, checking size and date every
+ * [POLL_INTERVAL]; what it holds now is for the editor to read. The first change counts from when collection starts.
  */
-class ObserveNoteOnDiskUseCase(
-    private val noteScanner: NoteScanner,
-    private val noteContentStore: NoteContentStore
-) {
-    operator fun invoke(vaultPath: String, path: RelativePath): Flow<NoteDiskChange> = flow {
+class ObserveNoteOnDiskUseCase(private val noteScanner: NoteScanner) {
+    operator fun invoke(vaultPath: String, path: RelativePath): Flow<Unit> = flow {
         var known = noteScanner.stat(vaultPath, path)
 
         while (true) {
@@ -27,16 +22,7 @@ class ObserveNoteOnDiskUseCase(
 
             if (current == known) continue
             known = current
-
-            if (current == null) {
-                emit(NoteDiskChange.Deleted)
-            } else {
-                noteContentStore
-                    .read(
-                        vaultPath,
-                        path
-                    )?.let { emit(NoteDiskChange.Changed(it)) }
-            }
+            emit(Unit)
         }
     }
 

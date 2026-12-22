@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownBlocks
@@ -118,13 +119,7 @@ internal class BlockReader(
     // The line that ends right before [start].
     private fun lineBefore(start: Int): String {
         val end = (start - 1).coerceAtLeast(0)
-
-        val lineStart = text.lastIndexOf(
-            char = '\n',
-            startIndex = end - 1
-        ) + 1
-
-        return text.substring(lineStart, end)
+        return text.substring(text.lineStartAt(end), end)
     }
 
     // Read on every key: only a line with the card's mark is copied to be read.

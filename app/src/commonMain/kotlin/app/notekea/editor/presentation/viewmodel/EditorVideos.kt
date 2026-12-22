@@ -1,5 +1,6 @@
 package app.notekea.editor.presentation.viewmodel
 
+import app.notekea.core.domain.files.FileLimits
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.editor.domain.AttachmentSource
@@ -7,7 +8,6 @@ import app.notekea.editor.domain.CompressStep
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.domain.PieceText
-import app.notekea.editor.domain.VideoLimits
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.model.VideoCompression
 import kotlinx.coroutines.Job
@@ -125,7 +125,7 @@ internal class EditorVideos(
 
         val isOver = isVideo && tools.videoCompressor.isOverLimit(
             source.absolutePath,
-            VideoLimits.MAX_BYTES
+            FileLimits.MAX_SYNCED_BYTES
         )
 
         if (!isOver) return source
@@ -151,7 +151,7 @@ internal class EditorVideos(
             compression = launch {
                 tools
                     .videoCompressor
-                    .compress(source = source.absolutePath, maxBytes = VideoLimits.MAX_BYTES)
+                    .compress(source = source.absolutePath, maxBytes = FileLimits.MAX_SYNCED_BYTES)
                     .collect { step -> small = onCompressStep(step) ?: small }
             }
         }

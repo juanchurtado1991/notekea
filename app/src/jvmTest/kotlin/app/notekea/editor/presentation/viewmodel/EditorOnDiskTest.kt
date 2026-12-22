@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.notekea.cards.domain.CardFormat
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.NioNoteFileAttributes
@@ -24,7 +25,6 @@ import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
-import app.notekea.editor.data.JvmLocalTimeFormatter
 import app.notekea.editor.data.OkioNoteTimesReader
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeAttachmentPicker
@@ -253,7 +253,7 @@ class EditorOnDiskTest {
                     FileSystem.SYSTEM,
                     dispatchers
                 ),
-                JvmLocalTimeFormatter(),
+                JvmLocalCalendar(),
                 Clock.System
             ),
             FakeFileOpener(),
@@ -281,10 +281,7 @@ class EditorOnDiskTest {
             vault.toString(),
             store,
             SaveNoteUseCase(store),
-            ObserveNoteOnDiskUseCase(
-                scanner,
-                store
-            ),
+            ObserveNoteOnDiskUseCase(scanner),
             renameAndUpdateLinks(
                 store,
                 scanner,

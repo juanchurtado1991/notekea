@@ -29,7 +29,7 @@ import app.notekea.editor.presentation.view.EditorContent
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.CompletableDeferred
 
 private const val FOCUS_FRAMES = 5
 private const val PREVIEW_HEIGHT_DP = 420
@@ -57,8 +57,6 @@ fun EditorScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    val flushed = remember(viewModel) { Channel<Unit>(Channel.CONFLATED) }
-
     val textFocusRequester = remember { FocusRequester() }
 
     val onIntent: (EditorIntent) -> Unit = remember(viewModel) {
@@ -77,21 +75,24 @@ fun EditorScreen(
 
     EditorEffects(
         viewModel,
-        flushed,
         textFocusRequester,
         callbacks,
         { revealHeading(it) }
     )
 
     DisposableEffect(viewModel) {
-        onDispose { viewModel.onIntent(EditorIntent.OnFlushRequest) }
+        onDispose { viewModel.onIntent(EditorIntent.OnFlushRequest()) }
     }
 
     if (isActive) {
         EditorShortcuts(platformConventions, onIntent)
     }
 
-    FlushBeforeWindowClose(viewModel, flushed)
+    BeforeWindowClose {
+        val flushed = CompletableDeferred<Unit>()
+        viewModel.onIntent(EditorIntent.OnFlushRequest(flushed))
+        flushed.await()
+    }
 
     EditorContent(
         state,
@@ -110,23 +111,9 @@ fun EditorScreen(
     )
 }
 
-/** Saves the note before the window closes, waiting for that save ([flushed]) rather than an earlier one. */
-@Composable
-private fun FlushBeforeWindowClose(viewModel: EditorViewModel, flushed: Channel<Unit>) {
-    BeforeWindowClose {
-        while (flushed.tryReceive().isSuccess) {
-            // A flush from an earlier save is not this one: wait for the save asked for now.
-        }
-
-        viewModel.onIntent(EditorIntent.OnFlushRequest)
-        flushed.receive()
-    }
-}
-
 @Composable
 private fun EditorEffects(
     viewModel: EditorViewModel,
-    flushed: Channel<Unit>,
     textFocusRequester: FocusRequester,
     callbacks: EditorCallbacks,
     onRevealHeading: (OutlineHeading) -> Unit
@@ -138,7 +125,6 @@ private fun EditorEffects(
         viewModel.effects.collect { effect ->
             when (effect) {
                 EditorEffect.Closed -> current.onClosed()
-                EditorEffect.Flushed -> flushed.trySend(Unit)
                 is EditorEffect.OpenLink -> current.onOpenLink(effect)
                 is EditorEffect.OpenFile -> current.onOpenFile(effect.path)
                 is EditorEffect.Renamed -> current.onRenamed(effect)

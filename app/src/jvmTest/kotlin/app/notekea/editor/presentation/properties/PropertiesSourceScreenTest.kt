@@ -7,23 +7,23 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.view.EditorContent
+import java.awt.event.KeyEvent as AwtKeyEvent
 import javax.swing.JPanel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import java.awt.event.KeyEvent as AwtKeyEvent
 
 /** The properties' source, rendered headless: typing sends each change, and clicking the note's text commits it. */
 class PropertiesSourceScreenTest {
@@ -77,12 +77,7 @@ class PropertiesSourceScreenTest {
         }
     }
 
-    private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(PointerEventType.Move, position)
-        scene.sendPointerEvent(PointerEventType.Press, position)
-        scene.sendPointerEvent(PointerEventType.Release, position)
-        clock.settle(scene)
-    }
+    private fun click(scene: ImageComposeScene, position: Offset) = scene.click(position) { clock.settle(scene) }
 
     @OptIn(InternalComposeUiApi::class)
     private fun type(scene: ImageComposeScene, text: String) {

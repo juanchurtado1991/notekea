@@ -1,10 +1,10 @@
 package app.notekea.editor.data
 
+import app.notekea.core.data.pngBytes
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.editor.domain.ClipboardReader
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 
 /**
@@ -52,20 +52,12 @@ class WaylandClipboardReader(
     }
 
     /** The image in [bytes] encoded as PNG, or null when Java cannot read its format. */
-    private fun png(bytes: ByteArray): ByteArray? {
-        val image = ImageIO.read(ByteArrayInputStream(bytes)) ?: return null
-
-        return ByteArrayOutputStream().use { output ->
-            ImageIO.write(image, PNG_FORMAT, output)
-            output.toByteArray()
-        }
-    }
+    private fun png(bytes: ByteArray): ByteArray? = ImageIO.read(ByteArrayInputStream(bytes))?.pngBytes()
 
     companion object {
         /** The environment variable a Wayland session sets, naming its display. */
         const val WAYLAND_DISPLAY = "WAYLAND_DISPLAY"
         private const val IMAGE_TYPE_PREFIX = "image/"
-        private const val PNG_FORMAT = "png"
         private const val PNG_TYPE = "image/png"
         private const val TOOL = "wl-clipboard"
         private val LIST_TYPES = listOf("wl-paste", "--list-types")

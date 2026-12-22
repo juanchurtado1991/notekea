@@ -15,11 +15,9 @@ data class AttachmentView(
     val kind: AttachmentKind,
     val path: RelativePath?,
     val image: ImageBitmap? = null,
-    val isUnreadable: Boolean = false,
     val noteText: String? = null,
     val nested: List<AttachmentView> = emptyList(),
     val problem: EmbedProblem? = null,
-    val location: String? = null,
     val youTubeId: String? = null
 ) {
     /** Shown as a picture: an image that was found, read and decoded. */

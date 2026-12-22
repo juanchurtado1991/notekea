@@ -1,11 +1,11 @@
 package app.notekea.editor.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.presentation.FeedIntent
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.LineCompletion
-import app.notekea.editor.domain.ListAction
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.domain.TableAction
 import app.notekea.editor.presentation.reading.ReadLink
@@ -41,8 +41,8 @@ sealed interface EditorIntent {
     /** Another pane is about to open this note: [done] completes once this editor has saved what it holds. */
     data class OnHandOver(val done: CompletableDeferred<Unit>) : Note
 
-    /** Save now and report [EditorEffect.Flushed], before the window closes. */
-    data object OnFlushRequest :
+    /** The window or the pane closes: [done] completes once everything pending is saved, or kept if it could not be. */
+    data class OnFlushRequest(val done: CompletableDeferred<Unit> = CompletableDeferred()) :
         Note,
         FeedIntent
 
@@ -124,8 +124,8 @@ sealed interface EditorIntent {
     /** Open [path], saving the current note first; null closes the editor. */
     data class OnOpen(val path: RelativePath?) : Note
 
-    /** Enter, Tab, Shift+Tab or Backspace in a list item or a quote. */
-    data class OnListKey(val action: ListAction) : Edit
+    /** Enter, Tab, Shift+Tab or Backspace in a list item or a quote: [edit] replaces what the key would have typed. */
+    data class OnListKey(val edit: TextEdit) : Edit
 
     /** A table change from the cursor's cell: its bar, its menu, or a key that needs a new row. */
     data class OnTableEdit(val action: TableAction) : Edit

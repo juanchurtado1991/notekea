@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.clickDescription
 import app.notekea.core.presentation.clickText
@@ -23,7 +24,7 @@ import kotlin.test.assertEquals
  * do not fit open from More, where they still work.
  */
 class EditorToolbarFitScreenTest {
-    private var frame = 0L
+    private val clock = SceneClock(frameNanos = SceneClock.MENU_FRAME_NANOS)
 
     @Test
     fun `a narrow toolbar moves the links, lists and template into More, where they still work`() {
@@ -44,10 +45,10 @@ class EditorToolbarFitScreenTest {
                     }
                 }
             }.use { scene ->
-                settle(scene)
+                clock.settle(scene)
                 buttons = scene.descriptions()
-                scene.clickDescription(MORE) { settle(scene) }
-                scene.clickText(TEMPLATE) { settle(scene) }
+                scene.clickDescription(MORE) { clock.settle(scene) }
+                scene.clickText(TEMPLATE) { clock.settle(scene) }
             }
         }
 
@@ -57,19 +58,10 @@ class EditorToolbarFitScreenTest {
         )
     }
 
-    private fun settle(scene: ImageComposeScene) {
-        repeat(SETTLE_FRAMES) {
-            frame += FRAME_NANOS
-            scene.render(frame)
-        }
-    }
-
     companion object {
-        private const val FRAME_NANOS = 160_000_000L
         private const val HEIGHT = 600
         private const val LINK = "Link to a note"
         private const val MORE = "More"
-        private const val SETTLE_FRAMES = 4
         private const val TEMPLATE = "Insert template"
         private const val TOOLBAR_WIDTH_DP = 300
         private const val WIDTH = 700

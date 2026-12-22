@@ -1,8 +1,7 @@
 package app.notekea.editor.presentation.viewmodel
 
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
-import androidx.lifecycle.viewModelScope
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
@@ -13,11 +12,7 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PickerPurpose
 import app.notekea.editor.presentation.toolbar.FormatActions
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,9 +27,7 @@ class EditorPiecesTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        fixture.store.texts[NOTE] = BODY
-        fixture.scanner.addNote(file(NOTE.value))
-        fixture.operations.existing += NOTE
+        fixture.putOnDisk(NOTE, BODY)
     }
 
     @Test
@@ -219,7 +212,7 @@ class EditorPiecesTest : ViewModelTestBase() {
     @Test
     fun `what the toolbar inserts with a card selected goes on a line under it`() = runPieceTest {
         select(rangeOf(FILE))
-        send(EditorIntent.OnFormat(FormatAction.Bold("bold")))
+        send(EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold")))
 
         assertEquals(
             BODY.replace(FILE, "$FILE\n**bold**"),
@@ -316,23 +309,11 @@ class EditorPiecesTest : ViewModelTestBase() {
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
-    private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent)
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
+    private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent, SETTLE_MILLIS)
 
-    private fun runPieceTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            send(EditorIntent.OnOpen(NOTE))
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
+    private fun runPieceTest(body: suspend TestScope.() -> Unit) = runViewModelTest(::viewModel) {
+        send(EditorIntent.OnOpen(NOTE))
+        body()
     }
 
     private companion object {
