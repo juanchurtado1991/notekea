@@ -40,12 +40,18 @@ class ProposalNotInNotesTest {
         written: String,
         text: String = AREPAS,
         held: String = "all"
+    ): AgentStep = endOf({ written }, text, held)
+
+    private suspend fun endOf(
+        draft: () -> String,
+        text: String = AREPAS,
+        held: String = "all"
     ): AgentStep {
         store.texts[recipes] = text
 
         engine.reply = { messages ->
             val isQuestion = messages.first().text.startsWith("Say how much")
-            if (isQuestion) "{\"holds\": \"$held\"}" else written
+            if (isQuestion) "{\"holds\": \"$held\"}" else draft()
         }
 
         val frogs = PlannedStep(
@@ -110,6 +116,17 @@ class ProposalNotInNotesTest {
             AgentStep.Finished("", isWebOffered = true),
             end
         )
+    }
+
+    @Test
+    fun `a note written again only to say the notes hold nothing is no card either`() = runTest {
+        val drafts = ArrayDeque(listOf("# Ranas\n\nLive 87 years ([[Ranas del Amazonas]]).", AnswerPrompt.NOT_FOUND))
+
+        assertEquals(
+            AgentStep.Finished("", isWebOffered = true),
+            endOf(drafts::removeFirst)
+        )
+        assertEquals(0, drafts.size)
     }
 
     private companion object {
