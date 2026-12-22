@@ -1,12 +1,15 @@
 package app.notekea.sync.presentation
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.DialogButtonOrder
+import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.presentation.platform.LocalPlatformConventions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,17 +35,20 @@ class ConflictDialogButtonsTest {
 
         runComposeUiTest {
             setContent {
-                NotekeaTheme(false) {
-                    ConflictDialog(
-                        ConflictReview(
-                            RelativePath("Plan.md"),
-                            "Monday",
-                            "Friday"
-                        ),
-                        buttonOrder,
-                        {},
-                        {}
-                    )
+                val conventions = PreviewPlatformConventions.linux.copy(dialogButtonOrder = buttonOrder)
+
+                CompositionLocalProvider(LocalPlatformConventions provides conventions) {
+                    NotekeaTheme(false) {
+                        ConflictDialog(
+                            ConflictReview(
+                                RelativePath("Plan.md"),
+                                "Monday",
+                                "Friday"
+                            ),
+                            {},
+                            {}
+                        )
+                    }
                 }
             }
 

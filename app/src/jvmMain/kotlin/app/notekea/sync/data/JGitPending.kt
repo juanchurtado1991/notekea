@@ -9,8 +9,6 @@ import org.eclipse.jgit.treewalk.EmptyTreeIterator
 
 /** The files changed here and not on the remote: uncommitted ones, and those of the commits not pushed yet. */
 internal object JGitPending {
-    const val REMOTE_PREFIX = "refs/remotes/origin/"
-
     fun of(git: Git): Int = namesOf(git).size
 
     /** Their paths in the vault; [branch] is the one whose commits count, which a rebase cut short leaves. */
@@ -38,7 +36,7 @@ internal object JGitPending {
             ?: repository.resolve(Constants.HEAD)
             ?: return emptySet()
 
-        val remote = repository.resolve("$REMOTE_PREFIX$branch")
+        val remote = repository.resolve("${JGitBranches.REMOTE_REFS}$branch")
 
         val base = remote?.let {
             RevWalk(repository).use { walk ->

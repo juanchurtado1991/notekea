@@ -6,14 +6,12 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.ConflictChoice
 import app.notekea.sync.domain.ConflictCopies
 import app.notekea.sync.domain.GitRepository
-import app.notekea.sync.domain.PullResult
 import app.notekea.sync.domain.RepairChoice
 import app.notekea.sync.domain.SyncError
 import app.notekea.sync.domain.UnfinishedSync
 import kotlinx.coroutines.withContext
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
-import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.transport.CredentialsProvider
 import org.eclipse.jgit.transport.RefSpec
 import org.eclipse.jgit.transport.RemoteRefUpdate
@@ -35,35 +33,33 @@ class JGitRepository(
         vaultPath: String,
         remoteUrl: String,
         token: String?
-    ): Outcome<PullResult, SyncError> = git(vaultPath, true) { git ->
+    ): Outcome<Unit, SyncError> = git(vaultPath, true) { git ->
         refuseUnfinished(git)
 
         git.repository.config.apply {
             setString(REMOTE, ORIGIN, URL, remoteUrl)
-            setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:refs/remotes/origin/*")
+            setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:${JGitBranches.REMOTE_REFS}*")
             save()
         }
 
-        commitIn(git, FIRST_MESSAGE)
+        JGitCommit.all(git, FIRST_MESSAGE)
 
-        val pulled = pullIn(git, token = token, isFirst = true)
+        pullIn(git, token = token, isFirst = true)
 
         pushIn(git, token)
-
-        pulled
     }
 
     override suspend fun commitAll(
         vaultPath: String,
         message: String
-    ): Outcome<Boolean, SyncError> = git(vaultPath) {
-        commitIn(it, message)
+    ): Outcome<Unit, SyncError> = git(vaultPath) {
+        JGitCommit.all(it, message)
     }
 
     override suspend fun pull(
         vaultPath: String,
         token: String?
-    ): Outcome<PullResult, SyncError> = git(vaultPath) {
+    ): Outcome<Unit, SyncError> = git(vaultPath) {
         pullIn(it, token = token, isFirst = false)
     }
 
@@ -150,7 +146,7 @@ class JGitRepository(
             }
         }
 
-        commitIn(git = git, message = "$RESOLVED_MESSAGE ${note.nameWithoutExtension}").let { }
+        JGitCommit.all(git, "$RESOLVED_MESSAGE ${note.nameWithoutExtension}")
     }
 
     private suspend fun <T> git(
@@ -187,20 +183,14 @@ class JGitRepository(
             }
 
             git.use {
-                excludeOwnFiles(it)
+                JGitExclude.ensure(it, EXCLUDED)
                 keepLineEnds(it)
                 Outcome.Success(block(it))
             }
         } catch (exception: Exception) {
-            if (exception is kotlinx.coroutines.CancellationException) throw exception
             Outcome.Failure(JGitErrors.of(exception))
         }
     }
-
-    private fun commitIn(
-        git: Git,
-        message: String
-    ): Boolean = JGitCommit.all(git, message)
 
     // In the middle of a merge or a rebase the notes may hold Git's conflict marks, which a commit would send to
     // every device: the person repairs the vault first (Settings → Sync's repair, `JGitRepair`).
@@ -208,7 +198,7 @@ class JGitRepository(
         check(!JGitRepair(git).isUnfinished) { INTERRUPTED }
     }
 
-    private fun pullIn(git: Git, isFirst: Boolean, token: String?): PullResult {
+    private fun pullIn(git: Git, isFirst: Boolean, token: String?) {
         git
             .fetch()
             .setRemote(ORIGIN)
@@ -219,10 +209,9 @@ class JGitRepository(
 
         if (isFirst) JGitBranches.followRemote(git)
 
-        val theirs: ObjectId = git.repository.resolve("$REMOTE_REFS${git.repository.branch}")
-            ?: return PullResult(0, emptyList())
+        val theirs = git.repository.resolve(JGitBranches.REMOTE_REFS + git.repository.branch) ?: return
 
-        return JGitMerge(git = git) { commitIn(git, it) }.bring(theirs)
+        JGitMerge(git) { JGitCommit.all(git, it) }.bring(theirs)
     }
 
     private fun pushIn(git: Git, token: String?) {
@@ -232,7 +221,7 @@ class JGitRepository(
         // With nothing the remote lacks there is nothing to push, and the remote is not asked to be written: a
         // repository the person can only read (someone else's notes, a read-only token) still connects and syncs
         // what it publishes.
-        val isUpToDate = head == git.repository.resolve("refs/remotes/$ORIGIN/$branch")
+        val isUpToDate = head == git.repository.resolve(JGitBranches.REMOTE_REFS + branch)
 
         if (isUpToDate) {
             return track(git, branch)
@@ -278,24 +267,6 @@ class JGitRepository(
         config.save()
     }
 
-    // Notekea's own files: a half-written save, its trash, Obsidian's window layout, macOS's folder files.
-    private fun excludeOwnFiles(git: Git) {
-        val exclude = File(git.repository.directory, "info/exclude")
-        val lines = if (exclude.isFile) exclude.readLines() else emptyList()
-
-        val missing = EXCLUDED.filterNot {
-            it in lines
-        }
-
-        if (missing.isEmpty()) return
-
-        exclude.parentFile.mkdirs()
-
-        exclude.appendText(
-            missing.joinToString("\n", "\n", "\n")
-        )
-    }
-
     private companion object {
         // As long as a slow connection may stay silent in the middle of a fetch or a push.
         const val NETWORK_SECONDS = 60
@@ -310,13 +281,14 @@ class JGitRepository(
         const val URL = "url"
         const val FETCH = "fetch"
         const val HIDDEN_PREFIX = "."
-        const val REMOTE_REFS = "refs/remotes/origin/"
         const val TOKEN_USER = "x-access-token"
         const val FIRST_MESSAGE = "Notekea: the vault before its first sync"
         const val RESOLVED_MESSAGE = "Notekea: settled the conflict of"
         const val PUSH_REFUSED = "The remote refused the push"
         const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
+
+        // Notekea's own files: a half-written save, its trash, Obsidian's window layout, macOS's folder files.
         val EXCLUDED = listOf(
             "*.notekea-tmp",
             ".trash/",

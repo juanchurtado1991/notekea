@@ -14,12 +14,12 @@ interface GitRepository {
         vaultPath: String,
         remoteUrl: String,
         token: String?
-    ): Outcome<PullResult, SyncError>
+    ): Outcome<Unit, SyncError>
 
-    /** Commits every change of the vault but the files too large to sync; false when there was nothing to commit. */
-    suspend fun commitAll(vaultPath: String, message: String): Outcome<Boolean, SyncError>
+    /** Commits every change of the vault but the files too large to sync. */
+    suspend fun commitAll(vaultPath: String, message: String): Outcome<Unit, SyncError>
 
-    suspend fun pull(vaultPath: String, token: String?): Outcome<PullResult, SyncError>
+    suspend fun pull(vaultPath: String, token: String?): Outcome<Unit, SyncError>
 
     suspend fun push(vaultPath: String, token: String?): Outcome<Unit, SyncError>
 

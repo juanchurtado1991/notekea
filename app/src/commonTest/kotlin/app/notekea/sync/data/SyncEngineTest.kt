@@ -12,6 +12,7 @@ import app.notekea.sync.domain.SyncStatus
 import app.notekea.sync.domain.UnfinishedSync
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -242,6 +243,28 @@ class SyncEngineTest {
         assertEquals(
             listOf<Any?>(null, null, SyncStatus.NotConfigured),
             listOf(settings.settings[VAULT], tokens.tokens[URL], engine.status.value)
+        )
+    }
+
+    // A sync asked for by hand is not the engine's to cancel: the running one wrote "up to date" over the disconnected
+    // vault, and one waiting its turn synced with the settings it had read before.
+    @Test
+    fun `disconnecting while a sync runs and another waits leaves the vault not configured`() = runTest {
+        val engine = engine()
+        engine.connect(SyncSettings(URL), TOKEN)
+        settle()
+        repository.calls.clear()
+
+        backgroundScope.launch { engine.syncNow() }
+        runCurrent()
+        backgroundScope.launch { engine.disconnect() }
+        runCurrent()
+        backgroundScope.launch { engine.syncNow() }
+        settle()
+
+        assertEquals(
+            listOf<Any?>(SyncStatus.NotConfigured, listOf("commit", "pull $TOKEN", "push"), null),
+            listOf(engine.status.value, repository.calls, tokens.tokens[URL])
         )
     }
 

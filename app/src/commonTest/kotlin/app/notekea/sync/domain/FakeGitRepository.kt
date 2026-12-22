@@ -23,7 +23,7 @@ class FakeGitRepository : GitRepository {
         vaultPath: String,
         remoteUrl: String,
         token: String?
-    ): Outcome<PullResult, SyncError> {
+    ): Outcome<Unit, SyncError> {
         delay(1)
         calls += "connect $remoteUrl $token"
 
@@ -31,18 +31,16 @@ class FakeGitRepository : GitRepository {
             return Outcome.Failure(it)
         }
 
-        return Outcome.Success(
-            PullResult(0, emptyList())
-        )
+        return Outcome.Success(Unit)
     }
 
     override suspend fun commitAll(
         vaultPath: String,
         message: String
-    ): Outcome<Boolean, SyncError> {
+    ): Outcome<Unit, SyncError> {
         delay(1)
         calls += "commit"
-        return Outcome.Success(true)
+        return Outcome.Success(Unit)
     }
 
     override suspend fun leftOut(vaultPath: String): List<RelativePath> = waiting
@@ -51,7 +49,7 @@ class FakeGitRepository : GitRepository {
         waiting = waiting - files.toSet()
     }
 
-    override suspend fun pull(vaultPath: String, token: String?): Outcome<PullResult, SyncError> {
+    override suspend fun pull(vaultPath: String, token: String?): Outcome<Unit, SyncError> {
         delay(1)
         calls += "pull $token"
 
@@ -60,11 +58,9 @@ class FakeGitRepository : GitRepository {
         }
 
         conflicts = conflicts + conflictsAfterPull
+        conflictsAfterPull = emptyList()
 
-        return Outcome
-            .Success(
-                value = PullResult(1, conflictsAfterPull)
-            ).also { conflictsAfterPull = emptyList() }
+        return Outcome.Success(Unit)
     }
 
     override suspend fun push(vaultPath: String, token: String?): Outcome<Unit, SyncError> {

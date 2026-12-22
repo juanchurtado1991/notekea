@@ -9,7 +9,9 @@ import org.eclipse.jgit.lib.Constants
  * second one beside it.
  */
 internal object JGitBranches {
-    private const val REMOTE_PREFIX = "refs/remotes/origin/"
+    /** What the names of the remote's branches, as last fetched, start with. */
+    const val REMOTE_REFS = "refs/remotes/origin/"
+
     private val PREFERRED = listOf("main", "master")
 
     fun followRemote(git: Git) {
@@ -18,8 +20,8 @@ internal object JGitBranches {
 
         val remote = repository
             .refDatabase
-            .getRefsByPrefix(REMOTE_PREFIX)
-            .map { it.name.removePrefix(REMOTE_PREFIX) }
+            .getRefsByPrefix(REMOTE_REFS)
+            .map { it.name.removePrefix(REMOTE_REFS) }
             .filter { it != Constants.HEAD }
 
         if (remote.isEmpty() || local in remote) return

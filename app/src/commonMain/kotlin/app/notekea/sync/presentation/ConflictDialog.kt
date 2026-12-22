@@ -13,13 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
@@ -48,7 +46,6 @@ private const val DIALOG_HEIGHT_DP = 560
 @Composable
 fun ConflictDialog(
     review: ConflictReview,
-    buttonOrder: DialogButtonOrder,
     onChoose: (ConflictChoice) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -76,7 +73,7 @@ fun ConflictDialog(
             )
         }
 
-        Choices(buttonOrder, onChoose)
+        Choices(onChoose)
     }
 }
 
@@ -105,9 +102,8 @@ private fun RowScope.Version(title: String, text: String) {
 }
 
 @Composable
-private fun Choices(buttonOrder: DialogButtonOrder, onChoose: (ConflictChoice) -> Unit) {
+private fun Choices(onChoose: (ConflictChoice) -> Unit) {
     NotekeaDialogButtons(
-        buttonOrder,
         listOf(
             {
                 NotekeaButton(
@@ -144,7 +140,6 @@ private fun ConflictDialogPreview() {
                 "# Plan\n\nBuy seeds on Monday.\n",
                 "# Plan\n\nBuy seeds on Friday.\n"
             ),
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
             {},
             {}
         )

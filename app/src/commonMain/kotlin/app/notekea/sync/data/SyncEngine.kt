@@ -49,10 +49,6 @@ class SyncEngine(
     private val notice = Mutex()
     private var jobs: List<Job> = emptyList()
 
-    // The token typed this run, by remote: a keychain that cannot keep it (Linux without a Secret Service) read as
-    // none, so connecting went out without it and its refusal deleted a good token (code review 2026-12-11).
-    private var typedToken: Pair<String, String>? = null
-
     override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
 
     override val leftOut: StateFlow<List<RelativePath>> = mutableLeftOut.asStateFlow()
@@ -72,7 +68,7 @@ class SyncEngine(
 
         jobs = listOf(
             scope.launch {
-                val settings = settingsStore.read(vaultPath) ?: return@launch
+                if (settingsStore.read(vaultPath) == null) return@launch
 
                 launch {
                     edits
@@ -81,7 +77,7 @@ class SyncEngine(
                         .collect { afterEdits() }
                 }
 
-                syncNow(settings)
+                syncNow()
                 tick()
             }
         )
@@ -93,30 +89,39 @@ class SyncEngine(
     }
 
     override suspend fun syncNow() {
-        val settings = settingsStore.read(vaultPath) ?: return run {
-            mutableStatus.value = NOT_SET
-        }
+        cycle.withLock {
+            // Read once its turn comes: the vault may have been disconnected while it waited.
+            val settings = settingsStore.read(vaultPath)
 
-        syncNow(settings)
+            if (settings == null) {
+                mutableStatus.value = NOT_SET
+                return
+            }
+
+            val before = mutableStatus.value
+            mutableStatus.value = SyncStatus.Syncing
+
+            // Whatever ends the cycle (stopped half way, or something thrown), the ring stops turning.
+            try {
+                if (isInterrupted()) return
+                val token = tokens.read(settings.remoteUrl)
+                val error = SyncCycle.run(repository, vaultPath, token)
+                mutableStatus.value = error?.let { statusOf(it) } ?: settled()
+            } finally {
+                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
+                readLeftOut()
+            }
+        }
     }
 
+    // The address without the token it may carry, which is kept as the token when none was typed.
     override suspend fun connect(
         settings: SyncSettings,
         token: String?
-    ): Outcome<Unit, SyncError> = connectTo(
-        RemoteAddress.of(settings.remoteUrl),
-        settings,
-        token
-    )
-
-    // The address without the token it may carry, which is kept as the token when none was typed.
-    private suspend fun connectTo(
-        address: RemoteAddress,
-        written: SyncSettings,
-        token: String?
     ): Outcome<Unit, SyncError> = cycle
         .withLock {
-            val settings = written.copy(address.url)
+            val address = RemoteAddress.of(settings.remoteUrl)
+            val kept = settings.copy(address.url)
             val before = mutableStatus.value
             mutableStatus.value = SyncStatus.Syncing
 
@@ -128,28 +133,25 @@ class SyncEngine(
 
                 val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
 
-                typed?.let {
-                    tokens.save(settings.remoteUrl, it)
-                    typedToken = settings.remoteUrl to it
-                }
+                typed?.let { tokens.save(kept.remoteUrl, it) }
 
-                val saved = tokenOf(settings.remoteUrl)
+                val saved = tokens.read(kept.remoteUrl)
 
-                val connected = repository.connect(vaultPath, settings.remoteUrl, saved)
+                val connected = repository.connect(vaultPath, kept.remoteUrl, saved)
                 readLeftOut()
 
                 when (connected) {
                     is Outcome.Success -> {
-                        settingsStore.write(vaultPath, settings)
+                        settingsStore.write(vaultPath, kept)
                         mutableStatus.value = settled()
                         Outcome.Success(Unit)
                     }
 
                     is Outcome.Failure -> {
-                        // A token just typed that the remote refused is not kept: left there it would be sent again when
-                        // the field was later left empty, for a repository that needs none.
+                        // A token just typed that the remote refused is not kept: left there it would be sent again
+                        // when the field was later left empty, for a repository that needs none.
                         val isRefused = typed != null && connected.error == SyncError.AuthFailed
-                        if (isRefused) forget(settings.remoteUrl)
+                        if (isRefused) tokens.delete(kept.remoteUrl)
                         mutableStatus.value = statusOf(connected.error)
                         Outcome.Failure(connected.error)
                     }
@@ -163,9 +165,13 @@ class SyncEngine(
 
     override suspend fun disconnect() {
         stop()
-        settingsStore.read(vaultPath)?.let { forget(it.remoteUrl) }
-        settingsStore.write(vaultPath, null)
-        mutableStatus.value = NOT_SET
+
+        // After a sync asked for by hand, which stopping does not end and which would write its own status.
+        cycle.withLock {
+            settingsStore.read(vaultPath)?.let { tokens.delete(it.remoteUrl) }
+            settingsStore.write(vaultPath, null)
+            mutableStatus.value = NOT_SET
+        }
     }
 
     override suspend fun change(settings: SyncSettings) {
@@ -208,7 +214,7 @@ class SyncEngine(
         while (scope.isActive) {
             val settings = settingsStore.read(vaultPath) ?: return
             delay(settings.intervalMinutes.minutes)
-            if (settings.isAuto) syncNow(settings)
+            if (settings.isAuto) syncNow()
         }
     }
 
@@ -216,35 +222,10 @@ class SyncEngine(
         val settings = settingsStore.read(vaultPath) ?: return
 
         if (settings.isAuto) {
-            syncNow(settings)
+            syncNow()
         } else {
             mutableStatus.value = settled()
         }
-    }
-
-    private suspend fun syncNow(settings: SyncSettings) = cycle.withLock {
-        val before = mutableStatus.value
-        mutableStatus.value = SyncStatus.Syncing
-
-        // Whatever ends the cycle (stopped half way, or something thrown), the ring stops turning.
-        try {
-            if (isInterrupted()) return@withLock
-            val token = tokenOf(settings.remoteUrl)
-            val error = SyncCycle.run(repository, vaultPath, token)
-            mutableStatus.value = error?.let { statusOf(it) } ?: settled()
-        } finally {
-            if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
-            readLeftOut()
-        }
-    }
-
-    // The keychain's token, or the one typed this run when the keychain keeps none.
-    private suspend fun tokenOf(remoteUrl: String): String? =
-        tokens.read(remoteUrl) ?: typedToken?.takeIf { it.first == remoteUrl }?.second
-
-    private suspend fun forget(remoteUrl: String) {
-        tokens.delete(remoteUrl)
-        typedToken = null
     }
 
     /**

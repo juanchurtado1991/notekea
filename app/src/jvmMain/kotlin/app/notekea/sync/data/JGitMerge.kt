@@ -2,17 +2,14 @@ package app.notekea.sync.data
 
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.ConflictCopies
-import app.notekea.sync.domain.PullResult
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.api.MergeResult
 import org.eclipse.jgit.api.RebaseCommand
 import org.eclipse.jgit.api.RebaseResult
 import org.eclipse.jgit.api.ResetCommand
-import org.eclipse.jgit.diff.DiffEntry
 import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.revwalk.RevWalk
-import org.eclipse.jgit.treewalk.CanonicalTreeParser
 import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
 
@@ -27,25 +24,23 @@ internal class JGitMerge(
 ) {
     private val repository: Repository = git.repository
 
-    fun bring(theirs: ObjectId): PullResult {
+    fun bring(theirs: ObjectId) {
         val before = repository.resolve(HEAD)
         if (before == null) return fastForward(theirs)
 
         val rebase = git.rebase().setUpstream(theirs).call()
 
-        if (rebase.status.isSuccessful) {
-            return PullResult(changedBetween(before), emptyList())
-        }
+        if (rebase.status.isSuccessful) return
 
         if (repository.repositoryState.isRebasing) {
             git.rebase().setOperation(RebaseCommand.Operation.ABORT).call()
         }
 
-        return merged(before, theirs)
+        merge(before, theirs)
     }
 
     // A vault with nothing committed yet (an empty folder): its branch starts at the remote's commit.
-    private fun fastForward(theirs: ObjectId): PullResult {
+    private fun fastForward(theirs: ObjectId) {
         repository.updateRef(repository.fullBranch).apply {
             setNewObjectId(theirs)
             forceUpdate()
@@ -56,11 +51,9 @@ internal class JGitMerge(
             .setRef(HEAD)
             .setMode(ResetCommand.ResetType.HARD)
             .call()
-
-        return PullResult(changedBetween(null), emptyList())
     }
 
-    private fun merged(before: ObjectId, theirs: ObjectId): PullResult {
+    private fun merge(before: ObjectId, theirs: ObjectId) {
         val result = git
             .merge()
             .include(theirs)
@@ -76,15 +69,15 @@ internal class JGitMerge(
             // A merge that did not happen (a note changed meanwhile, a file Git could not write) is no pull: said
             // with the files it stopped at, rather than the push being refused next with no cause shown.
             check(result.mergeStatus.isSuccessful) { notMerged(result) }
-            return PullResult(changedBetween(before), emptyList())
+            return
         }
 
         refuseFileAgainstFolder(clashing, before)
 
         // A step that fails here would leave the vault half merged, its notes full of conflict marks, and the
         // next sync would commit them: everything goes back to what was committed before the merge instead.
-        val kept = try {
-            bothKept(clashing, before, theirs)
+        try {
+            keepBothSides(clashing, before, theirs)
         } catch (exception: Exception) {
             git
                 .reset()
@@ -94,16 +87,10 @@ internal class JGitMerge(
 
             throw exception
         }
-
-        return PullResult(changedBetween(before), kept)
     }
 
-    private fun bothKept(
-        clashing: Set<String>,
-        before: ObjectId,
-        theirs: ObjectId
-    ): List<RelativePath> {
-        val kept = clashing.mapNotNull { path ->
+    private fun keepBothSides(clashing: Set<String>, before: ObjectId, theirs: ObjectId) {
+        clashing.forEach { path ->
             keepBoth(
                 path,
                 blobOf(before, path),
@@ -120,18 +107,16 @@ internal class JGitMerge(
             .call()
 
         commit("$MERGE_MESSAGE, both versions kept of ${clashing.size}")
-
-        return kept
     }
 
-    /** The remote's [theirs] in the note and our [ours] beside it; the note, when both still have it. */
-    private fun keepBoth(path: String, ours: ByteArray?, theirs: ByteArray?): RelativePath? {
+    /** The remote's [theirs] in the note and our [ours] beside it; the only one there is when the other deleted it. */
+    private fun keepBoth(path: String, ours: ByteArray?, theirs: ByteArray?) {
         val file = File(repository.workTree, path)
         val note = RelativePath(path)
 
         if (theirs == null || ours == null) {
             (theirs ?: ours)?.let { file.writeBytes(it) } ?: file.delete()
-            return null
+            return
         }
 
         file.writeBytes(theirs)
@@ -144,8 +129,6 @@ internal class JGitMerge(
         }
 
         copy.writeBytes(ours)
-
-        return note
     }
 
     // A note on one side where the other has a folder of that name (or a link) is left unmerged with no content
@@ -179,29 +162,6 @@ internal class JGitMerge(
         TreeWalk
             .forPath(repository, path, tree)
             ?.use { repository.open(it.getObjectId(0)).bytes }
-    }
-
-    private fun changedBetween(before: ObjectId?): Int {
-        val after = repository.resolve(HEAD) ?: return 0
-
-        return repository.newObjectReader().use { reader ->
-            val old = CanonicalTreeParser()
-
-            before?.let {
-                old.reset(reader, RevWalk(repository).use { walk -> walk.parseCommit(it).tree })
-            }
-
-            val new = CanonicalTreeParser().apply {
-                reset(reader, RevWalk(repository).use { walk -> walk.parseCommit(after).tree })
-            }
-
-            git
-                .diff()
-                .setOldTree(old)
-                .setNewTree(new)
-                .call()
-                .count { it.changeType != DiffEntry.ChangeType.COPY }
-        }
     }
 
     private val RebaseResult.Status.isSuccessful: Boolean

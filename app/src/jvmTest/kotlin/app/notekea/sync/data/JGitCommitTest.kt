@@ -2,6 +2,7 @@ package app.notekea.sync.data
 
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.files.FileLimits
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.SyncError
 import kotlinx.coroutines.runBlocking
@@ -45,7 +46,7 @@ class JGitCommitTest {
             ?.use { true } ?: false
     }
 
-    private suspend fun commit(): Outcome<Boolean, SyncError> = git.commitAll(
+    private suspend fun commit(): Outcome<Unit, SyncError> = git.commitAll(
         vault.path,
         "work"
     )
@@ -85,17 +86,33 @@ class JGitCommitTest {
     }
 
     @Test
+    fun `a pattern already in the exclude file is not written again`() = runBlocking {
+        started()
+        val path = "Film [1].mp4"
+
+        Git.open(vault).use {
+            JGitExclude.add(it, listOf(path))
+            JGitExclude.add(it, listOf(path))
+        }
+
+        assertEquals(
+            listOf("/Film \\[1\\].mp4"),
+            File(vault, ".git/info/exclude").readLines().filter { "Film" in it }
+        )
+    }
+
+    @Test
     fun `a change that leaves nothing to commit makes no commit`() = runBlocking {
         started()
         val before = head()
 
         // A new file over the host's limit is left out: the status was not clean, and nothing is left to commit.
         RandomAccessFile(File(vault, "Film.mp4"), "rw").use {
-            it.setLength(LargeFiles.MAX_BYTES + 1)
+            it.setLength(FileLimits.MAX_SYNCED_BYTES + 1)
         }
 
         assertEquals(
-            Outcome.Success(value = false) to before,
+            Outcome.Success(Unit) to before,
             commit() to head()
         )
     }
@@ -113,17 +130,19 @@ class JGitCommitTest {
             commit()
             val wasCommitted = committed("Film.mp4")
 
-            RandomAccessFile(film, "rw").use { it.setLength(LargeFiles.MAX_BYTES + 1) }
+            RandomAccessFile(film, "rw").use { it.setLength(FileLimits.MAX_SYNCED_BYTES + 1) }
 
+            commit()
+            val left = head()
             commit()
 
             assertEquals(
-                listOf(true, false, true, Outcome.Success(false)),
+                listOf<Any?>(true, false, true, left),
                 listOf(
                     wasCommitted,
                     committed("Film.mp4"),
-                    film.length() > LargeFiles.MAX_BYTES,
-                    commit()
+                    film.length() > FileLimits.MAX_SYNCED_BYTES,
+                    head()
                 )
             )
         }
@@ -135,7 +154,7 @@ class JGitCommitTest {
         started()
 
         RandomAccessFile(File(vault, "Film.mp4"), "rw").use {
-            it.setLength(LargeFiles.MAX_BYTES + 1)
+            it.setLength(FileLimits.MAX_SYNCED_BYTES + 1)
         }
 
         commit()
@@ -155,6 +174,7 @@ class JGitCommitTest {
     @Test
     fun `a lock left by a sync killed minutes ago is removed, a fresh one is not`() = runBlocking {
         started()
+        val before = head()
         val lock = File(vault, ".git/index.lock")
 
         lock.writeText("")
@@ -165,8 +185,8 @@ class JGitCommitTest {
         lock.setLastModified(System.currentTimeMillis() - 10.minutes.inWholeMilliseconds)
 
         assertEquals(
-            listOf(true, Outcome.Success(true), false),
-            listOf(whileHeld, commit(), lock.exists())
+            listOf(true, Outcome.Success(Unit), true, false),
+            listOf(whileHeld, commit(), head() != before, lock.exists())
         )
     }
 }
