@@ -10,6 +10,7 @@ import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.conversation.TurnRecord
 import app.notekea.chat.domain.writing.NoteDraft
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatAction
@@ -157,6 +158,32 @@ class WorkRecordTest {
                 "create_chart \"FODA\". Its folder: CV. It starts: ## Fortalezas; Constancia" in
                     reply,
                 "nodes" in reply
+            )
+        )
+    }
+
+    @Test
+    fun `a text the person gave is remembered as theirs, and one written from pages names them`() {
+        val given = remembered(
+            acted(ActionStep(ActionKind.CREATE_NOTE, title = "Install notes", isGiven = true))
+        )
+
+        val fromPages = remembered(
+            acted(
+                ActionStep(
+                    ActionKind.WRITE_FROM_NOTES,
+                    title = "Ghost",
+                    pages = listOf(ReadPage("https://ghost.dev", "Ghost"))
+                )
+            )
+        )
+
+        assertEquals(
+            listOf(true, false, true),
+            listOf(
+                "Its text is the person's own" in given,
+                "my own example" in given,
+                "I read https://ghost.dev and wrote its text" in fromPages
             )
         )
     }

@@ -188,7 +188,9 @@ data class ChatEntry(
                     .take(n = ProposedChange.START_CHARS)
                     .replace("\n", lineBreak),
                 step.title,
-                step.property
+                step.property,
+                step.pages.map { it.address },
+                step.isGiven
             )
         }
     }

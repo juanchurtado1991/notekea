@@ -68,4 +68,10 @@ class DictatedNoteTest {
             composed("Samuel ganó el partido y metió dos goles")
         )
     }
+
+    @Test
+    fun `a dictated text is marked as the person's own`() = runTest {
+        val written = composed("Samuel ganó el partido de fútbol 3 a 1.")
+        assertEquals(true, (written as Outcome.Success).value.isGiven)
+    }
 }

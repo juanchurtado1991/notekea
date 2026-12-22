@@ -1,5 +1,8 @@
 package app.notekea.chat.data
 
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.conversation.ProposalOutcome
+import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.writing.ReadPage
 import kotlin.test.Test
@@ -19,6 +22,25 @@ class TurnItemMappersTest {
         assertEquals(
             said,
             TurnItemMappers.toDomain(TurnItemMappers.toDto(said))
+        )
+    }
+
+    @Test
+    fun `whose text a change wrote and the pages it was written from are kept with it`() {
+        val change = ProposedChange(
+            ActionKind.WRITE_FROM_NOTES,
+            emptyList(),
+            "# Ghost",
+            "Ghost",
+            pages = listOf("https://ghost.dev"),
+            isGiven = true
+        )
+
+        val proposed = TurnItem.Proposal(listOf(change), ProposalOutcome.DONE, null)
+
+        assertEquals(
+            proposed,
+            TurnItemMappers.toDomain(TurnItemMappers.toDto(proposed))
         )
     }
 }

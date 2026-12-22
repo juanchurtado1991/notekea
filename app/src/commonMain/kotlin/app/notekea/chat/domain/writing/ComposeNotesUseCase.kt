@@ -124,7 +124,8 @@ class ComposeNotesUseCase(
 
         return step.copy(
             pages = step.pages.map { it.named() },
-            content = written
+            content = written,
+            isGiven = drafted.isGiven
         )
     }
 
@@ -308,7 +309,7 @@ class ComposeNotesUseCase(
                 "# $title\n\n$pasted\n"
             )
 
-            return Drafted(listOf(draft), true)
+            return Drafted(listOf(draft), isKept = true, isGiven = true)
         }
 
         if (what == null) return Drafted(emptyList())
@@ -356,7 +357,7 @@ class ComposeNotesUseCase(
             "# $title\n\n$body\n"
         )
 
-        return Drafted(listOf(draft), isKept)
+        return Drafted(listOf(draft), isKept, isKept || dictated != null)
     }
 
     /**
@@ -400,10 +401,14 @@ class ComposeNotesUseCase(
         pasted to true
     }
 
-    /** The notes a step writes; [isKept] when their text is the person's own, pasted, and never cleaned. */
+    /**
+     * The notes a step writes; [isGiven] when their text is the person's own, and [isKept] when it was pasted, and so is
+     * never cleaned.
+     */
     private class Drafted(
         val drafts: List<NoteDraft>,
-        val isKept: Boolean = false
+        val isKept: Boolean = false,
+        val isGiven: Boolean = false
     )
 
     private companion object {

@@ -65,14 +65,20 @@ object TurnRecord {
             }?.let { " Its folder: ${it.value}." }
             .orEmpty()
 
-        val origin = when (change.kind) {
-            ActionKind.CREATE_NOTE -> {
+        val origin = when {
+            change.isGiven -> {
+                " Its text is the person's own, as they gave it: I wrote none of it."
+            }
+
+            change.kind == ActionKind.CREATE_NOTE -> {
                 " Its text I wrote myself from the request alone, without reading any note or document: it is " +
                     "my own example, not the person's data."
             }
 
-            ActionKind.WRITE_FROM_NOTES -> {
-                " I read ${change.notes.joinToString { it.name }} and wrote its text from what they say: it " +
+            change.kind == ActionKind.WRITE_FROM_NOTES -> {
+                val read = change.notes.map { it.name } + change.pages
+
+                " I read ${read.joinToString()} and wrote its text from what they say: it " +
                     "is taken from them, not made up."
             }
 
