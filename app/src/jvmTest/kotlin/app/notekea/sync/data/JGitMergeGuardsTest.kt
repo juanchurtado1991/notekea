@@ -2,6 +2,8 @@ package app.notekea.sync.data
 
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.sync.domain.ConflictCopies
 import app.notekea.sync.domain.SyncError
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
@@ -36,14 +38,10 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
         (outcome.errorOrNull() as? SyncError.Failed)?.message
 
     @Test
-    fun `a merge stopped by a note written meanwhile is a failed pull that names it`() = runBlocking {
+    fun `a note written between the commit and the pull is kept beside the remote's`() = runBlocking {
         bothConnected()
 
-        commitAndPush(
-            laptop,
-            "Plan.md",
-            "# Plan\n\nThe laptop's draft.\n"
-        )
+        commitAndPush(laptop, "Plan.md", DRAFT)
 
         desktop.write("Ideas.md", "# Ideas\n")
 
@@ -54,18 +52,16 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
 
         val pulled = git.pull(desktop.path, null)
 
+        val copy = ConflictCopies.copyOf(RelativePath("Plan.md")).value
+
         assertEquals(
-            listOf<Any?>(true, WRITTEN_MEANWHILE, RepositoryState.SAFE),
-            listOf(
-                messageOf(pulled)?.contains(other = "Plan.md"),
-                desktop.read("Plan.md"),
-                desktop.state()
-            )
+            listOf<Any?>(Outcome.Success(Unit), DRAFT, WRITTEN_MEANWHILE, RepositoryState.SAFE),
+            listOf(pulled, desktop.read("Plan.md"), desktop.read(copy), desktop.state())
         )
     }
 
     @Test
-    fun `a note here against a folder of its name on the remote fails the pull, the note kept`() = runBlocking {
+    fun `a note here against a folder of its name on the remote fails the pull, every note kept`() = runBlocking {
         bothConnected()
 
         commitAndPush(laptop, "Projects/Idea.md", IDEA)
@@ -74,13 +70,17 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
 
         git.commitAll(desktop.path, "work")
 
+        // Saved while the remote answered: going back to the last commit took it away.
+        desktop.write("Plan.md", WRITTEN_MEANWHILE)
+
         val pulled = git.pull(desktop.path, null)
 
         assertEquals(
-            listOf<Any?>(true, NOTE, RepositoryState.SAFE),
+            listOf<Any?>(true, NOTE, WRITTEN_MEANWHILE, RepositoryState.SAFE),
             listOf(
                 messageOf(pulled)?.contains(other = "Projects"),
                 desktop.read("Projects"),
+                desktop.read("Plan.md"),
                 desktop.state()
             )
         )
@@ -118,6 +118,7 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
     }
 
     private companion object {
+        const val DRAFT = "# Plan\n\nThe laptop's draft.\n"
         const val EDITED = "# Plan\n\nEdited where it was not deleted.\n"
         const val WRITTEN_MEANWHILE = "# Plan\n\nWritten between the commit and the pull.\n"
         const val IDEA = "# Idea\n"
