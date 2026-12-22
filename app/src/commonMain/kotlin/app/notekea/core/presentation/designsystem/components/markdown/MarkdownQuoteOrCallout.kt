@@ -85,7 +85,7 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
         return
     }
 
-    var isExpanded by remember(node.startOffset) {
+    var isExpanded by remember(node.startOffset, header.fold) {
         mutableStateOf(
             header.fold != CalloutFold.COLLAPSED
         )
