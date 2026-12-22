@@ -431,13 +431,28 @@ internal class VaultNames(
         if (!isRenamed) return
 
         val from = targets.folder ?: targets.notes.singleOrNull() ?: return
-        val renamed = NoteFileName.renamed(title.orEmpty())
+        val renamed = renamedOf(title.orEmpty(), targets)
         val name = if (from.isMarkdown) "$renamed${RelativePath.MARKDOWN_EXTENSION}" else renamed
 
         rebased(
             from,
             from.folder.child(name)
         )
+    }
+
+    /** The name a rename to [title] gives [targets]' entry: a document keeps its extension when [title] leaves it out. */
+    fun renamedOf(title: String, targets: StepTargets): String {
+        val renamed = NoteFileName.renamed(title)
+
+        val extension = targets.notes
+            .singleOrNull()
+            ?.takeIf { targets.folder == null && !it.isMarkdown }
+            ?.extension
+            ?.takeIf { it.isNotEmpty() }
+            ?: return renamed
+
+        val isWritten = RelativePath.extensionOf(renamed).equals(extension, true)
+        return if (isWritten) renamed else "$renamed.$extension"
     }
 
     // [from], a note or a folder, and everything in it, now under [to].
