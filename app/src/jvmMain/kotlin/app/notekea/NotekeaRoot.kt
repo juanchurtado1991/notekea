@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.ai.presentation.ModelManagerScreen
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.preferences.domain.AppLanguage
 import app.notekea.core.preferences.domain.AppPreferences
@@ -35,6 +36,7 @@ import app.notekea.core.presentation.platform.DesktopVideoPlayer
 import app.notekea.core.presentation.platform.LocalAppPreferences
 import app.notekea.core.presentation.platform.LocalAppVersion
 import app.notekea.core.presentation.platform.LocalFileDrop
+import app.notekea.core.presentation.platform.LocalPlatformConventions
 import app.notekea.core.presentation.platform.LocalResizePointerIcon
 import app.notekea.core.presentation.platform.LocalShortcutDispatcher
 import app.notekea.core.presentation.platform.LocalVideoPlayer
@@ -89,6 +91,8 @@ fun NotekeaAppLocals(
         value = environment.systemAccent.read()?.let { Color(it) }
     }
 
+    // The replies' languages are read once before anything shows, as each changes the default locale for a moment.
+    remember { ReplyLanguage.entries.forEach { AppLocale.resourcesOf(it.tag) } }
     remember(preferences.language) { AppLocale.apply(preferences.language) }
 
     CompositionLocalProvider(
@@ -140,6 +144,7 @@ fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
     val focusVisibility = remember { FocusVisibility() }
 
     CompositionLocalProvider(
+        LocalPlatformConventions provides host.conventions,
         LocalShortcutDispatcher provides host.shortcuts,
         LocalWindowCloseGuard provides host.closeGuard,
         LocalWindowDialogs provides host.dialogs,

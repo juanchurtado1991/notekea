@@ -14,6 +14,7 @@ import app.notekea.core.platform.domain.SystemMotion
 import app.notekea.core.preferences.domain.AppLanguage
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.platform.AppEnvironment
 import app.notekea.core.presentation.platform.AppLocale
@@ -29,6 +30,7 @@ import kotlin.test.assertEquals
 
 /** A language picked in Settings shows at once, everywhere, without losing what the screens remember. */
 class NotekeaLanguageTest {
+    private val clock = SceneClock()
     private val store = FakeAppPreferencesStore(AppPreferences(AppLanguage.ENGLISH))
     private val shown = mutableListOf<String>()
     private val remembered = mutableSetOf<Any>()
@@ -48,13 +50,13 @@ class NotekeaLanguageTest {
                     { LanguageLabel() }
                 )
             }.use { scene ->
-                renderFrames(scene, 0)
+                clock.settle(scene)
 
                 runBlocking {
-                    store.save(AppPreferences(AppLanguage.SPANISH))
+                    store.update { it.copy(AppLanguage.SPANISH) }
                 }
 
-                renderFrames(scene, FRAMES)
+                clock.settle(scene)
             }
         }
 
@@ -73,10 +75,6 @@ class NotekeaLanguageTest {
             shown += text
             remembered += kept
         }
-    }
-
-    private fun renderFrames(scene: ImageComposeScene, from: Int) {
-        repeat(FRAMES) { scene.render((from + it) * FRAME_NANOS) }
     }
 
     private fun environment() = AppEnvironment(
@@ -98,8 +96,6 @@ class NotekeaLanguageTest {
     )
 
     private companion object {
-        const val FRAMES = 4
-        const val FRAME_NANOS = 16_000_000L
         const val SIZE = 100
     }
 }
