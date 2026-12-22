@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 
 /**
@@ -23,8 +22,7 @@ class ChartsViewModel(
     files: NoteFileOperations,
     codec: ChartCodec,
     validateFileName: ValidateFileNameUseCase,
-    findLinkers: FindLinkersUseCase,
-    closing: CoroutineScope
+    findLinkers: FindLinkersUseCase
 ) : BaseViewModel<ChartsState, ChartsIntent, ChartsEffect>(ChartsState()) {
     private val host = object :
         ChartsHost,
@@ -53,18 +51,13 @@ class ChartsViewModel(
         vaultPath,
         store,
         files,
-        codec,
-        closing
+        codec
     )
 
     override fun handleIntent(intent: ChartsIntent) {
         when (intent) {
             is ChartsIntent.OnFilesChange -> {
                 chartFiles.filesChanged(intent.attachments)
-                editing.embed(
-                    state.value.embedded.keys
-                        .toList()
-                )
                 editing.reread()
             }
 
@@ -74,7 +67,7 @@ class ChartsViewModel(
 
             is ChartsIntent.OnShownChange -> {
                 chartFiles.listShown(intent.isListShown)
-                editing.shown(intent.open)
+                editing.opened(intent.open)
             }
 
             is ChartsIntent.OnFindChange -> {
@@ -98,7 +91,7 @@ class ChartsViewModel(
             }
 
             is ChartsIntent.OnRenameNamed -> {
-                chartFiles.rename(intent.name, editing::saveNow)
+                chartFiles.rename(intent.name, editing::save)
             }
 
             ChartsIntent.OnRenameDismiss -> {
@@ -125,8 +118,14 @@ class ChartsViewModel(
                 reduce { it.copy(deleting = null) }
             }
 
-            is ChartsIntent.OnEmbed -> {
-                if (intent.path !in state.value.embedded) editing.embed(listOf(intent.path))
+            is ChartsIntent.OnEmbedShown -> {
+                editing.embedded(intent.path, intent.isShown)
+            }
+
+            is ChartsIntent.OnFlushRequest -> {
+                launchGuarded(::logUnexpected) {
+                    intent.done.complete(editing.saveAll())
+                }
             }
 
             is ChartsIntent.OnOpen -> {
@@ -149,11 +148,6 @@ class ChartsViewModel(
                 editing.dragEnded(intent.path)
             }
         }
-    }
-
-    override fun onCleared() {
-        editing.saveOnClose()
-        super.onCleared()
     }
 
     private fun logUnexpected(throwable: Throwable) {

@@ -3,6 +3,7 @@ package app.notekea.charts.presentation
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.CompletableDeferred
 
 sealed interface ChartsIntent {
     /** The words typed in Find, above the charts. */
@@ -56,8 +57,14 @@ sealed interface ChartsIntent {
 
     data class OnOpen(val path: RelativePath) : ChartsIntent
 
-    /** A note shows the chart at [path]: read once, and again when the vault's files change. */
-    data class OnEmbed(val path: RelativePath) : ChartsIntent
+    /** A place in a note shows the chart at [path], or no longer does. */
+    data class OnEmbedShown(
+        val path: RelativePath,
+        val isShown: Boolean
+    ) : ChartsIntent
+
+    /** The window or the vault is closing: [done] says whether every change waiting could be written. */
+    data class OnFlushRequest(val done: CompletableDeferred<Boolean>) : ChartsIntent
 
     data class OnUndo(val path: RelativePath) : ChartsIntent
 
