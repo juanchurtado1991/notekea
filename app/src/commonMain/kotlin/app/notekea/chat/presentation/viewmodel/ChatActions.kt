@@ -8,7 +8,6 @@ import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.toggled
 
 /** The action card for [ChatViewModel]: its steps left out or placed, Do it, Cancel and Undo. */
 internal class ChatActions(
@@ -63,15 +62,7 @@ internal class ChatActions(
 
         val action = entry?.proposed ?: return
 
-        val placed = action.steps.mapIndexed { index, planned ->
-            val isPlaced = index == intent.step && NewNotePlace.isChosenFor(planned)
-
-            if (isPlaced) {
-                NewNotePlace.placed(planned, intent.folder)
-            } else {
-                planned
-            }
-        }
+        val placed = NewNotePlace.placed(action.steps, intent.step, intent.folder)
 
         host.update(entry.id) { it.copy(action = action.copy(steps = placed)) }
     }
@@ -80,7 +71,7 @@ internal class ChatActions(
         val entry = host.state.value.entryOf(intent.id)
         val action = entry?.proposed ?: return
 
-        host.update(entry.id) { it.copy(action = action.copy(left = action.left.toggled(intent.step))) }
+        host.update(entry.id) { it.copy(action = action.toggled(intent.step)) }
     }
 
     fun cancel(entry: ChatEntry) {
