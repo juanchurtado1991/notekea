@@ -127,17 +127,22 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-21, `refactor/redundancy` (one pull request, not measured yet):** every rule, constant, dialog, workflow and
+**2026-12-21, `refactor/redundancy` (one pull request, measured):** every rule, constant, dialog, workflow and
 test helper written twice now has one place, found by two reviews of the whole of main, about 7,000 lines fewer. Where
 two copies disagreed, one was chosen, so some behavior changes (`CHANGELOG.md`): folder names in the chat
 (`NamedFolders`), broken links (`core.notes.domain.links.BrokenLinks`), words matched without accents (`TextFolder`),
 the 100 MiB limit (`FileLimits`). The chat's own lines are the question's language's resources (`replyString`,
-`stringIn`, `ReplyLanguage.tag`): the `_es` keys are gone and `values-es` holds the Spanish. **Open:** the chat's part
-changes what the model reads (folders, broken links, the search tool's lines, crossed tasks in the overview), so it is
-measured against main with the 12B before the merge. A turn's task is typed (`TurnTask`: the message, the file, the
-answer kept, the pages ticked, what was said after and the choice a button took) and written for the model only by
-`TurnTask.text`, the same words as before; the web's offer is a choice, no longer known by its label. A refused change
-says itself whether it asks the person and what it takes out of the proposal (`Refusal`).
+`stringIn`, `ReplyLanguage.tag`): the `_es` keys are gone and `values-es` holds the Spanish. The chat's part changes
+what the model reads (folders, broken links, the search tool's lines, crossed tasks in the overview), so it was
+measured against main with the 12B: the exams give 778 of 874, as main, and the conversations lose none. Two causes of
+a worse answer were found on the way: a long note's paragraphs picked with accents ignored ("cuánto" matched "en
+cuanto", `LongNote`), and the notice of a new note whose name is taken, which told how to write in the other note
+(`NewNoteClash.Taken` and `OverSource` are told apart). Compare two runs of the conversations only when made on the
+same day: the prompt says today's date, and another day writes nearly every reply anew. A turn's task is typed
+(`TurnTask`: the message, the file, the answer kept, the pages ticked, what was said after and the choice a button
+took) and written for the model only by `TurnTask.text`, the same words as before; the web's offer is a choice, no
+longer known by its label. A refused change says itself whether it asks the person and what it takes out of the
+proposal (`Refusal`).
 A third review looked for bugs, leaks, patches and shorter code; what it found is fixed here, each with its test:
 unsaved text kept aside (`UnsavedDraftStore`, `WindowCloseGuard.mayClose`), one `NoteTextCache` per open vault, one
 file watcher per vault (`SharedFileWatcher`), pictures read while shown (`VaultPictures`, `ShownFiles`), one save for
