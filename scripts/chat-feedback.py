@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """chat-feedback.py [history.json ...]
 
-The turns the person marked with a thumbs down in the app, each a case to look into (docs/dogfood-2026-12.md): the
+The turns the person marked with a thumbs down in the app, each a case to look into: the
 request and the turn before it, what the chat looked at, what it said and proposed, and what they expected instead.
 With no file, every vault's history in the app's data folder, as the app finds it on Linux, macOS and Windows. A file
 it cannot read is left out with a line on stderr, as the app reads it as an empty chat. Reads only; prints Markdown.

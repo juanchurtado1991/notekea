@@ -5,7 +5,7 @@ import re
 
 RUNS = os.path.expanduser(os.environ.get("NOTEKEA_RUNS", "~/.cache/notekea-loop-runs"))
 
-# The causes a failure is counted under (docs/loop-goal-plan.md, "Where the failures are").
+# The causes a failure is counted under.
 ASK_MISSED = "1 should have asked, did not"
 ASK_UNNEEDED = "2 asked, should not have"
 DAYS = "3 days between dates"

@@ -1,6 +1,6 @@
 name: Milestone build
 
-# A milestone's release candidate for its QA run (qa/README.md): a tag `m<N>-rc<k>` (`m1-rc1`) packages Notekea and
+# A milestone's release candidate for its QA run: a tag `m<N>-rc<k>` (`m1-rc1`) packages Notekea and
 # Notekea QA on Windows, macOS and Linux and publishes them as a GitHub pre-release, with the testers' guides.
 # The installers are not signed until ROADMAP.md 5.3. A pull request that changes this workflow builds the installers
 # without publishing them, so the workflow is checked before a tag needs it.
@@ -98,12 +98,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          base="https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/qa"
           cat > notes.md <<EOF
           Release candidate **${GITHUB_REF_NAME}** for the milestone's QA run. Testers install **Notekea QA** for their
           system: Notekea with its tests and the manager, which walks them through and ends with a report to send back.
-
-          Your guide: [Windows](${base}/GUIDE_WINDOWS.md) · [macOS](${base}/GUIDE_MACOS.md) · [Linux](${base}/GUIDE_LINUX.md)
 
           | System | Notekea QA, for testers | Notekea |
           |---|---|---|

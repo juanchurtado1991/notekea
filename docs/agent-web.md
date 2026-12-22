@@ -247,10 +247,11 @@ third (all of them) were graded side by side, by one standard, strict on links: 
 
 - **Better:** deep notes and research on the 9B (the Python tutorial clipped with its 16 pages, the compost note
   with its three links); Laura Castro's phone answered from her note on both, never searched.
-- **Still failing:** links left out ("page 1", a site's name); the 4B answering "the notes do not contain…" about
-  pages it read, now taken as not found; the 4B adding the same line to Ideas 29 times, as a change made again is
-  still offered; "my weekly review" searched on the web after the held search; the soil sensor's shops from the
-  United States; and the 9B forgetting pages read early (the memory of the turn's steps, `agent-step-memory.md`).
+- **Still failing:** links left out ("page 1", a site's name); the 4B answering "the notes do not contain…" about pages
+  it read, now taken as not found; the 4B adding the same line to Ideas 29 times, as a change made again is still
+  offered; "my weekly review" searched on the web after the held search; the soil sensor's shops from the United States;
+  and the 9B forgetting pages read early (the memory of the turn's steps, `docs/agent-loop.md`, "A memory of the turn's
+  steps").
 - **The 201 tasks on both, after the fixes:** the same as before them, 9B 164 and 4B 159, task by task.
 
 - **Seen and left:** a shop's page refused to a reader without a browser (EPA, Leroy Merlin, Booking); "save this
