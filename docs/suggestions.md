@@ -41,7 +41,7 @@ Two sections, the useful one first:
 |---|---|---|
 | Tasks left behind | open tasks in last week's daily notes | Move to today |
 | Dates coming | a date written in a note ("the contract ends 31/10/2027"), 30 days before | Open the note |
-| Broken links | `[[Note]]` to a note that does not exist | Create the note |
+| Broken links | `[[Note]]` or `[text](Note.md)` to a note that does not exist | Create the note |
 | Duplicates | two notes almost the same ("Arepas", "Arepas (Copy 1)") | Compare them |
 
 Later, with the model and their own measurement (PR D): facts that contradict each other between notes, mentions

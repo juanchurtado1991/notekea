@@ -94,6 +94,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sobre ranas" offers "ranas", "investiga sobre X" offers "X", and a question is offered whole.
 - A note the notes hold nothing for is no longer written, whatever words the model would use: the writer replies
   NOT_FOUND and the chat offers the web instead.
+- The chat's own lines (its cards, steps, buttons and problems) are read from the resources of the question's
+  language, English when it has none yet: another language is one more resource folder, no code. The headings the chat
+  writes in a note (Sources, Not from your notes) are in German and Italian too.
+- A folder named to the chat is found by the end of its path everywhere: "Projects/Web" is Work/Projects/Web, and a
+  part of a path that several folders end with is asked about instead of guessed. Words match whatever their accents.
+- The chat and the Suggestions panel call the same links broken: wiki and Markdown links alike, none to a heading of
+  the note itself, a day, a file that is no note, or in a template.
 - New chart, Insert chart and Rename chart are one dialog.
 - Every folder choice is the same menu (the chat's card, Settings › Files, Settings › Memory), and the chat's card
   says "Save in" and offers New folder…, named and placed inside any folder, before Do it.
@@ -102,6 +109,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The suggestion of a task done in one note and open in another shows again.
+- Custom statuses and properties stay in the editor when another note opens.
+- A duplicated note, or one made while updating web sources, is not left empty when its text cannot be written.
+- Following a link to a note not made yet works when its folder was made meanwhile.
+- The warning of a file too large for GitHub also knows an SSH address, and videos and sync share its limit, 100 MiB.
+- Merging a note's properties joins `tag` and `alias` lists as it does `tags` and `aliases`.
+- An attached document whose name has accents is read when a note names it encoded (`%C3%B3`).
+- On Windows the study card and chart piece dialogs have their buttons in the system's order; progress rings, quiz
+  choices and the import panel tell a screen reader what they are.
 - Fixes of the code review of 2026-12-11, replayed on main (`docs/history.md`, "Review 2026-12-11 replayed"):
   - Settings → Chat memory: Forget everything moves Memory.md to the system's trash, else the vault's `.trash`; it
     failed in a vault with no `.trash` folder. A field waiting to be saved keeps what was typed.

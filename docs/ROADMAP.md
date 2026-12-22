@@ -213,6 +213,9 @@ Built in #142:
 - **Spanish:** every string of the interface has a Spanish version (`values-es`), switched live, without losing what the
   screens hold. The chat's replies keep following the question's language. The tests run in English whatever the
   computer's language.
+- **The chat's lines in any language (2026-12-21, `refactor/redundancy`):** its cards, steps and buttons come from the
+  resources of the question's language (`ReplyLanguage.tag`, `replyString`), in English when it has none. Before, each
+  had a Spanish twin under an `_es` key and the code asked "is it Spanish?". A new language is a `values-<tag>` folder.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
@@ -431,7 +434,7 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
     (`docs/agent-loop.md`, "A memory of the turn's steps"): SQLite full-text in memory, the
    needed parts handed back when results are dropped, and a `recall` tool so the model asks rather than remembers.
    **Measured (2026-11-16 and 17)** on the loop's 259 tasks: folding old results to a line made both models worse
-   (9B 203, was 212; 4B 201, was 204), so it is off by default (`-PstepMemory=fold` turns it on). With it off and
+   (9B 203, was 212; 4B 201, was 204), so it was turned off and later removed (2026-12-21). With it off and
    the fixes of the seventh run (no invented links, the note a task means settled before the turn, groups of notes
    found in one step): 9B 221, 4B 219. With the fixes of the eighth (sums gathered from every line, no change the
    task does not ask, the task's words over the memory): 4B 225, 9B 224. Fixed after it and not measured whole yet:

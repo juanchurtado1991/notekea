@@ -127,6 +127,15 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-21, `refactor/redundancy` (one pull request, not measured yet):** every rule, constant, dialog, workflow and
+test helper written twice now has one place, found by two reviews of the whole of main, about 7,000 lines fewer. Where
+two copies disagreed, one was chosen, so some behavior changes (`CHANGELOG.md`): folder names in the chat
+(`NamedFolders`), broken links (`core.notes.domain.links.BrokenLinks`), words matched without accents (`TextFolder`),
+the 100 MiB limit (`FileLimits`). The chat's own lines are the question's language's resources (`replyString`,
+`stringIn`, `ReplyLanguage.tag`): the `_es` keys are gone and `values-es` holds the Spanish. **Open:** the chat's part
+changes what the model reads (folders, broken links, the search tool's lines, crossed tasks in the overview), so it is
+measured against main with the 12B before the merge.
+
 **2026-12-21, `fix/code-review-1211-redo` (the review of 2026-12-11, replayed on main):** PR #252 never merged; its
 seven area commits were replayed on main one by one, each fix kept only when its defect still existed (its test fails
 without it), on main's rules where main has one. Kept 54, dropped 17 that the reviews of 2026-12-19 and 2026-12-20
@@ -432,8 +441,8 @@ pasted documentation page asks its question in the chat again.
 **Decisions of this pull request** (also in `ROADMAP.md` 5.1–5.4, `docs/history.md`, "macOS redesign",
 `PLATFORM_GUIDELINES.md`):
 
-- **Spanish:** the whole interface switches live. The chat's `_es` reply strings stay in English inside `values-es`,
-  because replies follow the question's language. Tests run with `user.language=en`.
+- **Spanish:** the whole interface switches live. The chat's own lines follow the question's language, whatever the
+  app's: `replyString` reads them from that language's resources (since 2026-12-21; before, from `_es` keys). Tests run with `user.language=en`.
 - **The macOS redesign** was approved whole. The window buttons stay the system's own everywhere. 8C (popovers), the
   high-contrast mode and the page's extra top margin were left out, with reasons in `docs/history.md`, "macOS redesign".
 - **Test audit:** the developer asked to automate every manual case a text, an order or a count can check. There are
@@ -729,7 +738,7 @@ half merged comes after step 1. Before the design, an audit: 90,400 code lines i
 - **The loop measured again (2026-11-17, the seventh run), on its 259 tasks** (the 201, the memory's 34, the 24
   unseen):
   - **Folding off.** Old results folded to a line made both models worse in the fifth run (9B 203, was 212; 4B
-    201, was 204): `RunTurnUseCase.wholeLast` is null by default, `-PstepMemory=fold` turns it on.
+    201, was 204): it was off by default, and the folding is removed since (2026-12-21).
   - **Fixed from the fifth run's failures:** an answer links only to pages the turn read (`AnswerLinks`; the link
     example was in every answer prompt, and the 4B copied it for notes); the note a task means is settled before
     the turn by the memory or by a word of the task only one note writes (`ToldApart`, `MemoryChoice`); a new
