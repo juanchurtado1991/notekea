@@ -8,125 +8,153 @@ import app.notekea.charts.domain.ChartNodeKind
 import app.notekea.charts.domain.ChartShape
 import app.notekea.core.data.jsonOrNull
 import com.ghost.serialization.Ghost
+import com.ghost.serialization.types.RawJson
+import com.ghost.serialization.types.RawJsonKind
+import kotlin.math.roundToInt
+
+private typealias JsonObject = Map<String, RawJson>
 
 /**
- * [ChartCodec] over Ghost: a node of another kind than text keeps its file, address or label as it was, and so does one
- * of a kind Notekea does not know, edited as text.
+ * [ChartCodec] over Ghost, member by member: what Notekea does not edit in a canvas, its nodes and its edges is kept as
+ * the file has it, a member of another app's included.
  */
 class GhostChartCodec : ChartCodec {
     override fun read(json: String): Chart? {
         if (json.isBlank()) return Chart.EMPTY
 
-        val canvas = jsonOrNull { Ghost.deserialize<CanvasDto>(json.encodeToByteArray()) } ?: return null
+        return jsonOrNull {
+            val canvas = Ghost.deserialize<JsonObject>(json.encodeToByteArray())
 
-        return Chart(
-            canvas.nodes.map { nodeOf(it) },
-            canvas.edges.map { edgeOf(it) }
-        )
+            Chart(
+                objectsOf(canvas[NODES]).map { nodeOf(it) ?: return null },
+                objectsOf(canvas[EDGES]).map { edgeOf(it) ?: return null },
+                keptOf(canvas, CANVAS_MEMBERS)
+            )
+        }
     }
 
-    override fun write(chart: Chart): String = Ghost.serialize(
-        CanvasDto(
-            chart.nodes.map { dtoOf(it) },
-            chart.edges.map { dtoOf(it) }
-        )
+    override fun write(chart: Chart): String = Ghost.serialize<JsonObject>(
+        mapOf(
+            NODES to rawOf(chart.nodes.map { objectOf(it) }),
+            EDGES to rawOf(chart.edges.map { objectOf(it) })
+        ) + rawOf(chart.kept)
     )
 
-    private fun nodeOf(dto: CanvasNodeDto): ChartNode {
-        val kind = ChartNodeKind.of(dto.type)
+    private fun nodeOf(node: JsonObject): ChartNode? {
+        val type = textOf(node[TYPE])
+        val kind = ChartNodeKind.of(type)
+        val isKnown = type == null || type == kind.written
 
-        val text = when (kind) {
-            ChartNodeKind.TEXT -> dto.text
-            ChartNodeKind.FILE -> dto.file
-            ChartNodeKind.LINK -> dto.url
-            ChartNodeKind.GROUP -> dto.label
-        }
-
-        // What the node writes besides its own text: a node of an unknown kind, read as text, would lose its file,
-        // address and label on the next save.
-        val kept = mapOf(
-            TYPE to dto.type.takeIf { it != kind.written },
-            TEXT to dto.text.takeIf { kind != ChartNodeKind.TEXT },
-            FILE to dto.file.takeIf { kind != ChartNodeKind.FILE },
-            URL to dto.url.takeIf { kind != ChartNodeKind.LINK },
-            LABEL to dto.label.takeIf { kind != ChartNodeKind.GROUP },
-            SUBPATH to dto.subpath,
-            BACKGROUND to dto.background,
-            BACKGROUND_STYLE to dto.backgroundStyle
+        // A kind Notekea does not know is edited as text and stays that kind; only a text's shape is Notekea's.
+        val edited = NODE_MEMBERS + listOfNotNull(
+            textMemberOf(kind),
+            TYPE.takeIf { isKnown },
+            SHAPE.takeIf { kind == ChartNodeKind.TEXT }
         )
 
         return ChartNode(
-            dto.id,
-            text.orEmpty(),
-            dto.x,
-            dto.y,
-            dto.width,
-            dto.height,
-            ChartShape.of(dto.shape),
+            textOf(node[ID]) ?: return null,
+            textOf(node[textMemberOf(kind)]).orEmpty(),
+            numberOf(node[X]),
+            numberOf(node[Y]),
+            numberOf(node[WIDTH]),
+            numberOf(node[HEIGHT]),
+            ChartShape.of(textOf(node[SHAPE])),
             kind,
-            dto.color,
-            kept.present()
+            textOf(node[COLOR]),
+            keptOf(node, edited)
         )
     }
 
-    private fun dtoOf(node: ChartNode): CanvasNodeDto = CanvasNodeDto(
-        node.id,
-        node.kept[TYPE] ?: node.kind.written,
-        node.x,
-        node.y,
-        node.width,
-        node.height,
-        node.text.takeIf { node.kind == ChartNodeKind.TEXT } ?: node.kept[TEXT],
-        node.text.takeIf { node.kind == ChartNodeKind.FILE } ?: node.kept[FILE],
-        node.text.takeIf { node.kind == ChartNodeKind.LINK } ?: node.kept[URL],
-        node.text.takeIf { node.kind == ChartNodeKind.GROUP } ?: node.kept[LABEL],
-        node.color,
-        node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.written,
-        node.kept[SUBPATH],
-        node.kept[BACKGROUND],
-        node.kept[BACKGROUND_STYLE]
+    private fun objectOf(node: ChartNode): JsonObject = mapOf(
+        ID to rawOf(node.id),
+        TYPE to rawOf(node.kind.written),
+        X to rawOf(node.x),
+        Y to rawOf(node.y),
+        WIDTH to rawOf(node.width),
+        HEIGHT to rawOf(node.height),
+        textMemberOf(node.kind) to rawOf(node.text),
+        COLOR to node.color?.let { rawOf(it) },
+        SHAPE to node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.let { rawOf(it.written) }
+    ).present() + rawOf(node.kept)
+
+    private fun textMemberOf(kind: ChartNodeKind): String = when (kind) {
+        ChartNodeKind.TEXT -> TEXT
+        ChartNodeKind.FILE -> FILE
+        ChartNodeKind.LINK -> URL
+        ChartNodeKind.GROUP -> LABEL
+    }
+
+    private fun edgeOf(edge: JsonObject): ChartEdge? = ChartEdge(
+        textOf(edge[ID]) ?: return null,
+        textOf(edge[FROM_NODE]) ?: return null,
+        textOf(edge[TO_NODE]) ?: return null,
+        textOf(edge[LABEL]).orEmpty(),
+        textOf(edge[FROM_SIDE]),
+        textOf(edge[TO_SIDE]),
+        keptOf(edge, EDGE_MEMBERS)
     )
 
-    private fun edgeOf(dto: CanvasEdgeDto): ChartEdge = ChartEdge(
-        dto.id,
-        dto.fromNode,
-        dto.toNode,
-        dto.label.orEmpty(),
-        dto.fromSide,
-        dto.toSide,
-        mapOf(TO_END to dto.toEnd, FROM_END to dto.fromEnd, COLOR to dto.color).present()
-    )
+    private fun objectOf(edge: ChartEdge): JsonObject = mapOf(
+        ID to rawOf(edge.id),
+        FROM_NODE to rawOf(edge.from),
+        TO_NODE to rawOf(edge.to),
+        FROM_SIDE to edge.fromSide?.let { rawOf(it) },
+        TO_SIDE to edge.toSide?.let { rawOf(it) },
+        LABEL to edge.label.ifEmpty { null }?.let { rawOf(it) }
+    ).present() + rawOf(edge.kept)
 
-    // JSON Canvas draws a head at an arrow's end unless the file says otherwise: the ends are kept as they were.
-    private fun dtoOf(edge: ChartEdge): CanvasEdgeDto = CanvasEdgeDto(
-        edge.id,
-        edge.from,
-        edge.to,
-        edge.fromSide,
-        edge.toSide,
-        edge.kept[TO_END],
-        edge.kept[FROM_END],
-        edge.kept[COLOR],
-        edge.label.ifEmpty { null }
-    )
+    private fun objectsOf(array: RawJson?): List<JsonObject> = array
+        ?.takeUnless { it.isJsonNull }
+        ?.let { Ghost.deserialize<List<JsonObject>>(it.bytes) }
+        .orEmpty()
 
-    private fun Map<String, String?>.present(): Map<String, String> = mapNotNull { (key, value) ->
+    // The members of [json] other than the [edited] ones, each as the JSON text it is.
+    private fun keptOf(json: JsonObject, edited: Set<String>): Map<String, String> = (json - edited)
+        .mapValues { it.value.decodeToString() }
+
+    // Not RawJson.asStringOrNull: Ghost 1.3.5's garbles the accents of a text that also has an escape.
+    private fun textOf(json: RawJson?): String? = json
+        ?.takeIf { it.kind() == RawJsonKind.STRING }
+        ?.let { Ghost.deserialize<String>(it.bytes) }
+
+    private fun numberOf(json: RawJson?): Int = json?.asDoubleOrNull()?.roundToInt() ?: 0
+
+    private fun rawOf(text: String): RawJson = RawJson.fromString(Ghost.serialize(text))
+
+    private fun rawOf(number: Int): RawJson = RawJson.fromString(number.toString())
+
+    private fun rawOf(objects: List<JsonObject>): RawJson = RawJson.fromString(Ghost.serialize(objects))
+
+    private fun rawOf(kept: Map<String, String>): JsonObject = kept.mapValues { RawJson.fromString(it.value) }
+
+    private fun Map<String, RawJson?>.present(): JsonObject = mapNotNull { (key, value) ->
         value?.let {
             key to it
         }
     }.toMap()
 
     private companion object {
+        const val NODES = "nodes"
+        const val EDGES = "edges"
+        const val ID = "id"
         const val TYPE = "type"
+        const val X = "x"
+        const val Y = "y"
+        const val WIDTH = "width"
+        const val HEIGHT = "height"
         const val TEXT = "text"
         const val FILE = "file"
         const val URL = "url"
         const val LABEL = "label"
-        const val SUBPATH = "subpath"
-        const val BACKGROUND = "background"
-        const val BACKGROUND_STYLE = "backgroundStyle"
-        const val TO_END = "toEnd"
-        const val FROM_END = "fromEnd"
         const val COLOR = "color"
+        const val SHAPE = "shape"
+        const val FROM_NODE = "fromNode"
+        const val TO_NODE = "toNode"
+        const val FROM_SIDE = "fromSide"
+        const val TO_SIDE = "toSide"
+        val CANVAS_MEMBERS = setOf(NODES, EDGES)
+        val NODE_MEMBERS = setOf(ID, X, Y, WIDTH, HEIGHT, COLOR)
+        val EDGE_MEMBERS = setOf(ID, FROM_NODE, TO_NODE, FROM_SIDE, TO_SIDE, LABEL)
     }
 }
