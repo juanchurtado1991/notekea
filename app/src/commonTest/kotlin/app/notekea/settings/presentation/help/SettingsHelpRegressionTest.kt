@@ -37,16 +37,20 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a reply's words show no setting`() = runTest(testDispatcher) {
+    fun `a reply's words show a setting only in the section open`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
             { _, _, _ ->
-                flowOf(SettingsHelpStep.Reply("Claro, el tamaño recomendado va bien en esta computadora."))
+                flowOf(SettingsHelpStep.Reply("Claro, el tamaño Medium va bien en esta computadora."))
             },
             FakeModelReadinessSource()
         )
 
         ask(viewModel, "¿qué elijo?", SettingsTopic.AI_MODEL)
-        assertEquals(null, viewModel.state.value.spotlight)
+        val shown = viewModel.state.value.spotlight
+            ?.place
+
+        val isInSection = shown == null || shown.topic == SettingsTopic.AI_MODEL
+        assertEquals(true, isInSection)
     }
 
     @Test

@@ -9,11 +9,11 @@ class SystemAppMenu(private val dialogs: WindowDialogs) {
         val desktop = Desktop.getDesktop()
 
         if (desktop.isSupported(Desktop.Action.APP_ABOUT)) {
-            desktop.setAboutHandler { dialogs.shown = WindowDialog.ABOUT }
+            desktop.setAboutHandler { dialogs.show(WindowDialog.ABOUT) }
         }
 
         if (desktop.isSupported(Desktop.Action.APP_PREFERENCES)) {
-            desktop.setPreferencesHandler { dialogs.shown = WindowDialog.SETTINGS }
+            desktop.setPreferencesHandler { dialogs.show(WindowDialog.SETTINGS) }
         }
     }
 }

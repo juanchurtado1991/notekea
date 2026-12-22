@@ -162,7 +162,7 @@ private suspend fun tryTip(
         }
 
         TipTry.SYNC -> {
-            dialogs.shown = WindowDialog.SYNC
+            dialogs.show(WindowDialog.SYNC)
         }
 
         null -> {}

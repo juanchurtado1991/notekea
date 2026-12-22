@@ -32,7 +32,7 @@ internal fun SyncStatusOf(sync: SyncStatusViewModel) {
     LaunchedEffect(sync) {
         sync.effects.collect { effect ->
             when (effect) {
-                SyncStatusEffect.OpenSettings -> dialogs.shown = WindowDialog.SYNC
+                SyncStatusEffect.OpenSettings -> dialogs.show(WindowDialog.SYNC)
             }
         }
     }
