@@ -9,7 +9,7 @@ import app.notekea.core.domain.StringPatterns
 internal object TitleAsFileName {
     private const val DOT = '.'
 
-    /** [title] on one line, [gap] in place of each character no name takes, at most [longest]; empty when none is left. */
+    /** [title] on one line, [gap] for each character no name takes, at most [longest] long; empty when none is left. */
     fun of(
         title: String,
         gap: String,
