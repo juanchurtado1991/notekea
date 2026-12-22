@@ -145,9 +145,9 @@ object ChartEdits {
             )
         }
 
-        return Chart(
-            chart.nodes + nodes,
-            chart.edges + edges
+        return chart.copy(
+            nodes = chart.nodes + nodes,
+            edges = chart.edges + edges
         )
     }
 
@@ -165,7 +165,7 @@ object ChartEdits {
                 edge.to in kept
         }
 
-        return Chart(nodes, edges)
+        return chart.copy(nodes = nodes, edges = edges)
     }
 
     private fun idsAfter(chart: Chart): Sequence<String> {
