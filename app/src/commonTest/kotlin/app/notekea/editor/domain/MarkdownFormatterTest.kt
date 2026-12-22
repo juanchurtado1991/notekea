@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.NoteLink
 import kotlin.test.Test
@@ -27,9 +28,9 @@ class MarkdownFormatterTest {
     @Test
     fun `strikethrough, highlight and inline code wrap the selection and unwrap it again`() {
         val formats = listOf(
-            FormatAction.Strikethrough(placeholder = "x") to "~~",
-            FormatAction.Highlight(placeholder = "x") to "==",
-            FormatAction.InlineCode(placeholder = "x") to "`"
+            FormatAction.Wrap(MarkdownSyntax.STRIKETHROUGH, "x") to "~~",
+            FormatAction.Wrap(MarkdownSyntax.HIGHLIGHT, "x") to "==",
+            FormatAction.Wrap(MarkdownSyntax.INLINE_CODE, "x") to "`"
         )
 
         assertEquals(
@@ -61,7 +62,7 @@ class MarkdownFormatterTest {
                 apply(
                     "Mix *corn* flour",
                     cursor = 7,
-                    action = FormatAction.Italic("x")
+                    action = FormatAction.Wrap(MarkdownSyntax.ITALIC, "x")
                 )
             )
         )
@@ -74,14 +75,14 @@ class MarkdownFormatterTest {
             apply(
                 "Mix **corn** flour",
                 selected = "corn",
-                action = FormatAction.Italic("x")
+                action = FormatAction.Wrap(MarkdownSyntax.ITALIC, "x")
             )
         )
     }
 
     @Test
     fun `italic undoes itself on bold text, and only two stars read as bold alone`() {
-        val italic = FormatAction.Italic("x")
+        val italic = FormatAction.Wrap(MarkdownSyntax.ITALIC, "x")
 
         assertEquals(
             listOf(
@@ -114,7 +115,7 @@ class MarkdownFormatterTest {
                 apply(
                     lines,
                     selected = lines,
-                    action = FormatAction.BulletList("Item")
+                    action = FormatAction.Line(LineStyle.Bullet, "Item")
                 ).first,
                 apply(
                     "- Flour\n- Water\n- Salt",
@@ -155,7 +156,7 @@ class MarkdownFormatterTest {
                 apply(
                     "### Arepas",
                     cursor = 0,
-                    action = FormatAction.Heading(1, "Heading")
+                    action = FormatAction.Line(LineStyle.Heading(1), "Heading")
                 ).first,
                 apply("## Arepas", cursor = 0, action = HEADING_2).first
             )
@@ -350,9 +351,9 @@ class MarkdownFormatterTest {
     }
 
     companion object {
-        private val BOLD = FormatAction.Bold("bold text")
-        private val CHECKLIST = FormatAction.Checklist("To do")
-        private val HEADING_2 = FormatAction.Heading(2, "Heading")
-        private val NUMBERED = FormatAction.NumberedList("Item")
+        private val BOLD = FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text")
+        private val CHECKLIST = FormatAction.Line(LineStyle.Checklist, "To do")
+        private val HEADING_2 = FormatAction.Line(LineStyle.Heading(2), "Heading")
+        private val NUMBERED = FormatAction.Line(LineStyle.Numbered, "Item")
     }
 }

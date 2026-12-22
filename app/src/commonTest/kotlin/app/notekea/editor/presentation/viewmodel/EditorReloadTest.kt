@@ -8,7 +8,6 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
@@ -19,7 +18,7 @@ import kotlin.test.assertEquals
 class EditorReloadTest : EditorViewModelTestBase() {
     @Test
     fun `an undo after a reload never brings back the text from before it, to save it over the change`() =
-        runEditorTest {
+        runViewModelTest(::viewModel) {
             open(AREPAS)
             type("# Arepas\nTyped\n")
             autosave()
@@ -36,7 +35,7 @@ class EditorReloadTest : EditorViewModelTestBase() {
         }
 
     @Test
-    fun `a reload keeps the cursor on the same text when lines come in above it`() = runEditorTest {
+    fun `a reload keeps the cursor on the same text when lines come in above it`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         viewModel.buffer.edit { selection = TextRange(2) }
 
@@ -49,25 +48,26 @@ class EditorReloadTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `YAML typed in the properties' source and not written yet makes an outside change ask`() = runEditorTest {
-        open(AREPAS)
-        advanceTimeBy(HALF_SECOND_MILLIS)
+    fun `YAML typed in the properties' source and not written yet makes an outside change ask`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            advanceTimeBy(HALF_SECOND_MILLIS)
 
-        viewModel.onIntent(
-            PropertyIntent.OnSourceEdit(AREPAS, "tags: [done]")
-        )
+            viewModel.onIntent(
+                PropertyIntent.OnSourceEdit(AREPAS, "tags: [done]")
+            )
 
-        // Seen at the next check, before the typed YAML's own write is due.
-        changeOutside(TAGGED_OUTSIDE)
+            // Seen at the next check, before the typed YAML's own write is due.
+            changeOutside(TAGGED_OUTSIDE)
 
-        assertEquals(
-            true to TAGGED_OUTSIDE,
-            viewModel.state.value.hasConflict to store.texts[AREPAS]
-        )
-    }
+            assertEquals(
+                true to TAGGED_OUTSIDE,
+                viewModel.state.value.hasConflict to store.texts[AREPAS]
+            )
+        }
 
     @Test
-    fun `a note moved while a save to its old path runs is not taken for deleted`() = runEditorTest {
+    fun `a note moved while a save to its old path runs is not taken for deleted`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("# Arepas\nMine\n")
         val slowDisk = CompletableDeferred<Unit>()
@@ -91,11 +91,6 @@ class EditorReloadTest : EditorViewModelTestBase() {
             false to "---\ntags: [recipe]\n---\n# Arepas\nMine, again\n",
             viewModel.state.value.isDeleted to store.texts[MOVED]
         )
-    }
-
-    private fun TestScope.autosave() {
-        advanceTimeBy(SECOND_MILLIS + 1)
-        runCurrent()
     }
 
     companion object {

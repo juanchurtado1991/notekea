@@ -22,8 +22,10 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.core.notes.domain.links.LinkResolver
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.percentDecoded
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaFieldLabel
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -37,14 +39,10 @@ import org.jetbrains.compose.resources.stringResource
 internal fun NotePickField(address: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.small
-    val name = LinkResolver.withoutMarkdownExtension(percentDecoded(address))
+    val name = RelativePath.withoutMarkdownExtension(percentDecoded(address))
 
     Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-        Text(
-            stringResource(Res.string.piece_note),
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.onSurfaceVariant
-        )
+        NotekeaFieldLabel(stringResource(Res.string.piece_note))
 
         Surface(
             modifier
@@ -84,10 +82,9 @@ internal fun NotePickField(address: String, onClick: () -> Unit, modifier: Modif
                     colors.onSurfaceVariant
                 )
 
-                Text(
+                NotekeaMutedText(
                     stringResource(Res.string.piece_note_pick),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
         }

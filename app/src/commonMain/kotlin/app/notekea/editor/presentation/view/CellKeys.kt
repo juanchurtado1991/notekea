@@ -3,9 +3,6 @@ package app.notekea.editor.presentation.view
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
@@ -27,11 +24,7 @@ internal class CellKeys(
     fun onKey(event: KeyEvent): Boolean {
         val inCell = page.mode as? FieldMode.InCell
 
-        val isIgnored =
-            event.type != KeyEventType.KeyDown ||
-                event.isCtrlPressed ||
-                event.isMetaPressed ||
-                event.isAltPressed
+        val isIgnored = event.type != KeyEventType.KeyDown || event.hasCommandKey
 
         if (inCell == null || isIgnored) return false
         val table = inCell.table

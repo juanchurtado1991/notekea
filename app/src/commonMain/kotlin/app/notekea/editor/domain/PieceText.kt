@@ -13,7 +13,6 @@ object PieceText {
     private const val QUERY_LANGUAGE = "query"
     private const val SCHEME_END = "://"
     private val BRACKETS = Regex("[\\[\\]|]")
-    private val LINK_TITLE = Regex("\\s+(?:\"[^\"]*\"|'[^']*')$")
 
     /** What [written] holds; null when it is none of them. */
     fun read(written: String): PieceContent? {
@@ -92,14 +91,10 @@ object PieceText {
 
     /** The embed [written] asking for a [width] in dp, or for the image's own when null. */
     fun withWidth(written: String, width: Int?): String {
-        val option = width
-            ?.let {
-                MarkdownSyntax.LINK_LABEL_SEPARATOR + it
-            }.orEmpty()
+        val option = EmbedText.widthOption(width)
 
         MarkdownPatterns.WIKI_EMBED.matchEntire(written)?.let { match ->
-            return MarkdownPatterns.WIKI_EMBED_OPEN + match.groupValues[2] + option +
-                MarkdownSyntax.WIKI_LINK_CLOSE
+            return EmbedText.wikiEmbed(match.groupValues[2], width)
         }
 
         val match = MarkdownPatterns.MARKDOWN_EMBED
@@ -170,14 +165,12 @@ object PieceText {
         val shown = text.replace(BRACKETS, StringPatterns.SPACE).trim()
 
         // `[text](address "title")`: the title's spaces are its own.
-        val title = LINK_TITLE.find(address.trim())?.value.orEmpty()
+        val title = MarkdownPatterns.LINK_TITLE
+            .find(address.trim())
+            ?.value
+            .orEmpty()
 
-        val target = address
-            .trim()
-            .removeSuffix(suffix = title)
-            .replace(oldValue = StringPatterns.SPACE, newValue = "%20")
-            .replace(oldValue = "(", newValue = "%28")
-            .replace(")", "%29")
+        val target = WebAddress.asLinkTarget(address.trim().removeSuffix(title))
 
         return "[$shown]($target$title)"
     }

@@ -30,13 +30,7 @@ internal class EditorProperties(
     /** Follows the statuses and custom properties as Settings → Properties has them. */
     suspend fun watchPreferences() {
         propertyPreferences.observe().collect { chosen ->
-            host.reduce {
-                it.copy(
-                    statuses = chosen.statuses,
-                    startStatus = chosen.startStatus,
-                    customProperties = chosen.custom
-                )
-            }
+            host.reduce { it.copy(propertyPreferences = chosen) }
         }
     }
 
@@ -98,7 +92,7 @@ internal class EditorProperties(
             document.header,
             state.properties,
             dates.today(),
-            state.startStatus,
+            state.propertyPreferences.startStatus,
             StringPatterns.NEW_LINE
         ) ?: document.header
     }
@@ -155,7 +149,7 @@ internal class EditorProperties(
             document.header,
             state.properties,
             dates.today(),
-            state.startStatus,
+            state.propertyPreferences.startStatus,
             lineBreak
         )
 

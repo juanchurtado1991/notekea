@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.SaveStatus
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -17,28 +18,29 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorFileChangesTest : EditorViewModelTestBase() {
     @Test
-    fun `load theirs on a file that cannot be read keeps the question and the text, and says why`() = runEditorTest {
-        open(AREPAS)
-        type("mine\n")
-        changeOutside("theirs\n")
-        store.unreadable += AREPAS
+    fun `load theirs on a file that cannot be read keeps the question and the text, and says why`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            type("mine\n")
+            changeOutside("theirs\n")
+            store.unreadable += AREPAS
 
-        viewModel.onIntent(EditorIntent.OnLoadTheirs)
-        runCurrent()
+            viewModel.onIntent(EditorIntent.OnLoadTheirs)
+            runCurrent()
 
-        assertEquals(
-            listOf(true, false, NotesError.Unreadable(AREPAS.value)),
-            viewModel.state.value.run { listOf(hasConflict, isDeleted, saveError) }
-        )
+            assertEquals(
+                listOf(true, false, NotesError.Unreadable(AREPAS.value)),
+                viewModel.state.value.run { listOf(hasConflict, isDeleted, saveError) }
+            )
 
-        assertEquals(
-            "mine\n",
-            viewModel.buffer.text.toString()
-        )
-    }
+            assertEquals(
+                "mine\n",
+                viewModel.buffer.text.toString()
+            )
+        }
 
     @Test
-    fun `keep mine never replaces a file that cannot be read`() = runEditorTest {
+    fun `keep mine never replaces a file that cannot be read`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("mine\n")
         changeOutside("theirs\n")
@@ -54,7 +56,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `restore never replaces a file that cannot be read`() = runEditorTest {
+    fun `restore never replaces a file that cannot be read`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         deleteOutside()
         store.texts[AREPAS] = "not text"
@@ -70,33 +72,33 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `restore over a file that came back with other text asks instead of replacing it`() = runEditorTest {
-        open(AREPAS)
-        deleteOutside()
-        store.texts[AREPAS] = "came back\n"
+    fun `restore over a file that came back with other text asks instead of replacing it`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            deleteOutside()
+            store.texts[AREPAS] = "came back\n"
 
-        viewModel.onIntent(EditorIntent.OnRestore)
-        runCurrent()
+            viewModel.onIntent(EditorIntent.OnRestore)
+            runCurrent()
 
-        assertEquals(
-            Triple("came back\n", true, false),
-            viewModel
-                .state
-                .value
-                .run { Triple(store.texts[AREPAS], hasConflict, isDeleted) }
-        )
-    }
+            assertEquals(
+                Triple("came back\n", true, false),
+                viewModel
+                    .state
+                    .value
+                    .run { Triple(store.texts[AREPAS], hasConflict, isDeleted) }
+            )
+        }
 
     @Test
     fun `text typed in a note whose properties end its file is saved below them and counted from there`() =
-        runEditorTest {
+        runViewModelTest(::viewModel) {
             putOnDisk(TASKS, "---\ntitle: x\n---")
 
             open(TASKS)
 
             type("hello")
-            advanceTimeBy(SECOND_MILLIS + 1)
-            runCurrent()
+            autosave()
 
             assertEquals(
                 "---\ntitle: x\n---\nhello",
@@ -107,7 +109,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         }
 
     @Test
-    fun `an outside change reloads a note without unsaved edits`() = runEditorTest {
+    fun `an outside change reloads a note without unsaved edits`() = runViewModelTest(::viewModel) {
         open(AREPAS)
 
         changeOutside("---\ntags: [recipe]\n---\n# Arepas from the phone\n")
@@ -119,24 +121,24 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `a read of the editor's own earlier save, reported after a later one, is no outside change`() = runEditorTest {
+    fun `the editor's own save, seen while a later one runs, is no outside change`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("First")
         viewModel.onIntent(EditorIntent.OnSaveShortcut)
         runCurrent()
-        val first = store.texts.getValue(AREPAS)
-        type("First and second")
-        viewModel.onIntent(EditorIntent.OnSaveShortcut)
-        runCurrent()
 
-        // The watcher read the file between the two saves and reports it only now, as a slow machine does.
-        store.staleReads += first
+        type("First and second")
+        val slowDisk = CompletableDeferred<Unit>()
+        store.readGate = slowDisk
+        viewModel.onIntent(EditorIntent.OnSaveShortcut)
 
         scanner.addNote(
             file(AREPAS.value, 2L)
         )
 
         advanceTimeBy(TWO_SECONDS_MILLIS)
+        slowDisk.complete(Unit)
+        store.readGate = null
         Snapshot.sendApplyNotifications()
         runCurrent()
 
@@ -155,26 +157,45 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `an outside change with unsaved edits asks, and autosave waits for the answer`() = runEditorTest {
+    fun `an outside change that cannot be read is said, and shown once it can be`() = runViewModelTest(::viewModel) {
         open(AREPAS)
-        type("Mine")
+        store.unreadable += AREPAS
+        changeOutside("theirs\n")
+        val unread = viewModel.state.value.saveError
 
-        changeOutside("Theirs")
+        store.unreadable -= AREPAS
+        scanner.addNote(file(AREPAS.value, 2L))
         advanceTimeBy(TWO_SECONDS_MILLIS)
         runCurrent()
 
         assertEquals(
-            Triple(true, "Theirs", "Mine"),
-            Triple(
-                viewModel.state.value.hasConflict,
-                store.texts.getValue(AREPAS),
-                viewModel.buffer.text.toString()
-            )
+            listOf(NotesError.Unreadable(AREPAS.value), null, "theirs\n"),
+            listOf(unread, viewModel.state.value.saveError, viewModel.buffer.text.toString())
         )
     }
 
     @Test
-    fun `keep mine overwrites the outside change with the editor's whole note`() = runEditorTest {
+    fun `an outside change with unsaved edits asks, and autosave waits for the answer`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            type("Mine")
+
+            changeOutside("Theirs")
+            advanceTimeBy(TWO_SECONDS_MILLIS)
+            runCurrent()
+
+            assertEquals(
+                Triple(true, "Theirs", "Mine"),
+                Triple(
+                    viewModel.state.value.hasConflict,
+                    store.texts.getValue(AREPAS),
+                    viewModel.buffer.text.toString()
+                )
+            )
+        }
+
+    @Test
+    fun `keep mine overwrites the outside change with the editor's whole note`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("Mine")
         changeOutside("Theirs")
@@ -189,7 +210,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `load theirs drops the unsaved edits`() = runEditorTest {
+    fun `load theirs drops the unsaved edits`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("Mine")
         changeOutside("Theirs")
@@ -208,7 +229,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `a note deleted while open can be restored with the editor's text`() = runEditorTest {
+    fun `a note deleted while open can be restored with the editor's text`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("Still here")
 
@@ -224,7 +245,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `closing a deleted note empties the editor and says so`() = runEditorTest {
+    fun `closing a deleted note empties the editor and says so`() = runViewModelTest(::viewModel) {
         val effects = collectEffects()
         open(AREPAS)
         deleteOutside()
@@ -243,7 +264,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `after a move in Notekea, edits are saved at the new path only`() = runEditorTest {
+    fun `after a move in Notekea, edits are saved at the new path only`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         val moved = RelativePath("Recipes/Arepas reina.md")
 
@@ -264,67 +285,69 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `the title renames the note after saving it, and the notes that link to it follow`() = runEditorTest {
-        val effects = collectEffects()
-        store.texts[WELCOME] = "Cook [[Arepas]]."
-        open(AREPAS)
-        type("Saved before the rename")
+    fun `the title renames the note after saving it, and the notes that link to it follow`() =
+        runViewModelTest(::viewModel) {
+            val effects = collectEffects()
+            store.texts[WELCOME] = "Cook [[Arepas]]."
+            open(AREPAS)
+            type("Saved before the rename")
 
-        viewModel.onIntent(EditorIntent.OnTitleCommit("Arepas reina"))
-        runCurrent()
+            viewModel.onIntent(EditorIntent.OnTitleCommit("Arepas reina"))
+            runCurrent()
 
-        val renamed = RelativePath("Recipes/Arepas reina.md")
+            val renamed = RelativePath("Recipes/Arepas reina.md")
 
-        assertEquals(
-            listOf(
-                "---\ntags: [recipe]\n---\nSaved before the rename",
-                "Cook [[Arepas reina]]."
-            ),
-            listOf(store.texts.getValue(AREPAS), store.texts.getValue(WELCOME))
-        )
+            assertEquals(
+                listOf(
+                    "---\ntags: [recipe]\n---\nSaved before the rename",
+                    "Cook [[Arepas reina]]."
+                ),
+                listOf(store.texts.getValue(AREPAS), store.texts.getValue(WELCOME))
+            )
 
-        assertEquals<Triple<Any?, Any?, Any?>>(
-            Triple(
-                renamed,
-                listOf(AREPAS to renamed),
-                listOf<EditorEffect>(
-                    EditorEffect.Renamed(
-                        AREPAS,
-                        renamed,
-                        LinkUpdateResult(
-                            listOf(WELCOME),
-                            emptyList(),
-                            mapOf(WELCOME to "Cook [[Arepas]].")
+            assertEquals<Triple<Any?, Any?, Any?>>(
+                Triple(
+                    renamed,
+                    listOf(AREPAS to renamed),
+                    listOf<EditorEffect>(
+                        EditorEffect.Renamed(
+                            AREPAS,
+                            renamed,
+                            LinkUpdateResult(
+                                listOf(WELCOME),
+                                emptyList(),
+                                mapOf(WELCOME to "Cook [[Arepas]].")
+                            )
                         )
                     )
-                )
-            ),
-            Triple(viewModel.state.value.notePath, operations.moves, effects)
-        )
-    }
+                ),
+                Triple(viewModel.state.value.notePath, operations.moves, effects)
+            )
+        }
 
     @Test
-    fun `a refused title is explained until it is edited, and the same title changes nothing`() = runEditorTest {
-        open(AREPAS)
+    fun `a refused title is explained until it is edited, and the same title changes nothing`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
 
-        viewModel.onIntent(EditorIntent.OnTitleCommit(" Arepas "))
-        viewModel.onIntent(EditorIntent.OnTitleCommit("a/b"))
-        runCurrent()
-        val refused = viewModel.state.value.titleError
-        viewModel.onIntent(EditorIntent.OnTitleErrorDismiss)
+            viewModel.onIntent(EditorIntent.OnTitleCommit(" Arepas "))
+            viewModel.onIntent(EditorIntent.OnTitleCommit("a/b"))
+            runCurrent()
+            val refused = viewModel.state.value.titleError
+            viewModel.onIntent(EditorIntent.OnTitleErrorDismiss)
 
-        assertEquals<Triple<Any?, Any?, Any?>>(
-            Triple(
-                NotesError.InvalidName,
-                null,
-                emptyList<Pair<RelativePath, RelativePath>>()
-            ),
-            Triple(refused, viewModel.state.value.titleError, operations.moves)
-        )
-    }
+            assertEquals<Triple<Any?, Any?, Any?>>(
+                Triple(
+                    NotesError.InvalidName,
+                    null,
+                    emptyList<Pair<RelativePath, RelativePath>>()
+                ),
+                Triple(refused, viewModel.state.value.titleError, operations.moves)
+            )
+        }
 
     @Test
-    fun `a save never brings back a note that is gone, it offers to restore it`() = runEditorTest {
+    fun `a save never brings back a note that is gone, it offers to restore it`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         type("Edited")
         store.texts.remove(AREPAS)

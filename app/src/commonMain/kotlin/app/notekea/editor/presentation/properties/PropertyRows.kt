@@ -22,17 +22,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
@@ -42,8 +38,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.presentation.PropertyValueEditor
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -60,11 +55,10 @@ import app.notekea.resources.properties_show_source
 import org.jetbrains.compose.resources.stringResource
 
 private const val HOVER_ALPHA = 0.05f
-private const val KEY_WIDTH_DP = 150
+private const val KEY_WIDTH_DP = 120
 
 /**
- * One property as a quiet line: icon and name (renamed in place), its value edited in place, and a − that removes it,
- * shown on hover or always with [isRemoveShown].
+ * One property as a quiet line: icon and name (renamed in place), its value edited in place, and a − that removes it.
  */
 @Composable
 internal fun PropertyRow(
@@ -72,9 +66,7 @@ internal fun PropertyRow(
     keys: List<String>,
     statuses: List<String>,
     onIntent: (EditorIntent) -> Unit,
-    today: CalendarDate?,
-    keyWidth: Dp = KEY_WIDTH_DP.dp,
-    isRemoveShown: Boolean = false
+    today: CalendarDate?
 ) {
     val hover = remember { MutableInteractionSource() }
 
@@ -84,7 +76,7 @@ internal fun PropertyRow(
         isHovered,
         Modifier.fillMaxWidth().hoverable(hover)
     ) {
-        PropertyKey(property, keys, keyWidth, onIntent)
+        PropertyKey(property, keys, onIntent)
 
         Box(
             Modifier
@@ -119,7 +111,6 @@ internal fun PropertyRow(
             NotekeaIcons.RemoveRow,
             stringResource(Res.string.properties_remove),
             { onIntent(PropertyIntent.OnRemove(property.key)) },
-            Modifier.alpha(if (isHovered || isRemoveShown) 1f else 0f),
             takesFocus = false
         )
     }
@@ -161,12 +152,11 @@ private fun RowFrame(
 private fun PropertyKey(
     property: NoteProperty,
     keys: List<String>,
-    width: Dp,
     onIntent: (EditorIntent) -> Unit
 ) {
     Row(
         Modifier
-            .width(width = width)
+            .width(KEY_WIDTH_DP.dp)
             .heightIn(NotekeaDimensions.CompactControlSize),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -205,37 +195,28 @@ internal fun AddPropertyRow(
     onIntent: (EditorIntent) -> Unit,
     onSourceShow: () -> Unit
 ) {
-    val menuState = remember { NotekeaContextMenuState() }
-
     val hover = remember { MutableInteractionSource() }
 
     val isHovered by hover.collectIsHoveredAsState()
 
-    val belowRow = with(LocalDensity.current) {
-        Offset(
-            0f,
-            NotekeaDimensions.CompactControlSize.toPx()
-        )
-    }
-
     val accent = MaterialTheme.colorScheme.primary
 
-    NotekeaContextMenuArea(
+    NotekeaMenuBelow(
         addPropertySections(
             keys = choices.keys,
             custom = choices.custom,
             onIntent = onIntent
         ) + listOf(listOf(sourceItem(onSourceShow))),
-        state = menuState,
+        NotekeaDimensions.CompactControlSize,
         takesFocus = false
-    ) {
+    ) { open ->
         RowFrame(
             isHovered,
             isCompact = true,
             modifier = Modifier
                 .hoverable(interactionSource = hover)
                 .focusProperties { canFocus = false }
-                .clickable(role = Role.Button) { menuState.open(belowRow) }
+                .clickable(role = Role.Button, onClick = open)
                 .pointerHoverIcon(PointerIcon.Hand)
         ) {
             Icon(

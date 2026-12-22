@@ -1,18 +1,14 @@
 package app.notekea.editor.presentation.viewmodel
 
-import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,19 +24,19 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(FIRST, "![[gone.png]]\n")
-        putOnDisk(SECOND, "![[gone.png]]\n")
+        fixture.putOnDisk(FIRST, "![[gone.png]]\n")
+        fixture.putOnDisk(SECOND, "![[gone.png]]\n")
         fixture.attachmentStore.outside[OUTSIDE] = BYTES
     }
 
     @Test
-    fun `text pasted while another note opens is dropped`() = runFilesTest {
+    fun `text pasted while another note opens is dropped`() = runViewModelTest(::viewModel) {
         open(FIRST)
         fixture.clipboard.text = "pasted"
 
         viewModel.onIntent(EditorIntent.OnPaste)
         open(SECOND)
-        settle()
+        settleEditor(SETTLE_MILLIS)
 
         assertEquals(
             "![[gone.png]]\n",
@@ -49,13 +45,13 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `an image pasted while another note opens is not embedded in it`() = runFilesTest {
+    fun `an image pasted while another note opens is not embedded in it`() = runViewModelTest(::viewModel) {
         open(FIRST)
         fixture.clipboard.image = BYTES
 
         viewModel.onIntent(EditorIntent.OnPaste)
         open(SECOND)
-        settle()
+        settleEditor(SETTLE_MILLIS)
 
         assertEquals(
             "![[gone.png]]\n",
@@ -65,7 +61,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
     @Test
     fun `a file dropped and copied while another note opens stays attached, with no embed in that note`() =
-        runFilesTest {
+        runViewModelTest(::viewModel) {
             open(FIRST)
             val copied = CompletableDeferred<Unit>()
             fixture.attachmentStore.copied = copied
@@ -74,7 +70,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
             runCurrent()
             open(SECOND)
             copied.complete(Unit)
-            settle()
+            settleEditor(SETTLE_MILLIS)
 
             assertEquals(
                 "![[gone.png]]\n",
@@ -85,7 +81,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `a file picked while another note opens is not embedded in it`() = runFilesTest {
+    fun `a file picked while another note opens is not embedded in it`() = runViewModelTest(::viewModel) {
         open(FIRST)
         val closes = CompletableDeferred<Unit>()
         fixture.picker.closes = closes
@@ -95,7 +91,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         runCurrent()
         open(SECOND)
         closes.complete(Unit)
-        settle()
+        settleEditor(SETTLE_MILLIS)
 
         assertEquals(
             "![[gone.png]]\n",
@@ -104,28 +100,29 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a file located while another note opens does not replace the same embed there`() = runFilesTest {
-        open(FIRST)
-        settle()
-        val closes = CompletableDeferred<Unit>()
-        fixture.picker.closes = closes
-        fixture.picker.picked = OUTSIDE
+    fun `a file located while another note opens does not replace the same embed there`() =
+        runViewModelTest(::viewModel) {
+            open(FIRST)
+            settleEditor(SETTLE_MILLIS)
+            val closes = CompletableDeferred<Unit>()
+            fixture.picker.closes = closes
+            fixture.picker.picked = OUTSIDE
 
-        val embed = viewModel.state.value.attachments
-            .single()
-            .embed
+            val embed = viewModel.state.value.attachments
+                .single()
+                .embed
 
-        viewModel.onIntent(EditorIntent.OnAttachmentLocate(embed))
-        runCurrent()
-        open(SECOND)
-        closes.complete(Unit)
-        settle()
+            viewModel.onIntent(EditorIntent.OnAttachmentLocate(embed))
+            runCurrent()
+            open(SECOND)
+            closes.complete(Unit)
+            settleEditor(SETTLE_MILLIS)
 
-        assertEquals(
-            "![[gone.png]]\n",
-            viewModel.buffer.text.toString()
-        )
-    }
+            assertEquals(
+                "![[gone.png]]\n",
+                viewModel.buffer.text.toString()
+            )
+        }
 
     private fun TestScope.open(path: RelativePath) {
         viewModel.onIntent(EditorIntent.OnOpen(path))
@@ -133,29 +130,6 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
     }
 
     /** Lets everything still running end, and the edits reach the ViewModel. */
-    private fun TestScope.settle() {
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        testScheduler.advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
-
-    private fun putOnDisk(path: RelativePath, text: String) {
-        fixture.store.texts[path] = text
-        fixture.scanner.addNote(file(path.value))
-        fixture.operations.existing += path
-    }
-
-    private fun runFilesTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
-
     companion object {
         private const val OUTSIDE = "/home/ana/Downloads/recipe.pdf"
         private const val SETTLE_MILLIS = 200L

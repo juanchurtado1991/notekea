@@ -1,9 +1,6 @@
 package app.notekea.editor.presentation.outline
 
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
-import androidx.lifecycle.viewModelScope
-import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
@@ -11,13 +8,10 @@ import app.notekea.core.presentation.effectsOf
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
+import app.notekea.editor.presentation.viewmodel.sendAndSettle
+import app.notekea.editor.presentation.viewmodel.settleEditor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,38 +23,39 @@ class EditorOutlineTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(AREPAS, "---\ntags: [recipe]\n---\n# Arepas\n\n## Dough\nMix.\n")
-        putOnDisk(PLAIN, "No headings here.\n")
+        fixture.putOnDisk(AREPAS, "---\ntags: [recipe]\n---\n# Arepas\n\n## Dough\nMix.\n")
+        fixture.putOnDisk(PLAIN, "No headings here.\n")
     }
 
     @Test
-    fun `the outline lists the body's headings and follows typing, and another note brings its own`() = runOutlineTest {
-        open(AREPAS)
-        val opened = viewModel.state.value.outline
-        type("# Arepas\n\n## Dough\nMix.\n### Rest\n")
+    fun `the outline lists the body's headings and follows typing, and another note brings its own`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            val opened = viewModel.state.value.outline
+            type("# Arepas\n\n## Dough\nMix.\n### Rest\n")
 
-        val typed = viewModel.state.value.outline
-            .map { it.text }
+            val typed = viewModel.state.value.outline
+                .map { it.text }
 
-        open(PLAIN)
+            open(PLAIN)
 
-        assertEquals(
-            Triple(
-                listOf(
-                    OutlineHeading(1, "Arepas", 0, 0),
-                    OutlineHeading(2, "Dough", 10, 1)
+            assertEquals(
+                Triple(
+                    listOf(
+                        OutlineHeading(1, "Arepas", 0, 0),
+                        OutlineHeading(2, "Dough", 10, 1)
+                    ),
+                    listOf("Arepas", "Dough", "Rest"),
+                    emptyList()
                 ),
-                listOf("Arepas", "Dough", "Rest"),
-                emptyList()
-            ),
-            Triple(opened, typed, viewModel.state.value.outline)
-        )
-    }
+                Triple(opened, typed, viewModel.state.value.outline)
+            )
+        }
 
     @Test
     fun `a note tagged as a deck, in its properties or its text, shows its cards as cards, and another does not`() =
-        runOutlineTest {
-            putOnDisk(DECK, "---\ntags: [flashcards]\n---\nQ::A\n")
+        runViewModelTest(::viewModel) {
+            fixture.putOnDisk(DECK, "---\ntags: [flashcards]\n---\nQ::A\n")
             open(DECK)
             val tagged = viewModel.state.value.isDeck
             open(PLAIN)
@@ -75,7 +70,7 @@ class EditorOutlineTest : ViewModelTestBase() {
 
     @Test
     fun `choosing a heading in edit mode puts the cursor at its end, scrolls to it and gives the text the keyboard`() =
-        runOutlineTest {
+        runViewModelTest(::viewModel) {
             open(AREPAS)
             val effects = effectsOf(viewModel)
 
@@ -91,7 +86,7 @@ class EditorOutlineTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `choosing a heading that is gone does nothing`() = runOutlineTest {
+    fun `choosing a heading that is gone does nothing`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         val opened = viewModel.buffer.selection
         val effects = effectsOf(viewModel)
@@ -106,7 +101,7 @@ class EditorOutlineTest : ViewModelTestBase() {
 
     @Test
     fun `a mention chosen in Connections is selected once its note opens, or at once in the open note`() =
-        runOutlineTest {
+        runViewModelTest(::viewModel) {
             open(PLAIN)
 
             send(
@@ -139,7 +134,7 @@ class EditorOutlineTest : ViewModelTestBase() {
 
     // The developer's request of 2026-11-14: a source clicked in the chat took the keyboard from it.
     @Test
-    fun `a passage only shown is selected without the keyboard, any other takes it`() = runOutlineTest {
+    fun `a passage only shown is selected without the keyboard, any other takes it`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         val effects = effectsOf(viewModel)
 
@@ -175,7 +170,7 @@ class EditorOutlineTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `going back to a note puts the cursor where it was left`() = runOutlineTest {
+    fun `going back to a note puts the cursor where it was left`() = runViewModelTest(::viewModel) {
         open(AREPAS)
 
         viewModel.buffer.edit { selection = TextRange(2, 8) }
@@ -196,40 +191,13 @@ class EditorOutlineTest : ViewModelTestBase() {
 
     private fun TestScope.type(text: String) {
         viewModel.buffer.edit { replace(0, length, text) }
-        settle()
+        settleEditor()
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and the outline be found again. */
-    private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent)
-        settle()
-    }
-
-    private fun TestScope.settle() {
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
-
-    private fun putOnDisk(path: RelativePath, text: String) {
-        fixture.store.texts[path] = text
-        fixture.scanner.addNote(file(path.value))
-        fixture.operations.existing += path
-    }
-
-    private fun runOutlineTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
+    private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent)
 
     companion object {
-        private const val SETTLE_MILLIS = 400L
         private val AREPAS = RelativePath("Recipes/Arepas.md")
         private val PLAIN = RelativePath("Plain.md")
         private val DECK = RelativePath("Deck.md")

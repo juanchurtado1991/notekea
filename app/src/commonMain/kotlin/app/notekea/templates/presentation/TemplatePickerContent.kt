@@ -1,15 +1,9 @@
 package app.notekea.templates.presentation
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -20,9 +14,9 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPalette
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteItem
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteList
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.template_example_name
 import app.notekea.resources.template_example_text
@@ -64,15 +58,7 @@ fun TemplatePickerContent(
         state.query,
         { onIntent(TemplatePickerIntent.OnQueryChange(it)) },
         stringResource(placeholder),
-        { step ->
-            onIntent(
-                if (step > 0) {
-                    TemplatePickerIntent.OnSelectNext
-                } else {
-                    TemplatePickerIntent.OnSelectPrevious
-                }
-            )
-        },
+        { onIntent(TemplatePickerIntent.OnSelectionMove(it)) },
         { onIntent(TemplatePickerIntent.OnConfirm) },
         { onIntent(TemplatePickerIntent.OnClose) },
         modifier
@@ -104,33 +90,17 @@ private fun Rows(
     selectedIndex: Int,
     onIntent: (TemplatePickerIntent) -> Unit
 ) {
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(selectedIndex, rows) {
-        val isVisible = listState.layoutInfo.visibleItemsInfo.any { item ->
-            item.index == selectedIndex &&
-                item.offset >= 0 &&
-                item.offset + item.size <= listState.layoutInfo.viewportEndOffset
-        }
-
-        if (!isVisible) listState.scrollToItem(selectedIndex)
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxWidth().heightIn(max = ROWS_MAX_HEIGHT_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
-        itemsIndexed(
-            rows,
-            { _, row -> row.path.value }
-        ) { index, row ->
-            NotekeaPaletteItem(
-                row.name,
-                { onIntent(TemplatePickerIntent.OnRowClick(index)) },
-                selected = index == selectedIndex
-            )
-        }
+    NotekeaPaletteList(
+        rows,
+        selectedIndex,
+        ROWS_MAX_HEIGHT_DP.dp,
+        { it.path.value }
+    ) { index, row ->
+        NotekeaPaletteItem(
+            row.name,
+            { onIntent(TemplatePickerIntent.OnRowClick(index)) },
+            selected = index == selectedIndex
+        )
     }
 }
 

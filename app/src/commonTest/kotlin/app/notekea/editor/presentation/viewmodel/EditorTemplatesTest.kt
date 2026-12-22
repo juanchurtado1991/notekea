@@ -1,9 +1,6 @@
 package app.notekea.editor.presentation.viewmodel
 
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
-import androidx.lifecycle.viewModelScope
-import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
@@ -11,12 +8,7 @@ import app.notekea.core.presentation.effectsOf
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,18 +20,18 @@ class EditorTemplatesTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(AREPAS, AREPAS_TEXT)
+        fixture.putOnDisk(AREPAS, AREPAS_TEXT)
 
-        putOnDisk(EMPTY, "")
+        fixture.putOnDisk(EMPTY, "")
 
-        putOnDisk(
+        fixture.putOnDisk(
             TEMPLATE,
             "---\ntags: [meal]\nsource: Grandma\n---\n## Notes for {{title}}, {{date}}\n"
         )
     }
 
     @Test
-    fun `the template goes in at the cursor with its properties saved`() = runTemplateTest {
+    fun `the template goes in at the cursor with its properties saved`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         val effects = effectsOf(viewModel)
 
@@ -72,7 +64,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `an empty note becomes the template whole, its properties included`() = runTemplateTest {
+    fun `an empty note becomes the template whole, its properties included`() = runViewModelTest(::viewModel) {
         open(EMPTY)
 
         send(EditorIntent.OnTemplateRequest)
@@ -86,7 +78,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a template that cannot be read says so and leaves the note as it was`() = runTemplateTest {
+    fun `a template that cannot be read says so and leaves the note as it was`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         val missing = RelativePath("Templates/Gone.md")
 
@@ -104,34 +96,11 @@ class EditorTemplatesTest : ViewModelTestBase() {
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
-    private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent)
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
-
-    private fun putOnDisk(path: RelativePath, text: String) {
-        fixture.store.texts[path] = text
-        fixture.scanner.addNote(file(path.value))
-        fixture.operations.existing += path
-    }
-
-    private fun runTemplateTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
+    private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent)
 
     companion object {
         private const val AREPAS_BODY = "# Arepas\n\nMix.\n"
         private const val AREPAS_TEXT = "---\ntags: [recipe]\n---\n$AREPAS_BODY"
-        private const val SETTLE_MILLIS = 400L
         private val AREPAS = RelativePath("Recipes/Arepas.md")
         private val EMPTY = RelativePath("Meeting.md")
         private val TEMPLATE = RelativePath("Templates/Recipe notes.md")

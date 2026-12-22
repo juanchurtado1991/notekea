@@ -32,6 +32,7 @@ import app.notekea.core.notes.domain.templates.DayNeighbors
 import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaCardTooltip
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTitleField
@@ -199,11 +200,9 @@ private fun NoteMetaLine(info: NoteInfo) {
             }
         }
     ) {
-        Text(
+        NotekeaMutedText(
             parts.joinToString(META_SEPARATOR),
-            Modifier.padding(top = NotekeaDimensions.SpacingS),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            Modifier.padding(top = NotekeaDimensions.SpacingS)
         )
     }
 }

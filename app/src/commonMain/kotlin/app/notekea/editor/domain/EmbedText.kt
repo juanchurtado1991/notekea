@@ -12,18 +12,14 @@ import app.notekea.core.notes.domain.links.LinkResolver
 class EmbedText(files: Collection<RelativePath>) {
     private val resolver = LinkResolver(emptyList(), files)
 
-    fun of(path: RelativePath, width: Int? = null): String {
-        val target = resolver.wikiTarget(path)
-
-        val size = width
-            ?.let {
-                MarkdownSyntax.LINK_LABEL_SEPARATOR + it
-            }.orEmpty()
-
-        return MarkdownPatterns.WIKI_EMBED_OPEN + target + size +
-            MarkdownSyntax.WIKI_LINK_CLOSE
-    }
+    fun of(path: RelativePath, width: Int? = null): String = wikiEmbed(resolver.wikiTarget(path), width)
 
     companion object {
+        /** `![[target]]`, or `![[target|width]]` with a [width]. */
+        fun wikiEmbed(target: String, width: Int?): String =
+            MarkdownPatterns.WIKI_EMBED_OPEN + target + widthOption(width) + MarkdownSyntax.WIKI_LINK_CLOSE
+
+        /** `|300`; empty for the image's own width. */
+        fun widthOption(width: Int?): String = width?.let { MarkdownSyntax.LINK_LABEL_SEPARATOR + it }.orEmpty()
     }
 }

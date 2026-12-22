@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -223,9 +222,6 @@ class EditorBlockCardTest {
         field().performSemanticsAction(SemanticsActions.RequestFocus)
         waitForIdle()
     }
-
-    /** The body's field: the note's title is the first text field of the editor. */
-    private fun ComposeUiTest.field() = onAllNodes(matcher = hasSetTextAction())[1]
 
     private companion object {
         const val NAME = "menu.pdf"

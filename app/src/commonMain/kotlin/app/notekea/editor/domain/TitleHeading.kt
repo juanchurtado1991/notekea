@@ -1,6 +1,7 @@
 package app.notekea.editor.domain
 
-import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.domain.lineEndAt
+import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
@@ -13,7 +14,7 @@ object TitleHeading {
      * follows); null when [text] does not start with [title] as its heading.
      */
     fun endOf(text: CharSequence, title: String): Int? {
-        val lineEnd = text.indexOf(char = NEW_LINE_CHAR).takeIf { it >= 0 } ?: text.length
+        val lineEnd = text.lineEndAt(0)
         val line = text.substring(0, lineEnd).trim()
         val marks = LineMarks.of(line)
         val isFirstLevel = marks.headingLevel == 1 && marks.blockStart == 0
@@ -24,11 +25,7 @@ object TitleHeading {
             !text[it].isWhitespace()
         }
 
-        val lineStart = next?.let {
-            text.lastIndexOf(char = NEW_LINE_CHAR, startIndex = it) + 1
-        }
-
-        return lineStart ?: text.length
+        return next?.let { text.lineStartAt(it) } ?: text.length
     }
 
     /** Whether [block] is the heading alone, so hiding it hides nothing else. */

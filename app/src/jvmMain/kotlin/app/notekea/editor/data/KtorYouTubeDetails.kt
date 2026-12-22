@@ -94,7 +94,7 @@ class KtorYouTubeDetails(
         private const val TIMEOUT_MILLIS = 15_000L
         private const val MAX_PICTURE_BYTES = 2_000_000
         private const val PICTURE_EXTENSION = ".jpg"
-        private val ID = Regex("[A-Za-z0-9_-]{11}")
+        private val ID = Regex(YouTubeLinks.ID_PATTERN)
         private val PICTURE_HOST = Regex("^https://i\\d?\\.ytimg\\.com/")
     }
 }

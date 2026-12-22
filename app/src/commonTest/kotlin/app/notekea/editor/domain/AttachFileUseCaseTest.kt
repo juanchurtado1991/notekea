@@ -2,6 +2,7 @@ package app.notekea.editor.domain
 
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
@@ -19,7 +20,7 @@ class AttachFileUseCaseTest {
         store,
         settings,
         fileOperations,
-        FakeLocalTimeFormatter(),
+        FakeLocalCalendar(),
         FakeClock(Instant.parse("2026-10-26T14:30:05Z"))
     )
 

@@ -29,6 +29,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -132,10 +133,9 @@ private fun DeckCard(
 
         HorizontalDivider(color = colors.outlineVariant)
 
-        Text(
+        NotekeaMutedText(
             card.card.answer,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }

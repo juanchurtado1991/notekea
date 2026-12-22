@@ -1,18 +1,11 @@
 package app.notekea.editor.presentation.attachments
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.data.ObsidianVaultSettingsReader
-import app.notekea.core.notes.data.OkioAttachmentStore
-import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.data.JvmLocalTimeFormatter
-import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.EmbedProblem
-import app.notekea.editor.domain.FakeYouTubeDetails
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import okio.FileSystem
 import java.io.File
 import java.nio.file.Files
 import kotlin.io.path.ExperimentalPathApi
@@ -20,7 +13,6 @@ import kotlin.io.path.deleteRecursively
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * The embeds smoke cases on the smoke data: `Editor/Embeds/Embeds practice` read in a vault laid out as `smoke.sh
@@ -31,14 +23,6 @@ class SmokeEmbedsTest {
     private val testDispatcher = StandardTestDispatcher()
     private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
-    private val store = OkioAttachmentStore(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
-    private val settings = ObsidianVaultSettingsReader(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
 
     @AfterTest
     fun deleteVault() {
@@ -110,26 +94,8 @@ class SmokeEmbedsTest {
         File(SHOPPING_NOTE).copyTo(vault.resolve("Editor/Shopping basics.md").toFile())
         File(SMOKE_ATTACHMENTS).copyRecursively(vault.resolve("attachments").toFile())
         val text = File(SMOKE_EMBEDS, PRACTICE.name).readText()
-        return attachments().viewsOf(PRACTICE, text)
+        return onDiskAttachments(vault, dispatchers).viewsOf(PRACTICE, text)
     }
-
-    private fun attachments() = EditorAttachments(
-        vault.toString(),
-        store,
-        settings,
-        AttachFileUseCase(
-            store,
-            settings,
-            OkioNoteFileOperations(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            JvmLocalTimeFormatter(),
-            Clock.System
-        ),
-        FakeYouTubeDetails(),
-        dispatchers
-    )
 
     companion object {
         private const val SHOPPING_NOTE = "../smoke-data/notes/Shopping basics.md"

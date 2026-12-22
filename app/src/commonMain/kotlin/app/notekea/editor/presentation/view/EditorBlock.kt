@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isShiftPressed
@@ -122,6 +125,38 @@ internal fun EditorBlock(
     }
 }
 
+/** The page's [block] as an [EditorBlock], [text] being how much of it is drawn; clicks go to [page]. */
+@Composable
+internal fun PageBlock(
+    page: EditorPageState,
+    block: Int,
+    text: String,
+    attachments: List<AttachmentView>,
+    onIntent: (EditorIntent) -> Unit,
+    isDeck: Boolean,
+    marks: TextMarks?
+) {
+    EditorBlock(
+        text,
+        page.items.blocks.start(block),
+        attachments,
+        onIntent,
+        { position, drawnHeight, isExtending ->
+            page.click(
+                block,
+                position,
+                drawnHeight,
+                isExtending
+            )
+        },
+        { row, column, x ->
+            page.clickCell(block, row, column, x)
+        },
+        isDeck,
+        marks
+    )
+}
+
 @Preview
 @Composable
 private fun EditorBlockPreview() {
@@ -133,6 +168,33 @@ private fun EditorBlockPreview() {
             {},
             { _, _, _ -> },
             { _, _, _ -> },
+            false,
+            null
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PageBlockPreview() {
+    val listState = rememberLazyListState()
+
+    val page = remember(listState) {
+        EditorPageState(
+            TextFieldState(PREVIEW_TEXT),
+            listState,
+            FocusRequester(),
+            { false }
+        )
+    }
+
+    NotekeaPreviewThemes {
+        PageBlock(
+            page,
+            0,
+            PREVIEW_TEXT,
+            emptyList(),
+            {},
             false,
             null
         )

@@ -4,8 +4,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.markdown.CalloutKind
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.editor.domain.FormatAction
+import app.notekea.editor.domain.LineStyle
 import app.notekea.resources.Res
 import app.notekea.resources.format_bold_placeholder
 import app.notekea.resources.format_callout_abstract
@@ -41,30 +43,37 @@ fun formatActions(): FormatActions {
     val listPlaceholder = stringResource(Res.string.format_list_placeholder)
 
     return FormatActions(
-        FormatAction.Bold(
+        FormatAction.Wrap(
+            MarkdownSyntax.BOLD,
             stringResource(Res.string.format_bold_placeholder)
         ),
-        FormatAction.Italic(
+        FormatAction.Wrap(
+            MarkdownSyntax.ITALIC,
             stringResource(Res.string.format_italic_placeholder)
         ),
-        FormatAction.Strikethrough(
+        FormatAction.Wrap(
+            MarkdownSyntax.STRIKETHROUGH,
             stringResource(Res.string.format_strikethrough_placeholder)
         ),
-        FormatAction.Highlight(
+        FormatAction.Wrap(
+            MarkdownSyntax.HIGHLIGHT,
             stringResource(Res.string.format_highlight_placeholder)
         ),
-        FormatAction.InlineCode(
+        FormatAction.Wrap(
+            MarkdownSyntax.INLINE_CODE,
             stringResource(Res.string.format_code_placeholder)
         ),
         (1..6).map {
-            FormatAction.Heading(it, headingPlaceholder)
+            FormatAction.Line(LineStyle.Heading(it), headingPlaceholder)
         },
-        FormatAction.BulletList(listPlaceholder),
-        FormatAction.NumberedList(listPlaceholder),
-        FormatAction.Checklist(
+        FormatAction.Line(LineStyle.Bullet, listPlaceholder),
+        FormatAction.Line(LineStyle.Numbered, listPlaceholder),
+        FormatAction.Line(
+            LineStyle.Checklist,
             stringResource(Res.string.format_checklist_placeholder)
         ),
-        FormatAction.Quote(
+        FormatAction.Line(
+            LineStyle.Quote,
             stringResource(Res.string.format_quote_placeholder)
         ),
         (1..FormatActions.TABLE_MAX_COLUMNS).map {

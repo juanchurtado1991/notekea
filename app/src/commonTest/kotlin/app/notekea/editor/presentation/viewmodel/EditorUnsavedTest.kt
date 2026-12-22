@@ -14,41 +14,43 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorUnsavedTest : EditorViewModelTestBase() {
     @Test
-    fun `leaving a note with a conflict keeps its text in a copy beside it, and says so`() = runEditorTest {
-        val effects = collectEffects()
-        open(AREPAS)
-        type("Typed here")
-        changeOutside("---\ntags: [recipe]\n---\nFrom another app\n")
+    fun `leaving a note with a conflict keeps its text in a copy beside it, and says so`() =
+        runViewModelTest(::viewModel) {
+            val effects = collectEffects()
+            open(AREPAS)
+            type("Typed here")
+            changeOutside("---\ntags: [recipe]\n---\nFrom another app\n")
 
-        open(WELCOME)
+            open(WELCOME)
 
-        assertEquals(
-            "---\ntags: [recipe]\n---\nTyped here" to
-                EditorEffect.UnsavedKept(AREPAS, COPY),
-            store.texts[COPY] to effects.filterIsInstance<EditorEffect.UnsavedKept>().single()
-        )
-    }
-
-    @Test
-    fun `closing the window with a failed save keeps the text, once however many times it is asked`() = runEditorTest {
-        val effects = collectEffects()
-        open(AREPAS)
-        store.refused += AREPAS
-        type("Typed here")
-
-        repeat(2) {
-            viewModel.onIntent(EditorIntent.OnFlushRequest)
-            runCurrent()
+            assertEquals(
+                "---\ntags: [recipe]\n---\nTyped here" to
+                    EditorEffect.UnsavedKept(AREPAS, COPY),
+                store.texts[COPY] to effects.filterIsInstance<EditorEffect.UnsavedKept>().single()
+            )
         }
 
-        assertEquals(
-            "---\ntags: [recipe]\n---\nTyped here" to 1,
-            store.texts[COPY] to effects.filterIsInstance<EditorEffect.UnsavedKept>().size
-        )
-    }
+    @Test
+    fun `closing the window with a failed save keeps the text, once however many times it is asked`() =
+        runViewModelTest(::viewModel) {
+            val effects = collectEffects()
+            open(AREPAS)
+            store.refused += AREPAS
+            type("Typed here")
+
+            repeat(2) {
+                viewModel.onIntent(EditorIntent.OnFlushRequest())
+                runCurrent()
+            }
+
+            assertEquals(
+                "---\ntags: [recipe]\n---\nTyped here" to 1,
+                store.texts[COPY] to effects.filterIsInstance<EditorEffect.UnsavedKept>().size
+            )
+        }
 
     @Test
-    fun `when even the copy cannot be written, the text comes back with the note`() = runEditorTest {
+    fun `when even the copy cannot be written, the text comes back with the note`() = runViewModelTest(::viewModel) {
         val effects = collectEffects()
         open(AREPAS)
         store.refused += AREPAS
@@ -68,25 +70,26 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `text no copy could hold comes back each time, however many times the note is left`() = runEditorTest {
-        open(AREPAS)
-        store.refused += AREPAS
-        operations.failure = NotesError.OperationFailed(AREPAS.value)
-        type("Typed here")
-
-        repeat(2) {
-            open(WELCOME)
+    fun `text no copy could hold comes back each time, however many times the note is left`() =
+        runViewModelTest(::viewModel) {
             open(AREPAS)
+            store.refused += AREPAS
+            operations.failure = NotesError.OperationFailed(AREPAS.value)
+            type("Typed here")
+
+            repeat(2) {
+                open(WELCOME)
+                open(AREPAS)
+            }
+
+            assertEquals(
+                "Typed here",
+                viewModel.buffer.text.toString()
+            )
         }
 
-        assertEquals(
-            "Typed here",
-            viewModel.buffer.text.toString()
-        )
-    }
-
     @Test
-    fun `text kept in memory asks before replacing a file changed outside meanwhile`() = runEditorTest {
+    fun `text kept in memory asks before replacing a file changed outside meanwhile`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         store.refused += AREPAS
         operations.failure = NotesError.OperationFailed(AREPAS.value)
@@ -110,7 +113,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `a copy that cannot be written leaves no empty note beside the draft`() = runEditorTest {
+    fun `a copy that cannot be written leaves no empty note beside the draft`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         store.refused += setOf(AREPAS, COPY)
         type("Typed here")
@@ -125,7 +128,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
     @Test
     fun `a note that fails unexpectedly while it opens says so, and never shows as the previous note's text`() =
-        runEditorTest {
+        runViewModelTest(::viewModel) {
             open(AREPAS)
 
             store.onRead = { error("bug") }
@@ -139,7 +142,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
         }
 
     @Test
-    fun `leaving a saved note keeps nothing`() = runEditorTest {
+    fun `leaving a saved note keeps nothing`() = runViewModelTest(::viewModel) {
         val effects = collectEffects()
         open(AREPAS)
         type("Typed here")

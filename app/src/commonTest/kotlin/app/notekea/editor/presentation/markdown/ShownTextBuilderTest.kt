@@ -2,6 +2,7 @@ package app.notekea.editor.presentation.markdown
 
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.markdown.CalloutKind
+import app.notekea.core.domain.markdown.ListGlyphs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
@@ -84,7 +85,7 @@ class ShownTextBuilderTest {
         val shown = shown("> [!tip]- Soak **them**\n> overnight\n>\n> - twice")
 
         assertEquals(
-            "${ShownText.ICON_ROOM}Soak them\novernight\n\n• twice",
+            "${ListGlyphs.ICON_ROOM}Soak them\novernight\n\n• twice",
             shown.text
         )
 

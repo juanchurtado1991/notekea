@@ -1,58 +1,35 @@
 package app.notekea.editor.presentation.attachments
 
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.text.TextRange
-import androidx.lifecycle.viewModelScope
-import app.notekea.core.notes.domain.AttachmentKind
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.NoteFixtures.file
-import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.domain.EmbedProblem
+import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
-import kotlinx.coroutines.Dispatchers
+import app.notekea.editor.presentation.viewmodel.sendAndSettle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlin.io.encoding.Base64
-import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** An editor over an in-memory vault that holds a real PNG and a PDF, and the steps its attachment tests take. */
 @OptIn(ExperimentalCoroutinesApi::class)
-abstract class EditorAttachmentsTestBase {
-    protected val testDispatcher = StandardTestDispatcher()
+abstract class EditorAttachmentsTestBase : ViewModelTestBase() {
     protected val fixture = EditorViewModels(testDispatcher)
     protected val viewModel by lazy { fixture.create() }
     protected val png = Base64.decode(PNG_BASE64)
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(testDispatcher)
         fixture.attachmentStore.contents[RelativePath("attachments/plate.png")] = png
         fixture.attachmentStore.contents[RelativePath("Recipes/menu.pdf")] = PDF
         fixture.attachmentStore.contents[RelativePath("attachments/Arepas.mp4")] = PDF
         fixture.attachmentStore.contents[RelativePath("attachments/broken.png")] = PDF
     }
 
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
     protected fun TestScope.open(text: String) {
-        fixture.store.texts[NOTE] = text
-        fixture.scanner.addNote(file(NOTE.value))
-        fixture.operations.existing += NOTE
+        fixture.putOnDisk(NOTE, text)
         send(EditorIntent.OnOpen(NOTE))
     }
 
@@ -65,23 +42,7 @@ abstract class EditorAttachmentsTestBase {
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and the attachments be read again. */
-    protected fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent)
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
-
-    protected fun runAttachmentsTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
+    protected fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent)
 
     protected companion object {
         const val OUTSIDE = "/home/ana/Downloads/recipe.pdf"

@@ -1,12 +1,7 @@
 package app.notekea.editor.presentation.view
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,22 +9,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaDialogButtons
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaLabeledTextField
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.editor.presentation.model.CardDraft
 import app.notekea.resources.Res
 import app.notekea.resources.card_dialog_add
@@ -79,66 +71,38 @@ internal fun CardDialog(
         Modifier.width(DIALOG_WIDTH_DP.dp),
         explanation.takeIf { draft.isNew }
     ) {
-        CardField(
+        NotekeaLabeledTextField(
             stringResource(Res.string.card_dialog_question),
             question,
             { question = it },
-            error = missing.takeIf { isMissing }.takeIf { question.isBlank() },
-            onSubmit = submit,
-            modifier = Modifier
+            Modifier
                 .focusRequester(focusRequester = questionFocus)
-                .testTag(TestTags.CARD_QUESTION)
+                .testTag(TestTags.CARD_QUESTION),
+            errorText = missing.takeIf { isMissing }.takeIf { question.isBlank() },
+            onSubmit = submit
         )
 
-        CardField(
+        NotekeaLabeledTextField(
             stringResource(Res.string.card_dialog_answer),
             answer,
             { answer = it },
-            error = missing.takeIf { isMissing }.takeIf { answer.isBlank() },
-            onSubmit = submit,
-            modifier = Modifier.testTag(TestTags.CARD_ANSWER)
+            Modifier.testTag(TestTags.CARD_ANSWER),
+            errorText = missing.takeIf { isMissing }.takeIf { answer.isBlank() },
+            onSubmit = submit
         )
 
-        Row(
-            Modifier.fillMaxWidth(),
-            Arrangement.spacedBy(
-                NotekeaDimensions.SpacingS,
-                Alignment.End
-            )
-        ) {
-            NotekeaButton(
-                stringResource(Res.string.card_dialog_cancel),
-                onClose,
-                style = NotekeaButtonStyle.SECONDARY
-            )
-
-            NotekeaButton(stringResource(done), submit)
-        }
-    }
-}
-
-@Composable
-private fun CardField(
-    label: String,
-    value: String,
-    onChange: (String) -> Unit,
-    onSubmit: () -> Unit,
-    error: String?,
-    modifier: Modifier = Modifier
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        NotekeaTextField(
-            value,
-            onChange,
-            modifier.fillMaxWidth().semantics { contentDescription = label },
-            errorText = error,
-            onSubmit = onSubmit
+        NotekeaDialogButtons(
+            listOf(
+                {
+                    NotekeaButton(
+                        stringResource(Res.string.card_dialog_cancel),
+                        onClose,
+                        style = NotekeaButtonStyle.SECONDARY
+                    )
+                },
+                { NotekeaButton(stringResource(done), submit) }
+            ),
+            Modifier.fillMaxWidth()
         )
     }
 }
@@ -147,6 +111,10 @@ private fun CardField(
 @Composable
 private fun CardDialogPreview() {
     NotekeaPreviewThemes {
-        CardDialog(CardDraft(PREVIEW_ANSWER), { _, _ -> }, {})
+        CardDialog(
+            CardDraft(PREVIEW_ANSWER),
+            { _, _ -> },
+            {}
+        )
     }
 }

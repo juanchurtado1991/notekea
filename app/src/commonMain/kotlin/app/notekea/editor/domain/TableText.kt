@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.TableAlignment
 import app.notekea.core.domain.markdown.TableRow
@@ -26,7 +27,6 @@ class TableText private constructor(
         .minBy { maxOf(it.start - offset, offset - it.end, 0) }
 
     companion object {
-        private const val NEW_LINE = '\n'
         private const val PADDING = ' '
 
         /**
@@ -38,7 +38,7 @@ class TableText private constructor(
 
             val content = text.trimEnd()
             // Cut at new lines only: cut at `\r` too, a row after `\r\n` would start one early.
-            val lines = content.split(NEW_LINE)
+            val lines = content.split(NEW_LINE_CHAR)
 
             val isNoTable = lines.size < 2 || MarkdownBlocks.mayHoldWikiEmbed(content)
             if (isNoTable) return null
@@ -81,7 +81,7 @@ class TableText private constructor(
         }
 
         private fun CharSequence.endsWithBlank(end: Int): Boolean =
-            this[end - 1] == NEW_LINE && this[end - 2] == NEW_LINE
+            this[end - 1] == NEW_LINE_CHAR && this[end - 2] == NEW_LINE_CHAR
 
         /** What is between the pipes of [line], which starts [lineStart] into the text; null if it is not a row. */
         private fun rawCells(line: String, lineStart: Int): List<IntRange>? = TableRow
