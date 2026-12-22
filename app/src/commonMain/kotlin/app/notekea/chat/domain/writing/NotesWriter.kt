@@ -131,14 +131,16 @@ internal class NotesWriter(
             pages
         )
 
+        // Told to leave out what the notes do not say, it may find that they say nothing.
+        if (isRefused(again)) throw ComposeProblem(ActionProblem.NotInNotes)
+
         val isFilled = hasPlaceholders(again, sources)
         if (isFilled) throw ComposeProblem(ActionProblem.NotBacked)
         return again
     }
 
-    // The notes hold nothing for the note: the writer says NOT_FOUND in the reply's first line, as a note may well name
-    // a NOT_FOUND of its own (an HTTP status in a code vault). Or it wrote a line or two, which may only say so in
-    // words of its own ("No se encuentra información sobre ranas"): then how much they hold is asked.
+    // The notes hold nothing for the note: the writer says so ([isRefused]). Or it wrote a line or two, which may
+    // only say so in words of its own ("No se encuentra información sobre ranas"): then how much they hold is asked.
     private suspend fun isNotInNotes(
         text: String,
         request: String,
@@ -148,15 +150,7 @@ internal class NotesWriter(
             it.isBlank() || LineMarks.of(it).isHeading
         }
 
-        val opening = text
-            .lineSequence()
-            .firstOrNull { it.isNotBlank() }
-            .orEmpty()
-            .trim {
-                !it.isLetter() && it != '_'
-            }
-
-        if (opening == AnswerPrompt.NOT_FOUND) return true
+        if (isRefused(text)) return true
         if (body.sumOf { it.length } > SHORT_BODY) return false
 
         val held = heldReader.of(
@@ -165,6 +159,20 @@ internal class NotesWriter(
         )
 
         return held == Held.NOTHING
+    }
+
+    // Whether the writer says NOT_FOUND in the first line of [text], as a note may well name a NOT_FOUND of its own (an
+    // HTTP status in a code vault).
+    private fun isRefused(text: String): Boolean {
+        val opening = text
+            .lineSequence()
+            .firstOrNull { it.isNotBlank() }
+            .orEmpty()
+            .trim {
+                !it.isLetter() && it != '_'
+            }
+
+        return opening == AnswerPrompt.NOT_FOUND
     }
 
     // Whether [text] still holds placeholders, in the part from the notes or in the general one.
