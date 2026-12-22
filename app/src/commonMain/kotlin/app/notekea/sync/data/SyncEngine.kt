@@ -114,14 +114,12 @@ class SyncEngine(
         }
     }
 
-    // The address without the token it may carry, which is kept as the token when none was typed.
     override suspend fun connect(
-        settings: SyncSettings,
-        token: String?
+        remote: RemoteAddress,
+        isAuto: Boolean,
+        intervalMinutes: Int
     ): Outcome<Unit, SyncError> = cycle
         .withLock {
-            val address = RemoteAddress.of(settings.remoteUrl)
-            val kept = settings.copy(address.url)
             val before = mutableStatus.value
             mutableStatus.value = SyncStatus.Syncing
 
@@ -131,18 +129,16 @@ class SyncEngine(
                 // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
                 if (isInterrupted()) return@withLock Outcome.Failure(SyncError.Interrupted)
 
-                val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
+                remote.secret?.let { tokens.save(remote.url, it) }
 
-                typed?.let { tokens.save(kept.remoteUrl, it) }
+                val saved = tokens.read(remote.url)
 
-                val saved = tokens.read(kept.remoteUrl)
-
-                val connected = repository.connect(vaultPath, kept.remoteUrl, saved)
+                val connected = repository.connect(vaultPath, remote.url, saved)
                 readLeftOut()
 
                 when (connected) {
                     is Outcome.Success -> {
-                        settingsStore.write(vaultPath, kept)
+                        settingsStore.write(vaultPath, SyncSettings(remote.url, isAuto, intervalMinutes))
                         mutableStatus.value = settled()
                         Outcome.Success(Unit)
                     }
@@ -150,8 +146,8 @@ class SyncEngine(
                     is Outcome.Failure -> {
                         // A token just typed that the remote refused is not kept: left there it would be sent again
                         // when the field was later left empty, for a repository that needs none.
-                        val isRefused = typed != null && connected.error == SyncError.AuthFailed
-                        if (isRefused) tokens.delete(kept.remoteUrl)
+                        val isRefused = remote.secret != null && connected.error == SyncError.AuthFailed
+                        if (isRefused) tokens.delete(remote.url)
                         mutableStatus.value = statusOf(connected.error)
                         Outcome.Failure(connected.error)
                     }

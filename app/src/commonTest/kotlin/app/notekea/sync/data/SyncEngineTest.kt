@@ -5,6 +5,7 @@ import app.notekea.sync.domain.ConflictChoice
 import app.notekea.sync.domain.FakeGitRepository
 import app.notekea.sync.domain.FakeSyncSettingsStore
 import app.notekea.sync.domain.FakeTokenStore
+import app.notekea.sync.domain.RemoteAddress
 import app.notekea.sync.domain.RepairChoice
 import app.notekea.sync.domain.SyncError
 import app.notekea.sync.domain.SyncSettings
@@ -62,7 +63,7 @@ class SyncEngineTest {
         runTest {
             val engine = engine()
 
-            engine.connect(SyncSettings(URL), TOKEN)
+            engine.connect(RemoteAddress(URL, TOKEN))
 
             settle()
             repository.calls.clear()
@@ -176,12 +177,12 @@ class SyncEngineTest {
         val engine = engine()
         repository.connectError = SyncError.AuthFailed
 
-        engine.connect(SyncSettings(URL), TOKEN)
+        engine.connect(RemoteAddress(URL, TOKEN))
 
         val refused = tokens.tokens[URL]
         repository.connectError = SyncError.Offline
 
-        engine.connect(SyncSettings(URL), TOKEN)
+        engine.connect(RemoteAddress(URL, TOKEN))
 
         assertEquals(
             null to TOKEN,
@@ -194,7 +195,7 @@ class SyncEngineTest {
     fun `a vault left in the middle of a merge syncs nothing until it is repaired, then syncs`() = runTest {
         val engine = engine()
 
-        engine.connect(SyncSettings(URL), TOKEN)
+        engine.connect(RemoteAddress(URL, TOKEN))
 
         repository.calls.clear()
         repository.unfinished = UnfinishedSync(listOf(PLAN))
@@ -218,7 +219,7 @@ class SyncEngineTest {
     fun `a repair that fails says why, and nothing is synced`() = runTest {
         val engine = engine()
 
-        engine.connect(SyncSettings(URL), TOKEN)
+        engine.connect(RemoteAddress(URL, TOKEN))
 
         repository.unfinished = UnfinishedSync(listOf(PLAN))
         repository.repairError = SyncError.Failed(LOCKED)
@@ -236,7 +237,7 @@ class SyncEngineTest {
     fun `disconnecting forgets the settings and the token`() = runTest {
         val engine = engine()
 
-        engine.connect(SyncSettings(URL), TOKEN)
+        engine.connect(RemoteAddress(URL, TOKEN))
 
         engine.disconnect()
 
@@ -251,7 +252,7 @@ class SyncEngineTest {
     @Test
     fun `disconnecting while a sync runs and another waits leaves the vault not configured`() = runTest {
         val engine = engine()
-        engine.connect(SyncSettings(URL), TOKEN)
+        engine.connect(RemoteAddress(URL, TOKEN))
         settle()
         repository.calls.clear()
 
@@ -292,7 +293,7 @@ class SyncEngineTest {
     fun `the files connecting left out are told too`() = runTest {
         val engine = engine()
         repository.waiting = listOf(FILM)
-        engine.connect(SyncSettings(URL), TOKEN)
+        engine.connect(RemoteAddress(URL, TOKEN))
         assertEquals(listOf(FILM), engine.leftOut.value)
     }
 
@@ -303,7 +304,7 @@ class SyncEngineTest {
         tokens.isLocked = true
 
         val thrown = runCatching {
-            engine.connect(SyncSettings(URL), TOKEN)
+            engine.connect(RemoteAddress(URL, TOKEN))
         }
 
         assertEquals(

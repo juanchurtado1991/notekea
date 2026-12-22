@@ -23,8 +23,12 @@ interface VaultSync {
 
     suspend fun syncNow()
 
-    /** Connects the vault to the remote of [settings], keeping [token] in the keychain, and starts syncing. */
-    suspend fun connect(settings: SyncSettings, token: String?): Outcome<Unit, SyncError>
+    /** Connects the vault to [remote], keeping its secret in the keychain, and starts syncing. */
+    suspend fun connect(
+        remote: RemoteAddress,
+        isAuto: Boolean = true,
+        intervalMinutes: Int = SyncSettings.DEFAULT_INTERVAL_MINUTES
+    ): Outcome<Unit, SyncError>
 
     /** Stops syncing: the settings and the token go; the folder and its history stay as they are. */
     suspend fun disconnect()

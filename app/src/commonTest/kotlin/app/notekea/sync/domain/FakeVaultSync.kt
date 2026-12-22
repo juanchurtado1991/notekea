@@ -28,8 +28,12 @@ class FakeVaultSync : VaultSync {
         calls += "sync"
     }
 
-    override suspend fun connect(settings: SyncSettings, token: String?): Outcome<Unit, SyncError> {
-        calls += "connect ${settings.remoteUrl} $token"
+    override suspend fun connect(
+        remote: RemoteAddress,
+        isAuto: Boolean,
+        intervalMinutes: Int
+    ): Outcome<Unit, SyncError> {
+        calls += "connect ${remote.url} ${remote.secret}"
         return connectFailure?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
     }
 

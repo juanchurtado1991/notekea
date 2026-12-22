@@ -22,12 +22,14 @@ data class RemoteAddress(
             url.trim().startsWith(it, true)
         }
 
-        fun of(written: String): RemoteAddress {
+        /** The address [written], with the [token] typed beside it, or else the one written in it. */
+        fun of(written: String, token: String? = null): RemoteAddress {
             val trimmed = written.trim()
+            val typed = token?.takeIf { it.isNotBlank() }
 
             val match = WITH_SECRET.matchEntire(trimmed) ?: return RemoteAddress(
                 trimmed,
-                null
+                typed
             )
 
             val (scheme, user, rest) = match.destructured
@@ -35,7 +37,7 @@ data class RemoteAddress(
             return RemoteAddress(
                 scheme + rest,
                 // "user:token" keeps the token; a token alone is written as the user.
-                user.substringAfter(delimiter = ':').takeIf { it.isNotBlank() }
+                typed ?: user.substringAfter(delimiter = ':').takeIf { it.isNotBlank() }
             )
         }
     }
