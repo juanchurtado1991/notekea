@@ -231,14 +231,14 @@ class StudyViewModel(
 
         askCurrent()
 
-        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+        write {
             val answered = writing.withLock {
                 answerCard(vaultPath, card, answer, CalendarDate.today(localCalendar, clock))
             }
 
             if (answered == null) {
                 reduce { it.copy(reviewed = (it.reviewed - 1).coerceAtLeast(0)) }
-                return@launchLogged notWritten()
+                return@write notWritten()
             }
 
             emit(StudyEffect.NoteRewritten(card.note))
@@ -248,6 +248,13 @@ class StudyViewModel(
                 current.copy(nextDate = next)
             }
         }
+    }
+
+    // Runs [change], which writes a card. A reading begun before it is begun again behind it: ended after, it would
+    // bring back the card as it was.
+    private fun write(change: suspend () -> Unit) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) { change() }
+        if (loading?.isActive == true) load()
     }
 
     // Said, and the cards read again: the one not written comes back, unless its note no longer has it.
@@ -281,10 +288,10 @@ class StudyViewModel(
         val with = state.value.shown.rewrite ?: return
         reduce { it.copy(hasFailed = false) }
 
-        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+        write {
             val replaced = writing.withLock {
                 replaceCard(vaultPath, card, with)
-            } ?: return@launchLogged notWritten()
+            } ?: return@write notWritten()
 
             made.remove(keyOf(card))
 
