@@ -13,9 +13,10 @@ internal object OrphanSteps {
         notes: Collection<NoteEntry>,
         composed: List<ActionStep>
     ): Boolean {
-        val made = composed.flatMap { it.content }.map { it.path }
+        val made = composed.flatMap { it.made }
 
-        return step.notes.any { path ->
+        // A chart is among no notes: whether the vault holds it is not known here.
+        return step.needed.filterNot { it.isChart }.any { path ->
             notes.none { it.file.path == path } && path !in made
         }
     }
