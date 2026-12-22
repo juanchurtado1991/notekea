@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.memory.domain.MemoryLines
 
@@ -28,7 +29,7 @@ internal object UnwrittenWords {
         val unwritten = tag ?: property ?: return null
 
         if (isHeld(step, context)) return null
-        if (!context.work.warn("$tool words")) return null
+        if (!context.work.told.add(Told.UNWRITTEN_WORDS, tool)) return null
 
         val own = if (tag == null) ownOf(step, context) else ""
 

@@ -2,6 +2,7 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.WholeWord
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -33,6 +34,10 @@ internal object FrameWords {
         .filter { it.length == NAME }
         .map { TextFolder.fold(it) }
         .toSet()
+
+    /** Whether the notes at [one] and [other] share their name: Home/Budget and Work/Budget. */
+    fun isNamesake(one: RelativePath, other: RelativePath): Boolean =
+        one.nameWithoutExtension.equals(other.nameWithoutExtension, true)
 
     /** The words [text] joins with hyphens, whole and folded: "e-bike" is no "bike". */
     fun compoundsOf(text: String): Set<String> = CODE

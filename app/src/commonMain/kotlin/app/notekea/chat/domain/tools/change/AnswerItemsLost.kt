@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.TextFolder
@@ -45,7 +46,7 @@ internal object AnswerItemsLost {
 
         if (!isLost) return null
 
-        val isFirst = context.work.warn("answer items")
+        val isFirst = context.work.told.add(Told.ANSWER_ITEMS)
         if (!isFirst) return null
 
         return "The last answer also named ${left.joinToString()}. When the task means all of them, add those too; " +

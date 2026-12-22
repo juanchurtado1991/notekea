@@ -128,14 +128,7 @@ internal object FrameCandidates {
             .take(MOST)
 
         val namesakes = picked.flatMap { path ->
-            markdown.filter {
-                val isNamesake = it.nameWithoutExtension.equals(
-                    path.nameWithoutExtension,
-                    true
-                )
-
-                it != path && isNamesake
-            }
+            markdown.filter { it != path && FrameWords.isNamesake(it, path) }
         }
 
         // The namesakes come after the notes picked, past their limit: the choice between them is the one the frame

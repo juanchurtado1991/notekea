@@ -192,12 +192,7 @@ class TaskFramer(
                 picked in it
             }
 
-        return named ?: candidates.filter {
-            it.path.nameWithoutExtension.equals(
-                picked.path.nameWithoutExtension,
-                true
-            )
-        }
+        return named ?: candidates.filter { FrameWords.isNamesake(it.path, picked.path) }
     }
 
     // The entries of the note meant a change could be about, when its thing is an item and the note has several
