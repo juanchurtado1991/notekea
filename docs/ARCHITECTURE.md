@@ -248,7 +248,7 @@ New code copies the structure of these features instead of inventing its own. Re
 | Koin wiring | `core.platform.di`, `di` | `platformModule`, `jvmPlatformModule`, `appModule`, `desktopModules`, `main.kt` |
 | Unit tests with fakes | `commonTest` `core.platform.domain` | `FakeSystemEnvironment`, `ResolvePlatformConventionsUseCaseTest` |
 | Dependency graph test | `jvmTest` `di` | `DesktopModulesTest` |
-| Theme tokens and shared UI components (§11) | `core.presentation.designsystem.theme`, `core.presentation.designsystem.components` | `NotekeaTheme`, `NotekeaColorSchemes`, `NotekeaDimensions`, `NotekeaButton`, `NotekeaTabRow`, `EmptyState`, `ErrorBanner`… |
+| Theme tokens and shared UI components (§11) | `core.presentation.designsystem.theme`, `core.presentation.designsystem.components` | `NotekeaTheme`, `NotekeaColorSchemes`, `NotekeaDimensions`, `NotekeaButton`, `NotekeaTabStrip`, `EmptyState`, `ErrorBanner`… |
 | MVI screen (State, Intent, ViewModel, Screen, Content) | `vault.presentation.welcome` | `WelcomeState`, `WelcomeIntent`, `WelcomeViewModel`, `WelcomeReducers`, `WelcomeScreen`, `WelcomeContent` (one preview per state) |
 | Data adapters on KMP libraries, tested with in-memory fakes | `vault.data` | `OkioVaultFileSystem` (Okio `FakeFileSystem`), `SettingsRecentVaultsStore` (`MapSettings`) |
 | ViewModel tests over real use cases and fake ports | `commonTest` `vault` | `VaultFixture`, `WelcomeViewModelTest` |
@@ -270,9 +270,9 @@ theme tokens of `core.presentation.designsystem.theme`. Screens compose these co
 themselves.
 
 - **Use before you write.** Buttons and compact icon buttons, text fields and inline text fields, list items, tree
-  items (with or without an icon) and skeleton rows, tabs, tab rows, compact tabs and document tab strips (closable,
+  items (with or without an icon) and skeleton rows, tabs with a count and document tab strips (closable,
   draggable, with a menu), tool rails, grid cards with a picture, toolbar capsules, chips, property fields edited in
-  place, date fields with a compact month calendar, tooltips that name shortcuts, segmented controls, dialogs, keycaps, coming-soon notices, the logo, badges, status items, cards,
+  place, date fields with a compact month calendar, tooltips that name shortcuts, segmented controls, dialogs, keycaps, coming-soon notices, the logo, badges, cards,
   section headers (small capitals, folding, with a count) and the animated fold under them, a status bar with
   clickable labels, separators and a progress item, a progress bar, scroll areas with a desktop scrollbar (`NotekeaScrollArea`,
   `NotekeaLazyScrollArea`), action rows with keycaps (an empty pane's start actions),
