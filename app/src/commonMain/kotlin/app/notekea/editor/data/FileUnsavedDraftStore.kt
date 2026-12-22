@@ -1,0 +1,74 @@
+package app.notekea.editor.data
+
+import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.notes.data.VaultKeyHash
+import app.notekea.core.notes.data.writeWhole
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.editor.domain.UnsavedDraft
+import app.notekea.editor.domain.UnsavedDraftStore
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+
+/**
+ * [UnsavedDraftStore] as two plain files per note in [folder], the draft and the text it was typed over, so the draft
+ * can be read without Notekea too.
+ */
+class FileUnsavedDraftStore(
+    private val fileSystem: FileSystem,
+    private val folder: Path,
+    private val dispatchers: AppDispatchers
+) : UnsavedDraftStore {
+    private val logger = Logger.withTag(LOG_TAG)
+
+    override suspend fun read(vaultPath: String, note: RelativePath): UnsavedDraft? = withContext(dispatchers.io) {
+        val drafts = folderOf(vaultPath, note)
+        textOf(drafts / DRAFT)?.let { UnsavedDraft(it, textOf(drafts / BASE)) }
+    }
+
+    override suspend fun write(
+        vaultPath: String,
+        note: RelativePath,
+        draft: UnsavedDraft
+    ): Boolean = withContext(dispatchers.io) {
+        val drafts = folderOf(vaultPath, note)
+
+        try {
+            fileSystem.createDirectories(drafts)
+            // An older base beside a new draft only asks before the draft replaces the note.
+            fileSystem.writeWhole(drafts / DRAFT, draft.text)
+            draft.basedOn?.let { fileSystem.writeWhole(drafts / BASE, it) }
+            true
+        } catch (exception: IOException) {
+            logger.w(exception) { WRITE_FAILED_MESSAGE }
+            false
+        }
+    }
+
+    override suspend fun delete(vaultPath: String, note: RelativePath) = withContext(dispatchers.io) {
+        try {
+            fileSystem.deleteRecursively(folderOf(vaultPath, note))
+        } catch (exception: IOException) {
+            logger.w(exception) { DELETE_FAILED_MESSAGE }
+        }
+    }
+
+    private fun textOf(file: Path): String? = try {
+        fileSystem.read(file) { readUtf8() }
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun folderOf(vaultPath: String, note: RelativePath): Path =
+        folder / VaultKeyHash.of(vaultPath) / VaultKeyHash.of(note.value)
+
+    private companion object {
+        const val BASE = "saved.md"
+        const val DELETE_FAILED_MESSAGE = "An unsaved draft could not be deleted"
+        const val DRAFT = "unsaved.md"
+        const val LOG_TAG = "FileUnsavedDraftStore"
+        const val WRITE_FAILED_MESSAGE = "An unsaved draft could not be written"
+    }
+}

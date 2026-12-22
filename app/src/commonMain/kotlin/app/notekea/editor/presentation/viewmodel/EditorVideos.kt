@@ -11,10 +11,12 @@ import app.notekea.editor.domain.PieceText
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.model.VideoCompression
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 /**
@@ -134,10 +136,13 @@ internal class EditorVideos(
         return compressing.withLock { compressed(source, name) }
     }
 
-    /** Deletes [small], the compressed copy of [source], once it is attached; the original stays. */
+    /**
+     * Deletes [small], the compressed copy of [source], once it is attached or its attaching stopped; the original
+     * stays.
+     */
     suspend fun discardCopy(small: AttachmentSource, source: AttachmentSource) {
         val copy = (small as? AttachmentSource.File)?.takeIf { small != source } ?: return
-        tools.videoCompressor.discard(copy.absolutePath)
+        withContext(NonCancellable) { tools.videoCompressor.discard(copy.absolutePath) }
     }
 
     private suspend fun compressed(source: AttachmentSource.File, name: String): AttachmentSource? {

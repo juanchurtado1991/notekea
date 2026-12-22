@@ -32,6 +32,9 @@ class FfmpegVideoCompressor internal constructor(
 ) : VideoCompressor {
     private val logger = Logger.withTag(LOG_TAG)
 
+    // Emptied once, of the copies an earlier run left when it was ended.
+    private val emptiedFolder by lazy { workFolder.also { it.toFile().deleteRecursively() } }
+
     override suspend fun isOverLimit(
         source: String,
         maxBytes: Long
@@ -64,7 +67,7 @@ class FfmpegVideoCompressor internal constructor(
             ?: return@channelFlow send(CompressStep.Failed(CompressError.Failed))
 
         val name = File(source).nameWithoutExtension
-        val target = workFolder.resolve(UUID.randomUUID().toString()).resolve("$name$MP4")
+        val target = emptiedFolder.resolve(UUID.randomUUID().toString()).resolve("$name$MP4")
         Files.createDirectories(target.parent)
 
         // Only a copy that is handed over stays: a failed or cancelled one is deleted.

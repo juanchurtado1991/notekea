@@ -124,7 +124,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
         runCurrent()
 
         assertEquals(
-            false to "See [[Arepas]], mine.\n",
+            false to "See [[Reina]], mine.\n",
             viewModel.state.value.hasConflict to viewModel.buffer.text.toString()
         )
     }
@@ -173,8 +173,12 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
             )
         }
 
+    /** The title renames the note, then the tree updates the links to it, its own included. */
     private fun TestScope.rename() {
         viewModel.onIntent(EditorIntent.OnTitleCommit("Reina"))
+        runCurrent()
+        store.texts[RENAMED] = store.texts.getValue(RENAMED).replace("Arepas", "Reina")
+        viewModel.onIntent(EditorIntent.OnNoteRewritten(RENAMED))
         runCurrent()
     }
 

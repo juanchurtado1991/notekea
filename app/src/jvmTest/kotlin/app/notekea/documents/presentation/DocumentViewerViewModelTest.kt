@@ -1,5 +1,6 @@
 package app.notekea.documents.presentation
 
+import androidx.lifecycle.ViewModelStore
 import app.notekea.core.documents.domain.DocumentError
 import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
@@ -9,18 +10,17 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeFileOpener
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.documents.domain.PageMark
-import app.notekea.documents.domain.PdfPages
+import app.notekea.documents.domain.CountingPdfPages
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A PDF's tab: its pages are drawn as they come into view, and let go with the open PDF once the tab leaves the screen,
- * since its ViewModel stays while the vault is open.
+ * A PDF's tab: its pages are drawn as they come into view, those near the one read are kept, and the open PDF is let go
+ * with the tab.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DocumentViewerViewModelTest : ViewModelTestBase() {
@@ -68,21 +68,54 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a page in view is drawn, and a hidden tab lets its pages and its PDF go`() = runTest(testDispatcher) {
-        val viewModel = viewModel()
+    fun `a page in view is drawn, and a tab that leaves the screen lets its PDF go and draws no more`() =
+        runTest(testDispatcher) {
+            val viewModel = viewModel()
+            val store = ViewModelStore().apply { put("document", viewModel) }
 
-        advanceUntilIdle()
-        viewModel.onIntent(DocumentViewerIntent.OnPageShown(0))
-        advanceUntilIdle()
-        val drawn = viewModel.state.value.pages.keys
-        viewModel.onIntent(DocumentViewerIntent.OnHidden)
-        advanceUntilIdle()
+            advanceUntilIdle()
+            viewModel.onIntent(DocumentViewerIntent.OnPageShown(0))
+            advanceUntilIdle()
+            val gate = CompletableDeferred<Unit>()
+            pages.renderGate = gate
+            viewModel.onIntent(DocumentViewerIntent.OnPageShown(1))
+            advanceUntilIdle()
 
-        assertEquals(
-            listOf<Any>(setOf(0), emptySet<Int>(), 1),
-            listOf(drawn, viewModel.state.value.pages.keys, pages.releases)
-        )
-    }
+            store.clear()
+            gate.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf<Any>(setOf(0), listOf(0), 1),
+                listOf(viewModel.state.value.pages.keys, pages.rendered, pages.releases)
+            )
+        }
+
+    // The pages kept were those near the last one drawn: a far page scrolled past, drawn late, dropped the one read.
+    @Test
+    fun `scrolling far and back keeps the page read, and draws none of those scrolled past`() =
+        runTest(testDispatcher) {
+            val viewModel = viewModel()
+
+            advanceUntilIdle()
+            viewModel.onIntent(DocumentViewerIntent.OnPageShown(1))
+            advanceUntilIdle()
+            val gate = CompletableDeferred<Unit>()
+            pages.renderGate = gate
+
+            listOf(30, 50, 1).forEach {
+                viewModel.onIntent(DocumentViewerIntent.OnPageShown(it))
+                advanceUntilIdle()
+            }
+
+            gate.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf<Any>(setOf(1), listOf(1, 1)),
+                listOf(viewModel.state.value.pages.keys, pages.rendered)
+            )
+        }
 
     private class TextReader : DocumentReader {
         override suspend fun read(
@@ -100,41 +133,9 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         ): Outcome<DocumentText, DocumentError> = error(BROKEN)
     }
 
-    private class CountingPdfPages : PdfPages {
-        var releases = 0
-        var brokenRenders = 0
-
-        override suspend fun count(
-            vaultPath: String,
-            path: RelativePath
-        ): Outcome<Int, DocumentError> = Outcome.Success(3)
-
-        override suspend fun render(
-            vaultPath: String,
-            path: RelativePath,
-            page: Int,
-            scale: Float
-        ): Outcome<ByteArray, DocumentError> {
-            if (brokenRenders-- > 0) error(BROKEN)
-            return Outcome.Success(Base64.decode(PNG))
-        }
-
-        override suspend fun marks(
-            vaultPath: String,
-            path: RelativePath,
-            page: Int,
-            passage: String
-        ): List<PageMark> = emptyList()
-
-        override fun release(vaultPath: String, path: RelativePath) {
-            releases += 1
-        }
-    }
-
     private companion object {
         const val VAULT = "/home/ana/Notes"
         const val BROKEN = "The PDF broke"
-        const val PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         val GUIDE = RelativePath("Guide.pdf")
     }
 }

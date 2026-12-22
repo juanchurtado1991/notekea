@@ -12,6 +12,7 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
 import app.notekea.editor.presentation.viewmodel.sendAndSettle
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -92,7 +93,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
             val unchanged = fixture.store.texts[NOTE]
 
             send(
-                PropertyIntent.OnSourceCommit(
+                PropertyIntent.OnSourceEdit(
                     NOTE,
                     "title: Arepas\nstatus: done"
                 )
@@ -144,7 +145,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
             send(EditorIntent.OnOpen(OTHER))
 
             send(
-                PropertyIntent.OnSourceCommit(NOTE, "status: lost")
+                PropertyIntent.OnSourceEdit(NOTE, "status: lost")
             )
 
             assertEquals(
@@ -205,6 +206,59 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 )
             }
         }
+
+    @Test
+    fun `YAML shown while a conflict waits is written by Keep mine, though the source lost the focus`() =
+        runViewModelTest(::viewModel) {
+            open()
+            fixture.store.texts[NOTE] = OUTSIDE
+            send(PropertyIntent.OnSourceEdit(NOTE, "title: One"))
+            send(PropertyIntent.OnSourceEdit(NOTE, FIXED))
+            send(EditorIntent.OnFocusLost)
+            val shown = viewModel.state.value.propertiesSource
+
+            send(EditorIntent.OnKeepMine)
+
+            assertEquals(
+                FIXED to "---\n$FIXED\n---\n# Arepas\n",
+                shown to fixture.store.texts[NOTE]
+            )
+        }
+
+    @Test
+    fun `YAML typed while the one before is written is saved too`() = runViewModelTest(::viewModel) {
+        open()
+        val slowDisk = CompletableDeferred<Unit>()
+        fixture.store.readGate = slowDisk
+        viewModel.onIntent(PropertyIntent.OnSourceEdit(NOTE, "title: One"))
+        viewModel.onIntent(EditorIntent.OnSaveShortcut)
+        runCurrent()
+
+        viewModel.onIntent(PropertyIntent.OnSourceEdit(NOTE, "title: Two"))
+        fixture.store.readGate = null
+        slowDisk.complete(Unit)
+        runCurrent()
+        viewModel.onIntent(EditorIntent.OnSaveShortcut)
+        runCurrent()
+
+        assertEquals(
+            "---\ntitle: Two\n---\n# Arepas\n",
+            fixture.store.texts[NOTE]
+        )
+    }
+
+    @Test
+    fun `an edit of the form right after typing YAML keeps both`() = runViewModelTest(::viewModel) {
+        open()
+        viewModel.onIntent(PropertyIntent.OnSourceEdit(NOTE, "title: One\nservings: 4"))
+
+        send(PropertyIntent.OnRemove("servings"))
+
+        assertEquals(
+            "---\ntitle: One\n---\n# Arepas\n",
+            fixture.store.texts[NOTE]
+        )
+    }
 
     @Test
     fun `the source view is toggled`() = runViewModelTest(::viewModel) {

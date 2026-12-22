@@ -53,8 +53,7 @@ internal class EditorProperties(
             }
 
             else -> {
-                cancelSourceEdit()
-                saving.runSave { edit(intent) }
+                editAfterSource(intent)
             }
         }
     }
@@ -70,11 +69,12 @@ internal class EditorProperties(
         if (host.state.value.isSaveBlocked) return
         edit(intent)
         val isWritten = !host.state.value.isSaveBlocked && host.state.value.saveError == null
-        // A write that failed or met an outside change leaves the YAML pending, to be written or kept later.
-        if (isWritten) pendingSource = null
+        // A write that failed or met an outside change leaves the YAML pending, to be written or kept later, as does
+        // YAML typed during the write.
+        if (isWritten && pendingSource === intent) pendingSource = null
     }
 
-    /** Forgets the unwritten YAML: the user chose the file's own text. */
+    /** Forgets the unwritten YAML: the user chose the file's own text, or another note opens. */
     fun cancelSourceEdit() {
         sourceJob?.cancel()
         sourceJob = null
@@ -82,27 +82,19 @@ internal class EditorProperties(
     }
 
     /** [document]'s header with the YAML a blocked save could not write, to keep it when the note is left. */
-    fun headerWithPendingSource(document: NoteDocument): String {
-        val intent = pendingSource ?: return document.header
-        pendingSource = null
-        val state = host.state.value
+    fun headerWithPendingSource(document: NoteDocument): String =
+        pendingSource?.let { headerAfter(it, document) } ?: document.header
 
-        return propertyEditing.headerAfter(
-            intent,
-            document.header,
-            state.properties,
-            dates.today(),
-            state.propertyPreferences.startStatus,
-            StringPatterns.NEW_LINE
-        ) ?: document.header
+    /** Takes back [header], kept unsaved when the note at [path] was left, as YAML typed and not written yet. */
+    fun restoreSource(path: RelativePath, header: String) {
+        val yaml = PropertyEditing.sourceOf(header)
+        if (yaml != host.state.value.propertiesSource) editSourceLater(PropertyIntent.OnSourceEdit(path, yaml))
     }
 
     /** A status typed in a status menu joins the user's statuses, at the end, and becomes the note's. */
     private fun addStatus(intent: PropertyIntent.OnStatusAdd) {
         val status = intent.status.trim()
         if (status.isEmpty()) return
-
-        cancelSourceEdit()
 
         host.launch {
             propertyPreferences.update { chosen ->
@@ -114,13 +106,26 @@ internal class EditorProperties(
             }
         }
 
-        saving.runSave { edit(intent.copy(status = status)) }
+        editAfterSource(intent.copy(status = status))
     }
 
-    /** Typed YAML is written once typing pauses; the next keystroke waits again. */
+    /** An edit of the form is made on the YAML typed before it. */
+    private fun editAfterSource(intent: PropertyIntent) {
+        saving.runSave {
+            writePendingSource()
+            edit(intent)
+        }
+    }
+
+    /**
+     * Typed YAML is written once typing pauses, the next keystroke waiting again. It shows meanwhile, even while it
+     * cannot be written; what is typed as another note opens is not that note's.
+     */
     private fun editSourceLater(intent: PropertyIntent.OnSourceEdit) {
+        if (intent.path != host.state.value.notePath) return
         sourceJob?.cancel()
         pendingSource = intent
+        host.reduce { it.copy(propertiesSource = intent.yaml) }
 
         sourceJob = host.launch {
             delay(EditorViewModel.AUTOSAVE_DELAY)
@@ -140,18 +145,7 @@ internal class EditorProperties(
 
         if (!state.isEditable || state.isSaveBlocked) return
 
-        if (sourcePathOf(intent = intent).let { it != null && it != path }) return
-
-        val lineBreak = if (document.usesCrLf) StringPatterns.WINDOWS_NEW_LINE else StringPatterns.NEW_LINE
-
-        val header = propertyEditing.headerAfter(
-            intent,
-            document.header,
-            state.properties,
-            dates.today(),
-            state.propertyPreferences.startStatus,
-            lineBreak
-        )
+        val header = headerAfter(intent, document)
 
         if (header == null || header == document.header) return
 
@@ -164,10 +158,17 @@ internal class EditorProperties(
         )
     }
 
-    /** The note a source view edit was typed in; null for the form's edits, which always concern the open note. */
-    private fun sourcePathOf(intent: PropertyIntent): RelativePath? = when (intent) {
-        is PropertyIntent.OnSourceEdit -> intent.path
-        is PropertyIntent.OnSourceCommit -> intent.path
-        else -> null
+    /** [document]'s header after [intent], with the note's own line breaks; null when the edit is invalid. */
+    private fun headerAfter(intent: PropertyIntent, document: NoteDocument): String? {
+        val state = host.state.value
+
+        return propertyEditing.headerAfter(
+            intent,
+            document.header,
+            state.properties,
+            dates.today(),
+            state.propertyPreferences.startStatus,
+            if (document.usesCrLf) StringPatterns.WINDOWS_NEW_LINE else StringPatterns.NEW_LINE
+        )
     }
 }
