@@ -27,13 +27,11 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override val description =
         "what to count (notes, words, tasks, open tasks or done tasks), or a property to sum (servings), or a " +
             "word a note writes with a figure many times (Spent, points), and where (a folder, a #tag or a " +
-            "note's name; the whole vault when left out); you get the number, or every such line and their sum. " +
-            "$ONLY: a word that picks some of those lines, written in them or in their heading (Tokyo)."
+            "note's name; the whole vault when left out); you get the number, or every such line and their sum."
 
     override val arguments = listOf(
         ToolArgument(WHAT),
-        ToolArgument(WHERE, false),
-        ToolArgument(ONLY, false)
+        ToolArgument(WHERE, false)
     )
 
     override val effect = ToolEffect.READS
@@ -41,10 +39,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = listOf(WHAT, WHERE, ONLY)
-        .map { call.text(it) }
-        .filter { it.isNotEmpty() }
-        .joinToString(" ")
+    ): String = "${call.text(WHAT)} ${call.text(WHERE)}".trim()
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val what = call.text(WHAT).lowercase()
@@ -87,7 +82,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
             else -> return ToolResult(
                 summed(what, notes)
-                    ?: writtenOf(what, place, call.text(ONLY), notes, context)
+                    ?: writtenOf(what, place, notes, context)
                     ?: "count: I count notes, words, tasks, open tasks or done tasks, sum a property, or add up " +
                     "the figures a word is written with; nothing there writes \"$what\"."
             )
@@ -96,22 +91,22 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         return ToolResult("count: $count $what in $place.")
     }
 
-    // Of all the lines together, the model is told how to have some of them: "how much did I spend in Kyoto" was
-    // answered with every day's spending.
     private suspend fun writtenOf(
         what: String,
         place: String,
-        only: String,
         notes: List<NoteEntry>,
         context: ToolContext
     ): String? {
-        val texts = noteTextCache
-            .textsOf(vaultPath = context.vaultPath, notes = notes)
-            .map {
-                it.key.nameWithoutExtension to it.value.body
-            }
+        val vault = noteTextCache.textsOf(
+            context.vaultPath,
+            context.notes.filter { it.file.path.isMarkdown }
+        )
 
-        return WrittenFigures.of(what, place, texts, only)?.let { if (only.isEmpty()) "$it\n$SOME" else it }
+        val texts = notes.mapNotNull { note ->
+            vault[note.file.path]?.let { note.file.path.nameWithoutExtension to it.body }
+        }
+
+        return WrittenFigures.of(what, place, texts, context.task.text, vault.values.map { it.folded })
     }
 
     private fun tasksOf(tasks: List<NoteTask>, place: String): String {
@@ -189,10 +184,6 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         const val NAME = "count"
         const val WHAT = "what"
         const val WHERE = "where"
-        const val ONLY = "only"
-        private const val SOME =
-            "If the task asks for some of these lines alone, call count again with $ONLY: a word they or their " +
-                "heading write."
         private const val PLURAL = "s"
     }
 }

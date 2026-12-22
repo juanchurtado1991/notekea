@@ -68,21 +68,30 @@ class CountToolTest {
         )
     }
 
-    // "How much did I spend in Tokyo" was answered with every day's spending.
+    // "How much did I spend in Tokyo" was answered with every day's spending: "days" is written all over the vault.
     @Test
-    fun `a word's figures are added with how to have some of them, and those alone when asked`() = runTest {
-        store.texts[RelativePath("Water.md")] = "## Tokyo\nSpent: 10\nSpent: 20\n\n## Kyoto\nSpent: 5"
+    fun `a word's figures are added, and apart those a telling word of the task picks out`() = runTest {
+        val vault = listOf("Trip.md") + (1..5).map { "Day $it.md" }
+        store.texts[RelativePath("Trip.md")] =
+            "## First days, Tokyo\nSpent: 10\n\n## Tokyo\nSpent: 20\n\n## Kyoto\nSpent: 5"
+        (1..5).forEach { store.texts[RelativePath("Day $it.md")] = "One of many days." }
 
-        val whole = said("spent")
-        val some = replyOf(count, context, CountTool.WHAT to "spent", CountTool.ONLY to "tokyo")
+        val said = replyOf(
+            count,
+            ToolContext(
+                VAULT,
+                vault.map { entry(it) },
+                TurnTask("how much did I spend those days in Tokyo?"),
+                null
+            ),
+            CountTool.WHAT to "spent",
+            CountTool.WHERE to "Trip"
+        )
 
         assertEquals(
-            listOf(true, true, true),
-            listOf(
-                "add up to 35." in whole,
-                "call count again with only" in whole,
-                some.endsWith("These 2 figures add up to 30.")
-            )
+            "These 3 figures add up to 35.\nOf them, the 2 that write \"tokyo\" add up to 30, and the other 1 to 5: " +
+                "count only those the task asks for.",
+            said.lines().takeLast(2).joinToString("\n")
         )
     }
 

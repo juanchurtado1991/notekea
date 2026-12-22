@@ -220,6 +220,64 @@ class SettledTurnTest {
         )
     }
 
+    // Every unread note was read at once: the oldest left the prompt while the model was told they were above.
+    @Test
+    fun `of many unread notes the loop reads those that fit, and names the rest as still unread`() = runTest {
+        val plans = (1..8).map { entry("Plans/Plan $it.md") }
+        plans.forEach {
+            store.texts[it.file.path] =
+                "# Plan\n\n" + "${it.file.path.nameWithoutExtension} says so. ".repeat(130)
+        }
+
+        val prompts = promptsOf(
+            "compare my eight plans",
+            plans,
+            frame = severalOf(plans),
+            calls = listOf(
+                """{"tool":"read","note":"Plans/Plan 1"}""",
+                """{"tool":"answer","text":"They differ."}""",
+                """{"tool":"answer","text":"They differ in all."}"""
+            )
+        )
+
+        val shown = prompts[2].last().text
+        val told = shown.substringAfter("(Not done: ")
+        val above = told.substringAfter("Only ").substringBefore(" fit above").split(", ")
+        val left = told.substringAfter("Read ").substringBefore(" too, still unread").split(", ")
+
+        assertEquals(
+            listOf(plans.drop(1).map { it.file.path.bare() }, above),
+            listOf(above + left, above.filter { "read \"${it.substringAfter('/')}\" (" in shown })
+        )
+    }
+
+    // A note with no text stayed unread however often it was read: the loop read it again.
+    @Test
+    fun `a note with no text, read once, is not one still to read`() = runTest {
+        val plans = (1..2).map { entry("Plans/Plan $it.md") }
+        store.texts[plans[0].file.path] = "# Plan 1"
+        store.texts[plans[1].file.path] = ""
+
+        val prompts = promptsOf(
+            "compare my two plans",
+            plans,
+            frame = severalOf(plans),
+            calls = listOf(
+                """{"tool":"read","note":"Plans/Plan 1"}""",
+                """{"tool":"read","note":"Plans/Plan 2"}""",
+                """{"tool":"answer","text":"The second is empty."}"""
+            )
+        )
+
+        assertEquals(3, prompts.size)
+    }
+
+    private fun severalOf(notes: List<NoteEntry>) = TaskFrame(
+        notes.map { FrameTarget(it.file.path) },
+        FrameCount.SEVERAL,
+        notes.map { it.file.path }
+    )
+
     // The review of 2026-12-21: written as links, the two were taken for notes to read first.
     @Test
     fun `which of two notes of one name is asked at once, however the options are written`() = runTest {

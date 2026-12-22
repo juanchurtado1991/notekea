@@ -3,13 +3,20 @@ package app.notekea.chat.domain.tools.lookup
 import app.notekea.chat.domain.tools.TurnWeb
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.index.IndexError
+import app.notekea.core.notes.domain.index.NoteChunk
+import app.notekea.core.notes.domain.index.VectorIndex
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /**
  * The pages a turn reads are kept as passages in a temporary index and searched as the notes are: each page's start,
@@ -96,6 +103,34 @@ class PagePassagesTest {
             listOf(true, false, emptyList<String>(), 1),
             listOf(marathon.address in found, bananas.address in found, after, kept)
         )
+    }
+
+    // Stopped while the index took a page, the turn knew nothing of it, and the page stayed for good.
+    @Test
+    fun `a page put when the turn was stopped is forgotten with it, and so is one a killed run left`() = runTest {
+        index.put("notekea:pages", RelativePath("old/1.md"), emptyList(), emptyList())
+        val stopped = pagePassagesOf(engine, embedder, StoppedAfterPut(index))
+
+        assertFailsWith<CancellationException> { stopped.keep(marathon, web) }
+        web.end()
+
+        assertEquals(
+            emptyMap(),
+            index.notes["notekea:pages"].orEmpty()
+        )
+    }
+
+    // The index as it is when the turn is stopped during a put: the page is in it, and the call throws.
+    private class StoppedAfterPut(private val index: VectorIndex) : VectorIndex by index {
+        override suspend fun put(
+            vaultPath: String,
+            note: RelativePath,
+            chunks: List<NoteChunk>,
+            vectors: List<FloatArray>
+        ): Outcome<Unit, IndexError> {
+            index.put(vaultPath, note, chunks, vectors)
+            throw CancellationException("stopped")
+        }
     }
 
     @Test

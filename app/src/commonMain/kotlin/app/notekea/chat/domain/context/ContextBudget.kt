@@ -25,7 +25,7 @@ class ContextBudget(
      * the prompt's start does not change at every move.
      */
     suspend fun fit(entries: List<String>, droppedBefore: Int = 0): FittedContext {
-        val room = tokens - countOf(fixed) - replyTokens - MARGIN_TOKENS
+        val room = room()
         val sizes = entries.map { countOf(it) }
         val most = (entries.size - 1).coerceAtLeast(0)
         val before = droppedBefore.coerceAtMost(most)
@@ -67,6 +67,18 @@ class ContextBudget(
             dropped
         )
     }
+
+    /**
+     * Whether the next fit still shows the [newest] entries whole with one read more, as long as the longest of them or
+     * as a read may be; always with none.
+     */
+    suspend fun hasRoomAfter(newest: List<String>): Boolean {
+        val sizes = newest.map { countOf(it) }
+        val longest = sizes.maxOrNull() ?: return true
+        return sizes.sum() + maxOf(longest, READ_TOKENS) <= room() * KEPT_SHARE
+    }
+
+    private suspend fun room(): Int = tokens - countOf(fixed) - replyTokens - MARGIN_TOKENS
 
     // The newest entry alone over the room would overflow the call, which then reads as an unreadable one: it is cut
     // to the room, its start kept, rather than sent whole.
@@ -186,6 +198,9 @@ class ContextBudget(
         private const val MARGIN_TOKENS = 64
         private const val MOST_RECALLED = 24
         private const val RECALL_TOKENS = 1_200
+
+        // What a long note's read takes: its start, its headings and its paragraphs on the task.
+        private const val READ_TOKENS = 1_600
 
         const val RECALLED =
             "(Kept aside from those earlier results, the parts this task needs, in their steps' order:)\n"

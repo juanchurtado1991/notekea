@@ -11,36 +11,23 @@ import app.notekea.core.notes.domain.TextFolder
 internal object WrittenFigures {
     /**
      * What count says of [word] in [texts] (each note's name and text), found in [place]; null when none writes it.
-     * With [only], just the lines that write it too, or whose heading does.
+     * The lines a word of the [task] picks out are added apart too; [vault] holds every note's folded text.
      */
     fun of(
         word: String,
         place: String,
         texts: List<Pair<String, String>>,
-        only: String = ""
+        task: String = "",
+        vault: Collection<String> = emptyList()
     ): String? {
         val words = TextFolder.words(word, MIN_WORD)
         if (words.isEmpty()) return null
 
-        val written = texts.flatMap { (note, text) ->
+        val lines = texts.flatMap { (note, text) ->
             linesOf(note, text, words)
         }
 
-        if (written.isEmpty()) return null
-
-        val wanted = TextFolder.fold(only)
-
-        val picked = written.filter {
-            wanted in TextFolder.fold(it.text) || wanted in TextFolder.fold(it.heading.orEmpty())
-        }
-
-        val lines = picked.ifEmpty { written }
-
-        val among = when {
-            only.isEmpty() -> ""
-            picked.isEmpty() -> ", none with \"$only\""
-            else -> ", only those with \"$only\""
-        }
+        if (lines.isEmpty()) return null
 
         val figures = lines.filter { it.figure != null }
 
@@ -61,9 +48,32 @@ internal object WrittenFigures {
             ?.let { "\nThese ${it.size} figures add up to ${sumOf(it)}." }
             .orEmpty()
 
-        return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place$among:\n" +
-            listed + more + total
+        // The notes with none of these lines: a word many of them write too is a common one, and picks out nothing.
+        val others = vault.filterNot { text -> words.all { it in text } }
+
+        return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
+            listed + more + total + partOf(figures, TextFolder.words(task, MIN_TASK_WORD) - words.toSet(), others)
     }
+
+    // The lines a word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
+    // day's spending. The first word of the task some figure lines write and some do not.
+    private fun partOf(figures: List<Line>, asked: List<String>, others: List<String>): String {
+        val (word, picked) = asked
+            .asSequence()
+            .map { candidate -> candidate to figures.filter { it.writes(candidate) } }
+            .firstOrNull { (candidate, picked) ->
+                picked.isNotEmpty() && picked.size < figures.size && !isCommon(candidate, others)
+            } ?: return ""
+
+        val rest = figures - picked.toSet()
+
+        return "\nOf them, the ${picked.size} that write \"$word\" add up to " +
+            "${sumOf(picked)}, and the other ${rest.size} to ${sumOf(rest)}: count only those " +
+            "the task asks for."
+    }
+
+    private fun isCommon(word: String, others: List<String>): Boolean =
+        others.count { word in it } > maxOf(FEW_NOTES, others.size / COMMON_SHARE)
 
     // What the figures of [lines] add up to, as a person writes it: 10.1 and 20.2 are 30.3.
     private fun sumOf(lines: List<Line>): String {
@@ -129,9 +139,16 @@ internal object WrittenFigures {
         val text: String,
         val heading: String?,
         val figure: Double?
-    )
+    ) {
+        fun writes(word: String): Boolean = word in TextFolder.fold(text) || word in TextFolder.fold(heading.orEmpty())
+    }
 
     private const val MIN_WORD = 3
+    private const val MIN_TASK_WORD = 4
+
+    // A common word is written in more than one of these many notes, and in more than a few.
+    private const val COMMON_SHARE = 4
+    private const val FEW_NOTES = 3
     private const val MOST_LINES = 40
     private const val LINE_CHARS = 160
     private const val NUMBER = "\\d[\\d.,]*\\d|\\d"

@@ -28,8 +28,8 @@ internal object FrameChoice {
     /** The note the task means, when it is unread and another was read. */
     fun unreadOf(state: TurnState): RelativePath? {
         val (frame, meant) = settledOf(state) ?: return null
-        val read = state.turn.reads.read
-        return meant.takeIf { it !in read && frame.others.any { other -> other in read } }
+        val reads = state.turn.reads
+        return meant.takeIf { it !in reads.opened && frame.others.any { other -> other in reads.read } }
     }
 
     /**
