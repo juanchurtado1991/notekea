@@ -3,6 +3,7 @@ package app.notekea.vault.presentation.welcome
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.texts
@@ -32,7 +33,7 @@ class WelcomeOpenErrorScreenTest {
                     )
                 }
             }.use { scene ->
-                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
+                SceneClock(5).settle(scene)
                 texts = scene.texts()
             }
         }
@@ -46,11 +47,9 @@ class WelcomeOpenErrorScreenTest {
     }
 
     companion object {
-        private const val FRAME_NANOS = 16_000_000L
         private const val HEIGHT = 640
         private const val LOCKED_NAME = "Locked Vault"
         private const val LOCKED_PATH = "/home/ana/$LOCKED_NAME"
-        private const val SETTLE_FRAMES = 5
         private const val WIDTH = 1000
     }
 }

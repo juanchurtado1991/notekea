@@ -14,8 +14,7 @@ data class WelcomeState(
     val isLoading: Boolean = true,
     val isBusy: Boolean = false,
     val recentVaults: List<RecentVaultStatus> = emptyList(),
-    val newVaultForm: NewVaultForm? = null,
-    val importForm: ImportVaultForm? = null,
+    val panel: WelcomePanel? = null,
     val error: VaultError? = null,
     val hasUnexpectedError: Boolean = false,
     val openedVault: Vault? = null

@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,6 +14,7 @@ import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -44,11 +43,7 @@ fun PropertySettings(
         stringResource(Res.string.settings_section_properties),
         modifier
     ) {
-        Text(
-            stringResource(Res.string.settings_properties_intro),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        NotekeaMutedText(stringResource(Res.string.settings_properties_intro))
 
         val cards: List<@Composable (Modifier) -> Unit> = KnownProperty.entries.map { property ->
             @Composable { cardModifier: Modifier ->

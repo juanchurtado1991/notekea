@@ -43,4 +43,15 @@ class PreferencesViewModelTest : ViewModelTestBase() {
                 store.saved
             )
         }
+
+    @Test
+    fun `a choice made before the preferences are read keeps the others as saved`() = runTest(testDispatcher) {
+        val saved = AppPreferences(AppLanguage.SPANISH, textSize = 18, hasSeenWelcome = true)
+        val store = FakeAppPreferencesStore(saved)
+
+        PreferencesViewModel(store).onIntent(PreferencesIntent.OnLineWidthChoose(LineWidth.READABLE))
+        advanceUntilIdle()
+
+        assertEquals(saved.copy(lineWidth = LineWidth.READABLE), store.saved)
+    }
 }

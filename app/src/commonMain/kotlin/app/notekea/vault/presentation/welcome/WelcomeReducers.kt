@@ -18,8 +18,7 @@ internal fun reduceOpenOutcome(
         state.copy(
             isBusy = false,
             openedVault = outcome.value,
-            newVaultForm = null,
-            importForm = null,
+            panel = null,
             error = null
         )
     }

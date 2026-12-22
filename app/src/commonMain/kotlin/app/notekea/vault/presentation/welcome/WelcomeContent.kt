@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaLogo
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaWordmark
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
@@ -184,12 +185,8 @@ private fun WelcomeStartColumn(
     ) {
         WelcomeHeader()
 
-        val showBanner = state.hasUnexpectedError ||
-            (
-                state.error != null &&
-                    state.newVaultForm == null &&
-                    state.importForm == null
-            )
+        // A panel shows its own error beside its fields.
+        val showBanner = state.hasUnexpectedError || (state.error != null && state.panel == null)
 
         if (showBanner) {
             WelcomeErrorBanner(
@@ -203,8 +200,7 @@ private fun WelcomeStartColumn(
 
         WelcomeStart(state, onIntent)
 
-        val isStarting = state.newVaultForm == null && state.importForm == null
-        val isFirstLaunch = isStarting && state.recentVaults.isEmpty()
+        val isFirstLaunch = state.panel == null && state.recentVaults.isEmpty()
 
         if (isFirstLaunch) {
             WelcomeFeatures(Modifier.padding(top = NotekeaDimensions.SpacingS))
@@ -241,40 +237,35 @@ private fun WelcomeHeader() {
 
 @Composable
 private fun WelcomeStart(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
-    val form = state.newVaultForm
+    when (val panel = state.panel) {
+        is NewVaultForm -> {
+            NewVaultPanel(
+                panel,
+                state.platformConventions,
+                { onIntent(WelcomeIntent.OnNewVaultNameChange(it)) },
+                { onIntent(WelcomeIntent.OnNewVaultLocationClick) },
+                { onIntent(WelcomeIntent.OnNewVaultCancel) },
+                { onIntent(WelcomeIntent.OnNewVaultConfirm) },
+                state.error,
+                state.isBusy
+            )
+        }
 
-    if (form != null) {
-        NewVaultPanel(
-            form,
-            state.platformConventions,
-            { onIntent(WelcomeIntent.OnNewVaultNameChange(it)) },
-            { onIntent(WelcomeIntent.OnNewVaultLocationClick) },
-            { onIntent(WelcomeIntent.OnNewVaultCancel) },
-            { onIntent(WelcomeIntent.OnNewVaultConfirm) },
-            state.error,
-            state.isBusy
-        )
+        is ImportVaultForm -> {
+            ImportVaultPanel(
+                panel,
+                state.platformConventions,
+                onIntent,
+                state.error,
+                state.isBusy
+            )
+        }
 
-        return
+        null -> {
+            StartActions(state, onIntent)
+            StartHint(state.isBusy)
+        }
     }
-
-    val importForm = state.importForm
-
-    if (importForm != null) {
-        ImportVaultPanel(
-            importForm,
-            state.platformConventions,
-            onIntent,
-            state.error,
-            state.isBusy
-        )
-
-        return
-    }
-
-    StartActions(state, onIntent)
-
-    StartHint(state.isBusy)
 }
 
 @Composable
@@ -325,11 +316,7 @@ private fun StartHint(isBusy: Boolean) {
 
         val hint = if (isBusy) busyText else stringResource(Res.string.welcome_open_hint)
 
-        Text(
-            hint,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        NotekeaMutedText(hint)
     }
 }
 
@@ -376,7 +363,7 @@ private fun WelcomeContentNewVaultPreview() {
     WelcomeContentPreviewFrame(
         WelcomePreviewData.state().copy(
             recentVaults = WelcomePreviewData.recentVaults,
-            newVaultForm = WelcomePreviewData.newVaultForm
+            panel = WelcomePreviewData.newVaultForm
         )
     )
 }

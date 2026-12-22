@@ -167,8 +167,7 @@ private fun SectionContent(
 
         SettingsSection.CHAT_MEMORY -> {
             val memory by viewModels.memory.state.collectAsState()
-            val order = platformConventions.dialogButtonOrder
-            MemorySettings(memory, viewModels.memory::onIntent, order, spotlight, fill)
+            MemorySettings(memory, viewModels.memory::onIntent, spotlight, fill)
         }
 
         SettingsSection.SUGGESTIONS -> {

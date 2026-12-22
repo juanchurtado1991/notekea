@@ -29,6 +29,7 @@ import app.notekea.core.preferences.domain.CustomNames
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegment
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegmentedControl
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
@@ -135,11 +136,7 @@ private fun NewPropertyForm(
             onSubmit = create
         )
 
-        Text(
-            stringResource(Res.string.settings_properties_new_holds),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant
-        )
+        NotekeaMutedText(stringResource(Res.string.settings_properties_new_holds))
 
         NotekeaSegmentedControl(
             PropertyType.entries.map {
@@ -152,11 +149,7 @@ private fun NewPropertyForm(
             { type = PropertyType.entries[it] }
         )
 
-        Text(
-            stringResource(exampleOf(type)),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant
-        )
+        NotekeaMutedText(stringResource(exampleOf(type)))
 
         Row(
             Modifier.align(Alignment.End),

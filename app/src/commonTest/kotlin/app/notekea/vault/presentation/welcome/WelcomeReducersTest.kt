@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 class WelcomeReducersTest {
     private val busy = WelcomePreviewData.state().copy(
         isBusy = true,
-        newVaultForm = WelcomePreviewData.newVaultForm
+        panel = WelcomePreviewData.newVaultForm
     )
 
     @Test
@@ -17,7 +17,7 @@ class WelcomeReducersTest {
             busy.copy(
                 isBusy = false,
                 openedVault = WelcomePreviewData.openedVault,
-                newVaultForm = null
+                panel = null
             ),
             reduceOpenOutcome(
                 busy,

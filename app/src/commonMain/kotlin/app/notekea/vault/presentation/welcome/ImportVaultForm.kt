@@ -7,4 +7,4 @@ data class ImportVaultForm(
     val name: String,
     val parentPath: String,
     val isNamed: Boolean = false
-)
+) : WelcomePanel

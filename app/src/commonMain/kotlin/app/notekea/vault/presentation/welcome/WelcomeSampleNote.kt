@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -53,11 +54,7 @@ internal fun WelcomeSampleNote(modifier: Modifier = Modifier) {
             val typography = MaterialTheme.typography
             val heading = typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
 
-            Text(
-                stringResource(Res.string.welcome_sample_folder),
-                style = typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(stringResource(Res.string.welcome_sample_folder))
 
             Text(
                 stringResource(Res.string.welcome_sample_title),

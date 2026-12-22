@@ -27,7 +27,7 @@ val settingsModule = module {
         FilesSettingsViewModel(
             reader = get(),
             writer = get(),
-            attachmentStore = get(),
+            noteScanner = get(),
             localCalendar = get(),
             clock = get(),
             vaultPath = parameters.getOrNull()
@@ -39,7 +39,7 @@ val settingsModule = module {
             noteContentStore = get(),
             noteFileOperations = get(),
             noteTrash = get(),
-            attachmentStore = get(),
+            noteScanner = get(),
             preferencesStore = get(),
             localCalendar = get(),
             clock = get(),

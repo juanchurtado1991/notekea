@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,26 +29,16 @@ import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCloseButton
 import app.notekea.core.presentation.designsystem.components.NotekeaDialog
-import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaKeycaps
-import app.notekea.core.presentation.designsystem.components.NotekeaLogo
-import app.notekea.core.presentation.designsystem.components.NotekeaWordmark
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.core.presentation.platform.LocalAppVersion
 import app.notekea.core.presentation.platform.keys
 import app.notekea.resources.Res
 import app.notekea.resources.about_close
-import app.notekea.resources.about_copy_diagnostics
-import app.notekea.resources.about_diagnostics_copied
-import app.notekea.resources.about_diagnostics_failed
 import app.notekea.resources.about_github
 import app.notekea.resources.about_shortcuts_title
-import app.notekea.resources.about_tagline
-import app.notekea.resources.about_version
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -59,7 +48,6 @@ private const val GROUP_LETTER_SPACING_SP = 0.8
 private const val IDENTITY_TINT_ALPHA = 0.5f
 private const val IDENTITY_WIDTH_DP = 260
 private const val LOGO_SIZE_DP = 88
-private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
 /**
  * About Notekea: the logo, name, version and tagline with GitHub and Copy diagnostics on the left; every keyboard
@@ -134,22 +122,7 @@ private fun Identity(state: AboutState, onIntent: (AboutIntent) -> Unit) {
             Alignment.CenterVertically
         )
     ) {
-        NotekeaLogo(size = LOGO_SIZE_DP.dp)
-        NotekeaWordmark()
-
-        Text(
-            stringResource(Res.string.about_version, LocalAppVersion.current),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Text(
-            stringResource(Res.string.about_tagline),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-
+        AboutIdentity(LOGO_SIZE_DP.dp)
         IdentityButtons(state, onIntent)
     }
 }
@@ -165,14 +138,8 @@ private fun IdentityButtons(state: AboutState, onIntent: (AboutIntent) -> Unit) 
         style = NotekeaButtonStyle.SECONDARY
     )
 
-    val labelResource = when {
-        state.hasCopyFailed -> Res.string.about_diagnostics_failed
-        state.isDiagnosticsCopied -> Res.string.about_diagnostics_copied
-        else -> Res.string.about_copy_diagnostics
-    }
-
     NotekeaButton(
-        stringResource(labelResource),
+        stringResource(diagnosticsLabelOf(state)),
         { onIntent(AboutIntent.OnCopyDiagnostics) },
         style = NotekeaButtonStyle.SECONDARY
     )
