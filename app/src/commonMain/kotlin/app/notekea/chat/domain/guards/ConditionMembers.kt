@@ -7,6 +7,7 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.NoteProperties
 import app.notekea.core.domain.time.CalendarDate
@@ -40,10 +41,10 @@ internal class ConditionMembers(
     }
 
     private suspend fun proposedOf(state: TurnState): String? {
-        if (LOOKED in state.told) return null
+        if (state.told.has(Told.MEMBERS_CHOSEN)) return null
         val chosen = chosenOf(state) ?: return null
         val candidates = candidatesOf(chosen, state) ?: return null
-        state.told += LOOKED
+        state.told.add(Told.MEMBERS_CHOSEN)
 
         val meeting = meetingOf(
             candidates,
@@ -66,7 +67,7 @@ internal class ConditionMembers(
             .toSet()
         val answer = call.text(AnswerTool.TEXT)
 
-        if (ANSWER_LOOKED in state.told) {
+        if (state.told.has(Told.MEMBERS_ANSWERED)) {
             return leftAgainOf(answer, read, state)
         }
 
@@ -96,7 +97,7 @@ internal class ConditionMembers(
             .takeIf { it.isNotEmpty() }
             ?: return null
 
-        state.told += ANSWER_LOOKED
+        state.told.add(Told.MEMBERS_ANSWERED)
 
         // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question: asked "what was
         // decided in them", a meeting whose text never says "decided" would be marked no.
@@ -126,7 +127,7 @@ internal class ConditionMembers(
         state: TurnState
     ): String? {
         val left = state.members.filterNot { isNamed(it, answer) }
-        val isHeld = left.isNotEmpty() && state.told.add(LEFT_AGAIN)
+        val isHeld = left.isNotEmpty() && state.told.add(Told.MEMBERS_LEFT_AGAIN)
         if (!isHeld) return null
 
         val (meets, isNot, it) = if (left.size == 1) {
@@ -273,10 +274,6 @@ internal class ConditionMembers(
     private fun namesOf(paths: Set<RelativePath>): String = paths.sortedBy { it.value }.joinToString("; ") { it.bare() }
 
     private companion object {
-        const val LOOKED = "condition members"
-        const val ANSWER_LOOKED = "condition members answered"
-        const val LEFT_AGAIN = "condition members left again"
-
         // The notes read in a folder before its others are looked at: one alone is no condition's place.
         const val MIN_READ_BESIDE = 2
 

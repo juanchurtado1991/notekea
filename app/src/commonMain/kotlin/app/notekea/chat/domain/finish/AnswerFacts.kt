@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.finish
 
+import app.notekea.chat.domain.tools.lookup.ReadTool
+import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
@@ -18,11 +20,12 @@ internal object AnswerFacts {
      */
     fun lost(
         conclusion: String,
-        found: List<String>,
+        found: List<Found>,
         answer: String,
         task: String = ""
     ): List<String> {
-        val backed = digitsOf(factsOf(found.joinToString("\n")))
+        val told = Found.textsOf(found).joinToString("\n")
+        val backed = digitsOf(factsOf(told))
 
         val written = FACT
             .findAll(input = answer)
@@ -43,45 +46,23 @@ internal object AnswerFacts {
         val isAlike = isSameLanguage(conclusion, answer)
         if (!isAlike) return facts.distinct()
 
-        val names = namesLost(conclusion, found, answer, task)
+        val names = namesLost(conclusion, told, answer, task)
         val tasks = tasksLost(conclusion, found, answer)
 
         return (facts + names + tasks).distinct()
-    }
-
-    // The names a search's reply lists, an item each ("- Budget 2026: …"): the words before the item's first ": ".
-    private fun hitsOf(entry: String): List<String> = entry.lines().mapNotNull { line ->
-        LineMarks
-            .of(line)
-            .bulletText
-            ?.takeIf {
-                HIT_END in it
-            }?.substringBefore(delimiter = HIT_END)
-            ?.takeIf {
-                NAME_END !in it
-            }
     }
 
     /**
      * The notes read or searched up, of [found], that [conclusion] tells of and [answer] does not name, the date of a
      * name aside.
      */
-    fun notesLost(conclusion: String, found: List<String>, answer: String): List<String> {
+    fun notesLost(conclusion: String, found: List<Found>, answer: String): List<String> {
         val concluded = told(conclusion)
 
         // A note may be told of from the search that found it, never read.
         return found
-            .flatMap { entry ->
-                if (entry.startsWith("search ")) {
-                    hitsOf(entry)
-                } else {
-                    READ
-                        .findAll(input = entry)
-                        .map {
-                            it.groupValues[1]
-                        }.toList()
-                }
-            }.map { it.replace(NAME_DATE, "") }
+            .flatMap { it.result.notes }
+            .map { it.replace(NAME_DATE, "") }
             .filter { it.length >= MIN_NAME }
             .distinct()
             .filter { name ->
@@ -103,11 +84,10 @@ internal object AnswerFacts {
     // names, such as Stone & Co, is not left out of the answer.
     private fun namesLost(
         conclusion: String,
-        found: List<String>,
+        backed: String,
         answer: String,
         task: String
     ): List<String> {
-        val backed = found.joinToString("\n")
         val said = answer.lowercase()
 
         // The newest message's own words, each whole: "mañana" says no Ana.
@@ -131,17 +111,18 @@ internal object AnswerFacts {
 
     // The tasks of a note read that the answer tells of, the conclusion says every word of and the answer none. A
     // note the answer leaves out keeps its tasks out, or written again they land under another note.
-    private fun tasksLost(conclusion: String, found: List<String>, answer: String): List<String> {
+    private fun tasksLost(conclusion: String, found: List<Found>, answer: String): List<String> {
         val told = conclusion.lowercase()
         val said = answer.lowercase()
 
         return found
+            .filter { it.isOf(ReadTool.NAME) }
             .flatMap(transform = ::tasksOf)
             .distinct()
             .filter { (task, note) ->
                 val words = wordsOf(task)
                 val isTold = words.isNotEmpty() && words.all { it in told }
-                val isNoteSaid = note != null && note.lowercase() in told(said)
+                val isNoteSaid = note.lowercase() in told(said)
 
                 isTold &&
                     isNoteSaid &&
@@ -155,22 +136,13 @@ internal object AnswerFacts {
         ""
     )
 
-    // The tasks of one thing found, each with the note read, when it was a note read.
-    private fun tasksOf(text: String): List<Pair<String, String?>> {
-        val note = READ
-            .find(text)
-            ?.groupValues
-            ?.get(1)
-
-        return text
-            .lines()
-            .map(LineMarks::of)
-            .filter {
-                it.isCheckbox && it.text.isNotBlank()
-            }.map {
-                it.text.trim() to note
-            }
-    }
+    // The tasks of one note read, each with its name.
+    private fun tasksOf(read: Found): List<Pair<String, String>> = read
+        .text
+        .lines()
+        .map(LineMarks::of)
+        .filter { it.isCheckbox && it.text.isNotBlank() }
+        .flatMap { task -> read.result.notes.map { task.text.trim() to it } }
 
     // A task's own words of four letters or more, past whose it is ("Ana: draft the announcement").
     private fun wordsOf(task: String): List<String> = WORD
@@ -227,9 +199,6 @@ internal object AnswerFacts {
     private const val MIN_DIGITS = 2
     private const val SHARE_OF = 3
 
-    private const val HIT_END = ": "
-    private const val NAME_END = ':'
-    private val READ = Regex("^read \"([^\"]+)\"")
     private val WORD = Regex("\\p{L}{4,}")
     private val ASKED = Regex("\\p{L}+")
 }

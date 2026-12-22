@@ -41,9 +41,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         short: String = ""
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
-        val looked = found.filter { it.isResult }.map { it.text }
+        val looked = found.filter { it.isResult }
         if (looked.isEmpty()) return FoundAnswer(summary)
-        val found = saidOf(memory = memory) + looked
+        val found = saidOf(memory = memory) + Found.textsOf(looked)
         val held = heldOf(task, looked, found, conclusion)
         if (held == Held.NOTHING) return FoundAnswer("", held)
 
@@ -109,7 +109,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val answer = AnswerLinks
             .kept(
                 answer = ToolTraces.without(text),
-                known = (looked + task).joinToString("\n")
+                known = (Found.textsOf(looked) + task).joinToString("\n")
             ).ifEmpty { summary }
 
         return FoundAnswer(answer, held)
@@ -129,13 +129,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
     // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
     // the answer tells of and what was found backs it.
-    private fun isShortOfNotes(answer: String, summary: String, looked: List<String>): Boolean {
+    private fun isShortOfNotes(answer: String, summary: String, looked: List<Found>): Boolean {
         val lost = AnswerFacts.notesLost(summary, looked, answer)
         val dropped = AnswerFacts.notesLost(answer, looked, summary)
 
         return lost.isNotEmpty() &&
             dropped.isEmpty() &&
-            AnswerFacts.isBacked(summary, looked)
+            AnswerFacts.isBacked(summary, Found.textsOf(looked))
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
@@ -147,7 +147,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         first: String,
         messages: List<ChatMessage>,
         conclusion: String,
-        looked: List<String>,
+        looked: List<Found>,
         isBrief: Boolean,
         room: Int,
         onText: suspend (String) -> Unit
@@ -223,9 +223,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         summary: String,
         memory: List<String>
     ): Boolean {
-        val looked = found.filter { it.isResult }.map { it.text }
+        val looked = found.filter { it.isResult }
         if (looked.isEmpty()) return true
-        val backing = saidOf(memory = memory) + looked
+        val backing = saidOf(memory = memory) + Found.textsOf(looked)
 
         return heldOf(
             task = task,
@@ -238,12 +238,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     // How much of the task what was [looked] up holds: nothing when every search came back empty, else asked.
     private suspend fun heldOf(
         task: String,
-        looked: List<String>,
+        looked: List<Found>,
         found: List<String>,
         summary: String
     ): Held? {
         val isEmptyHanded = looked.all {
-            NOTHING in it
+            it.result.isEmpty
         }
 
         return if (isEmptyHanded) {
@@ -266,7 +266,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         /** Said before a result kept aside and made again, which is then shown whole once more. */
         const val SHOWN_AGAIN = "(Made again: its result was kept aside, so here it is whole.)\n"
 
-        private const val NOTHING = "nothing found"
         private const val ANSWER_TOKENS = 700
 
         // A recipe with its page linked in every line is cut short at 700.

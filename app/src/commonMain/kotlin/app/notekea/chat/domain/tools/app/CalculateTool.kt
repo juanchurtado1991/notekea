@@ -44,7 +44,8 @@ class CalculateTool : ChatTool {
                     "+ - * / ( ), with no words or units."
             )
 
-        return ToolResult("calculate: $expression = ${Arithmetic.written(value)}")
+        val worked = "calculate: $expression = ${Arithmetic.written(value)}"
+        return ToolResult(worked, worked = worked)
     }
 
     companion object {

@@ -2,13 +2,11 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
-import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AskUserTool
@@ -24,18 +22,6 @@ import app.notekea.core.notes.domain.TextFolder
  * The web's checks: what each finds wrong. When it is told, and how it stands with the others, is said in `ChatRules`.
  */
 internal object WebChecks {
-    // A question once a page is read: the person approved the pages and waits for what they say, and such questions
-    // ("did you find it?", "which source shall I use?") are rarely right. Held every time, and ask_user is no longer
-    // offered; one the loop asked for is no end held here.
-    fun askedOfPages(state: TurnState): String? {
-        if (state.turn.web.pagesRead
-                .isEmpty()
-        ) {
-            return null
-        }
-        return NOT_ASKED_OF_PAGES
-    }
-
     // Refused every time, the note read or not: a model that read "People/Laura Castro" still searches its name
     // with "phone number", and the pages it finds are approved and read.
     suspend fun detailsSearched(call: ToolCall, state: TurnState): String? {
@@ -96,13 +82,16 @@ internal object WebChecks {
             "which country with ${AskUserTool.NAME}, or search once more to look anywhere.)"
     }
 
+    /** The pages the turn may read: those the task writes, then the trusted ones its searches found. */
+    fun pagesOf(state: TurnState): List<String> = (WebAsked.pagesOf(state.task) + state.turn.web.readable).distinct()
+
     fun pagesUnread(state: TurnState): String? {
-        val pages = UnreadPage.pagesOf(state)
+        val pages = pagesOf(state)
 
         val isLeft = pages.isEmpty() || isOnlyNamed(state)
         if (isLeft) return null
 
-        val isRead = UnreadPage.isRead(state) || isClipped(state)
+        val isRead = state.hasMade(FetchTool.NAME) || isClipped(state)
         if (isRead) return null
 
         return "(Not done: none of these pages was read: ${pages.joinToString()}. Read them with ${FetchTool.NAME} " +
@@ -121,10 +110,7 @@ internal object WebChecks {
 
         if (!isAsked) return null
 
-        val isSearched = state.made.any {
-            it.startsWith("${WebSearchTool.NAME}:") || it.startsWith("${FetchTool.NAME}:")
-        }
-
+        val isSearched = state.hasMade(WebSearchTool.NAME) || state.hasMade(FetchTool.NAME)
         if (isSearched) return null
 
         return "(Not done: the task asks to look it up on the web and nothing was searched. Call " +
@@ -150,26 +136,6 @@ internal object WebChecks {
             "${ChangeTools.createNote.name} makes an empty note. Read the page with ${FetchTool.NAME} and " +
             "call ${ChangeTools.writeNote.name} with its address among the notes, or keep it whole with " +
             "${ChangeTools.clip.name}.)"
-    }
-
-    // "Research … and make me a note" answered, and "add it to my trip note" answered with "I have added these ideas
-    // to your note": an answer writes nothing.
-    fun notWritten(state: TurnState): String? {
-        val canClip = state.tools.tools.any { it.name == ChangeTools.clip.name }
-
-        val isWritten = state.turn.work.changes
-            .isNotEmpty()
-
-        val isHeld =
-            canClip &&
-                !isWritten &&
-                state.writes?.isInNote == true
-
-        if (!isHeld) return null
-
-        return "(Not done: the task asks for a note, and an answer writes nothing. For a new note, call " +
-            "${ChangeTools.writeNote.name} with the pages' addresses among the notes; to a note the task names, " +
-            "${ChangeTools.append.name} what the pages say, each with its link; then ${ProposeTool.NAME}.)"
     }
 
     /** Whether a change only names its page ("delete the note that links to https://…"), read if the model wants it. */
@@ -203,8 +169,4 @@ internal object WebChecks {
     // ("Greenhouse", "Home") is too often only a word of what is searched.
     private const val SPECIFIC_TITLE = 8
     private val WRITTEN_FROM_NOTES = setOf(ChangeTools.writeNote.name, ChangeTools.createNote.name)
-
-    private const val NOT_ASKED_OF_PAGES =
-        "(Not asked: the pages are read, and the person waits for what they say. Do the task with what the " +
-            "tools found, and say plainly what the pages do not hold.)"
 }

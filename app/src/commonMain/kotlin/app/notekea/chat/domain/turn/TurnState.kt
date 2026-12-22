@@ -4,9 +4,11 @@ import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.guards.Hold
 import app.notekea.chat.domain.guards.Move
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
+import app.notekea.chat.domain.tools.work.ToldOnce
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
@@ -44,6 +46,9 @@ internal class TurnState(
     val found = mutableListOf<Found>()
     val made = mutableSetOf<String>()
 
+    /** Whether a call of [tool] was made this turn. */
+    fun hasMade(tool: String): Boolean = found.any { it.isOf(tool) }
+
     // The calls made again, and what the budget dropped at each fit: lists, as the domain holds no `var`.
     val repeated = mutableListOf<String>()
     val drops = mutableListOf<Int>()
@@ -70,12 +75,16 @@ internal class TurnState(
     // How each note shown to choose is offered, by its path: with its title when that tells it apart.
     val labels = mutableMapOf<RelativePath, String>()
 
-    // What the turn was told once, so it is not told again: that it proposed with nothing added.
-    val told = mutableSetOf<String>()
+    val told: ToldOnce get() = turn.work.told
 
-    // The moves a rule asked for, and those a ban refused (`TurnRules`).
+    // The moves a rule asked for, those a ban refused, and those held back for good (`TurnRules`).
     internal val asked = mutableSetOf<Move>()
     internal val banned = mutableSetOf<Move>()
+    internal val closed = mutableSetOf<Move>()
+    internal val holds = mutableListOf<Hold>()
+
+    /** Whether the next call may only be the question the turn was held back for. */
+    val mustAsk: Boolean get() = holds.any { it.mustAsk }
 
     // The notes marked as meeting the condition an answer is about, so one still left out is named again.
     val members = mutableSetOf<RelativePath>()

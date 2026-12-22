@@ -53,7 +53,11 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val unread = unreadOf(read)
 
-        if (read.text.isBlank()) return ToolResult("read \"$shown\": $NO_TEXT$unread")
+        val named = listOf(shown)
+
+        if (read.text.isBlank()) {
+            return ToolResult("read \"$shown\": $NO_TEXT$unread", true, notes = named)
+        }
 
         val section = call.text(SECTION)
 
@@ -106,7 +110,8 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         return ToolResult(
             "read \"$shown\" ($words words$with):\n$properties" +
-                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$also$apart"
+                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$also$apart",
+            notes = named
         )
     }
 
@@ -129,7 +134,8 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
                 .ifEmpty { "none" }
 
             return ToolResult(
-                "read \"$shown\": no section \"$section\". Its headings: $headings."
+                "read \"$shown\": no section \"$section\". Its headings: $headings.",
+                notes = listOf(shown)
             )
         }
 
@@ -144,7 +150,8 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         return ToolResult(
             "read \"$shown\", section \"${part.heading}\" " +
                 "(${TextOutline.wordsIn(whole)} words):\n" +
-                "${CalloutText.plain(whole.take(SECTION_CHARS))}$more"
+                "${CalloutText.plain(whole.take(SECTION_CHARS))}$more",
+            notes = listOf(shown)
         )
     }
 

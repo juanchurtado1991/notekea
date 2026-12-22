@@ -7,6 +7,7 @@ import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.ShowTools
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
@@ -95,7 +96,7 @@ class NotMadeCallsTest {
                 mapOf(AnswerTool.TEXT to "answer $it")
             )
 
-            MadeCalls.notMade(answer, "(read note $it first)", state)
+            MadeCalls.notMade(answer, ToolResult("(read note $it first)"), state)
         }
 
         val progressed = state.repeated.size
@@ -105,7 +106,7 @@ class NotMadeCallsTest {
             mapOf(AnswerTool.TEXT to "answer 1")
         )
 
-        MadeCalls.notMade(same, "(read note 1 first)", state)
+        MadeCalls.notMade(same, ToolResult("(read note 1 first)"), state)
 
         assertEquals(
             listOf(0, 1),

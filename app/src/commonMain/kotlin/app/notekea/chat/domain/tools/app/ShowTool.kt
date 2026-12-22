@@ -50,7 +50,7 @@ class ShowTool(
      * The step [call] shows, checked against the vault, or what is wrong with it, bracketed as the loop's own line
      * rather than a result.
      */
-    suspend fun shown(call: ToolCall, context: ToolContext): Outcome<List<ActionStep>, String> {
+    suspend fun shown(call: ToolCall, context: ToolContext): Outcome<List<ActionStep>, ToolResult> {
         val step = PlannedStep(
             kind,
             fields
@@ -66,7 +66,7 @@ class ShowTool(
 
         if (checked is Outcome.Failure) {
             val said = ChangeChecks.said(checked.error, call)
-            return Outcome.Failure("($name: not shown, $said. Correct it and call $name again.)")
+            return Outcome.Failure(ToolResult("($name: not shown, $said. Correct it and call $name again.)"))
         }
 
         val steps = (checked as Outcome.Success).value
@@ -74,7 +74,12 @@ class ShowTool(
         val isUnknownTheme = theme != null && setTheme?.invoke(theme) == false
 
         return if (isUnknownTheme) {
-            Outcome.Failure("($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)")
+            Outcome.Failure(
+                ToolResult(
+                    "($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)",
+                    isAsking = true
+                )
+            )
         } else {
             Outcome.Success(steps)
         }
