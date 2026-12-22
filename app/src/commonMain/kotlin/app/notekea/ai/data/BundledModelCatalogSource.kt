@@ -14,10 +14,8 @@ import kotlinx.coroutines.withContext
 class BundledModelCatalogSource(private val dispatchers: AppDispatchers) : ModelCatalogSource {
     private var catalog: ModelCatalog? = null
 
-    override suspend fun load(): ModelCatalog = catalog ?: withContext(context = dispatchers.io) {
-        Ghost.deserialize<ModelCatalogDto>(
-            Res.readBytes(path = CATALOG_PATH).decodeToString()
-        ).toDomain()
+    override suspend fun load(): ModelCatalog = catalog ?: withContext(dispatchers.io) {
+        Ghost.deserialize<ModelCatalogDto>(Res.readBytes(CATALOG_PATH).decodeToString()).toDomain()
     }.also { catalog = it }
 
     private companion object {
