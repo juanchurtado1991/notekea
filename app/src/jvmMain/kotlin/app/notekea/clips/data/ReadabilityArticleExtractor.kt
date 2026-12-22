@@ -4,6 +4,7 @@ import app.notekea.clips.domain.Article
 import app.notekea.clips.domain.ArticleBlocks
 import app.notekea.clips.domain.ArticleExtractor
 import app.notekea.clips.domain.FetchedPage
+import app.notekea.clips.domain.PageAddress
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.web.domain.PageProblem
@@ -67,6 +68,12 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     // The article as Markdown blocks, without what the page draws around it nor its title said again.
     private fun blocksOf(root: Element, title: String?): List<String> {
         root.select(CHROME).remove()
+
+        root
+            .select(BLOCK_LINKS)
+            .filter { isOfPage(it) }
+            .forEach { it.remove() }
+
         val named = title.orEmpty().trim()
 
         val blocks = HtmlMarkdown.blocksOf(root).distinct()
@@ -85,6 +92,17 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             }
     }
 
+    // A link alone in its block that leads to this page or a copy of it: "Back to top", "Edit", "View as Markdown".
+    private fun isOfPage(link: Element): Boolean {
+        if (nameOf(link.absUrl("href")) != nameOf(link.baseUri())) return false
+
+        return link.parent()?.ownText().isNullOrBlank() &&
+            link.siblingElements().all { it.isBlock } &&
+            link.closest(KEPT) == null
+    }
+
+    private fun nameOf(address: String): String = PageAddress.keyOf(address).substringAfterLast('/')
+
     // The words in sentences, not in menu entries of a word or two.
     private fun proseOf(paragraphs: List<String>): Int = paragraphs
         .map { it.split(' ').size }
@@ -97,17 +115,22 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         const val PROSE_WORDS = 6
         const val MAIN = "main, [role=main], #content, article"
 
+        const val BLOCK_LINKS = "p > a[href], div > a[href], section > a[href], article > a[href], main > a[href]"
+
+        // Where a link into the page is its words: a heading, an item, a table's cell.
+        const val KEPT = "h1, h2, h3, h4, h5, h6, li, dt, td, th"
+
         // Menus, the trail of where the page is, its table of contents, banners: around the article, not of it.
-        const val CHROME =
-            "nav, aside, footer, [role=navigation], [role=banner], [role=complementary], [role=search], " +
-                "[role=alert], #sidebar, [id*=sidebar], [id*=navigation], [class*=breadcrumb], " +
-                "[aria-label*=breadcrumb i], .toc, #toc, [class*=table-of-contents], [class*=tableofcontents], " +
-                "[class*=on-this-page], [id*=in-this-article], [class*=in-this-article], [class*=skip-link], " +
-                "[class*=cookie], [class*=feedback], [class*=edit-this-page], .sr-only, .visually-hidden, " +
-                "main header nav, .mw-editsection, .navbox, .reflist, .noprint, .vector-header-container, " +
-                ".vector-column-start, .vector-page-toolbar, .vector-dropdown, .vector-toc, .vector-menu, " +
-                ".mw-portlet, .mw-jump-link, .catlinks, .printfooter, .mw-references-wrap, #p-lang-btn, " +
-                "devsite-toc, devsite-feedback, devsite-bookmark, devsite-page-rating"
+        const val CHROME = "nav, aside, footer, [hidden], [role=button]:not([href], [aria-expanded], :has(*)), " +
+            "[role=navigation], [role=banner], [role=complementary], [role=search], " +
+            "[role=alert], #sidebar, [id*=sidebar], [id*=navigation], [class*=breadcrumb], " +
+            "[aria-label*=breadcrumb i], .toc, #toc, [class*=table-of-contents], [class*=tableofcontents], " +
+            "[class*=on-this-page], [id*=in-this-article], [class*=in-this-article], [class*=skip-link], " +
+            "[class*=cookie], [class*=feedback], [class*=edit-this-page], .sr-only, .visually-hidden, " +
+            "main header nav, .mw-editsection, .navbox, .reflist, .noprint, .vector-header-container, " +
+            ".vector-column-start, .vector-page-toolbar, .vector-dropdown, .vector-toc, .vector-menu, " +
+            ".mw-portlet, .mw-jump-link, .catlinks, .printfooter, .mw-references-wrap, #p-lang-btn, " +
+            "devsite-toc, devsite-feedback, devsite-bookmark, devsite-page-rating"
         const val TITLE_CHARS = 60
     }
 }
