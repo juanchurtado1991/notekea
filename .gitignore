@@ -47,9 +47,10 @@ hs_err_pid*
 *.p12
 
 # --- AI coding agents -------------------------------------------------------
-# Shared and committed: AGENTS.md, CLAUDE.md, .agents/skills/ and the .claude/skills link to it. Personal and ignored:
-.claude/settings.local.json
-.claude/*.local.*
+# Committed: AGENTS.md. Each developer's own and ignored: the skills (.agents/), Claude Code's folder and its CLAUDE.md.
+.agents/
+.claude/
+CLAUDE.md
 
 # --- Operating systems -----------------------------------------------------
 .DS_Store
@@ -60,3 +61,6 @@ desktop.ini
 # Smoke test scenarios built by smoke-data/smoke.sh and smoke.ps1
 smoke-data/scratch/
 smoke-data/scratch-*/
+
+# Each developer's own logs
+docs/dogfood-2026-12.md

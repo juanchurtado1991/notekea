@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """buckets.py <label> <tuned|fresh|dev|pool|all> <medium|large>: right answers by set and failures by cause.
 
-Prints counts only, never a task: this is how the fresh vault and the pool are read (docs/eval-blind.md).
+Prints counts only, never a task: this is how the fresh vault and the pool are read (docs/eval.md, "Blind exams").
 """
 import collections
 import sys

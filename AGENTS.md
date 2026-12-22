@@ -1,19 +1,19 @@
 # Notekea — Agent instructions
 
 These are the instructions for any AI coding agent working on Notekea (Claude Code, Codex, Gemini, Cursor, Copilot
-or another). `CLAUDE.md` only points here. Where the project stands and what comes next: `docs/HANDOFF.md`.
+or another). Where the project stands and what comes next: `docs/HANDOFF.md`.
 
 ## The project documents
 
 Before changing anything, read and follow:
+
+They are in `docs/`:
 
 - `GUIDELINES.md` — code rules (SOLID, Clean Architecture, Koin, MVI, branches, commits, tests, changelog).
 - `ARCHITECTURE.md` — the concrete patterns: package layout, naming, `Outcome` + sealed errors, `BaseViewModel`,
   injected dispatchers and clock, string resources, testing strategy (fakes, never a real model in unit tests).
 - `PLATFORM_GUIDELINES.md` — UI behavior on Windows, macOS and Linux.
 - `LIBRARIES.md` — the approved libraries and why. Do not add a library that is not listed there without asking.
-- `qa/AUTO_TEST.md` — how every smoke case is tested on the testers' machines (Notekea QA and its Auto-Test) and what each
-  feature must add to it.
 - `ROADMAP.md` — milestones, features (with branch names, status and the UI specification of each screen).
   In the feature's pull request to `main`, mark it ✅ with the PR link and update the milestone count.
 
@@ -28,8 +28,8 @@ Everything written into this repository (code, comments, commits, pull requests,
 - **Commits:** Conventional Commits, small and granular, rebase merging. No `Co-Authored-By` or other AI attribution
   trailers in commits.
 - **Everything done is tracked, in the same change (the developer, 2026-11-14):** every change, a fix as much as a
-  feature, updates `CHANGELOG.md` (an entry under Unreleased), the roadmap (the feature's spec, in `ROADMAP.md` or
-  `docs/roadmap/` for a done milestone: what changed, when and why) `docs/HANDOFF.md` (where the work stands and
+  feature, updates `CHANGELOG.md` (an entry under Unreleased), the roadmap (the feature's spec in `ROADMAP.md`:
+  what changed, when and why) `docs/HANDOFF.md` (where the work stands and
   what is left open) and `docs/history.md` (what the handoff said of a round once it is no longer the current work
   moves there, never deleted). A change is not done while one of the four does not say it.
 - **Ask before** anything outward-facing that is not part of the task (closing issues, deleting branches or
@@ -81,10 +81,10 @@ them.
 
 ## Skills
 
-`.agents/skills/<name>/SKILL.md` are plain Markdown guides in the open Agent Skills format (third-party, see
-`.agents/skills/THIRD_PARTY_NOTICES.md`). `.claude/skills` is a link to the same folder, from where Claude Code loads
-them on its own. An agent that loads skills from another folder can link it there too; any other agent reads the
-relevant `SKILL.md`, and the reference files it points to, from disk before the work it covers:
+The skills are kept locally, not in git: `.agents/skills/<name>/SKILL.md`, plain Markdown guides in the open Agent
+Skills format (third-party, with their notices in `.agents/skills/THIRD_PARTY_NOTICES.md`), linked from
+`.claude/skills` so Claude Code loads them on its own. Where they are present, an agent reads the relevant `SKILL.md`,
+and the reference files it points to, before the work it covers:
 
 | Work | Read first |
 |---|---|
@@ -147,8 +147,8 @@ left for the release run, not the feature's smoke list. Within the feature's ste
 
 1. **Data:** add what the smoke test needs to `smoke-data/` (inside the repository when Git can hold it, otherwise
    as a step of `smoke.sh` and `smoke.ps1`) and list it in `smoke-data/README.md`. The developer never invents data.
-2. **New cases:** add the feature's release cases to `MVP_SMOKE_TEST.md` (by hand until `qa/README.md` piece 5 makes
-   it generated from the Auto-Test's cases), written so they can be reproduced on Windows, macOS and Linux (name
+2. **New cases:** add the feature's release cases to `MVP_SMOKE_TEST.md` (by hand until it is
+   generated from the Auto-Test's cases), written so they can be reproduced on Windows, macOS and Linux (name
    both `smoke.sh` and `smoke.ps1`, and the shortcut on each platform).
 3. **Outdated cases:** rewrite in place, keeping their IDs, the existing cases the change makes outdated, including
    those marked "Revised by <feature>"; mark the cases a later feature will change with a "Revised by" note.
@@ -158,8 +158,7 @@ left for the release run, not the feature's smoke list. Within the feature's ste
    colors, motion and drawings, and a costly case is split so its cheap part, such as starting and cancelling a
    download, is automated) and write it in `:auto-test` in the
    same step: an `AutomatedCase` named after its ID, or a `ManualCase` with its steps and expected result in plain
-   English for a tester who is not a developer (no terminal, no paths to type). Keep the consistency test green
-   (`qa/AUTO_TEST.md`).
+   English for a tester who is not a developer (no terminal, no paths to type). Keep the consistency test green.
 5. **Results:** the developer's results go in the description of the pull request to `main` (OS, version, what was
    checked); the OS columns of `MVP_SMOKE_TEST.md` are only filled in the release run with a packaged build.
 
@@ -170,13 +169,11 @@ left for the release run, not the feature's smoke list. Within the feature's ste
 2. **Milestone performance pass** — the last item of every milestone (1.18, 2.9, 3.7, 4.3, 5.4): run the automated
    smoke runs while sampling memory, profile where it goes and idle RAM, record it in `docs/performance.md`, cut
    what grew. Its smoke test also proves nothing broke.
-3. **Release run** — `qa/README.md`, the only QA run after M1's (decided 2026-11-04, `ROADMAP.md`). When 5.4 is merged
-   into `main`, before 5.5: check the "Before the first run" table in `qa/README.md` and build what is still ⬜, then
-   follow its steps: tag `m5-rc<k>`, open `qa/runs/M5.md`, hand the testers the release and their guide
-   (`qa/GUIDE_*.md`): they install Notekea QA, follow its manager and send its report. Turn every failure in their
-   reports into an issue and a `fix/` branch, publish the next release candidate and retest. The developer decides
-   when a run closes (M1 closed on macOS alone, `qa/runs/M1.md`). A milestone before it starts the next one as soon as
-   its performance pass is merged.
+3. **Release run** — the only QA run after M1's (decided 2026-11-04, `ROADMAP.md`). When 5.4 is merged into `main`,
+   before 5.5: tag `m5-rc<k>` and hand the testers the release: they install Notekea QA, follow its manager and send its
+   report. Turn every failure in their reports into an issue and a `fix/` branch, publish the next release candidate and
+   retest. The developer decides when a run closes (M1 closed on macOS alone, `docs/history.md`, "M1 QA run"). A
+   milestone before it starts the next one as soon as its performance pass is merged.
 
 **The Auto-Test is never left for later:** every feature keeps it current, so the release run only needs a tag.
 

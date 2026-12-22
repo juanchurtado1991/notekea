@@ -37,10 +37,12 @@ jobs:
           code=true
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             changed=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")
-            docs='^(README|ROADMAP|CHANGELOG|CLAUDE|GUIDELINES|ARCHITECTURE|PLATFORM_GUIDELINES|LIBRARIES|CONTRIBUTING|SECURITY)\.md$|^docs/|^qa/|^test-buddy/README\.md$'
+            docs='^(README|CHANGELOG|AGENTS)\.md$|^docs/|^test-buddy/README\.md$'
             # The list goes in as a here-string: through a pipe, grep leaves at its first match and a long list then
             # fails the pipe (pipefail), which read as "only documents" and skipped the build of a large pull request.
             if [ -n "$changed" ] && ! grep -qvE "$docs" <<< "$changed"; then code=false; fi
+            # docs/MVP_SMOKE_TEST.md is read by the consistency test, so it counts as code.
+            if grep -qx 'docs/MVP_SMOKE_TEST.md' <<< "$changed"; then code=true; fi
             # A document deleted or renamed is code too: KDocLinksTest fails when a KDoc names a file that is gone,
             # and a pull request that removed one passed without it running.
             gone=$(git diff --name-only --diff-filter=DR "origin/$GITHUB_BASE_REF...HEAD")

@@ -89,7 +89,7 @@ My vault/
 ```
 
 Each line is one fact, short. A note is named by its wikilink, so a rename or a move of the note updates the memory
-as it updates every link (renames update links without asking, `docs/roadmap/M1.md`). Each line carries an HTML
+as it updates every link (renames update links without asking). Each line carries an HTML
 comment with when and how it was learnt. Reading mode does not show the comment, and Settings shows it as "learnt
 on 15/11 in the chat". With it, "why do you think that?" has an answer.
 

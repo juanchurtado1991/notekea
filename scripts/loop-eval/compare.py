@@ -3,7 +3,7 @@
 
 The same tasks before and after a change: how many were lost and won, by cause, with each rate's 95 % interval
 and whether the change is more than chance (`stats.py`). --tasks also lists them, which is
-allowed on the tuned and dev sets only, never on the fresh vault or the pool (docs/eval-blind.md).
+allowed on the tuned and dev sets only, never on the fresh vault or the pool (docs/eval.md, "Blind exams").
 """
 import collections
 import sys

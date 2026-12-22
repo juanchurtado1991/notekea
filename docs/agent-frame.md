@@ -6,7 +6,7 @@ checks. Decided with the developer the same day: foundations, not patches (`AGEN
 ## Why
 
 The loop scored about 88 % on the 259 tasks it was tuned on, but 62 % (4B) and 74 % (9B) on a vault written blind
-(`docs/eval-fresh.md`). Much of the gap came from checks that read the task's words with lists and regular
+(`docs/eval.md`, "Fresh vault"). Much of the gap came from checks that read the task's words with lists and regular
 expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `MemoryChoice` and `SeveralUnread`.
 
 - Each check was written against a failure the developer had seen ("the budget", "Laura's phone", "both of my Goals
@@ -32,7 +32,7 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    and table rows, by a word of their own or by the heading of their section. Words are matched by their stem (four
    letters or more, or three with a capital for names). No word list says what the task means.
 2. **The code and the model settle what the task means** (`TaskFramer`, `FrameQuestions`, `FrameGroups`), changed
-   on 2026-11-18 by step 2.2 of `docs/loop-goal-plan.md`:
+   on 2026-11-18 by step 2.2 of `docs/history.md`, "Plan to the blind targets":
    - **How many?** Asked of the model from the task's words and the memory alone, with no notes shown: one,
      several, every or none; the task's own words for the thing; and whether the thing is an item inside a note
      (an appointment, an order) or a whole note.
