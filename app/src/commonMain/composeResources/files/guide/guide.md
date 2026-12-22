@@ -35,7 +35,7 @@ It works only with the notes of this vault, on this computer, and it never goes 
 emails or messages, set reminders or alarms (it can add a task with a due date, which shows in Today and Tasks),
 look at the calendar, or know the weather and the news by itself. It searches the web only when you ask it to (see
 Search the web). It can't change Settings or the AI model (it can change the color theme), delete notes for good (it moves
-them to the trash, and Undo brings them back), or reach files outside the vault. When it cannot do something it says
+them to the trash, where you can take them back; Undo does not), or reach files outside the vault. When it cannot do something it says
 so, and what it can do instead.
 
 # Create a note

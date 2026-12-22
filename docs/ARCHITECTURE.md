@@ -332,7 +332,7 @@ end: an answer from what was found (streamed, with its sources and tables) · a 
 - **Structured steps never parse free text:** every call is JSON constrained by a grammar and parsed with Ghost;
   only the answer is free text, written from what the turn found and nothing else (`AgentFinalAnswer`).
 - **Deterministic checks first:** a change is checked against the vault (`CheckPlanUseCase`) and its notes are
-  written out (`ComposeNotesUseCase`) before the card; the checks of a turn (`TurnChecks`) hold an end the code can
+  written out (`ComposeNotesUseCase`) before the card; the checks of a turn (`ChatRules`) hold an end the code can
   tell is wrong (an answer with no note read, a change of a note not named) and say why.
 - **Progress is part of the contract:** a turn emits a `Flow` of `AgentStep`s (each move, the notes being written,
   the answer so far) that the chat lists instead of a bare spinner.

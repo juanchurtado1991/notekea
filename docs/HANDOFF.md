@@ -134,7 +134,10 @@ two copies disagreed, one was chosen, so some behavior changes (`CHANGELOG.md`):
 the 100 MiB limit (`FileLimits`). The chat's own lines are the question's language's resources (`replyString`,
 `stringIn`, `ReplyLanguage.tag`): the `_es` keys are gone and `values-es` holds the Spanish. **Open:** the chat's part
 changes what the model reads (folders, broken links, the search tool's lines, crossed tasks in the overview), so it is
-measured against main with the 12B before the merge.
+measured against main with the 12B before the merge. A turn's task is typed (`TurnTask`: the message, the file, the
+answer kept, the pages ticked, what was said after and the choice a button took) and written for the model only by
+`TurnTask.text`, the same words as before; the web's offer is a choice, no longer known by its label. A refused change
+says itself whether it asks the person and what it takes out of the proposal (`Refusal`).
 
 **2026-12-21, `fix/code-review-1211-redo` (the review of 2026-12-11, replayed on main):** PR #252 never merged; its
 seven area commits were replayed on main one by one, each fix kept only when its defect still existed (its test fails
@@ -341,7 +344,7 @@ apart, without the note's name (#179); (6): a deck's cards are one editor block 
 (`DeckBlock`, `EditorDeckCards`) only in a note tagged `#flashcards` (`EditorState.isDeck`, #188); a note written
 again in place (`rewrite_note`, #186, #193); "that note" is the one the last answer wrote, changed or cited
 (`TurnNotes`, #192); a SWOT drawn as coloured groups (`ChartGroups`, #194); a message that only goes on with the
-last request is worked on with it (`TurnRouter.requestOf`, `PastedText.GOES_ON`, this PR). Still open: a recipe of
+last request is worked on with it (`TurnRouter.requestOf`, `TurnTask.goingOn`, this PR). Still open: a recipe of
 general knowledge, chart decisions written as boxes, the PDF drop (not reproduced), cards' questions.
 
 How a session runs: on the Mac (E4B) a probe file, a message a line, `---` between conversations, `@confirm` to
@@ -600,7 +603,7 @@ task ("Step 2, done" in `docs/agent-loop.md`). **Step 3 is done** (2026-11-14):
 `chat/domain/conversation` holds `Conversation`, `TurnItem` (call, result, text, proposal with its outcome),
 `ConversationMemory` and `TurnRecord`; `ChatHistoryStore` keeps a `Conversation` (file version 2, version 1 read
 as it is), written from the moment a turn is asked. `ChatMemory` and `WorkRecord` are gone. A turn under way is
-still built in `ChatEntry` and turned into the conversation when kept (`EntryTurns`), until the loop of step 5
+still built in `ChatEntry` and turned into the conversation when kept (`ChatEntry.toTurn`), until the loop of step 5
 writes its items itself. Gate: 27 of 30 and 7 of 21, as before. Manual case 3.3-15. **Step 4 is done** (2026-11-14): the tools are built and
 tested, none called yet (`tool/reading`: outline, read by section, list, links, digest; `tool/app`: calculate,
 count, date; `tool/work`: plan, note, ask_user, with `TurnWork` in `ToolContext`; `chat/domain/skill`:

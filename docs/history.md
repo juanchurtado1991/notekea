@@ -265,7 +265,8 @@ second pass over the result. One copy of each now: folder names and broken links
 without accents, the file size limit, the guard of a SQL query, PNG and SHA-256, menus and popups of the design system,
 the packaging workflow (`package.yml`), and the fakes and steps of the tests. `ModelTier` joined `ModelSize`, and
 `ClipError` joined `PageProblem`. Where the copies disagreed the better rule stayed, for the bugs that hid in the other
-one see `CHANGELOG.md`. The reply language stopped being "Spanish or not": it is a locale.
+one see `CHANGELOG.md`. The reply language stopped being "Spanish or not": it is a locale. A turn's task stopped being
+one string with markers split again in ten places: `TurnTask` holds its parts and writes the text the model reads.
 
 ### Answer quality
 
