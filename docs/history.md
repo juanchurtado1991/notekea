@@ -269,6 +269,12 @@ lines read as none, unknown canvas members dropped by the codec, French told as 
 judged by an index that never holds charts or new notes, sums done again inside a time. One old test changed: a note
 written between a sync's commit and its merge used to stop the pull, and is now kept beside the remote's.
 
+Four reviews of the result, before it was pushed, found 15 more things to correct, four of them brought by the fixes: the
+first language fix added words to every list and stopped telling short Spanish ("busca la receta de arepas"), so the
+rule changed instead and the words went; any word between two figures passed for a time, so wrong sums stayed; a note
+that had failed to load asked about a change on disk; and a very long line made a Windows note count as mixed. The
+queued renames were redone: each update now rebuilds the vault as it was at its own rename.
+
 ### Redundancy in main 2026-12-21
 
 `refactor/redundancy`. Two reviews of the whole of main looked for what is written twice: about 150 findings, then a
