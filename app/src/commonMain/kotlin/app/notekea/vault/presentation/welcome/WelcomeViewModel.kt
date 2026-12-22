@@ -97,7 +97,7 @@ class WelcomeViewModel(
             }
 
             WelcomeIntent.OnNewVaultCancel -> {
-                reduce { it.copy(newVaultForm = null, error = null) }
+                reduce { it.copy(panel = null, error = null) }
             }
 
             WelcomeIntent.OnNewVaultConfirm -> {
@@ -135,7 +135,7 @@ class WelcomeViewModel(
     }
 
     private fun changeNewVaultLocation() {
-        val form = state.value.newVaultForm ?: return
+        val form = state.value.panel as? NewVaultForm ?: return
 
         launchGuarded(::showUnexpectedError) {
             val parentPath = folderPicker.pickFolder(form.parentPath) ?: return@launchGuarded
@@ -145,7 +145,7 @@ class WelcomeViewModel(
     }
 
     private fun confirmNewVault() {
-        val form = state.value.newVaultForm ?: return
+        val form = state.value.panel as? NewVaultForm ?: return
         openWith { createVault(form.parentPath, form.name) }
     }
 
@@ -219,7 +219,7 @@ class WelcomeViewModel(
         launchGuarded(::showUnexpectedError) {
             val parentPath = vaultFileSystem.suggestedParentFolder()
             val form = NewVaultForm(suggestedName, parentPath)
-            reduce { it.copy(newVaultForm = form, error = null) }
+            reduce { it.copy(panel = form, error = null) }
         }
     }
 
@@ -232,10 +232,8 @@ class WelcomeViewModel(
 
     private fun updateNewVaultForm(transform: (NewVaultForm) -> NewVaultForm) {
         reduce { state ->
-            state.copy(
-                newVaultForm = state.newVaultForm?.let(transform),
-                error = null
-            )
+            val form = state.panel as? NewVaultForm ?: return@reduce state
+            state.copy(panel = transform(form), error = null)
         }
     }
 

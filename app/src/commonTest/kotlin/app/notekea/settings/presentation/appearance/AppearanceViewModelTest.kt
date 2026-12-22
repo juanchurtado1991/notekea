@@ -36,6 +36,16 @@ class AppearanceViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a mode chosen before the appearance is read keeps the theme as saved`() = runTest(testDispatcher) {
+        val store = FakeAppearanceStore(Appearance(ColorTheme.FOREST))
+
+        AppearanceViewModel(store).onIntent(AppearanceIntent.OnModeChoose(ThemeMode.DARK))
+        advanceUntilIdle()
+
+        assertEquals(Appearance(ColorTheme.FOREST, ThemeMode.DARK), store.kept)
+    }
+
+    @Test
     fun `reduce motion is kept with the theme, and off again on a second click`() = runTest(
         testDispatcher
     ) {

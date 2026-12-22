@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,18 +19,15 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
-import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitch
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.components.menus.folderMenuOf
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
@@ -78,7 +74,6 @@ private const val FIELD_WIDTH_DP = 200
 internal fun MemorySettings(
     state: MemorySettingsState,
     onIntent: (MemorySettingsIntent) -> Unit,
-    buttonOrder: DialogButtonOrder,
     spotlight: SettingsSpotlight?,
     modifier: Modifier = Modifier
 ) {
@@ -126,7 +121,6 @@ internal fun MemorySettings(
             stringResource(Res.string.settings_memory_forget_all_message),
             stringResource(Res.string.settings_memory_forget),
             stringResource(Res.string.settings_memory_cancel),
-            buttonOrder,
             { onIntent(MemorySettingsIntent.OnForgetAllConfirm) },
             { onIntent(MemorySettingsIntent.OnForgetAllCancel) },
             isDestructive = true
@@ -305,7 +299,6 @@ private fun MemorySettingsPreview() {
                 )
             ),
             {},
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
             null
         )
     }

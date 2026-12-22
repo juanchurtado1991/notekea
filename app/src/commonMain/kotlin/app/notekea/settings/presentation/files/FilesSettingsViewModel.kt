@@ -3,25 +3,24 @@ package app.notekea.settings.presentation.files
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
-import app.notekea.core.notes.domain.AttachmentStore
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.VaultSettingsWriter
 import app.notekea.core.presentation.BaseViewModel
 import co.touchlab.kermit.Severity
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Settings → Files for the vault at [vaultPath], read from and written to its `.obsidian/` files so Obsidian and
- * Notekea agree; a choice is saved a moment after it is made.
+ * Notekea agree; a choice is saved as it is made.
  */
 class FilesSettingsViewModel(
     private val reader: VaultSettingsReader,
     private val writer: VaultSettingsWriter,
-    private val attachmentStore: AttachmentStore,
+    private val noteScanner: NoteScanner,
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val vaultPath: String?
@@ -29,79 +28,69 @@ class FilesSettingsViewModel(
         FilesSettingsState(vaultPath != null)
     ) {
 
-    // Each field waits for its own pause, so typing in one never drops another's write.
-    private val saving = mutableMapOf<Field, Job>()
+    // Loads and saves take turns: a load never shows an old value over a choice, and the daily note's folder and
+    // format, written together, never miss one another.
+    private val filesLock = Mutex()
 
     init {
-        vaultPath?.let { vault ->
-            launchLogged(FAILED_MESSAGE, Severity.Warn) { load(vault) }
-        }
+        load()
     }
 
     override fun handleIntent(intent: FilesSettingsIntent) {
         when (intent) {
             FilesSettingsIntent.OnShown -> {
-                vaultPath?.let { vault ->
-                    launchLogged(
-                        FAILED_MESSAGE,
-                        Severity.Warn
-                    ) { load(vault) }
-                }
+                load()
             }
 
             is FilesSettingsIntent.OnAttachmentsChange -> {
-                change(Field.ATTACHMENTS) { it.copy(attachments = intent.folder) }
+                change({ it.copy(attachments = intent.folder) }) { vault, chosen ->
+                    writer.setAttachmentFolder(vault, chosen.attachments)
+                }
             }
 
             is FilesSettingsIntent.OnDailyFolderChange -> {
-                change(Field.DAILY) { it.copy(dailyFolder = intent.folder) }
+                change({ it.copy(dailyFolder = intent.folder) }, ::saveDaily)
             }
 
             is FilesSettingsIntent.OnDailyFormatChange -> {
-                change(Field.DAILY) { it.copy(dailyFormat = intent.format) }
+                change({ it.copy(dailyFormat = intent.format) }, ::saveDaily)
             }
 
             is FilesSettingsIntent.OnTemplatesFolderChange -> {
-                change(Field.TEMPLATES) { it.copy(templatesFolder = intent.folder) }
+                change({ it.copy(templatesFolder = intent.folder) }) { vault, chosen ->
+                    writer.setTemplatesFolder(vault, chosen.templatesFolder)
+                }
             }
         }
     }
 
-    // A load never puts the old value back over a choice not saved yet: a field waiting to be saved, or changed
-    // before the load ends, keeps what the person chose.
-    private suspend fun load(vault: String) {
-        val jobs = saving.toMap()
-        val unsaved = jobs.filterValues { it.isActive }.keys
+    private fun load() {
+        val vault = vaultPath ?: return
+
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+            filesLock.withLock { loadSettings(vault) }
+
+            // Every folder, the empty ones too: a new folder made for the attachments can be chosen.
+            val listing = noteScanner.scan(vault).valueOrNull() ?: return@launchLogged
+
+            reduce { current ->
+                current.copy(folders = listing.folders.map { it.value }.sorted())
+            }
+        }
+    }
+
+    private suspend fun loadSettings(vault: String) {
         val attachments = reader.attachmentFolderPath(vault).orEmpty()
         val daily = reader.dailyNotes(vault)
         val templates = reader.templates(vault)
+        val format = daily?.format.orEmpty()
 
-        // Every folder, the empty ones too: a new folder made for the attachments could not be chosen.
-        val folders = attachmentStore.folders(vault)
-
-        reduce { current ->
-            val kept = unsaved + Field.entries.filter {
-                saving[it] !== jobs[it]
-            }
-
-            val isDailyKept = Field.DAILY in kept
-            val format = if (isDailyKept) current.dailyFormat else daily?.format.orEmpty()
-            val dailyFolder = if (isDailyKept) current.dailyFolder else daily?.folder.orEmpty()
-
-            val shownAttachments = if (Field.ATTACHMENTS in kept) current.attachments else attachments
-
-            val templatesFolder = if (Field.TEMPLATES in kept) {
-                current.templatesFolder
-            } else {
-                templates?.folder.orEmpty()
-            }
-
-            current.copy(
-                attachments = shownAttachments,
-                dailyFolder = dailyFolder,
+        reduce {
+            it.copy(
+                attachments = attachments,
+                dailyFolder = daily?.folder.orEmpty(),
                 dailyFormat = format,
-                templatesFolder = templatesFolder,
-                folders = folders.map { it.value }.sorted(),
+                templatesFolder = templates?.folder.orEmpty(),
                 formats = DateFormatChoice.choicesOf(
                     CalendarDate.today(localCalendar, clock),
                     format
@@ -110,51 +99,25 @@ class FilesSettingsViewModel(
         }
     }
 
-    private fun change(field: Field, transform: (FilesSettingsState) -> FilesSettingsState) {
+    private fun change(
+        transform: (FilesSettingsState) -> FilesSettingsState,
+        save: suspend (vault: String, chosen: FilesSettingsState) -> Outcome<Unit, NotesError>
+    ) {
         val vault = vaultPath ?: return
-        reduce { transform(it).copy(hasFailed = false) }
-        saving[field]?.cancel()
 
-        saving[field] = launchLogged(FAILED_MESSAGE, Severity.Warn) {
-            delay(PAUSE)
-            val saved = save(vault, field, state.value)
-            if (saved is Outcome.Failure) reduce { it.copy(hasFailed = true) }
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
+            filesLock.withLock {
+                reduce { transform(it).copy(hasFailed = false) }
+                val saved = save(vault, state.value)
+                if (saved is Outcome.Failure) reduce { it.copy(hasFailed = true) }
+            }
         }
     }
 
-    private suspend fun save(
-        vault: String,
-        field: Field,
-        state: FilesSettingsState
-    ): Outcome<Unit, *> = when (field) {
-        Field.ATTACHMENTS -> {
-            writer.setAttachmentFolder(
-                vault,
-                state.attachments.trim()
-            )
-        }
-
-        Field.DAILY -> {
-            writer.setDailyNotes(
-                vault,
-                state.dailyFolder.trim(),
-                state.dailyFormat.trim()
-            )
-        }
-
-        Field.TEMPLATES -> {
-            writer.setTemplatesFolder(
-                vault,
-                state.templatesFolder.trim()
-            )
-        }
-    }
-
-    // The file a field goes to.
-    private enum class Field { ATTACHMENTS, DAILY, TEMPLATES }
+    private suspend fun saveDaily(vault: String, chosen: FilesSettingsState): Outcome<Unit, NotesError> =
+        writer.setDailyNotes(vault, chosen.dailyFolder, chosen.dailyFormat)
 
     private companion object {
         const val FAILED_MESSAGE = "Files settings failed"
-        val PAUSE = 600.milliseconds
     }
 }

@@ -11,21 +11,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaStatusPill
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -152,21 +148,11 @@ private fun StatusMenuPill(
     isStarred: Boolean = false,
     label: String = status
 ) {
-    val menuState = remember { NotekeaContextMenuState() }
-
-    val belowPill = with(LocalDensity.current) {
-        Offset(
-            0f,
-            NotekeaDimensions.MenuItemHeight.toPx()
-        )
-    }
-
-    NotekeaContextMenuArea(sections, state = menuState, takesFocus = false) {
+    NotekeaMenuBelow(sections, NotekeaDimensions.MenuItemHeight, takesFocus = false) { open ->
         Row(
             Modifier
-                .clickable(onClickLabel = label, role = Role.DropdownList) {
-                    menuState.open(belowPill)
-                }.pointerHoverIcon(PointerIcon.Hand),
+                .clickable(onClickLabel = label, role = Role.DropdownList, onClick = open)
+                .pointerHoverIcon(PointerIcon.Hand),
             Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
             Alignment.CenterVertically
         ) {

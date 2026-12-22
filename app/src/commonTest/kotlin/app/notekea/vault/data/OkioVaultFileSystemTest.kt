@@ -5,7 +5,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.vault.domain.FolderAccess
 import app.notekea.vault.domain.VaultError
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.ForwardingFileSystem
@@ -21,7 +20,7 @@ class OkioVaultFileSystemTest {
     private val fakeFileSystem = FakeFileSystem()
 
     @Test
-    fun `a folder is available, missing, or not readable`() = runVaultTest {
+    fun `a folder is available, missing, or not readable`() = runTest(testDispatcher) {
         fakeFileSystem.createDirectories(NOTES.toPath())
         fakeFileSystem.write(FILE.toPath()) { writeUtf8(CONTENT) }
 
@@ -37,7 +36,7 @@ class OkioVaultFileSystemTest {
     }
 
     @Test
-    fun `a new folder is created, or reused when it exists and is empty`() = runVaultTest {
+    fun `a new folder is created, or reused when it exists and is empty`() = runTest(testDispatcher) {
         fakeFileSystem.createDirectories(DOCUMENTS.toPath())
 
         val created = vaultFileSystem().createFolder(DOCUMENTS, NAME)
@@ -54,7 +53,7 @@ class OkioVaultFileSystemTest {
     }
 
     @Test
-    fun `creating fails for a folder with files, a missing parent or a disk error`() = runVaultTest {
+    fun `creating fails for a folder with files, a missing parent or a disk error`() = runTest(testDispatcher) {
         writeFile("$NEW_VAULT/a.md")
 
         assertEquals(
@@ -81,7 +80,7 @@ class OkioVaultFileSystemTest {
     }
 
     @Test
-    fun `new vaults are suggested in Documents, or in the home folder without one`() = runVaultTest {
+    fun `new vaults are suggested in Documents, or in the home folder without one`() = runTest(testDispatcher) {
         fakeFileSystem.createDirectories(HOME.toPath())
 
         val withoutDocuments = vaultFileSystem().suggestedParentFolder()
@@ -101,14 +100,10 @@ class OkioVaultFileSystemTest {
         }
     }
 
-    private fun runVaultTest(block: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) { block() }
-
     // Import a vault from a repository (2026-11-14): a failed or cancelled import leaves no folder half made, not
     // even the notes it had already brought.
     @Test
-    fun `the folder a failed import was making goes with all it had brought`() = runVaultTest {
+    fun `the folder a failed import was making goes with all it had brought`() = runTest(testDispatcher) {
         val imported = "$DOCUMENTS/Imported"
         writeFile("$imported/.git/config")
         writeFile("$imported/Brought.md")
@@ -127,7 +122,7 @@ class OkioVaultFileSystemTest {
 
     // Code review 2026-12-11: a folder that was there before the import is emptied, never removed.
     @Test
-    fun `a folder that was there before the import keeps existing, emptied`() = runVaultTest {
+    fun `a folder that was there before the import keeps existing, emptied`() = runTest(testDispatcher) {
         val imported = "$DOCUMENTS/Imported"
         writeFile("$imported/.git/config")
         writeFile("$imported/Brought.md")

@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPromptField
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -136,14 +137,13 @@ private fun Exchange(exchange: SettingsHelpExchange, onShow: (SettingsPlace) -> 
         Modifier.fillMaxWidth(),
         Alignment.CenterEnd
     ) {
-        Text(
+        NotekeaMutedText(
             exchange.question,
             Modifier
                 .clip(shape = MaterialTheme.shapes.medium)
                 .background(color = MaterialTheme.colorScheme.surfaceContainerHighest)
                 .padding(NotekeaDimensions.SpacingM),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 
@@ -184,10 +184,9 @@ private fun Problem(error: SettingsHelpError) {
         SettingsHelpError.ModelFailed -> Res.string.settings_help_failed
     }
 
-    Text(
+    NotekeaMutedText(
         stringResource(message),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        style = MaterialTheme.typography.bodyMedium
     )
 }
 

@@ -60,13 +60,12 @@ internal class WelcomeImport(
 
             host.reduce {
                 it.copy(
-                    importForm = ImportVaultForm(
+                    panel = ImportVaultForm(
                         "",
                         "",
                         "",
                         parentPath
                     ),
-                    newVaultForm = null,
                     error = null
                 )
             }
@@ -87,12 +86,12 @@ internal class WelcomeImport(
                 host.reduce { it.copy(isBusy = false) }
             }
         } else {
-            host.reduce { it.copy(importForm = null, error = null) }
+            host.reduce { it.copy(panel = null, error = null) }
         }
     }
 
     private fun confirm() {
-        val form = host.state.value.importForm ?: return
+        val form = host.state.value.panel as? ImportVaultForm ?: return
         if (job?.isActive == true) return
 
         job = host.launch {
@@ -108,7 +107,7 @@ internal class WelcomeImport(
     }
 
     private fun changeLocation() {
-        val form = host.state.value.importForm ?: return
+        val form = host.state.value.panel as? ImportVaultForm ?: return
 
         host.launch {
             val parentPath = folderPicker.pickFolder(form.parentPath) ?: return@launch
@@ -119,10 +118,8 @@ internal class WelcomeImport(
     // Editing the form clears its error, as the new vault's form does.
     private fun update(transform: (ImportVaultForm) -> ImportVaultForm) {
         host.reduce { state ->
-            state.copy(
-                importForm = state.importForm?.let(transform),
-                error = null
-            )
+            val form = state.panel as? ImportVaultForm ?: return@reduce state
+            state.copy(panel = transform(form), error = null)
         }
     }
 }

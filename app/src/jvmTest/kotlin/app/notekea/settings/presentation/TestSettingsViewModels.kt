@@ -6,9 +6,9 @@ import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeModelReadinessSource
 import app.notekea.core.logging.domain.FakeLogStore
 import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.FakeNoteScanner
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.FakeVaultSettingsWriter
 import app.notekea.core.platform.domain.FakeSystemEnvironment
@@ -36,7 +36,7 @@ fun testSettingsViewModels(
     FilesSettingsViewModel(
         FakeVaultSettingsReader(),
         FakeVaultSettingsWriter(),
-        FakeAttachmentStore(),
+        FakeNoteScanner(),
         FakeLocalCalendar(),
         Clock.System,
         null
@@ -45,7 +45,7 @@ fun testSettingsViewModels(
         FakeNoteContentStore(),
         FakeNoteFileOperations(),
         { _, _ -> true },
-        FakeAttachmentStore(),
+        FakeNoteScanner(),
         FakeAppPreferencesStore(),
         FakeLocalCalendar(),
         Clock.System,

@@ -1,11 +1,12 @@
 package app.notekea.settings.presentation.memory
 
+import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryNote
-import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.FakeNoteScanner
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.ViewModelTestBase
@@ -16,7 +17,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
@@ -48,12 +48,10 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         store,
         files,
         trash,
-        FakeAttachmentStore(),
+        FakeNoteScanner(),
         preferences,
         FakeLocalCalendar(),
-        object : Clock {
-            override fun now(): Instant = Instant.fromEpochSeconds(1_794_700_800)
-        },
+        FakeClock(Instant.fromEpochSeconds(1_794_700_800)),
         VAULT
     )
 
@@ -182,7 +180,7 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
     // The review of 2026-12-07: with a vault open the switch showed off whatever was saved (case 5.2-09).
     @Test
     fun `asking before web pages are read is shown as saved, with a vault open`() = runTest(testDispatcher) {
-        preferences.save(preferences.saved.copy(asksBeforePages = true))
+        preferences.update { it.copy(asksBeforePages = true) }
         val viewModel = viewModelOf()
         advanceUntilIdle()
         assertEquals(true, viewModel.state.value.asksBeforePages)
