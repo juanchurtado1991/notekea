@@ -20,7 +20,7 @@ import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.VaultSettingsWriter
 import app.notekea.core.notes.domain.index.VectorIndex
-import app.notekea.core.platform.data.runCommand
+import app.notekea.core.platform.data.launchCommand
 import app.notekea.core.platform.domain.PlatformConventions
 import okio.FileSystem
 import org.koin.dsl.module
@@ -48,7 +48,7 @@ val jvmCoreNotesModule = module {
     single<FileOpener> {
         ProcessFileOpener(
             operatingSystem = get<PlatformConventions>().operatingSystem,
-            runCommand = ::runCommand,
+            runCommand = ::launchCommand,
             dispatchers = get()
         )
     }

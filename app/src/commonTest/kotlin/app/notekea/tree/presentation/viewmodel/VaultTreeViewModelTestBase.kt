@@ -14,6 +14,7 @@ import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NoteFixtures.path
+import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
@@ -52,6 +53,7 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
     protected val revealer = FakeFileRevealer()
     protected val preferences = FakeTreePreferencesStore()
     protected val contents = FakeNoteContentStore()
+    protected val noteTextCache = NoteTextCache(contents)
     protected val opener = FakeFileOpener()
     protected val vaultSettings = FakeVaultSettingsReader()
     protected val bookmarkStore = FakeBookmarkStore()
@@ -140,7 +142,8 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
                 operations,
                 ValidateFileNameUseCase()
             ),
-            treePreferencesStore = preferences
+            treePreferencesStore = preferences,
+            noteTextCache = noteTextCache
         )
 
         advanceUntilIdle()

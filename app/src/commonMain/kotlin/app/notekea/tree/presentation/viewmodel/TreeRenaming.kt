@@ -8,9 +8,9 @@ import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.presentation.model.VaultTreeEffect
-import app.notekea.tree.presentation.model.VaultTreeIntent
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -50,16 +50,19 @@ internal class TreeRenaming(
 
     /**
      * [tree] with the renames it was read too early to show: a tree scanned a moment before a rename would put the
-     * old name back until the next change. A rename is forgotten once a tree no longer holds its old name.
+     * old name back until the next change. A rename is forgotten once a tree holds its new name, beside which the old
+     * one is a new entry's, or no longer holds the old one.
      */
     fun withPending(tree: VaultTree): VaultTree {
-        pending.removeAll { (from, _) ->
-            !tree.holds(from)
+        var current = tree
+
+        pending.removeAll { (from, to) ->
+            val isRead = !current.holds(from) || current.holds(to)
+            if (!isRead) current = current.renamed(from, to)
+            isRead
         }
 
-        return pending.fold(tree) { current, (from, to) ->
-            current.renamed(from, to)
-        }
+        return current
     }
 
     private fun VaultTree.holds(path: RelativePath): Boolean = (notes.keys + attachments.keys + folders).any {
@@ -148,17 +151,14 @@ internal class TreeRenaming(
         return true
     }
 
-    /** The sidebar gave [from] its new path [to]: the tabs hear it before the tree shows it, the links follow. */
-    private fun moved(from: RelativePath, to: RelativePath): Job? {
+    /**
+     * [from] has its new path [to] on disk, given here or by the editor's title: the tabs hear it before the tree shows
+     * it, the bookmarks and the links follow.
+     */
+    fun moved(from: RelativePath, to: RelativePath): Job? {
         if (from == to) return null
 
         host.emit(VaultTreeEffect.EntryRenamed(from, to))
-        renamed(from, to)
-        return host.launch { updateLinks(from, to) }
-    }
-
-    /** What every rename done on disk changes here, whoever did it. */
-    private fun renamed(from: RelativePath, to: RelativePath) {
         host.updateTree { reduceRenamed(it, from, to) }
         renames++
 
@@ -166,6 +166,12 @@ internal class TreeRenaming(
         pending.removeAll { it.first == to }
         pending += from to to
         bookmarks.change { it.renamed(from, to) }
+        return host.launch { updateLinks(from, to) }
+    }
+
+    /** Calls [then] once the links of the renames made so far are updated. */
+    fun afterLinks(then: () -> Unit) {
+        host.launch { updatingLinks.withLock { } }.invokeOnCompletion { then() }
     }
 
     fun cancel() {
@@ -178,29 +184,19 @@ internal class TreeRenaming(
         }
     }
 
-    /** The editor's title renamed a note: the tree selects it at its new path and reports the links it updated. */
-    fun onRenamedElsewhere(intent: VaultTreeIntent.OnEntryRenamed) {
-        renamed(intent.from, intent.to)
-
-        intent.links?.let { result ->
-            host.reduce { reduceLinksUpdated(it, result) }
-        }
-    }
-
     /** Rewrites the links to [from] in the notes that had them, now that it is [to]; nothing when none link to it. */
     private suspend fun updateLinks(from: RelativePath, to: RelativePath) {
-        val result = updatingLinks.withLock { linksUpdated(from, to) } ?: return
+        val result = updatingLinks.withLock {
+            // The vault's notes are not known until its first scan ends.
+            host.state.first { !it.isLoading }
+            linksUpdated(from, to)
+        } ?: return
 
         logger.i {
             LINKS_UPDATED_MESSAGE + result.updatedCount + NOTES_SKIPPED + result.skipped.size
         }
 
-        host.emit(
-            VaultTreeEffect.LinksRewritten(
-                result.updated,
-                result.originals
-            )
-        )
+        host.emit(VaultTreeEffect.NotesRewritten(result.updated))
 
         host.reduce { reduceLinksUpdated(it, result) }
     }
@@ -209,9 +205,6 @@ internal class TreeRenaming(
     private suspend fun linksUpdated(from: RelativePath, to: RelativePath): LinkUpdateResult? {
         val updated = mutableListOf<RelativePath>()
         var skipped = emptyList<RelativePath>()
-
-        // The text a note had before its first rewrite, the one an open editor last saw (bug hunt D2).
-        val originals = mutableMapOf<RelativePath, String>()
 
         do {
             val seen = renames
@@ -229,14 +222,10 @@ internal class TreeRenaming(
 
             updated += pass?.updated.orEmpty()
 
-            pass?.originals.orEmpty().forEach { (path, text) ->
-                originals.getOrPut(path) { text }
-            }
-
             skipped = pass?.skipped.orEmpty()
         } while (seen != renames)
 
-        val result = LinkUpdateResult(updated, skipped, originals)
+        val result = LinkUpdateResult(updated, skipped)
 
         return result.takeIf {
             updated.isNotEmpty() || skipped.isNotEmpty()

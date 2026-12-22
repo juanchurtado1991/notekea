@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain.frontmatter
 
+import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
@@ -27,8 +28,8 @@ class AddTagUseCaseTest {
         val again = addTag(VAULT, NOTE, "SciFi")
 
         assertEquals(
-            listOf("---\ntags: [reading, scifi]\n---\nDune\n", null),
-            listOf(added?.updated, again?.updated)
+            listOf("---\ntags: [reading, scifi]\n---\nDune\n", Outcome.Success(null)),
+            listOf(added.valueOrNull()?.updated, again)
         )
     }
 
@@ -41,7 +42,7 @@ class AddTagUseCaseTest {
         val again = addTag(VAULT, NOTE, "Reading")
 
         assertEquals(
-            listOf<Any?>("---\nTags: reading, scifi\n---\nDune\n", null),
+            listOf<Any?>("---\nTags: reading, scifi\n---\nDune\n", Outcome.Success(null)),
             listOf(store.texts[NOTE], again)
         )
     }

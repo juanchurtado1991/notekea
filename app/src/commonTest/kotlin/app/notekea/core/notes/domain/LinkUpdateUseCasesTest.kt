@@ -180,8 +180,7 @@ class LinkUpdateUseCasesTest {
         assertEquals(
             LinkUpdateResult(
                 listOf(path("A.md")),
-                listOf(path("B.md"), path("C.md")),
-                mapOf(path("A.md") to "[[Arepas]]")
+                listOf(path("B.md"), path("C.md"))
             ),
             result
         )

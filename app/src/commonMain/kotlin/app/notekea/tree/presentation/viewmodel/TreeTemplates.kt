@@ -51,8 +51,9 @@ internal class TreeTemplates(
             template
         )
 
-        if (outcome is Outcome.Failure) {
-            host.reduce { it.copy(actionError = outcome.error) }
+        when (outcome) {
+            is Outcome.Failure -> host.reduce { it.copy(actionError = outcome.error) }
+            is Outcome.Success -> host.emit(VaultTreeEffect.NotesRewritten(listOf(named)))
         }
     }
 }

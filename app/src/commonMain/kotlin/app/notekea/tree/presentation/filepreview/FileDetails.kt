@@ -104,7 +104,7 @@ private fun detailLine(preview: FilePreview): String {
     val folder = preview.file.path.folder.value
         .ifEmpty { null }
 
-    val size = preview.image?.let {
+    val size = preview.size?.let {
         stringResource(Res.string.file_panel_image_size, it.width, it.height)
     }
 

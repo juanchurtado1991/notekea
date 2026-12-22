@@ -4,7 +4,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.presentation.effectsOf
 import app.notekea.tree.domain.TrashLocation
 import app.notekea.tree.domain.VaultChange
@@ -77,6 +76,63 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             )
         }
 
+    // The editor that has the new note open would take its template for another app's change.
+    @Test
+    fun `a note filled from its template is told to the editors`() = runTest(testDispatcher) {
+        contents.texts[path(MEETING_TEMPLATE)] = "# {{title}}\n"
+        val viewModel = startedViewModel()
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(fromTemplate())
+        advanceUntilIdle()
+        contents.texts[path("$PROJECTS/Untitled.md")] = ""
+        viewModel.onIntent(VaultTreeIntent.OnRenameCancel)
+        advanceUntilIdle()
+        runCurrent()
+
+        assertEquals(
+            VaultTreeEffect.NotesRewritten(listOf(path("$PROJECTS/Untitled.md"))),
+            effects.last()
+        )
+    }
+
+    @Test
+    fun `a new note given the old name before the next tree is shown beside the renamed one`() =
+        runTest(testDispatcher) {
+            val viewModel = startedViewModel()
+            viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md")))
+
+            scanner.addNote(file("Start here.md"))
+            watcher.emit(VaultChange.Overflow)
+            advanceUntilIdle()
+
+            assertEquals(
+                setOf(path(WELCOME), path("Start here.md"), path(ROADMAP)),
+                viewModel.state.value.tree.notes.keys
+            )
+        }
+
+    @Test
+    fun `closing waits for the links of a rename to be updated`() = runTest(testDispatcher) {
+        contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
+        val viewModel = startedViewModel()
+        val slowDisk = CompletableDeferred<Unit>()
+        val closed = CompletableDeferred<Unit>()
+        contents.readGate = slowDisk
+
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md")))
+        viewModel.onIntent(VaultTreeIntent.OnFlushRequest(closed))
+        advanceUntilIdle()
+        val whileUpdating = closed.isCompleted
+        slowDisk.complete(Unit)
+        closed.await()
+
+        assertEquals(
+            false to "Begin with [[Start here]].",
+            whileUpdating to contents.texts[path(ROADMAP)]
+        )
+    }
+
     // The code review of 2026-11-13: a tree read a moment before a rename put the old name back in the tree.
     @Test
     fun `a tree read before a rename does not bring the old name back`() = runTest(testDispatcher) {
@@ -104,7 +160,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             val viewModel = startedViewModel()
 
             viewModel.onIntent(
-                VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md"), null)
+                VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md"))
             )
 
             // The scan still lists the old name: it began before the rename reached the disk.
@@ -124,8 +180,8 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         val viewModel = startedViewModel()
         val renamed = path("Start here.md")
 
-        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), renamed, null))
-        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(renamed, path(WELCOME), null))
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), renamed))
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(renamed, path(WELCOME)))
         watcher.emit(VaultChange.Overflow)
         advanceUntilIdle()
 
@@ -272,11 +328,8 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         runCurrent()
 
         assertEquals(
-            VaultTreeEffect.LinksRewritten(
-                listOf(path(ROADMAP)),
-                mapOf(path(ROADMAP) to "Begin with [[Welcome]].")
-            ),
-            effects.filterIsInstance<VaultTreeEffect.LinksRewritten>().single()
+            VaultTreeEffect.NotesRewritten(listOf(path(ROADMAP))),
+            effects.filterIsInstance<VaultTreeEffect.NotesRewritten>().single()
         )
     }
 
@@ -361,29 +414,28 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a rename from the editor selects the note at its new path and reports the links`() = runTest(testDispatcher) {
+    fun `a rename from the editor selects the note at its new path and updates the links`() = runTest(testDispatcher) {
+        contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
 
         viewModel.onIntent(
-            VaultTreeIntent.OnEntryRenamed(
-                path(WELCOME),
-                path("Start here.md"),
-                LinkUpdateResult(
-                    listOf(path(ROADMAP), path("Ideas/Plan.md")),
-                    emptyList()
-                )
-            )
+            VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md"))
         )
 
         advanceUntilIdle()
 
         assertEquals(
-            path("Start here.md") to TreeNotice.LinksUpdated(
-                listOf("Plan", "Roadmap"),
-                0
+            Triple(
+                path("Start here.md"),
+                TreeNotice.LinksUpdated(listOf("Roadmap"), 0),
+                "Begin with [[Start here]]."
             ),
-            viewModel.state.value.selectedPath to viewModel.state.value.notice
+            Triple(
+                viewModel.state.value.selectedPath,
+                viewModel.state.value.notice,
+                contents.texts[path(ROADMAP)]
+            )
         )
 
         assertTrue(path("Start here.md") in viewModel.state.value.tree.notes)
