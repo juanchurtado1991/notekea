@@ -26,7 +26,6 @@ internal fun editorCallbacksOf(
     val workspace = viewModels.workspace
 
     return EditorCallbacks(
-        { tree.onIntent(VaultTreeIntent.OnEntryRenamed(it.from, it.to)) },
         { workspace.onIntent(WorkspaceIntent.OnDeleted(path)) },
         {
             tree.onIntent(
@@ -65,11 +64,6 @@ internal fun editorCallbacksOf(
         onPropertySettings = { onDialog(WindowDialog.PROPERTIES) },
         onDayStep = { tree.onIntent(VaultTreeIntent.OnDayStep(it)) },
         onRevealFolder = { tree.onIntent(VaultTreeIntent.OnRevealInTree(it)) },
-        onUnsavedKept = {
-            tree.onIntent(
-                VaultTreeIntent.OnUnsavedKept(it.note, it.copy)
-            )
-        },
         onBeforeOpen = {
             saveInOtherEditors(
                 it,
