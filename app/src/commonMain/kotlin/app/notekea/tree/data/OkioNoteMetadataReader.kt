@@ -1,6 +1,8 @@
 package app.notekea.tree.data
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.LineEnds
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.data.NoteTaskCollector
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
@@ -40,13 +42,13 @@ class OkioNoteMetadataReader(
                 .source(file = vaultPath.toPath() / path.value)
                 .buffer()
                 .use { source ->
-                    val firstLine = lineOf(source)?.removePrefix(prefix = BYTE_ORDER_MARK)
+                    val firstLine = lineOf(source)?.let { it.copy(text = it.text.removePrefix(BYTE_ORDER_MARK)) }
 
                     // What the frontmatter's search read: when it is never closed these are the note's text, and
                     // its tags and tasks are kept.
-                    val readAhead = mutableListOf<String>()
+                    val readAhead = mutableListOf<TextLine>()
 
-                    val yaml = firstLine?.takeIf { FrontmatterBlocks.isDelimiter(it) }?.let {
+                    val yaml = firstLine?.takeIf { FrontmatterBlocks.isDelimiter(it.text) }?.let {
                         frontmatterOf(source, readAhead)
                     }
 
@@ -57,7 +59,7 @@ class OkioNoteMetadataReader(
                     val tasks = NoteTaskCollector()
 
                     val textTags = textTagFinder.tags(
-                        text.filterNotNull().onEach { tasks.read(it) }
+                        text.filterNotNull().onEach { tasks.read(it.text, it.end) }.map { it.text }
                     )
 
                     val header = yaml?.let { FrontmatterBlocks.headerOf(it) }
@@ -85,7 +87,7 @@ class OkioNoteMetadataReader(
     }
 
     /** The frontmatter after its opening `---`, or null when it is not closed in time. */
-    private fun frontmatterOf(source: BufferedSource, lines: MutableList<String>): String? {
+    private fun frontmatterOf(source: BufferedSource, lines: MutableList<TextLine>): String? {
         var length = 0
 
         while (length <= MAX_FRONTMATTER_CHARACTERS) {
@@ -93,12 +95,12 @@ class OkioNoteMetadataReader(
 
             // The same rule as NoteDocument's: a `...` closing read here alone listed tasks that could not be
             // toggled, as their offsets were counted from another body.
-            if (FrontmatterBlocks.isDelimiter(line)) {
-                return lines.joinToString(LINE_SEPARATOR)
+            if (FrontmatterBlocks.isDelimiter(line.text)) {
+                return lines.joinToString(StringPatterns.NEW_LINE) { it.text }
             }
 
             lines += line
-            length += line.length
+            length += line.text.length
         }
 
         return null
@@ -108,12 +110,14 @@ class OkioNoteMetadataReader(
      * The next line of [source], at most [MAX_LINE_BYTES] of it: a file that is one line of hundreds of megabytes
      * is never read whole into memory to find its tags. The rest of such a line is skipped.
      */
-    private fun lineOf(source: BufferedSource): String? {
+    private fun lineOf(source: BufferedSource): TextLine? {
         val end = source.indexOf(NEW_LINE, 0, MAX_LINE_BYTES)
-        val isShort = end != -1L || !source.request(MAX_LINE_BYTES)
-        if (isShort) return source.readUtf8Line()
+        if (end != -1L) return endedLineOf(source.readUtf8(end + 1))
 
-        val start = source.readUtf8(MAX_LINE_BYTES)
+        val isLast = !source.request(MAX_LINE_BYTES)
+        if (isLast) return source.readUtf8().ifEmpty { null }?.let { TextLine(it, StringPatterns.EMPTY) }
+
+        val start = TextLine(source.readUtf8(MAX_LINE_BYTES), StringPatterns.NEW_LINE)
 
         while (true) {
             val next = source.indexOf(NEW_LINE, 0, MAX_LINE_BYTES)
@@ -134,19 +138,26 @@ class OkioNoteMetadataReader(
         return start
     }
 
-    private fun linesOf(source: BufferedSource): Sequence<String> {
+    private fun endedLineOf(written: String): TextLine {
+        val text = written.removeSuffix(StringPatterns.NEW_LINE).removeSuffix(LineEnds.RETURN)
+        return TextLine(text, written.substring(text.length))
+    }
+
+    private fun linesOf(source: BufferedSource): Sequence<TextLine> {
         var read = 0
 
         return generateSequence {
             source.takeIf { read < MAX_TEXT_CHARACTERS }?.let { lineOf(it) }
-        }.onEach { read += it.length + 1 }
+        }.onEach { read += it.text.length + 1 }
     }
+
+    /** A line's [text] and the line [end] it is written with. */
+    private data class TextLine(val text: String, val end: String)
 
     companion object {
         const val MAX_FRONTMATTER_CHARACTERS = 64 * 1024
         const val MAX_TEXT_CHARACTERS = 1024 * 1024
         private const val MAX_LINE_BYTES = 1024L * 1024
         private const val NEW_LINE = '\n'.code.toByte()
-        private const val LINE_SEPARATOR = "\n"
     }
 }

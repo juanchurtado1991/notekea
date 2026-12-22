@@ -1,0 +1,31 @@
+package app.notekea.shell.data.chat
+
+import app.notekea.core.domain.lineEndAt
+import app.notekea.core.notes.domain.NoteDocument
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CurrentTasksTest {
+    @Test
+    fun `a task's place is in the body its note is edited with, whatever its line endings`() {
+        val notes = listOf(
+            "Intro\n- [ ] Write\n",
+            "Intro\r\n- [ ] Write\r\n",
+            "Intro\r\nMore\r\n- [ ] Write\r\nPasted\n",
+            "Intro\r\nPasted\n- [ ] Write"
+        )
+
+        val places = notes.map { note ->
+            val task = CurrentTasks.of(note).single()
+            listOf(task.text, task.stateIndex, task.endIndex)
+        }
+
+        val expected = notes.map { note ->
+            val body = NoteDocument.fromText(note).body
+            val state = body.indexOf("[ ]") + 1
+            listOf("Write", state, body.lineEndAt(state))
+        }
+
+        assertEquals(expected, places)
+    }
+}
