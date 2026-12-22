@@ -80,7 +80,7 @@ class CheckPlanUseCase {
                 found.target,
                 found.template,
                 step[ActionField.TITLE]?.let {
-                    if (step.kind == ActionKind.RENAME) NoteFileName.renamed(it) else it
+                    if (step.kind == ActionKind.RENAME) vault.renamedOf(it, found) else it
                 },
                 step[ActionField.TEXT],
                 step[ActionField.LINE],
