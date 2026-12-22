@@ -27,7 +27,6 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
 import app.notekea.resources.properties_empty
@@ -43,7 +42,7 @@ internal fun StatusValue(
     key: String,
     status: String,
     statuses: List<String>,
-    onIntent: (EditorIntent) -> Unit
+    onIntent: (PropertyIntent) -> Unit
 ) {
     var isAdding by remember(key) { mutableStateOf(false) }
 

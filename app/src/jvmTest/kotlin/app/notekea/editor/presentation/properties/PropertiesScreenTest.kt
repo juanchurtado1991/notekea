@@ -51,7 +51,9 @@ class PropertiesScreenTest {
         }
     }
 
-    private fun propertyIntents() = intents.filterIsInstance<PropertyIntent>()
+    private fun propertyIntents() = intents.filterIsInstance<PropertyIntent>().map {
+        if (it is PropertyIntent.OnFormEdit) it.edit else it
+    }
 
     @Test
     fun `each property shows as a chip with its value, and a checkbox is ticked on it`() = runComposeUiTest {

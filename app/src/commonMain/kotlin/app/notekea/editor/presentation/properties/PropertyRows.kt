@@ -43,7 +43,6 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuIt
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.model.PropertyIntent
@@ -65,7 +64,7 @@ internal fun PropertyRow(
     property: NoteProperty,
     keys: List<String>,
     statuses: List<String>,
-    onIntent: (EditorIntent) -> Unit,
+    onIntent: (PropertyIntent) -> Unit,
     today: CalendarDate?
 ) {
     val hover = remember { MutableInteractionSource() }
@@ -152,7 +151,7 @@ private fun RowFrame(
 private fun PropertyKey(
     property: NoteProperty,
     keys: List<String>,
-    onIntent: (EditorIntent) -> Unit
+    onIntent: (PropertyIntent) -> Unit
 ) {
     Row(
         Modifier
@@ -192,7 +191,7 @@ private fun PropertyKey(
 @Composable
 internal fun AddPropertyRow(
     choices: PropertyChoices,
-    onIntent: (EditorIntent) -> Unit,
+    onIntent: (PropertyIntent) -> Unit,
     onSourceShow: () -> Unit
 ) {
     val hover = remember { MutableInteractionSource() }

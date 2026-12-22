@@ -277,7 +277,7 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnTitleCommit -> {
-                saving.runSave { renaming.rename(intent.name) }
+                saving.runSave { renaming.rename(intent) }
             }
 
             EditorIntent.OnTitleErrorDismiss -> {
@@ -421,7 +421,8 @@ class EditorViewModel(
             EditorState(
                 path,
                 path != null,
-                propertyPreferences = it.propertyPreferences
+                propertyPreferences = it.propertyPreferences,
+                visit = it.visit + 1
             )
         }
 

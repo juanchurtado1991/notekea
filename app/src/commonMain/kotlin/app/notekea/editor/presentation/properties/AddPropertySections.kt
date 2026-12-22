@@ -11,7 +11,6 @@ import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
 import app.notekea.resources.properties_custom
@@ -27,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun addPropertySections(
     keys: List<String>,
     custom: List<CustomProperty>,
-    onIntent: (EditorIntent) -> Unit
+    onIntent: (PropertyIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
     fun isThere(key: String) = keys.any { it.equals(key, true) }
 

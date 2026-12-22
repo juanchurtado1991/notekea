@@ -73,6 +73,11 @@ abstract class EditorViewModelTestBase : ViewModelTestBase() {
         return effects
     }
 
+    protected fun TestScope.commitTitle(name: String) {
+        viewModel.onIntent(EditorIntent.OnTitleCommit(name, viewModel.state.value.visit))
+        runCurrent()
+    }
+
     protected fun putOnDisk(path: RelativePath, text: String) {
         fixture.putOnDisk(path, text)
     }

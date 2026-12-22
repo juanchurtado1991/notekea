@@ -72,6 +72,7 @@ internal class PropertyEditing {
                 sourceHeader(intent.yaml, header, lineBreak)
             }
 
+            is PropertyIntent.OnFormEdit,
             PropertyIntent.OnSourceToggle,
             PropertyIntent.OnCustomSettings -> {
                 null

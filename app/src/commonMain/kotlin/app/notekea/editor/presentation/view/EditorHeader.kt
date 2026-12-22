@@ -128,11 +128,12 @@ internal fun EditorHeader(
     onIntent: (EditorIntent) -> Unit
 ) {
     val path = state.notePath ?: return
+    val visit = state.visit
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         NotekeaTitleField(
             path.nameWithoutExtension,
-            { onIntent(EditorIntent.OnTitleCommit(it)) },
+            { onIntent(EditorIntent.OnTitleCommit(it, visit)) },
             stringResource(Res.string.editor_title_label),
             Modifier.weight(1f),
             state.titleError != null,

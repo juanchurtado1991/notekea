@@ -48,7 +48,6 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopove
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.readableDate
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
@@ -69,7 +68,7 @@ internal fun PropertyChip(
     property: NoteProperty,
     keys: List<String>,
     statuses: List<String>,
-    onIntent: (EditorIntent) -> Unit,
+    onIntent: (PropertyIntent) -> Unit,
     today: CalendarDate?
 ) {
     var isOpen by remember { mutableStateOf(false) }
@@ -162,7 +161,7 @@ private fun PopoverKeys(onClose: () -> Unit, content: @Composable () -> Unit) {
 private fun ChipValue(
     property: NoteProperty,
     statuses: List<String>,
-    onIntent: (EditorIntent) -> Unit,
+    onIntent: (PropertyIntent) -> Unit,
     status: String?
 ) {
     val value = property.value

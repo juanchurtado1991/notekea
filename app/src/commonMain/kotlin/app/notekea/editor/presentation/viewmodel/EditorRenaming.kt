@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.viewmodel
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.editor.presentation.model.EditorEffect
+import app.notekea.editor.presentation.model.EditorIntent
 
 /**
  * Renames the note from its title. It saves first ([saveNow]) so the moved file holds every edit; the tree then updates
@@ -15,8 +16,10 @@ internal class EditorRenaming(
     private val disk: EditorDisk,
     private val saveNow: suspend () -> Unit
 ) {
-    suspend fun rename(name: String) {
-        val from = host.state.value.notePath ?: return
+    suspend fun rename(intent: EditorIntent.OnTitleCommit) {
+        val state = host.state.value
+        val from = state.notePath?.takeIf { intent.visit == state.visit } ?: return
+        val name = intent.name
         if (name.trim() == from.nameWithoutExtension) return
         saveNow()
 

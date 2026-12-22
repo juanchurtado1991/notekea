@@ -198,8 +198,14 @@ sealed interface EditorIntent {
     /** The daily note before ([step] -1) or after ([step] 1) is opened. */
     data class OnDayStep(val step: Int) : Navigation
 
-    /** The title was confirmed with [name]: rename the note; the tree updates the links to it. */
-    data class OnTitleCommit(val name: String) : Note
+    /**
+     * The title was confirmed with [name]: rename the note; the tree updates the links to it. Ignored once [visit], the
+     * one it was typed in, is over.
+     */
+    data class OnTitleCommit(
+        val name: String,
+        val visit: Int
+    ) : Note
 
     /** The title is being edited again after a refused name. */
     data object OnTitleErrorDismiss : Note

@@ -23,6 +23,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -176,12 +177,15 @@ internal fun EditorList(
 
             item(HEADER_KEY, HEADER_KEY) {
                 PageItem(defaultBringIntoView) {
-                    EditorHeader(
-                        state,
-                        header,
-                        platformConventions,
-                        onIntent
-                    )
+                    // A title or a property half typed is never drawn over the next note.
+                    key(state.visit) {
+                        EditorHeader(
+                            state,
+                            header,
+                            platformConventions,
+                            onIntent
+                        )
+                    }
 
                     Spacer(Modifier.height(NotekeaDimensions.SpacingL))
                 }

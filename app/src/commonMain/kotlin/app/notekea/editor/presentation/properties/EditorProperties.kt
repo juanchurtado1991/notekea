@@ -34,10 +34,14 @@ internal class EditorProperties(
         }
     }
 
-    fun onIntent(intent: PropertyIntent) {
+    fun onIntent(intent: PropertyIntent, visit: Int = host.state.value.visit) {
         when (intent) {
+            is PropertyIntent.OnFormEdit -> {
+                onIntent(intent.edit, intent.visit)
+            }
+
             is PropertyIntent.OnStatusAdd -> {
-                addStatus(intent)
+                addStatus(intent, visit)
             }
 
             PropertyIntent.OnCustomSettings -> {
@@ -53,7 +57,7 @@ internal class EditorProperties(
             }
 
             else -> {
-                editAfterSource(intent)
+                editAfterSource(intent, visit)
             }
         }
     }
@@ -92,7 +96,7 @@ internal class EditorProperties(
     }
 
     /** A status typed in a status menu joins the user's statuses, at the end, and becomes the note's. */
-    private fun addStatus(intent: PropertyIntent.OnStatusAdd) {
+    private fun addStatus(intent: PropertyIntent.OnStatusAdd, visit: Int) {
         val status = intent.status.trim()
         if (status.isEmpty()) return
 
@@ -106,12 +110,13 @@ internal class EditorProperties(
             }
         }
 
-        editAfterSource(intent.copy(status = status))
+        editAfterSource(intent.copy(status = status), visit)
     }
 
-    /** An edit of the form is made on the YAML typed before it. */
-    private fun editAfterSource(intent: PropertyIntent) {
+    /** An edit of the form is made on the YAML typed before it, in the note it was made in. */
+    private fun editAfterSource(intent: PropertyIntent, visit: Int) {
         saving.runSave {
+            if (visit != host.state.value.visit) return@runSave
             writePendingSource()
             edit(intent)
         }
