@@ -21,7 +21,7 @@ import kotlinx.coroutines.sync.withLock
 /**
  * The open note as it is on disk, and the one way to write it: [opened] is the note as last read or written (header
  * kept apart), [onDisk] what its file holds, so a save never replaces an outside change. [onBehind] asks for another
- * save when a write ends behind the text.
+ * save when the file may be behind the text.
  */
 internal class EditorSaving(
     private val host: EditorHost,
@@ -29,7 +29,7 @@ internal class EditorSaving(
     private val saveNote: SaveNoteUseCase,
     private val noteInfo: EditorNoteInfo,
     private val dates: EditorDates,
-    private val onBehind: () -> Unit
+    val onBehind: () -> Unit
 ) {
     var opened: NoteDocument? = null
         private set

@@ -46,10 +46,12 @@ internal class EditorDisk(
         watchJob?.cancel()
     }
 
+    /** Follows the note to [path]; one taken for deleted at its old path has its edits saved after all. */
     fun moveTo(path: RelativePath) {
         if (host.state.value.notePath == null) return
         host.reduce { it.copy(path, isDeleted = false) }
         watch(path)
+        saving.onBehind()
     }
 
     /** Overwrites the outside change: the file's current text is what the save expects to replace. */
@@ -96,61 +98,48 @@ internal class EditorDisk(
     }
 
     /**
-     * Notekea itself rewrote the open note at [path] from [original] (null when unknown): the editor takes the new
-     * text, or keeps its edits on top of it, so the next save is no conflict.
+     * Notekea itself rewrote the open note at [path]: the editor takes the new text, or keeps its edits on top of it,
+     * so the next save is no conflict.
      */
-    suspend fun followRewrite(path: RelativePath, original: String? = null) {
+    suspend fun followRewrite(path: RelativePath) {
         if (host.state.value.notePath != path) return
 
         val document = read(path).valueOrNull() ?: return
+        val fileText = document.toText()
 
         val isOtherConflict = host.state.value.conflict
-            .let { it != null && it.fileText != document.toText() }
+            .let { it != null && it.fileText != fileText }
         // An outside change is still waiting for an answer: taking the rewrite would drop it unseen, and the
         // next save would undo both, so the question stays.
         if (isOtherConflict) return
 
-        // The edits were made on the text the rewrite started from, so the rewrite can be made on them too.
-        val base = original?.takeIf {
-            saving.hasEdits() && it == saving.onDisk
-        }
-
-        when {
-            base != null -> {
-                val isCarried = carryRewrite(base, document)
-                if (!isCarried) return
-            }
-
-            saving.hasEdits() -> {
-                saving.rebase(document)
-            }
-
-            else -> {
-                saving.show(document, false)
-            }
-        }
-
-        host.reduce { it.copy(conflict = null) }
+        val isTaken = carry(document)
+        host.reduce { it.copy(conflict = if (isTaken) null else EditorConflict(fileText), isDeleted = false) }
+        saving.onBehind()
     }
 
     /**
-     * Applies the rewrite from [original] to [document] to the unsaved text too, or asks when the person edited the
-     * same part: their text is never dropped and the rewrite never silently undone.
+     * Takes [document], the file now, under the unsaved work, which is redone on it: everything that changed since the
+     * editor last saw the file, an outside change it had not noticed too. False, nothing taken, when both changed the
+     * same part: the person's text is never dropped and the change never silently undone.
      */
-    private fun carryRewrite(original: String, document: NoteDocument): Boolean {
-        val edit = CarriedEdit.of(
-            NoteDocument.fromText(original).body,
-            document.body,
-            host.buffer.text.toString()
-        )
+    private fun carry(document: NoteDocument): Boolean {
+        val base = saving.opened ?: return false
+        val isHeaderInBoth = hasPendingProperties() && document.header != base.header
+        if (isHeaderInBoth) return false
 
-        if (edit == null) {
-            host.reduce { it.copy(conflict = EditorConflict(document.toText()), isDeleted = false) }
-            return false
+        if (!saving.hasEdits()) {
+            saving.show(document, false)
+            return true
         }
 
-        saving.rebase(document)
+        val edit = CarriedEdit.of(
+            base.body,
+            document.body,
+            host.buffer.text.toString()
+        ) ?: return false
 
+        saving.rebase(document)
         host.buffer.edit { replace(edit.start, edit.end, edit.replacement) }
 
         return true
@@ -207,8 +196,16 @@ internal class EditorDisk(
 
         val state = host.state.value
         val text = document.toText()
-        val isLastSave = text == saving.onDisk && !state.isDeleted
-        if (isLastSave) return
+
+        if (text == saving.onDisk) {
+            // Gone and back as it was: only what was typed meanwhile is left to save.
+            if (state.isDeleted) {
+                host.reduce { it.copy(isDeleted = false) }
+                saving.onBehind()
+            }
+
+            return
+        }
 
         // YAML typed in the properties' source and not written yet is unsaved work too: reloading under it would let
         // its write replace the outside change to the frontmatter unasked.

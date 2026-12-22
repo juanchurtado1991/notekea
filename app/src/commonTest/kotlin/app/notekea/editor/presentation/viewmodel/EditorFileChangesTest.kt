@@ -4,7 +4,6 @@ import androidx.compose.runtime.snapshots.Snapshot
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.SaveStatus
@@ -264,6 +263,43 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
+    fun `text typed in a note taken for deleted is saved once Notekea says where it moved`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            val moved = RelativePath("Recipes/Arepas reina.md")
+            deleteOutside()
+            type("Typed")
+            autosave()
+            putOnDisk(moved, AREPAS_TEXT)
+
+            viewModel.onIntent(EditorIntent.OnNoteMoved(moved))
+            autosave()
+
+            assertEquals(
+                "---\ntags: [recipe]\n---\nTyped",
+                store.texts[moved]
+            )
+        }
+
+    @Test
+    fun `a file deleted and put back as it was asks nothing, and what was typed meanwhile is saved`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            deleteOutside()
+            type("Typed")
+            autosave()
+
+            changeOutside(AREPAS_TEXT)
+            val isAsking = viewModel.state.value.hasConflict
+            autosave()
+
+            assertEquals(
+                Triple(false, false, "---\ntags: [recipe]\n---\nTyped"),
+                Triple(isAsking, viewModel.state.value.isDeleted, store.texts[AREPAS])
+            )
+        }
+
+    @Test
     fun `after a move in Notekea, edits are saved at the new path only`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         val moved = RelativePath("Recipes/Arepas reina.md")
@@ -285,10 +321,9 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `the title renames the note after saving it, and the notes that link to it follow`() =
+    fun `the title renames the note after saving it, and says so for the links to it to follow`() =
         runViewModelTest(::viewModel) {
             val effects = collectEffects()
-            store.texts[WELCOME] = "Cook [[Arepas]]."
             open(AREPAS)
             type("Saved before the rename")
 
@@ -298,28 +333,15 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             val renamed = RelativePath("Recipes/Arepas reina.md")
 
             assertEquals(
-                listOf(
-                    "---\ntags: [recipe]\n---\nSaved before the rename",
-                    "Cook [[Arepas reina]]."
-                ),
-                listOf(store.texts.getValue(AREPAS), store.texts.getValue(WELCOME))
+                "---\ntags: [recipe]\n---\nSaved before the rename",
+                store.texts.getValue(AREPAS)
             )
 
             assertEquals<Triple<Any?, Any?, Any?>>(
                 Triple(
                     renamed,
                     listOf(AREPAS to renamed),
-                    listOf<EditorEffect>(
-                        EditorEffect.Renamed(
-                            AREPAS,
-                            renamed,
-                            LinkUpdateResult(
-                                listOf(WELCOME),
-                                emptyList(),
-                                mapOf(WELCOME to "Cook [[Arepas]].")
-                            )
-                        )
-                    )
+                    listOf<EditorEffect>(EditorEffect.Renamed(AREPAS, renamed))
                 ),
                 Triple(viewModel.state.value.notePath, operations.moves, effects)
             )

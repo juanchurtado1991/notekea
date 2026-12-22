@@ -20,22 +20,19 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
-import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
-import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.editor.data.OkioNoteTimesReader
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeAttachmentPicker
 import app.notekea.editor.domain.FakeClipboardReader
+import app.notekea.editor.domain.FakeUnsavedDraftStore
 import app.notekea.editor.domain.FakeVideoCompressor
 import app.notekea.editor.domain.FakeYouTubeDetails
 import app.notekea.editor.domain.GetNoteStatsUseCase
 import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.attachments.AttachmentView
@@ -283,10 +280,12 @@ class EditorOnDiskTest {
             store,
             SaveNoteUseCase(store),
             ObserveNoteOnDiskUseCase(scanner),
-            renameAndUpdateLinks(
-                store,
-                scanner,
-                dispatchers
+            RenameEntryUseCase(
+                OkioNoteFileOperations(
+                    FileSystem.SYSTEM,
+                    dispatchers
+                ),
+                ValidateFileNameUseCase()
             ),
             attachmentTools(scanner, dispatchers),
             fillTemplate(store, dispatchers),
@@ -298,6 +297,7 @@ class EditorOnDiskTest {
                 ),
                 store
             ),
+            draftStore = FakeUnsavedDraftStore(),
             noteInfoTools = NoteInfoTools(
                 GetNoteStatsUseCase(JetBrainsMarkdownLinkFinder()),
                 OkioNoteTimesReader(
@@ -314,28 +314,6 @@ class EditorOnDiskTest {
         FakeLocalCalendar(),
         Clock.System,
         FakePropertyPreferencesStore()
-    )
-
-    private fun renameAndUpdateLinks(
-        store: OkioNoteContentStore,
-        scanner: OkioNoteScanner,
-        dispatchers: JvmAppDispatchers
-    ): RenameAndUpdateLinksUseCase = RenameAndUpdateLinksUseCase(
-        scanner,
-        RenameEntryUseCase(
-            OkioNoteFileOperations(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            ValidateFileNameUseCase()
-        ),
-        UpdateLinksAfterRenameUseCase(
-            PlanLinkUpdatesUseCase(
-                store,
-                JetBrainsMarkdownLinkFinder()
-            ),
-            ApplyLinkUpdatesUseCase(store)
-        )
     )
 
     private fun fillTemplate(

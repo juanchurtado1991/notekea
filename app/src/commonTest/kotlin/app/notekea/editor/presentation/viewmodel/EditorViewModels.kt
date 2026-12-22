@@ -16,22 +16,19 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
-import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
-import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
-import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeAttachmentPicker
 import app.notekea.editor.domain.FakeClipboardReader
 import app.notekea.editor.domain.FakeNoteTimesReader
+import app.notekea.editor.domain.FakeUnsavedDraftStore
 import app.notekea.editor.domain.FakeVideoCompressor
 import app.notekea.editor.domain.FakeYouTubeDetails
 import app.notekea.editor.domain.GetNoteStatsUseCase
 import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.noteinfo.NoteInfoTools
@@ -60,6 +57,7 @@ class EditorViewModels(
     val videos = FakeVideoCompressor()
     val opener = FakeFileOpener()
     val times = FakeNoteTimesReader()
+    val drafts = FakeUnsavedDraftStore()
     private val dispatchers = FakeAppDispatchers(dispatcher, io)
 
     fun create(): EditorViewModel = EditorViewModel(
@@ -67,19 +65,9 @@ class EditorViewModels(
         store,
         SaveNoteUseCase(store),
         ObserveNoteOnDiskUseCase(scanner),
-        RenameAndUpdateLinksUseCase(
-            scanner,
-            RenameEntryUseCase(
-                operations,
-                ValidateFileNameUseCase()
-            ),
-            UpdateLinksAfterRenameUseCase(
-                PlanLinkUpdatesUseCase(
-                    store,
-                    JetBrainsMarkdownLinkFinder()
-                ),
-                ApplyLinkUpdatesUseCase(store)
-            )
+        RenameEntryUseCase(
+            operations,
+            ValidateFileNameUseCase()
         ),
         AttachmentTools(
             scanner,
@@ -105,6 +93,7 @@ class EditorViewModels(
             operations,
             store
         ),
+        draftStore = drafts,
         noteInfoTools = noteInfoTools(),
         handCards = HandCards(CardFormat::handAdded)
     )
