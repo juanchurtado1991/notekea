@@ -53,23 +53,22 @@ fun NotekeaInlineTextField(
 
     val focusRequester = remember { FocusRequester() }
 
-    var selection by remember {
-        mutableStateOf(
-            TextRange(0, value.length)
-        )
+    // Whole, with the letters an input method is still composing, not the text and selection alone.
+    var field by remember {
+        mutableStateOf(TextFieldValue(value, TextRange(0, value.length)))
     }
 
     var hasHadFocus by remember { mutableStateOf(false) }
 
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
 
-    fun changeField(field: TextFieldValue) {
-        selection = field.selection
-        if (field.text != value) onValueChange(field.text)
+    fun changeField(changed: TextFieldValue) {
+        field = changed
+        if (changed.text != value) onValueChange(changed.text)
     }
 
     BasicTextField(
-        TextFieldValue(value, selection),
+        field.copy(value),
         { changeField(it) },
         modifier
             .fillMaxWidth()
@@ -84,7 +83,7 @@ fun NotekeaInlineTextField(
         textStyle = MaterialTheme.typography.bodyMedium.copy(colors.onSurface),
         singleLine = true,
         cursorBrush = SolidColor(colors.primary),
-        decorationBox = { field -> InlineFieldFrame(isError, field) }
+        decorationBox = { InlineFieldFrame(isError, it) }
     )
 }
 
