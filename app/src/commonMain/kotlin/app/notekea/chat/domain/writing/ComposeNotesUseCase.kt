@@ -402,8 +402,8 @@ class ComposeNotesUseCase(
     }
 
     /**
-     * The notes a step writes; [isGiven] when their text is the person's own, and [isKept] when it was pasted, and so is
-     * never cleaned.
+     * The notes a step writes; [isGiven] when their text is the person's own, and [isKept] when it was pasted, and so
+     * is never cleaned.
      */
     private class Drafted(
         val drafts: List<NoteDraft>,

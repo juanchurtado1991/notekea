@@ -440,7 +440,9 @@ internal class VaultNames(
         )
     }
 
-    /** The name a rename to [title] gives [targets]' entry: a document keeps its extension when [title] leaves it out. */
+    /**
+     * The name a rename to [title] gives [targets]' entry: a document keeps its extension when [title] leaves it out.
+     */
     fun renamedOf(title: String, targets: StepTargets): String {
         val renamed = NoteFileName.renamed(title)
 
