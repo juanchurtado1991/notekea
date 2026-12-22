@@ -12,6 +12,8 @@ import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
 import app.notekea.core.notes.domain.index.embedChunks
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * The pages a turn read, kept as passages in a temporary index searched like the notes, so the model gets their parts
@@ -23,17 +25,23 @@ class PagePassages(
     private val vectorIndex: VectorIndex,
     private val llmEngine: LlmEngine
 ) {
+    private val sweeping = Mutex()
+    private val unswept = mutableListOf(PAGES)
+
     /** [page] cut into passages and kept among those of the turn ([web]); false when it could not be. */
     suspend fun keep(page: ReadPage, web: TurnWeb): Boolean {
         val path = RelativePath("${web.id}/${web.indexed.size + 1}.md")
         val chunks = chunkNote(path, page.text)
         val embedded = embedChunks(textEmbedder, "", chunks)
         val (kept, vectors) = embedded.valueOrNull()?.unzip() ?: return false
-        val put = vectorIndex.put(PAGES, path, kept, vectors)
-        if (put is Outcome.Failure) return false
+        sweep()
+
+        // Known before it is put: a turn stopped meanwhile forgets it all the same.
         if (web.indexed.isEmpty()) web.onEnd { forget(web) }
         web.indexed[path] = page
-        return true
+        val isKept = vectorIndex.put(PAGES, path, kept, vectors) is Outcome.Success
+        if (!isKept) web.indexed.remove(path)
+        return isKept
     }
 
     /**
@@ -75,6 +83,11 @@ class PagePassages(
             val page = web.indexed[hit.note]
             passageOf(hit, web.shown, page)
         }
+    }
+
+    // Once a run: a run that was killed forgot nothing.
+    private suspend fun sweep() = sweeping.withLock {
+        unswept.removeFirstOrNull()?.let { vectorIndex.clear(it) }
     }
 
     private suspend fun forget(web: TurnWeb) {

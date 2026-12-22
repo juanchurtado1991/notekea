@@ -10,6 +10,10 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -83,6 +87,33 @@ class SearchEveryNoteTest {
             said
         )
     }
+
+    // "Books by Herbert", the author only in the frontmatter: under the gate, the passages give none of them.
+    @Test
+    fun `the notes whose properties hold a word are listed, also when a passage of theirs is`() = runTest {
+        val books = listOf("Dune.md" to "Frank Herbert", "Emma.md" to "Jane Austen").map { (path, author) ->
+            val property = NoteProperty("author", PropertyValue.Text(author))
+            entry(path, metadata = NoteMetadata.NONE.copy(properties = listOf(property)))
+        }
+
+        engine.scoreOf = { _, _ -> UNDER_THE_GATE }
+        val unscored = booksBy("herbert", books)
+        engine.scoreOf = { _, _ -> 0f }
+
+        assertEquals(
+            listOf(
+                "search \"herbert\":\n- Dune (properties: author: Frank Herbert)",
+                "search \"herbert\":\n- Dune: Dune — author: Frank Herbert\n- Dune (properties: author: Frank Herbert)"
+            ),
+            listOf(unscored, booksBy("herbert", books))
+        )
+    }
+
+    private suspend fun booksBy(author: String, books: List<NoteEntry>): String = replyOf(
+        search,
+        ToolContext(VAULT, books, TurnTask("which books by $author do I have?"), null),
+        SearchTool.QUERY to author
+    )
 
     // The code review of 2026-11-22: a word in quotes, in brackets or after "¿" kept its mark and matched no note.
     @Test
@@ -188,5 +219,9 @@ class SearchEveryNoteTest {
                 "(1): Journal/2026-10-23" in said[1]
             )
         )
+    }
+
+    private companion object {
+        const val UNDER_THE_GATE = -9f
     }
 }

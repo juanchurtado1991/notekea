@@ -82,13 +82,13 @@ internal object MustRead {
     fun severalOf(state: TurnState): Hold? {
         val frame = state.frame ?: return null
         val reads = state.turn.reads
-        val unread = frame.notes - reads.read.toSet()
+        val unread = frame.notes - reads.opened
 
         return when {
-            frame.count == FrameCount.SEVERAL && unread.isNotEmpty() -> Hold(
-                "(Not done: the task means each of ${namesOf(frame.notes)}, and you had not read " +
-                    "${namesOf(unread)}. ${isOf(unread)} read above: answer from all of them.)",
-                unread.map(::readOf)
+            frame.count == FrameCount.SEVERAL && unread.isNotEmpty() -> holdOf(
+                "the task means each of ${namesOf(frame.notes)}, and",
+                unread,
+                "answer from all of them"
             )
 
             // Not read by the loop: which of the outlined the task means is the model's to say.
@@ -107,11 +107,24 @@ internal object MustRead {
         val related = state.turn.reads.related - FrameChoice.namesakesOf(state).toSet()
         if (related.isEmpty()) return null
 
+        return holdOf(
+            "about the same topic as what you read, and writing the task's words,",
+            related,
+            "answer from all you read, above all before saying the notes do not hold something"
+        )
+    }
+
+    // The [unread] notes read, and what is told of them: above only those the loop had room for.
+    private fun holdOf(why: String, unread: List<RelativePath>, then: String): Hold {
+        fun told(above: String) = "(Not done: $why you had not read ${namesOf(unread)}. $above$then.)"
+
         return Hold(
-            "(Not done: about the same topic as what you read, and writing the task's words, you had not read " +
-                "${namesOf(related)}. ${isOf(related)} read above: answer from all you read, above all before " +
-                "saying the notes do not hold something.)",
-            related.map(::readOf)
+            told("${isOf(unread)} read above: "),
+            unread.map(::readOf),
+            toldShort = { made ->
+                val left = unread.drop(made)
+                told("Only ${namesOf(unread.take(made))} fit above. Read ${namesOf(left)} too, still unread, then ")
+            }
         )
     }
 
@@ -133,7 +146,7 @@ internal object MustRead {
         val note = state.frame?.meant?.takeIf { state.isWeb } ?: return null
 
         val isLeft =
-            note in state.turn.reads.read ||
+            note in state.turn.reads.opened ||
                 WebChecks.pagesOf(state).isEmpty() ||
                 KeptPage.isAsked(state)
 

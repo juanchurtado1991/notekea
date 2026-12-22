@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -98,6 +100,28 @@ class MemoryCheckTest {
                 )
             )
         }
+
+    // A reply that could not be read kept the line at once.
+    @Test
+    fun `a line whose check the model did not answer is refused, saying why`() = runTest {
+        val said = "remember my door code is tulip"
+
+        assertEquals(
+            "whether it holds something private could not be checked",
+            MemoryCheck.problemOf(
+                "my door code is tulip",
+                ToolContext(
+                    VAULT,
+                    notes,
+                    TurnTask(said),
+                    null,
+                    words = object : WordsReader {
+                        override suspend fun of(question: WordsQuestion, text: String): Map<String, String>? = null
+                    }
+                )
+            )
+        )
+    }
 
     // The sixth review of 2026-12-20: a folder is read in code of any run of backticks, as core reads code.
     @Test

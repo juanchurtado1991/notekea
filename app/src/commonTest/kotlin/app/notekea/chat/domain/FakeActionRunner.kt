@@ -24,6 +24,9 @@ class FakeActionRunner : ActionRunner {
     // A find that fails with it, when set.
     var problem: ActionProblem? = null
 
+    // A run that fails with it, when set.
+    var refusal: ActionProblem? = null
+
     override suspend fun find(
         vaultPath: String,
         step: ActionStep,
@@ -40,7 +43,7 @@ class FakeActionRunner : ActionRunner {
         notes: Collection<NoteEntry>
     ): Outcome<DonePlan, ActionProblem> {
         ran += steps
-        return Outcome.Success(done)
+        return refusal?.let { Outcome.Failure(it) } ?: Outcome.Success(done)
     }
 
     override suspend fun setTheme(theme: String): Boolean {
