@@ -200,7 +200,7 @@ class ClipViewModel(
                 onRewritten = { emit(ClipEffect.Rewritten(it)) }
             ).collect { step ->
                 reduceUpdate { it.copy(step = step) }
-                if (step is UpdateStep.Done) finished(step)
+                if (step is UpdateStep.Done) finished(step, path)
             }
 
             // Nobody is shown the automatic update's end.
@@ -208,11 +208,12 @@ class ClipViewModel(
         }
     }
 
-    // The automatic update's next turn counts from a run that read at least one page: offline, it is tried again the
-    // next time it is looked at.
-    private suspend fun finished(done: UpdateStep.Done) {
+    // The automatic update's next turn counts from a run over every source that read at least one page: offline, it is
+    // tried again the next time it is looked at.
+    private suspend fun finished(done: UpdateStep.Done, target: RelativePath) {
         val read = done.updated.size + done.added.size + done.unchanged
-        if (read > 0 || done.failed == 0) automatic.done(vaultPath)
+        val isEverySource = target == WebSourcesFolder.PATH
+        if (isEverySource && (read > 0 || done.failed == 0)) automatic.done(vaultPath)
         reduceUpdate { it.copy(hasFailed = read == 0 && done.failed > 0) }
         showLastUpdate()
     }

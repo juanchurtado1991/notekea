@@ -80,6 +80,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     )
 
     private val scanner = FakeNoteScanner()
+    private val updateLog = FakeWebUpdateLog()
 
     private fun viewModel() = ClipViewModel(
         VAULT,
@@ -112,7 +113,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         // Never due, and its next look never comes in a test's time.
         AutomaticWebUpdate(
             FakeAppPreferencesStore(),
-            FakeWebUpdateLog(),
+            updateLog,
             FakeClock(Instant.parse("2026-11-11T09:00:00Z")),
             FakeLocalCalendar(),
             Duration.INFINITE
@@ -303,6 +304,23 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             ),
             effects
         )
+    }
+
+    // One source updated by hand put off every other's automatic update.
+    @Test
+    fun `only an update of every source counts as the vault's`() = runTest(testDispatcher) {
+        val note = RelativePath("web sources/Axiom.md")
+        val viewModel = viewModel()
+        store.texts[note] = CLIPPED
+        scanner.addNote(NoteFile(note, null, null))
+
+        val marked = listOf(note, WebSourcesFolder.PATH).map { target ->
+            viewModel.onIntent(ClipIntent.OnUpdate(target))
+            advanceUntilIdle()
+            updateLog.days.keys.toList()
+        }
+
+        assertEquals(listOf(emptyList(), listOf(VAULT)), marked)
     }
 
     // Only an update that ended told them: one stopped midway left its rewritten notes to be undone by unsaved edits.
