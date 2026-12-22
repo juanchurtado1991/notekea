@@ -115,7 +115,7 @@ private fun menuSections(
             NotekeaMenuItem(
                 stringResource(deleteResource),
                 {
-                    onIntent(VaultTreeIntent.OnDeleteRequest(row.path, true))
+                    onIntent(VaultTreeIntent.OnDeleteRequest(row.path))
                 },
                 NotekeaIcons.Delete,
                 state
@@ -142,9 +142,7 @@ private fun deleteAllItem(
     return NotekeaMenuItem(
         pluralStringResource(Res.plurals.tree_delete_many, count, count),
         {
-            onIntent(
-                VaultTreeIntent.OnDeleteRequest(state.selectedPath, true)
-            )
+            onIntent(VaultTreeIntent.OnDeleteRequest())
         },
         NotekeaIcons.Delete,
         shortcutHint,

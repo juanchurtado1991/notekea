@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
-import app.notekea.tree.presentation.model.VaultTreeState
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
@@ -35,7 +34,7 @@ internal class TreeRenaming(
 
     fun start(path: RelativePath?) {
         val target = path ?: host.state.value.selectedPath ?: return
-        host.reduce { reduceRenameStart(it, target) }
+        host.updateTree { reduceRenameStart(it, target) }
     }
 
     fun changeText(text: String) {
@@ -72,38 +71,30 @@ internal class TreeRenaming(
         if (job?.isActive == true) return
 
         job = host.launch {
-            val outcome = renameEntry(
-                vaultPath,
-                draft.path,
-                draft.text
-            )
-
-            val isMoved = outcome is Outcome.Success && outcome.value != draft.path
-
-            if (isMoved) {
-                host.emit(
-                    VaultTreeEffect.EntryRenamed(draft.path, outcome.value)
-                )
-            }
-
-            host.updateTree {
-                reduceRenameOutcome(it, draft.path, outcome)
-            }
-
-            if (isMoved) {
-                renames++
-                pending += draft.path to outcome.value
-                bookmarks.change { it.renamed(draft.path, outcome.value) }
-            }
-
-            host.launch {
-                if (isMoved) {
-                    updateLinks(draft.path, outcome.value)
+            when (val outcome = renameEntry(vaultPath, draft.path, draft.text)) {
+                is Outcome.Failure -> {
+                    host.reduce { it.copy(renaming = it.renaming?.copy(error = outcome.error)) }
                 }
 
-                if (outcome is Outcome.Success) {
-                    templates.apply(draft.path, outcome.value)
+                is Outcome.Success -> {
+                    host.reduce { it.copy(renaming = null) }
+                    val links = moved(draft.path, outcome.value)
+
+                    host.launch {
+                        links?.join()
+                        templates.apply(draft.path, outcome.value)
+                    }
                 }
+            }
+        }
+    }
+
+    /** Renames [path] to a [name] typed outside the sidebar (a chart's, in its tab); a refusal is the tree's error. */
+    fun rename(path: RelativePath, name: String) {
+        host.launch {
+            when (val outcome = renameEntry(vaultPath, path, name)) {
+                is Outcome.Failure -> host.reduce { it.copy(actionError = outcome.error) }
+                is Outcome.Success -> moved(path, outcome.value)
             }
         }
     }
@@ -150,24 +141,31 @@ internal class TreeRenaming(
 
         if (to == path) return true
 
-        host.emit(
-            VaultTreeEffect.EntryRenamed(path, to)
-        )
+        moved(path, to)
 
-        host.updateTree {
-            val moved = reduceRenameOutcome(it, path, outcome)
-
-            // The folder opens, so what was dropped in it is seen there.
-            moved.copy(expandedFolders = moved.expandedFolders + folder)
-        }
-
-        renames++
-        pending += path to to
-
-        bookmarks.change { it.renamed(path, to) }
-
-        host.launch { updateLinks(path, to) }
+        // Its new place is shown, so what was dropped is seen there.
+        host.updateTree { reduceReveal(it, to) }
         return true
+    }
+
+    /** The sidebar gave [from] its new path [to]: the tabs hear it before the tree shows it, the links follow. */
+    private fun moved(from: RelativePath, to: RelativePath): Job? {
+        if (from == to) return null
+
+        host.emit(VaultTreeEffect.EntryRenamed(from, to))
+        renamed(from, to)
+        return host.launch { updateLinks(from, to) }
+    }
+
+    /** What every rename done on disk changes here, whoever did it. */
+    private fun renamed(from: RelativePath, to: RelativePath) {
+        host.updateTree { reduceRenamed(it, from, to) }
+        renames++
+
+        // An entry named back is really there again: no tree that shows it is an old one.
+        pending.removeAll { it.first == to }
+        pending += from to to
+        bookmarks.change { it.renamed(from, to) }
     }
 
     fun cancel() {
@@ -182,17 +180,7 @@ internal class TreeRenaming(
 
     /** The editor's title renamed a note: the tree selects it at its new path and reports the links it updated. */
     fun onRenamedElsewhere(intent: VaultTreeIntent.OnEntryRenamed) {
-        host.updateTree {
-            reduceRenameOutcome(
-                it,
-                intent.from,
-                Outcome.Success(intent.to)
-            )
-        }
-
-        renames++
-
-        bookmarks.change { it.renamed(intent.from, intent.to) }
+        renamed(intent.from, intent.to)
 
         intent.links?.let { result ->
             host.reduce { reduceLinksUpdated(it, result) }

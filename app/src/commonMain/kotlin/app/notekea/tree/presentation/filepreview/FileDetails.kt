@@ -24,6 +24,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaAttachmentImage
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
@@ -70,11 +71,7 @@ internal fun FileDetails(
         Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             Text(path.name, style = MaterialTheme.typography.headlineSmall)
 
-            Text(
-                detailLine(preview),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(detailLine(preview))
         }
 
         val image = preview.image
@@ -105,9 +102,8 @@ internal fun FileDetails(
 /** The folder the file is in, and the size of a picture: `attachments · Image · 480 × 240`. */
 @Composable
 private fun detailLine(preview: FilePreview): String {
-    val folder = preview.file.path.parent
-        ?.takeUnless { it.isRoot }
-        ?.value
+    val folder = preview.file.path.folder.value
+        .ifEmpty { null }
 
     val size = preview.image?.let {
         stringResource(Res.string.file_panel_image_size, it.width, it.height)

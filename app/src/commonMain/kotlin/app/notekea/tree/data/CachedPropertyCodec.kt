@@ -1,7 +1,6 @@
 package app.notekea.tree.data
 
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
@@ -10,7 +9,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
  * frontmatter item holds. A row that cannot be read as its type keeps its text: the cache is refreshed from the notes.
  */
 internal class CachedPropertyCodec {
-    private val momentFormat = MomentFormat()
 
     fun encode(value: PropertyValue): Pair<String, String> = when (value) {
         is PropertyValue.Text -> {
@@ -26,8 +24,7 @@ internal class CachedPropertyCodec {
         }
 
         is PropertyValue.Date -> {
-            DATE to
-                momentFormat.format(LocalMoment(value.date), MomentFormat.ISO_DATE)
+            DATE to value.date.iso
         }
 
         is PropertyValue.Items -> {
@@ -54,8 +51,8 @@ internal class CachedPropertyCodec {
         }
 
         DATE -> {
-            momentFormat
-                .parseDate(value, MomentFormat.ISO_DATE)
+            CalendarDate
+                .ofExactIso(value)
                 ?.let { PropertyValue.Date(it) } ?: PropertyValue.Text(value)
         }
 

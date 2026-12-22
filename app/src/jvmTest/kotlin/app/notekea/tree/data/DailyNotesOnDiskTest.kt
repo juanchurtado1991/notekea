@@ -1,29 +1,24 @@
 package app.notekea.tree.data
 
 import app.notekea.core.data.JvmLocalCalendar
-import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.data.NioNoteFileAttributes
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
+import app.notekea.core.notes.data.VaultOnDiskTestBase
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.tree.domain.FollowedLink
 import app.notekea.tree.domain.OpenDailyNoteUseCase
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
-import java.nio.file.Files
 import java.time.ZoneId
-import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createDirectories
-import kotlin.io.path.deleteRecursively
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -32,21 +27,11 @@ import kotlin.time.Instant
  * Daily notes on real files: Obsidian's `daily-notes.json` read from a temporary vault, and today's
  * note created there by the real adapters, in a real time zone.
  */
-@OptIn(ExperimentalPathApi::class)
-class DailyNotesOnDiskTest {
-    private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(testDispatcher)
-    private val vault = Files.createTempDirectory(TEMP_PREFIX)
-    private val vaultPath = vault.toString()
+class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
     private val settings = ObsidianVaultSettingsReader(
         FileSystem.SYSTEM,
         dispatchers
     )
-
-    @AfterTest
-    fun deleteVault() {
-        vault.deleteRecursively()
-    }
 
     @Test
     fun `daily-notes json is read as Obsidian writes it, blank fields and a missing file falling back`() =
@@ -145,8 +130,4 @@ class DailyNotesOnDiskTest {
         JvmLocalCalendar({ ZoneId.of(zone) }),
         FakeClock(Instant.parse("2026-10-26T20:00:00Z"))
     )
-
-    companion object {
-        private const val TEMP_PREFIX = "notekea-daily"
-    }
 }

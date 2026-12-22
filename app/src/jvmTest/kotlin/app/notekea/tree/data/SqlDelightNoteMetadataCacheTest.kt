@@ -1,10 +1,7 @@
 package app.notekea.tree.data
 
-import app.cash.sqldelight.db.QueryResult
-import app.cash.sqldelight.db.SqlCursor
-import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.db.SqlPreparedStatement
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import app.notekea.core.data.BuggyDriver
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
@@ -149,18 +146,8 @@ class SqlDelightNoteMetadataCacheTest {
 
     @Test
     fun `a bug is not taken for a broken database`() = runTest(testDispatcher) {
-        val buggy = object : SqlDriver by driver {
-            override fun <R> executeQuery(
-                identifier: Int?,
-                sql: String,
-                mapper: (SqlCursor) -> QueryResult<R>,
-                parameters: Int,
-                binders: (SqlPreparedStatement.() -> Unit)?
-            ): QueryResult<R> = error("a bug")
-        }
-
         val cache = SqlDelightNoteMetadataCache(
-            NotekeaDatabase(buggy),
+            NotekeaDatabase(BuggyDriver(driver)),
             FakeAppDispatchers(testDispatcher)
         )
 

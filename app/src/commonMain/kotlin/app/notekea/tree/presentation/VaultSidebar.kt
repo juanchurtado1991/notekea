@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -24,6 +23,7 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.presentation.notesErrorMessage
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
@@ -54,7 +54,6 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import app.notekea.tree.presentation.view.BookmarksSection
 import app.notekea.tree.presentation.view.SidebarHeader
-import app.notekea.tree.presentation.view.SidebarHeaderActions
 import app.notekea.tree.presentation.view.TreeList
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
@@ -95,14 +94,9 @@ internal fun VaultSidebar(
             SidebarHeader(
                 vaultName,
                 state.vaultPath,
-                state.sort,
+                state.preferences.sort,
                 state.platformConventions,
-                SidebarHeaderActions(
-                    { onIntent(VaultTreeIntent.OnSortChange(it)) },
-                    { onIntent(VaultTreeIntent.OnExpandAll) },
-                    { onIntent(VaultTreeIntent.OnCollapseAll) },
-                    { onIntent(VaultTreeIntent.OnSidebarToggle) }
-                )
+                onIntent
             )
 
             SidebarMessages(state, onIntent)
@@ -224,11 +218,9 @@ private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -
         }
 
         Row(messageModifier, verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            NotekeaMutedText(
                 noticeText(notice),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                Modifier.weight(1f)
             )
 
             NotekeaButton(
@@ -300,7 +292,7 @@ private fun SidebarPreviewFrame(state: VaultTreeState) {
         Box(
             Modifier
                 .width(
-                    width = state.sidebarWidthDp.dp
+                    width = state.preferences.sidebarWidthDp.dp
                 ).height(PREVIEW_HEIGHT_DP.dp)
         ) { VaultSidebar(state, TreePreviewData.VAULT_NAME, {}) }
     }

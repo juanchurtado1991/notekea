@@ -297,17 +297,7 @@ private fun FollowSelection(listState: LazyListState, state: VaultTreeState) {
 
     val reduceMotion = LocalReduceMotion.current
 
-    LaunchedEffect(index) {
-        val visible = listState.layoutInfo.visibleItemsInfo
-
-        val isVisible = visible.any {
-            it.index == index && it.offset >= 0
-        }
-
-        if (index >= 0 && !isVisible) {
-            listState.followItem(index, reduceMotion)
-        }
-    }
+    LaunchedEffect(index) { listState.followItem(index, reduceMotion) }
 }
 
 /** Returns whether the key was handled, so unhandled keys keep moving focus and reach window shortcuts. */
@@ -358,7 +348,7 @@ private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeInte
             conventions.alternateDeleteShortcut?.matches(
                 event = event
             ) == true -> {
-            VaultTreeIntent.OnDeleteRequest(isWithChosen = true)
+            VaultTreeIntent.OnDeleteRequest()
         }
 
         else -> {

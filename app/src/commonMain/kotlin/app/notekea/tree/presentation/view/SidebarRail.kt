@@ -81,7 +81,7 @@ private fun panelItems(
             stringResource(Res.string.tree_files),
             { onIntent(VaultTreeIntent.OnSidebarToggle) },
             shortcut(conventions.toggleSidebarShortcut),
-            !state.isSidebarCollapsed
+            !state.preferences.isSidebarCollapsed
         ),
         NotekeaToolRailItem(
             NotekeaIcons.SidePanel,
@@ -184,7 +184,7 @@ private fun SidebarRailPreview() {
 private fun SidebarRailCollapsedPreview() {
     NotekeaPreviewThemes {
         SidebarRail(
-            TreePreviewData.state().copy(isSidebarCollapsed = true),
+            TreePreviewData.sidebarHiddenState(),
             {},
             SidebarRailActions(),
             false

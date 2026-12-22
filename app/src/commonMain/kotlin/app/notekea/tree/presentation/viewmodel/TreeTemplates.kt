@@ -2,7 +2,6 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
 
@@ -32,23 +31,12 @@ internal class TreeTemplates(
 
     /** Makes a note in the intent's folder with its name ready to type, opens it, and keeps its template for later. */
     fun create(intent: VaultTreeIntent.OnNoteFromTemplate) {
-        if (host.state.value.isSidebarCollapsed) {
-            host.updateTree { it.copy(isSidebarCollapsed = false) }
-        }
-
-        host.launch {
-            val outcome = newNotes.createNote(
-                vaultPath,
-                intent.folder,
-                intent.baseName
-            )
-
-            host.updateTree { reduceCreated(it, outcome, false) }
-
-            val path = outcome.valueOrNull() ?: return@launch
+        val onCreated = { path: RelativePath ->
             pending = path to intent.template
             host.open(path)
         }
+
+        host.create(false, onCreated) { newNotes.createNote(vaultPath, intent.folder, intent.baseName) }
     }
 
     /** Fills the note made from a template, now [named], when [note] is that note; a failure shows in the banner. */

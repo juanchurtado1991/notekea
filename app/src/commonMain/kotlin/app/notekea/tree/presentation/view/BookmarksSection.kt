@@ -125,7 +125,7 @@ private fun BookmarkRow(
         }
 
         NotekeaTreeItem(
-            labelOf(path),
+            path.nameWithoutExtension,
             1,
             { onIntent(BookmarkIntent.OnClick(path)) },
             iconOf(path, state),
@@ -184,7 +184,7 @@ private fun Modifier.bookmarkDrag(
 private fun MissingLabel(path: RelativePath, onIntent: (VaultTreeIntent) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            labelOf(path),
+            path.nameWithoutExtension,
             Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.missingEntry,
@@ -201,8 +201,6 @@ private fun MissingLabel(path: RelativePath, onIntent: (VaultTreeIntent) -> Unit
         )
     }
 }
-
-private fun labelOf(path: RelativePath): String = if (path.isMarkdown) path.nameWithoutExtension else path.name
 
 private fun iconOf(path: RelativePath, state: VaultTreeState): ImageVector = when {
     path in state.tree.folders -> NotekeaIcons.Folder

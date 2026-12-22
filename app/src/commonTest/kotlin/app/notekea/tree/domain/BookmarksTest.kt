@@ -1,5 +1,6 @@
 package app.notekea.tree.domain
 
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,6 +44,4 @@ class BookmarksTest {
             ).map { it.paths.map(RelativePath::value) }
         )
     }
-
-    private fun path(value: String): RelativePath = RelativePath(value)
 }

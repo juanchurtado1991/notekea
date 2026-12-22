@@ -1,5 +1,6 @@
 package app.notekea.tree.domain
 
+import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.domain.CreateNoteUseCase
@@ -13,7 +14,6 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 class CreateEntryUseCasesTest {
@@ -48,9 +48,7 @@ class CreateEntryUseCasesTest {
             store,
             NewNoteDefaults(
                 FakeLocalCalendar(),
-                object : Clock {
-                    override fun now(): Instant = Instant.parse("2026-11-14T09:00:00Z")
-                }
+                FakeClock(Instant.parse("2026-11-14T09:00:00Z"))
             )
         )
 

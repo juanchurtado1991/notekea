@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createFilled
 import app.notekea.core.notes.domain.createUnderFreeName
 
 /**
@@ -32,13 +33,7 @@ class DuplicateNoteUseCase(
             "${note.nameWithoutExtension} $suffix",
             RelativePath.MARKDOWN_EXTENSION
         ) { path ->
-            val created = noteFileOperations.createFile(vaultPath, path)
-
-            if (created is Outcome.Failure) {
-                created
-            } else {
-                noteContentStore.write(vaultPath, path, text)
-            }
+            createFilled(noteFileOperations, noteContentStore, vaultPath, path, text)
         }
     }
 }

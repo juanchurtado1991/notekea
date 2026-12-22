@@ -1,23 +1,17 @@
 package app.notekea.tree.presentation.tags
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPalette
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteItem
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteList
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.tag_picker_empty_message
 import app.notekea.resources.tag_picker_empty_title
@@ -47,15 +41,7 @@ fun TagPickerContent(
         state.query,
         { onIntent(TagPickerIntent.OnQueryChange(it)) },
         stringResource(Res.string.tag_picker_placeholder),
-        { step ->
-            onIntent(
-                if (step > 0) {
-                    TagPickerIntent.OnSelectNext
-                } else {
-                    TagPickerIntent.OnSelectPrevious
-                }
-            )
-        },
+        { onIntent(TagPickerIntent.OnSelectionMove(it)) },
         { onIntent(TagPickerIntent.OnConfirm) },
         { onIntent(TagPickerIntent.OnClose) },
         modifier
@@ -75,41 +61,25 @@ private fun Rows(
     selectedIndex: Int,
     onIntent: (TagPickerIntent) -> Unit
 ) {
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(selectedIndex, rows) {
-        val isVisible = listState.layoutInfo.visibleItemsInfo.any { item ->
-            item.index == selectedIndex &&
-                item.offset >= 0 &&
-                item.offset + item.size <= listState.layoutInfo.viewportEndOffset
+    // A new tag's name is never one of the found tags', so the name alone tells the rows apart.
+    NotekeaPaletteList(
+        rows,
+        selectedIndex,
+        ROWS_MAX_HEIGHT_DP.dp,
+        { it.name }
+    ) { index, row ->
+        val title = if (row.isNew) {
+            stringResource(Res.string.tag_picker_new, row.name)
+        } else {
+            TAG_MARK +
+                row.name
         }
 
-        if (!isVisible) listState.scrollToItem(selectedIndex)
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxWidth().heightIn(max = ROWS_MAX_HEIGHT_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
-        // A new tag's name is never one of the found tags', so the name alone tells the rows apart.
-        itemsIndexed(
-            rows,
-            { _, row -> row.name }
-        ) { index, row ->
-            val title = if (row.isNew) {
-                stringResource(Res.string.tag_picker_new, row.name)
-            } else {
-                TAG_MARK +
-                    row.name
-            }
-
-            NotekeaPaletteItem(
-                title,
-                { onIntent(TagPickerIntent.OnRowClick(index)) },
-                selected = index == selectedIndex
-            )
-        }
+        NotekeaPaletteItem(
+            title,
+            { onIntent(TagPickerIntent.OnRowClick(index)) },
+            selected = index == selectedIndex
+        )
     }
 }
 

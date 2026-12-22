@@ -60,7 +60,7 @@ class SidebarRailTest {
             ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
                 NotekeaTheme(false) {
                     VaultTreeContent(
-                        TreePreviewData.state().copy(isSidebarCollapsed = isCollapsed),
+                        if (isCollapsed) TreePreviewData.sidebarHiddenState() else TreePreviewData.state(),
                         TreePreviewData.VAULT_NAME,
                         { intents += it },
                         SidebarRailActions(

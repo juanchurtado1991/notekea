@@ -2,17 +2,15 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.data.refusingMoves
+import app.notekea.core.notes.data.vaultPath
+import app.notekea.core.notes.data.writeNote
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.TrashLocation
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
-import okio.ForwardingFileSystem
-import okio.IOException
-import okio.Path
-import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,9 +20,9 @@ class VaultFolderTrashTest {
     private val fakeFileSystem = FakeFileSystem()
 
     @Test
-    fun `notes and folders move into the vault trash folder with their content`() = runTrashTest {
-        writeNote("Recipes/Arepas.md")
-        writeNote("Travel/Lisbon trip.md")
+    fun `notes and folders move into the vault trash folder with their content`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("Recipes/Arepas.md")
+        fakeFileSystem.writeNote("Travel/Lisbon trip.md")
 
         val outcomes = listOf(
             "Recipes/Arepas.md",
@@ -49,13 +47,13 @@ class VaultFolderTrashTest {
     }
 
     @Test
-    fun `a name already in the trash gets the next free number`() = runTrashTest {
+    fun `a name already in the trash gets the next free number`() = runTest(testDispatcher) {
         listOf(
             ".trash/Arepas.md",
             ".trash/Arepas 2.md",
             "Arepas.md",
             "Recipes/Arepas.md"
-        ).forEach { writeNote(it) }
+        ).forEach { fakeFileSystem.writeNote(it) }
 
         listOf("Arepas.md", "Recipes/Arepas.md").forEach {
             trash().moveToTrash(VAULT, path(it))
@@ -71,8 +69,8 @@ class VaultFolderTrashTest {
     }
 
     @Test
-    fun `a missing entry or a refusing disk fails`() = runTrashTest {
-        writeNote("Arepas.md")
+    fun `a missing entry or a refusing disk fails`() = runTest(testDispatcher) {
+        fakeFileSystem.writeNote("Arepas.md")
 
         assertEquals(
             listOf(
@@ -81,7 +79,7 @@ class VaultFolderTrashTest {
             ),
             listOf(
                 trash().moveToTrash(VAULT, path("Gone.md")),
-                trash(fileSystem = refusing()).moveToTrash(
+                trash(fakeFileSystem.refusingMoves()).moveToTrash(
                     VAULT,
                     path("Arepas.md")
                 )
@@ -89,32 +87,13 @@ class VaultFolderTrashTest {
         )
     }
 
-    private fun path(value: String): RelativePath = RelativePath(value)
-
-    private fun refusing(): FileSystem = object : ForwardingFileSystem(fakeFileSystem) {
-        override fun atomicMove(source: Path, target: Path) = throw IOException(DENIED)
-    }
-
-    private fun runTrashTest(block: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) { block() }
-
     private fun trash(fileSystem: FileSystem = fakeFileSystem): VaultFolderTrash = VaultFolderTrash(
         fileSystem,
         FakeAppDispatchers(testDispatcher)
     )
 
-    private fun vaultPath(path: String): Path = VAULT.toPath() / path
-
-    private fun writeNote(path: String) {
-        val file = vaultPath(path)
-        file.parent?.let { fakeFileSystem.createDirectories(it) }
-        fakeFileSystem.write(file) { writeUtf8(CONTENT) }
-    }
-
     companion object {
         private const val CONTENT = "# Note\n"
-        private const val DENIED = "Read-only file system"
         private const val VAULT = "/home/ana/Notes"
     }
 }

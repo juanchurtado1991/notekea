@@ -1,9 +1,8 @@
 package app.notekea.tree.data
 
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
-import app.notekea.core.notes.data.isDatabaseFailure
+import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.data.guarded
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.NoteMetadata
@@ -28,12 +27,11 @@ class SqlDelightNoteMetadataCache(
     private val logger = Logger.withTag(LOG_TAG)
     private val queries = database.noteCacheQueries
     private val codec = CachedPropertyCodec()
-    private val momentFormat = MomentFormat()
 
     override suspend fun read(vaultPath: String): List<NoteEntry> = withContext(
         dispatchers.io
     ) {
-        guarded(emptyList(), READ_FAILED) {
+        guarded(logger, READ_FAILED, emptyList()) {
             // One transaction: the six reads share a connection and see the same snapshot.
             queries.transactionWithResult { readNotes(vaultPath) }
         }
@@ -96,7 +94,7 @@ class SqlDelightNoteMetadataCache(
         upserted: List<NoteEntry>,
         removed: List<RelativePath>
     ) = withContext(dispatchers.io) {
-        guarded(Unit, UPDATE_FAILED) {
+        guarded(logger, UPDATE_FAILED, Unit) {
             database.transaction {
                 removed.forEach { delete(vaultPath, it.value) }
                 upserted.forEach { upsert(vaultPath, it) }
@@ -111,14 +109,6 @@ class SqlDelightNoteMetadataCache(
         queries.deleteTextTags(vaultPath, path)
         queries.deleteProperties(vaultPath, path)
         queries.deleteTasks(vaultPath, path)
-    }
-
-    private fun <T> guarded(fallback: T, failureMessage: String, block: () -> T): T = try {
-        block()
-    } catch (exception: Exception) {
-        if (!isDatabaseFailure(exception)) throw exception
-        logger.w(exception) { failureMessage }
-        fallback
     }
 
     private fun upsert(vaultPath: String, entry: NoteEntry) {
@@ -180,9 +170,7 @@ class SqlDelightNoteMetadataCache(
                 task.text,
                 task.isDone,
                 task.heading,
-                task.date?.let {
-                    momentFormat.format(LocalMoment(it), MomentFormat.ISO_DATE)
-                }
+                task.date?.iso
             )
         }
     }
@@ -193,7 +181,7 @@ class SqlDelightNoteMetadataCache(
         row.text,
         row.is_done,
         row.heading,
-        row.date?.let { momentFormat.parseDate(it, MomentFormat.ISO_DATE) }
+        row.date?.let { CalendarDate.ofExactIso(it) }
     )
 
     companion object {

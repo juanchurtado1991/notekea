@@ -2,6 +2,7 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.effectsOf
@@ -13,9 +14,9 @@ import app.notekea.tree.presentation.model.RenameDraft
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -23,7 +24,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     @Test
-    fun `the vault opens with its folders as they were left`() = runTreeTest {
+    fun `the vault opens with its folders as they were left`() = runTest(testDispatcher) {
         preferences.stored = TreePreferences(
             setOf(path(PROJECTS)),
             TreeSort.MODIFIED
@@ -38,14 +39,14 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
 
         assertEquals(
             false to TreeSort.MODIFIED,
-            state.isLoading to state.sort
+            state.isLoading to state.preferences.sort
         )
 
         assertEquals(emptyList(), preferences.saved)
     }
 
     @Test
-    fun `opening a folder is remembered`() = runTreeTest {
+    fun `opening a folder is remembered`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(PROJECTS)))
@@ -66,7 +67,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a vault that cannot be read shows the error until a retry succeeds`() = runTreeTest {
+    fun `a vault that cannot be read shows the error until a retry succeeds`() = runTest(testDispatcher) {
         scanner.failure = NotesError.PermissionDenied(VAULT)
         val viewModel = startedViewModel()
         val failed = viewModel.state.value
@@ -87,7 +88,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a new note goes to the selected folder and opens for renaming`() = runTreeTest {
+    fun `a new note goes to the selected folder and opens for renaming`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(ROADMAP)))
 
@@ -103,7 +104,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `bookmarks are toggled and reordered, kept for the vault, and come back with it`() = runTreeTest {
+    fun `bookmarks are toggled and reordered, kept for the vault, and come back with it`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         listOf(WELCOME, PROJECTS, ROADMAP, WELCOME, WELCOME).forEach {
@@ -128,7 +129,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `clearing the selection sends a new folder to the vault root`() = runTreeTest {
+    fun `clearing the selection sends a new folder to the vault root`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(ROADMAP)))
         viewModel.onIntent(VaultTreeIntent.OnSelectionClear)
@@ -138,7 +139,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `choosing a sort reorders the notes and is remembered`() = runTreeTest {
+    fun `choosing a sort reorders the notes and is remembered`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         viewModel.onIntent(VaultTreeIntent.OnSortChange(TreeSort.MODIFIED))
@@ -149,12 +150,12 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
 
         assertEquals(
             TreeSort.MODIFIED to listOf(modified),
-            viewModel.state.value.sort to preferences.saved
+            viewModel.state.value.preferences.sort to preferences.saved
         )
     }
 
     @Test
-    fun `the sidebar can be hidden and resized within bounds, and both are remembered`() = runTreeTest {
+    fun `the sidebar can be hidden and resized within bounds, and both are remembered`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
@@ -173,7 +174,38 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `keyboard moves select rows in order`() = runTreeTest {
+    fun `the sidebar asked to show opens when hidden and stays when open`() = runTest(testDispatcher) {
+        val viewModel = startedViewModel()
+        viewModel.onIntent(VaultTreeIntent.OnSidebarShow)
+        val whenOpen = viewModel.state.value.preferences.isSidebarCollapsed
+        viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
+        viewModel.onIntent(VaultTreeIntent.OnSidebarShow)
+
+        assertEquals(false to false, whenOpen to viewModel.state.value.preferences.isSidebarCollapsed)
+    }
+
+    @Test
+    fun `preferences are saved in order, so a slow save never lands over a newer one`() = runTest(testDispatcher) {
+        val viewModel = startedViewModel()
+        preferences.gate.close()
+
+        listOf(300, 310, 320).forEach {
+            viewModel.onIntent(VaultTreeIntent.OnSidebarResize(it))
+            runCurrent()
+        }
+
+        preferences.gate.open()
+        advanceUntilIdle()
+
+        // The one being written, then only the last: the one between was already old.
+        assertEquals(
+            listOf(300, 320),
+            preferences.saved.map { it.sidebarWidthDp }
+        )
+    }
+
+    @Test
+    fun `keyboard moves select rows in order`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnSelectNext)
         viewModel.onIntent(VaultTreeIntent.OnExpandSelected)
@@ -183,7 +215,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `an unexpected failure ends loading with the generic error`() = runTreeTest {
+    fun `an unexpected failure ends loading with the generic error`() = runTest(testDispatcher) {
         preferences.failure = IllegalStateException(BUG)
 
         val state = startedViewModel().state.value
@@ -195,36 +227,37 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a click, Mod+click or Enter opens a note, file or folder in a tab, arrows only select`() = runTreeTest {
-        scanner.addAttachment(file(PLATE))
-        scanner.addNote(file(WELCOME))
-        val viewModel = startedViewModel()
-        val effects = effectsOf(viewModel)
+    fun `a click, Mod+click or Enter opens a note, file or folder in a tab, arrows only select`() =
+        runTest(testDispatcher) {
+            scanner.addAttachment(file(PLATE))
+            scanner.addNote(file(WELCOME))
+            val viewModel = startedViewModel()
+            val effects = effectsOf(viewModel)
 
-        viewModel.onIntent(VaultTreeIntent.OnRowClick(path(PLATE)))
-        viewModel.onIntent(VaultTreeIntent.OnRowClick(path("attachments")))
+            viewModel.onIntent(VaultTreeIntent.OnRowClick(path(PLATE)))
+            viewModel.onIntent(VaultTreeIntent.OnRowClick(path("attachments")))
 
-        viewModel.onIntent(
-            VaultTreeIntent.OnRowClick(path(WELCOME), true)
-        )
+            viewModel.onIntent(
+                VaultTreeIntent.OnRowClick(path(WELCOME), true)
+            )
 
-        viewModel.onIntent(VaultTreeIntent.OnSelectPrevious)
-        viewModel.onIntent(VaultTreeIntent.OnOpenSelected)
-        advanceUntilIdle()
+            viewModel.onIntent(VaultTreeIntent.OnSelectPrevious)
+            viewModel.onIntent(VaultTreeIntent.OnOpenSelected)
+            advanceUntilIdle()
 
-        assertEquals(
-            listOf<VaultTreeEffect>(
-                VaultTreeEffect.OpenEntry(path(PLATE)),
-                VaultTreeEffect.OpenEntry(path("attachments")),
-                VaultTreeEffect.OpenEntry(path(WELCOME), true),
-                VaultTreeEffect.OpenEntry(viewModel.state.value.selectedPath!!)
-            ),
-            effects.toList()
-        )
-    }
+            assertEquals(
+                listOf<VaultTreeEffect>(
+                    VaultTreeEffect.OpenEntry(path(PLATE)),
+                    VaultTreeEffect.OpenEntry(path("attachments")),
+                    VaultTreeEffect.OpenEntry(path(WELCOME), true),
+                    VaultTreeEffect.OpenEntry(viewModel.state.value.selectedPath!!)
+                ),
+                effects.toList()
+            )
+        }
 
     @Test
-    fun `expand all opens every folder and collapse all closes them, both remembered`() = runTreeTest {
+    fun `expand all opens every folder and collapse all closes them, both remembered`() = runTest(testDispatcher) {
         listOf("Projects/Garden/Tomato plan.md", "Recipes/Arepas.md").forEach {
             scanner.addNote(file(it))
         }
@@ -234,7 +267,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnExpandAll)
         advanceUntilIdle()
 
-        val expanded = viewModel.state.value.expandedFolders to preferences
+        val expanded = viewModel.state.value.preferences.expandedFolders to preferences
             .saved
             .lastOrNull()
             ?.expandedFolders
@@ -247,7 +280,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         assertEquals(
             (all to all) to (emptySet<RelativePath>() to emptySet<RelativePath>()),
             expanded to (
-                viewModel.state.value.expandedFolders to preferences
+                viewModel.state.value.preferences.expandedFolders to preferences
                     .saved
                     .lastOrNull()
                     ?.expandedFolders

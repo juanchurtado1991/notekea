@@ -8,24 +8,33 @@ sealed interface TreeRow {
     val depth: Int
     val path: RelativePath
 
+    /** The name it is shown and sorted by: a note's without its extension. */
+    val shownName: String
+
     data class Folder(
         override val path: RelativePath,
         override val depth: Int,
         /** The notes and other files inside, counting subfolders. */
         val fileCount: Int,
         val isExpanded: Boolean
-    ) : TreeRow
+    ) : TreeRow {
+        override val shownName: String get() = path.name
+    }
 
     data class Note(
         override val path: RelativePath,
         override val depth: Int,
         val modifiedAt: Instant?
-    ) : TreeRow
+    ) : TreeRow {
+        override val shownName: String get() = path.nameWithoutExtension
+    }
 
     /** A file that is not a note (an image, a PDF…), shown with its extension. */
     data class File(
         override val path: RelativePath,
         override val depth: Int,
         val modifiedAt: Instant?
-    ) : TreeRow
+    ) : TreeRow {
+        override val shownName: String get() = path.name
+    }
 }

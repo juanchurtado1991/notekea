@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
-import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
@@ -33,10 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun DeleteEntryDialog(
     path: RelativePath,
     tree: VaultTree,
-    buttonOrder: DialogButtonOrder,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    isStacked: Boolean = false
+    onDismiss: () -> Unit
 ) {
     val isFolder = path in tree.folders
     val isFile = path in tree.attachments
@@ -72,11 +69,9 @@ internal fun DeleteEntryDialog(
         message,
         stringResource(confirmResource),
         stringResource(Res.string.tree_cancel),
-        buttonOrder,
         onConfirm,
         onDismiss,
-        isDestructive = true,
-        isStacked = isStacked
+        isDestructive = true
     )
 }
 
@@ -84,21 +79,17 @@ internal fun DeleteEntryDialog(
 @Composable
 internal fun DeleteEntriesDialog(
     count: Int,
-    buttonOrder: DialogButtonOrder,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    isStacked: Boolean = false
+    onDismiss: () -> Unit
 ) {
     NotekeaConfirmDialog(
         pluralStringResource(Res.plurals.tree_delete_many_title, count, count),
         stringResource(Res.string.tree_delete_many_message),
         pluralStringResource(Res.plurals.tree_delete_many, count, count),
         stringResource(Res.string.tree_cancel),
-        buttonOrder,
         onConfirm,
         onDismiss,
-        isDestructive = true,
-        isStacked = isStacked
+        isDestructive = true
     )
 }
 
@@ -109,7 +100,6 @@ private fun DeleteEntryDialogPreview() {
         DeleteEntryDialog(
             RelativePath("Projects"),
             TreePreviewData.tree,
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
             {},
             {}
         )
@@ -122,7 +112,6 @@ private fun DeleteEntriesDialogPreview() {
     NotekeaPreviewThemes {
         DeleteEntriesDialog(
             3,
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
             {},
             {}
         )

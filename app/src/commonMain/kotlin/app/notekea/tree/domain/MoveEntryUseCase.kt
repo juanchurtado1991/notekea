@@ -17,14 +17,13 @@ class MoveEntryUseCase(private val noteFileOperations: NoteFileOperations) {
         folder: RelativePath
     ): Outcome<RelativePath, NotesError> {
         val target = folder.child(path.name)
-        val isInside = folder == path || (!folder.isRoot && folder.isWithin(path))
 
         return when {
             folder == path.folder -> {
                 Outcome.Success(path)
             }
 
-            isInside -> {
+            TreeDrop.isIntoItself(path, folder) -> {
                 Outcome.Failure(NotesError.InvalidName)
             }
 

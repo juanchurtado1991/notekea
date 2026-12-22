@@ -7,6 +7,7 @@ import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.tree.presentation.model.TreePreviewData
@@ -31,13 +32,8 @@ class TreeTemplateMenuTest {
                     ) {}
                 }
             }.use { scene ->
-                var frame = 0L
-
-                val settle = {
-                    repeat(SETTLE_FRAMES) {
-                        scene.render((frame++) * FRAME_NANOS)
-                    }
-                }
+                val clock = SceneClock(10)
+                val settle = { clock.settle(scene) }
 
                 settle()
 
@@ -94,9 +90,7 @@ class TreeTemplateMenuTest {
     }
 
     companion object {
-        private const val FRAME_NANOS = 16_000_000L
         private const val HEIGHT = 420
-        private const val SETTLE_FRAMES = 10
         private const val WIDTH = 1000
         private val MENU_ITEM = Offset(260f, 121f)
         private val ROW = Offset(150f, 75f)

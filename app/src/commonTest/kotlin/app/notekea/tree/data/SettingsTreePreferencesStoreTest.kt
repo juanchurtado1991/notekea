@@ -1,7 +1,7 @@
 package app.notekea.tree.data
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeSort
 import com.russhwolf.settings.MapSettings
@@ -124,8 +124,6 @@ class SettingsTreePreferencesStoreTest {
             }
         )
     }
-
-    private fun path(value: String): RelativePath = RelativePath(value)
 
     companion object {
         private const val NOTES = "/home/ana/Notes"

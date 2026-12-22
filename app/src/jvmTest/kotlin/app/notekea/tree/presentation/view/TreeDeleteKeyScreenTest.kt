@@ -11,6 +11,7 @@ import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.Shortcut
 import app.notekea.core.platform.domain.ShortcutKey
 import app.notekea.core.platform.domain.ShortcutModifier
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -25,7 +26,7 @@ import kotlin.test.assertEquals
  */
 @OptIn(InternalComposeUiApi::class)
 class TreeDeleteKeyScreenTest {
-    private var frame = 0L
+    private val clock = SceneClock(5)
 
     @Test
     fun `on macOS backspace alone asks to delete the selected note, as cmd+backspace does`() {
@@ -52,31 +53,22 @@ class TreeDeleteKeyScreenTest {
                     )
                 }
             }.use { scene ->
-                settle(scene)
+                clock.settle(scene)
 
                 scene.sendKeyEvent(
                     KeyEvent(Key.Backspace, KeyEventType.KeyDown)
                 )
 
-                settle(scene)
+                clock.settle(scene)
             }
         }
 
-        val request = VaultTreeIntent.OnDeleteRequest(isWithChosen = true)
+        val request = VaultTreeIntent.OnDeleteRequest()
         assertEquals(listOf<VaultTreeIntent>(request), intents)
     }
 
-    private fun settle(scene: ImageComposeScene) {
-        repeat(SETTLE_FRAMES) {
-            frame += FRAME_NANOS
-            scene.render(frame)
-        }
-    }
-
     companion object {
-        private const val FRAME_NANOS = 16_000_000L
         private const val HEIGHT = 480
-        private const val SETTLE_FRAMES = 5
         private const val WIDTH = 320
     }
 }

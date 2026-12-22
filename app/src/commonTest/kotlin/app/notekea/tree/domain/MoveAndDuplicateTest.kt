@@ -98,4 +98,18 @@ class MoveAndDuplicateTest {
             listOf<Any?>(copy, contents.texts[path])
         )
     }
+
+    // The redundancy review of 2026-12-21: a copy the disk refused stayed in the vault as an empty note.
+    @Test
+    fun `a copy that cannot be written leaves no empty note`() = runTest {
+        contents.texts[note] = "# Welcome"
+        contents.refused += RelativePath("Welcome copy.md")
+
+        val copy = DuplicateNoteUseCase(operations, contents)(VAULT, note, "copy")
+
+        assertEquals(
+            listOf<Any>(Outcome.Failure(NotesError.OperationFailed("Welcome copy.md")), emptySet<RelativePath>()),
+            listOf(copy, operations.existing)
+        )
+    }
 }

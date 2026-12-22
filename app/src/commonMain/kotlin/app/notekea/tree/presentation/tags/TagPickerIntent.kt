@@ -15,9 +15,8 @@ sealed interface TagPickerIntent {
 
     data class OnRowClick(val index: Int) : TagPickerIntent
 
-    data object OnSelectNext : TagPickerIntent
-
-    data object OnSelectPrevious : TagPickerIntent
+    /** Up or Down in the palette: the selection moves by [step], wrapping around. */
+    data class OnSelectionMove(val step: Int) : TagPickerIntent
 
     /** The vault's tags, most used first, sent whenever the tree changes. */
     data class OnTagsChange(val tags: List<String>) :

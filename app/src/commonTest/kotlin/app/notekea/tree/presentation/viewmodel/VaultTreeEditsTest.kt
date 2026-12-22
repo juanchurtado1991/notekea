@@ -2,6 +2,7 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.presentation.effectsOf
@@ -16,6 +17,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -24,7 +26,7 @@ import kotlin.test.assertTrue
 class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     @Test
     fun `new note from template asks for a template for the selected folder, then makes the note to name`() =
-        runTreeTest {
+        runTest(testDispatcher) {
             contents.texts[path(MEETING_TEMPLATE)] = "# {{title}}\n{{date}}\n"
             val viewModel = startedViewModel()
             val effects = mutableListOf<VaultTreeEffect>()
@@ -59,7 +61,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
     @Test
     fun `a note from a template keeps its first name when the rename is cancelled, and is filled with it`() =
-        runTreeTest {
+        runTest(testDispatcher) {
             contents.texts[path(MEETING_TEMPLATE)] = "# {{title}}\n"
             val viewModel = startedViewModel()
 
@@ -77,7 +79,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
     // The code review of 2026-11-13: a tree read a moment before a rename put the old name back in the tree.
     @Test
-    fun `a tree read before a rename does not bring the old name back`() = runTreeTest {
+    fun `a tree read before a rename does not bring the old name back`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Start here"))
@@ -97,7 +99,100 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `confirming a rename twice at once moves the entry once`() = runTreeTest {
+    fun `a tree read before a rename from the editor's title does not bring the old name back`() =
+        runTest(testDispatcher) {
+            val viewModel = startedViewModel()
+
+            viewModel.onIntent(
+                VaultTreeIntent.OnEntryRenamed(path(WELCOME), path("Start here.md"), null)
+            )
+
+            // The scan still lists the old name: it began before the rename reached the disk.
+            watcher.emit(VaultChange.Overflow)
+            advanceUntilIdle()
+
+            val names = viewModel.state.value.tree.notes.keys
+
+            assertEquals(
+                listOf(true, false),
+                listOf(path("Start here.md") in names, path(WELCOME) in names)
+            )
+        }
+
+    @Test
+    fun `a note renamed and named back before the next tree keeps its name`() = runTest(testDispatcher) {
+        val viewModel = startedViewModel()
+        val renamed = path("Start here.md")
+
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(WELCOME), renamed, null))
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(renamed, path(WELCOME), null))
+        watcher.emit(VaultChange.Overflow)
+        advanceUntilIdle()
+
+        val names = viewModel.state.value.tree.notes.keys
+
+        assertEquals(
+            listOf(true, false),
+            listOf(path(WELCOME) in names, renamed in names)
+        )
+    }
+
+    @Test
+    fun `a rename typed outside the tree leaves its selection and its field alone, a refusal is said`() =
+        runTest(testDispatcher) {
+            val viewModel = startedViewModel()
+            viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
+
+            viewModel.onIntent(VaultTreeIntent.OnRename(path(ROADMAP), "Plan"))
+            advanceUntilIdle()
+            viewModel.onIntent(VaultTreeIntent.OnRename(path("$PROJECTS/Plan.md"), "a/b"))
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+
+            assertEquals(
+                listOf(
+                    path(ROADMAP) to path("$PROJECTS/Plan.md"),
+                    path(WELCOME),
+                    RenameDraft(path(WELCOME), "Welcome"),
+                    NotesError.InvalidName
+                ),
+                listOf(
+                    operations.moves.single(),
+                    state.selectedPath,
+                    state.renaming,
+                    state.actionError
+                )
+            )
+        }
+
+    @Test
+    fun `a name typed for a note of a folder's grid shows in the sidebar, opened for it`() = runTest(testDispatcher) {
+        contents.texts[path(ROADMAP)] = ""
+
+        val shown = listOf(
+            VaultTreeIntent.OnRenameRequest(path(ROADMAP)),
+            VaultTreeIntent.OnDuplicate(path(ROADMAP), "copy")
+        ).map { intent ->
+            val viewModel = startedViewModel()
+            viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
+            viewModel.onIntent(intent)
+            advanceUntilIdle()
+
+            val state = viewModel.state.value
+
+            Triple(
+                state.preferences.isSidebarCollapsed,
+                state.renaming != null,
+                state.rows.any { it.path == state.renaming?.path }
+            )
+        }
+
+        assertEquals(List(2) { Triple(false, true, true) }, shown)
+    }
+
+    @Test
+    fun `confirming a rename twice at once moves the entry once`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Start here"))
@@ -118,7 +213,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a second rename goes on while the links of the first are still being updated`() = runTreeTest {
+    fun `a second rename goes on while the links of the first are still being updated`() = runTest(testDispatcher) {
         contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
         val viewModel = startedViewModel()
         val slowDisk = CompletableDeferred<Unit>()
@@ -139,7 +234,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a note renamed while the links are updated still gets its link`() = runTreeTest {
+    fun `a note renamed while the links are updated still gets its link`() = runTest(testDispatcher) {
         operations.onMove = { from, to ->
             contents
                 .texts
@@ -166,7 +261,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a rename says which notes its link update rewrote`() = runTreeTest {
+    fun `a rename says which notes its link update rewrote`() = runTest(testDispatcher) {
         contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
         val viewModel = startedViewModel()
         val effects = effectsOf(viewModel)
@@ -186,7 +281,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `renaming a linked note updates the notes that link to it and says so`() = runTreeTest {
+    fun `renaming a linked note updates the notes that link to it and says so`() = runTest(testDispatcher) {
         contents.texts[path("Start here.md")] = ""
         contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
         val viewModel = startedViewModel()
@@ -206,7 +301,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a shown links notice never blocks the next rename, its links or its notice`() = runTreeTest {
+    fun `a shown links notice never blocks the next rename, its links or its notice`() = runTest(testDispatcher) {
         contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
         val viewModel = startedViewModel()
 
@@ -231,7 +326,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `renaming a note nothing links to changes no other note and says nothing`() = runTreeTest {
+    fun `renaming a note nothing links to changes no other note and says nothing`() = runTest(testDispatcher) {
         contents.texts[path(ROADMAP)] = "No links here."
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
@@ -247,7 +342,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a rename in the tree tells the editor where the note went`() = runTreeTest {
+    fun `a rename in the tree tells the editor where the note went`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         val effects = effectsOf(viewModel)
         viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
@@ -266,7 +361,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a rename from the editor selects the note at its new path and reports the links`() = runTreeTest {
+    fun `a rename from the editor selects the note at its new path and reports the links`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
 
@@ -295,7 +390,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a refused name stays in the field with its reason`() = runTreeTest {
+    fun `a refused name stays in the field with its reason`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("a/b"))
@@ -314,7 +409,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `deleting asks first, then trashes the entry and tells where it went`() = runTreeTest {
+    fun `deleting asks first, then trashes the entry and tells where it went`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnDeleteRequest())
@@ -336,7 +431,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
     // The code review of 2026-11-22: a second Enter trashed the entry again, and its failure was shown.
     @Test
-    fun `a delete confirmed twice trashes the entry once`() = runTreeTest {
+    fun `a delete confirmed twice trashes the entry once`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
@@ -350,7 +445,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a cancelled delete trashes nothing`() = runTreeTest {
+    fun `a cancelled delete trashes nothing`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
         viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(WELCOME)))
         viewModel.onIntent(VaultTreeIntent.OnDeleteCancel)
@@ -367,10 +462,10 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
     @Test
     fun `a note or folder created while the sidebar is hidden shows it, with the new name ready to type`() =
-        runTreeTest {
+        runTest(testDispatcher) {
             val viewModel = startedViewModel()
             viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
-            val hidden = viewModel.state.value.isSidebarCollapsed
+            val hidden = viewModel.state.value.preferences.isSidebarCollapsed
 
             viewModel.onIntent(
                 VaultTreeIntent.OnNewFolderClick("Untitled folder")
@@ -382,7 +477,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
                 Triple(true, false, path("Untitled folder")),
                 Triple(
                     hidden,
-                    viewModel.state.value.isSidebarCollapsed,
+                    viewModel.state.value.preferences.isSidebarCollapsed,
                     viewModel.state.value.renaming
                         ?.path
                 )
@@ -390,32 +485,33 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         }
 
     @Test
-    fun `a file opens with its app, a failure is shown, and a deletion is told to the tabs`() = runTreeTest {
-        scanner.addAttachment(file(PLATE))
-        scanner.addAttachment(file(MENU))
-        val viewModel = startedViewModel()
-        val effects = effectsOf(viewModel)
+    fun `a file opens with its app, a failure is shown, and a deletion is told to the tabs`() =
+        runTest(testDispatcher) {
+            scanner.addAttachment(file(PLATE))
+            scanner.addAttachment(file(MENU))
+            val viewModel = startedViewModel()
+            val effects = effectsOf(viewModel)
 
-        viewModel.onIntent(VaultTreeIntent.OnFileOpen(path(MENU)))
-        advanceUntilIdle()
-        opener.failure = NotesError.OpenFailed(PLATE)
-        viewModel.onIntent(VaultTreeIntent.OnFileOpen(path(PLATE)))
-        viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(MENU)))
-        viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
-        advanceUntilIdle()
-        runCurrent()
+            viewModel.onIntent(VaultTreeIntent.OnFileOpen(path(MENU)))
+            advanceUntilIdle()
+            opener.failure = NotesError.OpenFailed(PLATE)
+            viewModel.onIntent(VaultTreeIntent.OnFileOpen(path(PLATE)))
+            viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(MENU)))
+            viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
+            advanceUntilIdle()
+            runCurrent()
 
-        assertEquals(
-            Triple(
-                listOf(path(MENU)),
-                NotesError.OpenFailed(PLATE),
-                listOf<VaultTreeEffect>(VaultTreeEffect.EntryDeleted(path(MENU)))
-            ),
-            Triple(
-                opener.opened.toList(),
-                viewModel.state.value.actionError,
-                effects.toList()
+            assertEquals(
+                Triple(
+                    listOf(path(MENU)),
+                    NotesError.OpenFailed(PLATE),
+                    listOf<VaultTreeEffect>(VaultTreeEffect.EntryDeleted(path(MENU)))
+                ),
+                Triple(
+                    opener.opened.toList(),
+                    viewModel.state.value.actionError,
+                    effects.toList()
+                )
             )
-        )
-    }
+        }
 }

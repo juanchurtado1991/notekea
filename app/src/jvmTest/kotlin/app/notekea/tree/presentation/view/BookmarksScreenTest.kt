@@ -11,9 +11,11 @@ import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.clickDescription
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.presentation.drag
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.view.EditorContent
@@ -128,44 +130,10 @@ class BookmarksScreenTest {
         }
     }
 
-    private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(PointerEventType.Move, position)
-        scene.sendPointerEvent(PointerEventType.Press, position)
-        scene.sendPointerEvent(PointerEventType.Release, position)
-        clock.settle(scene)
-    }
+    private fun click(scene: ImageComposeScene, position: Offset) = scene.click(position) { clock.settle(scene) }
 
-    private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
-        val pressed = PointerButtons(true)
-
-        scene.sendPointerEvent(PointerEventType.Move, from)
-
-        scene.sendPointerEvent(
-            PointerEventType.Press,
-            from,
-            buttons = pressed
-        )
-
-        (1..DRAG_STEPS).forEach { step ->
-            val position = from + (to - from) * (step.toFloat() / DRAG_STEPS)
-
-            scene.sendPointerEvent(
-                PointerEventType.Move,
-                position,
-                buttons = pressed
-            )
-
-            clock.settle(scene)
-        }
-
-        scene.sendPointerEvent(
-            PointerEventType.Release,
-            to,
-            buttons = PointerButtons()
-        )
-
-        clock.settle(scene)
-    }
+    private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) =
+        scene.drag(from, to, DRAG_STEPS) { clock.settle(scene) }
 
     companion object {
         private const val BODY = "Plant in March.\n"

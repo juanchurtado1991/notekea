@@ -1,5 +1,6 @@
 package app.notekea.tree.presentation.view
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.platform.domain.stacksAlertButtons
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaSplitPane
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaTitleBarBand
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -24,7 +24,6 @@ import app.notekea.core.presentation.designsystem.theme.sidebarSurface
 import app.notekea.core.presentation.platform.LocalTitleBarSpace
 import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.presentation.VaultSidebar
-import app.notekea.tree.presentation.filepreview.NoteDetailsPanel
 import app.notekea.tree.presentation.filepreview.PreviewNoteContent
 import app.notekea.tree.presentation.model.TreeNotice
 import app.notekea.tree.presentation.model.TreePreviewData
@@ -59,7 +58,7 @@ fun VaultTreeContent(
             val isOverlay = maxWidth < TreePreferences.SIDEBAR_OVERLAY_BELOW_DP.dp
 
             val titleBar = LocalTitleBarSpace.current
-            val isTreeShown = !state.isSidebarCollapsed && !isOverlay
+            val isTreeShown = !state.preferences.isSidebarCollapsed && !isOverlay
             val railWidth = NotekeaDimensions.ToolRailWidth
 
             Row {
@@ -78,11 +77,11 @@ fun VaultTreeContent(
                 }
 
                 NotekeaSplitPane(
-                    state.sidebarWidthDp.dp,
+                    state.preferences.sidebarWidthDp.dp,
                     {
                         onIntent(VaultTreeIntent.OnSidebarResize(it.value.roundToInt()))
                     },
-                    !state.isSidebarCollapsed,
+                    !state.preferences.isSidebarCollapsed,
                     TreePreferences.MIN_SIDEBAR_WIDTH_DP.dp,
                     TreePreferences.MAX_SIDEBAR_WIDTH_DP.dp,
                     {
@@ -97,7 +96,10 @@ fun VaultTreeContent(
                             LocalTitleBarSpace provides titleBar?.withLeading(
                                 if (isTreeShown) 0.dp else titleBar.leading - railWidth
                             )
-                        ) { NoteDetailsPanel(state, content) }
+                        ) {
+                            // Blank while the vault loads.
+                            Box(Modifier.fillMaxSize()) { if (!state.isLoading) content() }
+                        }
                     },
                     isOverlay = isOverlay
                 )
@@ -111,7 +113,6 @@ fun VaultTreeContent(
 @Composable
 private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit) {
     val asked = state.pendingDelete
-    val conventions = state.platformConventions
     val confirm = { onIntent(VaultTreeIntent.OnDeleteConfirm) }
     val dismiss = { onIntent(VaultTreeIntent.OnDeleteCancel) }
 
@@ -122,20 +123,16 @@ private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> 
             DeleteEntryDialog(
                 asked.single(),
                 state.tree,
-                conventions.dialogButtonOrder,
                 confirm,
-                dismiss,
-                conventions.stacksAlertButtons
+                dismiss
             )
         }
 
         else -> {
             DeleteEntriesDialog(
                 asked.size,
-                conventions.dialogButtonOrder,
                 confirm,
-                dismiss,
-                conventions.stacksAlertButtons
+                dismiss
             )
         }
     }
@@ -188,7 +185,7 @@ private fun VaultTreeContentEmptyPreview() {
 @Preview
 @Composable
 private fun VaultTreeContentSidebarHiddenPreview() {
-    VaultTreeContentPreviewFrame(TreePreviewData.state().copy(isSidebarCollapsed = true))
+    VaultTreeContentPreviewFrame(TreePreviewData.sidebarHiddenState())
 }
 
 @Preview
