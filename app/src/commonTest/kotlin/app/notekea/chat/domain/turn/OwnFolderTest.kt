@@ -50,7 +50,7 @@ class OwnFolderTest {
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            "what does the note say?",
+            TurnTask("what does the note say?"),
             VAULT,
             listOf(entry(memory.value), entry(dune.value)),
             ActionContext("2026-12-07"),

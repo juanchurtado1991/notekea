@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.app
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -48,7 +49,7 @@ class CountToolTest {
             entry("Water.md", metadata = priced("10.1")),
             entry("Power.md", metadata = priced("20.2"))
         ),
-        "how many tasks have I completed?",
+        TurnTask("how many tasks have I completed?"),
         null
     )
 

@@ -130,7 +130,7 @@ class WebOfferQueryTest {
         }
 
         val steps = turn(
-            task,
+            TurnTask(task),
             VAULT,
             listOf(entry(arepas.value)),
             ActionContext("2026-12-14", notes = listOf("Recipes/Arepas")),

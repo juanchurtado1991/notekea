@@ -62,7 +62,7 @@ class FrameTurnTest {
     }
 
     private suspend fun run(frame: TaskFrame): List<AgentStep> = runTurn(frame = frame)(
-        "what is the total of the budget?",
+        TurnTask("what is the total of the budget?"),
         VAULT,
         listOf(entry(home.value), entry(work.value)),
         ActionContext(
@@ -185,7 +185,7 @@ class FrameTurnTest {
                 frameOf(FrameCount.EVERY, emptyList())
             }
         )(
-            "summarize all my budgets",
+            TurnTask("summarize all my budgets"),
             VAULT,
             listOf(entry(home.value), entry(work.value)),
             ActionContext(

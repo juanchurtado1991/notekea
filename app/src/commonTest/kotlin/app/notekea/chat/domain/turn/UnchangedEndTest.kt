@@ -52,7 +52,7 @@ class UnchangedEndTest {
         }
 
         val last = runTurn(
-            "lower the rating of Sapiens to 3",
+            TurnTask("lower the rating of Sapiens to 3"),
             VAULT,
             listOf(entry("Books/Sapiens.md")),
             ActionContext("2026-11-17", notes = listOf("Books/Sapiens")),

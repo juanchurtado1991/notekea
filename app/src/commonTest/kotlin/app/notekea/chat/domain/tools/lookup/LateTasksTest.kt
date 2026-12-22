@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -110,7 +111,7 @@ class LateTasksTest {
         val context = ToolContext(
             VAULT,
             emptyList(),
-            task,
+            TurnTask(task),
             null,
             today,
             reading = Asked("", emptySet(), time = time)

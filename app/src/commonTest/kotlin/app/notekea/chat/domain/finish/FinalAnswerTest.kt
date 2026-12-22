@@ -4,6 +4,7 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.foundOf
 import app.notekea.chat.domain.turn.foundRead
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -34,7 +35,7 @@ class FinalAnswerTest {
                 above to FoundOrigin.MADE_AGAIN
             ).map { (text, origin) ->
                 finalAnswer.written(
-                    "how much is the rent?",
+                    TurnTask("how much is the rent?"),
                     foundOf(text, origin = origin),
                     SUMMARY,
                     emptyList(),
@@ -57,7 +58,7 @@ class FinalAnswerTest {
         val search = Found(ToolResult("search \"dig\": no luck.", true), FoundOrigin.RESULT)
 
         val held = listOf(note, search).map { found ->
-            finalAnswer.written("what did the dig find?", listOf(found), SUMMARY, emptyList(), {}).held
+            finalAnswer.written(TurnTask("what did the dig find?"), listOf(found), SUMMARY, emptyList(), {}).held
         }
 
         assertEquals(
@@ -75,7 +76,7 @@ class FinalAnswerTest {
 
         val whole = listOf(true, false).map { isFromWeb ->
             val answer = finalAnswer.written(
-                "how are they made?",
+                TurnTask("how are they made?"),
                 foundOf("read Arepas:\nMix the flour."),
                 SUMMARY,
                 emptyList(),
@@ -107,7 +108,7 @@ class FinalAnswerTest {
             }
 
             val answer = finalAnswer.written(
-                "¿En qué Juegos Olímpicos debutó el triatlón?",
+                TurnTask("¿En qué Juegos Olímpicos debutó el triatlón?"),
                 foundOf("read Carrera/Mi primer triatlón:\nNadé 750 m en 16 minutos."),
                 SUMMARY,
                 emptyList(),
@@ -152,7 +153,7 @@ class FinalAnswerTest {
 
         val answers = listOf(none, unknown, invented).map {
             finalAnswer.written(
-                "does anyone keep a dog?",
+                TurnTask("does anyone keep a dog?"),
                 foundOf("read Neighbours/Ana:\nTwo cats."),
                 it,
                 emptyList(),
@@ -188,7 +189,7 @@ class FinalAnswerTest {
 
             val answers = listOf(backed, invented).map { summary ->
                 finalAnswer.written(
-                    "october's meetings, quick summary",
+                    TurnTask("october's meetings, quick summary"),
                     listOf(
                         foundRead("2026-10-21 Kickoff", "The launch."),
                         Found(
@@ -221,7 +222,7 @@ class FinalAnswerTest {
         }
 
         val answer = finalAnswer.written(
-            "october's meetings, quick summary",
+            TurnTask("october's meetings, quick summary"),
             listOf(
                 foundRead("Kickoff", "The launch."),
                 foundRead("Vendor call", "Quartz.")
@@ -253,7 +254,7 @@ class FinalAnswerTest {
 
             val answers = listOf(true, false).map { isOfEach ->
                 finalAnswer.written(
-                    "october's meetings, quick summary",
+                    TurnTask("october's meetings, quick summary"),
                     listOf(
                         foundRead("2026-10-21 Kickoff", "The launch."),
                         foundRead("Vendor call", "Quartz.")
@@ -279,7 +280,7 @@ class FinalAnswerTest {
         engine.reply = { "{\"holds\": \"all\"}" }
 
         finalAnswer.written(
-            "move the lease to Archive",
+            TurnTask("move the lease to Archive"),
             foundOf("read Lease:\nThe rent is 950 euros."),
             "There is no Archive folder, so the lease cannot be moved.",
             emptyList(),
@@ -304,7 +305,7 @@ class FinalAnswerTest {
 
         val answers = listOf("Dune, by Frank Herbert, rated 5.", "").map { summary ->
             finalAnswer.written(
-                "summarize my book notes",
+                TurnTask("summarize my book notes"),
                 foundOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
                 summary,
                 emptyList(),
@@ -330,7 +331,7 @@ class FinalAnswerTest {
             }
 
             finalAnswer.written(
-                "when do I plant the tomatoes?",
+                TurnTask("when do I plant the tomatoes?"),
                 foundOf("read Garden plan:\nTomatoes: bed 2"),
                 SUMMARY,
                 emptyList(),
@@ -359,7 +360,7 @@ class FinalAnswerTest {
             }
 
             finalAnswer.written(
-                "when is the best time to visit Sintra?",
+                TurnTask("when is the best time to visit Sintra?"),
                 foundOf("read Trip to Lisbon:\nFrom 2027-04-03 to 2027-04-09. A day in Sintra."),
                 "The best time is 2027-04-03, as Trip to Lisbon says.",
                 emptyList(),

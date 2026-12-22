@@ -3,6 +3,7 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatStep
@@ -64,6 +65,10 @@ internal class ChatAsking(
                 askAfter(from, from.taskAnswered(intent.text), intent.text)
             }
 
+            is ChatIntent.OnWebSearch -> {
+                askAfter(from, from.task.searched(), intent.request)
+            }
+
             is ChatIntent.OnWebSave -> {
                 host.update(from.id) { it.copy(isSaveOffered = false) }
                 askAfter(from, from.taskAnswered(intent.request), intent.request)
@@ -83,7 +88,7 @@ internal class ChatAsking(
                 val request = from.offered ?: return
                 // Left in the field for the person to finish its "…".
                 if (UNFINISHED in request) return host.reduce { it.copy(question = request) }
-                askAfter(from, request)
+                askAfter(from, TurnTask(request))
             }
         }
     }
@@ -131,7 +136,7 @@ internal class ChatAsking(
             scope,
             current.nameOf(scope),
             host.activeNote.takeIf { scope != ChatScope.VAULT },
-            attached?.requestOf(reply) ?: reply
+            TurnTask(reply, attached?.text)
         )
     }
 
@@ -139,7 +144,7 @@ internal class ChatAsking(
      * [task] asked of the note or folder [from] was asked of, though another note is open now; a turn of an earlier
      * session no longer knows its note, and is asked of the whole vault. [message] is what it shows.
      */
-    fun askAfter(from: ChatEntry, task: String, message: String = task) {
+    fun askAfter(from: ChatEntry, task: TurnTask, message: String = task.text) {
         val isPlaceKnown = from.scope == ChatScope.VAULT || from.place != null
 
         ask(
@@ -157,7 +162,7 @@ internal class ChatAsking(
         scope: ChatScope,
         scopeName: String?,
         place: RelativePath?,
-        task: String = message
+        task: TurnTask = TurnTask(message)
     ) {
         val id = newId()
 

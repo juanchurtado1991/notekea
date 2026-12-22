@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.RelativePath
 
 // "A meeting note for my call with Marta, use the template" is made from the template, not written from it and
@@ -26,7 +25,7 @@ internal object TemplateNote {
             ?: proposedOf(step, context)
             ?: return step
 
-        val isFromOthers = PastedText.of(request = context.task) != null ||
+        val isFromOthers = context.task.given != null ||
             step.notes.any {
                 it != template && isNamed(it, template, context)
             }
@@ -80,7 +79,7 @@ internal object TemplateNote {
         }
 
         return (folders + parts.last()).any {
-            ChangeMisuse.isWritten(it, context.task)
+            ChangeMisuse.isWritten(it, context.task.words)
         }
     }
 
@@ -97,7 +96,7 @@ internal object TemplateNote {
         val day = context
             .work
             .days
-            .filterKeys { ChangeMisuse.isWritten(it, context.task) }
+            .filterKeys { ChangeMisuse.isWritten(it, context.task.words) }
             .values
             .distinct()
             .singleOrNull()

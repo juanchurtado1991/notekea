@@ -89,7 +89,7 @@ class RunTurnUseCase(
     )
 
     operator fun invoke(
-        task: String,
+        task: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         context: ActionContext,

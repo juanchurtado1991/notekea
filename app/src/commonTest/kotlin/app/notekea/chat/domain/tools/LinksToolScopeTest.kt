@@ -4,6 +4,7 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.reading.LinksTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -42,7 +43,7 @@ class LinksToolScopeTest {
         val context = ToolContext(
             VAULT,
             notes,
-            "which links are broken?",
+            TurnTask("which links are broken?"),
             null,
             scope = setOf(soup)
         )

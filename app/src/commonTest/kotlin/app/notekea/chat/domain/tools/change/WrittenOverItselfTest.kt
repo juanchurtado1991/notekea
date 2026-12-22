@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -20,7 +21,7 @@ class WrittenOverItselfTest {
             val context = ToolContext(
                 VAULT,
                 listOf(entry("Recipes/Café con leche.md")),
-                "the cafe con leche note is like one line, can u make it a proper recipe, in Drinks",
+                TurnTask("the cafe con leche note is like one line, can u make it a proper recipe, in Drinks"),
                 null
             )
 
@@ -59,7 +60,7 @@ class WrittenOverItselfTest {
                     entry("Books/Dune.md"),
                     entry("Travel/Packing.md")
                 ),
-                task,
+                TurnTask(task),
                 null,
                 newNotes = "Travel"
             )
@@ -89,7 +90,7 @@ class WrittenOverItselfTest {
         val context = ToolContext(
             VAULT,
             listOf(entry("Projects/Garden plan.md")),
-            "actually add it to my garden plan instead",
+            TurnTask("actually add it to my garden plan instead"),
             null
         )
 
@@ -119,7 +120,7 @@ class WrittenOverItselfTest {
                 val context = ToolContext(
                     VAULT,
                     listOf(entry("Recipes/Café con leche.md")),
-                    "make the café con leche note a proper recipe",
+                    TurnTask("make the café con leche note a proper recipe"),
                     null
                 )
 

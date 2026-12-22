@@ -98,7 +98,7 @@ class BugHuntTurnTest {
         }
 
         return runTurn(
-            task,
+            TurnTask(task),
             VAULT,
             paths.map { entry(it) },
             ActionContext(

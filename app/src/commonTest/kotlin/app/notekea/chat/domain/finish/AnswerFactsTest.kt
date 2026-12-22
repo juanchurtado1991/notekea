@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.foundOf
 import app.notekea.chat.domain.turn.foundRead
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -162,7 +163,7 @@ class AnswerFactsTest {
         }
 
         val answer = AgentFinalAnswer(llmEngine = engine).written(
-            "tengo algo pendiente con fecha?",
+            TurnTask("tengo algo pendiente con fecha?"),
             found,
             conclusion,
             emptyList(),

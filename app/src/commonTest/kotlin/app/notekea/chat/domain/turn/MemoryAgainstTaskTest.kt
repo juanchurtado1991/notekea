@@ -49,7 +49,7 @@ class MemoryAgainstTaskTest {
         engine.reply = { "Her phone is **8855-2310**." }
 
         AgentFinalAnswer(llmEngine = engine).written(
-            "what is my sister's phone?",
+            TurnTask("what is my sister's phone?"),
             foundOf("read \"Rosa Quesada\":\nphone: 8855-2310"),
             "",
             listOf("\"my sister\" is [[Rosa Quesada]]"),

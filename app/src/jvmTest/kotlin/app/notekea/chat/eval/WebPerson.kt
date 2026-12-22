@@ -2,6 +2,8 @@ package app.notekea.chat.eval
 
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.TaskChoice
+import app.notekea.chat.domain.turn.TurnTask
 
 /**
  * The person of a web task, played by the run: on a "not found" to their task they click Search the web, and on the
@@ -11,17 +13,18 @@ internal object WebPerson {
     /** The turns of [task], each [run] by the loop on what the person asked, until they stop. */
     suspend fun turnsOf(
         task: String,
-        run: suspend (asked: String) -> List<AgentStep>
+        run: suspend (asked: TurnTask) -> List<AgentStep>
     ): List<WebEvalResult.Turn> {
         val turns = mutableListOf<WebEvalResult.Turn>()
-        var asked: String? = task
+        val first = TurnTask(task)
+        var asked: TurnTask? = first
 
         while (asked != null && turns.size < MOST_TURNS) {
             val steps = run(asked)
-            turns += WebEvalResult.Turn(asked, steps)
+            turns += WebEvalResult.Turn(asked.text, steps)
 
             asked = nextOf(
-                task,
+                first,
                 asked,
                 steps.last()
             )
@@ -31,14 +34,14 @@ internal object WebPerson {
     }
 
     /** What the person asks after [end], the end of the turn that [asked] began; null: they stop there. */
-    private fun nextOf(task: String, asked: String, end: AgentStep): String? = when {
+    private fun nextOf(task: TurnTask, asked: TurnTask, end: AgentStep): TurnTask? = when {
         end is AgentStep.Finished &&
             WordedNotFound.isNotFound(end.summary) &&
             asked == task -> {
-            if (SPANISH.containsMatchIn(task)) {
-                "Busca en internet: $task"
+            if (SPANISH.containsMatchIn(task.said)) {
+                TurnTask("Busca en internet: ${task.said}", choice = TaskChoice.Web)
             } else {
-                "Search the web: $task"
+                task.searched()
             }
         }
 
@@ -50,7 +53,7 @@ internal object WebPerson {
                 .filter { it.trust == SourceTrust.Trust.NEW }
                 .take(NEW_TICKED)
 
-            "$asked\n\n${(trusted + new).joinToString("\n") { it.result.url }}"
+            asked.copy(pages = (trusted + new).map { it.result.url })
         }
 
         else -> {

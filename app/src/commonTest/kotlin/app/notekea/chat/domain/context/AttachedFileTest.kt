@@ -21,11 +21,4 @@ class AttachedFileTest {
         val expected = listOf(AttachedFile.MOST_CHARS, 3_000, true)
         assertEquals(expected, shape)
     }
-
-    @Test
-    fun aRequestCarriesTheTextUnderIt() {
-        val file = AttachedFile.of("Clase.txt", "Texto")
-        val asked = file.requestOf("Resume")
-        assertEquals("Resume\n\nTexto", asked)
-    }
 }

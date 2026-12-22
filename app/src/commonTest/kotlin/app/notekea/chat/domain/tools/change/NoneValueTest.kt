@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -14,7 +15,7 @@ class NoneValueTest {
         val context = ToolContext(
             VAULT,
             listOf(entry("Home.md")),
-            task,
+            TurnTask(task),
             null
         )
 

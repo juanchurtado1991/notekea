@@ -10,9 +10,6 @@ data class AttachedFile(
     val words: Int,
     val isCut: Boolean
 ) {
-    /** [request] with the file's text under it: a new note takes it as its body, a split into notes its topics. */
-    fun requestOf(request: String): String = "$request\n\n$text"
-
     companion object {
         // About four thousand tokens: room for the turn's instructions, the notes it reads and its answer.
         const val MOST_CHARS = 16_000

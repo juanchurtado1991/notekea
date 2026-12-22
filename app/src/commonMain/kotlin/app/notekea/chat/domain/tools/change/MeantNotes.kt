@@ -15,7 +15,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object MeantNotes {
     /** What [tool] says instead of adding [step], else null. */
-    fun heldOf(step: PlannedStep, context: ToolContext, tool: String): String? {
+    fun heldOf(step: PlannedStep, context: ToolContext, tool: String): Refusal? {
         val frame = context.frame?.takeUnless { it.isSeveral } ?: return null
         return manyOf(step, frame, context, tool) ?: sharedOf(step, frame, context, tool)
     }
@@ -27,7 +27,7 @@ internal object MeantNotes {
         frame: TaskFrame,
         context: ToolContext,
         tool: String
-    ): String? {
+    ): Refusal? {
         val isMany = frame.count == FrameCount.ONE && FolderWhole.isSeveral(step, context)
         val isWarned = isMany && context.work.told.add(Told.SEVERAL_NOTES, tool)
         if (!isWarned) return null
@@ -42,7 +42,10 @@ internal object MeantNotes {
 
         val next = frame.meant?.let { "The task means ${it.bare()}: call $tool again with only that note." } ?: open
 
-        return "$tool: not added yet. The task says $one, and this names ${step.notes.size} notes. $next"
+        return Refusal(
+            "$tool: not added yet. The task says $one, and this names ${step.notes.size} notes. $next",
+            isAsking = frame.meant == null
+        )
     }
 
     // Notes named by a name others share (Home/Budget 2026, Work/Budget 2026), their folders not in the task.
@@ -51,7 +54,7 @@ internal object MeantNotes {
         frame: TaskFrame,
         context: ToolContext,
         tool: String
-    ): String? {
+    ): Refusal? {
         val shared = ChangeChecks.namedOf(step).mapNotNull { named ->
             val name = RelativePath(named).nameWithoutExtension
             val paths = context.sharing(name)
@@ -67,8 +70,11 @@ internal object MeantNotes {
         val isHeld = shared.isNotEmpty() && context.work.told.add(Told.SHARED_NAME, tool)
         if (!isHeld) return null
 
-        return "$tool: not added yet. ${shared.joinToString(" ")} If the task does not say which, ask_user with " +
-            "them as the options; if it does, call $tool again."
+        return Refusal(
+            "$tool: not added yet. ${shared.joinToString(" ")} If the task does not say which, ask_user with " +
+                "them as the options; if it does, call $tool again.",
+            isAsking = true
+        )
     }
 
     // Whether [named] is the one of [paths] the task's words tell apart, as the frame tells a set's notes: "in the
@@ -88,7 +94,7 @@ internal object MeantNotes {
                 )
             }
 
-        val told = FrameGroups.settledOf(context.task, group) ?: return false
+        val told = FrameGroups.settledOf(context.task.text, group) ?: return false
         return told.path.bare().equals(RelativePath.withoutMarkdownExtension(named), true)
     }
 }

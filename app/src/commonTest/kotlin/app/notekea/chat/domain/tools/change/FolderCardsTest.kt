@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -18,7 +19,7 @@ class FolderCardsTest {
         ToolContext(
             VAULT,
             notes,
-            task,
+            TurnTask(task),
             RelativePath("Recipes/Arepas.md")
         ),
         arguments

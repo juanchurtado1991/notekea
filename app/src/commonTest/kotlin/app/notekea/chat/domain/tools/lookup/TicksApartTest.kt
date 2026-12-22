@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -49,7 +50,7 @@ class TicksApartTest {
         ToolContext(
             VAULT,
             notes,
-            "what's left on my reading list?",
+            TurnTask("what's left on my reading list?"),
             null,
             routed = routed
         )

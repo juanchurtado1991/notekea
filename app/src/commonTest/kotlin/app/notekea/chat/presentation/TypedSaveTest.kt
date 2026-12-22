@@ -6,7 +6,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
@@ -35,7 +35,7 @@ class TypedSaveTest : ViewModelTestBase() {
             secondTaskOf("ok save that", said)
         }
 
-        val kept = "ok save that${PastedText.KEPT}$ANSWER"
+        val kept = TurnTask("ok save that", kept = ANSWER).text
 
         assertEquals(
             listOf(true, false),
@@ -101,6 +101,7 @@ class TypedSaveTest : ViewModelTestBase() {
         return viewModel.state.value.entries
             .last()
             .task
+            .text
     }
 
     private companion object {

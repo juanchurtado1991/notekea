@@ -13,6 +13,7 @@ import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
@@ -86,7 +87,7 @@ class ReadAheadTest {
         }
 
         turn(
-            task,
+            TurnTask(task),
             VAULT,
             listOf(entry(tipping.value)),
             ActionContext(

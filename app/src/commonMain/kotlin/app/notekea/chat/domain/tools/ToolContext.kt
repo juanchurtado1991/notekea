@@ -12,7 +12,7 @@ import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.work.TurnWork
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -25,7 +25,7 @@ import app.notekea.core.notes.domain.templates.TemplateSettings
 class ToolContext(
     val vaultPath: String,
     val notes: Collection<NoteEntry>,
-    val task: String,
+    val task: TurnTask,
     val openNote: RelativePath?,
     val today: CalendarDate? = null,
     val country: String? = null,
@@ -87,13 +87,13 @@ class ToolContext(
      */
     suspend fun wordsFor(
         question: WordsQuestion,
-        text: String = PastedText.wordsOf(task)
+        text: String = task.words
     ): String? = fieldsFor(question, text)?.values?.first()
 
     /** Like [wordsFor], for every field of [question] by its name. */
     suspend fun fieldsFor(
         question: WordsQuestion,
-        text: String = PastedText.wordsOf(task)
+        text: String = task.words
     ): Map<String, String>? = words?.of(question, text)
 
     /** The note [name] names (its name, its path, "this note"); null when the vault has none. */

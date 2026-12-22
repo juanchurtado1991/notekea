@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.UrlsNamed
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.Placeholders
 import app.notekea.core.domain.Outcome
@@ -80,9 +81,9 @@ class GroundedWorkTest {
             text = "a table"
         )
 
-        val first = compose(step, "a table of the contract", VAULT, notes)
+        val first = compose(step, TurnTask("a table of the contract"), VAULT, notes)
         script(listOf(FILLER, FILLER))
-        val second = compose(step, "a table of the contract", VAULT, notes)
+        val second = compose(step, TurnTask("a table of the contract"), VAULT, notes)
 
         assertEquals(
             listOf(true, Outcome.Failure(ActionProblem.NotBacked)),
@@ -108,7 +109,7 @@ class GroundedWorkTest {
                 title = "Milestones",
                 text = "a table"
             ),
-            "a table of the milestones",
+            TurnTask("a table of the milestones"),
             VAULT,
             notes
         )
@@ -137,7 +138,7 @@ class GroundedWorkTest {
                 title = "Pros and cons",
                 text = "a table"
             ),
-            "a table of the contract",
+            TurnTask("a table of the contract"),
             VAULT,
             notes
         )
@@ -163,7 +164,7 @@ class GroundedWorkTest {
                 title = "Summary",
                 text = "a summary"
             ),
-            "summarize them",
+            TurnTask("summarize them"),
             VAULT,
             many.map { entry(it.value) }
         )
@@ -198,14 +199,14 @@ class GroundedWorkTest {
             text = "a summary"
         )
 
-        compose(step, "summarize it", VAULT, listOf(entry(long.value)))
+        compose(step, TurnTask("summarize it"), VAULT, listOf(entry(long.value)))
         val narrow = engine.generated.size
 
         engine.readiness = Outcome.Success(
             LlmModelInfo(contextTokens = 16_384)
         )
 
-        compose(step, "summarize it", VAULT, listOf(entry(long.value)))
+        compose(step, TurnTask("summarize it"), VAULT, listOf(entry(long.value)))
 
         assertEquals(
             listOf(3, 1, true),
@@ -233,7 +234,7 @@ class GroundedWorkTest {
                 title = "Summary",
                 text = "a summary"
             ),
-            "summarize it",
+            TurnTask("summarize it"),
             VAULT,
             listOf(entry(long.value))
         )
@@ -295,7 +296,7 @@ class GroundedWorkTest {
             text = "a list of the unpaid invoices"
         )
 
-        val written = compose(step, "make a note listing my unpaid invoices", VAULT, notes)
+        val written = compose(step, TurnTask("make a note listing my unpaid invoices"), VAULT, notes)
 
         assertEquals(
             listOf<Any>(

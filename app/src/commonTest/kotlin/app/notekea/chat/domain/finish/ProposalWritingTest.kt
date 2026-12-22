@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.CardMaker
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.domain.Outcome
@@ -62,7 +63,7 @@ class ProposalWritingTest {
         val last = check.stepOf(
             proposal,
             emptyList(),
-            "study cards of my WordPress notes",
+            TurnTask("study cards of my WordPress notes"),
             ProposalVault(
                 VAULT,
                 listOf(entry(wordpress.value), entry(hosting.value)),
@@ -140,7 +141,7 @@ class ProposalWritingTest {
         val last = check.stepOf(
             folder,
             emptyList(),
-            "study cards of Scans",
+            TurnTask("study cards of Scans"),
             ProposalVault(
                 VAULT,
                 listOf(entry("Scans/Lease.pdf")),

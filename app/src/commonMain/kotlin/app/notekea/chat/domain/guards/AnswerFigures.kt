@@ -122,7 +122,7 @@ internal object AnswerFigures {
         val said = state.memory.map { it.text } + state.context.today
         val results = state.found.filter { it.isResult }
 
-        val backed = (Found.textsOf(results) + state.task + said).flatMap { FigureValues.allIn(it) } +
+        val backed = (Found.textsOf(results) + state.task.text + said).flatMap { FigureValues.allIn(it) } +
             results.flatMap { LineFigures.workedOut(it) }
 
         // What was worked out may be said rounded, and a share as a percentage: 0.6667 as "67 %".

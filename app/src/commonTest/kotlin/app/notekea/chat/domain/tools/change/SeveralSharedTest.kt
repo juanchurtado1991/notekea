@@ -6,6 +6,7 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -36,7 +37,7 @@ class SeveralSharedTest {
             listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
                 entry(it)
             },
-            task,
+            TurnTask(task),
             null,
             frame = frameOf(count)
         )

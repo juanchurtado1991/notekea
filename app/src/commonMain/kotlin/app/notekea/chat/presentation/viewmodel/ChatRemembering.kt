@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.domain.toggled
 import app.notekea.core.memory.domain.MemorySection
@@ -67,7 +68,9 @@ internal class ChatRemembering(
 
         if (picked.isEmpty()) return
 
-        val addresses = picked.joinToString("\n") { it.result.url }
-        asking.askAfter(entry, "${entry.question}\n\n$addresses")
+        asking.askAfter(
+            entry,
+            TurnTask(entry.question, pages = picked.map { it.result.url })
+        )
     }
 }

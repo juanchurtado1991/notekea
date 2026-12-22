@@ -2,24 +2,25 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.search.eval.EvalVault
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.Test
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.test.Test
-import kotlin.test.assertTrue
 
 /**
  * The memory of chatting as an 8 GB computer chats: Small on the CPU with one slot, on the Sample Vault. The process's
@@ -88,7 +89,7 @@ class ChatMemoryChatModelTest {
             var first = 0L
 
             loop(
-                task = question,
+                task = TurnTask(question),
                 vaultPath = indexed.path,
                 notes = indexed.notes,
                 context = context,

@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.app.CountTool
 import app.notekea.chat.domain.tools.lookup.TasksTool
 import app.notekea.chat.domain.tools.reading.DigestTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
@@ -45,7 +46,7 @@ class CodeReviewToolsTest {
                 )
             )
         ),
-        "what is due until tomorrow?",
+        TurnTask("what is due until tomorrow?"),
         null,
         CalendarDate(2026, 11, 14)
     )

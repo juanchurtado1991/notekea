@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -13,7 +14,7 @@ class AppendedAgainTest {
     private val context = ToolContext(
         VAULT,
         listOf(entry("Meetings/Call with Marta.md"), entry("Meetings/Kickoff.md")),
-        "agenda of Call with Marta and Kickoff: go over the inspector panel",
+        TurnTask("agenda of Call with Marta and Kickoff: go over the inspector panel"),
         null
     )
 

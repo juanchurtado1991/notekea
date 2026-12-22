@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.app
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -26,7 +27,7 @@ class CountFolderTest {
             "Archive/Retro.md",
             "Work/Projects/Mobile/App.md"
         ).map { entry(it) },
-        "how many notes are in Web?",
+        TurnTask("how many notes are in Web?"),
         null
     )
 

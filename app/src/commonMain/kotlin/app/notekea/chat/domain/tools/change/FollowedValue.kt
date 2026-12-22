@@ -2,7 +2,6 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.WholeWord
 
 /**
@@ -12,7 +11,7 @@ import app.notekea.core.domain.WholeWord
 internal object FollowedValue {
     /** What the model is told of a set_property [step] that writes a value only the earlier request chose by. */
     fun unasked(step: ActionStep, context: ToolContext): String? {
-        val parts = context.task.split(PastedText.GOES_ON)
+        val parts = context.task.messages.map { it.text }
         val property = step.property?.trim() ?: return null
         val value = step.value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         if (parts.size < 2) return null

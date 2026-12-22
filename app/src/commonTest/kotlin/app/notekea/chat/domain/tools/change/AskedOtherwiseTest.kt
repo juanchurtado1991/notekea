@@ -6,9 +6,9 @@ import app.notekea.chat.domain.model.ChangeQuestions
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -85,7 +85,7 @@ class AskedOtherwiseTest {
             val context = ToolContext(
                 VAULT,
                 listOf(entry("Trip.md")),
-                "add pack the bags to Trip${PastedText.GOES_ON}and tag it travel",
+                TurnTask("add pack the bags to Trip").goingOn("and tag it travel"),
                 null,
                 waiting = waiting,
                 reading = Asked("", setOf(AskedChange.TAG))
@@ -110,7 +110,7 @@ class AskedOtherwiseTest {
                 context = ToolContext(
                     VAULT,
                     emptyList(),
-                    "and tag it travel",
+                    TurnTask("and tag it travel"),
                     null,
                     reading = Asked("", setOf(AskedChange.TAG), earlier = earlier)
                 )
@@ -151,7 +151,7 @@ class AskedOtherwiseTest {
             val context = ToolContext(
                 VAULT,
                 emptyList(),
-                "pasa lo de A a B y borra A",
+                TurnTask("pasa lo de A a B y borra A"),
                 null,
                 reading = Asked("", setOf(AskedChange.ADD_TEXT)),
                 words = SaidWords(trash to listOf(words))

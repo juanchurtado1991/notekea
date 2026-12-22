@@ -8,6 +8,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -22,7 +23,7 @@ class ChangeArgumentsTest {
     private fun contextOf(task: String, template: String = "") = ToolContext(
         VAULT,
         listOf("Home.md", "Projects/Trip to Lisbon.md").map { entry(it) },
-        task,
+        TurnTask(task),
         null,
         words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
     )

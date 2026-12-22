@@ -49,7 +49,7 @@ internal class ConditionMembers(
         val meeting = meetingOf(
             candidates,
             state,
-            state.task
+            state.task.text
         ) ?: return null
 
         val added = meeting - chosen
@@ -101,7 +101,7 @@ internal class ConditionMembers(
 
         // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question: asked "what was
         // decided in them", a meeting whose text never says "decided" would be marked no.
-        val condition = state.frame?.condition?.ifBlank { null } ?: state.task
+        val condition = state.frame?.condition?.ifBlank { null } ?: state.task.text
 
         val meeting = meetingOf(
             unanswered,

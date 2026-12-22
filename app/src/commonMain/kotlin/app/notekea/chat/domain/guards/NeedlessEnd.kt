@@ -6,7 +6,6 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.PastedText
 
 /** An end with nothing behind it: a question with nothing to ask, or an answer or a proposal with no change made. */
 internal object NeedlessEnd {
@@ -45,7 +44,7 @@ internal object NeedlessEnd {
             state.kind in CHANGING &&
                 canChange(state) &&
                 !state.reading?.changes.isNullOrEmpty() &&
-                PastedText.GOES_ON !in state.task
+                state.task.earlier == null
 
         val isNote = state.tools[ChangeTools.clip.name] != null && state.writes?.isInNote == true
 

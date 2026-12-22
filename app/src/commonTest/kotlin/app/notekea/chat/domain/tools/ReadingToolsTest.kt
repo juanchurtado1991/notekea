@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tools.reading.DigestTool
 import app.notekea.chat.domain.tools.reading.LinksTool
 import app.notekea.chat.domain.tools.reading.ListTool
 import app.notekea.chat.domain.tools.reading.OutlineTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.TextParts
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
@@ -62,7 +63,7 @@ class ReadingToolsTest {
                 )
             )
         ),
-        "what does the lease say about ending it?",
+        TurnTask("what does the lease say about ending it?"),
         null
     )
 
@@ -299,7 +300,7 @@ class ReadingToolsTest {
         val nested = ToolContext(
             VAULT,
             listOf("Work/Projects/Web/Site.md", "Archive/Old.md", "2025/Archive/Older.md").map { entry(it) },
-            "what is there?",
+            TurnTask("what is there?"),
             null
         )
 

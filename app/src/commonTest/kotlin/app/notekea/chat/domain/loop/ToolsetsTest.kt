@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tools.change.MemoryTool
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
 import kotlin.test.Test
@@ -24,7 +25,7 @@ class ToolsetsTest {
         val largest = Toolsets(mapOf(WorkKind.ORGANIZE to toolsNamed(LARGEST)))
 
         val offered = StepRecall.toolsOf(
-            largest.of(WorkKind.ORGANIZE, "tag my books", false),
+            largest.of(WorkKind.ORGANIZE, TurnTask("tag my books"), false),
             FakeStepMemory()
         )
 
@@ -49,8 +50,8 @@ class ToolsetsTest {
             mapOf(WorkKind.ASK to toolsNamed(2), WorkKind.WEB to web)
         )
 
-        val asked = toolsets.of(WorkKind.ASK, "who won the final?", true)
-        val notes = toolsets.of(WorkKind.ASK, "what did I pay?", false)
+        val asked = toolsets.of(WorkKind.ASK, TurnTask("who won the final?"), true)
+        val notes = toolsets.of(WorkKind.ASK, TurnTask("what did I pay?"), false)
 
         assertEquals(
             listOf(
@@ -74,7 +75,7 @@ class ToolsetsTest {
         // What each request asks written is the model's to say, in any language: `WritesEvalChatModelTest`.
         val named = listOf(Writes.NOTHING, Writes.NEW_NOTE, Writes.IN_A_NOTE, null).map { writes ->
             toolsets
-                .of(kind = WorkKind.WEB, task = "look it up online", isWeb = true, writes = writes)
+                .of(kind = WorkKind.WEB, task = TurnTask("look it up online"), isWeb = true, writes = writes)
                 .tools
                 .any { it.name == ChangeTools.writeNote.name }
         }
@@ -83,7 +84,7 @@ class ToolsetsTest {
         val tagged = toolsets
             .of(
                 kind = WorkKind.WEB,
-                task = "look it up online",
+                task = TurnTask("look it up online"),
                 isWeb = true,
                 writes = Writes.NOTHING,
                 isChange = true
@@ -107,7 +108,7 @@ class ToolsetsTest {
             listOf(ChangeTools.trash, ChangeTools.bookmark, MemoryTool.forget, ProposeTool())
 
         val offered = Toolsets(byKind = mapOf(WorkKind.ORGANIZE to own, WorkKind.WEB to web))
-            .of(kind = WorkKind.ORGANIZE, task = "look it up online and add it", isWeb = true)
+            .of(kind = WorkKind.ORGANIZE, task = TurnTask("look it up online and add it"), isWeb = true)
             .tools
             .map { it.name }
 
@@ -135,7 +136,7 @@ class ToolsetsTest {
             "añade lo que dice https://foo.com/a al plan del jardín" to Writes.IN_A_NOTE
         ).map { (task, writes) ->
             toolsets
-                .of(kind = WorkKind.ORGANIZE, task = task, isWeb = false, writes = writes)
+                .of(kind = WorkKind.ORGANIZE, task = TurnTask(task), isWeb = false, writes = writes)
                 .tools
                 .map { it.name }
                 .filterNot { it.startsWith("tool_") }

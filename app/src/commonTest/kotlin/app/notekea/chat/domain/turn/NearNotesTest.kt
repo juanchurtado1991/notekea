@@ -67,7 +67,7 @@ class NearNotesTest {
         )
 
         turn(
-            "ahora formatea esa nota",
+            TurnTask("ahora formatea esa nota"),
             VAULT,
             notes,
             ActionContext("2026-12-08", lastNotes = listOf("Arepas de queso")),

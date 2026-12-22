@@ -9,6 +9,7 @@ import app.notekea.chat.domain.tools.change.MemoryTool
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
 
@@ -33,7 +34,7 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
      */
     fun of(
         kind: WorkKind,
-        task: String,
+        task: TurnTask,
         isWeb: Boolean,
         writes: Writes? = null,
         isChange: Boolean = false,

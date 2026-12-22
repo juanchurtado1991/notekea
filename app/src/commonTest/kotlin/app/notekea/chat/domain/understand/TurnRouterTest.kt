@@ -1,10 +1,9 @@
 package app.notekea.chat.domain.understand
 
 import app.notekea.chat.data.GhostModelJson
-import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.chat.domain.turn.ReadingReply
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -30,9 +29,8 @@ class TurnRouterTest {
         }
 
         val router = TurnRouter(engine, GhostModelJson())
-        val on = PastedText.GOES_ON
-        val asked = "cuanto llevo gastado este año?${on}y de viajes cuanto me queda"
-        val total = "$asked${on}ok ponle un total a la tabla"
+        val asked = TurnTask("cuanto llevo gastado este año?").goingOn("y de viajes cuanto me queda")
+        val total = asked.goingOn("ok ponle un total a la tabla")
 
         val kinds = listOf(asked, total).map {
             router.route(it, emptyList()).kind
@@ -61,7 +59,7 @@ class TurnRouterTest {
             val task = "a q hora abre el castillo de sintra? voy en abril"
 
             TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
-                .route(task = task, skills = emptyList())
+                .route(task = TurnTask(task), skills = emptyList())
                 .let {
                     it.kind to it.isWeb
                 }
@@ -91,7 +89,7 @@ class TurnRouterTest {
             }
 
             val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-                WebAsked.offerOf("¿cuánto cuesta el metro de encimera de cuarzo?"),
+                TurnTask("¿cuánto cuesta el metro de encimera de cuarzo?").searched(),
                 emptyList()
             )
 
@@ -119,7 +117,7 @@ class TurnRouterTest {
         }
 
         val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-            "Busca el teléfono de mi vecino Carlos",
+            TurnTask("Busca el teléfono de mi vecino Carlos"),
             emptyList()
         )
 
@@ -138,7 +136,7 @@ class TurnRouterTest {
         }
 
         val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-            "que es ghost serializer",
+            TurnTask("que es ghost serializer"),
             emptyList()
         )
 
@@ -157,7 +155,7 @@ class TurnRouterTest {
         }
 
         val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-            "Haz tarjetas de estudio de la carpeta Biologia",
+            TurnTask("Haz tarjetas de estudio de la carpeta Biologia"),
             BuiltInSkills.all
         )
 
@@ -172,7 +170,7 @@ class TurnRouterTest {
         }
 
         val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-            "mejora el gráfico: inventa tú una amenaza y una oportunidad más",
+            TurnTask("mejora el gráfico: inventa tú una amenaza y una oportunidad más"),
             BuiltInSkills.all
         )
 
@@ -196,7 +194,7 @@ class TurnRouterTest {
         engine.reply = { ASK }
 
         TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-            "ok save that\n\n$given",
+            TurnTask("ok save that\n\n$given"),
             emptyList()
         )
 
@@ -241,7 +239,7 @@ class TurnRouterTest {
             "make a summary note of my meetings",
             "resume las reuniones y guárdalo",
             "guárdalo\n\nLas reuniones: el kickoff fija el lanzamiento."
-        ).map { router.route(it, BuiltInSkills.all).kind }
+        ).map { router.route(TurnTask(it), BuiltInSkills.all).kind }
 
         assertEquals(
             listOf(WorkKind.ASK) + List(4) { WorkKind.WRITE },
@@ -280,7 +278,7 @@ class TurnRouterTest {
             "Busca en internet cuántas páginas tiene Dune y ponlo en su nota",
             "search duplicate recipes and delete them"
         ).map { task ->
-            router.route(task = task, skills = emptyList()).let {
+            router.route(task = TurnTask(task), skills = emptyList()).let {
                 it.kind to it.isWeb
             }
         }
@@ -311,7 +309,7 @@ class TurnRouterTest {
             "rewrite the garden plan in one line",
             "new note on composting in three sentences",
             "incluye un resumen en dos frases al inicio del plan del jardín"
-        ).map { router.route(it, emptyList()).kind }
+        ).map { router.route(TurnTask(it), emptyList()).kind }
 
         assertEquals(
             listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WRITE, WorkKind.WRITE),

@@ -160,52 +160,49 @@ internal object ChangeChecks {
         checked: ActionStep,
         before: List<ActionStep>,
         context: ToolContext
-    ): String? = when (checked.kind) {
+    ): Refusal? = when (checked.kind) {
         ActionKind.COMPLETE_TASK -> {
             unmatched(checked, before, context)
         }
 
         ActionKind.TRASH -> {
-            manyTrashed(checked, before, context)
+            manyTrashed(checked, before)
         }
 
         ActionKind.SET_PROPERTY -> {
-            FollowedValue.unasked(checked, context)
-                ?: HeldAlready.unneeded(checked, before, context)
+            (FollowedValue.unasked(checked, context) ?: HeldAlready.unneeded(checked, before, context))
+                ?.let { Refusal(it) }
         }
 
         ActionKind.ADD_TAG -> {
-            HeldAlready.unneeded(checked, before, context)
+            HeldAlready.unneeded(checked, before, context)?.let { Refusal(it) }
         }
 
         else -> {
-            PointedNote.unpointed(checked, before, context)
+            PointedNote.unpointed(checked, before, context)?.let { Refusal(it) }
         }
     }
 
     // A turn trashes a few notes at most, or "borra todas mis notas" proposes the whole vault on one card. Past that,
     // the trash proposed in batches before goes too: the person trashes many by selecting them in the file list.
-    private fun manyTrashed(
-        step: ActionStep,
-        before: List<ActionStep>,
-        context: ToolContext
-    ): String? {
+    private fun manyTrashed(step: ActionStep, before: List<ActionStep>): Refusal? {
         val trashed = (before.filter { it.kind == ActionKind.TRASH } + step).sumOf { it.notes.size }
         if (trashed <= MOST_TRASHED) return null
 
         // Only the trash goes: the other changes to those notes (a property, a line, a move) were asked for too.
-        context.work.remove { it.kind == ActionKind.TRASH }
-
-        return "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed: none is trashed, the " +
-            "ones proposed before taken out too. Answer that the chat trashes a few notes at a time, and that " +
-            "many are trashed by selecting them in the file list and pressing Delete."
+        return Refusal(
+            "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed: none is trashed, the " +
+                "ones proposed before taken out too. Answer that the chat trashes a few notes at a time, and that " +
+                "many are trashed by selecting them in the file list and pressing Delete.",
+            dropped = ActionKind.TRASH
+        )
     }
 
     private fun unmatched(
         step: ActionStep,
         before: List<ActionStep>,
         context: ToolContext
-    ): String? {
+    ): Refusal? {
         val note = step.notes.firstOrNull() ?: return null
 
         val tasks = TaskMatch.tasksOf(note, context.notes, before)
@@ -224,14 +221,19 @@ internal object ChangeChecks {
             }
 
             is TaskMatch.Several -> {
-                "${match.texts.size} open tasks of ${nameOf(note)} read like \"$wanted\":\n" +
-                    match.texts.joinToString("\n") { "- $it" } +
-                    "\nCall complete_task with the one the task means, or ask_user when it does not say."
+                Refusal(
+                    "${match.texts.size} open tasks of ${nameOf(note)} read like \"$wanted\":\n" +
+                        match.texts.joinToString("\n") { "- $it" } +
+                        "\nCall complete_task with the one the task means, or ask_user when it does not say.",
+                    isAsking = true
+                )
             }
 
             TaskMatch.None -> {
-                "No open task of ${nameOf(note)} reads like \"$wanted\". Its open tasks:\n$open\n" +
-                    "Call complete_task with one of them as written, or say the task is not there."
+                Refusal(
+                    "No open task of ${nameOf(note)} reads like \"$wanted\". Its open tasks:\n$open\n" +
+                        "Call complete_task with one of them as written, or say the task is not there."
+                )
             }
         }
     }

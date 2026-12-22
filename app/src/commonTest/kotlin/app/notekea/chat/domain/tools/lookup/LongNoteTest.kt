@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -36,7 +37,7 @@ class LongNoteTest {
             ToolContext(
                 VAULT,
                 listOf(entry(path.value)),
-                "who owns the data in the service agreement?",
+                TurnTask("who owns the data in the service agreement?"),
                 null
             ),
             ReadTool.NOTE to "Service agreement"

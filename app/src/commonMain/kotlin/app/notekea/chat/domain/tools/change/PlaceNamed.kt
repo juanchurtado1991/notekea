@@ -3,7 +3,6 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -26,12 +25,7 @@ internal object PlaceNamed {
     private fun isSaidAsPlace(folder: String, context: ToolContext): Boolean {
         val place = context.reading?.place ?: return true
 
-        val answers = context.task.substringAfter(
-            PastedText.ASKED_BACK,
-            ""
-        )
-
-        val said = TextFolder.fold("$place\n$answers")
+        val said = TextFolder.fold("$place\n${context.task.answers}")
         return TextFolder.fold(folder.trim().trim('/')) in said
     }
 }

@@ -5,7 +5,6 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.Writes
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
@@ -60,7 +59,7 @@ internal object PointedNote {
             made.content.any { it.path == note }
         }
 
-        if (PastedText.KEPT in context.task) {
+        if (context.task.kept != null) {
             return if (isMade) null else keptElsewhere(step, context)
         }
 
@@ -88,9 +87,9 @@ internal object PointedNote {
     // el presupuesto" is Budget 2026.
     private fun keptElsewhere(step: ActionStep, context: ToolContext): String? {
         val note = step.notes.singleOrNull()
-        if (note == null || PastedText.KEPT !in context.task) return null
+        if (note == null || context.task.kept == null) return null
 
-        val isSaid = isNamed(note.nameWithoutExtension, PastedText.wordsOf(context.task))
+        val isSaid = isNamed(note.nameWithoutExtension, context.task.words)
 
         // Where the request says it goes, read in any language; unread, it may say one, and is told once.
         val place = context.reading?.place.orEmpty()
@@ -117,11 +116,10 @@ internal object PointedNote {
 
     private fun isPointed(note: RelativePath, context: ToolContext): Boolean {
         // The message as said: the request it goes on with names its notes only when the last answer named none.
-        val said = PastedText.newestOf(context.task)
-        val task = if (context.lastNotes.isEmpty()) context.task else said
+        val task = if (context.lastNotes.isEmpty()) context.task else context.task.newest
 
         return note == context.openNote ||
-            isNamed(note.nameWithoutExtension, task) ||
+            isNamed(note.nameWithoutExtension, task.text) ||
             isLast(note, context)
     }
 

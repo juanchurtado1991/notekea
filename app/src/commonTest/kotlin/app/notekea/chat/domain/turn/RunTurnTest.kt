@@ -75,7 +75,7 @@ class RunTurnTest {
         task: String = "how much is the rent a year?",
         notes: List<NoteEntry> = this.notes
     ): List<AgentStep> = runTurn(
-        task = task,
+        task = TurnTask(task),
         vaultPath = VAULT,
         notes = notes,
         context = ActionContext("2026-11-14", notes = listOf("Home/Lease")),

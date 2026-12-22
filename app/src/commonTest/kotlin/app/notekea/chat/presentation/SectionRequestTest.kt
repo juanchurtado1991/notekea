@@ -1,7 +1,8 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.domain.turn.TaskChoice
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.writing.ClipAsked
-import app.notekea.chat.domain.writing.ClipRequest
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.chat.presentation.viewmodel.SectionRequest
 import kotlin.test.Test
@@ -15,7 +16,7 @@ class SectionRequestTest {
         asked: SectionAsked,
         isWhole: Boolean,
         depth: Int
-    ): String = SectionRequest.of(
+    ): TurnTask = SectionRequest.of(
         asked,
         isWhole,
         false,
@@ -42,27 +43,29 @@ class SectionRequestTest {
                 "clip $URL with its linked pages, the whole documentation, count first",
                 "clip $URL with its linked pages, the whole documentation"
             ),
-            requests
+            requests.map { it.text }
         )
     }
 
     @Test
-    fun `the requests are read back as what was chosen, and the person's own words are not`() {
-        val chosen = listOf(
-            ClipAsked(true),
-            ClipAsked(isSection = true),
-            ClipAsked(isSection = true, isEvery = true),
-            ClipAsked(isSection = true, depth = 2, isCounted = true),
-            ClipAsked(isSection = true, depth = ClipAsked.FULL_DEPTH)
-        )
+    fun `the request holds what was chosen`() {
+        val every = SectionRequest.of(section, true, true, 1)
 
-        val said = listOf("clip $URL", "clip only $URL please", "recorta $URL con sus enlaces")
+        val chosen = listOf(
+            requestOf(section, false, 2),
+            requestOf(section, true, 1),
+            every,
+            requestOf(section, true, 2)
+        ).map { it.choice }
 
         assertEquals(
-            chosen + said.map { null },
-            (chosen.map { ClipRequest.of(URL, it) } + said).map {
-                ClipRequest.askedIn(it)
-            }
+            listOf(
+                ClipAsked(true),
+                ClipAsked(isSection = true),
+                ClipAsked(isSection = true, isEvery = true),
+                ClipAsked(isSection = true, depth = 2, isCounted = true)
+            ).map { TaskChoice.Clip(it) },
+            chosen
         )
     }
 
