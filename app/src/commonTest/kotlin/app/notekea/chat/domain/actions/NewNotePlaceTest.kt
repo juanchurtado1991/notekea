@@ -148,4 +148,24 @@ class NewNotePlaceTest {
                 .text
         )
     }
+
+    @Test
+    fun `the steps that change or link to a note placed elsewhere follow it there`() {
+        val home = RelativePath("Home.md")
+        val summary = RelativePath("Summary.md")
+
+        val steps = listOf(
+            ActionStep(ActionKind.CREATE_NOTE, title = "Summary"),
+            ActionStep(ActionKind.ADD_TAG, listOf(summary), tag = "work"),
+            ActionStep(ActionKind.LINK_NOTES, listOf(home), target = summary)
+        )
+
+        val placed = NewNotePlace.placed(steps, 0, RelativePath("Recipes"))
+        val there = RelativePath("Recipes/Summary.md")
+
+        assertEquals(
+            listOf<Any?>(RelativePath("Recipes"), listOf(there), listOf(home), there),
+            listOf(placed[0].folder, placed[1].notes, placed[2].notes, placed[2].target)
+        )
+    }
 }
