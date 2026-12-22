@@ -50,6 +50,20 @@ class OkioNoteContentStoreTest {
     }
 
     @Test
+    fun `a text is replaced only while the file holds what was expected`() = runTest(testDispatcher) {
+        writeNote(ORIGINAL)
+
+        val refused = store().replace(VAULT, NOTE, "older", TEXT)
+        val untouched = store().read(VAULT, NOTE)
+        val replaced = store().replace(VAULT, NOTE, ORIGINAL, TEXT)
+
+        assertEquals(
+            listOf<Any?>(Outcome.Failure(NotesError.ChangedOnDisk(NOTE.value)), ORIGINAL, Outcome.Success(Unit), TEXT),
+            listOf(refused, untouched, replaced, store().read(VAULT, NOTE))
+        )
+    }
+
+    @Test
     fun `a failed write leaves the note as it was and no temporary file behind`() = runTest(testDispatcher) {
         writeNote(ORIGINAL)
 
