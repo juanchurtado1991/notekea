@@ -82,7 +82,8 @@ class WebSourceSearch(
         val links = findSection(
             index.source,
             levels.coerceAtMost(SectionLinks.MAX_DEPTH),
-            MOST_WEIGHED
+            MOST_WEIGHED,
+            isClipped = true
         ).valueOrNull() ?: return emptyList()
 
         return (links.urls + links.rest)

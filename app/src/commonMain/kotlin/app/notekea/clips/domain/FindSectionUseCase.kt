@@ -20,11 +20,13 @@ class FindSectionUseCase(
     /**
      * The pages under the page at [url]. With a [depth] over 1 and no index of the site to list them, the pages
      * those link are followed too, [depth] levels in all and at most [most] pages, [onFound] told how many so far.
+     * [isClipped] is a section the person has already: its pages are its own, whatever day this one says.
      */
     suspend operator fun invoke(
         url: String,
         depth: Int = 1,
         most: Int = SectionLinks.MAX_DEEP_PAGES,
+        isClipped: Boolean = false,
         onFound: suspend (pages: Int) -> Unit = {}
     ): Outcome<SectionLinks, PageProblem> {
         val page = when (val fetched = fetcher.fetch(url.trim())) {
@@ -46,7 +48,7 @@ class FindSectionUseCase(
         // An index of the site that lists nothing under this page gives way to the page's own links that are.
         val section = listed?.takeIf { it.isUnderPage || !ownLinks.isUnderPage } ?: ownLinks
 
-        val isArticle = PUBLISHED.any { it in page.html } ||
+        val isArticle = (!isClipped && PUBLISHED.any { it in page.html }) ||
             (section.isOtherSubjects && section.urls.size > MOST_SUBJECTS)
 
         val urls = section.urls.takeIf { section.isUnderPage || !isArticle }.orEmpty()
