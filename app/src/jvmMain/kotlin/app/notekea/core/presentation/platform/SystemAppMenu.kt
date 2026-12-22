@@ -2,7 +2,7 @@ package app.notekea.core.presentation.platform
 
 import java.awt.Desktop
 
-/** macOS's own app menu: its About and Settings open Notekea's [dialogs]. Elsewhere the desktop offers neither. */
+/** macOS's own app menu: its About and Settings open Notekea's Settings, through [dialogs]. Elsewhere the desktop offers neither. */
 class SystemAppMenu(private val dialogs: WindowDialogs) {
     fun install() {
         if (!Desktop.isDesktopSupported()) return

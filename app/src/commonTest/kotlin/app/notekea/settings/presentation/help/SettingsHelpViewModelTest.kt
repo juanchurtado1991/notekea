@@ -30,8 +30,8 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             { question, _, history ->
                 asked += history
                 flowOf(
-                    SettingsHelpStep.Writing("A key"),
-                    SettingsHelpStep.Done("A key for $question")
+                    SettingsHelpStep.Reply("A key"),
+                    SettingsHelpStep.Reply("A key for $question")
                 )
             },
             FakeModelReadinessSource()
@@ -98,7 +98,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
         val viewModel = SettingsHelpViewModel(
             { _, _, _ ->
                 flow {
-                    emit(SettingsHelpStep.Writing("GitHub is"))
+                    emit(SettingsHelpStep.Reply("GitHub is"))
                     awaitCancellation()
                 }
             },
@@ -125,11 +125,11 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
 
     // The developer's request of 2026-11-11: the chat opens the setting it is about, as an intent opens a screen.
     @Test
-    fun `the setting a question names is shown at once, one its reply names after it, and Show again`() =
+    fun `the setting a question names is shown at once, one only its reply names is not, and Show again`() =
         runTest(testDispatcher) {
             val viewModel = SettingsHelpViewModel(
                 { _, _, _ ->
-                    flowOf(SettingsHelpStep.Done("Paste the access token GitHub gave you."))
+                    flowOf(SettingsHelpStep.Reply("Paste the access token GitHub gave you."))
                 },
                 FakeModelReadinessSource()
             )
@@ -140,20 +140,20 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
 
             ask(viewModel, "and then?")
 
-            val byReply = viewModel.state.value.spotlight
+            val afterReply = viewModel.state.value.spotlight
             val again = SettingsHelpIntent.OnShow(SettingsPlace.SYNC_ADDRESS)
             viewModel.onIntent(again)
 
             assertEquals(
                 listOf<Any?>(
                     SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 1),
-                    SettingsSpotlight(SettingsPlace.SYNC_TOKEN, 2),
-                    SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 3),
-                    listOf(SettingsPlace.SYNC_ADDRESS, SettingsPlace.SYNC_TOKEN)
+                    SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 1),
+                    SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 2),
+                    listOf(SettingsPlace.SYNC_ADDRESS, null)
                 ),
                 listOf(
                     byQuestion,
-                    byReply,
+                    afterReply,
                     viewModel.state.value.spotlight,
                     viewModel.state.value.exchanges
                         .map { it.place }
@@ -189,7 +189,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             val viewModel = SettingsHelpViewModel(
                 { _, _, _ ->
                     calls++
-                    flowOf(SettingsHelpStep.Done("In Appearance."))
+                    flowOf(SettingsHelpStep.Reply("In Appearance."))
                 },
                 readiness
             )

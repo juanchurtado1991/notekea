@@ -15,11 +15,7 @@ class TreeFilePreviews(
     private val dispatchers: AppDispatchers
 ) {
     suspend fun of(file: NoteFile): FilePreview {
-        val kind = AttachmentKind.of(file.path.name)
-
-        if (kind != AttachmentKind.IMAGE) {
-            return FilePreview(file, kind)
-        }
+        if (AttachmentKind.of(file.path.name) != AttachmentKind.IMAGE) return FilePreview(file)
 
         val bytes = attachmentStore.read(vaultPath, file.path).valueOrNull()
 
@@ -27,7 +23,6 @@ class TreeFilePreviews(
 
         return FilePreview(
             file,
-            kind,
             image,
             image == null
         )

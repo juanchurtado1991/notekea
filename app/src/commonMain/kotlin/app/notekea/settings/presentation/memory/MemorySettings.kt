@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.memory.domain.MemoryField
@@ -25,7 +26,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialo
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.components.menus.folderMenuOf
@@ -37,9 +38,11 @@ import app.notekea.core.presentation.designsystem.components.settings.NotekeaSet
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.platform.BeforeWindowClose
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
+import app.notekea.resources.properties_empty
 import app.notekea.resources.settings_folder_root
 import app.notekea.resources.settings_memory_about
 import app.notekea.resources.settings_memory_cancel
@@ -61,6 +64,7 @@ import app.notekea.resources.settings_memory_pages
 import app.notekea.resources.settings_memory_pages_detail
 import app.notekea.resources.settings_memory_where
 import app.notekea.resources.settings_section_memory
+import kotlinx.coroutines.CompletableDeferred
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -79,6 +83,16 @@ internal fun MemorySettings(
 ) {
     // Read again each time the page shows: the chat may have remembered something since.
     LaunchedEffect(Unit) { onIntent(MemorySettingsIntent.OnShown) }
+
+    val focusManager = LocalFocusManager.current
+
+    // A field commits as it loses the focus, which closing the window alone does not take from it.
+    BeforeWindowClose {
+        focusManager.clearFocus()
+        val done = CompletableDeferred<Unit>()
+        onIntent(MemorySettingsIntent.OnFlushRequest(done))
+        done.await()
+    }
 
     NotekeaSettingsPage(
         stringResource(Res.string.settings_section_memory),
@@ -163,22 +177,22 @@ private fun Switch(
 // The simple fields, each a line of the memory the chat reads at every turn.
 @Composable
 private fun About(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -> Unit) {
-    val change = { field: MemoryField, value: String ->
+    val commit = { field: MemoryField, value: String ->
         onIntent(
-            MemorySettingsIntent.OnFieldChange(field, value)
+            MemorySettingsIntent.OnFieldCommit(field, value)
         )
     }
 
     NotekeaSettingsGroup(
         header = stringResource(Res.string.settings_memory_about),
         rows = listOf(
-            { FieldRow(Res.string.settings_memory_country, MemoryField.COUNTRY, state, change) },
-            { FieldRow(Res.string.settings_memory_currency, MemoryField.CURRENCY, state, change) },
-            { FieldRow(Res.string.settings_memory_language, MemoryField.LANGUAGE, state, change) },
+            { FieldRow(Res.string.settings_memory_country, MemoryField.COUNTRY, state, commit) },
+            { FieldRow(Res.string.settings_memory_currency, MemoryField.CURRENCY, state, commit) },
+            { FieldRow(Res.string.settings_memory_language, MemoryField.LANGUAGE, state, commit) },
             {
                 NewNotesRow(
                     state,
-                    { change(MemoryField.NEW_NOTES, it) }
+                    { commit(MemoryField.NEW_NOTES, it) }
                 )
             }
         )
@@ -190,13 +204,14 @@ private fun FieldRow(
     label: StringResource,
     field: MemoryField,
     state: MemorySettingsState,
-    onChange: (MemoryField, String) -> Unit
+    onCommit: (MemoryField, String) -> Unit
 ) {
     NotekeaSettingsRow(stringResource(label)) {
-        NotekeaTextField(
+        NotekeaPropertyField(
             state.valueOf(field),
-            { onChange(field, it) },
-            Modifier.width(FIELD_WIDTH_DP.dp)
+            { onCommit(field, it) },
+            Modifier.width(FIELD_WIDTH_DP.dp),
+            stringResource(Res.string.properties_empty)
         )
     }
 }

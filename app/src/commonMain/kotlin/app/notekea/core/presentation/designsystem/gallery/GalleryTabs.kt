@@ -34,13 +34,13 @@ import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegment
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaSegmentedControl
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRail
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRailItem
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolbarGroups
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPalette
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteItem
-import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTab
-import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabRow
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStrip
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStripItem
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -50,15 +50,11 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 internal fun TabsSection() {
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    NotekeaTabRow(selectedTab) {
-        SAMPLE_TABS.forEachIndexed { index, label ->
-            NotekeaTab(
-                label,
-                selectedTab == index,
-                { selectedTab = index }
-            )
-        }
-    }
+    NotekeaSegmentedControl(
+        SAMPLE_TABS.map { NotekeaSegment(it) },
+        selectedTab,
+        { selectedTab = it }
+    )
 }
 
 @Composable

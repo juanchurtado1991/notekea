@@ -24,7 +24,7 @@ import app.notekea.settings.presentation.about.AboutShortcut
 import app.notekea.settings.presentation.about.AboutShortcuts
 import org.jetbrains.compose.resources.stringResource
 
-/** Settings → Shortcuts: every keyboard shortcut of this system, read-only, in About's groups. */
+/** Settings → Shortcuts: every keyboard shortcut of this system, read-only, in groups. */
 @Composable
 internal fun ShortcutsSettings(
     platformConventions: PlatformConventions,

@@ -3,7 +3,6 @@ package app.notekea.shell.data
 import app.notekea.core.domain.Outcome
 import app.notekea.sync.domain.RemoteAddress
 import app.notekea.sync.domain.SyncError
-import app.notekea.sync.domain.SyncSettings
 import app.notekea.sync.domain.VaultSyncs
 import app.notekea.vault.domain.VaultError
 import app.notekea.vault.domain.VaultImporter
@@ -25,7 +24,7 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
 
         val connected = vaultSyncs
             .of(vaultPath = vaultPath)
-            .connect(SyncSettings(remoteUrl), token)
+            .connect(RemoteAddress.of(remoteUrl, token))
 
         return when (connected) {
             is Outcome.Success -> {

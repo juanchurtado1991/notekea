@@ -290,7 +290,7 @@ class VaultActionFinderTest {
     @Test
     fun `the broken links are the suggestions', and making their notes mends them all`() = runTest {
         store.texts[home] = "[[Hogao]] [[hogao|again]] [soup](Recipes/Soup.md) [[Ideas]] [[#Steps]] [[pic.png]] " +
-            "[[LICENSE]] [[Release 1.2]] [[Dr. Ruiz]] [[Rent.pdf]] " +
+            "[[LICENSE]] [[Release 1.2]] [[Dr. Ruiz]] [[Rent.pdf]] [[menu.zip]] " +
             "[web](https://a.b/Page) [[2026-12-24]] [day](journal/2026-12-25.md) [arepas](Recipes/Arepas.md)"
 
         store.texts[RelativePath("Recipes/Arepas.md")] =

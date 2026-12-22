@@ -25,18 +25,16 @@ internal fun FileTab(path: RelativePath, context: PaneContext) {
     val state = context.state
     val file = state.tree.attachments[path] ?: return
 
-    val kind = AttachmentKind.of(path.name)
-
     val details = @Composable {
         FileDetails(
             context.workspaceState.previews[path]?.takeIf { it.file == file }
-                ?: FilePreview(file, kind),
+                ?: FilePreview(file),
             state.platformConventions,
             context.viewModels.tree::onIntent
         )
     }
 
-    if (kind != AttachmentKind.VIDEO) return details()
+    if (AttachmentKind.of(path.name) != AttachmentKind.VIDEO) return details()
 
     VideoTab(
         path,

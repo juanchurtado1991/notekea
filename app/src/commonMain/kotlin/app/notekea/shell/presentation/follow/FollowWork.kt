@@ -37,7 +37,9 @@ private val SETTINGS = mapOf(
     WindowDialog.SETTINGS to "",
     WindowDialog.AI_MODEL to "AI model",
     WindowDialog.SYNC to "Sync",
-    WindowDialog.PROPERTIES to "Properties"
+    WindowDialog.PROPERTIES to "Properties",
+    WindowDialog.SHORTCUTS to "Shortcuts",
+    WindowDialog.ABOUT to "About"
 )
 
 /**

@@ -33,6 +33,7 @@ class FollowWorkTest {
                 WorkContext(WorkPlace.GRAPH),
                 WorkContext(WorkPlace.CHART, "Flows/Orders"),
                 WorkContext(WorkPlace.SETTINGS, "Sync"),
+                WorkContext(WorkPlace.SETTINGS, "About"),
                 null
             ),
             listOf(
@@ -45,6 +46,7 @@ class FollowWorkTest {
                 workOf(TabKind.GRAPH, null),
                 workOf(TabKind.CHART, RelativePath("Flows/Orders.canvas")),
                 workOf(TabKind.NOTE, arepas, WindowDialog.SYNC),
+                workOf(TabKind.NOTE, arepas, WindowDialog.ABOUT),
                 workOf(null, null)
             )
         )

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_close">Close</string>
     <string name="about_copy_diagnostics">Copy diagnostics</string>
     <string name="about_diagnostics_copied">Copied to the clipboard</string>
     <string name="about_diagnostics_failed">Couldn’t copy. Try again</string>

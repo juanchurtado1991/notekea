@@ -14,12 +14,11 @@ import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.settings.presentation.SettingsDialog
 import app.notekea.settings.presentation.SettingsSection
-import app.notekea.settings.presentation.about.AboutDialog
 
-private const val PREVIEW_TEXT = "About or Settings open over this"
+private const val PREVIEW_TEXT = "Settings opens over this"
 
 /**
- * About or Settings over the window while [dialogs] says so; Settings shows [aiModelSection] and [syncSection] as its
+ * Settings over the window while [dialogs] says so, at the section asked for; [aiModelSection] and [syncSection] are its
  * AI model and Sync sections.
  */
 @Composable
@@ -30,42 +29,30 @@ fun WindowDialogsHost(
     syncSection: @Composable (Modifier, SettingsSpotlight?) -> Unit,
     vaultPath: String?
 ) {
-    val onDismiss = { dialogs.shown = null }
-
     // Mod+, opens Settings from anywhere, the welcome screen too (5.2).
     WindowShortcut(platformConventions.settingsShortcut) {
         dialogs.shown = WindowDialog.SETTINGS
     }
 
-    when (dialogs.shown) {
-        WindowDialog.ABOUT -> {
-            AboutDialog(platformConventions, onDismiss)
-        }
-
-        WindowDialog.SETTINGS,
-        WindowDialog.AI_MODEL,
-        WindowDialog.SYNC,
-        WindowDialog.PROPERTIES -> {
-            SettingsDialog(
-                onDismiss,
-                platformConventions,
-                vaultPath = vaultPath,
-                aiModelSection = aiModelSection,
-                syncSection = syncSection,
-                initialSection = sectionOf(dialogs.shown)
-            )
-        }
-
-        null -> {}
+    dialogs.shown?.let { dialog ->
+        SettingsDialog(
+            { dialogs.shown = null },
+            platformConventions,
+            vaultPath = vaultPath,
+            aiModelSection = aiModelSection,
+            syncSection = syncSection,
+            initialSection = sectionOf(dialog)
+        )
     }
 }
 
-/** The section Settings opens at for [dialog]: AI model, Sync or Properties when asked for, General otherwise. */
-private fun sectionOf(dialog: WindowDialog?): SettingsSection = when (dialog) {
+private fun sectionOf(dialog: WindowDialog): SettingsSection = when (dialog) {
+    WindowDialog.SETTINGS -> SettingsSection.GENERAL
     WindowDialog.AI_MODEL -> SettingsSection.AI_MODEL
     WindowDialog.SYNC -> SettingsSection.SYNC
     WindowDialog.PROPERTIES -> SettingsSection.PROPERTIES
-    else -> SettingsSection.GENERAL
+    WindowDialog.SHORTCUTS -> SettingsSection.SHORTCUTS
+    WindowDialog.ABOUT -> SettingsSection.ABOUT
 }
 
 @Preview

@@ -37,7 +37,7 @@ class SettingsHelpFromGuideTest {
         val prompt = engine.generated.single().joinToString { it.text }
 
         assertEquals(
-            listOf<Any?>(SettingsHelpStep.Done("Una llave."), true, false, true),
+            listOf<Any?>(SettingsHelpStep.Reply("Una llave."), true, false, true),
             listOf(
                 steps.last(),
                 SETUP_STEP in prompt,

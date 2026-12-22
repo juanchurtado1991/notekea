@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.click
+import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,6 +46,19 @@ class QuickSwitcherContentTest {
             ),
             intents
         )
+    }
+
+    @Test
+    fun `clicking the other mode switches to it, and the one shown does nothing`() {
+        UiThread.run {
+            palette(height = WINDOW_HEIGHT).use { scene ->
+                clock.settle(scene)
+                scene.clickText("Notes") { clock.render(scene) }
+                scene.clickText("Content") { clock.render(scene) }
+            }
+        }
+
+        assertEquals(listOf<QuickSwitcherIntent>(QuickSwitcherIntent.OnModeSwitch), intents)
     }
 
     @Test

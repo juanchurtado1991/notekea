@@ -82,7 +82,7 @@ private fun SuiteBuilder.memorySettings() {
 
         steps(
             "1. En Notekea, abre la Playground Vault y Ajustes → Memoria del chat.\n2. Escribe " +
-                "Colombia en el país.\n3. Apaga y vuelve a encender recordar entre conversaciones.\n4. " +
+                "Colombia en el país y pulsa Intro.\n3. Apaga y vuelve a encender recordar entre conversaciones.\n4. " +
                 "Haz clic derecho en una línea de lo que el chat aprendió y elige Olvidar.\n5. Haz clic " +
                 "en Olvidar todo… y confirma."
         )
@@ -90,7 +90,7 @@ private fun SuiteBuilder.memorySettings() {
         expected(
             "Una sección de la barra lateral como en los Ajustes del Sistema de macOS: el interruptor, " +
                 "los campos de Sobre ti y lo aprendido con su fecha. El país pasa a ser \"I live in " +
-                "Colombia\" en notekea/Memory.md un momento después de escribirlo. Olvidar saca su " +
+                "Colombia\" en notekea/Memory.md al pulsar Intro o salir del campo. Olvidar saca su " +
                 "línea. Olvidar todo mueve la nota a la papelera (la del sistema, o .trash de la " +
                 "bóveda) después de confirmar."
         )
