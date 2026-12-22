@@ -108,8 +108,7 @@ class FindRelatedNotesUseCaseTest {
             Outcome.Success(
                 RelatedNotes(
                     emptyList(),
-                    listOf(MENU),
-                    true
+                    listOf(MENU)
                 )
             ),
             result

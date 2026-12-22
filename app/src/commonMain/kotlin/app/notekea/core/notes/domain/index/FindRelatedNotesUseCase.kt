@@ -79,7 +79,7 @@ class FindRelatedNotesUseCase(
         linked: List<RelativePath>
     ): Outcome<RelatedNotes, IndexRunError> = if (error is EmbeddingError.TextTooLong) {
         Outcome.Success(
-            RelatedNotes(emptyList(), linked, true)
+            RelatedNotes(emptyList(), linked)
         )
     } else {
         Outcome.Failure(IndexRunError.Model)
