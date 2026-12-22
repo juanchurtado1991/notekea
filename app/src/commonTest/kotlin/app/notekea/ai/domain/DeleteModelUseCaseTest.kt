@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -26,6 +27,20 @@ class DeleteModelUseCaseTest {
         assertEquals(
             listOf<Any?>(listOf("compact.gguf", "reranker.gguf"), null),
             listOf(storage.deleted, activeModelStore.kept.value)
+        )
+    }
+
+    @Test
+    fun `a model that cannot be deleted stays in use, with its reranker`() = runTest {
+        storage.installed += listOf("compact.gguf", "reranker.gguf")
+        storage.locked += "compact.gguf"
+        activeModelStore.kept.value = ModelSize.COMPACT
+
+        val deleted = deleteModel(ModelSize.COMPACT)
+
+        assertEquals(
+            listOf(Outcome.Failure(ModelError.Storage), emptyList<String>(), ModelSize.COMPACT),
+            listOf(deleted, storage.deleted, activeModelStore.kept.value)
         )
     }
 
