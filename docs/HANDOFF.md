@@ -127,6 +127,17 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-22, `fix/main-review-1222` (one pull request):** a review of the whole of main found 35 defects, nine of which
+could lose text or break links; all are fixed at their cause, each with a test that fails without it (what each was:
+`docs/history.md`, "Review of main 2026-12-22"). What to know to go on: a note is written over what was read only with
+`NoteContentStore.replace`, under one lock per note; a title or property edit carries the visit it was typed in
+(`EditorIntent`), and the editor's effects that concern the vault are collected by the window (`EditorVaultEffect`,
+`FollowEditors`); names made from a title follow `TitleAsFileName`. Left open: `SpokenLanguage` still tells the language
+by lists of words, now with the words languages share counted for each. That is an exception to the rule against word
+lists: the version without them (`refactor/no-word-lists`) makes the model name the language in every request, which
+changes every prompt and needs its own measurement. A save in the milliseconds of a sync's merge itself is not
+protected.
+
 **2026-12-21, `refactor/redundancy` (one pull request, measured):** every rule, constant, dialog, workflow and
 test helper written twice now has one place, found by two reviews of the whole of main, about 7,000 lines fewer. Where
 two copies disagreed, one was chosen, so some behavior changes (`CHANGELOG.md`): folder names in the chat
