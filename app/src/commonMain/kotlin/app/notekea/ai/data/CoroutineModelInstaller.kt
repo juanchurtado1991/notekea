@@ -7,7 +7,6 @@ import app.notekea.ai.domain.InstallModelUseCase
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogSource
-import app.notekea.ai.domain.ModelError
 import app.notekea.ai.domain.ModelFile
 import app.notekea.ai.domain.ModelFiles
 import app.notekea.ai.domain.ModelInstaller
@@ -27,7 +26,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import okio.IOException
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 
@@ -68,14 +66,7 @@ class CoroutineModelInstaller(
 
         job = scope.launch {
             previous?.cancelAndJoin()
-
-            // Review 2026-12-11: a disk error outside the download (the models folder not writable) ended the job
-            // with no Failed, and the installation showed 0 % forever.
-            try {
-                installWithSpeed(model, resumed)
-            } catch (_: IOException) {
-                show(InstallProgress.Failed(ModelError.Storage))
-            }
+            installWithSpeed(model, resumed)
         }
     }
 

@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
@@ -24,17 +25,10 @@ class InstallModelUseCase(
 
         val totalBytes = counted.sumOf { it.sizeBytes }
         val neededBytes = missing.sumOf { it.sizeBytes } - partial.values.sum()
-        val freeBytes = storage.freeBytes()
+        val noRoom = noRoomFor(neededBytes + SPARE_BYTES)
 
-        if (freeBytes < neededBytes + SPARE_BYTES) {
-            emit(
-                InstallProgress.Failed(
-                    ModelError.NotEnoughDisk(
-                        neededBytes + SPARE_BYTES - freeBytes
-                    )
-                )
-            )
-
+        if (noRoom != null) {
+            emit(InstallProgress.Failed(noRoom))
             return@flow
         }
 
@@ -57,6 +51,11 @@ class InstallModelUseCase(
         }
 
         emit(InstallProgress.Installed)
+    }
+
+    private suspend fun noRoomFor(bytes: Long): ModelError? = when (val free = storage.freeBytes()) {
+        is Outcome.Failure -> free.error
+        is Outcome.Success -> ModelError.NotEnoughDisk(bytes - free.value).takeIf { free.value < bytes }
     }
 
     /** Downloads and verifies one file, reporting its bytes after the [doneBefore] of the files before it. */

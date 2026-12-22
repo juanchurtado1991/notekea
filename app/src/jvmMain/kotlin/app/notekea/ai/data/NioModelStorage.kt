@@ -23,23 +23,23 @@ class NioModelStorage(
 
     override val folder: String get() = modelFolder.root.toString()
 
-    override suspend fun isInstalled(file: ModelFile): Boolean = withContext(
-        dispatchers.io
-    ) {
-        val path = modelFolder.installed(file)
-        Files.isRegularFile(path) && Files.size(path) == file.sizeBytes
+    // File.length is 0 for a file missing or unreadable, where Files.size throws.
+    override suspend fun isInstalled(file: ModelFile): Boolean = withContext(dispatchers.io) {
+        modelFolder.installed(file).toFile().length() == file.sizeBytes
     }
 
-    override suspend fun partialBytes(file: ModelFile): Long = withContext(
-        dispatchers.io
-    ) {
-        val path = modelFolder.partial(file)
-        if (Files.isRegularFile(path)) Files.size(path) else 0L
+    override suspend fun partialBytes(file: ModelFile): Long = withContext(dispatchers.io) {
+        modelFolder.partial(file).toFile().length()
     }
 
-    override suspend fun freeBytes(): Long = withContext(dispatchers.io) {
-        Files.createDirectories(modelFolder.root)
-        Files.getFileStore(modelFolder.root).usableSpace
+    override suspend fun freeBytes(): Outcome<Long, ModelError> = withContext(dispatchers.io) {
+        try {
+            Files.createDirectories(modelFolder.root)
+            Outcome.Success(Files.getFileStore(modelFolder.root).usableSpace)
+        } catch (exception: IOException) {
+            logger.w(exception) { "The models folder cannot be written" }
+            Outcome.Failure(ModelError.Storage)
+        }
     }
 
     override suspend fun verifyAndInstall(file: ModelFile): Outcome<Unit, ModelError> = withContext(
