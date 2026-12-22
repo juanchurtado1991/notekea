@@ -1,6 +1,8 @@
 package app.notekea.core.presentation.platform
 
 import app.notekea.core.preferences.domain.AppLanguage
+import org.jetbrains.compose.resources.ResourceEnvironment
+import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import java.util.Locale
 
 /**
@@ -9,10 +11,28 @@ import java.util.Locale
  */
 object AppLocale {
     private val system: Locale = Locale.getDefault()
+    private val environments = mutableMapOf<String, ResourceEnvironment>()
 
+    @Synchronized
     fun apply(language: AppLanguage) {
         val locale = localeOf(language)
         if (Locale.getDefault() != locale) Locale.setDefault(locale)
+    }
+
+    /**
+     * The strings of the language [tag] while the app is in another. Compose makes an environment from the default
+     * locale alone, so that locale is set for the moment it takes, once per language, and put back.
+     */
+    @Synchronized
+    fun resourcesOf(tag: String): ResourceEnvironment = environments.getOrPut(tag) {
+        val current = Locale.getDefault()
+
+        try {
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            getSystemResourceEnvironment()
+        } finally {
+            Locale.setDefault(current)
+        }
     }
 
     private fun localeOf(language: AppLanguage): Locale = when (language) {
