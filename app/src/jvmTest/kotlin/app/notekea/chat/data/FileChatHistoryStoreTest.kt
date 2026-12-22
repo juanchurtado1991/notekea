@@ -9,8 +9,8 @@ import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
-import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.core.data.JvmAppDispatchers
+import app.notekea.core.notes.data.refusingMoves
 import app.notekea.core.notes.domain.RelativePath
 import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.Logger
@@ -20,9 +20,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import okio.FileSystem
-import okio.ForwardingFileSystem
-import okio.IOException
-import okio.Path
 import okio.Path.Companion.toOkioPath
 import java.nio.file.Files
 import kotlin.io.path.listDirectoryEntries
@@ -92,17 +89,13 @@ class FileChatHistoryStoreTest {
 
     // `docs/agent-loop.md`, step 3: a chat reopened knows what it read and did, and what was compacted.
     @Test
-    fun `a turn's calls, results and proposal, and the chat's summary, are read back as written`() = runBlocking {
+    fun `a turn's calls and proposal, and the chat's summary, are read back as written`() = runBlocking {
         val worked = ChatTurn(
             "make a table of the contract",
             ChatScope.VAULT,
             TurnOutcome.ACTED,
             listOf(
                 TurnItem.Call("read", "Contract/contract"),
-                TurnItem.Result(
-                    "read \"contract\" (120 words)",
-                    ToolOrigin.VAULT
-                ),
                 TurnItem.Proposal(
                     listOf(
                         ProposedChange(
@@ -151,6 +144,27 @@ class FileChatHistoryStoreTest {
         )
     }
 
+    // A chat saved when an item could hold what a tool gave back, and where it came from.
+    @Test
+    fun `a turn that holds a tool's result and origins is read with its other items`() = runBlocking {
+        store.save(VAULT, Conversation())
+
+        folder.listDirectoryEntries().single().writeText(
+            """{"version":2,"turns":[{"question":"what is new?","scope":"VAULT","outcome":"ACTED","items":[""" +
+                """{"type":"result","text":"read","origin":"VAULT"},""" +
+                """{"type":"call","name":"read","target":"Soil","origin":null}]}]}"""
+        )
+
+        assertEquals(
+            listOf<TurnItem>(TurnItem.Call("read", "Soil")),
+            store
+                .load(VAULT)
+                .turns
+                .single()
+                .items
+        )
+    }
+
     // The macOS smoke of 2026-11-12: two saves at once shared the partial file, and the second found it moved away.
     @Test
     fun `saves at the same time each land, and none fails on the other's partial file`() = runBlocking {
@@ -190,16 +204,7 @@ class FileChatHistoryStoreTest {
     // in place once, so a save while the chat read it was lost.
     @Test
     fun `a save the system refuses for a moment lands when tried again`() = runBlocking {
-        var refusals = 2
-
-        val busy = object : ForwardingFileSystem(FileSystem.SYSTEM) {
-            override fun atomicMove(source: Path, target: Path) {
-                if (refusals-- > 0) throw IOException("The file is in use by another process")
-                super.atomicMove(source, target)
-            }
-        }
-
-        storeOn(fileSystem = busy).save(
+        storeOn(FileSystem.SYSTEM.refusingMoves(2)).save(
             VAULT,
             Conversation(listOf(turn))
         )

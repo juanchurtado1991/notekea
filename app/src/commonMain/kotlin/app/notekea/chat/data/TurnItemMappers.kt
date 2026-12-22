@@ -5,14 +5,12 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
-import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
 
 /** A turn's [TurnItem]s to and from what the history file holds; an item of a kind not known is left out. */
 internal object TurnItemMappers {
     private const val CALL = "call"
-    private const val RESULT = "result"
     private const val TEXT = "text"
     private const val PROPOSAL = "proposal"
 
@@ -24,10 +22,6 @@ internal object TurnItemMappers {
                 item.target,
                 item.isChange
             )
-        }
-
-        is TurnItem.Result -> {
-            TurnItemDto(RESULT, text = item.text, origin = item.origin.name)
         }
 
         is TurnItem.Text -> {
@@ -69,16 +63,6 @@ internal object TurnItemMappers {
     fun toDomain(dto: TurnItemDto): TurnItem? = when (dto.type) {
         CALL -> {
             TurnItem.Call(dto.name, dto.target, dto.isChange)
-        }
-
-        // Text whose origin is not known is not taken for the person's notes.
-        RESULT -> {
-            TurnItem.Result(
-                dto.text,
-                ToolOrigin.entries.firstOrNull {
-                    it.name == dto.origin
-                } ?: ToolOrigin.UNTRUSTED
-            )
         }
 
         TEXT -> {

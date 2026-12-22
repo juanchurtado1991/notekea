@@ -82,15 +82,10 @@ private fun GroupLabel(text: String) {
 
 @Composable
 private fun PageLine(page: ReadPage, onClick: () -> Unit) {
-    val site = page
-        .address
-        .substringAfter(delimiter = "://")
-        .substringBefore('/')
-
-    val title = page.title.ifBlank { site }
+    val title = page.title.ifBlank { page.host }
 
     Text(
-        "$title · $site",
+        "$title · ${page.host}",
         Modifier
             .clip(shape = MaterialTheme.shapes.small)
             .pointerHoverIcon(icon = PointerIcon.Hand)

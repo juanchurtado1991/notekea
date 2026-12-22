@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -20,8 +22,8 @@ internal object FrameWords {
     fun withoutNoteWord(text: String): String = WORD
         .replace(input = text) { match ->
             val word = TextFolder.fold(match.value)
-            if (NOTE_WORDS.any { isSame(it, word) }) "" else match.value
-        }.replace(SPACES, " ")
+            if (holds(NOTE_WORDS, word)) "" else match.value
+        }.replace(StringPatterns.WHITESPACE, " ")
         .trim()
 
     /** The words of three letters [text] writes in any case: one names a note only as a word of its path, "lab". */
@@ -112,6 +114,9 @@ internal object FrameWords {
         return longer == shorter || longer.removePrefix(prefix = shorter) in ENDINGS
     }
 
+    /** Whether one of [words] is the same word as [word]. */
+    fun holds(words: Collection<String>, word: String): Boolean = words.any { isSame(it, word) }
+
     /**
      * Whether one of [one] and [other] starts the other, two letters longer at most: the tools' looser match, as the
      * notes on a topic and the lines a tally counts are found by it.
@@ -142,10 +147,9 @@ internal object FrameWords {
     private val WORD = Regex("[\\p{L}\\p{N}]+")
     private val FULL_NAME = Regex("\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})+")
     private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*")
-    private val NUMBER = Regex("(?<![\\p{L}\\p{N}])\\p{N}+(?![\\p{L}\\p{N}])")
+    private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
 
     private val NOTE_WORDS = setOf("note", "nota")
-    private val SPACES = Regex("\\s+")
 
     private const val LONG = 4
     private const val NAME = 3

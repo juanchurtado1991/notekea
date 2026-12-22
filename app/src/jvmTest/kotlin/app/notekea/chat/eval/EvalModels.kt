@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 
 /**
  * The model files the evaluations run on, by size, in the folder Gradle passes as `notekea.chat.models`; slots, the

@@ -1,24 +1,18 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.QuestionBeside
 import app.notekea.chat.domain.loop.StepRecall
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.model.WordsReader
-import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.sources.Countries
-import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.ShowTools
-import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.TurnRoute
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
@@ -26,7 +20,6 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.templates.TemplateSettings
 
 /**
  * How a turn starts from the person's memory and the task's frame: what its tools work with (the search country,
@@ -79,52 +72,6 @@ internal object TurnSetup {
         )
     }
 
-    fun contextOf(
-        task: String,
-        vaultPath: String,
-        notes: Collection<NoteEntry>,
-        today: String,
-        remembered: List<MemoryLine>,
-        openNote: RelativePath?,
-        frame: TaskFrame? = null,
-        sources: List<String> = emptyList(),
-        scope: Set<RelativePath>? = null,
-        asksFirst: Boolean = false,
-        charts: Set<RelativePath> = emptySet(),
-        skill: Skill? = null,
-        lastNotes: List<String> = emptyList(),
-        lastProperties: List<String> = emptyList(),
-        routed: WorkKind? = null,
-        lastAnswer: String? = null,
-        reading: Asked? = null,
-        waiting: List<ActionStep> = emptyList(),
-        words: WordsReader? = null,
-        templates: String? = null
-    ): ToolContext = ToolContext(
-        vaultPath,
-        notes,
-        scope = scope,
-        task = task,
-        openNote = openNote,
-        today = CalendarDate.ofIso(today),
-        country = countryOf(task, remembered),
-        trust = SourceTrust(sources, remembered),
-        frame = frame,
-        asksFirst = asksFirst,
-        charts = charts,
-        skill = skill,
-        lastNotes = lastNotes,
-        lastProperties = lastProperties,
-        newNotes = newNotesOf(remembered),
-        remembered = remembered.map { it.text },
-        routed = routed,
-        lastAnswer = lastAnswer,
-        waiting = waiting.map { it.kind }.toSet(),
-        reading = reading,
-        words = words,
-        templates = templates ?: TemplateSettings.DEFAULT_FOLDER
-    )
-
     /**
      * Which notes, and which entries in them, the task means; writing is framed too ("add a misc line to the budget"
      * means one of two). A note written from nothing frames nothing; the notes [nearOf] it come first.
@@ -136,9 +83,9 @@ internal object TurnSetup {
         memory: List<MemoryLine>,
         kind: WorkKind,
         context: ActionContext,
-        frames: FrameSource?,
+        frames: FrameSource,
         openNote: RelativePath?
-    ): TaskFrame? = frames?.of(
+    ): TaskFrame? = frames.of(
         task,
         vaultPath,
         notes,
@@ -182,29 +129,19 @@ internal object TurnSetup {
      * does not mean; the request wins over the memory.
      */
     fun memoryOf(relevant: List<MemoryLine>, frame: TaskFrame?): List<MemoryLine> {
-        val others = frame?.others?.map { it.bare().lowercase() }.orEmpty()
+        val others = frame?.others.orEmpty()
 
         if (others.isEmpty()) return relevant
 
         return relevant.filterNot { line ->
             line.names.any { named ->
-                val link = named
-                    .note
-                    .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
-                    .lowercase()
-
-                others.any {
-                    if ('/' in link) it == link else it.substringAfterLast(delimiter = '/') == link
-                }
+                others.any { MemoryLines.isLinkTo(named.note, it.value) }
             }
         }
     }
 
-    // The country a search is made in: the one the task names, else the one the memory says the person lives in.
-    // The line Settings writes for it ("I live in …") says so before one that names a country in passing ("a
-    // teacher from Bristol, England").
-    // The folder Settings → Chat memory says new notes go in, as its line writes it.
-    private fun newNotesOf(remembered: List<MemoryLine>): String? {
+    /** The folder Settings → Chat memory says new notes go in, as its line writes it. */
+    fun newNotesOf(remembered: List<MemoryLine>): String? {
         val prefix = MemoryField.NEW_NOTES.prefix
         val line = remembered.firstOrNull { it.text.startsWith(prefix) } ?: return null
 
@@ -215,7 +152,12 @@ internal object TurnSetup {
             .ifEmpty { null }
     }
 
-    private fun countryOf(
+    /**
+     * The country a search is made in: the one the task names, else the one the memory says the person lives in. The
+     * line Settings writes for it ("I live in …") says so before one that names a country in passing ("a teacher from
+     * Bristol, England").
+     */
+    fun countryOf(
         task: String,
         remembered: List<MemoryLine>
     ): String? = Countries.codeIn(task) ?: remembered

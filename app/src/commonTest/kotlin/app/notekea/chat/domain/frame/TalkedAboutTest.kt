@@ -16,14 +16,7 @@ class TalkedAboutTest {
     private val framer = TaskFramer(engine, GhostModelJson())
 
     private val readingList = candidate("Books/Reading list.md")
-    private val deepWork = candidate("Books/Deep Work.md", true)
-
-    private fun candidate(path: String, isTalkedAbout: Boolean = false) = FrameCandidates.Candidate(
-        RelativePath(path),
-        "",
-        emptyList(),
-        isTalkedAbout = isTalkedAbout
-    )
+    private val deepWork = candidate("Books/Deep Work.md", isTalkedAbout = true)
 
     // The model as the probe saw it: shown every note, the first; shown the talked-about one alone, [alone].
     private val picks = mutableListOf<String>()

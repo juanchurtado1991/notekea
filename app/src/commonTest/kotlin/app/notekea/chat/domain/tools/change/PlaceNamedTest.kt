@@ -42,4 +42,23 @@ class PlaceNamedTest {
             named
         )
     }
+
+    // "Projects/Web" was a folder the vault lacks where it is Work/Projects/Web, and was left out (2026-12-21).
+    @Test
+    fun `a folder of the vault is known by the last names of its path`() {
+        val context = ToolContext(
+            VAULT,
+            listOf(entry("Work/Projects/Web/Site.md")),
+            "make a note called Launch, for Projects/Web",
+            null,
+            reading = Asked("", emptySet(), place = "")
+        )
+
+        assertEquals(
+            listOf(true, false),
+            listOf("Projects/Web", "Launch").map {
+                PlaceNamed.of(ActionField.FOLDER, it, context, null)
+            }
+        )
+    }
 }

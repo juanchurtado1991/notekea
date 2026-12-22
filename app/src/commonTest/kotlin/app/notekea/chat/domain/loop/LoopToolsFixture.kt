@@ -3,7 +3,6 @@ package app.notekea.chat.domain.loop
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.tools.web.pagePassagesOf
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -11,6 +10,7 @@ import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 
 /** The loop's toolsets as the app builds them, every service a fake that finds nothing. */

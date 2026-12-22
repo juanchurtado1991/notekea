@@ -29,7 +29,11 @@ class HelpGuideFileTest {
             HelpShortcuts.of(conventions)
         }
 
-        val unknown = HelpGuide.shortcutsIn(text = guide.topics.joinToString { it.text }) - linux.keys
+        // A `{name}` the app has no shortcut for is left as written.
+        val unknown = Regex("\\{([a-zA-Z]+)\\}")
+            .findAll(HelpGuide.filled(guide.topics.joinToString { it.text }, linux))
+            .map { it.groupValues[1] }
+            .toSet()
 
         assertEquals(
             emptySet<String>() to listOf("Ctrl+N", "⌘N"),

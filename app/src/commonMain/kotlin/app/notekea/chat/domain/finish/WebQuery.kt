@@ -34,13 +34,11 @@ class WebQuery(
 
         val query = fields?.get(QUERY)?.trim().orEmpty()
 
-        val asked = wordsOf(said).toSet()
-        val isTheirs = query.isNotEmpty() && wordsOf(text = query).all { it in asked }
+        val asked = TextFolder.words(said).toSet()
+        val isTheirs = query.isNotEmpty() && TextFolder.words(query).all { it in asked }
 
         return query.takeIf { isTheirs }
     }
-
-    private fun wordsOf(text: String): List<String> = TextFolder.words(text)
 
     private fun messagesOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(

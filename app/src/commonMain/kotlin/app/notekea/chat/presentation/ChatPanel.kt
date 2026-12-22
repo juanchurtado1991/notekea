@@ -25,10 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,10 +45,10 @@ import app.notekea.chat.presentation.view.ChatNotice
 import app.notekea.chat.presentation.view.ChatWorkChips
 import app.notekea.chat.presentation.view.LocalVaultFolders
 import app.notekea.core.llm.domain.ModelReadiness
-import app.notekea.core.llm.domain.ModelTier
+import app.notekea.core.llm.domain.ModelSize
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPromptField
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -252,15 +250,6 @@ private fun ScopePicker(
     folderName: String?,
     modifier: Modifier = Modifier
 ) {
-    val menu = remember { NotekeaContextMenuState() }
-
-    val below = with(LocalDensity.current) {
-        Offset(
-            0f,
-            NotekeaDimensions.CompactControlSize.toPx()
-        )
-    }
-
     val note = noteName?.let { stringResource(Res.string.chat_scope_note, it) }
     val folder = folderName?.let { stringResource(Res.string.chat_scope_folder, it) }
     val vault = stringResource(Res.string.chat_scope_vault)
@@ -277,7 +266,7 @@ private fun ScopePicker(
 
     val shown = choices.firstOrNull { it.first == scope }?.second ?: vault
 
-    NotekeaContextMenuArea(
+    NotekeaMenuBelow(
         listOf(
             choices.map { (choice, label) ->
                 NotekeaMenuItem(
@@ -287,14 +276,14 @@ private fun ScopePicker(
                 )
             }
         ),
+        NotekeaDimensions.CompactControlSize,
         modifier,
-        menu,
-        takesFocus = false
-    ) {
+        false
+    ) { open ->
         Row(
             Modifier
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .clickable(role = Role.DropdownList) { menu.open(below) }
+                .clickable(role = Role.DropdownList, onClick = open)
                 .padding(vertical = NotekeaDimensions.SpacingXs),
             Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
             Alignment.CenterVertically
@@ -333,11 +322,9 @@ private fun ChatContext(
     working: WorkContext?
 ) {
     if (!isIndexReady) {
-        Text(
+        NotekeaMutedText(
             stringResource(Res.string.chat_index_wait),
-            Modifier.padding(bottom = NotekeaDimensions.SpacingXs),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            Modifier.padding(bottom = NotekeaDimensions.SpacingXs)
         )
     }
 
@@ -379,7 +366,7 @@ private fun ChatInput(
  * and in width between the model's end and the field's.
  */
 @Composable
-private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelTier?) {
+private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelSize?) {
     Row(
         Modifier
             .fillMaxWidth()

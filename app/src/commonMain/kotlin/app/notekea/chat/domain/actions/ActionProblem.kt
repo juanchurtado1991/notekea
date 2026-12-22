@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.actions
 
 import app.notekea.chat.domain.ChatError
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.domain.writing.SectionAsked
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.PageProblem
 
 /** Why a plan cannot be done as asked, said in the chat instead of guessing. */
 sealed interface ActionProblem {

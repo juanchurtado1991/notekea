@@ -11,9 +11,12 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -44,8 +47,8 @@ class FrameChoiceTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> "Done."
             }
         }
@@ -113,7 +116,6 @@ class FrameChoiceTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
         const val TAG = """{"tool":"add_tag","notes":["Meetings/Design review"],"tag":"meeting"}"""
         const val READ = """{"tool":"read","note":"Meetings/Design review"}"""

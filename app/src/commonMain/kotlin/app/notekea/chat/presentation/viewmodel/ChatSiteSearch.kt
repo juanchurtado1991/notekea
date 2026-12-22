@@ -4,10 +4,13 @@ import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.sources.SourcePage
+import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatStep
+import app.notekea.core.domain.toggled
 import kotlinx.coroutines.Job
 
 /**
@@ -16,16 +19,14 @@ import kotlinx.coroutines.Job
  */
 internal class ChatSiteSearch(
     private val vaultPath: String,
-    sources: ChatSources,
+    private val answerFromPages: AnswerFromPagesUseCase,
     private val host: ChatHost,
-    private val onAnswered: suspend () -> Unit,
-    private val onModelFailed: (ChatError) -> Unit
+    private val onAnswered: () -> Unit,
+    private val onModelFailed: (ChatError) -> Unit,
+    private val sourceSites: SourceSites
 ) {
-    private val answerFromPages = sources.answerFromPages
-    private val sourceSites = sources.sourceSites
-
     /** What [intent] asks of the search; the work it starts, which Stop and Clear end, when it writes an answer. */
-    fun on(intent: ChatIntent): Job? = when (intent) {
+    fun on(intent: ChatIntent.SiteIntent): Job? = when (intent) {
         is ChatIntent.OnSiteSearch -> {
             host.launch { search(intent.id) }
             null
@@ -39,41 +40,29 @@ internal class ChatSiteSearch(
         is ChatIntent.OnSiteClip -> {
             clip(intent.id)
         }
-
-        else -> {
-            null
-        }
     }
 
-    /**
-     * The ticked pages of turn [id] clipped and the turn answered from them: the work Stop and Clear then end. None
-     * while a turn answers, or Stop could end the wrong one.
-     */
-    fun clip(id: Long): Job? = if (host.state.value.isAnswering) {
-        null
-    } else {
-        host.launch { clipAndAnswer(id) }
-    }
+    /** The ticked pages of turn [id] clipped and the turn answered from them: the work Stop and Clear then end. */
+    fun clip(id: Long): Job = host.launch { clipAndAnswer(id) }
 
     /** Offers the sites to turn [id] when it ended on not found, unless its web was a private person's. */
     suspend fun offer(id: Long) {
-        val sites = sourceSites ?: return
-        val entry = entryOf(id)
+        val entry = host.state.value.entryOf(id)
         val isOfferable = entry?.outcome == TurnOutcome.NOT_FOUND && !entry.isPersonWithheld
         if (!isOfferable) return
-        val found = sites.sitesOf(vaultPath)
+        val found = sourceSites.sitesOf(vaultPath)
         host.update(id) { it.copy(sites = found) }
     }
 
     private suspend fun search(id: Long) {
-        val sites = sourceSites ?: return
-
-        val entry = entryOf(id)?.takeIf { !it.isLookingInSites } ?: return
+        val entry = host.state.value
+            .entryOf(id)
+            ?.takeIf { !it.isLookingInSites } ?: return
 
         host.update(id) { it.copy(isLookingInSites = true) }
 
         val pages = try {
-            sites.pagesFor(
+            sourceSites.pagesFor(
                 vaultPath,
                 entry.question,
                 { progress ->
@@ -93,9 +82,7 @@ internal class ChatSiteSearch(
     }
 
     private fun toggle(intent: ChatIntent.OnSitePageToggle) = host.update(intent.id) {
-        val url = intent.url
-        val picked = if (url in it.pickedPages) it.pickedPages - url else it.pickedPages + url
-        it.copy(pickedPages = picked)
+        it.copy(pickedPages = it.pickedPages.toggled(intent.url))
     }
 
     /**
@@ -103,8 +90,7 @@ internal class ChatSiteSearch(
      * failed, its pages kept for Retry, when none of them could be clipped.
      */
     private suspend fun clipAndAnswer(id: Long) {
-        val sites = sourceSites ?: return
-        val entry = entryOf(id) ?: return
+        val entry = host.state.value.entryOf(id) ?: return
 
         val picked = entry.sitePages.orEmpty().filter {
             it.url in entry.pickedPages
@@ -130,7 +116,7 @@ internal class ChatSiteSearch(
         var failure: ChatError? = null
 
         try {
-            val clipped = sites.clip(
+            val clipped = sourceSites.clip(
                 vaultPath,
                 picked,
                 { progress ->
@@ -155,7 +141,7 @@ internal class ChatSiteSearch(
                 }
             }
         } finally {
-            ended(id, answer, entry.sitePages, failure)
+            finish(id, answer, entry.sitePages, failure)
         }
 
         onAnswered()
@@ -163,7 +149,7 @@ internal class ChatSiteSearch(
 
     // The turn ends on [answer], while it still answers: a clip answer that was stopped is not written as not found
     // or answered. Stopped before it answered, it keeps its [pages] to clip again, for a Retry.
-    private fun ended(
+    private fun finish(
         id: Long,
         answer: String?,
         pages: List<SourcePage>?,
@@ -184,34 +170,17 @@ internal class ChatSiteSearch(
         failure: ChatError?
     ): ChatEntry {
         if (failure != null) {
-            return copy(
-                step = ChatStep.DONE,
-                progress = null,
-                outcome = TurnOutcome.FAILED,
-                error = failure
-            )
+            return ended(TurnOutcome.FAILED).copy(error = failure)
         }
 
         if (answer == null) {
-            return copy(
-                step = ChatStep.DONE,
-                progress = null,
-                sitePages = pages,
-                outcome = TurnOutcome.FAILED,
-                error = ChatError.Clip
-            )
+            return ended(TurnOutcome.FAILED).copy(sitePages = pages, error = ChatError.Clip)
         }
 
         val isNotFound = AnswerPrompt.isNotFoundReply(answer)
 
-        return copy(
-            step = ChatStep.DONE,
-            progress = null,
-            answer = if (isNotFound) "" else answer,
-            outcome = if (isNotFound) TurnOutcome.NOT_FOUND else TurnOutcome.ANSWERED
+        return ended(if (isNotFound) TurnOutcome.NOT_FOUND else TurnOutcome.ANSWERED).copy(
+            answer = if (isNotFound) "" else answer
         )
     }
-
-    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries
-        .firstOrNull { it.id == id }
 }

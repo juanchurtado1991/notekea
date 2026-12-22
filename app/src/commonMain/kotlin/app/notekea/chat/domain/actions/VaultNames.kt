@@ -8,11 +8,12 @@ import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.links.percentDecoded
 
 /**
  * The vault's notes and folders by the names a person gives them: a note by its name without `.md` (or its path),
- * ignoring case, "this note" the [openNote]; a folder by its path or its last name; a page by its address, among the
+ * ignoring case, "this note" the [openNote]; a folder as [NamedFolders] says; a page by its address, among the
  * [pages] the turn read. Folders a plan creates count for its later steps, so "create Archive and move Retro" checks.
  */
 internal class VaultNames(
@@ -22,7 +23,7 @@ internal class VaultNames(
     private val charts: Collection<RelativePath> = emptyList()
 ) {
     private val paths = notes.map { it.file.path }.toMutableList()
-    private val folders = paths.flatMap { ancestorsOf(it) }.toMutableSet()
+    private val folders = paths.flatMap { it.ancestors }.toMutableSet()
 
     fun targetsOf(step: PlannedStep): Outcome<StepTargets, ActionProblem> = try {
         Outcome.Success(resolve(step))
@@ -168,7 +169,7 @@ internal class VaultNames(
             ?.get(index = 1)
             ?: source
 
-        val key = keyOf(named)
+        val key = TextFolder.lettersAndDigits(named)
 
         val isSettled =
             isNote(named) ||
@@ -178,8 +179,8 @@ internal class VaultNames(
         if (isSettled) return named
 
         val page = pages.singleOrNull {
-            val isInAddress = key in keyOf(it.address)
-            val isTitle = keyOf(text = it.title).startsWith(key)
+            val isInAddress = key in TextFolder.lettersAndDigits(it.address)
+            val isTitle = TextFolder.lettersAndDigits(it.title).startsWith(key)
             isInAddress || isTitle
         }
 
@@ -192,10 +193,7 @@ internal class VaultNames(
     private fun isItself(name: String, step: PlannedStep): Boolean {
         val title = step[ActionField.TITLE].orEmpty()
 
-        val named = name
-            .trim()
-            .removeSuffix(suffix = MARKDOWN)
-            .substringAfterLast('/')
+        val named = RelativePath(name.trim()).nameWithoutExtension
 
         val isTitled = title.isNotEmpty() && named.equals(title, true)
 
@@ -264,26 +262,20 @@ internal class VaultNames(
     // words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for "Ecosistema Qwen y Study
     // Cards", or splits it at its "y" into two links.
     private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
-        val wanted = MarkdownPatterns
-            .targetOf(written = name)
-            .trim()
-            .removeSuffix(ChartFile.EXTENSION)
-            .lowercase()
+        val wanted = ChartFile.withoutExtension(MarkdownPatterns.targetOf(name).trim()).lowercase()
 
         if (wanted.isEmpty()) return null
 
         val named = charts.firstOrNull {
-            val path = it.value.removeSuffix(ChartFile.EXTENSION).lowercase()
-            val bare = it.name.removeSuffix(ChartFile.EXTENSION).lowercase()
-            path == wanted || bare == wanted
+            val path = ChartFile.withoutExtension(it.value).lowercase()
+            path == wanted || ChartFile.nameOf(it).lowercase() == wanted
         }
 
         if (named != null || isWhole) return named
 
         return charts
             .filter {
-                val bare = it.name.removeSuffix(ChartFile.EXTENSION).lowercase()
-                " $wanted " in " $bare "
+                " $wanted " in " ${ChartFile.nameOf(it).lowercase()} "
             }.singleOrNull()
     }
 
@@ -291,7 +283,7 @@ internal class VaultNames(
         val wanted = MarkdownPatterns
             .targetOf(written = name)
             .trim()
-            .removeSuffix(MARKDOWN)
+            .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
 
         val isOpen = wanted.lowercase() in THIS_NOTE
         if (isOpen) return openNote ?: throw ProblemFound(ActionProblem.UnknownNote(name))
@@ -307,20 +299,18 @@ internal class VaultNames(
     // The one note whose path, or else whose name, has the same letters and digits: a model splits a name's word
     // ("Payout s v2" for "Payouts v2") and cannot write it otherwise. Two such notes are none.
     private fun alikeOf(wanted: String): RelativePath? {
-        val key = keyOf(wanted)
+        val key = TextFolder.lettersAndDigits(wanted)
         if (key.isEmpty()) return null
 
         return paths
             .filter {
-                keyOf(text = it.bare()) == key
+                TextFolder.lettersAndDigits(it.bare()) == key
             }.ifEmpty {
                 paths.filter {
-                    keyOf(text = it.nameWithoutExtension) == key
+                    TextFolder.lettersAndDigits(it.nameWithoutExtension) == key
                 }
             }.singleOrNull()
     }
-
-    private fun keyOf(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
     // The page read at [address], written whole or as a link; one the turn did not read is refused, so nothing is
     // written from an address alone.
@@ -338,15 +328,10 @@ internal class VaultNames(
         target = WebAddress.withoutFragment(address)
     ).trimEnd('/').lowercase()
 
-    private fun folderOf(name: String): RelativePath {
-        val wanted = name.trim().trim('/')
-
-        val named = folders.filter { it.name.equals(wanted, true) }
-
-        return folders.firstOrNull { it.value.equals(wanted, true) }
-            ?: oneOf(wanted, named)
-            ?: throw ProblemFound(ActionProblem.UnknownFolder(name))
-    }
+    private fun folderOf(name: String): RelativePath = oneOf(
+        name.trim().trim('/'),
+        NamedFolders.of(name, folders)
+    ) ?: throw ProblemFound(ActionProblem.UnknownFolder(name))
 
     // The one note or folder of [named] a bare name says. Several say none of them, as the first would be a guess:
     // the call is refused with their paths, so the whole path of the one meant is written or the person is asked.
@@ -391,7 +376,11 @@ internal class VaultNames(
         val base = if (parent.isEmpty()) RelativePath.ROOT else folderOf(parent)
         val created = base.child(wanted.substringAfterLast('/').lowercase())
 
-        folders += ancestorsOf(path = created.child("x")) + created
+        // Its parent may be named by its last names: "Projects/Web" is in the vault as Work/Projects/Web.
+        val there = folders.firstOrNull { it.value.equals(created.value, true) }
+        if (there != null) return there
+
+        folders += created.ancestors + created
 
         return created
     }
@@ -403,7 +392,7 @@ internal class VaultNames(
     private fun created(step: PlannedStep, folder: RelativePath?) {
         when (step.kind) {
             ActionKind.CREATE_NOTE -> written(step, folder)
-            ActionKind.NOTES_FROM_TEXT -> folder?.let { indexed(it) }
+            ActionKind.NOTES_FROM_TEXT -> folder?.let { paths += NoteFileName.indexIn(it) }
             else -> Unit
         }
     }
@@ -411,12 +400,7 @@ internal class VaultNames(
     // Registered under the file's name the writer gives it, not the raw title: "Ideas?" is written `Ideas.md`.
     private fun written(step: PlannedStep, folder: RelativePath?) {
         val title = step[ActionField.TITLE] ?: return
-        val name = NoteFileName.of(title = title) + MARKDOWN
-        paths += (folder ?: RelativePath.ROOT).child(name)
-    }
-
-    private fun indexed(folder: RelativePath) {
-        paths += folder.child(folder.name + MARKDOWN)
+        paths += NoteFileName.pathIn(title, folder)
     }
 
     // A note moved or renamed is at its new path for the later steps: a tag after a move was written nowhere.
@@ -448,7 +432,7 @@ internal class VaultNames(
 
         val from = targets.folder ?: targets.notes.singleOrNull() ?: return
         val renamed = NoteFileName.renamed(title.orEmpty())
-        val name = if (from.isMarkdown) "$renamed$MARKDOWN" else renamed
+        val name = if (from.isMarkdown) "$renamed${RelativePath.MARKDOWN_EXTENSION}" else renamed
 
         rebased(
             from,
@@ -462,16 +446,12 @@ internal class VaultNames(
         val moved = paths.map { it.rebased(from, to) }
         paths.clear()
         paths += moved
-        folders += moved.flatMap { ancestorsOf(it) }
+        folders += moved.flatMap { it.ancestors }
     }
-
-    private fun ancestorsOf(path: RelativePath): List<RelativePath> =
-        generateSequence(path.parent) { it.parent }.filterNot { it.isRoot }.toList()
 
     private class ProblemFound(val problem: ActionProblem) : RuntimeException()
 
     private companion object {
-        const val MARKDOWN = ".md"
         const val MOST_CARDED = 10
         val THIS_NOTE = setOf("this note", "esta nota", "la nota abierta", "the open note", "current note")
 

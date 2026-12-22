@@ -4,6 +4,7 @@ import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.data.writeWhole
+import app.notekea.core.platform.data.Sha256
 import co.touchlab.kermit.Logger
 import com.ghost.serialization.Ghost
 import kotlinx.coroutines.sync.Mutex
@@ -12,7 +13,6 @@ import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException
 import okio.Path
-import java.security.MessageDigest
 
 /**
  * [ChatHistoryStore] as one JSON file per vault in [folder], named by a hash of the vault's path, written whole as a
@@ -78,16 +78,11 @@ class FileChatHistoryStore(
     }
 
     private fun fileOf(vaultPath: String): Path {
-        val hash = MessageDigest
-            .getInstance(SHA_256)
-            .digest(vaultPath.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
-
+        val hash = Sha256.hexOf(Sha256.of(vaultPath.encodeToByteArray()))
         return folder / "$hash$JSON_SUFFIX"
     }
 
     private companion object {
-        const val SHA_256 = "SHA-256"
         const val JSON_SUFFIX = ".json"
         const val LOG_TAG = "FileChatHistoryStore"
         const val READ_FAILED_MESSAGE = "A chat history could not be read"

@@ -43,6 +43,24 @@ class SourceTrustTest {
         )
     }
 
+    // Any site a line of the memory named was trusted, unless the line said "not trusted" or "never" as expected.
+    @Test
+    fun `a line in other words trusts no site it names`() {
+        val said = SourceTrust(
+            emptyList(),
+            listOf(
+                "Avoid x.com",
+                "blogdetomates.com is not reliable",
+                "Trusted: fao.org for crops, but avoid x.com"
+            ).map { line(it) }
+        )
+
+        assertEquals(
+            listOf(SourceTrust.Trust.NEW, SourceTrust.Trust.NEW, SourceTrust.Trust.TRUSTED),
+            listOf("x.com", "blogdetomates.com", "fao.org").map { said.of(it) }
+        )
+    }
+
     // The bug hunt of 2026-11-17 (E10): the host was cut only at `/` and `:`, so a query or a user before the host
     // made a page on evil.com pass as fao.org.
     @Test

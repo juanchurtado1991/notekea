@@ -67,21 +67,19 @@ class TurnRouter(
         // The web only when the person asks for it: otherwise the notes answer, and a question they do not hold offers
         // the web.
         val aboutPerson = if (isWeb) isAboutPerson(task) else null
-        val isPrivate = aboutPerson == true
 
         // "Busca en internet: como arreglo un iphone" asks how, yet the web in its words: a search, never help with
         // the app, which would explain how to search instead.
         val isSearch = route.kind == WorkKind.HELP || (isOffered && route.kind == WorkKind.ASK)
         val kind = if (isSearch) WorkKind.WEB else route.kind
 
-        if (isWeb && !isPrivate) {
+        if (isWeb && aboutPerson != true) {
             return route.copy(kind, isWeb = true, aboutPerson = aboutPerson)
         }
 
         // A private person's life is never looked up on the web either, nor offered: the notes hold it or do not.
         return route.copy(
             if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind,
-            isPrivate = isPrivate,
             aboutPerson = aboutPerson
         )
     }
@@ -198,7 +196,7 @@ class TurnRouter(
         if (PastedText.GOES_ON !in task) return null
         val joined = workOf(task, skills, asked)
         if (joined.kind != WorkKind.ASK) return joined
-        val message = task.substringAfterLast(PastedText.GOES_ON)
+        val message = PastedText.newestOf(task)
         val earlier = task.substringBeforeLast(PastedText.GOES_ON)
         val newest = "$message\n\n(Said after: $earlier. Route what this newest message asks.)"
         val last = workOf(newest, skills, asked)

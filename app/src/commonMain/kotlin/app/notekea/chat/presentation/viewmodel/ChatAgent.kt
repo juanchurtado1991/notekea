@@ -1,25 +1,15 @@
 package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.ChatError
-import app.notekea.chat.domain.ChatExchange
-import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.ActionProblem
-import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.answer.AnswerStep
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
-import app.notekea.chat.domain.prompt.AnswerPrompt
-import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnSetup
-import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.presentation.model.ActionStatus
-import app.notekea.chat.presentation.model.AgentMoveLine
-import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEffect
-import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.NoteEntry
@@ -29,67 +19,62 @@ import kotlinx.coroutines.flow.first
 
 /**
  * The agent in the chat for [ChatViewModel]: every request goes through the one loop, each move listed on its entry,
- * ending in the usual card or what it found. What a message asks is first asked of the [router].
+ * ending in the usual card or what it found.
  */
 internal class ChatAgent(
     private val vaultPath: String,
+    private val context: ChatContext,
     private val actions: ChatActions,
     private val host: ChatHost,
     private val runTurn: RunTurnUseCase,
-    private val router: TurnRouter,
-    private val preferencesStore: AppPreferencesStore
+    private val preferencesStore: AppPreferencesStore,
+    replyLines: ReplyLines
 ) {
+    private val rememberedReply = RememberedReply(replyLines)
+
     /**
-     * Works on the entry with the loop, scoped to [scope] when asked of a note or folder; returns the chat's own reply
-     * the loop hands back (talk, help, the overview), or null. The turn speaks the language of [message], whatever
-     * [task] is worded in.
+     * Works on [request] with the loop; returns the chat's own reply the loop hands back (talk, help, the overview),
+     * or null. The turn speaks the language of the person's message, whatever the task is worded in.
      */
-    suspend fun takeOver(
-        id: Long,
-        task: String,
-        message: String,
-        notes: Collection<NoteEntry>,
-        history: List<ChatExchange>,
-        lastNotes: List<String>,
-        lastProperties: List<String>,
-        openNote: RelativePath?,
-        scope: Set<RelativePath>?,
-        done: List<ActionStep> = emptyList(),
-        waiting: List<ActionStep> = emptyList()
-    ): ChatReply? {
+    suspend fun takeOver(request: AgentRequest): ChatReply? {
+        val id = request.entry.id
+        val task = request.task
+        val scope = request.scope
+        val notes = host.notes
         host.update(id) { it.copy(step = ChatStep.WORKING) }
 
         // The model is told the names of the notes it may look in, and the folders, tags and properties of the vault:
         // the person's, never Notekea's own folder, which "make_cards" would otherwise take as a folder of notes.
         val own = TurnSetup.ownOf(notes)
+        val preferences = preferencesStore.observe().first()
 
-        val context = actions
+        val turnContext = context
             .contextOf(
                 request = task,
                 notes = own,
                 looked = TurnSetup.lookedOf(own, scope),
-                openNote = openNote
+                openNote = request.openNote
             ).copy(
-                history = history,
-                lastNotes = lastNotes,
-                lastProperties = lastProperties,
+                history = request.history,
+                lastNotes = request.lastNotes,
+                lastProperties = request.lastProperties,
                 charts = host.charts.map { it.value }.sorted(),
-                language = SpokenLanguage.inChat(message, history),
-                asksBeforePages = preferencesStore.observe().first().asksBeforePages,
-                waiting = waiting,
-                done = done
+                language = SpokenLanguage.inChat(request.entry.question, request.history),
+                asksBeforePages = preferences.asksBeforePages,
+                waiting = request.waiting,
+                done = request.done
             )
 
         // With the memory turned off (Settings → Chat memory), a question back offers no Remember, and the turn does
         // not see the memory's note.
-        val isRemembering = preferencesStore.observe().first().chatMemory
+        val isRemembering = preferences.chatMemory
 
         val steps = runTurn(
             task,
             vaultPath,
             seenOf(notes, isRemembering),
-            context,
-            openNote,
+            turnContext,
+            request.openNote,
             scope
         )
 
@@ -116,34 +101,22 @@ internal class ChatAgent(
             val isKept = step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
 
             val shown = shownOf(
-                DoneAgain.of(step, done),
+                DoneAgain.of(step, request.done),
                 isRemembering,
-                context.language
+                turnContext.language
             )
 
             host.update(id) { entry -> entry.after(shown) }
 
             if (isKept) {
-                host
-                    .state
-                    .value
-                    .entries
-                    .firstOrNull { it.id == id }
+                host.state.value
+                    .entryOf(id)
                     ?.let { actions.confirm(it, notes) }
             }
         }
 
         return replies.firstOrNull()
     }
-
-    /** [message], or the [earlier] request going on with it when it only goes on with that one. */
-    suspend fun requestOf(message: String, earlier: String?): String = router.requestOf(message, earlier)
-
-    /** Whether [message] asks to keep the last [answer] as a note, word for word: "ok save that", "guárdalo". */
-    suspend fun isSaveAsked(message: String, answer: String): Boolean = router.isSaveAsked(message, answer)
-
-    /** Whether [message] takes the chat's offer to search the web for [question]: "dale", "yes please". */
-    suspend fun isSearchTaken(message: String, question: String): Boolean = router.isSearchTaken(message, question)
 
     // [notes] as a turn sees them: without the memory's note when the memory is turned off.
     private fun seenOf(
@@ -156,7 +129,7 @@ internal class ChatAgent(
 
     // With the memory off, a question back offers no Remember. A line kept at once is answered by the code, as the
     // model's reply would still ask to confirm.
-    private fun shownOf(
+    private suspend fun shownOf(
         step: AgentStep,
         isRemembering: Boolean,
         language: String?
@@ -166,7 +139,7 @@ internal class ChatAgent(
         }
 
         step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER } -> {
-            step.copy(summary = RememberedReply.of(step.steps, language))
+            step.copy(summary = rememberedReply.of(step.steps, language))
         }
 
         else -> {

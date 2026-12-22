@@ -7,20 +7,18 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.chat.domain.writing.NoteProperties
-import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.PluralForms
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Note passages that match some words, notes whose properties hold one, and, with a [noteTextCache], every note whose
- * text writes them all.
+ * Note passages that match some words (the properties of the notes they name among them), and every note whose text
+ * writes them all.
  */
 class SearchTool(
     private val passageSearch: PassageSearch,
-    private val noteTextCache: NoteTextCache? = null
+    private val noteTextCache: NoteTextCache
 ) : ChatTool {
     override val name = NAME
     override val description =
@@ -46,7 +44,7 @@ class SearchTool(
 
         val lines = named(query = query, context = context) + shown.map {
             "- ${it.note.nameWithoutExtension}: ${it.text.take(n = PASSAGE_CHARS).replace('\n', ' ')}"
-        } + propertiesMatching(query, context) + writing(
+        } + writing(
             query,
             context
         )
@@ -59,12 +57,11 @@ class SearchTool(
     // The passages are the best few: a task about every note that mentions a word needs them all, by name (the
     // loop's fifth run tagged all six journal notes for "the ones that mention the garden" from four passages).
     private suspend fun writing(query: String, context: ToolContext): List<String> {
-        val cache = noteTextCache ?: return emptyList()
         val words = wordsOf(query)
         if (words.isEmpty()) return emptyList()
 
-        val bodies = cache
-            .textsOf(context.vaultPath, context.looked.filter { it.file.path.isMarkdown })
+        val bodies = noteTextCache
+            .textsOf(context.vaultPath, context.lookedNotes)
             .mapValues { (_, text) -> TextFolder.fold(text.body) }
 
         val written = words.map { writtenAs(it, bodies.values) }
@@ -100,7 +97,7 @@ class SearchTool(
 
         val names = paths.distinct().filter { path ->
             val name = TextFolder.fold(path.nameWithoutExtension)
-            words.all { wholeWord(word = it).containsMatchIn(name) }
+            words.all { WholeWord.of(it).containsMatchIn(name) }
         }
 
         if (names.isEmpty()) return emptyList()
@@ -123,7 +120,7 @@ class SearchTool(
     private fun writtenAs(word: String, bodies: Collection<String>): Regex {
         val bare = word.removeSuffix("s")
         val stem = word.removeSuffix("es")
-        val isBare = wholeWord(bare)
+        val isBare = WholeWord.of(bare)
 
         val isBareWritten = bare != word &&
             bodies.any { isBare.containsMatchIn(it) }
@@ -136,10 +133,8 @@ class SearchTool(
                     form != bare
             }.joinToString("|") { Regex.escape(it) }
 
-        return Regex("(?<![\\p{L}\\p{N}])(?:$forms)(?:s|es)?(?![\\p{L}\\p{N}])")
+        return Regex("${WholeWord.START}(?:$forms)(?:s|es)?${WholeWord.END}")
     }
-
-    private fun wholeWord(word: String): Regex = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(word)}(?![\\p{L}\\p{N}])")
 
     // The words of a text, folded, split at every mark: split at spaces, commas, stops and "?" only, a word would
     // keep its quotes, its brackets or its "¿".
@@ -149,32 +144,11 @@ class SearchTool(
             MIN_WORD
         ).toSet()
 
-    // The index reads a note's text, not its frontmatter: notes whose property values hold a word of the query.
-    private fun propertiesMatching(query: String, context: ToolContext): List<String> {
-        val words = wordsOf(query)
-
-        return context
-            .looked
-            .filter { note ->
-                val properties = NoteProperties.of(note = note).joinToString("\n")
-                val values = wordsOf(properties)
-
-                words.any {
-                    it in values
-                }
-            }.take(n = PROPERTY_NOTES)
-            .map { note ->
-                val written = NoteProperties.of(note = note).joinToString("; ")
-                "- ${note.file.path.nameWithoutExtension} (properties: $written)"
-            }
-    }
-
     companion object {
         const val NAME = "search"
         const val QUERY = "query"
         private const val PASSAGES = 4
         private const val MIN_WORD = 3
-        private const val PROPERTY_NOTES = 8
         private const val PASSAGE_CHARS = 400
         private const val WRITING_NOTES = 40
     }

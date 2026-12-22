@@ -18,15 +18,14 @@ import kotlin.time.Clock
 /**
  * The loop as its tests run it: [engine] answers, [cache] holds the notes and [toolsets] are the test's own; the
  * guide, the proposal's checks and the clock are the app's. What a test varies besides is named: [frames],
- * [stepMemory], [wholeLast], the [clipper] a proposal's clips are read with, and the app's [helpGuide].
+ * [stepMemory], the [clipper] a proposal's clips are read with, and the app's [helpGuide].
  */
 fun loopTurn(
     engine: LlmEngine,
     cache: NoteTextCache,
     toolsets: Toolsets,
-    frames: FrameSource? = null,
+    frames: FrameSource = FrameSource.NONE,
     stepMemory: StepMemory? = null,
-    wholeLast: Int? = null,
     clipper: WebPageClipper? = null,
     helpGuide: HelpGuideSource? = null
 ): RunTurnUseCase = RunTurnUseCase(
@@ -45,7 +44,6 @@ fun loopTurn(
     Clock.System,
     GhostModelJson(),
     stepMemory,
-    wholeLast,
     frames = frames,
     helpGuide = helpGuide
 )

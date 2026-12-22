@@ -9,7 +9,6 @@ import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
-import app.notekea.chat.domain.tools.ToolOrigin
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.Outcome
 import app.notekea.core.web.domain.WebSearchProblem
@@ -81,8 +80,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
 
                     "- [$label] ${source.result.title} (${source.result.domain}) ${source.result.url}\n" +
                         "  ${source.result.snippet}"
-                },
-            ToolOrigin.UNTRUSTED
+                }
         )
     }
 

@@ -59,7 +59,6 @@ class ProposalReviewTest {
     }
 
     private fun stateOf(task: String): TurnState = TurnState(
-        task,
         ActionContext("2026-12-01"),
         "",
         ToolRegistry(emptyList()),

@@ -2,20 +2,11 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.tools.ChatTool
-import app.notekea.chat.domain.tools.ToolArgument
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.tools.ToolEffect
-import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.writing.PastedText
-import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Puts a change in the person's own words: the tag the task writes in place of the model's ("travel" for "con viaje"),
@@ -36,7 +27,7 @@ internal object AsWritten {
         // folder a change reads, as a folder's cards, is left out only beside a note it names (cards of a new note
         // "in Biologia"); alone, the model is told to ask for it, never given the open note in its place.
         val places = when {
-            called.kind in PLACED -> PLACES
+            called.kind in ActionKind.NEW_FILES -> PLACES
             called[ActionField.NOTE] != null -> setOf(ActionField.FOLDER)
             else -> emptySet()
         }
@@ -114,12 +105,5 @@ internal object AsWritten {
     }
 
     // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
-    val PLACED = setOf(
-        ActionKind.CREATE_NOTE,
-        ActionKind.WRITE_FROM_NOTES,
-        ActionKind.NOTES_FROM_TEXT,
-        ActionKind.CREATE_CHART
-    )
-
     private val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
 }

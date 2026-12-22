@@ -6,6 +6,9 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
@@ -56,8 +59,8 @@ class SkillToolsTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"write","skill":"$skill"}"""
-                asked.startsWith(CALLS) -> """{"tool":"propose"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("write", skill)
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"propose"}"""
                 else -> "no"
             }
         }
@@ -71,12 +74,8 @@ class SkillToolsTest {
         ).toList()
 
         return engine.generated
-            .first { it.first().text.startsWith(CALLS) }
+            .first { it.isLoopCall() }
             .first()
             .text
-    }
-
-    private companion object {
-        const val CALLS = "You work on a task in the person's notes"
     }
 }

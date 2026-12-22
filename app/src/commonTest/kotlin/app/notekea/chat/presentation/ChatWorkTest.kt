@@ -1,17 +1,15 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.context.WorkPlace
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.WorkPart
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,8 +40,8 @@ class ChatWorkTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> route
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"It is short."}"""
+                asked.startsWith(ROUTER_PROMPT) -> route
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"It is short."}"""
                 else -> "It is short."
             }
         }
@@ -58,7 +56,7 @@ class ChatWorkTest : ViewModelTestBase() {
             route = ASK
             asked(viewModel)
 
-            val call = engine.generated.first { it.first().text.startsWith(CALLS) }
+            val call = engine.generated.first { it.isLoopCall() }
 
             route = TALK
             asked(viewModel)
@@ -115,34 +113,15 @@ class ChatWorkTest : ViewModelTestBase() {
         )
     }
 
-    private fun TestScope.started(): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard()
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Recipes/Arepas.md"))))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-
-        return viewModel
-    }
+    private fun TestScope.started(): ChatViewModel = ready(chatViewModel(engine), listOf(entry("Recipes/Arepas.md")))
 
     private fun TestScope.asked(viewModel: ChatViewModel) {
-        viewModel.onIntent(ChatIntent.OnQuestionChange("what do you think of this?"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        ask(viewModel, "what do you think of this?")
     }
 
     private companion object {
-        const val TALK = """{"work":"talk","skill":"none"}"""
-        const val ASK = """{"work":"ask","skill":"none"}"""
-        const val CALLS = "You work on a task in the person's notes"
+        val TALK = RouteReply.of("talk")
+        val ASK = RouteReply.of("ask")
         const val LINE =
             "What \"here\" or \"this\" means, if the task says so (never what the task is about): the note " +
                 "Recipes/Arepas, at the section \"Ingredients\"."

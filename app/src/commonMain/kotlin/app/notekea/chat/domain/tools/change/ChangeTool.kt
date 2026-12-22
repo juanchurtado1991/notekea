@@ -273,9 +273,7 @@ class ChangeTool(
         val frame = context.frame
 
         return (step.notes + listOfNotNull(step[ActionField.NOTE])).mapNotNull { named ->
-            val name = named
-                .substringAfterLast(delimiter = '/')
-                .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
+            val name = RelativePath(named).nameWithoutExtension
 
             val sharing = context.notes.filter {
                 it.file.path.nameWithoutExtension
@@ -403,7 +401,7 @@ class ChangeTool(
         if (places.isEmpty()) return ""
 
         val named = places.joinToString(" and ")
-        val after = if (kind in AsWritten.PLACED) PLACED_NOTE else NAMED_NOTE
+        val after = if (kind in ActionKind.NEW_FILES) PLACED_NOTE else NAMED_NOTE
         return " Left out, as the task does not name it: $named.$after"
     }
 

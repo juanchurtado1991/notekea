@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.writing
 
-import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LinkPipe
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.TextFolder
@@ -39,11 +39,8 @@ internal object Placeholders {
     fun slotIn(text: String, sources: List<String>): String? {
         val written = TextFolder.fold(sources.joinToString("\n"))
 
-        val fences = FenceTracker()
-
-        val prose = text
-            .lines()
-            .filterNot { fences.read(it) }
+        val prose = MarkdownCode
+            .linesOutsideFences(text)
             .joinToString("\n") {
                 it.replace(MarkdownPatterns.INLINE_CODE, "")
             }

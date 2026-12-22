@@ -2,7 +2,7 @@ package app.notekea.chat.eval
 
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.cards.data.GhostCardsReader
 import app.notekea.cards.domain.MakeCardsUseCase
 import app.notekea.chat.data.GhostModelJson
@@ -21,15 +21,15 @@ import app.notekea.chat.domain.replies.DescribeVaultUseCase
 import app.notekea.chat.domain.replies.HelpGuide
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
+import app.notekea.chat.domain.sources.FakeSourceSites
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.writing.CardMaker
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.domain.writing.PageReader
+import app.notekea.chat.presentation.ResourceReplyLines
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.chat.presentation.viewmodel.ChatSources
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.data.JvmLocalCalendar
@@ -56,6 +56,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 import app.notekea.search.domain.FakeIndexStateStore
@@ -367,13 +368,13 @@ class ChatProbeChatModelTest {
             history,
             clipboard,
             engine,
-            ChatSources(
-                AnswerFromPagesUseCase(engine),
-                null
-            ),
+            AnswerFromPagesUseCase(engine),
             loopOf(runner, answer, cache, cards),
             TurnRouter(calling, GhostModelJson()),
-            FakeAppPreferencesStore()
+            FakeAppPreferencesStore(),
+            ResourceReplyLines(),
+            FakeSourceSites(sites = emptyList()),
+            TikaDocumentReader(dispatchers)
         )
     }
 

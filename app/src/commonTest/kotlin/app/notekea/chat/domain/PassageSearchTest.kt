@@ -15,6 +15,7 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.NoteChunk
+import app.notekea.core.notes.domain.putBody
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -136,18 +137,7 @@ class PassageSearchTest {
     private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
         notes += entry(path.value)
-
-        val chunk = NoteChunk(
-            path,
-            0,
-            emptyList(),
-            body.indices,
-            body,
-            8
-        )
-
-        val vector = (embedder.embed(texts = listOf(body)) as Outcome.Success).value.single()
-        index.put(VAULT, path, listOf(chunk), listOf(vector))
+        index.putBody(embedder, path, body)
     }
 
     private companion object {

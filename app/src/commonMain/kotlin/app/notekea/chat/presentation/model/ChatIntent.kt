@@ -5,7 +5,6 @@ import app.notekea.chat.domain.FeedbackExpected
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.context.WorkContext
-import app.notekea.chat.presentation.viewmodel.after
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
@@ -23,22 +22,16 @@ sealed interface ChatIntent {
     data class OnSourceClick(val source: AnswerSource) : ChatIntent
 
     /** Asks the question of [id] again, after it failed. */
-    data class OnRetry(val id: Long) : ChatIntent
+    data class OnRetry(val id: Long) : AnswerButton
 
     /** The thumbs up ([isGood]) or down on how entry [id] went; the same thumb again takes it back. */
     data class OnFeedback(
         val id: Long,
         val isGood: Boolean
-    ) : ChatIntent
+    ) : FeedbackIntent
 
-    /**
-     * Save as note under entry [id]'s answer: [request], in the reply's language, is asked with the answer as the new
-     * note's text.
-     */
-    data class OnAnswerSave(
-        val id: Long,
-        val request: String
-    ) : AnswerButton
+    /** What the person says of an answer already there, kept with it. */
+    sealed interface FeedbackIntent : ChatIntent
 
     /**
      * A button under an answer that asks or keeps something: done only while no turn is answering, as no second
@@ -46,20 +39,34 @@ sealed interface ChatIntent {
      */
     sealed interface AnswerButton : ChatIntent
 
+    /** A button that asks a turn following entry [id]. */
+    sealed interface FollowIntent : AnswerButton {
+        val id: Long
+    }
+
+    /**
+     * Save as note under entry [id]'s answer: [request], in the reply's language, is asked with the answer as the new
+     * note's text.
+     */
+    data class OnAnswerSave(
+        override val id: Long,
+        val request: String
+    ) : FollowIntent
+
     /** New note of the offer to keep what the web said under entry [id]: [request] asked, and the offer goes. */
     data class OnWebSave(
-        val id: Long,
+        override val id: Long,
         val request: String
-    ) : AnswerButton
+    ) : FollowIntent
 
     /** The offer to keep what the web said under entry [id], answered: it goes. */
-    data class OnWebSaveClose(val id: Long) : AnswerButton
+    data class OnWebSaveClose(val id: Long) : FeedbackIntent, AnswerButton
 
     /** What the person expected of entry [id], chosen under its thumbs down. */
     data class OnFeedbackExpected(
         val id: Long,
         val expected: FeedbackExpected
-    ) : ChatIntent
+    ) : FeedbackIntent
 
     data object OnClearHistory : ChatIntent
 
@@ -87,52 +94,60 @@ sealed interface ChatIntent {
 
     data class OnActiveNoteChange(val path: RelativePath?) : ChatIntent
 
+    /** Where the person is, and what of it the model is told. */
+    sealed interface WorkIntent : ChatIntent
+
     /** Where the person is changed: the tab, the section the cursor is in or the selection. */
-    data class OnWorkChange(val working: WorkContext?) : ChatIntent
+    data class OnWorkChange(val working: WorkContext?) : WorkIntent
 
     /** The place's chip clicked: where the person is is told to the model, until they move somewhere else. */
-    data object OnWorkShare : ChatIntent
+    data object OnWorkShare : WorkIntent
 
     /** A context chip's ×: that part is not told to the model until the person moves somewhere else. */
-    data class OnWorkRemove(val part: WorkPart) : ChatIntent
+    data class OnWorkRemove(val part: WorkPart) : WorkIntent
 
-    /** The action card of [id]: Do it, Cancel, or Undo once done. */
-    data class OnActionConfirm(val id: Long) : ChatIntent
+    /** The action card of an entry: Do it, Cancel, or Undo once done. */
+    sealed interface CardIntent : ChatIntent
+
+    data class OnActionConfirm(val id: Long) : CardIntent
 
     /** The card's step [step] is to create its note in [folder]. */
     data class OnActionPlace(
         val id: Long,
         val step: Int,
         val folder: RelativePath
-    ) : ChatIntent
+    ) : CardIntent
 
     /** The card's step [step] checked again, or left out of what Do it makes. */
     data class OnActionStepToggle(
         val id: Long,
         val step: Int
-    ) : ChatIntent
+    ) : CardIntent
 
-    data class OnActionCancel(val id: Long) : ChatIntent
+    data class OnActionCancel(val id: Long) : CardIntent
 
-    data class OnActionUndo(val id: Long) : ChatIntent
+    data class OnActionUndo(val id: Long) : CardIntent
 
     /**
      * The request a help answer offers ([ChatEntry.offered]): done at once, or put in the question field when it has
      * a "…" to finish.
      */
-    data class OnOfferedClick(val id: Long) : ChatIntent
+    data class OnOfferedClick(override val id: Long) : FollowIntent
+
+    /** The vault's web sources, looked in for what its notes do not answer. */
+    sealed interface SiteIntent : ChatIntent
 
     /** "Look in wordpress.org": the pages of the vault's web sources' sites that may answer turn [id]. */
-    data class OnSiteSearch(val id: Long) : ChatIntent
+    data class OnSiteSearch(val id: Long) : SiteIntent
 
     /** A page found there, ticked or not, to be clipped. */
     data class OnSitePageToggle(
         val id: Long,
         val url: String
-    ) : ChatIntent
+    ) : SiteIntent
 
     /** "Clip and answer": the ticked pages join their section, and the question is answered from them. */
-    data class OnSiteClip(val id: Long) : ChatIntent
+    data class OnSiteClip(val id: Long) : SiteIntent, AnswerButton
 
     /**
      * A request from elsewhere in the window (a folder's "Make study cards"): a new task of the vault, without the file
@@ -145,9 +160,9 @@ sealed interface ChatIntent {
      * web search: asked as following that entry, of what it was asked of.
      */
     data class OnFollowUp(
-        val id: Long,
+        override val id: Long,
         val text: String
-    ) : AnswerButton
+    ) : FollowIntent
 
     /** A file dropped on the chat: taken, dragged over, removed, or asked of with one of its actions. */
     sealed interface AttachIntent : ChatIntent
@@ -186,16 +201,16 @@ sealed interface ChatIntent {
     ) : MemoryIntent
 
     /** Read the ticked sources of the entry [id]: the request is asked again with their addresses. */
-    data class OnSourcesRead(val id: Long) : MemoryIntent
+    data class OnSourcesRead(val id: Long) : MemoryIntent, AnswerButton
 
     /** The answer to "only this page, or the pages it links too?" ([ChatEntry.sectionAsked]), asked as a request. */
     data class OnSectionChoose(
-        val id: Long,
+        override val id: Long,
         val isWhole: Boolean,
         val isEvery: Boolean = false,
         // How many levels of links are followed: the pages the page links, then those they link…
         val depth: Int = 1
-    ) : ChatIntent
+    ) : FollowIntent
 
     /** A row of a table the chat found: its note opens, at the task's line for a task. */
     data class OnFoundClick(val row: FoundRow) : ChatIntent

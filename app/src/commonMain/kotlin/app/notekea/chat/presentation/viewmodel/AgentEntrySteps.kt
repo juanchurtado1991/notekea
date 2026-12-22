@@ -89,12 +89,6 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     }
 }
 
-private fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
-    step = ChatStep.DONE,
-    progress = null,
-    outcome = outcome
-)
-
 // Whether what was found answers the task is asked of the model before the answer is written, which is then empty:
 // an answer that says what the notes lack beside what they hold is shown. The notes or tasks found show as tables
 // under the answer, each row opening its note.

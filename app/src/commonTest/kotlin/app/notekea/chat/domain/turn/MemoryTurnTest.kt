@@ -1,9 +1,6 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
@@ -14,8 +11,10 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -25,7 +24,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * The loop with the chat's memory: the lines a task matches are shown as steps and given to the model, a name the
@@ -90,15 +88,15 @@ class MemoryTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"ask","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("ask")
                 }
 
-                asked.startsWith(CALLS) && "Ask the person" in messages.last().text -> {
+                asked.startsWith(LOOP_PROMPT) && "Ask the person" in messages.last().text -> {
                     """{"tool":"ask_user","question":"Which Laura?","options":"Laura Castro\nLaura Méndez"}"""
                 }
 
-                asked.startsWith(CALLS) -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     """{"tool":"answer","text":"8712-6650"}"""
                 }
 
@@ -131,7 +129,7 @@ class MemoryTurnTest {
 
         val system = engine
             .generated
-            .first { it.first().text.startsWith(CALLS) }
+            .first { it.isLoopCall() }
             .first()
             .text
 
@@ -177,15 +175,15 @@ class MemoryTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
+                asked.startsWith(ROUTER_PROMPT) -> {
                     ROUTE
                 }
 
-                asked.startsWith(CALLS) && "Not asked" in messages.last().text -> {
+                asked.startsWith(LOOP_PROMPT) && "Not asked" in messages.last().text -> {
                     """{"tool":"answer","text":"8712-6650"}"""
                 }
 
-                asked.startsWith(CALLS) -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     WORDY_QUESTION
                 }
 
@@ -202,11 +200,9 @@ class MemoryTurnTest {
     }
 
     private companion object {
-        const val ROUTE = """{"work":"ask","skill":"none"}"""
+        val ROUTE = RouteReply.of("ask")
 
         const val WORDY_QUESTION = """{"tool":"ask_user","question":"Which?",""" +
             """"options":"Laura Castro (friend)\nLaura Méndez (work)"}"""
-
-        const val CALLS = "You work on a task in the person's notes"
     }
 }

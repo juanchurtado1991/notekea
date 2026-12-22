@@ -16,12 +16,15 @@ import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
-import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -80,7 +83,7 @@ class KeptPageTest {
             toolsets,
             frame?.let { framed ->
                 FrameSource { _, _, _, _, _, _, _ -> framed }
-            }
+            } ?: FrameSource.NONE
         )
 
         engine.reply = { messages ->
@@ -91,8 +94,8 @@ class KeptPageTest {
             }
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("web")
                 }
 
                 ReadingReply.ASKED in asked -> {
@@ -108,7 +111,7 @@ class KeptPageTest {
                     """{"web":"yes"}"""
                 }
 
-                !asked.startsWith(CALLS) -> {
+                !asked.startsWith(LOOP_PROMPT) -> {
                     "Kept."
                 }
 
@@ -137,13 +140,11 @@ class KeptPageTest {
         val first = engine
             .generated
             .drop(n = before)
-            .indexOfFirst(::isCall)
+            .indexOfFirst { it.isLoopCall() }
 
         val moves = steps.filterIsInstance<AgentStep.Moving>().map { it.move }
         return engine.options[before + first].jsonSchema.orEmpty() to moves
     }
-
-    private fun isCall(messages: List<ChatMessage>): Boolean = messages.first().text.startsWith(CALLS)
 
     @Test
     fun `a page asked to be kept as a note is not read ahead, and the first call is offered the clip alone`() =
@@ -184,7 +185,6 @@ class KeptPageTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val PAGE = "https://en.wikipedia.org/wiki/Bushel"
     }
 }

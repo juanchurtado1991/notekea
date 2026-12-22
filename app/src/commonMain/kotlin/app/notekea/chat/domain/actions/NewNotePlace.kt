@@ -11,15 +11,13 @@ import app.notekea.core.notes.domain.RelativePath
  * without a word about where.
  */
 object NewNotePlace {
-    private val PLACED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
-
     /**
      * Whether [step] creates notes whose folder can be chosen: one note, or several in one folder, moved together, so
      * notes by topic never go to a folder the card did not ask about.
      */
     fun isChosenFor(step: ActionStep): Boolean {
         val folders = step.content.map { it.path.folder }.distinct()
-        return step.kind in PLACED && folders.size <= 1
+        return step.kind in ActionKind.NEW_NOTES && folders.size <= 1
     }
 
     /** The folder [step]'s note will be created in. */
@@ -55,7 +53,7 @@ object NewNotePlace {
         if (!isIndex || folder.isRoot) return null
 
         return NoteDraft(
-            folder.child(folder.name + RelativePath.MARKDOWN_EXTENSION),
+            NoteFileName.indexIn(folder),
             retitled(draft.text, old.name, folder.name)
         )
     }

@@ -4,20 +4,20 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
+import app.notekea.core.domain.toggled
 import app.notekea.core.memory.domain.MemorySection
 
 /**
  * Acts on the chat's memory and web sources: a line kept or forgotten at once, the click its approval; a source ticked
- * or trusted; the ticked ones read by asking the request again with their addresses ([onAsk]).
+ * or trusted; the ticked ones read by asking the request again with their addresses ([asking]).
  */
 internal class ChatRemembering(
     private val vaultPath: String,
     private val actionRunner: ActionRunner,
-    private val today: () -> String,
+    private val context: ChatContext,
     private val host: ChatHost,
-    private val onAsk: (from: ChatEntry, request: String) -> Unit
+    private val asking: ChatAsking
 ) {
     fun on(intent: ChatIntent.MemoryIntent) {
         when (intent) {
@@ -31,7 +31,9 @@ internal class ChatRemembering(
                 MemorySection.SOURCES
             )
 
-            is ChatIntent.OnSourceToggle -> host.update(intent.id) { it.toggled(intent.url) }
+            is ChatIntent.OnSourceToggle -> host.update(intent.id) {
+                it.copy(pickedSources = it.pickedSources.toggled(intent.url))
+            }
 
             is ChatIntent.OnSourcesRead -> read(intent.id)
         }
@@ -47,7 +49,7 @@ internal class ChatRemembering(
             listOf(VaultGuide.MEMORY),
             text = line,
             property = section.heading,
-            value = "${today()}, chat: you chose"
+            value = "${context.today()}, chat: you chose"
         )
 
         host.launch {
@@ -56,8 +58,7 @@ internal class ChatRemembering(
     }
 
     private fun read(id: Long) {
-        val entry = host.state.value.entries
-            .firstOrNull { it.id == id } ?: return
+        val entry = host.state.value.entryOf(id) ?: return
 
         val picked = entry.foundSources.filter {
             it.result.url in entry.pickedSources
@@ -66,11 +67,6 @@ internal class ChatRemembering(
         if (picked.isEmpty()) return
 
         val addresses = picked.joinToString("\n") { it.result.url }
-        onAsk(entry, "${entry.question}\n\n$addresses")
-    }
-
-    private fun ChatEntry.toggled(url: String): ChatEntry {
-        val isPicked = url in pickedSources
-        return copy(pickedSources = if (isPicked) pickedSources - url else pickedSources + url)
+        asking.askAfter(entry, "${entry.question}\n\n$addresses")
     }
 }

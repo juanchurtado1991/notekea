@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.app
 
+import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
@@ -12,6 +13,7 @@ import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.tasks.NoteTask
 
@@ -62,8 +64,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         // Matched as whole words: as a part of a word, a property named "keywords" would count as words and
         // "footnotes" as notes.
-        val asked = what
-            .split(regex = NOT_WORD)
+        val asked = TextFolder
+            .words(what)
             .map { it.removeSuffix(PLURAL) }
 
         val count = when {
@@ -103,18 +105,15 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     // The notes [where] names: a tag's, one note, a folder's; all of them when it names nothing; null when unknown.
     private fun notesIn(where: String, context: ToolContext): List<NoteEntry>? {
-        val all = context.looked.filter { it.file.path.isMarkdown }
+        val all = context.lookedNotes
         if (where.isEmpty()) return all
         if (MarkdownSyntax.isTagWritten(where)) return all.filter { it.hasTag(where) }
 
-        val folder = foldersNamed(where, all).singleOrNull()
+        val folder = NamedFolders.holding(where, all).singleOrNull()
 
         val inFolder = folder
             ?.let { found ->
-                all.filter {
-                    it.file.path.value
-                        .startsWith("$found/")
-                }
+                all.filter { it.file.path.isWithin(found) }
             }.orEmpty()
 
         val note = context.lookedNamed(where)
@@ -129,30 +128,13 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     // A folder named by its last name that several folders have is asked, never counted with the others: "Web" added
     // up Projects/Web and Archive/Web (the code review of 2026-12-11).
     private fun sharedFoldersSaid(where: String, context: ToolContext): String? {
-        val notes = context.looked.filter { it.file.path.isMarkdown }
-        val shared = foldersNamed(where, notes)
+        val shared = NamedFolders.holding(where, context.lookedNotes)
         if (shared.size < 2) return null
 
-        return "count: ${shared.size} folders are named \"$where\" (${shared.joinToString()}). Call count with " +
+        val paths = shared.joinToString { it.value }
+
+        return "count: ${shared.size} folders are named \"$where\" ($paths). Call count with " +
             "the whole path of the one the task means, or with each when it means them all."
-    }
-
-    // The folders [where] names: the one at that path, else those whose path ends with its folder names, whole
-    // names only: "Projects/Web" is Work/Projects/Web, "Web" both Projects/Web and Archive/Web, "eb" neither.
-    private fun foldersNamed(where: String, notes: Collection<NoteEntry>): List<String> {
-        val wanted = where.trim('/')
-        val folders = notes.flatMap { foldersOf(it.file.path.value) }.distinct()
-        val atPath = folders.filter { it.equals(wanted, true) }
-
-        return atPath.ifEmpty {
-            folders.filter { it.endsWith("/$wanted", true) }
-        }
-    }
-
-    // The folders [path] is in, outermost first: "A/B/c.md" is in "A" and "A/B".
-    private fun foldersOf(path: String): List<String> {
-        val parts = path.split('/').dropLast(1)
-        return parts.indices.map { parts.take(n = it + 1).joinToString("/") }
     }
 
     // "How many servings do all the recipes add up to": the property's numbers summed, each note's shown, so the
@@ -161,13 +143,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val values = notes.mapNotNull { note ->
             note
                 .metadata
-                .properties
-                .firstOrNull {
-                    it.key.equals(
-                        property.trim(),
-                        true
-                    )
-                }?.let { numberOf(it.value) }
+                .propertyNamed(property.trim())
+                ?.let { numberOf(it.value) }
                 ?.let {
                     note.file.path.nameWithoutExtension to it
                 }
@@ -197,6 +174,5 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         const val WHAT = "what"
         const val WHERE = "where"
         private const val PLURAL = "s"
-        private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
     }
 }

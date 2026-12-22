@@ -11,6 +11,8 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -89,8 +91,8 @@ class WebOfferQueryTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"$work","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of(work)
                 }
 
                 ReadingReply.ASKED in asked -> {
@@ -105,11 +107,11 @@ class WebOfferQueryTest {
                     """{"query":"ranas"}"""
                 }
 
-                asked.startsWith(CALLS) && calls++ == 0 -> {
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> {
                     """{"tool":"read","note":"Arepas"}"""
                 }
 
-                asked.startsWith(CALLS) -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     """{"tool":"answer","text":"Not there."}"""
                 }
 
@@ -137,9 +139,5 @@ class WebOfferQueryTest {
 
         val last = steps.last() as AgentStep.Finished
         return last.isWebOffered to last.webTopic
-    }
-
-    private companion object {
-        const val CALLS = "You work on a task in the person's notes"
     }
 }

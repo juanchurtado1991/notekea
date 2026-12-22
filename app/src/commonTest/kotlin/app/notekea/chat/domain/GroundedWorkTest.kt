@@ -7,8 +7,6 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.UrlsNamed
-import app.notekea.chat.domain.finish.AgentProposal
-import app.notekea.chat.domain.finish.GroundedSteps
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.Placeholders
 import app.notekea.core.domain.Outcome
@@ -310,33 +308,6 @@ class GroundedWorkTest {
                 0
             ),
             listOf(written, engine.generated.size)
-        )
-    }
-
-    // The review of 2026-12-19 (L2): a note of pasted text, made in a turn that read a note, was written from that
-    // note by the model, and the card proposed its text in place of the person's.
-    @Test
-    fun `a new note of pasted text stays the person's text, whatever the turn read`() {
-        val made = PlannedStep(
-            ActionKind.CREATE_NOTE,
-            mapOf(
-                ActionField.TITLE to "Lease terms",
-                ActionField.TEXT to "the lease terms pasted"
-            )
-        )
-
-        fun kindOf(task: String): ActionKind = GroundedSteps
-            .of(AgentProposal(steps = listOf(made)), listOf(note), task)
-            .steps
-            .single()
-            .kind
-
-        assertEquals(
-            listOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES),
-            listOf(
-                kindOf("make a note Lease terms with this:\n$TERMS"),
-                kindOf("make a note Lease terms about the contract")
-            )
         )
     }
 

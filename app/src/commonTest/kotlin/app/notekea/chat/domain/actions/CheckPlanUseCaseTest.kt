@@ -264,4 +264,44 @@ class CheckPlanUseCaseTest {
             result.value.map { it.text }
         )
     }
+
+    // Counting took "Projects/Web" for Work/Projects/Web, while a move made a second Projects/Web (2026-12-21).
+    @Test
+    fun `a folder is named by the last names of its path, and one the vault has is never made again`() {
+        val vault = listOf("Work/Projects/Web/Site.md", "Retro.md").map { entry(it) }
+
+        fun placeOf(kind: ActionKind, vararg fields: Pair<ActionField, String>): RelativePath? {
+            val step = check(
+                listOf(
+                    PlannedStep(kind, fields.toMap())
+                ),
+                vault,
+                null
+            ).valueOrNull()?.single()
+
+            return step?.target ?: step?.folder
+        }
+
+        val moved = placeOf(
+            ActionKind.MOVE,
+            ActionField.NOTE to "Retro",
+            ActionField.TARGET to "projects/web"
+        )
+
+        val part = placeOf(
+            ActionKind.MOVE,
+            ActionField.NOTE to "Retro",
+            ActionField.TARGET to "jects"
+        )
+
+        val made = placeOf(ActionKind.CREATE_FOLDER, ActionField.FOLDER to "Projects/Web")
+        val shown = placeOf(ActionKind.SHOW_TASKS, ActionField.FOLDER to "Projects/Web")
+
+        val web = RelativePath("Work/Projects/Web")
+
+        assertEquals(
+            listOf(web, RelativePath("jects"), web, web),
+            listOf(moved, part, made, shown)
+        )
+    }
 }

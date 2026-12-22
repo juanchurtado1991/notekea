@@ -6,8 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Where a turn's frame comes from: [TurnFrames] in the app, which asks the model; a fixed frame in a test, which needs
- * no second reply from its fake model. Null is no frame: nothing is held back for one. [isChange]: the task changes
- * notes, so which entry is marked too. [near]: the open note, the last answer's notes.
+ * no second reply from its fake model; [NONE] is no frame. [isChange]: the task changes notes, so which entry is
+ * marked too. [near]: the open note, the last answer's notes.
  */
 fun interface FrameSource {
     suspend fun of(
@@ -19,4 +19,9 @@ fun interface FrameSource {
         near: List<RelativePath>,
         today: String?
     ): TaskFrame?
+
+    companion object {
+        /** No frame: nothing is held back for one. */
+        val NONE = FrameSource { _, _, _, _, _, _, _ -> null }
+    }
 }

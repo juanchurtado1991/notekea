@@ -1,22 +1,16 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.sources.ClippedPage
+import app.notekea.chat.domain.sources.FakeSourceSites
 import app.notekea.chat.domain.sources.SourcePage
-import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.turn.ReadingReply
-import app.notekea.chat.domain.writing.PageProgress
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,13 +26,6 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatSiteSearchTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
-    private val clipped = mutableListOf<String>()
-
-    // A clip waits for it, when set.
-    private var held: CompletableDeferred<Unit>? = null
-
-    // No page can be reached: a clip writes nothing.
-    private var isOffline = false
 
     private val pages = listOf(
         SourcePage(
@@ -53,32 +40,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
         )
     )
 
-    private val sites = object : SourceSites {
-        override suspend fun sitesOf(vaultPath: String) = listOf("x.org")
-
-        override suspend fun pagesFor(
-            vaultPath: String,
-            question: String,
-            onProgress: suspend (PageProgress) -> Unit
-        ) = pages
-
-        override suspend fun clip(
-            vaultPath: String,
-            pages: List<SourcePage>,
-            onProgress: suspend (PageProgress) -> Unit
-        ): List<ClippedPage> {
-            held?.await()
-            if (isOffline) return emptyList()
-            clipped += pages.map { it.url }
-
-            return pages.map {
-                ClippedPage(
-                    RelativePath("Web sources/Docs/Store.md"),
-                    "A store needs the shop plugin."
-                )
-            }
-        }
-    }
+    private val sites = FakeSourceSites(pages)
 
     @BeforeTest
     fun setUp() {
@@ -89,14 +51,9 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             val isFromPages = "shop plugin" in messages.last().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-
-                asked.startsWith(
-                    "You work on a task in the person's notes"
-                ) -> """{"tool":"answer","text":"NOT_FOUND"}"""
-
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"NOT_FOUND"}"""
                 asked.startsWith("Write the answer to the task") && isFromPages -> "Install the **shop plugin**."
-
                 else -> "NOT_FOUND"
             }
         }
@@ -105,29 +62,11 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     private fun last(viewModel: ChatViewModel): ChatEntry = viewModel.state.value.entries
         .last()
 
-    private fun TestScope.send(viewModel: ChatViewModel, intent: ChatIntent) {
-        viewModel.onIntent(intent)
-        advanceUntilIdle()
-    }
-
     @Test
     fun `not found offers the site, lists its pages ticked, and clips only the ones left ticked to answer`() =
         runTest(testDispatcher) {
-            val viewModel = chatViewModel(
-                engine,
-                FakeNoteContentStore(),
-                FakeVectorIndex(),
-                FakeTextEmbedder(),
-                FakeActionRunner(),
-                FakeChatHistoryStore(),
-                FakeTextClipboard(),
-                sourceSites = sites
-            )
-
-            send(viewModel, ChatIntent.OnIndexChange(true))
-            send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
-            send(viewModel, ChatIntent.OnSend)
-            val offered = last(viewModel)
+            val viewModel = ready(chatViewModel(engine, sourceSites = sites))
+            val offered = ask(viewModel, "how do I open a store?")
             val id = offered.id
 
             send(viewModel, ChatIntent.OnSiteSearch(id))
@@ -141,7 +80,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
                 )
             )
 
-            val nothingYet = clipped.toList()
+            val nothingYet = sites.clipped.toList()
             send(viewModel, ChatIntent.OnSiteClip(id))
             val answered = last(viewModel)
 
@@ -157,7 +96,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
                     offered.outcome to offered.sites,
                     listed.sitePages to listed.pickedPages,
                     nothingYet,
-                    clipped,
+                    sites.clipped,
                     answered.outcome to answered.answer
                 )
             )
@@ -166,21 +105,8 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     // Review of the thumbs: a not found judged bad, then answered from the site's pages, kept the thumbs down.
     @Test
     fun `an answer from the site's pages is not judged as the not found before it was`() = runTest(testDispatcher) {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            sourceSites = sites
-        )
-
-        send(viewModel, ChatIntent.OnIndexChange(true))
-        send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
-        send(viewModel, ChatIntent.OnSend)
-        val id = last(viewModel).id
+        val viewModel = ready(chatViewModel(engine, sourceSites = sites))
+        val id = ask(viewModel, "how do I open a store?").id
 
         send(viewModel, ChatIntent.OnFeedback(id, false))
         val judged = last(viewModel).feedback
@@ -196,17 +122,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     // The code review of 2026-11-13: a suggestion or a question's button clicked mid-answer ran two turns at once.
     @Test
     fun `a suggested question clicked while a turn is answering starts no second turn`() = runTest(testDispatcher) {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard()
-        )
-
-        send(viewModel, ChatIntent.OnIndexChange(true))
+        val viewModel = ready(chatViewModel(engine))
         send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
         viewModel.onIntent(ChatIntent.OnSend)
         val answering = viewModel.state.value.entries
@@ -232,15 +148,13 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     @Test
     fun `a clip of an older turn clicked while a turn is answering clips nothing`() = runTest(testDispatcher) {
         val viewModel = withSites()
-        send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
-        send(viewModel, ChatIntent.OnSend)
-        val older = last(viewModel).id
+        val older = ask(viewModel, "how do I open a store?").id
         send(viewModel, ChatIntent.OnSiteSearch(older))
         send(viewModel, ChatIntent.OnQuestionChange("how do I take payments?"))
         viewModel.onIntent(ChatIntent.OnSend)
         viewModel.onIntent(ChatIntent.OnSiteClip(older))
         advanceUntilIdle()
-        assertEquals(emptyList<String>(), clipped)
+        assertEquals(emptyList<String>(), sites.clipped)
     }
 
     // The code review of 2026-11-22: a clip answer stopped was written as ended again when its work was cancelled.
@@ -248,12 +162,10 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     fun `a clip answer that is stopped stays stopped`() = runTest(testDispatcher) {
         val viewModel = withSites()
 
-        send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
-        send(viewModel, ChatIntent.OnSend)
-        val id = last(viewModel).id
+        val id = ask(viewModel, "how do I open a store?").id
         send(viewModel, ChatIntent.OnSiteSearch(id))
 
-        held = CompletableDeferred()
+        sites.held = CompletableDeferred()
         viewModel.onIntent(ChatIntent.OnSiteClip(id))
         runCurrent()
         send(viewModel, ChatIntent.OnStop)
@@ -271,7 +183,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
         val older = clipping(viewModel)
 
         send(viewModel, ChatIntent.OnStop)
-        held?.complete(Unit)
+        sites.held?.complete(Unit)
         advanceUntilIdle()
 
         val stopped = viewModel.state.value.entries
@@ -279,7 +191,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
 
         assertEquals(
             listOf<Any?>(emptyList<String>(), TurnOutcome.STOPPED),
-            listOf(clipped, stopped.outcome)
+            listOf(sites.clipped, stopped.outcome)
         )
     }
 
@@ -289,12 +201,11 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     fun `Clear ends a clip of an older turn running beside a new question`() = runTest(testDispatcher) {
         val viewModel = withSites()
         clipping(viewModel)
-        send(viewModel, ChatIntent.OnQuestionChange("how do I ship?"))
-        send(viewModel, ChatIntent.OnSend)
+        ask(viewModel, "how do I ship?")
         send(viewModel, ChatIntent.OnClearHistory)
-        held?.complete(Unit)
+        sites.held?.complete(Unit)
         advanceUntilIdle()
-        assertEquals(emptyList<String>(), clipped)
+        assertEquals(emptyList<String>(), sites.clipped)
     }
 
     // The code review of 2026-12-01: a clip that reached no page ended as not found, with no error and no retry.
@@ -302,14 +213,12 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     fun `a clip that reaches no page fails, and Retry clips the pages again`() = runTest(testDispatcher) {
         val viewModel = withSites()
 
-        send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
-        send(viewModel, ChatIntent.OnSend)
-        val id = last(viewModel).id
+        val id = ask(viewModel, "how do I open a store?").id
         send(viewModel, ChatIntent.OnSiteSearch(id))
-        isOffline = true
+        sites.isOffline = true
         send(viewModel, ChatIntent.OnSiteClip(id))
         val failed = last(viewModel)
-        isOffline = false
+        sites.isOffline = false
         send(viewModel, ChatIntent.OnRetry(id))
         val answered = last(viewModel)
 
@@ -319,40 +228,22 @@ class ChatSiteSearchTest : ViewModelTestBase() {
                 TurnOutcome.ANSWERED,
                 pages.map { it.url }
             ),
-            listOf(failed.outcome, answered.outcome, clipped)
+            listOf(failed.outcome, answered.outcome, sites.clipped)
         )
     }
 
     // An older turn not found, its pages listed and being clipped (held), while a newer turn has ended.
     private fun TestScope.clipping(viewModel: ChatViewModel): Long {
-        send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
-        send(viewModel, ChatIntent.OnSend)
-        val older = last(viewModel).id
+        val older = ask(viewModel, "how do I open a store?").id
         send(viewModel, ChatIntent.OnSiteSearch(older))
-        send(viewModel, ChatIntent.OnQuestionChange("how do I take payments?"))
-        send(viewModel, ChatIntent.OnSend)
-        held = CompletableDeferred()
+        ask(viewModel, "how do I take payments?")
+        sites.held = CompletableDeferred()
         viewModel.onIntent(ChatIntent.OnSiteClip(older))
         runCurrent()
         return older
     }
 
-    private fun TestScope.withSites(): ChatViewModel {
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            sourceSites = sites
-        )
-
-        send(viewModel, ChatIntent.OnIndexChange(true))
-
-        return viewModel
-    }
+    private fun TestScope.withSites(): ChatViewModel = ready(chatViewModel(engine, sourceSites = sites))
 
     // Review, 2026-12-12 (holdout web 6): a turn whose web was a private person's offers no site to search for them.
     @Test
@@ -363,29 +254,16 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             val isPersonAsked = asked.startsWith("You say whether a request asks to find out about a private")
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
                 ReadingReply.ASKED in asked -> ReadingReply.of(web = "buscala en google")
                 isPersonAsked -> """{"person":"yes"}"""
-                asked.startsWith("You work on a task") -> """{"tool":"answer","text":"NOT_FOUND"}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"NOT_FOUND"}"""
                 else -> "NOT_FOUND"
             }
         }
 
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            sourceSites = sites
-        )
-
-        send(viewModel, ChatIntent.OnIndexChange(true))
-        send(viewModel, ChatIntent.OnQuestionChange("se llama Marta Ruiz, buscala en google"))
-        send(viewModel, ChatIntent.OnSend)
-        val entry = last(viewModel)
+        val viewModel = ready(chatViewModel(engine, sourceSites = sites))
+        val entry = ask(viewModel, "se llama Marta Ruiz, buscala en google")
 
         assertEquals(
             listOf<Any?>(TurnOutcome.NOT_FOUND, true, emptyList<String>()),

@@ -5,11 +5,15 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.loop.MadeCalls
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.ShowTools
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -42,8 +46,8 @@ class NotMadeCallsTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(CALLS) -> """{"tool":"open_note","note":"Nowhere"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"open_note","note":"Nowhere"}"""
                 else -> ""
             }
         }
@@ -56,7 +60,7 @@ class NotMadeCallsTest {
             null
         ).toList()
 
-        val calls = engine.generated.count { it.first().text.startsWith(CALLS) }
+        val calls = engine.generated.count { it.isLoopCall() }
 
         assertEquals(
             true,
@@ -68,16 +72,13 @@ class NotMadeCallsTest {
     @Test
     fun `holds that each tell something new are progress, the same call told the same again is not`() = runTest {
         val state = TurnState(
-            "what do my notes say",
             ActionContext("2026-12-19"),
             "",
             ToolRegistry(listOf(AnswerTool())),
-            TurnSetup.contextOf(
-                "what do my notes say",
+            ToolContext(
                 VAULT,
                 emptyList(),
-                "2026-12-19",
-                emptyList(),
+                "what do my notes say",
                 null
             ),
             ContextBudget(
@@ -113,8 +114,6 @@ class NotMadeCallsTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
-
         // The first call, and the six it may make again before it must stop.
         const val MOST_CALLS = 7
     }

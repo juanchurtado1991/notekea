@@ -1,6 +1,5 @@
 package app.notekea.chat.presentation.viewmodel
 
-import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.NewNotePlace
@@ -8,30 +7,21 @@ import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.core.appearance.domain.ColorTheme
 import app.notekea.core.domain.Outcome
-import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.domain.toggled
 import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.RelativePath
-import kotlin.time.Clock
 
-/**
- * The chat's side of actions for [ChatViewModel]: the card's Do it, Cancel and Undo, and what a request is worked on
- * with.
- */
+/** The action card for [ChatViewModel]: its steps left out or placed, Do it, Cancel and Undo. */
 internal class ChatActions(
     private val vaultPath: String,
     private val actionRunner: ActionRunner,
-    private val localCalendar: LocalCalendar,
-    private val clock: Clock,
     private val host: ChatHost
 ) {
     private val undoing = mutableSetOf<Long>()
 
     /** Do it: the card's steps are carried out; the first note made opens. */
     suspend fun confirm(entry: ChatEntry, notes: Collection<NoteEntry>) {
-        val proposed = entry.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
+        val proposed = entry.proposed ?: return
         if (proposed.chosen.isEmpty()) return
 
         // What was left out is gone from the card once Do it is pressed: it shows what was made, and Undo undoes it.
@@ -70,9 +60,9 @@ internal class ChatActions(
 
     /** The card's step [step] creates its note in [folder], while the card still waits for Do it. */
     fun place(intent: ChatIntent.OnActionPlace) {
-        val entry = entryOf(intent.id)
+        val entry = host.state.value.entryOf(intent.id)
 
-        val action = entry?.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
+        val action = entry?.proposed ?: return
 
         val placed = action.steps.mapIndexed { index, planned ->
             val isPlaced = index == intent.step && NewNotePlace.isChosenFor(planned)
@@ -88,36 +78,23 @@ internal class ChatActions(
     }
 
     fun toggle(intent: ChatIntent.OnActionStepToggle) {
-        val entry = entryOf(intent.id)
-        val action = entry?.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
+        val entry = host.state.value.entryOf(intent.id)
+        val action = entry?.proposed ?: return
 
-        val left = if (intent.step in action.left) {
-            action.left - intent.step
-        } else {
-            action.left + intent.step
-        }
-
-        host.update(entry.id) { it.copy(action = action.copy(left = left)) }
-    }
-
-    /** The vault now holds [notes] and [folders]: the state lists those a new note can go to; returns [notes]. */
-    fun holding(
-        notes: Collection<NoteEntry>,
-        folders: Collection<RelativePath>
-    ): Collection<NoteEntry> {
-        host.reduce { it.holding(notes, folders) }
-        return notes
+        host.update(entry.id) { it.copy(action = action.copy(left = action.left.toggled(intent.step))) }
     }
 
     fun cancel(entry: ChatEntry) {
-        val action = entry.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
+        val action = entry.proposed ?: return
         host.update(entry.id) { it.copy(action = action.copy(ActionStatus.CANCELLED)) }
     }
 
     // The card is read as it is now, and one undo of it runs: a second Undo while the first runs would undo the plan
     // twice, and say the card it had undone failed.
     suspend fun undo(entry: ChatEntry) {
-        val action = entryOf(entry.id)?.action ?: return
+        val action = host.state.value
+            .entryOf(entry.id)
+            ?.action ?: return
 
         val done = action.done?.takeIf { action.status == ActionStatus.DONE } ?: return
 
@@ -136,106 +113,5 @@ internal class ChatActions(
         }
 
         host.update(entry.id) { it.copy(action = after) }
-    }
-
-    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries
-        .firstOrNull { it.id == id }
-
-    /** Today's date as the model reads it, YYYY-MM-DD. */
-    fun today(): String = CalendarDate.today(localCalendar, clock).iso
-
-    /** Today for the talk, with what changed in [notes]: "2026-11-11. Notes changed today: none. Last changed: …". */
-    fun todayIn(notes: Collection<NoteEntry>): String {
-        val context = contextOf("", notes, notes, null)
-
-        val changed = context.changedToday.joinToString().ifEmpty { "none" }
-
-        val lastAt = notes
-            .mapNotNull { it.file.modifiedAt }
-            .maxOrNull()
-            ?.let { localCalendar.momentOf(it).date.iso }
-
-        val last = context
-            .latestNote
-            ?.let { " The last changed note is $it, changed on $lastAt." }
-            .orEmpty()
-
-        return "${context.today}. Notes changed today: $changed.$last"
-    }
-
-    /** The note changed last in [notes] and those changed today, by their paths without the extension. */
-    private fun changesIn(notes: Collection<NoteEntry>): Pair<String?, List<String>> {
-        val latest = notes
-            .filter { it.file.modifiedAt != null }
-            .maxByOrNull {
-                it.file.modifiedAt!!
-            }?.file
-            ?.path
-            ?.bare()
-
-        val day = CalendarDate.today(localCalendar, clock)
-
-        val changedToday = notes
-            .filter { note ->
-                note.file.modifiedAt?.let {
-                    localCalendar.momentOf(instant = it).date == day
-                } == true
-            }.map { it.file.path.bare() }
-
-        return latest to changedToday
-    }
-
-    /** What the loop may name: the [looked] notes, the closest to [request] first, and every folder and tag. */
-    fun contextOf(
-        request: String,
-        notes: Collection<NoteEntry>,
-        looked: Collection<NoteEntry>,
-        openNote: RelativePath?
-    ): ActionContext {
-        val words = request
-            .lowercase()
-            .split(WORD_BREAK)
-            .filter { it.length > 2 }
-            .toSet()
-
-        val paths = notes.map { it.file.path }
-
-        val names = looked
-            .map { it.file.path }
-            .sortedByDescending { path ->
-                words.count {
-                    it in path.value.lowercase()
-                }
-            }.map { it.bare() }
-
-        val (latest, changedToday) = changesIn(notes)
-
-        return ActionContext(
-            today(),
-            working = host.working?.described(),
-            changedToday = changedToday,
-            openNote = openNote?.bare(),
-            latestNote = latest,
-            folders = ActionContext.foldersOf(paths),
-            notes = names,
-            properties = notes
-                .flatMap { note ->
-                    note.metadata.properties.map { it.key }
-                }.distinct()
-                .sorted(),
-            tags = notes
-                .flatMap {
-                    it.metadata.tags + it.metadata.textTags
-                }.distinct()
-                .sorted(),
-            themes = ColorTheme.entries.map { it.name.lowercase() } + MODE_THEMES
-        )
-    }
-
-    private companion object {
-        val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
-
-        // The app's light or dark mode, which set_theme also takes.
-        val MODE_THEMES = listOf("dark", "light", "system")
     }
 }

@@ -29,12 +29,12 @@ internal sealed interface TurnRule {
 
     /**
      * What the model is asked to put right. [asks] is the move it must make first, null when it is the held one made
-     * otherwise; [against] says what happens when another rule asked for the move this one holds.
+     * otherwise; one that [yields] gives way when another rule asked for the move it holds.
      */
     class Correction(
         override val name: String,
         override val holds: Set<Move>,
-        val against: Against,
+        val yields: Boolean,
         val asks: Move?,
         val times: Times = Times.ONCE,
         override val told: suspend (ToolCall, TurnState) -> String?

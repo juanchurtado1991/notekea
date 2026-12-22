@@ -80,7 +80,7 @@ class DescribeVaultUseCase(
                 llmEngine,
                 messages,
                 options,
-                kept
+                kept = kept
             )
         )
     }

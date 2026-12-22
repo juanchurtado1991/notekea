@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.change.ChangeChecks
 import app.notekea.core.domain.Outcome
 
 /**
@@ -64,7 +65,8 @@ class ShowTool(
         )
 
         if (checked is Outcome.Failure) {
-            return Outcome.Failure("($name: not shown, ${checked.error}. Correct it and call $name again.)")
+            val said = ChangeChecks.said(checked.error, call)
+            return Outcome.Failure("($name: not shown, $said. Correct it and call $name again.)")
         }
 
         val steps = (checked as Outcome.Success).value

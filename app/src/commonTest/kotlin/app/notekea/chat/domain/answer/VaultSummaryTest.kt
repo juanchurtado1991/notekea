@@ -2,6 +2,7 @@ package app.notekea.chat.domain.answer
 
 import app.notekea.chat.domain.replies.DescribeVaultUseCase
 import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** A small vault's map gives each note's first words, so a summary is not told from the names alone. */
@@ -42,7 +42,7 @@ class VaultSummaryTest {
         ),
         FakeVaultSettingsReader(),
         FakeLocalCalendar(),
-        FixedClock,
+        FakeClock(Instant.parse("2026-12-14T12:00:00Z")),
         FakeAppDispatchers(Dispatchers.Unconfined)
     )
 
@@ -214,11 +214,12 @@ class VaultSummaryTest {
 
     // Fresh 25, batch 20i: asked for disagreements, the 12B made one up between two notes that agree; the code finds
     // a task linking a note checked unlike its checkbox property, and nothing where they agree.
+    // The tasks' text has no brackets, as the scan reads "- [ ] [[Deep Work]]".
     @Test
     fun `a task checked unlike the note it links to is found by the app`() = runTest {
         val tasks = listOf(
-            NoteTask(0, 0, "[[Deep Work]]", false),
-            NoteTask(0, 0, "[[Dune]]", true)
+            NoteTask(0, 0, "Deep Work", false),
+            NoteTask(0, 0, "Dune", true)
         )
 
         val notes = listOf(
@@ -282,10 +283,6 @@ class VaultSummaryTest {
         isDone,
         date = CalendarDate(2026, 10, day)
     )
-
-    private object FixedClock : Clock {
-        override fun now(): Instant = Instant.parse("2026-12-14T12:00:00Z")
-    }
 
     private companion object {
         const val SUMMARY = "summarize my vault"

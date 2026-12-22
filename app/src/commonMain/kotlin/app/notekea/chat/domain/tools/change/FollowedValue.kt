@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.writing.PastedText
+import app.notekea.core.domain.WholeWord
 
 /**
  * A follow-up carries on an earlier request's change, not its condition: a property value only the earlier request
@@ -18,14 +19,11 @@ internal object FollowedValue {
 
         val isSet = context.lastProperties.any { it.equals(property, true) }
 
-        val isSaid = isWritten(
-            value,
-            parts.last()
-        )
+        val isSaid = WholeWord.isIn(parts.last(), value)
 
-        val isEarlier = isWritten(
-            value,
-            parts.dropLast(n = 1).joinToString(" ")
+        val isEarlier = WholeWord.isIn(
+            parts.dropLast(n = 1).joinToString(" "),
+            value
         )
 
         if (isSet ||
@@ -41,9 +39,4 @@ internal object FollowedValue {
             "request set no $property. This message does not ask to change $property: do the earlier change to " +
             "the note it names and leave its $property as it is."
     }
-
-    private fun isWritten(value: String, text: String): Boolean = Regex(
-        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(value)}(?![\\p{L}\\p{N}])",
-        option = RegexOption.IGNORE_CASE
-    ).containsMatchIn(text)
 }

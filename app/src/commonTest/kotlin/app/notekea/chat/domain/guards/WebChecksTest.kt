@@ -1,14 +1,10 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
@@ -19,12 +15,15 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -35,7 +34,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * The web's checks: a vault note searched for online, pages the request writes left unread, research written with no
@@ -108,19 +106,19 @@ class WebChecksTest {
             }
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
 
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
 
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
 
-                asked.startsWith(CALLS) &&
+                asked.startsWith(LOOP_PROMPT) &&
                     isTold &&
                     isDone -> """{"tool":"answer","text":"$DONE"}"""
 
-                asked.startsWith(CALLS) && isTold -> then
+                asked.startsWith(LOOP_PROMPT) && isTold -> then
 
-                asked.startsWith(CALLS) -> first
+                asked.startsWith(LOOP_PROMPT) -> first
 
                 else -> DONE
             }
@@ -198,11 +196,11 @@ class WebChecksTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 asked == WordsQuestions.OWN_SEARCHED.system -> """{"mine":"my weekly review"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                !asked.startsWith(CALLS) -> DONE
+                !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "the person's own note" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 messages.any { "Done: 4." in it.text } -> """{"tool":"web_search","query":"weekly review template"}"""
                 else -> """{"tool":"read","note":"Personal/Weekly review"}"""
@@ -229,11 +227,11 @@ class WebChecksTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 asked == WordsQuestions.BUYING.system -> """{"buying":"buy"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                !asked.startsWith(CALLS) -> DONE
+                !asked.startsWith(LOOP_PROMPT) -> DONE
                 else -> buy
             }
         }
@@ -263,11 +261,11 @@ class WebChecksTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 asked == WordsQuestions.CONTACT.system -> """{"contact":"phone"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                !asked.startsWith(CALLS) -> DONE
+                !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 messages.any { "8701-9032" in it.text } -> """{"tool":"web_search","query":"Laura Castro phone"}"""
                 else -> """{"tool":"read","note":"People/Laura Castro"}"""
@@ -294,11 +292,11 @@ class WebChecksTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 asked == WordsQuestions.CONTACT.system -> """{"contact":"teléfono"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                !asked.startsWith(CALLS) -> DONE
+                !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 else -> """{"tool":"web_search","query":"teléfono de Hernán Cabrera"}"""
             }
@@ -321,10 +319,10 @@ class WebChecksTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                !asked.startsWith(CALLS) -> DONE
+                !asked.startsWith(LOOP_PROMPT) -> DONE
                 messages.any { "clip: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
                 messages.any { "is a web page, not a note" in it.text } -> """{"tool":"clip","url":"$PAGE"}"""
                 else -> """{"tool":"write_note","title":"HTTP","notes":["People/Laura Castro"],"text":"Notes."}"""
@@ -349,8 +347,8 @@ class WebChecksTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("web")
                 }
 
                 ReadingReply.ASKED in asked -> {
@@ -361,7 +359,7 @@ class WebChecksTest {
                     """{"web":"yes"}"""
                 }
 
-                !asked.startsWith(CALLS) -> {
+                !asked.startsWith(LOOP_PROMPT) -> {
                     DONE
                 }
 
@@ -404,10 +402,10 @@ class WebChecksTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"HTTP is a protocol."}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"HTTP is a protocol."}"""
                 else -> DONE
             }
         }
@@ -415,7 +413,7 @@ class WebChecksTest {
         val steps = run("summarize $PAGE")
 
         val firstCall = engine.generated.first { messages ->
-            messages.first().text.startsWith(CALLS)
+            messages.isLoopCall()
         }
 
         val isShown = firstCall.any { message ->
@@ -440,7 +438,7 @@ class WebChecksTest {
         run("look up how to compost at home")
 
         val first = engine.generated.indexOfFirst { messages ->
-            messages.first().text.startsWith(CALLS)
+            messages.isLoopCall()
         }
 
         val offered = engine.options[first].jsonSchema.orEmpty()
@@ -507,7 +505,6 @@ class WebChecksTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val DONE = "Done from what was found."
         const val PAGE = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
     }

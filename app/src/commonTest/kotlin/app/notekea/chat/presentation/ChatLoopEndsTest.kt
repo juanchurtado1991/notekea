@@ -2,22 +2,21 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.FindTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -56,9 +55,9 @@ class ChatLoopEndsTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"$work","skill":"none"}"""
-                asked.startsWith(CALLS) && calls++ == 0 -> tool
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Arepas."}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of(work)
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> tool
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Arepas."}"""
                 asked.startsWith("Write the answer") -> ANSWER
                 else -> ""
             }
@@ -69,11 +68,7 @@ class ChatLoopEndsTest : ViewModelTestBase() {
         val viewModel = chatViewModel(
             engine,
             store,
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            runner,
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
+            runner = runner,
             toolsets = Toolsets(
                 mapOf(
                     WorkKind.ASK to listOf(
@@ -97,9 +92,7 @@ class ChatLoopEndsTest : ViewModelTestBase() {
 
         advanceUntilIdle()
 
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        ask(viewModel, question)
 
         return ChatViewModelAsked(viewModel)
     }
@@ -173,7 +166,6 @@ class ChatLoopEndsTest : ViewModelTestBase() {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val ANSWER = "The Arepas note is the one."
     }
 }

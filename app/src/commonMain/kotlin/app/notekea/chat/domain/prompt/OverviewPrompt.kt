@@ -1,13 +1,14 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.writing.NoteProperties
-import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.domain.markdown.WebAddress
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.notes.domain.NoteEntry
@@ -34,7 +35,6 @@ object OverviewPrompt {
     private const val MAX_FOLDERS = 25
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
-    private val DATED = Regex("\\d{4}-\\d{2}-\\d{2}")
     private val DROPPED = Regex(
         "${MarkdownPatterns.COMMENT.pattern}|<%.*?%>|<[^>\\n]+>|" +
             "${MarkdownPatterns.WIKI_EMBED.pattern}|" +
@@ -116,9 +116,8 @@ object OverviewPrompt {
         }
 
         val tags = notes
-            .flatMap {
-                it.metadata.tags + it.metadata.textTags
-            }.groupingBy { it }
+            .flatMap { it.allTags }
+            .groupingBy { it }
             .eachCount()
             .entries
             .sortedByDescending { it.value }
@@ -197,12 +196,7 @@ object OverviewPrompt {
     // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
     // by its words. A task keeps its box, done or open: without it, "A done task" reads as one to do.
     private fun saidOf(text: String, length: Int): String {
-        val fences = FenceTracker()
-
-        val prose = text
-            .lines()
-            .filterNot { fences.read(it) }
-            .joinToString("\n")
+        val prose = MarkdownCode.linesOutsideFences(text).joinToString("\n")
 
         // An autolink is its address, as the reading shows it, and no HTML tag dropped.
         val linked = WebAddress.BRACKETED_ANY.replace(prose, "$1")
@@ -249,5 +243,5 @@ object OverviewPrompt {
 
     // A folder of daily notes: two or more, each named by its date.
     private fun isDated(notes: List<NoteEntry>): Boolean =
-        notes.size > 1 && notes.all { DATED.matches(it.file.path.nameWithoutExtension) }
+        notes.size > 1 && notes.all { CalendarDate.ISO_DAY.matches(it.file.path.nameWithoutExtension) }
 }

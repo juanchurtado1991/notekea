@@ -60,12 +60,7 @@ class ToolMisuseTest {
             place
         )
 
-        val call = ToolCall(
-            tool.name,
-            arguments.toMap()
-        )
-
-        return tool.run(call, context).forModel
+        return replyOf(tool, context, *arguments)
     }
 
     @Test

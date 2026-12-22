@@ -23,12 +23,7 @@ class RelatedLinkCheck(
 
         val entry = vault.notes.firstOrNull { it.file.path == note } ?: return true
 
-        val text = noteTextCache
-            .textsOf(
-                vaultPath = vault.path,
-                notes = listOf(entry)
-            )[note]
-            ?.body ?: return true
+        val text = noteTextCache.bodyOf(vault.path, entry) ?: return true
 
         val found = findRelated(
             vault.path,

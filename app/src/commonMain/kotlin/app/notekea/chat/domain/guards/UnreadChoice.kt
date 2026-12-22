@@ -3,6 +3,7 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -30,7 +31,7 @@ internal object UnreadChoice {
             .toSet()
 
         val unread = options
-            .mapNotNull { noteOf(it, state) }
+            .mapNotNull { state.turn.noteNamed(it) }
             .filter {
                 it !in read
             }.map { it.bare() }
@@ -51,26 +52,6 @@ internal object UnreadChoice {
         return options.size > 1 && state.turn.sharing(name = name).size > 1
     }
 
-    private fun titleOf(option: String): String = option
-        .trim()
-        .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
-        .substringAfterLast('/')
-        .lowercase()
-
-    // The note an answer names, by its path or its name, whatever its case.
-    private fun noteOf(option: String, state: TurnState): RelativePath? {
-        val wanted = option
-            .trim()
-            .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
-            .lowercase()
-
-        return state
-            .turn
-            .notes
-            .map { it.file.path }
-            .firstOrNull {
-                val path = it.bare().lowercase()
-                path == wanted || path.substringAfterLast(delimiter = '/') == wanted
-            }
-    }
+    private fun titleOf(option: String): String =
+        RelativePath(MarkdownPatterns.targetOf(option).trim()).nameWithoutExtension.lowercase()
 }

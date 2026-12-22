@@ -7,6 +7,7 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -30,11 +31,7 @@ class ChangeArgumentsTest {
         context: ToolContext,
         arguments: Map<String, String>,
         tool: ChangeTool = ChangeTools.setProperty
-    ): String = tool
-        .run(
-            ToolCall(tool.name, arguments),
-            context
-        ).forModel
+    ): String = replyOf(tool, context, arguments)
 
     private fun valueOf(context: ToolContext): String? = context
         .work

@@ -11,9 +11,12 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -55,11 +58,11 @@ class ConditionMembersTest {
             val shown = messages.last().text
 
             when {
-                asked.startsWith("You say how a request") -> ROUTE
+                asked.startsWith(ROUTER_PROMPT) -> ROUTE
                 asked.startsWith(MEETS) && OWES in shown -> """{"meets":"yes"}"""
                 asked.startsWith(MEETS) -> """{"meets":"no"}"""
-                asked.startsWith(CALLS) && HELD in shown -> PROPOSE
-                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith(LOOP_PROMPT) && HELD in shown -> PROPOSE
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> "Done."
             }
         }
@@ -152,10 +155,10 @@ class ConditionMembersTest {
             val shown = messages.last().text
 
             when {
-                asked.startsWith("You say how a request") -> ROUTE
+                asked.startsWith(ROUTER_PROMPT) -> ROUTE
                 asked.startsWith(MEETS) && isOctober(shown) -> """{"meets":"yes"}"""
                 asked.startsWith(MEETS) -> """{"meets":"no"}"""
-                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: answer
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: answer
                 else -> "Done."
             }
         }
@@ -330,10 +333,9 @@ class ConditionMembersTest {
         const val OCTOBER = "date: 2026-10-21. A meeting of October."
         const val DATED = "date: 2026-10-24"
         const val KITCHEN = "The kitchen waits until spring."
-        const val CALLS = "You work on a task in the person's notes"
         const val HELD = "(Not proposed"
         const val MEETS = "A request made to a notes app changes every note"
-        const val ROUTE = """{"work":"organize","skill":"none"}"""
+        val ROUTE = RouteReply.of("organize")
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
         const val OWES = "Invoice 14 of November: owes 300."
         const val PAID = "Invoice 9 of October: paid in full."

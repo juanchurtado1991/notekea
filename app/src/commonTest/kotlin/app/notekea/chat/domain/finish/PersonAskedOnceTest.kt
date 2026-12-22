@@ -86,7 +86,6 @@ class PersonAskedOnceTest {
         val task = "busca en internet sobre ranas y crea una nota"
 
         val state = TurnState(
-            task,
             ActionContext("2026-12-19"),
             "",
             ToolRegistry(emptyList()),

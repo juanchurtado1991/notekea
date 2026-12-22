@@ -2,8 +2,7 @@ package app.notekea.chat.domain.actions
 
 /**
  * A web page is clipped only from an address the request writes: a clip step's URL the request does not hold is
- * replaced by the one it does, or left out so the card asks for it; a request that only names an address is a clip of
- * it.
+ * replaced by the one it does, or left out so the card asks for it.
  */
 internal object UrlsNamed {
     private val URL = Regex("https?://[^\\s<>\"']+", RegexOption.IGNORE_CASE)
@@ -33,24 +32,6 @@ internal object UrlsNamed {
 
     fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         val written = writtenIn(request)
-
-        val isClip = steps.any { it.kind == ActionKind.CLIP_URL }
-
-        val isQuestion = steps.none { it.kind.isConfirmed }
-
-        val isAskedOfPage =
-            !isClip &&
-                isQuestion &&
-                written.isNotEmpty()
-
-        if (isAskedOfPage) {
-            return listOf(
-                PlannedStep(
-                    ActionKind.CLIP_URL,
-                    mapOf(ActionField.URL to written.first())
-                )
-            )
-        }
 
         // A clip of no address the request writes, beside other steps, is a file of the vault taken for a page
         // ("a note from the PDF I pasted"): the other steps read it, and the clip is left out.

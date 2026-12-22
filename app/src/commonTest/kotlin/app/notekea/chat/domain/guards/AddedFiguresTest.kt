@@ -1,45 +1,21 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.FoundOrigin
-import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.foundOf
-import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** A figure added to a note is held back unless a tool gave it (a table's made-up total). */
 class AddedFiguresTest {
-    private fun stateOf(): TurnState = TurnState(
-        task = TASK,
-        context = ActionContext("2026-12-14"),
-        system = "",
-        tools = ToolRegistry(listOf(ChangeTools.append)),
-        turn = TurnSetup.contextOf(
-            TASK,
-            VAULT,
-            emptyList(),
-            "2026-12-14",
-            emptyList(),
-            null,
-            words = SaidWords()
-        ),
-        budget = ContextBudget(
-            FakeLlmEngine(),
-            TOKENS,
-            "",
-            0
-        )
-    ).also { it.found += foundOf(TABLE) }
+    private fun stateOf(): TurnState = RulesOfApp
+        .stateOf(TASK, listOf(ChangeTools.append), words = SaidWords(), today = "2026-12-14")
+        .also { it.found += foundOf(TABLE) }
 
     private fun appended(row: String) = ToolCall(
         ChangeTools.append.name,
@@ -203,7 +179,6 @@ class AddedFiguresTest {
     private companion object {
         const val TASK = "ok ponle un total a la tabla"
         const val MADE = "| Total | 2950 | 360 |"
-        const val TOKENS = 4_096
 
         const val TABLE = "| Item | Planned | Spent |\n|---|---|---|\n| Kitchen | 4500 | 0 |\n" +
             "| Garden | 300 | 120 |\n| Travel | 2000 | 450 |\n| Books | 250 | 190 |"

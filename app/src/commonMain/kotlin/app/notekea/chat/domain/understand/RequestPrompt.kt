@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.understand
 
+import app.notekea.chat.domain.prompt.ExamplesPrompt
 import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.ChatRole
 
 /** The one question [RequestReader] asks of a message, its examples and the shape of its reply. */
 internal object RequestPrompt {
@@ -53,15 +53,7 @@ internal object RequestPrompt {
         "\"items\":{\"enum\":[$NAMES]},\"maxItems\":$MOST_CHANGES},\"$SHORT\":$TEXT,\"$PLACE\":$TEXT," +
         "\"$WHEN\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"$PLACE\",\"$WHEN\"]}"
 
-    fun of(said: String): List<ChatMessage> {
-        val shown = EXAMPLES.flatMap { (request, reply) ->
-            listOf(askedOf(request), ChatMessage(ChatRole.ASSISTANT, reply))
-        }
-
-        return listOf(
-            ChatMessage(ChatRole.SYSTEM, SYSTEM)
-        ) + shown + askedOf(said)
-    }
+    fun of(said: String): List<ChatMessage> = ExamplesPrompt.of(SYSTEM, EXAMPLES, said)
 
     /** The longest reply to [said], a field a line: one with less room is cut before its "}", and not read. */
     fun longestOf(said: String): String {
@@ -73,6 +65,4 @@ internal object RequestPrompt {
         return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"$SHORT\": \"$words\",\n" +
             "  \"$PLACE\": \"$words\",\n  \"$WHEN\": \"$words\"\n}\n"
     }
-
-    private fun askedOf(said: String) = ChatMessage(ChatRole.USER, "Request: $said")
 }

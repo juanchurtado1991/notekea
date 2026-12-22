@@ -7,12 +7,12 @@ import app.notekea.core.notes.domain.TextFolder
 class HelpGuide(val topics: List<HelpTopic>) {
     /** Up to [max] topics about [question], the closest first; none when nothing matches. */
     fun about(question: String, max: Int = MAX_TOPICS): List<HelpTopic> {
-        val asked = plain(question)
+        val asked = TextFolder.spaced(question)
 
         return topics
             .map { topic ->
                 topic to (topic.words + topic.title).sumOf { phrase ->
-                    val words = plain(phrase)
+                    val words = TextFolder.spaced(phrase)
                     if (words.isNotBlank() && words in asked) words.length else 0
                 }
             }.filter { (_, score) -> score > 0 }
@@ -62,13 +62,6 @@ class HelpGuide(val topics: List<HelpTopic>) {
             shortcuts[match.groupValues[1]] ?: match.value
         }
 
-        /** The `{name}`s [text] uses, so a test can check every one is known. */
-        fun shortcutsIn(text: String): Set<String> = SHORTCUT
-            .findAll(input = text)
-            .map {
-                it.groupValues[1]
-            }.toSet()
-
         private fun topicOf(block: String): HelpTopic {
             val lines = block.lines()
             val rest = lines.drop(1)
@@ -99,12 +92,5 @@ class HelpGuide(val topics: List<HelpTopic>) {
                 text = text
             )
         }
-
-        private fun plain(text: String): String = TextFolder
-            .fold(text = text)
-            .replace(Regex("[¿?¡!.,:;\"']"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-            .let { " $it " }
     }
 }

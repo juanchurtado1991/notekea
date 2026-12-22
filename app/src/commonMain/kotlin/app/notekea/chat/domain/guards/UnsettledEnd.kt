@@ -1,10 +1,6 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.tools.ChatTool
-import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.ToolEffect
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
@@ -32,7 +28,7 @@ internal object UnsettledEnd {
     // Whether the proposal holds changes, every one of them to a note as a whole or a new file.
     private fun isOnNote(state: TurnState): Boolean {
         val changes = state.turn.work.changes
-        val newFiles = if (state.kind == WorkKind.WRITE) NEW_FILES else emptySet()
+        val newFiles = if (state.kind == WorkKind.WRITE) ActionKind.ONE_NEW_FILE else emptySet()
         return changes.isNotEmpty() && changes.all { it.kind.isOnNote || it.kind in newFiles }
     }
 
@@ -40,6 +36,4 @@ internal object UnsettledEnd {
     fun mustAsk(state: TurnState): Boolean = MUST_ASK in state.told
 
     const val MUST_ASK = "must ask"
-
-    private val NEW_FILES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
 }

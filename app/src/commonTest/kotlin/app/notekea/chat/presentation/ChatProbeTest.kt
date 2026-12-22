@@ -3,16 +3,13 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.chat.presentation.viewmodel.after
 import app.notekea.core.domain.FakeClock
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,7 +35,7 @@ class ChatProbeTest : ViewModelTestBase() {
             val system = messages.first().text
 
             when {
-                system.startsWith("You say how a request") -> TALK
+                system.startsWith(ROUTER_PROMPT) -> TALK
                 system.startsWith("Summarize this conversation") -> "They asked about arepas and books."
                 else -> "A long answer about the notes. ".repeat(20)
             }
@@ -47,32 +44,8 @@ class ChatProbeTest : ViewModelTestBase() {
 
     private val clock = FakeClock(Instant.parse("2026-11-11T09:00:00Z"))
 
-    private fun TestScope.started(): ChatViewModel {
-        val viewModel = chatViewModel(
-            clock = clock,
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = runner,
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Books/Dune.md"))))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-
-        return viewModel
-    }
-
-    private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
-        return viewModel.state.value.entries
-            .last()
-    }
+    private fun TestScope.started(): ChatViewModel =
+        ready(chatViewModel(engine, clock = clock, runner = runner), listOf(entry("Books/Dune.md")))
 
     @Test
     fun `the memory fills, compacts itself into a summary when full, and gives it to the next question`() =
@@ -80,11 +53,11 @@ class ChatProbeTest : ViewModelTestBase() {
             val viewModel = started()
 
             val usages = (1..16).map {
-                asked(viewModel, "tell me more about the notes, part $it")
+                ask(viewModel, "tell me more about the notes, part $it")
                 viewModel.state.value.contextUsage
             }
 
-            asked(viewModel, "and the last one?")
+            ask(viewModel, "and the last one?")
 
             val talk = engine.generated.last { it.first().text.startsWith("You are") }
 
@@ -104,7 +77,7 @@ class ChatProbeTest : ViewModelTestBase() {
     fun `compact chat writes the summary when asked, and clear forgets it`() = runTest(testDispatcher) {
         val viewModel = started()
 
-        repeat(4) { asked(viewModel, "question $it") }
+        repeat(4) { ask(viewModel, "question $it") }
 
         val before = viewModel.state.value.contextUsage
         viewModel.onIntent(ChatIntent.OnCompact)
@@ -125,7 +98,7 @@ class ChatProbeTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started()
 
-            repeat(4) { asked(viewModel, "question $it") }
+            repeat(4) { ask(viewModel, "question $it") }
 
             val summaries = {
                 engine.generated.count { it.first().text.startsWith("Summarize this conversation") }
@@ -135,11 +108,11 @@ class ChatProbeTest : ViewModelTestBase() {
 
             clock.currentTime += kotlin.time.Duration.parse("31m")
 
-            asked(viewModel, "back again")
+            ask(viewModel, "back again")
 
             val afterIdle = summaries()
 
-            asked(viewModel, "and now?")
+            ask(viewModel, "and now?")
 
             assertEquals(
                 listOf(before + 1, before + 1),
@@ -153,10 +126,10 @@ class ChatProbeTest : ViewModelTestBase() {
         val viewModel = started()
 
         listOf("how much flour do the arepas take?", "a", "b", "c", "d", "e").forEach {
-            asked(viewModel, it)
+            ask(viewModel, it)
         }
 
-        asked(
+        ask(
             viewModel,
             "going back to the start: how much flour was it?"
         )
@@ -187,21 +160,9 @@ class ChatProbeTest : ViewModelTestBase() {
                 )
             }
 
-            val viewModel = chatViewModel(
-                engine,
-                FakeNoteContentStore(),
-                FakeVectorIndex(),
-                FakeTextEmbedder(),
-                runner,
-                history,
-                FakeTextClipboard(),
-                clock = clock
-            )
+            val viewModel = ready(chatViewModel(engine, runner = runner, history = history, clock = clock))
 
-            viewModel.onIntent(ChatIntent.OnIndexChange(true))
-            advanceUntilIdle()
-
-            repeat(3) { asked(viewModel, "question $it") }
+            repeat(3) { ask(viewModel, "question $it") }
 
             val state = viewModel.state.value
 
@@ -233,7 +194,7 @@ class ChatProbeTest : ViewModelTestBase() {
             )
         )
 
-        asked(viewModel, "What did I change today?")
+        ask(viewModel, "What did I change today?")
 
         val talk = engine.generated
             .last()
@@ -249,6 +210,6 @@ class ChatProbeTest : ViewModelTestBase() {
 
     private companion object {
         const val THREE_DAYS = 3L * 24 * 60 * 60 * 1_000
-        const val TALK = """{"work":"talk","skill":"none"}"""
+        val TALK = RouteReply.of("talk")
     }
 }

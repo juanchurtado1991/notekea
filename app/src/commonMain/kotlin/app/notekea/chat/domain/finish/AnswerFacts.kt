@@ -1,8 +1,10 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.writing.PastedText
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.domain.time.CalendarDate
 
 /**
  * The dates, figures and names an answer lost: written in the loop's conclusion and in what was found, missing from
@@ -83,15 +85,9 @@ internal object AnswerFacts {
             .filter { it.length >= MIN_NAME }
             .distinct()
             .filter { name ->
-                isNamed(name, concluded) && !isNamed(name, answer)
+                WholeWord.isIn(concluded, name) && !WholeWord.isIn(answer, name)
             }
     }
-
-    // Whether [text] writes [name] whole: "mañana" says no Ana.
-    private fun isNamed(name: String, text: String): Boolean = Regex(
-        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])",
-        option = RegexOption.IGNORE_CASE
-    ).containsMatchIn(text)
 
     /** Whether [sources] write every name, date and figure [answer] does. */
     fun isBacked(answer: String, sources: List<String>): Boolean {
@@ -115,7 +111,7 @@ internal object AnswerFacts {
         val said = answer.lowercase()
 
         // The newest message's own words, each whole: "mañana" says no Ana.
-        val newest = task.substringAfterLast(PastedText.GOES_ON)
+        val newest = PastedText.newestOf(task)
 
         val asked = ASKED
             .findAll(input = PastedText.wordsOf(newest).lowercase())
@@ -219,14 +215,14 @@ internal object AnswerFacts {
 
     private fun digitsOf(facts: List<String>): Set<String> = facts.mapTo(HashSet()) { digitsOf(it) }
 
-    private val FACT = Regex("(?<![\\w.,:])(\\d{4}-\\d{2}-\\d{2}|\\d+(?:[.,:]\\d+)*)(?![\\d-]|[.,:]\\d)")
+    private val FACT = Regex("(?<![\\w.,:])(${CalendarDate.ISO_PATTERN}|\\d+(?:[.,:]\\d+)*)(?![\\d-]|[.,:]\\d)")
 
     private val DATE = Regex("\\d{4}-\\d{2}-(\\d{2})")
 
     // A word of three letters or more begun with a capital after a word begun with a small letter: a name inside a
     // sentence, never a sentence's first word nor a heading's.
     private val NAME = Regex("(?<=\\p{Ll}\\p{L}{0,40} )(\\p{Lu}\\p{L}{2,})")
-    private val NAME_DATE = Regex("^\\d{4}-\\d{2}-\\d{2}\\s*")
+    private val NAME_DATE = Regex("^${CalendarDate.ISO_PATTERN}\\s*")
     private const val MIN_NAME = 3
     private const val MIN_DIGITS = 2
     private const val SHARE_OF = 3
