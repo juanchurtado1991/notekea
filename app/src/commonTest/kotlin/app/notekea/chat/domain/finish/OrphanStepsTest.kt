@@ -34,4 +34,21 @@ class OrphanStepsTest {
             )
         )
     }
+
+    @Test
+    fun `a link to a note no one has nor writes is an orphan, one to a chart is not known to be`() {
+        val vault = listOf(entry(home.value))
+        val made = ActionStep(ActionKind.CREATE_NOTE, title = "Summary")
+
+        fun linkTo(target: RelativePath) = ActionStep(ActionKind.LINK_NOTES, listOf(home), target = target)
+
+        assertEquals(
+            listOf(true, false, false),
+            listOf(
+                OrphanSteps.isOrphan(linkTo(summary), vault, emptyList()),
+                OrphanSteps.isOrphan(linkTo(summary), vault, listOf(made)),
+                OrphanSteps.isOrphan(linkTo(RelativePath("Charts/Plan.canvas")), vault, emptyList())
+            )
+        )
+    }
 }

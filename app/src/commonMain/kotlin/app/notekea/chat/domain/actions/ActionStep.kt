@@ -41,6 +41,23 @@ data class ActionStep(
     val newNoteFolder: RelativePath?
         get() = folder ?: besideOf(notes = notes).takeIf { kind == ActionKind.WRITE_FROM_NOTES }
 
+    /** The new files it writes: where its text is written out to, or, with no text, where its title puts its note. */
+    val made: List<RelativePath>
+        get() = when {
+            kind !in ActionKind.NEW_FILES -> emptyList()
+
+            // A chart drawn again in its place is no new file.
+            content.isNotEmpty() -> content.map { it.path } - notes.toSet()
+
+            kind in ActionKind.ONE_NEW_NOTE -> listOf(NoteFileName.pathIn(title, newNoteFolder))
+
+            else -> emptyList()
+        }
+
+    /** The files that must be there for it: the notes it acts on or is written from, and what it links to. */
+    val needed: List<RelativePath>
+        get() = notes + listOfNotNull(target.takeIf { kind == ActionKind.LINK_NOTES })
+
     companion object {
         /** The folder [notes] share, where a note written from them goes; null when they share none. */
         fun besideOf(notes: List<RelativePath>): RelativePath? = notes.map { it.parent }.distinct().singleOrNull()

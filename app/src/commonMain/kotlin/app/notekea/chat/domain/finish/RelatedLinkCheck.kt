@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 /**
  * A link joins notes related in meaning: the target is among the note's related notes, as the Related panel finds
  * them ([FindRelatedNotesUseCase]), at [MIN_SCORE] or closer, or the note links it already. With no index to read,
- * the link is not judged and stays.
+ * the link is not judged and stays, and so does one to what the index does not hold.
  */
 class RelatedLinkCheck(
     private val findRelated: FindRelatedNotesUseCase,
@@ -20,6 +20,10 @@ class RelatedLinkCheck(
     ): Boolean {
         val isItself = !LinkCheck.NOT_ITSELF.isRelated(vault, note, target)
         if (isItself) return false
+
+        // A chart, or a note this proposal makes, has no meaning in the index to be compared by.
+        val isKnown = vault.notes.any { it.file.path == target }
+        if (!isKnown) return true
 
         val entry = vault.notes.firstOrNull { it.file.path == note } ?: return true
 
