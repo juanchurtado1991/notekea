@@ -102,7 +102,7 @@ internal fun ChatActionCard(
         // Each of several changes can be left out before Do it.
         val isChoosing = isProposed && action.steps.size > 1
 
-        action.steps.forEachIndexed { index, step ->
+        action.current.forEachIndexed { index, step ->
             val isChecked = index !in action.left
 
             StepLine(

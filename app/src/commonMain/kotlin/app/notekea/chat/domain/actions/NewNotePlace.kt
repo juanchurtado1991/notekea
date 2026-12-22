@@ -42,23 +42,11 @@ object NewNotePlace {
 
     /**
      * [steps] with the note of the one [at] created in [folder], when it can be chosen: those that act on it or link to
-     * it follow it there.
+     * it follow it there, and from there to where others move it.
      */
     fun placed(steps: List<ActionStep>, at: Int, folder: RelativePath): List<ActionStep> {
         val step = steps.getOrNull(at)?.takeIf { isChosenFor(it) } ?: return steps
-        val placed = placed(step, folder)
-        val places = step.made.zip(placed.made).toMap()
-
-        return steps.mapIndexed { index, other ->
-            if (index == at) {
-                placed
-            } else {
-                other.copy(
-                    notes = other.notes.map { places[it] ?: it },
-                    target = places[other.target] ?: other.target
-                )
-            }
-        }
+        return PlanPaths.of(steps, placed = mapOf(at to placed(step, folder)))
     }
 
     // The index of notes made from a text, the note named as the folder it is in, named and titled as [folder]; at the
