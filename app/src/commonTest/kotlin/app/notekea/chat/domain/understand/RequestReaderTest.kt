@@ -4,7 +4,7 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.turn.ReadingReply
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -18,7 +18,7 @@ class RequestReaderTest {
 
     private suspend fun webOf(task: String, copied: String): String? {
         engine.reply = { ReadingReply.of(web = copied) }
-        return reader.of(task)?.web
+        return reader.of(TurnTask(task))?.web
     }
 
     // Spaces and line breaks are tokens too: one a character, at worst.
@@ -49,7 +49,7 @@ class RequestReaderTest {
                 words,
                 place = words
             ),
-            reader.of(words)
+            reader.of(TurnTask(words))
         )
     }
 
@@ -102,7 +102,7 @@ class RequestReaderTest {
             "research pomodoro and make me a note" to "in spanish please",
             "search for good laptops" to "only the cheap ones"
         ).map { (request, next) ->
-            reader.of("$request${PastedText.GOES_ON}$next")?.let {
+            reader.of(TurnTask(request).goingOn(next))?.let {
                 it.web to it.writes
             }
         }
@@ -126,8 +126,8 @@ class RequestReaderTest {
         }
 
         val said = listOf(
-            "dime en una frase qué es Dune",
-            "dime en una frase qué es Dune${PastedText.GOES_ON}y quién lo escribió?"
+            TurnTask("dime en una frase qué es Dune"),
+            TurnTask("dime en una frase qué es Dune").goingOn("y quién lo escribió?")
         ).map { reader.of(it)?.short }
 
         assertEquals(
@@ -145,9 +145,9 @@ class RequestReaderTest {
         }
 
         val said = listOf(
-            "what's due next week?",
-            "what's due next week?${PastedText.GOES_ON}y las demás?",
-            "q tareas tengo pendientes?"
+            TurnTask("what's due next week?"),
+            TurnTask("what's due next week?").goingOn("y las demás?"),
+            TurnTask("q tareas tengo pendientes?")
         ).map { task ->
             reader.of(task)?.let {
                 it.time to it.isTimed
@@ -163,7 +163,7 @@ class RequestReaderTest {
     @Test
     fun `a reply that is no reading says nothing`() = runTest {
         engine.reply = { "Sure!" }
-        assertNull(reader.of("what's due this week?"))
+        assertNull(reader.of(TurnTask("what's due this week?")))
     }
 
     // The review of 2026-12-16: what a message before asked and was never done was refused as asked by no one.
@@ -174,7 +174,7 @@ class RequestReaderTest {
             ReadingReply.of(if (isTag) AskedChange.TAG else AskedChange.ADD_TASK)
         }
 
-        val read = reader.of("add pack to Trip${PastedText.GOES_ON}and tag it travel")
+        val read = reader.of(TurnTask("add pack to Trip").goingOn("and tag it travel"))
 
         val step = ActionStep(ActionKind.ADD_TASK)
 

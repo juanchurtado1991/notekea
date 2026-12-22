@@ -50,7 +50,7 @@ internal class ChatAgent(
 
         val turnContext = context
             .contextOf(
-                request = task,
+                request = task.text,
                 notes = own,
                 looked = TurnSetup.lookedOf(own, scope),
                 openNote = request.openNote
@@ -87,7 +87,7 @@ internal class ChatAgent(
             }
 
             if (step is AgentStep.Replied) {
-                replies += replyOf(step.kind, task, scope)
+                replies += replyOf(step.kind, task.text, scope)
             }
 
             // A failing model ends the turn as a failing answer does: on the question and on the chat.

@@ -10,10 +10,9 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.AskedChange
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 
 /**
@@ -27,8 +26,8 @@ class ChangeTool(
     private val kind: ActionKind,
     private val fields: List<ActionField>,
     private val optional: Set<ActionField> = emptySet(),
-    private val misuse: (task: String, step: PlannedStep) -> String? = { _, _ -> null },
-    private val unasked: (task: String, step: PlannedStep) -> String? = { _, _ -> null },
+    private val misuse: (task: TurnTask, step: PlannedStep) -> Refusal? = { _, _ -> null },
+    private val unasked: (task: TurnTask, step: PlannedStep) -> Refusal? = { _, _ -> null },
     private val checkPlan: CheckPlanUseCase = CheckPlanUseCase()
 ) : ChatTool {
     override val arguments = fields.map {
@@ -88,24 +87,29 @@ class ChangeTool(
             earlier
         )
 
-        if (refused != null) return toldOf(refused)
+        if (refused != null) return toldOf(refused, context)
 
         // Held once for a question: notes the task may not mean, a word it does not write.
-        val held = AppendedAgain.heldOf(
-            step,
-            context,
-            name,
-            earlier
-        ) ?: MeantNotes.heldOf(step, context, name)
-            ?: UnwrittenWords.of(name, step, context)
+        val held = AppendedAgain
+            .heldOf(
+                step,
+                context,
+                name,
+                earlier
+            )?.let { Refusal(it) }
+            ?: MeantNotes.heldOf(step, context, name)
+            ?: UnwrittenWords.of(name, step, context)?.let { Refusal(it) }
 
-        if (held != null) return toldOf(held)
+        if (held != null) return toldOf(held, context)
 
         return added(step, called, earlier = earlier, context = context)
     }
 
     // A refusal that sends the model to the person is marked so: the question it then asks is not held back.
-    private fun toldOf(said: String): ToolResult = ToolResult(said, isAsking = AskUserTool.NAME in said)
+    private fun toldOf(refused: Refusal, context: ToolContext): ToolResult {
+        refused.dropped?.let { dropped -> context.work.remove { it.kind == dropped } }
+        return ToolResult(refused.said, isAsking = refused.isAsking)
+    }
 
     // A chart drawn again keeps its new drawing, in the folder the first named when it names none: the drawing put
     // right in the task's folder never lands where the app puts charts.
@@ -120,7 +124,7 @@ class ChangeTool(
         return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
-    private fun calledOf(call: ToolCall, task: String): PlannedStep = PlannedStep(
+    private fun calledOf(call: ToolCall, task: TurnTask): PlannedStep = PlannedStep(
         kind,
         fields
             .filter { it != ActionField.NOTES }
@@ -132,9 +136,9 @@ class ChangeTool(
     // Whether [value] fills its field: what a model writes in one it leaves empty ("none", "null", "n/a") does not,
     // unless [task] writes it as the value ("set priority to none" was refused as no value, the code review of
     // 2026-12-11).
-    private fun isFilled(value: String, task: String): Boolean {
+    private fun isFilled(value: String, task: TurnTask): Boolean {
         val isNone = value.lowercase() in NONE
-        return value.isNotEmpty() && (!isNone || ChangeMisuse.isWritten(value, task))
+        return value.isNotEmpty() && (!isNone || ChangeMisuse.isWritten(value, task.words))
     }
 
     // Why the step is not added, every time: the vault cannot take it, or the task does not ask it.
@@ -144,7 +148,7 @@ class ChangeTool(
         context: ToolContext,
         words: NewNoteWords,
         earlier: PlannedStep?
-    ): String? {
+    ): Refusal? {
         // Checked with the changes before it, so a note moved into a folder the turn creates is found there.
         val checked = checkPlan(
             context.work.changes - listOfNotNull(earlier).toSet() + step,
@@ -161,13 +165,15 @@ class ChangeTool(
                     step.kind,
                     context
                 )?.let {
-                    return "$name: not added. $it"
+                    return Refusal("$name: not added. $it")
                 }
 
             val said = ChangeChecks.said(checked.error, call)
 
-            return "$name: not added, $said. Correct it and call $name again, or ask_user when the task does " +
-                "not say."
+            return Refusal(
+                "$name: not added, $said. Correct it and call $name again, or ask_user when the task does not say.",
+                isAsking = true
+            )
         }
 
         val found = (checked as Outcome.Success).value
@@ -182,9 +188,9 @@ class ChangeTool(
             context
         )
 
-        if (refused != null) return "$name: not added. $refused"
+        if (refused != null) return refused.copy(said = "$name: not added. ${refused.said}")
 
-        return NewNoteCheck.heldOf(
+        val held = NewNoteCheck.heldOf(
             step,
             found.last(),
             context,
@@ -194,6 +200,8 @@ class ChangeTool(
             .emptyNote(context.task, step, words)
             ?.takeIf { isFirstMisuse(context) }
             ?.let { "$name: not added. $it" }
+
+        return held?.let { Refusal(it) }
     }
 
     private fun added(
@@ -231,7 +239,7 @@ class ChangeTool(
 
     // A folder no one named, beside the changes the proposal holds, is left out, not asked about: "ok save that"
     // makes the note and asks nothing of a folder of its title.
-    private fun unaskedOf(step: PlannedStep, context: ToolContext): String? {
+    private fun unaskedOf(step: PlannedStep, context: ToolContext): Refusal? {
         val refused = unasked(context.task, step) ?: return null
 
         val isBeside =
@@ -239,7 +247,7 @@ class ChangeTool(
                 context.work.changes.isNotEmpty() &&
                 context.reading?.place == ""
 
-        return if (isBeside) FOLDER_LEFT_OUT else refused
+        return if (isBeside) Refusal(FOLDER_LEFT_OUT) else refused
     }
 
     // A change the task does not ask, every time; a call another tool is for, once.
@@ -247,13 +255,14 @@ class ChangeTool(
         step: PlannedStep,
         context: ToolContext,
         words: NewNoteWords
-    ): String? {
+    ): Refusal? {
         val template = ChangeChecks
             .notTemplate(
                 step,
                 context,
                 words.template.isNotEmpty()
             )?.takeIf { kind == ActionKind.CREATE_NOTE }
+            ?.let { Refusal(it) }
 
         val refused = template ?: unaskedOf(step, context)
         if (refused != null) return refused
@@ -261,7 +270,7 @@ class ChangeTool(
         val otherwise = AskedOtherwise.heldOf(step, context)
             ?: AnswerItemsLost.heldOf(step, context)
 
-        if (otherwise != null) return otherwise
+        if (otherwise != null) return Refusal(otherwise)
 
         // A chart's turn appends only the chart's embed ([Skill.appends]).
         val embeds = context
@@ -270,7 +279,7 @@ class ChangeTool(
             ?.matches(step[ActionField.TEXT].orEmpty().trim())
 
         val isLoose = kind == ActionKind.APPEND_TEXT && embeds == false
-        if (isLoose) return LOOSE_APPEND
+        if (isLoose) return Refusal(LOOSE_APPEND)
 
         return misuse(context.task, step)?.takeIf { isFirstMisuse(context) }
     }
@@ -278,9 +287,9 @@ class ChangeTool(
     // Whether a call another tool is for was not told yet: it is told once.
     private fun isFirstMisuse(context: ToolContext): Boolean = context.work.told.add(Told.MISUSE, name)
 
-    // A new note that takes the text the task gives ([PastedText]): appended again, it would be written twice.
+    // A new note that takes the text the task gives ([TurnTask.given]): appended again, it would be written twice.
     private fun pastedOf(context: ToolContext): String {
-        val isPasted = kind == ActionKind.CREATE_NOTE && PastedText.of(request = context.task) != null
+        val isPasted = kind == ActionKind.CREATE_NOTE && context.task.given != null
 
         return if (isPasted) PASTED_NOTE else ""
     }

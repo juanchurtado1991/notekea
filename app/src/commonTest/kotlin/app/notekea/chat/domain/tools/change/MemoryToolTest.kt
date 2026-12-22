@@ -6,7 +6,7 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -23,11 +23,12 @@ class MemoryToolTest {
         remembered: List<String> = emptyList(),
         isAsked: Boolean = true,
         trusted: String = "",
-        untrusted: String = ""
+        untrusted: String = "",
+        kept: String? = null
     ) = ToolContext(
         VAULT,
         listOf("People/Laura Castro.md", "Clips/Tomato tips.md").map { entry(it) },
-        task,
+        TurnTask(task, kept = kept),
         null,
         CalendarDate(2026, 11, 16),
         remembered = remembered,
@@ -187,8 +188,9 @@ class MemoryToolTest {
     @Test
     fun `an answer to keep is a note, never a memory line`() = runTest {
         val context = contextOf(
-            "si guárdalo${PastedText.KEPT}El tren a Sintra cuesta 2,55 €.",
-            isAsked = false
+            "si guárdalo",
+            isAsked = false,
+            kept = "El tren a Sintra cuesta 2,55 €."
         )
 
         val result = MemoryTool.remember.run(

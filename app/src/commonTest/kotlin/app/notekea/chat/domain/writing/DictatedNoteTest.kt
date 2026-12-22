@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -34,7 +35,7 @@ class DictatedNoteTest {
             title = "2026-11-11",
             text = text
         ),
-        request,
+        TurnTask(request),
         VAULT,
         listOf(entry("Diario/2026-11-10.md"))
     )

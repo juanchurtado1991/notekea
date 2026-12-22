@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.WorkKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,7 +14,7 @@ class OrganizingToolsTest {
         val toolsets = loopToolsets()
 
         val names = toolsets
-            .of(kind = WorkKind.ORGANIZE, task = "ordena mejor mi receta", isWeb = false)
+            .of(kind = WorkKind.ORGANIZE, task = TurnTask("ordena mejor mi receta"), isWeb = false)
             .tools
             .map { it.name }
 

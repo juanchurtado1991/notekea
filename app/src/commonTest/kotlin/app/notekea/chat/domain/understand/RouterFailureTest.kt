@@ -3,6 +3,7 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
@@ -31,7 +32,7 @@ class RouterFailureTest {
             }
 
             TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
-                .route(task = "what do my notes say of Rome?", skills = BuiltInSkills.all)
+                .route(task = TurnTask("what do my notes say of Rome?"), skills = BuiltInSkills.all)
                 .let {
                     it.kind to it.withheld
                 }

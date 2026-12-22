@@ -107,7 +107,7 @@ class MemoryTurnTest {
     }
 
     private suspend fun run(): List<AgentStep> = runTurn(
-        task = "what is Laura's phone?",
+        task = TurnTask("what is Laura's phone?"),
         vaultPath = VAULT,
         notes = notes,
         context = ActionContext(

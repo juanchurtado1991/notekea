@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -33,7 +34,7 @@ class HeldAlreadyTest {
         val context = ToolContext(
             VAULT,
             listOf(sapiens, entry("Books/Dune.md")),
-            "mark sapiens and dune finished true, rating 5 or rating 4, tag them history or favorite",
+            TurnTask("mark sapiens and dune finished true, rating 5 or rating 4, tag them history or favorite"),
             null
         )
 

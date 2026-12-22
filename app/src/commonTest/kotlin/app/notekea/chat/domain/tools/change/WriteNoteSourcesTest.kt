@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.VaultNames
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -21,14 +22,14 @@ class WriteNoteSourcesTest {
         listOf("Projects/Garden plan.md", "Projects/Budget 2026.md").map {
             entry(it)
         },
-        "write a note Garden budget with what the garden was planned to cost and what has been spent",
+        TurnTask("write a note Garden budget with what the garden was planned to cost and what has been spent"),
         null
     )
 
     private val folders = ToolContext(
         VAULT,
         listOf("Projects/Garden plan.md", "Archive/Old plan.md").map { entry(it) },
-        "create an empty note called Index in Projects and another in Archive",
+        TurnTask("create an empty note called Index in Projects and another in Archive"),
         null
     )
 
@@ -137,7 +138,7 @@ class WriteNoteSourcesTest {
         val diary = ToolContext(
             VAULT,
             listOf("Diario/2026-11-10.md", "Casa/Cumpleaños.md").map { entry(it) },
-            "anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1",
+            TurnTask("anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1"),
             RelativePath("Casa/Cumpleaños.md")
         )
 
@@ -173,7 +174,7 @@ class WriteNoteSourcesTest {
         val empty = ToolContext(
             VAULT,
             emptyList(),
-            "creame una nota a partir de esto:\nMartell\nTriptico",
+            TurnTask("creame una nota a partir de esto:\nMartell\nTriptico"),
             null
         )
 
@@ -207,7 +208,7 @@ class WriteNoteSourcesTest {
         val context = ToolContext(
             VAULT,
             emptyList(),
-            "crea una nota con:\nMartell\nTriptico",
+            TurnTask("crea una nota con:\nMartell\nTriptico"),
             null
         )
 
@@ -239,7 +240,7 @@ class WriteNoteSourcesTest {
         val context = ToolContext(
             VAULT,
             emptyList(),
-            "crea una nota con:\nMartell\nTriptico",
+            TurnTask("crea una nota con:\nMartell\nTriptico"),
             null
         )
 
@@ -267,7 +268,7 @@ class WriteNoteSourcesTest {
         val context = ToolContext(
             VAULT,
             emptyList(),
-            "write a note Martell about the brand",
+            TurnTask("write a note Martell about the brand"),
             null
         )
 
@@ -299,7 +300,7 @@ class WriteNoteSourcesTest {
         val context = ToolContext(
             VAULT,
             listOf(entry("Home.md")),
-            "añade la tarea pagar luz a Home para mañana",
+            TurnTask("añade la tarea pagar luz a Home para mañana"),
             null
         )
 

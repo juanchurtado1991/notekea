@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.lookup
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.tools.web.pagePassagesOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -32,7 +33,7 @@ class FetchToolTest {
     private val context = ToolContext(
         VAULT,
         emptyList(),
-        "where can I buy a drip irrigation kit?\n\n$written",
+        TurnTask("where can I buy a drip irrigation kit?\n\n$written"),
         null
     )
 
@@ -84,7 +85,7 @@ class FetchToolTest {
             val both = ToolContext(
                 VAULT,
                 emptyList(),
-                "where can I buy a drip irrigation kit?\n\n$written\n$OTHER_SHOP",
+                TurnTask("where can I buy a drip irrigation kit?\n\n$written\n$OTHER_SHOP"),
                 null
             )
 

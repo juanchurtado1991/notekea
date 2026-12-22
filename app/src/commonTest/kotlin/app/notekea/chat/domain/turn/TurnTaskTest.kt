@@ -1,0 +1,124 @@
+package app.notekea.chat.domain.turn
+
+import app.notekea.chat.domain.loop.web.WebAsked
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/**
+ * A task is typed, and written for the model in one place: its text is the measured one, letter by letter, so a change
+ * of it is a change to measure.
+ */
+class TurnTaskTest {
+    private val note = TurnTask("guárdalas en una nota nueva")
+
+    private val long = note
+        .goingOn("créala")
+        .goingOn("en Recipes")
+        .answered("¿Con qué título?", "Ideas")
+
+    @Test
+    fun `each shape of a task reads as the model was measured with`() {
+        val tasks = listOf(
+            TurnTask("Resume", "Texto"),
+            TurnTask("ok save that", kept = "Dune [1]\n\n[1] [[Dune]]"),
+            TurnTask("qué es Ghost", pages = listOf("https://ghost.dev/", "https://github.com/ghost")),
+            TurnTask("cual es la capital de australia").searched(),
+            TurnTask("open the budget").answered("Which budget?", "Work/Budget 2026"),
+            long,
+            TurnTask("a", "b").answered("c", "d").goingOn("e")
+        )
+
+        assertEquals(
+            listOf(
+                "Resume\n\nTexto",
+                "ok save that\n\nThe answer to keep:\nDune [1]\n\n[1] [[Dune]]",
+                "qué es Ghost\n\nhttps://ghost.dev/\nhttps://github.com/ghost",
+                "Search the web: cual es la capital de australia",
+                "open the budget\n\nAsked back: Which budget?\nThe person answers: Work/Budget 2026",
+                "guárdalas en una nota nueva\n\nGoing on with it: créala\n\nGoing on with it: en Recipes" +
+                    "\n\nAsked back: ¿Con qué título?\nThe person answers: Ideas",
+                "a\n\nb\n\nAsked back: c\nThe person answers: d\n\nGoing on with it: e"
+            ),
+            tasks.map { it.text }
+        )
+    }
+
+    @Test
+    fun `the person's own words are the first paragraph, the messages going on with it and the answers`() {
+        val tasks = listOf(
+            TurnTask("Crea una nota del archivo adjunto", "Guía de arepas\nLa masa lleva agua."),
+            TurnTask("ok save that", kept = "Dune"),
+            TurnTask("Haz tarjetas de la nota Arepas\nguárdalas en la carpeta Recetas"),
+            TurnTask("haz tarjetas").answered("¿En la carpeta Guía de arepas?", "sí"),
+            long,
+            TurnTask("a").answered("b", "c").goingOn("d")
+        )
+
+        assertEquals(
+            listOf(
+                "Crea una nota del archivo adjunto",
+                "ok save that",
+                "Haz tarjetas de la nota Arepas\nguárdalas en la carpeta Recetas",
+                "haz tarjetas\nsí",
+                "guárdalas en una nota nueva\ncréala\nen Recipes\nIdeas",
+                "a\nc\n\nGoing on with it: d"
+            ),
+            tasks.map { it.words }
+        )
+    }
+
+    // "creame una nota a partir de esto:" with a list under it writes a note, in an empty vault too.
+    @Test
+    fun `the lines under a request's first one are the note's text, a colon on one line names none`() {
+        val tasks = listOf(
+            TurnTask("Creame una nota a partir de esto:\nMartell\n\nTriptico\nCatalogo floral"),
+            TurnTask("crea una nota con:\n Martell\n"),
+            TurnTask("guarda esto\nen Ideas", kept = "Dune"),
+            TurnTask("resume", "Texto"),
+            TurnTask("crea una nota con:\nMartell").goingOn("en Recipes"),
+            TurnTask("crea una nota llamada Reunión: martes"),
+            TurnTask("crea una carpeta").answered("What name?", "sky")
+        )
+
+        assertEquals(
+            listOf("Martell\n\nTriptico\nCatalogo floral", "Martell", "en Ideas\nDune", "Texto", "Martell", null, null),
+            tasks.map { it.given }
+        )
+    }
+
+    @Test
+    fun `the newest message has its own answers, and what is before it stays whole`() {
+        val task = note.answered("¿Dónde?", "en Recipes").goingOn("créala").answered("¿Título?", "Ideas")
+
+        assertEquals(
+            listOf(
+                TurnTask("créala").answered("¿Título?", "Ideas"),
+                note.answered("¿Dónde?", "en Recipes"),
+                note
+            ),
+            listOf(task.newest, task.earlier, task.unanswered)
+        )
+
+        assertNull(note.answered("¿Dónde?", "en Recipes").earlier)
+    }
+
+    // The sources ticked are the newest message's: a message after them asks for no page, an answer still does.
+    @Test
+    fun `the ticked pages are asked for until another message goes on`() {
+        val ticked = TurnTask("qué es Ghost", pages = listOf("https://ghost.dev/"))
+        val typed = TurnTask("compara estas\n\nhttps://ghost.dev/")
+
+        assertEquals(
+            listOf(
+                listOf("https://ghost.dev/"),
+                listOf("https://ghost.dev/"),
+                emptyList(),
+                listOf("https://ghost.dev/")
+            ),
+            listOf(ticked, ticked.answered("a", "b"), ticked.goingOn("ponlo en Ideas"), typed).map {
+                WebAsked.pagesOf(it)
+            }
+        )
+    }
+}

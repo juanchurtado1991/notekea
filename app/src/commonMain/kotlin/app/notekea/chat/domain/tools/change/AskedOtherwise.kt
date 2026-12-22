@@ -18,7 +18,6 @@ import app.notekea.chat.domain.understand.AskedChange.NEW_NOTE
 import app.notekea.chat.domain.understand.AskedChange.PROPERTY
 import app.notekea.chat.domain.understand.AskedChange.RENAME
 import app.notekea.chat.domain.understand.AskedChange.TAG
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
@@ -93,11 +92,10 @@ internal object AskedOtherwise {
     // its reading may have left it out. Words no one could read hold nothing back.
     private suspend fun isSaid(kind: ActionKind, context: ToolContext): Boolean {
         val question = ChangeQuestions.of(kind) ?: return false
-        val newest = PastedText.newestOf(context.task)
 
         return context.wordsFor(
             question = question,
-            text = PastedText.wordsOf(newest)
+            text = context.task.newest.words
         ) != ""
     }
 

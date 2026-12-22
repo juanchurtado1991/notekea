@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -16,7 +17,7 @@ class AddedTaskTextTest {
         val context = ToolContext(
             VAULT,
             listOf(entry("Finances.md")),
-            task,
+            TurnTask(task),
             null,
             reading = Asked("", setOf(asked))
         )

@@ -3,7 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 /** A follow-up carries on the earlier change, not the value it chose notes by. */
 class FollowedValueTest {
     // How many changes the proposal holds after Sapiens is rated 5 for [task], the last answer having set [set].
-    private suspend fun rated(task: String, set: List<String> = emptyList()): Int {
+    private suspend fun rated(task: TurnTask, set: List<String> = emptyList()): Int {
         val context = ToolContext(
             VAULT,
             listOf("Books/Sapiens.md", "Books/Dune.md").map { entry(it) },
@@ -35,19 +35,18 @@ class FollowedValueTest {
 
     @Test
     fun `a follow-up sets a value the earlier request chose by only if that turn set it`() = runTest {
-        val goes = PastedText.GOES_ON
-        val moved = "pasa los libros de 5 estrellas a favoritos"
+        val moved = TurnTask("pasa los libros de 5 estrellas a favoritos")
 
         assertEquals(
             listOf(0, 1, 1, 1),
             listOf(
-                rated("$moved${goes}sapiens también"),
+                rated(moved.goingOn("sapiens también")),
                 rated(
-                    "ponle rating 5 a dune${goes}sapiens también",
+                    TurnTask("ponle rating 5 a dune").goingOn("sapiens también"),
                     listOf("rating")
                 ),
-                rated("$moved${goes}sapiens también, con rating 5"),
-                rated("ponle rating 5 a sapiens")
+                rated(moved.goingOn("sapiens también, con rating 5")),
+                rated(TurnTask("ponle rating 5 a sapiens"))
             )
         )
     }

@@ -88,7 +88,7 @@ class TurnVerifierTest {
         task: String = "how much is the rent a year?",
         notes: List<NoteEntry> = this.notes
     ): List<AgentStep> = runTurn(
-        task,
+        TurnTask(task),
         VAULT,
         notes,
         ActionContext("2026-11-14", notes = listOf("Home/Lease")),

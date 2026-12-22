@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -30,7 +31,7 @@ class UnwrittenWordsTest {
             entry("Books/Sapiens.md", metadata = rated),
             entry("Books/Dune.md")
         ),
-        task,
+        TurnTask(task),
         null
     )
 
@@ -85,7 +86,7 @@ class UnwrittenWordsTest {
         val context = ToolContext(
             VAULT,
             listOf(entry("Books/Sapiens.md", metadata = capital)),
-            "ponle 5 estrellas a sapiens",
+            TurnTask("ponle 5 estrellas a sapiens"),
             null
         )
 

@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.prompt
 
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
@@ -90,7 +90,7 @@ object WritePrompt {
 
     /** A body written from [sources], each as the note cites it, with its text or digest. */
     fun fromNotes(
-        request: String,
+        request: TurnTask,
         what: String,
         sources: List<Pair<String, String>>,
         words: Int = wordsFor(sources.size),
@@ -104,15 +104,15 @@ object WritePrompt {
         ),
         ChatMessage(
             ChatRole.USER,
-            "Request: $request\nWhat to write: $what\n\nNotes:\n" +
+            "Request: ${request.text}\nWhat to write: $what\n\nNotes:\n" +
                 sources.joinToString("\n\n") { (cited, text) -> "### $cited\n$text" }
         )
     )
 
     // What the writer is told of what the notes lack: nothing when it writes from pages.
-    private fun generalOf(request: String, isGeneral: Boolean): String = when {
+    private fun generalOf(request: TurnTask, isGeneral: Boolean): String = when {
         !isGeneral -> ""
-        LISTS.containsMatchIn(PastedText.wordsOf(request)) -> GIVEN
+        LISTS.containsMatchIn(request.words) -> GIVEN
         else -> GENERAL
     }
 

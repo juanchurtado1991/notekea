@@ -5,7 +5,7 @@ import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -31,7 +31,7 @@ class PointedRewriteTest {
             VAULT,
             paths.map { entry(it) },
             // Joined to the request it goes on with, as the router does: Dune is named there, not in the message.
-            "summarize my Dune note in a new note${PastedText.GOES_ON}now format that note with a table",
+            TurnTask("summarize my Dune note in a new note").goingOn("now format that note with a table"),
             null,
             frame = TaskFrame(
                 listOf(FrameTarget(dune)),

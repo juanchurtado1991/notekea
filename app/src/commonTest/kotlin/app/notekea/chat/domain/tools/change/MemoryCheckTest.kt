@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -29,7 +30,7 @@ class MemoryCheckTest {
         ToolContext(
             VAULT,
             notes,
-            said,
+            TurnTask(said),
             null,
             words = SaidWords(WordsQuestions.UNKEPT to listOf(secret, guess))
         )

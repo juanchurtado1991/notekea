@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -28,7 +29,7 @@ class PastedNoteTest {
     fun `a pasted text is the note's text as written, its headings, code and links kept`() = runTest {
         val written = composeNotes(
             ActionStep(ActionKind.CREATE_NOTE, title = "Install notes"),
-            "make a note Install notes with this:\n$pasted",
+            TurnTask("make a note Install notes with this:\n$pasted"),
             VAULT,
             listOf(entry("Home.md"))
         )

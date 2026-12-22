@@ -291,6 +291,7 @@ private fun AnswerContent(
                 onSourceClick,
                 { onIntent(ChatIntent.OnOfferedClick(entry.id)) },
                 { onIntent(ChatIntent.OnFollowUp(entry.id, it)) },
+                { onIntent(ChatIntent.OnWebSearch(entry.id, it)) },
                 { onIntent(ChatIntent.OnRemember(it)) },
                 { onIntent(ChatIntent.OnWebSave(entry.id, it)) },
                 { onIntent(ChatIntent.OnWebSaveClose(entry.id)) }
@@ -306,6 +307,7 @@ private fun Written(
     onSourceClick: (AnswerSource) -> Unit,
     onOfferedClick: () -> Unit,
     onOptionChoose: (String) -> Unit,
+    onWebSearch: (String) -> Unit,
     onRemember: (String) -> Unit,
     onWebSave: (String) -> Unit,
     onWebSaveClose: () -> Unit
@@ -366,7 +368,7 @@ private fun Written(
         if (isWebOffered) {
             ChatWebOffer(
                 entry.question,
-                onOptionChoose,
+                onWebSearch,
                 entry.webTopic ?: entry.question
             )
         }

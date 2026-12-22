@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.app
 
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
@@ -13,7 +14,7 @@ class DaysToolTest {
     private val context = ToolContext(
         VAULT,
         emptyList(),
-        "how many days until Andrés's birthday?",
+        TurnTask("how many days until Andrés's birthday?"),
         null,
         CalendarDate(2026, 11, 11)
     )

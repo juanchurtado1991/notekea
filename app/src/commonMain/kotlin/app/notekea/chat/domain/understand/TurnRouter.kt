@@ -10,7 +10,8 @@ import app.notekea.chat.domain.understand.RouterQuestions.PERSON
 import app.notekea.chat.domain.understand.RouterQuestions.SAVE
 import app.notekea.chat.domain.understand.RouterQuestions.SEARCHES
 import app.notekea.chat.domain.understand.RouterQuestions.YES
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TaskChoice
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
@@ -30,18 +31,18 @@ class TurnRouter(
      * The request a turn works on: [task], or the [earlier] one and [task] when [task] only continues it ("créala"
      * after asking for a new note).
      */
-    suspend fun requestOf(task: String, earlier: String?): String {
-        if (earlier.isNullOrBlank()) return task
+    suspend fun requestOf(task: TurnTask, earlier: TurnTask?): TurnTask {
+        if (earlier == null || earlier.text.isBlank()) return task
 
         val isFollowing = saysYes(
-            RouterQuestions.followsOf(task, earlier),
+            RouterQuestions.followsOf(task.text, earlier.text),
             FOLLOWS
         )
 
-        return if (isFollowing) "$earlier${PastedText.GOES_ON}$task" else task
+        return if (isFollowing) earlier.goingOn(task.text) else task
     }
 
-    suspend fun route(task: String, skills: List<Skill>): TurnRoute {
+    suspend fun route(task: TurnTask, skills: List<Skill>): TurnRoute {
         val asked = reader.of(task)
 
         val route = (
@@ -51,9 +52,9 @@ class TurnRouter(
 
         if (route.kind !in WEB_WORKS) return route
 
-        // The web's offer taken asks for it by the app's own words: copied by the model, a long question may be cut,
-        // and the notes searched again.
-        val isOffered = WebAsked.isOfferTaken(task)
+        // The web's offer taken asks for it by itself: asked of the model, a long question may be read as cut, and the
+        // notes searched again.
+        val isOffered = task.choice == TaskChoice.Web
 
         // A page's address the person writes asks for the web by itself, but of a change, which reads that page alone
         // ([Toolsets]); otherwise the model says from the words.
@@ -66,9 +67,9 @@ class TurnRouter(
 
         // The web only when the person asks for it: otherwise the notes answer, and a question they do not hold offers
         // the web.
-        val aboutPerson = if (isWeb) isAboutPerson(task) else null
+        val aboutPerson = if (isWeb) isAboutPerson(task.text) else null
 
-        // "Busca en internet: como arreglo un iphone" asks how, yet the web in its words: a search, never help with
+        // "como arreglo un iphone" asks how, yet its web was chosen: a search, never help with
         // the app, which would explain how to search instead.
         val isSearch = route.kind == WorkKind.HELP || (isOffered && route.kind == WorkKind.ASK)
         val kind = if (isSearch) WorkKind.WEB else route.kind
@@ -102,7 +103,7 @@ class TurnRouter(
         SEARCHES
     )
 
-    private suspend fun workOf(task: String, skills: List<Skill>, asked: Asked?): TurnRoute {
+    private suspend fun workOf(task: TurnTask, skills: List<Skill>, asked: Asked?): TurnRoute {
         // Room for the longest skill name as well: one longer than the reply's room was cut, and the reply unread.
         val longest = skills
             .map { modelJson.quoted(it.name) }
@@ -151,7 +152,7 @@ class TurnRouter(
 
     // A skill whose work is an answer writes a note only when the person's words ask for one; a text the request
     // gives (an answer typed to be saved, "guárdalo" and the summary) is written.
-    private fun isAnswered(said: WorkKind, task: String, skill: Skill?, asked: Asked?): Boolean {
+    private fun isAnswered(said: WorkKind, task: TurnTask, skill: Skill?, asked: Asked?): Boolean {
         // "garden plan in one line pls" is an answer asked short, not the note written again as a line.
         val isShort =
             said == WorkKind.WRITE &&
@@ -160,7 +161,7 @@ class TurnRouter(
 
         val isWrittenAnswer = isShort || (said == WorkKind.WRITE && skill?.isAnswer == true)
         if (!isWrittenAnswer) return false
-        if (PastedText.of(request = task) != null) return false
+        if (task.given != null) return false
         return asked?.writes == Writes.NOTHING
     }
 
@@ -189,21 +190,19 @@ class TurnRouter(
     // with those before it as context ("and in my Recipes folder" alone reads as a move), and a change it asks is
     // the turn's work, the questions before it read with it.
     private suspend fun changeAskedLast(
-        task: String,
+        task: TurnTask,
         skills: List<Skill>,
         asked: Asked?
     ): TurnRoute? {
-        if (PastedText.GOES_ON !in task) return null
+        val earlier = task.earlier ?: return null
         val joined = workOf(task, skills, asked)
         if (joined.kind != WorkKind.ASK) return joined
-        val message = PastedText.newestOf(task)
-        val earlier = task.substringBeforeLast(PastedText.GOES_ON)
-        val newest = "$message\n\n(Said after: $earlier. Route what this newest message asks.)"
-        val last = workOf(newest, skills, asked)
+        val newest = "${task.newest.text}\n\n(Said after: ${earlier.text}. Route what this newest message asks.)"
+        val last = workOf(TurnTask(newest), skills, asked)
         return if (last.kind in CHANGES) last else joined
     }
 
-    private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
+    private fun messagesOf(task: TurnTask, skills: List<Skill>): List<ChatMessage> {
         val kinds = WorkKind.entries.joinToString("\n") { "- ${it.written}: ${it.description}" }
 
         val ways = skills.joinToString("\n") { "- ${it.name}: ${it.description}" }
@@ -228,16 +227,11 @@ class TurnRouter(
     // The work is said by the person's words; a long text given for a note is shown by its start and its end, where
     // words asking for it may stand ("…\n\nguárdalo en Recetas"). Shown whole, an overview to be saved ("ok save
     // that" and its 40 lines) is routed to ask, and nothing is saved.
-    private fun shownOf(task: String): String {
-        val given = PastedText
-            .of(task)
-            ?.takeIf {
-                it.length > MOST_GIVEN * 2
-            }
-            ?: return task
+    private fun shownOf(task: TurnTask): String {
+        val given = task.given?.takeIf { it.length > MOST_GIVEN * 2 } ?: return task.text
 
         val shown = "${given.take(MOST_GIVEN)}\n…\n${given.takeLast(MOST_GIVEN)}"
-        return task.replace(given, shown)
+        return task.text.replace(given, shown)
     }
 
     // A skill's name is the vault's own text, so it is quoted: written bare, one holding a quote breaks the schema

@@ -1,23 +1,22 @@
 package app.notekea.chat.domain.understand
 
-import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.model.WordsReader
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Moves a text dictated on the request's own line ("anota esto: …") to the line under it, where [PastedText] reads a
- * request's given text.
+ * Moves a text dictated on the request's own line ("anota esto: …") to the line under it, where [TurnTask.given]
+ * reads it.
  */
 internal class DictatedText(private val words: WordsReader) {
     /** [task] with what it dictates after a colon on a line of its own; as it is when it dictates nothing. */
-    suspend fun of(task: String): String {
-        val said = task.substringBefore("\n\n")
+    suspend fun of(task: TurnTask): TurnTask {
+        val said = task.said.substringBefore("\n\n")
         val colon = COLON.find(said)
 
-        // The web's offer taken is the app's own sentence, with its colon.
-        val isRead = PastedText.of(request = task) != null || WebAsked.isOfferTaken(task)
+        // A choice's words are the app's own, with their colon.
+        val isRead = task.given != null || task.choice != null
         if (colon == null || isRead) return task
 
         val text = said.substring(colon.range.last)
@@ -34,7 +33,7 @@ internal class DictatedText(private val words: WordsReader) {
 
         if (!isDictated) return task
 
-        return said.take(n = colon.range.first + 1) + "\n" + text + task.drop(said.length)
+        return task.copy(said.take(n = colon.range.first + 1) + "\n" + text + task.said.drop(said.length))
     }
 
     private fun foldedOf(text: String): String = TextFolder.fold(text).trim()

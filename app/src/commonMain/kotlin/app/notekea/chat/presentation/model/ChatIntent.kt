@@ -156,12 +156,18 @@ sealed interface ChatIntent {
     data class OnRequest(val text: String) : ChatIntent
 
     /**
-     * A question the chat suggested under entry [id]'s answer ([FollowUps]), an answer it offered to choose or its
-     * web search: asked as following that entry, of what it was asked of.
+     * A question the chat suggested under entry [id]'s answer ([FollowUps]), or an answer it offered to choose:
+     * asked as following that entry, of what it was asked of.
      */
     data class OnFollowUp(
         override val id: Long,
         val text: String
+    ) : FollowIntent
+
+    /** The web search offered under entry [id], shown as the message [request]. */
+    data class OnWebSearch(
+        override val id: Long,
+        val request: String
     ) : FollowIntent
 
     /** A file dropped on the chat: taken, dragged over, removed, or asked of with one of its actions. */

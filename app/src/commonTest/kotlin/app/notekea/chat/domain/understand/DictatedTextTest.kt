@@ -2,7 +2,7 @@ package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TurnTask
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,9 +10,9 @@ import kotlin.test.assertEquals
 /** Dictated text ("anota esto: …") has a way to its note. */
 class DictatedTextTest {
     // The text [task]'s note is given when the model copies [copied] as the words it dictates.
-    private suspend fun givenBy(task: String, copied: String): String? {
+    private suspend fun givenBy(task: TurnTask, copied: String): String? {
         val words = SaidWords(WordsQuestions.DICTATED to listOf(copied))
-        return PastedText.of(DictatedText(words = words).of(task))
+        return DictatedText(words = words).of(task).given
     }
 
     @Test
@@ -23,20 +23,20 @@ class DictatedTextTest {
             listOf(long, "Oma ruft an", null, null, null, null, null),
             listOf(
                 // Only the first words of a long text are copied.
-                givenBy("anota esto: $long", "el dentista me dijo q vuelva"),
-                givenBy("notiere: Oma ruft an", "Oma ruft an"),
-                givenBy("crea una nota llamada Reunión: martes", ""),
-                givenBy("Reunión: martes", "Reunión: martes"),
+                givenBy(TurnTask("anota esto: $long"), "el dentista me dijo q vuelva"),
+                givenBy(TurnTask("notiere: Oma ruft an"), "Oma ruft an"),
+                givenBy(TurnTask("crea una nota llamada Reunión: martes"), ""),
+                givenBy(TurnTask("Reunión: martes"), "Reunión: martes"),
                 givenBy(
-                    "make a note of Monday's decisions",
+                    TurnTask("make a note of Monday's decisions"),
                     "Monday's decisions"
                 ),
                 givenBy(
-                    "note that the gym opens at 7:30",
+                    TurnTask("note that the gym opens at 7:30"),
                     "the gym opens at 7:30"
                 ),
                 // The web's offer taken is the app's own sentence.
-                givenBy("Busca en internet: los vuelos", "los vuelos")
+                givenBy(TurnTask("los vuelos").searched(), "los vuelos")
             )
         )
     }

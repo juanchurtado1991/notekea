@@ -5,6 +5,7 @@ import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -34,7 +35,7 @@ class ImpossibleChangeTest {
     ) = ToolContext(
         VAULT,
         listOf(home) + OTHERS.map { entry(it) },
-        task,
+        TurnTask(task),
         null,
         lastNotes = lastNotes,
         // Every word of a task these tests give may name its place.

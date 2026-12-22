@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -78,7 +79,7 @@ class ConditionMembersTest {
         ),
         frames = FrameSource { _, _, _, _, _, _, _ -> every }
     )(
-        "tag the clients who owe me money with #owes",
+        TurnTask("tag the clients who owe me money with #owes"),
         VAULT,
         clients.map { entry(it.value) },
         ActionContext(
@@ -177,7 +178,7 @@ class ConditionMembersTest {
             ),
             frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
-            "what was decided in the October meetings?",
+            TurnTask("what was decided in the October meetings?"),
             VAULT,
             notes,
             ActionContext(

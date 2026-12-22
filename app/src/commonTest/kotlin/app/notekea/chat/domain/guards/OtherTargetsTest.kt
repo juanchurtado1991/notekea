@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -94,7 +95,7 @@ class OtherTargetsTest {
         ),
         frames = FrameSource { _, _, _, _, _, _, _ -> frame }
     )(
-        task,
+        TurnTask(task),
         VAULT,
         notes.map { entryOf(it) },
         ActionContext(

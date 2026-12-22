@@ -21,7 +21,6 @@ import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.AnswerCited
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -34,7 +33,7 @@ internal class TurnEnd(
     private val proposal: ProposalCheck,
     private val review: ProposalReview,
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
-    private val webQueryOf: suspend (task: String) -> String? = { null }
+    private val webQueryOf: suspend (words: String) -> String? = { null }
 ) {
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
@@ -56,7 +55,7 @@ internal class TurnEnd(
                     AskUserTool
                         .optionsOf(call = call)
                         .map { optionOf(it, state) },
-                    state.frame?.rememberingOf(state.task)
+                    state.frame?.rememberingOf(state.task.text)
                 )
             }
 
@@ -105,7 +104,7 @@ internal class TurnEnd(
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
     suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
-        state.task,
+        state.task.text,
         fittedOf(state),
         summary,
         state.memory.map { it.text }
@@ -231,7 +230,7 @@ internal class TurnEnd(
         )
 
         val isWebOffered = isOffered && !isPrivate
-        val webTopic = if (isWebOffered) webQueryOf(state.task) else null
+        val webTopic = if (isWebOffered) webQueryOf(state.task.words) else null
 
         return AgentStep.Finished(
             text,
@@ -262,7 +261,7 @@ internal class TurnEnd(
 
     // Whether the task is about a private person: the router's answer when it asked, else asked once and kept.
     private suspend fun isOfPerson(state: TurnState): Boolean =
-        state.person.firstOrNull() ?: isAboutPerson(state.task).also { state.person += it }
+        state.person.firstOrNull() ?: isAboutPerson(state.task.text).also { state.person += it }
 
     // Neither a page read nor a sum worked out is the notes lacking it.
     private fun isOfNoNote(state: TurnState): Boolean =
@@ -275,10 +274,10 @@ internal class TurnEnd(
     // asked only for a task due today. A request that could not be read, or a text whose words could not be read,
     // stands whole for them.
     private suspend fun timeOf(state: TurnState): String {
-        val reading = state.reading ?: return state.task
+        val reading = state.reading ?: return state.task.text
         if (reading.isTimed) return reading.timed
 
-        val given = PastedText.of(state.task) ?: return ""
+        val given = state.task.given ?: return ""
         val today = state.turn.today?.iso
 
         val isDueToday = state.turn.work.changes.any {
@@ -363,7 +362,7 @@ internal class TurnEnd(
                     ),
                     state.turn.lastAnswer,
                     state.turn.web.pagesRead,
-                    state.task
+                    state.task.text
                 ),
                 summary
             ),
@@ -394,7 +393,7 @@ internal class TurnEnd(
         return when {
             step !is AgentStep.Finished || !step.isWebOffered -> step
             isPrivate -> step.copy(isWebOffered = false)
-            else -> step.copy(webTopic = webQueryOf(state.task))
+            else -> step.copy(webTopic = webQueryOf(state.task.words))
         }
     }
 

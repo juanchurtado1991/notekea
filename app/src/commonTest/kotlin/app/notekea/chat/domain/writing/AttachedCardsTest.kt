@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -43,7 +44,7 @@ class AttachedCardsTest {
         listOf(note, pdf).forEach {
             composer(
                 ActionStep(ActionKind.MAKE_CARDS, listOf(it)),
-                "make study cards",
+                TurnTask("make study cards"),
                 VAULT,
                 notes
             )
@@ -75,7 +76,7 @@ class AttachedCardsTest {
 
         composer(
             ActionStep(ActionKind.MAKE_CARDS, listOf(index)),
-            "make study cards",
+            TurnTask("make study cards"),
             VAULT,
             emptyList(),
             listOf(drafted)
@@ -95,7 +96,7 @@ class AttachedCardsTest {
 
         composer(
             ActionStep(ActionKind.MAKE_CARDS, listOf(note)),
-            "make study cards",
+            TurnTask("make study cards"),
             VAULT,
             listOf(entry(note.value)),
             listOf(drafted)

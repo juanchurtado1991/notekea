@@ -2,8 +2,8 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 
 /** A new folder is named only where the request says it goes. */
 class PlaceNamedTest {
-    private fun isNamed(task: String, folder: String, place: String?): Boolean = PlaceNamed.of(
+    private fun isNamed(task: TurnTask, folder: String, place: String?): Boolean = PlaceNamed.of(
         ActionField.FOLDER,
         folder,
         title = null,
@@ -26,15 +26,15 @@ class PlaceNamedTest {
 
     @Test
     fun `a folder the vault lacks is named only among the words that say where, one it has by its words`() {
-        val asked = "save the recipe${PastedText.ASKED_BACK}Where?${PastedText.ANSWERS}in Drinks"
+        val asked = TurnTask("save the recipe").answered("Where?", "in Drinks")
 
         val named = listOf(
-            isNamed("make me some flashcards", "Flashcards", ""),
-            isNamed("in a new Cards folder", "Cards", "a new Cards folder"),
-            isNamed("make cards of it in Projects", "Projects", ""),
-            isNamed("ponla en Biología", "Biologia", "en Biología"),
+            isNamed(TurnTask("make me some flashcards"), "Flashcards", ""),
+            isNamed(TurnTask("in a new Cards folder"), "Cards", "a new Cards folder"),
+            isNamed(TurnTask("make cards of it in Projects"), "Projects", ""),
+            isNamed(TurnTask("ponla en Biología"), "Biologia", "en Biología"),
             isNamed(asked, "Drinks", ""),
-            isNamed("mets-la dans Boissons", "Boissons", null)
+            isNamed(TurnTask("mets-la dans Boissons"), "Boissons", null)
         )
 
         assertEquals(
@@ -49,7 +49,7 @@ class PlaceNamedTest {
         val context = ToolContext(
             VAULT,
             listOf(entry("Work/Projects/Web/Site.md")),
-            "make a note called Launch, for Projects/Web",
+            TurnTask("make a note called Launch, for Projects/Web"),
             null,
             reading = Asked("", emptySet(), place = "")
         )

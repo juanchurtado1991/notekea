@@ -255,7 +255,7 @@ class SettledTurnTest {
         }
 
         runTurn(frame = frame)(
-            task,
+            TurnTask(task),
             VAULT,
             notes,
             ActionContext(

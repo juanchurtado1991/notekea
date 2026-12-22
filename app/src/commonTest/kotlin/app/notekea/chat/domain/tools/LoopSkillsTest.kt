@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.reading.LinksTool
 import app.notekea.chat.domain.tools.reading.ListTool
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -34,7 +35,7 @@ class LoopSkillsTest {
     private fun contextOf(scope: Set<RelativePath>? = null) = ToolContext(
         VAULT,
         listOf(entry(arepas.value), entry(lease.value)),
-        "which notes have no tag?",
+        TurnTask("which notes have no tag?"),
         null,
         scope = scope
     )

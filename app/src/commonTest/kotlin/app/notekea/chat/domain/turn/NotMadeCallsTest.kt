@@ -54,7 +54,7 @@ class NotMadeCallsTest {
         }
 
         runTurn(
-            "open my note Nowhere",
+            TurnTask("open my note Nowhere"),
             VAULT,
             listOf(entry("Recipes/Arepas.md")),
             ActionContext("2026-12-19", notes = listOf("Recipes/Arepas")),
@@ -79,7 +79,7 @@ class NotMadeCallsTest {
             ToolContext(
                 VAULT,
                 emptyList(),
-                "what do my notes say",
+                TurnTask("what do my notes say"),
                 null
             ),
             ContextBudget(

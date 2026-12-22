@@ -1,7 +1,9 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.turn.RouteReply
-import app.notekea.chat.domain.writing.PastedText
+import app.notekea.chat.domain.turn.TaskChoice
+import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -10,6 +12,7 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -84,12 +87,12 @@ class FollowedRequestTest : ViewModelTestBase() {
             ask(viewModel, "créala")
             ask(viewModel, "en Recipes")
 
-            val joined = "$EARLIER${PastedText.GOES_ON}créala"
-            val chained = "$joined${PastedText.GOES_ON}en Recipes"
+            val joined = "$EARLIER\n\nGoing on with it: créala"
+            val chained = "$joined\n\nGoing on with it: en Recipes"
 
             assertEquals(
                 listOf(listOf("Request: $EARLIER", "Request: $joined", "Request: $chained"), null),
-                listOf(routed(), PastedText.of(chained))
+                listOf(routed(), TurnTask(EARLIER).goingOn("créala").goingOn("en Recipes").given)
             )
         }
 
@@ -164,6 +167,32 @@ class FollowedRequestTest : ViewModelTestBase() {
                 requests
             )
         }
+
+    // The button's request was known by its English or Spanish label, and its question asked again of the model.
+    @Test
+    fun `the offer's button searches the web in any language of the app, as a yes does`() = runTest(testDispatcher) {
+        val viewModel = started("yes", "ask")
+        ask(viewModel, "cual es la capital de australia")
+
+        val offering = viewModel.state.value.entries
+            .last()
+        val asked = followsAsked()
+        viewModel.onIntent(ChatIntent.OnWebSearch(offering.id, "Im Internet suchen: australia"))
+        advanceUntilIdle()
+
+        val entry = viewModel.state.value.entries
+            .last()
+
+        assertEquals(
+            listOf(
+                "Im Internet suchen: australia",
+                "Request: Search the web: cual es la capital de australia",
+                TaskChoice.Web,
+                asked
+            ),
+            listOf(entry.question, routed().last(), entry.task.choice, followsAsked())
+        )
+    }
 
     private companion object {
         const val EARLIER = "qué ideas principales tiene mi nota de Deep Work? quiero guardarlas en una nota nueva"

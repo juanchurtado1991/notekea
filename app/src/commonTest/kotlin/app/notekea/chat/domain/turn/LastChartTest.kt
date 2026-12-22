@@ -44,7 +44,7 @@ class LastChartTest {
         }
 
         runTurn(
-            "agrégale al gráfico un paso para servirlas con queso",
+            TurnTask("agrégale al gráfico un paso para servirlas con queso"),
             VAULT,
             listOf(entry("Recipes/Arepas.md")),
             ActionContext(

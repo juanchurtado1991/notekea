@@ -47,7 +47,7 @@ internal object FolderWhole {
 
         // Its name, in the task's words as a run of them, accents and case aside: "Diseño", "Recetas de cocina".
         val name = folder.substringAfterLast('/')
-        val isWritten = WordRun.isIn(name, context.task)
+        val isWritten = WordRun.isIn(name, context.task.text)
 
         // A folder the notes go to is no folder they are taken from: "move the note to Ideas".
         val target = step[ActionField.TARGET]?.trim('/')?.substringAfterLast(delimiter = '/')
