@@ -25,7 +25,7 @@ class WebSourceNotes(
     internal suspend fun pagesOf(
         url: String,
         levels: Int
-    ): List<String> = findSection(url, levels).valueOrNull()?.urls.orEmpty()
+    ): List<String> = findSection(url, levels, isClipped = true).valueOrNull()?.urls.orEmpty()
 
     internal suspend fun read(
         vaultPath: String,

@@ -118,12 +118,9 @@ class ClipsForChat(
 
         val most = if (isFull) SectionLinks.MAX_FULL_PAGES else SectionLinks.MAX_DEEP_PAGES
 
-        val found = findSection(
-            url,
-            depth,
-            most,
-            { onProgress(PageProgress(found = it)) }
-        )
+        val found = findSection(url, depth, most) {
+            onProgress(PageProgress(found = it))
+        }
 
         val links = when (found) {
             is Outcome.Success -> found.value
