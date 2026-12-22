@@ -61,6 +61,7 @@ import app.notekea.resources.chat_problem_page
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_failed
 import app.notekea.resources.chat_problem_shared
+import app.notekea.resources.chat_problem_tags_unreadable
 import app.notekea.resources.chat_problem_task
 import app.notekea.resources.chat_problem_unrelated
 import app.notekea.resources.chat_section_found
@@ -305,6 +306,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     is ActionProblem.NotWritten -> {
         replyString(Res.string.chat_problem_not_written, problem.name)
+    }
+
+    is ActionProblem.TagsUnreadable -> {
+        replyString(Res.string.chat_problem_tags_unreadable, problem.name)
     }
 
     ActionProblem.CannotUndo -> {

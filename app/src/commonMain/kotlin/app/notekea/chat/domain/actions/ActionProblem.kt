@@ -78,6 +78,9 @@ sealed interface ActionProblem {
     /** The note [name] was as read, but writing it failed on disk: it was left as it was. */
     data class NotWritten(val name: String) : ActionProblem
 
+    /** The note [name] writes its tags in a way that cannot be read: a tag added would take their place. */
+    data class TagsUnreadable(val name: String) : ActionProblem
+
     /** What was done can no longer be taken back: the app was closed since, or a step of the undo failed. */
     data object CannotUndo : ActionProblem
 

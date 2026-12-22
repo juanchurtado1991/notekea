@@ -109,7 +109,7 @@ internal object YamlValues {
 
     /** Each item of a list [block] as written (quotes included), by its value. */
     fun writtenItems(block: FrontmatterBlocks.Block): Map<String, String> {
-        val inline = block.inlineValue
+        val inline = block.inlineList ?: block.inlineValue
 
         val raw = if (inline.isNotEmpty()) {
             rawItems(
