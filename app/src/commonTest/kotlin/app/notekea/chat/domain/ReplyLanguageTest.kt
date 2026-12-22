@@ -75,4 +75,12 @@ class ReplyLanguageTest {
             ).map { SpokenLanguage.of(it) }
         )
     }
+
+    @Test
+    fun `a short text made of words languages share is still told`() {
+        assertEquals(
+            listOf("Spanish", "Spanish", "Spanish"),
+            listOf("notas de Ana", "nota de la casa", "abre la nota").map { SpokenLanguage.of(it) }
+        )
+    }
 }
