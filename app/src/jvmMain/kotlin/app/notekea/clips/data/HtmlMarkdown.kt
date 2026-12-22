@@ -32,7 +32,7 @@ internal object HtmlMarkdown {
                 element == null || isLeftOut(element) -> {}
 
                 isInline(element) -> {
-                    run.append(HtmlInline.of(element))
+                    run.append(HtmlInline.written(element))
                 }
 
                 else -> {
