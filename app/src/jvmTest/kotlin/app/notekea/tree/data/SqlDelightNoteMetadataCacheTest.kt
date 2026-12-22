@@ -76,6 +76,18 @@ class SqlDelightNoteMetadataCacheTest {
     }
 
     @Test
+    fun `a vault cached with the task places and tags read before is read again from its notes`() = runTest(
+        testDispatcher
+    ) {
+        cache.update(NOTES, listOf(AREPAS, LISBON), emptyList())
+
+        NotekeaDatabase.Schema.migrate(driver, 6, NotekeaDatabase.Schema.version)
+        val cached = cache.read(NOTES)
+
+        assertEquals(emptyList(), cached)
+    }
+
+    @Test
     fun `a note's tasks come back as they were, and go with it`() = runTest(
         testDispatcher
     ) {

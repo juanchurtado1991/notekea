@@ -1,0 +1,8 @@
+-- Task places in notes with mixed line endings, and tags in lists over several lines: the notes already cached have them
+-- wrong, so they are read again from disk.
+DELETE FROM note_cache;
+DELETE FROM note_cache_tag;
+DELETE FROM note_cache_text_tag;
+DELETE FROM note_cache_alias;
+DELETE FROM note_cache_property;
+DELETE FROM note_cache_task;
