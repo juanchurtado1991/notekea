@@ -1,5 +1,6 @@
 package app.notekea.tree.data
 
+import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteDocument
@@ -55,21 +56,27 @@ class OkioNoteMetadataReaderTest {
     }
 
     @Test
-    fun `a task's place is in the note's body, with or without frontmatter, and with Windows line breaks`() =
+    fun `a task's place is in the note's body, with or without frontmatter, and with any line breaks`() =
         runTest(testDispatcher) {
             listOf(
                 "---\ntags: [a]\n---\n# Plan\n- [ ] Write\n",
                 "Intro\n- [ ] Write\n",
-                "---\r\ntags: [a]\r\n---\r\nIntro\r\n- [ ] Write\r\n"
+                "---\r\ntags: [a]\r\n---\r\nIntro\r\n- [ ] Write\r\n",
+                // One line pasted with another ending: the body keeps every line's own.
+                "Intro\r\nMore\r\n- [ ] Write\r\nPasted\n",
+                "Intro\r\nPasted\n- [ ] Write\r\n",
+                "Intro\r\n- [ ] Write\n",
+                "Intro\r\n- [ ] Write"
             ).forEach { content ->
                 writeNote(content)
 
                 val task = requireNotNull(readNote()).tasks.single()
                 val body = NoteDocument.fromText(content).body
 
+                // Up to its line feed, as the line is found again when the task is marked done.
                 assertEquals(
-                    "- [ ] Write",
-                    body.substring(task.stateIndex - 3, task.endIndex)
+                    listOf("- [ ] Write", body.lineEndAt(task.stateIndex)),
+                    listOf(body.substring(task.stateIndex - 3, task.endIndex).trimEnd('\r'), task.endIndex)
                 )
             }
         }
@@ -153,9 +160,10 @@ class OkioNoteMetadataReaderTest {
                 val task = requireNotNull(readNote()).tasks.single()
                 val body = NoteDocument.fromText(content).body
 
+                // Up to its line feed, as the line is found again when the task is marked done.
                 assertEquals(
-                    "- [ ] Write",
-                    body.substring(task.stateIndex - 3, task.endIndex)
+                    listOf("- [ ] Write", body.lineEndAt(task.stateIndex)),
+                    listOf(body.substring(task.stateIndex - 3, task.endIndex).trimEnd('\r'), task.endIndex)
                 )
             }
         }

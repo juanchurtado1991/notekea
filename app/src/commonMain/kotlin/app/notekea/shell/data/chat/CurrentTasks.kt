@@ -1,5 +1,6 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.data.NoteTaskCollector
 import app.notekea.core.notes.domain.NoteDocument
@@ -18,7 +19,10 @@ internal object CurrentTasks {
             .fromText(text = text)
             .body
             .split(StringPatterns.NEW_LINE_CHAR)
-            .forEach(collector::read)
+            .forEach { line ->
+                val written = line.removeSuffix(LineEnds.RETURN)
+                collector.read(written, line.removePrefix(written) + StringPatterns.NEW_LINE)
+            }
 
         return collector.tasks
     }

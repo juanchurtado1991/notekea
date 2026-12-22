@@ -13,7 +13,8 @@ import app.notekea.core.notes.domain.tasks.TaskMarker
 
 /**
  * Collects a note's [tasks] line by line, each with the heading above it and its date: the Tasks plugin's `📅
- * 2026-11-02`, else a date in its text. Lives within one read.
+ * 2026-11-02`, else a date in its text. Places are the ones of `NoteDocument`'s body, which writes Windows line endings
+ * as `\n` only when every line has them. Lives within one read.
  */
 class NoteTaskCollector {
     private val finder = TaskFinder()
@@ -22,11 +23,22 @@ class NoteTaskCollector {
     private val stripper = MarkdownLineStripper()
     private var offset = 0
     private var heading: String? = null
+    private var returns = 0
+    private var hasPlainEnd = false
+    private val found = mutableListOf<FoundTask>()
 
     val tasks: List<NoteTask>
-        field = mutableListOf<NoteTask>()
+        get() = found.map { if (hasPlainEnd) it.withReturns() else it.task }
 
-    fun read(line: String) {
+    /** The next [line], without the [lineEnd] it is written with, empty at the end of a text that stops there. */
+    fun read(line: String, lineEnd: String = StringPatterns.NEW_LINE) {
+        val before = returns
+
+        when (lineEnd) {
+            StringPatterns.WINDOWS_NEW_LINE -> returns++
+            StringPatterns.NEW_LINE -> hasPlainEnd = true
+        }
+
         if (!fences.read(line)) {
             if (LineMarks.of(line).isSectionHeading) {
                 outline
@@ -37,7 +49,7 @@ class NoteTaskCollector {
 
             if (TASK_MARK in line) {
                 finder.markerIn(line, offset)?.let {
-                    tasks += taskOf(line, it)
+                    found += FoundTask(taskOf(line, it), before, returns)
                 }
             }
         }
@@ -78,6 +90,18 @@ class NoteTaskCollector {
         .proseOf(line = line)
         .replace(regex = ADDRESS, replacement = StringPatterns.EMPTY)
         .replace(OTHER_PLUGIN_DATE, StringPatterns.EMPTY)
+
+    // [task] with the carriage returns read before it, and up to its line's end.
+    private class FoundTask(
+        val task: NoteTask,
+        private val before: Int,
+        private val throughEnd: Int
+    ) {
+        fun withReturns(): NoteTask = task.copy(
+            stateIndex = task.stateIndex + before,
+            endIndex = task.endIndex + throughEnd
+        )
+    }
 
     private companion object {
         const val TASK_MARK = '['
