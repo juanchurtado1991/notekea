@@ -262,7 +262,7 @@ class ConditionMembersTest {
             until = "\u0000"
         )
 
-        val told = "(Not done: Meetings/Budget meets the request too, read above, and is still not in the " +
+        val told = "(Not done: Meetings/Budget meets the request too, read below, and is still not in the " +
             "answer. Answer from it as well: what each writes of what the task asks.)"
 
         val given = "\n\nMeetings/Budget:\n$OCTOBER"

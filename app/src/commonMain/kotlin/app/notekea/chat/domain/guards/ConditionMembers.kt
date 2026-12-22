@@ -143,8 +143,15 @@ internal class ConditionMembers(
             path in read
         }
 
+        // What the code reads for it is written after these words.
+        val place = when (unread.size) {
+            0 -> "above"
+            left.size -> "below"
+            else -> "above or below"
+        }
+
         return Hold(
-            "(Not done: ${namesOf(left.toSet())} $meets the request too, read above, and $isNot still " +
+            "(Not done: ${namesOf(left.toSet())} $meets the request too, read $place, and $isNot still " +
                 "not in the answer. Answer from $it as well: what each writes of what the task asks.)",
             given = givenOf(unread, state)
         )
