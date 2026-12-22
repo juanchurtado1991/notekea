@@ -106,6 +106,27 @@ class EditorOnDiskTest {
     }
 
     @Test
+    fun `a note deleted with its folder is brought back with both`() {
+        val note = vault.resolve("Recipes/Sweet/Arepas.md")
+        Files.createDirectories(note.parent)
+        note.writeText(WINDOWS_NOTE)
+        val viewModel = editor()
+
+        runBlocking(main) {
+            viewModel.onIntent(EditorIntent.OnOpen(RelativePath("Recipes/Sweet/Arepas.md")))
+        }
+
+        awaitUntil { viewModel.buffer.text.isNotEmpty() }
+        vault.resolve("Recipes").deleteRecursively()
+        awaitUntil { viewModel.state.value.isDeleted }
+        runBlocking(main) { viewModel.onIntent(EditorIntent.OnRestore) }
+        awaitUntil { viewModel.state.value.run { !isDeleted || saveError != null } }
+        runBlocking(main) { viewModel.viewModelScope.cancel() }
+
+        assertEquals(WINDOWS_NOTE, note.takeIf { Files.exists(it) }?.readText())
+    }
+
+    @Test
     fun `a property edited in the form rewrites only its line, the windows note otherwise byte for byte`() {
         // The frontmatter is patched, never encoded again as a whole.
         val note = vault.resolve(NOTE).apply { writeText(WINDOWS_NOTE) }
@@ -278,6 +299,7 @@ class EditorOnDiskTest {
         return EditorViewModel(
             vault.toString(),
             store,
+            OkioNoteFileOperations(FileSystem.SYSTEM, dispatchers),
             SaveNoteUseCase(store),
             ObserveNoteOnDiskUseCase(scanner),
             RenameEntryUseCase(
