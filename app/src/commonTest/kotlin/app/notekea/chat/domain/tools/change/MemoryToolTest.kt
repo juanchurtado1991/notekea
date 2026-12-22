@@ -21,7 +21,9 @@ class MemoryToolTest {
     private fun contextOf(
         task: String,
         remembered: List<String> = emptyList(),
-        isAsked: Boolean = true
+        isAsked: Boolean = true,
+        trusted: String = "",
+        untrusted: String = ""
     ) = ToolContext(
         VAULT,
         listOf("People/Laura Castro.md", "Clips/Tomato tips.md").map { entry(it) },
@@ -29,7 +31,10 @@ class MemoryToolTest {
         null,
         CalendarDate(2026, 11, 16),
         remembered = remembered,
-        words = SaidWords(WordsQuestions.REMEMBER to listOf(if (isAsked) task else ""))
+        words = SaidWords(
+            WordsQuestions.REMEMBER to listOf(if (isAsked) task else ""),
+            WordsQuestions.SITES_JUDGED to listOf(trusted, untrusted)
+        )
     )
 
     private fun call(tool: MemoryTool, line: String, section: String = "") = ToolCall(
@@ -79,6 +84,42 @@ class MemoryToolTest {
             said.zip(contexts) { result, context ->
                 ("create_note" in result.forModel) to context.work.changes.size
             }
+        )
+    }
+
+    @Test
+    fun `what the person says of sites is kept in the app's own lines, whatever the model writes`() = runTest {
+        val context = contextOf(
+            "remember to rely on fao.org and never on blogdetomates.com",
+            trusted = "fao.org",
+            untrusted = "blogdetomates.com"
+        )
+
+        MemoryTool.remember.run(
+            call(MemoryTool.remember, "Trusted: fao.org, blogdetomates.com", "people"),
+            context
+        )
+
+        assertEquals(
+            listOf("Trusted: fao.org", "Not trusted: blogdetomates.com").map { it to MemorySection.SOURCES.heading },
+            context.work.changes.map { it[ActionField.TEXT] to it[ActionField.PROPERTY] }
+        )
+    }
+
+    @Test
+    fun `a line that trusts a site the person does not judge is refused, one that only names it is kept`() = runTest {
+        val context = contextOf("remember that my blog is garten.de, not trusted yet")
+
+        listOf("Trusted: garten.de", "my blog is garten.de").forEach {
+            MemoryTool.remember.run(
+                call(MemoryTool.remember, it, "about"),
+                context
+            )
+        }
+
+        assertEquals(
+            listOf("my blog is garten.de"),
+            context.work.changes.map { it[ActionField.TEXT] }
         )
     }
 

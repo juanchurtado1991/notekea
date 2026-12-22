@@ -192,18 +192,8 @@ class PageCitedTest {
         )
     }
 
-    // The eleventh review of 2026-12-20: every sign at a title's ends was trimmed, so "Learning C#" was read as
-    // "Learning C" and cited a page about learning curves. The twelfth and thirteenth: a name's own sign is kept
-    // (`C#`), a word's combining mark too (a Devanagari vowel sign, so "कहानी" is not "कहान" of "कहानियाँ"), and
-    // every other mark at a title's ends is trimmed again: a bullet, a star, an emoji, CJK brackets, a note's number.
-    // The fourteenth: `+` and `%` are kept too (`C++`, `100%`), and an emoji's variation selector, joiner and skin
-    // tone are no word's marks: `❤️` and `👩🏽‍💻` are trimmed as `🌋` is. The fifteenth: a keycap (`1️⃣`) is no
-    // digit and a letter-like symbol shown as emoji (`ℹ️`) no letter, both trimmed. The sixteenth: only at a title's
-    // ends, its middle kept as written (`I ❤️ NY Cookbook`, `Top 1️⃣0️⃣ recetas`). The seventeenth: a selector right
-    // after the last letter is no word's mark (`estación︎`), a name's sign keeps its place before one (`C#️`,
-    // `100%️`), and only a symbol is shown as emoji, so a letter's vowel sign before U+FE0F stays (`कहानी️`). The
-    // eighteenth: a lone U+FE0F after the last letter is trimmed too (`estación️`), and a keycap is never a name's
-    // sign, so `- Learning C#️⃣` reads "Learning C" and a page about learning curves is cited (a limit, documented).
+    // Titles were looked for letter by letter, so "Learning C#" was in "Learning curves": a title is a run of whole
+    // words, a word with its combining marks and the sign a name ends with, and no emoji, keycap or bracket is a word.
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
@@ -222,7 +212,9 @@ class PageCitedTest {
             "- गोदान की कहानी",
             "- Learning C#️",
             "- Growth of 100%️",
-            "- गोदान की कहानी️"
+            "- गोदान की कहानी️",
+            "- Learning C#️⃣",
+            "- La quinta est"
         )
 
         val cited = listOf(
@@ -250,7 +242,6 @@ class PageCitedTest {
             "- Notion™️ para todos",
             "- La quinta estación︎",
             "- La quinta estación️",
-            "- Learning C#️⃣",
             "- Rock ♥︎ Roll︎",
             "- 「소년이 온다」",
             "- 《三体 II》"
@@ -259,6 +250,20 @@ class PageCitedTest {
         assertEquals(
             apart + cited.map { "$it\n\n[books.example.org](${page.address})" },
             (apart + cited).map {
+                PageCited.underOf(it, listOf(other), listOf(page))
+            }
+        )
+    }
+
+    @Test
+    fun `a title in a script with no spaces between words is found inside a longer run`() {
+        val page = ReadPage("https://books.example.org", "村上春樹の『海辺の カフカ』は長編小説。我读了三体 黑暗森林两遍。")
+        val other = ReadPage("https://other.example.org", "Nada que ver aquí.")
+        val titles = listOf("- 海辺の カフカ", "- 三体 黑暗森林")
+
+        assertEquals(
+            titles.map { "$it\n\n[books.example.org](${page.address})" },
+            titles.map {
                 PageCited.underOf(it, listOf(other), listOf(page))
             }
         )

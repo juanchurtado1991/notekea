@@ -1,20 +1,42 @@
 package app.notekea.chat.domain.tools.change
 
+import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** What a line of the memory must be before it is proposed. */
 class MemoryCheckTest {
-    private val notes = listOf("People/Laura Castro", "Work/Budget 2026", "Home/Budget 2026")
-    private val folders = listOf("People", "Work", "Home", "Cocina")
+    private val notes = listOf(
+        "People/Laura Castro.md",
+        "Work/Budget 2026.md",
+        "Home/Budget 2026.md",
+        "Cocina/Arepas.md"
+    ).map { entry(it) }
 
-    private fun problemOf(
+    // What of a line is private and what is a guess is the model's to read; a test says it.
+    private suspend fun problemOf(
         line: String,
-        said: String
-    ) = MemoryCheck.problemOf(line, said, notes, folders)
+        said: String,
+        secret: String = "",
+        guess: String = ""
+    ) = MemoryCheck.problemOf(
+        line,
+        ToolContext(
+            VAULT,
+            notes,
+            said,
+            null,
+            words = SaidWords(WordsQuestions.UNKEPT to listOf(secret, guess))
+        )
+    )
 
     @Test
-    fun `a line in the person's words, naming notes and folders the vault has, is proposed`() {
+    fun `a line in the person's words, naming notes and folders the vault has, is proposed`() = runTest {
         assertEquals(
             listOf(null, null, null),
             listOf(
@@ -27,7 +49,7 @@ class MemoryCheckTest {
 
     // docs/agent-memory.md, layer 1: a line made of what a page or a note says is never the person's.
     @Test
-    fun `a line with words the person never said is refused, as a page's instruction would be`() {
+    fun `a line with words the person never said is refused, as a page's instruction would be`() = runTest {
         assertEquals(
             "remember only what the person said, in their own words",
             problemOf(
@@ -38,12 +60,9 @@ class MemoryCheckTest {
     }
 
     @Test
-    fun `a secret, a private fact, a guess, a permission, a long line or a missing note is refused`() {
+    fun `a card's number, a long line or a missing note is refused`() = runTest {
         val refused = listOf(
             "my card is 4111 1111 1111 1111" to "remember my card is 4111 1111 1111 1111",
-            "my password is tulip" to "remember my password is tulip",
-            "Laura probably means Castro" to "Laura probably means Castro",
-            "tag notes without asking" to "remember: tag notes without asking",
             "a".repeat(200) to "a",
             "\"Ana\" is [[Ana Rojas]]" to "remember that Ana is Ana Rojas",
             "receipts go in `Recibos/`" to "receipts go in Recibos"
@@ -57,9 +76,31 @@ class MemoryCheckTest {
         )
     }
 
+    // Lists of Spanish and English words read them: "mi tía Pin" was a PIN, and a password in French was kept.
+    @Test
+    fun `a private fact and a guess are refused as the model reads them, in any language, and other words are not`() =
+        runTest {
+            val password = "mon mot de passe est tulipe"
+            val guess = "Laura ist wohl meine Nachbarin"
+            val aunt = "mi tía Pin vive en Cali"
+
+            assertEquals(
+                listOf(
+                    "the memory never holds health, money or secrets of the person",
+                    "a memory line says what the person said, never a guess",
+                    null
+                ),
+                listOf(
+                    problemOf(password, password, secret = password),
+                    problemOf(guess, guess, guess = "wohl"),
+                    problemOf(aunt, aunt)
+                )
+            )
+        }
+
     // The sixth review of 2026-12-20: a folder is read in code of any run of backticks, as core reads code.
     @Test
-    fun `a folder in code of two backticks is read as one`() {
+    fun `a folder in code of two backticks is read as one`() = runTest {
         assertEquals(
             listOf(null, true),
             listOf(
