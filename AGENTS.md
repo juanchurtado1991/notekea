@@ -63,14 +63,12 @@ to the app (`composeResources/files/guide/guide.md`, `GUIDELINES.md` §15), its 
 structure**. Build every screen from the design system components (`ARCHITECTURE.md` §11); add missing ones there.
 The rest of the pattern: port in domain, adapter in data, logic in a use case tested with a fake, Koin modules.
 
-## Code size rules (`GUIDELINES.md` §6, `ARCHITECTURE.md` §10)
+## Code rules (`GUIDELINES.md` §6, `ARCHITECTURE.md` §10)
 
-- No file over 350 lines of code (aim for 300), tests included; split by sub-feature, never into one long helper.
-- No function body over 60 lines of code, no line of code over 100 characters (comments 120).
+- A file that grows is split by sub-feature, never into one long helper.
 - A use case only when it decides something; a ViewModel that needs one port's operation as it is calls the port.
-
-The custom ktlint rules (`ktlint-rules/`) and the Konsist tests enforce these and more; the pre-commit hook runs
-them.
+- Lines of at most 120 characters; ktlint (Android style, two custom rules in `ktlint-rules/`) and the Konsist tests
+  check the layout and the architecture, and the pre-commit hook runs them.
 
 ## Verification
 

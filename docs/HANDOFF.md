@@ -853,7 +853,7 @@ one with a test that fails without its fix.
   themes are 60/30/10 palettes in `ThemeColorSets` (2026-11-12, `ROADMAP.md` 2.12); `ColorTheme.fromId` keeps the ids of the themes that are gone. Keep the theme's generic name: no third-party brand
   names or marks in the app.
 - **Architecture:** Clean Architecture + MVI + Koin + ports with fakes stays (decided 2026-10-28). A use case only
-  when it decides something; files at most 350 lines of code, functions at most 60, lines at most 100 characters.
+  when it decides something; lint as in yukon (Android style, lines of 120, decided 2026-12-21).
 - **Test Buddy** (`:test-buddy`, `:test-buddy-crash`) is kept generic, ready to become a library of its own: nothing
   Notekea-specific in it. Notekea's cases live in `:auto-test`. The Auto-Test is in English only.
 - **Calendar arithmetic is kotlinx-datetime's** (2026-12-08, `chore/kotlinx-datetime`): `CalendarDate` stays the
