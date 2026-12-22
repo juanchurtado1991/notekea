@@ -41,12 +41,10 @@ class AppearanceViewModel(
     }
 
     private fun save(change: (Appearance) -> Appearance) {
-        val appearance = change(state.value.appearance)
-
-        reduce { it.copy(appearance, false) }
+        reduce { it.copy(hasSaveFailed = false) }
 
         launchGuarded(::logUnexpectedError) {
-            appearanceStore.save(appearance)
+            appearanceStore.update(change)
         }
     }
 

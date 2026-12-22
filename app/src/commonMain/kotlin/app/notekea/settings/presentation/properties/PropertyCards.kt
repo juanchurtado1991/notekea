@@ -2,8 +2,6 @@ package app.notekea.settings.presentation.properties
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -12,6 +10,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.presentation.PropertyLabels
 import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
@@ -99,11 +98,7 @@ internal fun CustomPropertyCard(
 
 @Composable
 private fun CreationDay() {
-    Text(
-        stringResource(Res.string.settings_properties_creation_day),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+    NotekeaMutedText(stringResource(Res.string.settings_properties_creation_day))
 }
 
 @Composable

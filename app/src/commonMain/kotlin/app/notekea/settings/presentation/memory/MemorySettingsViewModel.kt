@@ -6,19 +6,17 @@ import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryNote
-import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
+import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.settings.domain.NoteTrash
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+import app.notekea.settings.presentation.FieldSaves
+import kotlin.time.Clock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Settings → Chat memory for the vault at [vaultPath]: read from `Notekea/Memory.md` and written back to it, so the
@@ -29,7 +27,7 @@ class MemorySettingsViewModel(
     private val noteContentStore: NoteContentStore,
     private val noteFileOperations: NoteFileOperations,
     private val noteTrash: NoteTrash,
-    private val attachmentStore: AttachmentStore,
+    private val noteScanner: NoteScanner,
     private val preferencesStore: AppPreferencesStore,
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
@@ -38,14 +36,24 @@ class MemorySettingsViewModel(
         MemorySettingsState(vaultPath != null)
     ) {
 
-    // Each field waits for its own pause, so typing in one never drops another's write (as Settings → Files does).
-    private val saving = mutableMapOf<MemoryField, Job>()
+    private val saves = FieldSaves<MemoryField>()
 
     // The code review of 2026-12-11: a field's save and a Forget each read, change and write the whole note; taken
     // one at a time, neither writes over the other's change.
     private val writing = Mutex()
 
     init {
+        launchGuarded(::logError) {
+            preferencesStore.observe().collect { preferences ->
+                reduce {
+                    it.copy(
+                        isOn = preferences.chatMemory,
+                        asksBeforePages = preferences.asksBeforePages
+                    )
+                }
+            }
+        }
+
         launchGuarded(::logError) { load() }
     }
 
@@ -56,21 +64,11 @@ class MemorySettingsViewModel(
             }
 
             MemorySettingsIntent.OnToggle -> {
-                launchGuarded(::logError) {
-                    val preferences = preferencesStore.observe().first()
-                    val toggled = preferences.copy(chatMemory = !preferences.chatMemory)
-                    preferencesStore.save(toggled)
-                    reduce { it.copy(isOn = !preferences.chatMemory) }
-                }
+                changePreferences { it.copy(chatMemory = !it.chatMemory) }
             }
 
             MemorySettingsIntent.OnPagesAskToggle -> {
-                launchGuarded(::logError) {
-                    val preferences = preferencesStore.observe().first()
-                    val asks = !preferences.asksBeforePages
-                    preferencesStore.save(preferences.copy(asksBeforePages = asks))
-                    reduce { it.copy(asksBeforePages = asks) }
-                }
+                changePreferences { it.copy(asksBeforePages = !it.asksBeforePages) }
             }
 
             is MemorySettingsIntent.OnFieldChange -> {
@@ -95,18 +93,21 @@ class MemorySettingsViewModel(
         }
     }
 
+    private fun changePreferences(change: (AppPreferences) -> AppPreferences) {
+        launchGuarded(::logError) { preferencesStore.update(change) }
+    }
+
     private suspend fun load() {
-        val preferences = preferencesStore.observe().first()
-        val isOn = preferences.chatMemory
-        val asks = preferences.asksBeforePages
+        val vault = vaultPath ?: return
 
-        val vault = vaultPath ?: return reduce { it.copy(isOn = isOn, asksBeforePages = asks) }
-
-        val jobs = saving.toMap()
-        val unsaved = jobs.filterValues { it.isActive }.keys
+        val keptFields = saves.keptSinceNow()
         val note = noteContentStore.read(vault, MemoryNote.PATH).orEmpty()
 
-        val folders = attachmentStore.folders(vault)
+        val folders = noteScanner
+            .scan(vault)
+            .valueOrNull()
+            ?.folders
+            .orEmpty()
 
         val read = MemoryField.entries.associateWith {
             MemoryEdit.fieldOf(note, it.section, it.prefix)
@@ -118,24 +119,16 @@ class MemorySettingsViewModel(
             }
         }
 
-        // The code review of 2026-12-11 (as Settings → Files, 2026-11-22): a load over a field not saved yet put the
-        // old value back. A field waiting to be saved, or typed in while the load ran, keeps what the person typed.
+        // A field waiting to be saved, or typed in while the load ran, keeps what the person typed.
         reduce {
-            val kept = unsaved + MemoryField.entries.filter { field ->
-                saving[field] !== jobs[field]
-            }
+            val kept = keptFields()
 
             it.copy(
-                isOn = isOn,
-                asksBeforePages = asks,
                 fields = read.mapValues { (field, value) ->
                     if (field in kept) it.valueOf(field) else value
                 },
                 lines = learnt,
-                folders = folders
-                    .filterNot { folder -> folder.isHidden }
-                    .map { folder -> folder.value }
-                    .sorted()
+                folders = folders.map { folder -> folder.value }.sorted()
             )
         }
     }
@@ -148,11 +141,7 @@ class MemorySettingsViewModel(
             )
         }
 
-        saving[field]?.cancel()
-
-        saving[field] = launchGuarded(::logError) {
-            delay(PAUSE)
-
+        saves.schedule(field, { launchGuarded(::logError, it) }) {
             write { note ->
                 MemoryEdit.withField(
                     note,
@@ -203,7 +192,7 @@ class MemorySettingsViewModel(
     // to be saved is dropped, so it does not write the note back.
     private suspend fun forgetAll() {
         val vault = vaultPath ?: return
-        saving.values.forEach { it.cancel() }
+        saves.cancelAll()
 
         val isTrashed = writing.withLock {
             noteTrash.moveToTrash(vault, MemoryNote.PATH)
@@ -220,11 +209,7 @@ class MemorySettingsViewModel(
     }
 
     // When and how a field was written, kept as its line's hidden comment: "2026-11-15, settings".
-    private fun originOf(): String =
-        "${CalendarDate.today(
-            localCalendar,
-            clock
-        ).iso}, settings"
+    private fun originOf(): String = "${CalendarDate.today(localCalendar, clock).iso}$ORIGIN"
 
     private fun logError(throwable: Throwable) {
         logger.w(throwable) { FAILED_MESSAGE }
@@ -232,7 +217,7 @@ class MemorySettingsViewModel(
     }
 
     private companion object {
+        const val ORIGIN = ", settings"
         const val FAILED_MESSAGE = "The chat's memory could not be read or written"
-        val PAUSE = 600.milliseconds
     }
 }

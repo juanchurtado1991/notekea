@@ -1,5 +1,6 @@
 package app.notekea.settings.presentation.suggestions
 
+import app.notekea.core.domain.toggled
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
@@ -24,10 +25,7 @@ class SuggestionSettingsViewModel(
     override fun handleIntent(intent: SuggestionSettingsIntent) {
         when (intent) {
             is SuggestionSettingsIntent.OnKindToggle -> {
-                save {
-                    val isOn = intent.kind in it.kinds
-                    it.copy(if (isOn) it.kinds - intent.kind else it.kinds + intent.kind)
-                }
+                save { it.copy(it.kinds.toggled(intent.kind)) }
             }
 
             is SuggestionSettingsIntent.OnTipsToggle -> {

@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.vault.domain.Vault
 import kotlin.test.Test
@@ -66,12 +67,7 @@ class WelcomeRecentsScreenTest {
         )
     }
 
-    private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(PointerEventType.Move, position)
-        scene.sendPointerEvent(PointerEventType.Press, position)
-        scene.sendPointerEvent(PointerEventType.Release, position)
-        clock.settle(scene)
-    }
+    private fun click(scene: ImageComposeScene, position: Offset) = scene.click(position) { clock.settle(scene) }
 
     companion object {
         private const val HEIGHT = 760

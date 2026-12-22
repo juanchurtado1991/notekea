@@ -50,13 +50,7 @@ class PreferencesViewModel(
     }
 
     private fun save(change: (AppPreferences) -> AppPreferences) {
-        val changed = change(state.value)
-        reduce { changed }
-
-        launchLogged(
-            FAILED_MESSAGE,
-            Severity.Warn
-        ) { store.save(changed) }
+        launchLogged(FAILED_MESSAGE, Severity.Warn) { store.update(change) }
     }
 
     private companion object {

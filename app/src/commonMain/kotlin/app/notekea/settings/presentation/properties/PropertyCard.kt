@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitch
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -84,11 +85,7 @@ internal fun PropertyCard(
                         overflow = TextOverflow.Ellipsis
                     )
 
-                    Text(
-                        kind,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
+                    NotekeaMutedText(kind)
                 }
 
                 onRemove?.let { (label, remove) ->
@@ -105,11 +102,7 @@ internal fun PropertyCard(
             if (isOn) {
                 start()
             } else {
-                Text(
-                    stringResource(Res.string.settings_properties_off),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant
-                )
+                NotekeaMutedText(stringResource(Res.string.settings_properties_off))
             }
         }
     }
