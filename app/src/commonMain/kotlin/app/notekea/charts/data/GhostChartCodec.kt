@@ -44,12 +44,16 @@ class GhostChartCodec : ChartCodec {
         val type = textOf(node[TYPE])
         val kind = ChartNodeKind.of(type)
         val isKnown = type == null || type == kind.written
+        val written = textOf(node[ChartNode.SHAPE])
+        val shape = ChartShape.of(written)
+        val isShapeKnown = written == null || written == shape.written
 
-        // A kind Notekea does not know is edited as text and stays that kind; only a text's shape is Notekea's.
+        // A kind Notekea does not know is edited as text and stays that kind, and a shape it does not know is drawn as
+        // a box and stays that shape; only a text's shape is Notekea's.
         val edited = NODE_MEMBERS + listOfNotNull(
             textMemberOf(kind),
             TYPE.takeIf { isKnown },
-            SHAPE.takeIf { kind == ChartNodeKind.TEXT }
+            ChartNode.SHAPE.takeIf { kind == ChartNodeKind.TEXT && isShapeKnown }
         )
 
         return ChartNode(
@@ -59,7 +63,7 @@ class GhostChartCodec : ChartCodec {
             numberOf(node[Y]),
             numberOf(node[WIDTH]),
             numberOf(node[HEIGHT]),
-            ChartShape.of(textOf(node[SHAPE])),
+            shape,
             kind,
             textOf(node[COLOR]),
             keptOf(node, edited)
@@ -75,7 +79,7 @@ class GhostChartCodec : ChartCodec {
         HEIGHT to rawOf(node.height),
         textMemberOf(node.kind) to rawOf(node.text),
         COLOR to node.color?.let { rawOf(it) },
-        SHAPE to node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.let { rawOf(it.written) }
+        ChartNode.SHAPE to node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.let { rawOf(it.written) }
     ).present() + rawOf(node.kept)
 
     private fun textMemberOf(kind: ChartNodeKind): String = when (kind) {
@@ -148,7 +152,6 @@ class GhostChartCodec : ChartCodec {
         const val URL = "url"
         const val LABEL = "label"
         const val COLOR = "color"
-        const val SHAPE = "shape"
         const val FROM_NODE = "fromNode"
         const val TO_NODE = "toNode"
         const val FROM_SIDE = "fromSide"
