@@ -90,6 +90,22 @@ class GhostChartCodecTest {
         assertEquals(canvasOf(20, 30), codec.write(edited))
     }
 
+    // A box moved lost the shape another app gave it, written as a rectangle.
+    @Test
+    fun `a shape another app gave a box stays until the box is given another`() {
+        val chart = requireNotNull(codec.read(canvasOf(1, 2).replace("rectangle", "pill")))
+        val moved = ChartEdits.of(chart, ChartEdit.Move("a", 20, 30))
+
+        val reshaped = listOf(ChartShape.BOX, ChartShape.DIAMOND).map {
+            ChartEdits.of(moved, ChartEdit.Reshape(setOf("a"), it))
+        }
+
+        assertEquals(
+            listOf("pill", "rectangle", "diamond").map { canvasOf(20, 30).replace("rectangle", it) },
+            (listOf(moved) + reshaped).map { codec.write(it) }
+        )
+    }
+
     private fun canvasOf(x: Int, y: Int, more: String = "") =
         """{"nodes":[{"id":"a","type":"text","x":$x,"y":$y,"width":3,"height":4,"text":"A","shape":"rectangle",""" +
             """"styleAttributes":{"border":"dashed","on":[1,2.5]}},""" +
