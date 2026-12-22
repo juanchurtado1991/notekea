@@ -14,8 +14,8 @@ internal sealed interface TurnRule {
     /** The moves it may hold back, and no others. */
     val holds: Set<Move>
 
-    /** What the model is told when the call is held back, else null. */
-    val told: suspend (ToolCall, TurnState) -> String?
+    /** The hold of the call, else null. */
+    val hold: suspend (ToolCall, TurnState) -> Hold?
 
     /**
      * What is never done, whatever another rule asks for: refused every time. Once refused, no rule asks for the
@@ -24,7 +24,7 @@ internal sealed interface TurnRule {
     class Ban(
         override val name: String,
         override val holds: Set<Move>,
-        override val told: suspend (ToolCall, TurnState) -> String?
+        override val hold: suspend (ToolCall, TurnState) -> Hold?
     ) : TurnRule
 
     /**
@@ -37,6 +37,6 @@ internal sealed interface TurnRule {
         val yields: Boolean,
         val asks: Move?,
         val times: Times = Times.ONCE,
-        override val told: suspend (ToolCall, TurnState) -> String?
+        override val hold: suspend (ToolCall, TurnState) -> Hold?
     ) : TurnRule
 }

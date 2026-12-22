@@ -1,53 +1,21 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.finish.TurnSources
-import app.notekea.chat.domain.loop.ReadFirst
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.app.CalculateTool
-import app.notekea.chat.domain.tools.app.DaysTool
 import app.notekea.chat.domain.tools.app.FigureReason
-import app.notekea.chat.domain.tools.app.TallyTool
-import app.notekea.chat.domain.tools.change.ChangeChecks
 import app.notekea.chat.domain.tools.lookup.ReadTool
-import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * A conclusion drawn from text not read whole: a note the call names, unread ("Suppliers" orders summed from a note
- * never read), or search results alone. Told to read, a model answers unread; so the loop reads the note itself,
- * each once, and the model works it out again.
- */
+/** The unread note a conclusion names: "Suppliers" orders summed from a note never read. */
 internal object UnreadConclusion {
-    /** The read the loop makes before [call]: the first unread note it names, else the search's first, else null. */
-    fun readOf(call: ToolCall, state: TurnState): ReadFirst? {
-        val reader = state.tools[ReadTool.NAME]
-        if (reader == null || call.name !in CONCLUDING) return null
-
-        val named = namedOf(call, state)
-
-        val note = named ?: searchedOf(state) ?: return null
-
-        val why = if (named != null) {
-            "names ${note.bare()}, which you had not read"
-        } else {
-            "came from search results, which show only part of a note"
-        }
-
-        return ReadFirst(
-            ToolCall(
-                ReadTool.NAME,
-                mapOf(ReadTool.NOTE to note.bare())
-            ),
-            reader,
-            "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)"
-        )
-    }
-
-    // The unread note the call names first, its reason left aside, told once each, unless quoted from a note read:
-    // only the notes the call names are checked against the lines read, a vault's thousands are not.
-    private fun namedOf(call: ToolCall, state: TurnState): RelativePath? {
+    /**
+     * The unread note [call] names first, its reason left aside, once each, unless quoted from a note read: only the
+     * notes the call names are checked against the lines read, a vault's thousands are not.
+     */
+    fun noteOf(call: ToolCall, state: TurnState): RelativePath? {
         val written = call
             .arguments
             .filterKeys { it != FigureReason.WHY }
@@ -77,7 +45,7 @@ internal object UnreadConclusion {
                 isQuoted(path.nameWithoutExtension, written, readLines)
             }.sortedBy { (_, at) -> at }
             .map { (path, _) -> path }
-            .firstOrNull { state.told.add("$NAMED $it") }
+            .firstOrNull { state.told.add(Told.UNREAD_NAMED, it.value) }
     }
 
     // A name quoted from a note read: a line of it writes the name and a figure the call writes with it. So
@@ -107,31 +75,9 @@ internal object UnreadConclusion {
 
     // The lines the notes read so far gave, as the model was shown them.
     private fun readLinesOf(state: TurnState): List<String> = state
-        .foundAt
-        .filterKeys { it.startsWith("${ReadTool.NAME}:") }
-        .values
-        .mapNotNull { state.found.getOrNull(it)?.text }
-        .flatMap { it.lines() }
-
-    // With nothing read, the first note the search showed, once.
-    private fun searchedOf(state: TurnState): RelativePath? {
-        val shown = state.turn.passages
-            .firstOrNull()
-            ?.note
-
-        val isFirst =
-            shown != null &&
-                state.turn.reads.read
-                    .isEmpty() &&
-                state.told.add(SEARCHED)
-
-        return shown?.takeIf { isFirst }
-    }
-
-    // The calls that conclude from the text found: the answer, and the figures worked out from it.
-    private val CONCLUDING = setOf(AnswerTool.NAME, TallyTool.NAME, DaysTool.NAME, CalculateTool.NAME)
+        .found
+        .filter { it.isOf(ReadTool.NAME) }
+        .flatMap { it.text.lines() }
 
     private const val MIN_NAME = 4
-    private const val NAMED = "unread named"
-    private const val SEARCHED = "searched unread"
 }

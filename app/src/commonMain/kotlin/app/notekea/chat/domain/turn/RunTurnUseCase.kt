@@ -11,7 +11,6 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
 import app.notekea.chat.domain.guards.OtherTargets
-import app.notekea.chat.domain.guards.UnansweredPages
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.ModelJson
@@ -64,7 +63,7 @@ class RunTurnUseCase(
     private val rules = ChatRules.of(
         OtherTargets(llmEngine, modelJson, vaultGuide),
         ConditionMembers(llmEngine, modelJson, vaultGuide),
-        UnansweredPages(turnEnd::isAnswered)
+        turnEnd::isAnswered
     )
 
     private val router = TurnRouter(llmEngine, modelJson)

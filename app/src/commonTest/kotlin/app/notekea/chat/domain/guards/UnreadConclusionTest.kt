@@ -4,7 +4,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.TurnState
-import app.notekea.chat.domain.turn.foundOf
+import app.notekea.chat.domain.turn.foundRead
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -25,15 +25,14 @@ class UnreadConclusionTest {
 
         val state = stateOf(notes)
         state.turn.reads.add(RelativePath("Studio/Suppliers.md"))
-        state.foundAt["${ReadTool.NAME}:Studio/Suppliers"] = 0
-        state.found += foundOf((1..LINES).joinToString("\n") { "- BL-$it: 1,350 pending" })
+        state.found += foundRead("Suppliers", (1..LINES).joinToString("\n") { "- BL-$it: 1,350 pending" })
 
         val call = ToolCall(
             AnswerTool.NAME,
             mapOf(AnswerTool.TEXT to "1,350 is pending.")
         )
 
-        val (read, took) = measureTimedValue { UnreadConclusion.readOf(call, state) }
+        val (read, took) = measureTimedValue { UnreadConclusion.noteOf(call, state) }
 
         assertEquals(
             listOf(null, true),
@@ -69,10 +68,8 @@ class UnreadConclusionTest {
         )
 
         return UnreadConclusion
-            .readOf(call, state)
-            ?.call
-            ?.arguments
-            ?.get(ReadTool.NOTE)
+            .noteOf(call, state)
+            ?.bare()
     }
 
     private fun stateOf(notes: List<NoteEntry>): TurnState = RulesOfApp.stateOf(

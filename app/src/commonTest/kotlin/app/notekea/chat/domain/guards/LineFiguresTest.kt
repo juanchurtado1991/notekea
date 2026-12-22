@@ -1,5 +1,8 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.tools.app.TallyTool
+import app.notekea.chat.domain.turn.foundRead
+import app.notekea.chat.domain.turn.foundWorked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,7 +21,7 @@ class LineFiguresTest {
         assertEquals(
             listOf(true, false, false, false),
             texts.map {
-                180.0 in LineFigures.workedOut("read \"Budget\" (9 words):\n$it")
+                180.0 in LineFigures.workedOut(foundRead("Budget", it))
             }
         )
     }
@@ -26,7 +29,10 @@ class LineFiguresTest {
     // The pool, seed 11 (2026-12-15): four lessons' 840 passed for right beside the app's own "210 * 5 = 1050".
     @Test
     fun `a sum the app did is no line of a note`() {
-        val results = listOf("calculate: 210 * 5 = 1050", "tally sum of 5: 1050\nCounted:\n- 210: 1050")
+        val results = listOf(
+            foundWorked("calculate: 210 * 5 = 1050"),
+            foundWorked("tally sum of 5: 1050\nCounted:\n- 210: 1050", TallyTool.NAME)
+        )
 
         assertEquals(
             emptyList(),

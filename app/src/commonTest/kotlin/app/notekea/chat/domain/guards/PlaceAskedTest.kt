@@ -27,7 +27,7 @@ class PlaceAskedTest {
     )
 
     private suspend fun heldOf(call: ToolCall, state: TurnState): String? =
-        RulesOfApp.rules.heldOf(call, state, AskUserTool())
+        RulesOfApp.rules.heldOf(call, state, AskUserTool())?.told
 
     @Test
     fun `where a change goes is held back once, another question is asked`() = runTest {

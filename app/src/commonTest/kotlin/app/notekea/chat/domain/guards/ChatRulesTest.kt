@@ -10,11 +10,18 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.understand.Asked
+import app.notekea.chat.domain.understand.AskedChange
+import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -47,7 +54,7 @@ class ChatRulesTest {
         rules: TurnRules = RulesOfApp.rules
     ): String? {
         val tool: ChatTool? = state.tools[call.name]
-        return rules.heldOf(call, state, tool)
+        return rules.heldOf(call, state, tool)?.told
     }
 
     private fun correction(name: String, holds: Move, yields: Boolean, asks: Move?) = Correction(
@@ -55,7 +62,7 @@ class ChatRulesTest {
         setOf(holds),
         asks = asks,
         yields = yields
-    ) { _, _ -> name }
+    ) { _, _ -> Hold(name) }
 
     @Test
     fun `two rules of one name are refused before any turn`() {
@@ -79,11 +86,27 @@ class ChatRulesTest {
         assertNull(told(ask, state, rules))
     }
 
+    // A note about the app that writes "ask_user" let the question after it through.
+    @Test
+    fun `a question is let through after a result that asks for it, not after one that writes its tool's name`() =
+        runTest {
+            val rules = TurnRules(listOf(correction("rarely ask", Move.ASK, true, null)))
+            val ask = ToolCall(AskUserTool.NAME)
+
+            val said = listOf(true, false).map { isAsking ->
+                val state = RulesOfApp.stateOf(TASK, tools)
+                state.found += Found(ToolResult("ask_user with them.", isAsking = isAsking), FoundOrigin.RESULT)
+                told(ask, state, rules)
+            }
+
+            assertEquals(listOf(null, "rarely ask"), said)
+        }
+
     @Test
     fun `nothing is asked for that a ban refused or no tool can do`() = runTest {
         val rules = TurnRules(
             listOf(
-                Ban("never search", setOf(Move.SEARCH_WEB)) { _, _ -> "never" },
+                Ban("never search", setOf(Move.SEARCH_WEB)) { _, _ -> Hold("never") },
                 correction("search", Move.ANSWER, true, Move.SEARCH_WEB)
             )
         )
@@ -153,6 +176,39 @@ class ChatRulesTest {
         state.turn.reads.relate(listOf(work))
 
         assertNull(told(answer, state))
+    }
+
+    // Two rules told it, each once: an answer that says why the note cannot be written was held twice.
+    @Test
+    fun `an answer to a request for a change is held once, whether it asks for a change or a note`() = runTest {
+        val writing = listOf(AnswerTool(), ChangeTools.clip, ChangeTools.writeNote)
+
+        val state = RulesOfApp.stateOf(
+            "write a note about figs",
+            writing,
+            kind = WorkKind.WRITE,
+            reading = Asked("", setOf(AskedChange.NEW_NOTE))
+        )
+
+        assertEquals(
+            listOf(true, false),
+            List(2) { told(answer, state) != null }
+        )
+    }
+
+    @Test
+    fun `the notes on the topic of those read are read by the loop, once`() = runTest {
+        val plan = RelativePath("Care/Plan.md")
+        val state = RulesOfApp.stateOf(TASK, tools, listOf(entry(plan.value)))
+        state.turn.reads.add(RelativePath("People/Ana.md"))
+        state.turn.reads.relate(listOf(plan))
+
+        val holds = List(2) { RulesOfApp.rules.heldOf(answer, state, AnswerTool()) }
+
+        assertEquals(
+            listOf(listOf(ToolCall(ReadTool.NAME, mapOf(ReadTool.NOTE to "Care/Plan"))), null),
+            holds.map { it?.reads }
+        )
     }
 
     private companion object {

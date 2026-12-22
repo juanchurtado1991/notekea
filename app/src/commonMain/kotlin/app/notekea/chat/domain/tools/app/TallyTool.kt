@@ -88,10 +88,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
             ?.joinToString(separator = "\n", prefix = "\nLeft out:\n") { "- $it" }
             .orEmpty()
 
-        return ToolResult(
-            "tally ${how.written} of ${values.size}: ${Arithmetic.written(result)}\n" +
-                "Counted:\n$counted$left"
-        )
+        val worked = "tally ${how.written} of ${values.size}: ${Arithmetic.written(result)}"
+        return ToolResult("$worked\nCounted:\n$counted$left", worked = worked)
     }
 
     // The lines of every note the turn read; with none read yet, of every note the question is asked of, as a figure

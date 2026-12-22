@@ -2,6 +2,7 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.turn.foundOf
+import app.notekea.chat.domain.turn.foundRead
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -9,7 +10,7 @@ import kotlin.test.assertEquals
 
 /** An answer that lost the dates and figures its drafted conclusion had is written again once. */
 class AnswerFactsTest {
-    private val found = listOf(
+    private val found = foundOf(
         "tasks:\n- \"Projects/Notekea launch\" Write the announcement 2026-10-30 (overdue)\n" +
             "- \"Projects/Trip to Lisbon\" Book the flights (overdue, due 2026-11-20, from 2026-11-05), " +
             "1550 left of 12 tasks"
@@ -22,7 +23,7 @@ class AnswerFactsTest {
     // Suite3 25, batch 20n: the conclusion named the vendor Stone & Co, the answer written from it left it out.
     @Test
     fun `a name drafted and found, missing from the answer, is lost`() {
-        val call = listOf("Meetings/Vendor call: vendor: Stone & Co. Quartz counters, six weeks.")
+        val call = foundOf("Meetings/Vendor call: vendor: Stone & Co. Quartz counters, six weeks.")
         val drafted = "Vendor call: with the vendor Stone & Co, quartz counters in six weeks."
 
         assertEquals(
@@ -39,8 +40,8 @@ class AnswerFactsTest {
     @Test
     fun `a task found and drafted, none of whose words the answer says, is lost`() {
         val call = listOf(
-            "read \"Kickoff\":\n- [ ] Ana: draft the announcement\n- [x] Luis: set up the release builds",
-            "read \"Notekea launch\":\n- [ ] Record a demo video"
+            foundRead("Kickoff", "- [ ] Ana: draft the announcement\n- [x] Luis: set up the release builds"),
+            foundRead("Notekea launch", "- [ ] Record a demo video")
         )
 
         val drafted = "Kickoff: Ana is to draft the announcement; Luis set up release builds. The launch " +
@@ -69,7 +70,7 @@ class AnswerFactsTest {
     // Fresh 20, batch 20y: Kickoff's own "[[Notekea launch]] tracks it" counted as telling of that note.
     @Test
     fun `a task of a note the answer only links is not lost`() {
-        val call = listOf("read \"Notekea launch\":\n- [ ] Record a demo video")
+        val call = listOf(foundRead("Notekea launch", "- [ ] Record a demo video"))
         val drafted = "Kickoff: the launch is planned for mid-November. Record a demo video."
 
         assertEquals(
@@ -95,7 +96,7 @@ class AnswerFactsTest {
             listOf(
                 AnswerFacts.lost(conclusion, found, "Write the announcement 2026-10-30 is overdue."),
                 AnswerFacts.lost(conclusion, found, SPANISH),
-                AnswerFacts.lost(ZEROS, listOf("09:30; 0.75"), "At 09:30, for 0.75.")
+                AnswerFacts.lost(ZEROS, foundOf("09:30; 0.75"), "At 09:30, for 0.75.")
             )
         )
     }
@@ -162,7 +163,7 @@ class AnswerFactsTest {
 
         val answer = AgentFinalAnswer(llmEngine = engine).written(
             "tengo algo pendiente con fecha?",
-            foundOf(*found.toTypedArray()),
+            found,
             conclusion,
             emptyList(),
             {}
@@ -183,7 +184,7 @@ class AnswerFactsTest {
         ).map { task ->
             AnswerFacts.lost(
                 drafted,
-                listOf("Trip to Lisbon: book the flights with Marta"),
+                foundOf("Trip to Lisbon: book the flights with Marta"),
                 "Book the flights with Marta: still open.",
                 task
             )
@@ -201,7 +202,7 @@ class AnswerFactsTest {
         val lost = listOf("Esta semana hay pan.", "Llamar a Ana.").map { conclusion ->
             AnswerFacts.notesLost(
                 conclusion,
-                listOf("read \"Ana\" (2 words):\nMi vecina."),
+                listOf(foundRead("Ana", "Mi vecina.")),
                 "Hay pan mañana."
             )
         }

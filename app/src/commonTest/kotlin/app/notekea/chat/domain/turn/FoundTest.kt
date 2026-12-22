@@ -2,66 +2,62 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.context.FittedContext
-import app.notekea.chat.domain.finish.AgentFinalAnswer
-import app.notekea.chat.domain.loop.LoopPrompt
+import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.lookup.ReadTool
+import app.notekea.chat.domain.tools.lookup.SearchTool
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The typed entries read as their text prefixes, a tool's bracketed note included. */
+/** What an entry is comes from the tool and the loop that made it, never from how its text reads. */
 class FoundTest {
-    private val entries = listOf(
-        FoundOrigin.RESULT to "read \"Lease\":\nThe rent is 950.",
-        FoundOrigin.RESULT to "(no note named \"Lease\")",
-        FoundOrigin.HELD to "(Not done: the text leaves [Month] to be filled.)",
-        FoundOrigin.HELD to "Unknown step: 7",
-        FoundOrigin.WORKED to "sums of the columns of the table read: Cost 4800",
-        FoundOrigin.SHARED to "(2 notes are named \"Ideas\": A/Ideas, B/Ideas.)",
-        FoundOrigin.MADE_AGAIN to "(read Lease again: its result is above.)",
-        FoundOrigin.UNREAD to LoopPrompt.UNREAD,
-        FoundOrigin.SHOWN_AGAIN to AgentFinalAnswer.SHOWN_AGAIN + "read Lease:\n950",
-        FoundOrigin.KEPT_ASIDE to ContextBudget.RECALLED + "From step 1",
-        FoundOrigin.DROPPED to ContextBudget.droppedLine(2),
-        FoundOrigin.CUT to ContextBudget.CUT,
-        FoundOrigin.NO_CHANGE to "No change was added in this turn."
-    ).map { (origin, text) -> Found(text, origin) }
-
     @Test
-    fun `each entry is a result and bracketed as its text said`() {
-        val kept = listOf(ContextBudget.RECALLED, AgentFinalAnswer.SHOWN_AGAIN)
+    fun `an entry is of the tool that gave it, and only when it is a result`() {
+        val read = foundRead("Lease", "search \"rent\": nothing found.")
+        val again = Found("(read Lease again)", FoundOrigin.MADE_AGAIN, read.call)
 
         assertEquals(
-            entries.map { entry ->
-                val isKept = kept.any { entry.text.startsWith(it) }
-                (isKept || !entry.text.startsWith("(")) to entry.text.startsWith("(")
-            },
-            entries.map {
-                it.isResult to it.isBracketed
-            }
+            listOf(true, false, false),
+            listOf(read.isOf(ReadTool.NAME), read.isOf(SearchTool.NAME), again.isOf(ReadTool.NAME))
         )
     }
 
     @Test
-    fun `a fit is typed by the lines before what it kept, and a cut entry as cut`() {
-        val found = foundOf("read A:\n1", "read B:\n2", "read C:\n3")
+    fun `a fit is typed by the lines before what it kept, and a cut entry keeps what its tool knew`() {
+        val found = listOf("A" to "1", "B" to "2", "C" to "3").map { (name, body) -> foundRead(name, body) }
 
         val fitted = FittedContext(
             listOf(
                 "(dropped)",
                 ContextBudget.RECALLED + "A",
-                "read B:\n2",
-                "read C" + ContextBudget.CUT
+                found[1].text,
+                "read \"C" + ContextBudget.CUT
             ),
             1
         )
 
+        val typed = Found.fittedOf(fitted = fitted, entries = found)
+
         assertEquals(
-            listOf(
-                FoundOrigin.DROPPED,
-                FoundOrigin.KEPT_ASIDE,
-                FoundOrigin.RESULT,
-                FoundOrigin.CUT
-            ),
-            Found.fittedOf(fitted = fitted, entries = found).map { it.origin }
+            listOf(FoundOrigin.DROPPED, FoundOrigin.KEPT_ASIDE, FoundOrigin.RESULT, FoundOrigin.RESULT),
+            typed.map { it.origin }
         )
+
+        assertEquals(
+            listOf(fitted.entries, listOf("C")),
+            listOf(Found.textsOf(typed), typed.last().result.notes)
+        )
+    }
+
+    @Test
+    fun `what was kept aside is empty only when every result dropped was`() {
+        val empty = Found(ToolResult("search \"rent\": nothing found.", true), FoundOrigin.RESULT)
+        val full = foundRead("Lease", "950")
+
+        val asides = listOf(listOf(empty, full), listOf(empty, empty)).map { dropped ->
+            val fitted = FittedContext(listOf("(dropped)", "kept", "newest"), dropped.size)
+            Found.fittedOf(fitted, dropped + full)[1].result.isEmpty
+        }
+
+        assertEquals(listOf(false, true), asides)
     }
 }

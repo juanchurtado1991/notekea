@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -27,9 +28,8 @@ internal object RulesOfApp {
 
     val rules: TurnRules = ChatRules.of(
         OtherTargets(FakeLlmEngine(), GhostModelJson(), guide),
-        ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide),
-        UnansweredPages({ _, _ -> false })
-    )
+        ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide)
+    ) { _, _ -> false }
 
     fun stateOf(
         task: String,
@@ -39,6 +39,7 @@ internal object RulesOfApp {
         isWeb: Boolean = false,
         words: WordsReader? = null,
         kind: WorkKind? = null,
+        reading: Asked? = null,
         today: String = TODAY,
         tokens: Int = 4_096
     ): TurnState = TurnState(
@@ -54,6 +55,7 @@ internal object RulesOfApp {
             TurnSetup.countryOf(task, emptyList()),
             frame = frame,
             routed = kind,
+            reading = reading,
             words = words
         ),
         ContextBudget(

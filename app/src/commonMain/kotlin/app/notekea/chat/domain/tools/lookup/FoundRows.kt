@@ -32,7 +32,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             val result = actionRunner.find(context.vaultPath, step, notes)
         ) {
             is Outcome.Success -> if (isBrokenLinks) lookedOf(result.value, context) else result.value
-            is Outcome.Failure -> return ToolResult(failedOf(step, result.error))
+            is Outcome.Failure -> return ToolResult(failedOf(step, result.error), true)
         }
 
         val kept = found.rows.filter(keep)
@@ -59,7 +59,8 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
                 .orEmpty()
 
             return ToolResult(
-                "${step.kind.written} ${step.request.orEmpty()}: nothing found$query.$nearby"
+                "${step.kind.written} ${step.request.orEmpty()}: nothing found$query.$nearby",
+                true
             )
         }
 

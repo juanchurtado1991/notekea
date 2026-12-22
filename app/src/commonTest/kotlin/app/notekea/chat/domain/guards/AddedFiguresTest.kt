@@ -2,11 +2,14 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.turn.foundOf
+import app.notekea.chat.domain.turn.foundRead
+import app.notekea.chat.domain.turn.foundWorked
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,19 +30,22 @@ class AddedFiguresTest {
         val made = stateOf()
 
         val summed = stateOf().also {
-            it.found += foundOf("tally sum of 4: 7050\ntally sum of 4: 760")
+            it.found += listOf("tally sum of 4: 7050", "tally sum of 4: 760").map { sum ->
+                foundWorked(sum, TallyTool.NAME)
+            }
         }
 
         // Held, its note is among what the turn found, as the loop adds it (batch 18y).
-        fun heldIn(state: TurnState): String? = AnswerFigures
-            .heldOf(appended(MADE), state)
+        fun heldIn(state: TurnState, row: String = MADE): String? = AnswerFigures
+            .heldOf(appended(row), state)
+            ?.told
             ?.also { state.found += foundOf(it, origin = FoundOrigin.HELD) }
 
         val held = listOf(
             heldIn(made),
             heldIn(made),
             heldIn(made),
-            AnswerFigures.heldOf(appended("| Total | 7050 | 760 |"), summed)
+            heldIn(summed, "| Total | 7050 | 760 |")
         )
 
         assertEquals(
@@ -84,20 +90,23 @@ class AddedFiguresTest {
     @Test
     fun `a figure made up in an answer is held again when a tool worked one out`() {
         val sum = "calculate: (4500 + 300 + 2000 + 250) - (120 + 450 + 190) = 6290"
+        val worked = foundWorked(sum)
 
         val answered = ToolCall(
             AnswerTool.NAME,
             mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total.")
         )
 
-        val unmade = "tally: not worked out, a difference is of 2 figures."
+        val unmade = foundOf("tally: not worked out, a difference is of 2 figures.").single()
 
-        val (told, untold) = listOf(sum, unmade).map { result ->
-            val state = stateOf().also { it.found += foundOf(result) }
-            List(3) { AnswerFigures.heldOf(answered, state).orEmpty() }
+        val (told, untold) = listOf(worked, unmade).map { result ->
+            val state = stateOf().also { it.found += result }
+            List(3) { AnswerFigures.heldOf(answered, state)?.told.orEmpty() }
         }
 
-        val state = stateOf().also { it.found += foundOf(sum, "tally sum of 7: 7810") }
+        val state = stateOf().also {
+            it.found += listOf(worked, foundWorked("tally sum of 7: 7810", TallyTool.NAME))
+        }
 
         // A conclusion with the figure still in it is not what the answer is written from; one the sum backs is.
         val concluded = listOf("Te quedan 3,000.", "Te quedan 6,290.").map {
@@ -123,7 +132,9 @@ class AddedFiguresTest {
     @Test
     fun `a figure worked out may be said rounded or as a percentage`() {
         val state = stateOf().also {
-            it.found += foundOf("calculate: 400 / 600 = 0.6667", "calculate: 385 / 14 = 27.5")
+            it.found += listOf("calculate: 400 / 600 = 0.6667", "calculate: 385 / 14 = 27.5").map { sum ->
+                foundWorked(sum)
+            }
         }
 
         val made = listOf("El 67 %.", "Un 66,7 %.", "Unos 28 al mes.", "El 70 %.", "Unos 35 al mes.")
@@ -139,15 +150,19 @@ class AddedFiguresTest {
 
     // Held-out 2, batch 18z: held twice, the same wrong row was added the third time, tally never called.
     @Test
-    fun `a row added under a table read is given its columns' sums, which then back it`() {
-        val state = stateOf().also { it.found += foundOf("read \"Budget 2026\":\n$TABLE") }
-        val held = AnswerFigures.heldOf(appended("\n$MADE"), state).orEmpty()
+    fun `a row added under a table read is given its columns' sums, which then back it`() = runTest {
+        val state = stateOf().also { it.found += foundRead("Budget 2026", TABLE) }
+
+        val held = listOf("\n$MADE", "| Total | 7050 | 760 |").map { row ->
+            RulesOfApp.rules.heldOf(appended(row), state, ChangeTools.append)?.told
+        }
 
         assertEquals(
             listOf(true, null),
             listOf(
-                "The app worked out the sums of the columns of the table read: Planned 7050; Spent 760." in held,
-                AnswerFigures.heldOf(appended("| Total | 7050 | 760 |"), state)
+                "The app worked out the sums of the columns of the table read: Planned 7050; Spent 760." in
+                    held.first().orEmpty(),
+                held.last()
             )
         )
     }
@@ -155,9 +170,12 @@ class AddedFiguresTest {
     // Review of 7d2969811: another note's table gives no sums, and a total row already there is not summed again.
     @Test
     fun `the sums are of the note's own table, a total row already there left out`() {
-        val trip = "read \"Trip\":\n| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |"
+        val trip = foundRead(
+            "Trip",
+            "| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |"
+        )
 
-        val totalled = "read \"Budget 2026\":\n$TABLE\n| Total | 7050 | 760 |"
+        val totalled = foundRead("Budget 2026", "$TABLE\n| Total | 7050 | 760 |")
 
         val sums = listOf(listOf(trip), listOf(totalled, trip)).map { found ->
             TableSums.of(MADE, "Projects/Budget 2026", found)

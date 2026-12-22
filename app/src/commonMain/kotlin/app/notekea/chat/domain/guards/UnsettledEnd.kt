@@ -10,8 +10,8 @@ import app.notekea.chat.domain.understand.WorkKind
  * as the task means one ("Laura's phone" answered with both Lauras' phones).
  */
 internal object UnsettledEnd {
-    /** What the model is told when the turn ends without asking what the frame left open, else null. */
-    fun heldOf(state: TurnState): String? {
+    /** The hold of a turn that ends without asking what the frame left open, else null. */
+    fun heldOf(state: TurnState): Hold? {
         val frame = state.frame?.takeIf { it.isOpen } ?: return null
         // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
         // a phone property asks about none of her entries; nor does a new note or chart where the work is writing one,
@@ -21,8 +21,11 @@ internal object UnsettledEnd {
 
         val what = if (frame.openNotes.isNotEmpty()) "notes" else "entries"
 
-        return "(Not done: the task means one of ${frame.options.size} $what and does not say which: " +
-            "${frame.options.joinToString("; ")}. Ask the person with ask_user, these as the options.)"
+        return Hold(
+            "(Not done: the task means one of ${frame.options.size} $what and does not say which: " +
+                "${frame.options.joinToString("; ")}. Ask the person with ask_user, these as the options.)",
+            mustAsk = true
+        )
     }
 
     // Whether the proposal holds changes, every one of them to a note as a whole or a new file.
@@ -31,9 +34,4 @@ internal object UnsettledEnd {
         val newFiles = if (state.kind == WorkKind.WRITE) ActionKind.ONE_NEW_FILE else emptySet()
         return changes.isNotEmpty() && changes.all { it.kind.isOnNote || it.kind in newFiles }
     }
-
-    /** Whether the next call may only be ask_user: the turn was held back for a question it must ask. */
-    fun mustAsk(state: TurnState): Boolean = MUST_ASK in state.told
-
-    const val MUST_ASK = "must ask"
 }

@@ -80,20 +80,20 @@ class SettledTurnTest {
             calls = listOf(
                 """{"tool":"read","note":"People/Tomás Herrera"}""",
                 """{"tool":"answer","text":"8890-3317"}""",
-                """{"tool":"read","note":"People/Tomás Vargas"}""",
                 """{"tool":"answer","text":"8712-6650"}""",
                 """{"tool":"answer","text":"8712-6650"}"""
             )
         )
 
         assertEquals(
-            listOf(true, true),
+            listOf(true, true, true),
             listOf(
                 "The task means People/Tomás Vargas. Work on it" in prompts
                     .first()
                     .first()
                     .text,
-                "you have not read it. Read it and answer from it." in prompts[2].last().text
+                "phone: 8712-6650" in prompts[2].last().text,
+                "you had not read it. It is read above: answer from it." in prompts[2].last().text
             )
         )
     }
@@ -183,8 +183,40 @@ class SettledTurnTest {
         )
 
         assertEquals(
+            listOf(true, true),
+            listOf(
+                "68,000 USD in all." in prompts[2].last().text,
+                "you had not read Work/Budget 2026" in prompts[2].last().text
+            )
+        )
+    }
+
+    // The path of a note at the root is its bare name: the loop's own read was answered "2 notes are named", and the
+    // model was then told the note was read above.
+    @Test
+    fun `an unread note at the root is read by the loop, though others share its name`() = runTest {
+        val budgets = listOf("Budget 2026.md", "Work/Budget 2026.md").map { entry(it) }
+        store.texts[budgets[0].file.path] = "# Budget 2026\n\n9,600 USD in all."
+        store.texts[budgets[1].file.path] = "# Budget 2026\n\n68,000 USD in all."
+
+        val prompts = promptsOf(
+            "which of my two budgets is larger, and by how much?",
+            budgets,
+            frame = TaskFrame(
+                budgets.map { FrameTarget(it.file.path) },
+                FrameCount.SEVERAL,
+                budgets.map { it.file.path }
+            ),
+            calls = listOf(
+                """{"tool":"read","note":"Work/Budget 2026"}""",
+                """{"tool":"answer","text":"There is no second budget."}""",
+                """{"tool":"answer","text":"The work one is larger."}"""
+            )
+        )
+
+        assertEquals(
             true,
-            "you have not read Work/Budget 2026" in prompts[2].last().text
+            "9,600 USD in all." in prompts[2].last().text
         )
     }
 

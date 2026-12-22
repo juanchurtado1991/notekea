@@ -9,8 +9,8 @@ import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.Found
-import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.figures.FigureValues
 
@@ -19,7 +19,7 @@ import app.notekea.core.domain.figures.FigureValues
  * write, a sum the model did itself or made up: held back once, to work it out or leave it.
  */
 internal object AnswerFigures {
-    fun heldOf(call: ToolCall, state: TurnState): String? {
+    fun heldOf(call: ToolCall, state: TurnState): Hold? {
         // A total row must match what its columns sum: never 2950 and 360 under columns that sum 7050 and 760.
         val (what, text) = when (call.name) {
             AnswerTool.NAME -> {
@@ -50,8 +50,8 @@ internal object AnswerFigures {
         val isTwice = isWritten || worked.isNotEmpty()
 
         val isHeld = unbacked.isNotEmpty() && (
-            state.told.add("$TOLD ${call.name}") ||
-                (isTwice && state.told.add("$TOLD ${call.name} again"))
+            state.told.add(Told.FIGURES, call.name) ||
+                (isTwice && state.told.add(Told.FIGURES_AGAIN, call.name))
         )
 
         if (!isHeld) return null
@@ -61,9 +61,8 @@ internal object AnswerFigures {
             .of(
                 text = text,
                 note = call.text(ActionField.NOTE.written),
-                found = Found.textsOf(state.found)
+                found = state.found
             ).takeIf { isWritten }
-            ?.also { state.found += Found(it, FoundOrigin.WORKED) }
 
         val given = sums?.let { " The app worked out the $it." }.orEmpty()
 
@@ -72,8 +71,10 @@ internal object AnswerFigures {
             ?.joinToString(separator = "; ", prefix = " The tools gave: ", postfix = ".")
             .orEmpty()
 
-        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given$told " +
-            "${putRightOf(state)})"
+        return Hold(
+            "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given$told ${putRightOf(state)})",
+            worked = sums
+        )
     }
 
     // Only with the tools the next call may be: organizing and the web have none that works a figure out.
@@ -106,7 +107,7 @@ internal object AnswerFigures {
         // A whole expression worked out says it alone: a tally that added what was spent to what was planned went
         // into the answer beside it.
         return worked
-            .filter { it.startsWith(CALCULATED) }
+            .filter { it in workedOutOf(state, CalculateTool.NAME) }
             .ifEmpty { worked }
             .joinToString("; ")
     }
@@ -114,13 +115,14 @@ internal object AnswerFigures {
     /** Whether a tool worked a figure out this turn. */
     fun isWorked(state: TurnState): Boolean = workedOutOf(state).isNotEmpty()
 
-    // The figures of [text] that nothing found, nor the task, the memory or today, writes.
+    // The figures of [text] that nothing found, nor the task, the memory or today, writes. The loop's own lines back
+    // none: a hold saying "the text added says 2950, 360" would back the same wrong total called again.
     private fun unbackedOf(text: String, state: TurnState): List<String> {
         // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
         val said = state.memory.map { it.text } + state.context.today
-        val results = resultsOf(state)
+        val results = state.found.filter { it.isResult }
 
-        val backed = (results + state.task + said).flatMap { FigureValues.allIn(it) } +
+        val backed = (Found.textsOf(results) + state.task + said).flatMap { FigureValues.allIn(it) } +
             results.flatMap { LineFigures.workedOut(it) }
 
         // What was worked out may be said rounded, and a share as a percentage: 0.6667 as "67 %".
@@ -141,30 +143,18 @@ internal object AnswerFigures {
             }.distinct()
     }
 
-    // The loop's own notes, in brackets, back none: a hold saying "the text added says 2950, 360" would back the same
-    // wrong total called again.
-    private fun resultsOf(state: TurnState): List<String> = state
+    // What the tools worked out this turn, a line each: "(4500 + 300) - 120 = 4680"; of [tool] alone when one is given.
+    private fun workedOutOf(state: TurnState, tool: String? = null): List<String> = state
         .found
-        .filterNot { it.isBracketed }
-        .map { it.text }
-
-    // What calculate and tally worked out this turn, a line each: "(4500 + 300) - 120 = 4680".
-    private fun workedOutOf(state: TurnState): List<String> = resultsOf(state = state)
-        .map { it.lineSequence().first() }
-        .filter { line ->
-            val isSum = WORKED.containsMatchIn(line)
-            isSum && FigureValues.allIn(line).isNotEmpty()
-        }.distinct()
+        .filter { tool == null || it.isOf(tool) }
+        .mapNotNull { it.result.worked }
+        .distinct()
         .takeLast(MOST_WORKED)
 
-    // "tally: not worked out, …" gave no figure.
-    private const val CALCULATED = "calculate: "
-    private val WORKED = Regex("^($CALCULATED.* = |tally \\p{L}+ of )")
     private const val MOST_WORKED = 4
     private const val MIN_DIGITS = 2
     private const val PERCENT = 100
 
     // A share worth saying as a percentage: ten times the whole.
     private const val MOST_SHARE = 1000.0
-    private const val TOLD = "answer figures"
 }

@@ -25,13 +25,11 @@ internal object FrameChoice {
         return "(Not added: the task means ${meant.bare()}. Use that note, unless the task itself says another.)"
     }
 
-    /** An answer with the note the task means unread and another read. */
-    fun unreadOf(state: TurnState): String? {
+    /** The note the task means, when it is unread and another was read. */
+    fun unreadOf(state: TurnState): RelativePath? {
         val (frame, meant) = settledOf(state) ?: return null
         val read = state.turn.reads.read
-        val isAnother = meant !in read && frame.others.any { it in read }
-        if (!isAnother) return null
-        return "(Not done: the task means ${meant.bare()}, and you have not read it. Read it and answer from it.)"
+        return meant.takeIf { it !in read && frame.others.any { other -> other in read } }
     }
 
     /**

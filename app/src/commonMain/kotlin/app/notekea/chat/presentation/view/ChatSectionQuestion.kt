@@ -41,9 +41,6 @@ private const val DEEPER = 2
 private const val SECONDS_A_PAGE = 3
 private const val MINUTE = 60
 
-// Past these the model's summary of each page is left out (the clips adapter's own limit).
-private const val SUMMARIZED_PAGES = 40
-
 /**
  * "I found 23 links on this page": a row per way to go on, with what it clips and how much (the page, its links, a
  * level deeper, the whole documentation); a counted deep choice is asked to confirm. [onChoose] says which.
@@ -148,7 +145,7 @@ private fun Counted(
         NotekeaMutedText(replyString(Res.string.chat_section_left_out, section.more))
     }
 
-    if (section.count > SUMMARIZED_PAGES) {
+    if (section.count > SectionAsked.MOST_SUMMARIZED) {
         NotekeaMutedText(replyString(Res.string.chat_section_no_summaries))
     }
 

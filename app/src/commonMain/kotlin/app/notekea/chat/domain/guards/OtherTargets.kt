@@ -14,7 +14,9 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.change.ChangeChecks
 import app.notekea.chat.domain.tools.change.ProposeTool
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
@@ -32,13 +34,13 @@ internal class OtherTargets(
 ) {
     private val asking = FrameQuestions(llmEngine, modelJson)
 
-    /** What the model is told when [call] proposes a change the request could mean of several, else null. */
-    suspend fun heldOf(call: ToolCall, state: TurnState): String? {
+    /** The hold of a [call] that proposes a change the request could mean of several, else null. */
+    suspend fun heldOf(call: ToolCall, state: TurnState): Hold? {
         val frame = state.frame?.takeIf {
             it.count == FrameCount.ONE && !it.isOpen
         } ?: return null
 
-        val isLooked = call.name != ProposeTool.NAME || OPEN in state.told
+        val isLooked = call.name != ProposeTool.NAME || state.told.has(Told.OTHER_TARGETS)
         if (isLooked) return null
 
         val target = targetOf(state) ?: return null
@@ -86,19 +88,23 @@ internal class OtherTargets(
         }
     }
 
-    private fun openOf(options: List<String>, state: TurnState): String {
-        state.told += OPEN
-        state.told += UnsettledEnd.MUST_ASK
+    private fun openOf(options: List<String>, state: TurnState): Hold {
+        state.told.add(Told.OTHER_TARGETS)
 
-        return "(Not proposed: the request could be about any of ${options.size}, and does not say which: " +
-            "${options.joinToString("; ")}. Ask the person with ask_user, these as the options.)"
+        return Hold(
+            "(Not proposed: the request could be about any of ${options.size}, and does not say which: " +
+                "${options.joinToString("; ")}. Ask the person with ask_user, these as the options.)",
+            mustAsk = true
+        )
     }
 
-    private fun unnamedOf(line: String, state: TurnState): String {
-        state.told += OPEN
+    private fun unnamedOf(line: String, state: TurnState): Hold {
+        state.told.add(Told.OTHER_TARGETS)
 
-        return "(Not proposed: \"$line\" is not what the request names. Ask the person which one they mean " +
-            "with ask_user.)"
+        return Hold(
+            "(Not proposed: \"$line\" is not what the request names. Ask the person which one they mean with " +
+                "ask_user.)"
+        )
     }
 
     // Whether [task] writes the whole name of [target], two words or more, as no other of [alike] has them all: "my
@@ -125,9 +131,8 @@ internal class OtherTargets(
         if (changes.any { it.kind !in CHANGING }) return null
 
         return changes
-            .flatMap {
-                it.notes + listOfNotNull(it[ActionField.NOTE])
-            }.map { state.turn.noteNamed(it) }
+            .flatMap { ChangeChecks.namedOf(it) }
+            .map { state.turn.noteNamed(it) }
             .distinct()
             .singleOrNull()
     }
@@ -286,7 +291,6 @@ internal class OtherTargets(
     private fun wordsOf(path: RelativePath): Set<String> = FrameWords.of(path.nameWithoutExtension)
 
     private companion object {
-        const val OPEN = "other targets"
         const val MOST_NOTES = 6
         const val SHOWN = 8
         const val MOST_SHOWN = 4

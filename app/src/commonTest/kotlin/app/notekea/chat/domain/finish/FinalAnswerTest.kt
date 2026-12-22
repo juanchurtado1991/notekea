@@ -1,15 +1,19 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.context.ContextBudget
+import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.foundOf
+import app.notekea.chat.domain.turn.foundRead
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What the answer is written from: entries that begin with "(", what the budget kept aside and a result shown again are
- * not dropped.
+ * What the answer is written from: what a tool gave, what the budget kept aside and a result shown again, never the
+ * loop's own lines.
  */
 class FinalAnswerTest {
     private val engine = FakeLlmEngine()
@@ -24,10 +28,14 @@ class FinalAnswerTest {
             val again = AgentFinalAnswer.SHOWN_AGAIN + "read Lease:\nThe rent is 950 euros."
             val above = "(read Lease again: its result is above.)"
 
-            val answers = listOf(kept, again, above).map {
+            val answers = listOf(
+                kept to FoundOrigin.KEPT_ASIDE,
+                again to FoundOrigin.SHOWN_AGAIN,
+                above to FoundOrigin.MADE_AGAIN
+            ).map { (text, origin) ->
                 finalAnswer.written(
                     "how much is the rent?",
-                    foundOf(it),
+                    foundOf(text, origin = origin),
                     SUMMARY,
                     emptyList(),
                     {}
@@ -39,6 +47,24 @@ class FinalAnswerTest {
                 answers.map { it.text }
             )
         }
+
+    // A note that writes "nothing found" was taken for a search that found nothing: the answer was thrown away.
+    @Test
+    fun `only a result its tool says is empty is nothing found, whatever a note writes`() = runTest {
+        engine.reply = { "The dig: nothing found in trench 2." }
+
+        val note = foundRead("Dig", "Trench 2: nothing found.")
+        val search = Found(ToolResult("search \"dig\": no luck.", true), FoundOrigin.RESULT)
+
+        val held = listOf(note, search).map { found ->
+            finalAnswer.written("what did the dig find?", listOf(found), SUMMARY, emptyList(), {}).held
+        }
+
+        assertEquals(
+            listOf(null, Held.NOTHING),
+            held
+        )
+    }
 
     // The first batch's web 3 (2026-12-15): a recipe with its page linked in every line was cut in its third step.
     @Test
@@ -163,9 +189,12 @@ class FinalAnswerTest {
             val answers = listOf(backed, invented).map { summary ->
                 finalAnswer.written(
                     "october's meetings, quick summary",
-                    foundOf(
-                        "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
-                        "search \"october\":\n- Vendor call: Quartz."
+                    listOf(
+                        foundRead("2026-10-21 Kickoff", "The launch."),
+                        Found(
+                            ToolResult("search \"october\":\n- Vendor call: Quartz.", notes = listOf("Vendor call")),
+                            FoundOrigin.RESULT
+                        )
                     ),
                     summary,
                     emptyList(),
@@ -193,9 +222,9 @@ class FinalAnswerTest {
 
         val answer = finalAnswer.written(
             "october's meetings, quick summary",
-            foundOf(
-                "read \"Kickoff\" (2 words):\nThe launch.",
-                "read \"Vendor call\" (1 word):\nQuartz."
+            listOf(
+                foundRead("Kickoff", "The launch."),
+                foundRead("Vendor call", "Quartz.")
             ),
             "In Vendor call, quartz.",
             emptyList(),
@@ -225,9 +254,9 @@ class FinalAnswerTest {
             val answers = listOf(true, false).map { isOfEach ->
                 finalAnswer.written(
                     "october's meetings, quick summary",
-                    foundOf(
-                        "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
-                        "read \"Vendor call\" (2 words):\nQuartz."
+                    listOf(
+                        foundRead("2026-10-21 Kickoff", "The launch."),
+                        foundRead("Vendor call", "Quartz.")
                     ),
                     "In Kickoff, the launch. In Vendor call, quartz counters.",
                     emptyList(),

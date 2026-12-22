@@ -1,29 +1,24 @@
 package app.notekea.chat.domain.loop
 
-import app.notekea.chat.domain.guards.ChatRules
-import app.notekea.chat.domain.guards.Move
-import app.notekea.chat.domain.guards.UnsettledEnd
+import app.notekea.chat.domain.guards.WebChecks
 import app.notekea.chat.domain.loop.web.KeptPage
-import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.RecallTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
 /** The tools the model may call next: what the turn has come to leaves some out, or only one. */
 internal object OfferedTools {
-    /** What a call made again is told: the last one made so is not offered next. */
-    const val AGAIN = "again: its result is above."
-
     // The turn's first call: nothing made or found yet.
     private fun isFirst(state: TurnState): Boolean = state.made.isEmpty() && state.found.isEmpty()
 
     // The first call of a turn routed to the web's work, with no page it may read.
     private fun isSearchFirst(state: TurnState): Boolean {
-        val isPageless = UnreadPage.pagesOf(state).isEmpty()
+        val isPageless = WebChecks.pagesOf(state).isEmpty()
 
         return state.kind == WorkKind.WEB &&
             isFirst(state) &&
@@ -39,7 +34,7 @@ internal object OfferedTools {
         val asking = state
             .tools
             .only(name = AskUserTool.NAME)
-            .takeIf { UnsettledEnd.mustAsk(state) }
+            .takeIf { state.mustAsk }
 
         if (asking != null) return asking
 
@@ -64,15 +59,11 @@ internal object OfferedTools {
 
         // A call just made again is not offered for the next one: the model takes another way.
         val again = state
-            .repeated
+            .found
             .lastOrNull()
-            ?.substringBefore(':')
-            ?.takeIf {
-                state.found
-                    .lastOrNull()
-                    ?.text
-                    ?.contains(other = AGAIN) == true
-            }
+            ?.takeIf { it.origin == FoundOrigin.MADE_AGAIN }
+            ?.call
+            ?.name
 
         // Recall is offered once something is no longer shown: before, there is nothing to ask back.
         val looking = if (state.hidden.isEmpty()) state.tools.without(RecallTool.NAME) else state.tools
@@ -83,13 +74,10 @@ internal object OfferedTools {
             else -> looking
         }
 
-        // Of a question nothing left open, or of pages read, nothing is asked back: ask_user is not offered again.
-        val unasked = listOf(AskUserTool.NAME).filter {
-            Move.ASK !in state.asked && ChatRules.NO_ASKING.any { name -> name in state.told }
-        }
+        val closed = (state.closed - state.asked).mapNotNull { it.tool }
 
         val withheld = offered
-            .without(names = listOfNotNull(again) + state.withheld + unasked)
+            .without(names = listOfNotNull(again) + state.withheld + closed)
             .takeIf { it.tools.isNotEmpty() }
 
         return withheld ?: offered
