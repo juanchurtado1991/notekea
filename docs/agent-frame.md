@@ -65,7 +65,7 @@ gone since but `SharedNames`.
    |---|---|
    | Open: one meant, several fit | An end that does not ask is held, and the next call may only ask, with the frame's options (`UnsettledEnd`) |
    | Settled: one meant, one fits | A question is held once (`NeedlessEnd`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`); never when the note meant is the model's own pick, which neither the words, the memory nor its marks settled (`TaskFrame.isGuessed`), which the prompt still names. A second new note under another title is held once, the first named (`NewNoteCheck`) |
-   | Several | An answer with one of them unread is held, and the loop reads them (`MustRead.severalOf`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
+   | Several | An answer with one of them unread is held, told which (`MustRead.severalOf`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
    | Every | Never asked which |
    | None | A second new note under another title is held once, the first named (`NewNoteCheck`), as for one |
    | No frame | Nothing is held back for it |
