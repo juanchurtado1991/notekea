@@ -4,12 +4,12 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.work.Told
 
 /**
  * Text appended to a note again in a turn: every line with a letter or digit already in an earlier append to that note.
  */
 internal object AppendedAgain {
-    private const val LEFT_OUT = "lines left out"
     private val WORDED = Regex("[\\p{L}\\p{N}]")
 
     /**
@@ -39,7 +39,7 @@ internal object AppendedAgain {
             ?.takeIf { it.containsAll(lines) }
             .orEmpty() - lines
 
-        val isShorter = left.isNotEmpty() && context.work.warn("$LEFT_OUT $note")
+        val isShorter = left.isNotEmpty() && context.work.told.add(Told.LINES_LEFT_OUT, note.orEmpty())
 
         if (isShorter) {
             return "$tool: not added yet, its text is in the proposal already, with more that it leaves out: " +

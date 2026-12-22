@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -142,7 +143,7 @@ class ChangeLineTool(
     ): ToolResult? {
         val isPiece = new != null && LineEdit.inPlaceOf(part = part, old = line, new = new) == null
 
-        val isTold = isPiece && context.work.warn("$name piece")
+        val isTold = isPiece && context.work.told.add(Told.LINE_PIECE, name)
         if (!isTold) return null
 
         return ToolResult(
@@ -162,7 +163,7 @@ class ChangeLineTool(
         val texts = alike.map { it.trim() }.distinct()
 
         if (texts.size > 1) {
-            return ToolResult("$name: not added. ${severalOf(path, texts, wanted)}")
+            return ToolResult("$name: not added. ${severalOf(path, texts, wanted)}", isAsking = true)
         }
 
         val found = texts.singleOrNull() ?: return ToolResult(
@@ -215,13 +216,11 @@ class ChangeLineTool(
     private fun unfound(path: RelativePath, lines: List<String>, wanted: String): ToolResult {
         val match = LineMatch.of(lines, wanted)
 
-        val said = if (match is LineMatch.Several) {
-            severalOf(path, match.lines, wanted)
+        return if (match is LineMatch.Several) {
+            ToolResult("$name: not added. ${severalOf(path, match.lines, wanted)}", isAsking = true)
         } else {
-            noneOf(path, lines, wanted)
+            ToolResult("$name: not added. ${noneOf(path, lines, wanted)}")
         }
-
-        return ToolResult("$name: not added. $said")
     }
 
     private fun severalOf(path: RelativePath, lines: List<String>, wanted: String): String =

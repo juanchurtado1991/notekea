@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.Writes
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.ChartFile
@@ -89,28 +90,28 @@ internal object PointedNote {
         val note = step.notes.singleOrNull()
         if (note == null || PastedText.KEPT !in context.task) return null
 
-        val words = TextFolder.words(PastedText.wordsOf(context.task)).toSet()
-
-        val isNamed = TextFolder
-            .words(text = note.nameWithoutExtension, minLength = NAME_LETTERS)
-            .any {
-                it in words
-            }
+        val isSaid = isNamed(note.nameWithoutExtension, PastedText.wordsOf(context.task))
 
         // Where the request says it goes, read in any language; unread, it may say one, and is told once.
         val place = context.reading?.place.orEmpty()
         val isThere = place.isNotEmpty() && context.reading?.writes == Writes.IN_A_NOTE
 
         return when {
-            isNamed || isThere -> null
+            isSaid || isThere -> {
+                null
+            }
 
-            place.isEmpty() && context.reading != null -> KEPT_NOWHERE
-
-            context.work.warn(
+            place.isEmpty() && context.reading != null -> {
                 KEPT_NOWHERE
-            ) -> "$KEPT_NOWHERE If their words do mean ${note.bare()}, call it again."
+            }
 
-            else -> null
+            context.work.told.add(Told.KEPT_NOWHERE) -> {
+                "$KEPT_NOWHERE If their words do mean ${note.bare()}, call it again."
+            }
+
+            else -> {
+                null
+            }
         }
     }
 
@@ -121,23 +122,19 @@ internal object PointedNote {
 
         return note == context.openNote ||
             isNamed(note.nameWithoutExtension, task) ||
-            note.bare() in context.lastNotes ||
-            note.nameWithoutExtension in context.lastNotes
+            isLast(note, context)
     }
+
+    /** Whether the last answer wrote, changed or cited [note]. */
+    fun isLast(note: RelativePath, context: ToolContext): Boolean =
+        note.bare() in context.lastNotes || note.nameWithoutExtension in context.lastNotes
 
     // A name is said by whole words: all of them in a row, or one long enough to name something on its own. A short
     // word of a name ("to" of "To Do", "my" of "My Ideas") is in almost any task, and a word cut inside another
     // ("home" in "homework") is no word of it.
     private fun isNamed(name: String, text: String): Boolean {
-        val said = TextFolder.words(text)
-        val named = TextFolder.words(name)
-        if (named.isEmpty()) return false
-
-        val isWhole = said
-            .windowed(size = named.size)
-            .any { it == named }
-
-        return isWhole || named.any { it.length >= NAME_LETTERS && it in said }
+        val said = TextFolder.words(text).toSet()
+        return WordRun.isIn(name, text) || TextFolder.words(name, NAME_LETTERS).any { it in said }
     }
 
     // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its

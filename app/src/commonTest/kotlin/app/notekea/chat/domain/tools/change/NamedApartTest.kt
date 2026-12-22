@@ -54,13 +54,6 @@ class NamedApartTest {
         "value" to "paid"
     ).substringBefore(".")
 
-    // The path of the note NamedApart tells apart in [task], if one.
-    private fun toldOf(task: String, notes: List<NoteEntry>): String? = NamedApart
-        .of(task, notes)
-        ?.file
-        ?.path
-        ?.value
-
     @Test
     fun `a note the task tells apart by its folder or its title is changed, and one it does not is asked about`() =
         runTest {
@@ -94,17 +87,17 @@ class NamedApartTest {
         }
 
     @Test
-    fun `a short word of a title tells no note apart, only one of a folder`() {
+    fun `a short word of a title tells no note apart, only one of a folder`() = runTest {
         val notes = listOf(
-            titled("Old/Plan.md", "Plan and the rest"),
-            titled("New/Plan.md", "Plan")
+            titled("new/Plan.md", "Plan"),
+            titled("Old/Plan.md", "Plan and the rest")
         )
 
         assertEquals(
-            listOf("New/Plan.md", null),
+            listOf("set_property: added", "set_property: not added yet"),
             listOf(
-                toldOf("add a line to the new plan", notes),
-                toldOf("add this and that to the plan", notes)
+                said("set the status of the new plan to paid", "new/Plan", notes),
+                said("set the status and the date of the plan to paid", "Old/Plan", notes)
             )
         )
     }

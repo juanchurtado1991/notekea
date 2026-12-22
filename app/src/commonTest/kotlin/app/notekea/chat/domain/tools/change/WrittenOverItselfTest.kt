@@ -110,4 +110,32 @@ class WrittenOverItselfTest {
             "call append with it and the words as they will read there" in reply.forModel
         )
     }
+
+    // Added the second time, the card failed at Do it, as a new note cannot take the place of one there.
+    @Test
+    fun `a note where its own source is stays refused when written again, its source named with its folder or not`() =
+        runTest {
+            val said = listOf("Recipes/Café con leche", "Café con leche").map { source ->
+                val context = ToolContext(
+                    VAULT,
+                    listOf(entry("Recipes/Café con leche.md")),
+                    "make the café con leche note a proper recipe",
+                    null
+                )
+
+                val call = ToolCall(
+                    ChangeTools.writeNote.name,
+                    mapOf("title" to "Café con leche", "notes" to source, "text" to "a proper recipe")
+                )
+
+                List(2) {
+                    ChangeTools.writeNote
+                        .run(call, context)
+                        .forModel
+                        .substringBefore(".")
+                }.last()
+            }
+
+            assertEquals(listOf("write_note: not added", "write_note: not added"), said)
+        }
 }

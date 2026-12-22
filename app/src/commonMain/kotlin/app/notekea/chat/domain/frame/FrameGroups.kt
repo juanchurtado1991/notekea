@@ -175,10 +175,7 @@ internal object FrameGroups {
         val folder = one.path.parent?.takeUnless { it.isRoot }
         val isBeside = folder != null && folder == other.path.parent
 
-        return isBeside || one.path.nameWithoutExtension.equals(
-            other.path.nameWithoutExtension,
-            true
-        )
+        return isBeside || FrameWords.isNamesake(one.path, other.path)
     }
 
     // The [words] a name of [candidates] writes.
@@ -204,12 +201,14 @@ internal object FrameGroups {
         return FrameWords.of(text = name) + FrameWords.initialsOf(name)
     }
 
-    // The words and numbers of a note's path: its name and its folders, which tell Home/Budget from Work/Budget.
+    // The words and numbers of a note's path: its name and its folders, which tell Home/Budget from Work/Budget, those
+    // of three letters too, as the app makes folders in lowercase: "lab". In a title such a word is "and" or "the".
     private fun titleOf(candidate: FrameCandidates.Candidate): Set<String> {
         val title = candidate.path.bare()
 
         return FrameWords.of(text = title) +
             FrameWords.numbersOf(title) +
+            FrameWords.shortOf(candidate.path.folder.value) +
             FrameWords.of(candidate.title)
     }
 

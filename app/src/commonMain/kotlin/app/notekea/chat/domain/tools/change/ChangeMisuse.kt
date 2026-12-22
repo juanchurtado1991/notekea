@@ -74,15 +74,8 @@ internal object ChangeMisuse {
         val named = TextFolder.words(title.orEmpty())
 
         // The title's words, whole and in their order, taken out once: "Art" is not the "art" of "Start".
-        val at = written
-            .windowed(size = named.size.coerceAtLeast(1))
-            .indexOf(named)
-
-        val said = if (named.isEmpty() || at < 0) {
-            written
-        } else {
-            written.take(n = at) + written.drop(at + named.size)
-        }
+        val at = WordRun.startOf(named, written)
+        val said = if (at == null) written else written.take(at) + written.drop(at + named.size)
 
         val words = TextFolder.words(value)
         return words.isNotEmpty() && said.containsAll(words)

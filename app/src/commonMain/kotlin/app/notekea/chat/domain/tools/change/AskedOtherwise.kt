@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.model.ChangeQuestions
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.AskedChange.ADD_TASK
 import app.notekea.chat.domain.understand.AskedChange.ADD_TEXT
@@ -84,7 +85,7 @@ internal object AskedOtherwise {
         }
 
         return of(kind, asked)?.takeIf {
-            kind == ActionKind.ADD_TASK || context.work.warn("${kind.written} otherwise")
+            kind == ActionKind.ADD_TASK || context.work.told.add(Told.ASKED_OTHERWISE, kind.written)
         }
     }
 
