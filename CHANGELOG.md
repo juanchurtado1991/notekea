@@ -109,6 +109,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note whose text was once kept aside, as no disk took it, no longer opens with that old text after a crash when it
+  was saved since; a link updated in it meanwhile no longer answers the question it asks.
+- "Search the web" after a question about a file dropped on the chat searches for the question alone: the file's text
+  stays on the computer.
+- A page that says when it was published, as a news story does, no longer offers the pages beside it as its section; a
+  section already clipped goes on getting its new pages.
+- "How much did I spend in total in Kyoto?" is told Kyoto's sum, not only that of the lines that write "total".
+- A chart the disk refuses goes on saying so when another chart is saved.
+- On macOS, About and Keyboard Shortcuts chosen again from the menu bar, with Settings open at another section, show.
 - The chat's button to search the web searches in every language of the app, not only by its English or Spanish label.
 - A model whose file the system does not let go (in use, on Windows) no longer closes the app when its download is
   cancelled, and deleting it says the change failed.

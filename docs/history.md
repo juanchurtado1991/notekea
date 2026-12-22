@@ -275,6 +275,15 @@ The review of the chat before measuring found three rules of this very round tha
 the subtotal of a count, the notes found by their properties, and too many notes read at once. They went back. The
 measurement found two more, the accents of a long note's words and a notice that led to an unasked change.
 
+A last review, with the pull request open, read the whole diff in five parts and found no blocker. Fixed from it, each
+with a test that fails without the fix: a draft that outlived its saves (`EditorSaving` now tells `EditorViewModel`
+after every save, load and answer, and one with nothing unsaved is forgotten there), a late rewrite that answered a
+draft's question, a flush that failed and closed as if all was kept, the web's search carrying the dropped file's text
+(`TurnTask.searched`), sections already clipped that would have stopped getting new pages (`FindSectionUseCase`'s
+`isClipped`), the subtotal of a count stopping at the first word of the task that splits the lines, a chart's failure
+hidden by another's save, and About asked for twice on macOS (`WindowDialogs.asked`). The setting a reply of Ask about
+Settings names is shown again: this round had dropped it by mistake.
+
 ### Answer quality
 
 `docs/history.md`, "Answer quality". What the chat's answers measured on the answer evaluation set (3.4), item by item

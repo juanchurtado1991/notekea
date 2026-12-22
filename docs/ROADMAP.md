@@ -218,7 +218,9 @@ Built in #142:
   had a Spanish twin under an `_es` key and the code asked "is it Spanish?". A new language is a `values-<tag>` folder.
 - **One rule for each thing the app decides (2026-12-22, `refactor/redundancy`):** what the chat must read before it
   answers, whether a new note repeats another, which sites are trusted and what is private are decided once, the last
-  two asked of the model instead of a list of words. Text no disk takes is kept aside and asked about before closing.
+  two asked of the model instead of a list of words. Text no disk takes is kept aside and asked about before closing, and
+  forgotten once saved. The web's search never carries a file dropped on the chat, and a page that states its
+  publication date has no section but the pages under it, unless it was clipped as one before.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
