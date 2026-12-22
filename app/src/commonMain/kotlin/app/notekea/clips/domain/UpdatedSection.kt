@@ -89,13 +89,17 @@ internal class UpdatedSection(
         if (isSame) return false
 
         val updated = WebSourceNote.updated(latest, article, today)
-        return rewrite(note.path, updated).takeIf { it }
+        return rewrite(note.path, latest, updated).takeIf { it }
     }
 
     // Written and told as one, even when the update is stopped meanwhile: an editor that has the note open with unsaved
     // edits would take it for another app's change.
-    private suspend fun rewrite(path: RelativePath, text: String): Boolean = withContext(NonCancellable) {
-        val isWritten = notes.write(vaultPath, path, text)
+    private suspend fun rewrite(
+        path: RelativePath,
+        latest: String,
+        text: String
+    ): Boolean = withContext(NonCancellable) {
+        val isWritten = notes.replace(vaultPath, path, latest, text)
         if (isWritten) onRewritten(path)
         isWritten
     }
@@ -169,7 +173,7 @@ internal class UpdatedSection(
         val latest = notes.read(vaultPath, index.path)
 
         if (latest != null && links.isNotEmpty()) {
-            rewrite(index.path, WebSourceNote.withPages(latest, links))
+            rewrite(index.path, latest, WebSourceNote.withPages(latest, links))
         }
 
         return written.map { it.first }
