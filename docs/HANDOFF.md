@@ -138,6 +138,13 @@ measured against main with the 12B before the merge. A turn's task is typed (`Tu
 answer kept, the pages ticked, what was said after and the choice a button took) and written for the model only by
 `TurnTask.text`, the same words as before; the web's offer is a choice, no longer known by its label. A refused change
 says itself whether it asks the person and what it takes out of the proposal (`Refusal`).
+A third review looked for bugs, leaks, patches and shorter code; what it found is fixed here, each with its test:
+unsaved text kept aside (`UnsavedDraftStore`, `WindowCloseGuard.mayClose`), one `NoteTextCache` per open vault, one
+file watcher per vault (`SharedFileWatcher`), pictures read while shown (`VaultPictures`, `ShownFiles`), one save for
+charts, undo that says what it left. What must be read before an answer is one rule, and the loop reads it itself
+(`MustRead`). **Left:** a failed Remember, Forget or Trust is only logged (showing it needs a design); a draft kept
+aside is found by the note's path, so renaming the note outside Notekea leaves it behind; a chart's embed is read again
+when scrolled back.
 
 **2026-12-21, `fix/code-review-1211-redo` (the review of 2026-12-11, replayed on main):** PR #252 never merged; its
 seven area commits were replayed on main one by one, each fix kept only when its defect still existed (its test fails
@@ -150,7 +157,7 @@ below. `check koverVerify` passed on the last commit.
 **2026-12-21, `fix/main-review-1220-final` (the whole-branch audit of the review of 2026-12-20):** A6 done (the
 property write and `AddTagUseCase` in `core.notes.domain.frontmatter`), A10 done (`query/presentation` split into
 `model/`, `viewmodel/`, `view/` and `kanban/`, the rules' decisions in `query.domain.QueryRuleDrafts`,
-`TreeFilePreviews` and `WindowLoading` in the shell that uses them), B7's test now fails when either appearance
+the folder pictures, `VaultPictures` since 2026-12-22, and `WindowLoading` in the shell that uses them), B7's test now fails when either appearance
 setting's default reader loses its timeout, and a write the disk refuses is `ActionProblem.NotWritten`, no longer
 `NoteChanged` (B6). Found on the way and fixed: a tag added to a note whose tags are under `Tags` (any case) keeps the
 old ones. These two change what the app does: the chat's message on a failed save, and the tags kept.
@@ -841,18 +848,15 @@ developer (Windows), each with Notekea QA.
 Found by the reviews summed up in `docs/history.md` and still in the code (checked on 2026-12-21). Each is small; take
 one with a test that fails without its fix.
 
-- **Bugs:** `SyncEngines.engines` is a plain map read with `getOrPut` from several coroutines;
-  `LlamaLlmEngine.withModels` checks `isClosing` outside its lock; `FileChatHistoryStore` takes its lock after the
-  dispatcher hop; `TreeRenaming.withPending` keeps a stale rename (only `from` is checked); `EmbedChunks` embeds every
+- **Bugs:** `SyncEngines.engines` is a plain map read with `getOrPut` from several coroutines; `FileChatHistoryStore`
+  takes its lock after the dispatcher hop; `TreeRenaming.withPending` keeps a stale rename (only `from` is checked); `EmbedChunks` embeds every
   chunk again after `TextTooLong`; the Auto-Test's `awaitReply` (`ChatVerbs`) returns at once when it missed the
   reply's start; `UnderHeadings` places the chat's addition inside a paragraph of several lines over `---` or `===`
   and inside indented code over dashes (the fix: a block-aware `UnderHeadings` on `BlockReader`, accepted by the
   differential fuzz); search does not fold ß nor decomposed accents (`TextFolder`).
-- **Design:** `NoteTextCache` is a Koin factory, not one cache; `WorkspaceViewModels` is built on every recomposition
-  of `VaultWindow`; the text cache keeps a note's old text when it is rewritten at the same size within the file
-  system's time resolution; a folder and a note of one name: count takes the folder; undo of a folder a plan made
-  needs an "is empty, hidden files too" check; with no keychain the sync token lives for the run only and nothing
-  tells the person (a new `SyncError`); the theme's undo has no "before"; a PDF open in a tab stays locked on
+- **Design:** the text cache keeps a note's old text when it is rewritten at the same size within the file
+  system's time resolution; a folder and a note of one name: count takes the folder; with no keychain the sync token lives for the run only and nothing
+  tells the person (a new `SyncError`); a PDF open in a tab stays locked on
   Windows; a canvas loses the fields Notekea does not know when saved; a chart renamed from the tree within 600 ms of
   an edit is not heard by the charts view; the editor on a 3,000-line list with no blank line costs about 10^8 steps
   a key (cap the live preview's window in `NoteBlocks`).
