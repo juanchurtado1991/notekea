@@ -1,5 +1,7 @@
 package app.notekea.core.notes.domain.frontmatter
 
+import app.notekea.core.domain.time.CalendarDate
+
 /** How frontmatter values are written and read back: quoting, list items and the words YAML gives a type. */
 internal object YamlValues {
     const val COMMENT_MARK = "#"
@@ -25,7 +27,7 @@ internal object YamlValues {
 
     /** What YAML reads as a timestamp: a date, alone or with a time and a zone. */
     private val DATE_LIKE = Regex(
-        "\\d{4}-\\d{2}-\\d{2}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
+        "${CalendarDate.ISO_PATTERN}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
     )
 
     fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)

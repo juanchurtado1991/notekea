@@ -40,7 +40,6 @@ private const val PREVIEW_DISABLED = "Disabled"
 private const val PREVIEW_OPEN = "Open folder…"
 private const val PREVIEW_REMOVE = "Remove"
 private const val PREVIEW_SHORTCUT = "Ctrl+O"
-private const val DISABLED_ALPHA = 0.38f
 private const val SHORTCUT_HINT_ALPHA = 0.72f
 private val BUTTON_PADDING = PaddingValues(NotekeaDimensions.SpacingM, 0.dp)
 
@@ -163,7 +162,7 @@ private fun borderOf(
 
         style == NotekeaButtonStyle.SECONDARY -> {
             val outline = MaterialTheme.colorScheme.outline
-            val color = if (enabled) outline else outline.copy(DISABLED_ALPHA)
+            val color = if (enabled) outline else outline.copy(StateAlphas.DISABLED)
             BorderStroke(NotekeaDimensions.BorderWidth, color)
         }
 

@@ -116,11 +116,10 @@ class LlamaTextEmbedder(
 
         val vectors = ArrayList<FloatArray>(texts.size)
 
-        texts.forEachIndexed { index, text ->
+        texts.forEach { text ->
             coroutineContext.ensureActive()
             val tokens = loaded.encode(text).size
-            val tooLong = EmbeddingError.TextTooLong(index, tokens)
-            if (tokens > maxTokens) return Outcome.Failure(tooLong)
+            if (tokens > maxTokens) return Outcome.Failure(EmbeddingError.TextTooLong(tokens))
             vectors += normalized(loaded.embed(text))
         }
 

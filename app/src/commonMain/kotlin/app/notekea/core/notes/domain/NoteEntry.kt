@@ -8,8 +8,7 @@ data class NoteEntry(
 ) {
     /** The nearest first, without the vault's root. */
     val folders: List<String>
-        get() = generateSequence(file.path.parent) { it.parent }
-            .filterNot { it.isRoot }
+        get() = file.path.ancestors
             .map { it.value }
             .toList()
 

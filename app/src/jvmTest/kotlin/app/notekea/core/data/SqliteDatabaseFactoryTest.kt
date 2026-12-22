@@ -43,16 +43,7 @@ class SqliteDatabaseFactoryTest {
 
     @Test
     fun `a cache from before text tags is migrated and emptied, so every note is read again`() {
-        Files.createDirectories(appData)
-
-        DriverManager
-            .getConnection(
-                URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
-            ).use {
-                it.createStatement().use { statement ->
-                    VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
-                }
-            }
+        createVersion1()
 
         val queries = SqliteDatabaseFactory(
             appData.toString()
@@ -75,16 +66,7 @@ class SqliteDatabaseFactoryTest {
 
     @Test
     fun `an older database gains the reason a note is left out of the index`() {
-        Files.createDirectories(appData)
-
-        DriverManager
-            .getConnection(
-                URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
-            ).use {
-                it.createStatement().use { statement ->
-                    VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
-                }
-            }
+        createVersion1()
 
         val queries = SqliteDatabaseFactory(
             appData.toString()
@@ -120,6 +102,20 @@ class SqliteDatabaseFactoryTest {
             emptyList(),
             database.noteCacheQueries.selectNotes(VAULT).executeAsList()
         )
+    }
+
+    /** The database as the app's first version made it, with one note. */
+    private fun createVersion1() {
+        Files.createDirectories(appData)
+
+        DriverManager
+            .getConnection(
+                URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
+            ).use {
+                it.createStatement().use { statement ->
+                    VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
+                }
+            }
     }
 
     companion object {

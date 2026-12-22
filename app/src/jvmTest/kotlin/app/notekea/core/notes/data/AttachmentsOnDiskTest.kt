@@ -1,30 +1,18 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.data.JvmLocalTimeFormatter
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import java.nio.file.FileSystems
 import java.nio.file.Files
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.deleteRecursively
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Instant
 
 /** Attachments on real files: a temporary vault with Obsidian's settings folder, written and read by the adapters. */
-@OptIn(ExperimentalPathApi::class)
-class AttachmentsOnDiskTest {
-    private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(testDispatcher)
-    private val vault = Files.createTempDirectory(TEMP_PREFIX)
-    private val vaultPath = vault.toString()
+class AttachmentsOnDiskTest : VaultOnDiskTestBase() {
     private val store = OkioAttachmentStore(
         FileSystem.SYSTEM,
         dispatchers
@@ -33,11 +21,6 @@ class AttachmentsOnDiskTest {
         FileSystem.SYSTEM,
         dispatchers
     )
-
-    @AfterTest
-    fun deleteVault() {
-        vault.deleteRecursively()
-    }
 
     @Test
     fun `a file without read permission is unreadable, and a missing file or vault says so`() =
@@ -147,17 +130,6 @@ class AttachmentsOnDiskTest {
                 before to settings.attachmentFolderPath(vaultPath)
             )
         }
-
-    @Test
-    fun `the local time is written as Obsidian names pasted images`() {
-        assertEquals(
-            14,
-            JvmLocalTimeFormatter()
-                .compact(
-                    instant = Instant.parse("2026-10-26T14:30:05Z")
-                ).count { it.isDigit() }
-        )
-    }
 
     companion object {
         private const val APP_JSON =

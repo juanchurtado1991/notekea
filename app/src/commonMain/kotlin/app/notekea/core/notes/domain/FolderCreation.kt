@@ -7,21 +7,25 @@ import app.notekea.core.domain.Outcome
  * one is created from the top down; one made meanwhile by another app is fine.
  */
 
-/** Creates [folder] and its missing parents; a failure, or null when all exist. */
+/**
+ * Creates [folder] and its missing parents, telling [onCreated] each one it made; a failure, or null when all exist.
+ */
 suspend fun createMissingFolders(
     noteFileOperations: NoteFileOperations,
     vaultPath: String,
-    folder: RelativePath
+    folder: RelativePath,
+    onCreated: (RelativePath) -> Unit = {}
 ): Outcome.Failure<NotesError>? {
-    val missing = generateSequence(seed = folder) { it.parent }
-        .filterNot { it.isRoot }
+    val missing = (sequenceOf(folder).filterNot { it.isRoot } + folder.ancestors)
         .toList()
-        .reversed()
+        .asReversed()
         .filterNot { noteFileOperations.exists(vaultPath, it) }
 
     missing.forEach { path ->
-        val created = noteFileOperations.createFolder(vaultPath, path)
-        if (created is Outcome.Failure && created.error !is NotesError.NameTaken) return created
+        when (val created = noteFileOperations.createFolder(vaultPath, path)) {
+            is Outcome.Success -> onCreated(path)
+            is Outcome.Failure -> if (created.error !is NotesError.NameTaken) return created
+        }
     }
 
     return null

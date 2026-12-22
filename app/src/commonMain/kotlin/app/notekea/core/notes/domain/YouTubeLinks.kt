@@ -4,15 +4,18 @@ package app.notekea.core.notes.domain
  * A YouTube address in its forms (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, `live/`, also on `m.` and `music.`).
  */
 object YouTubeLinks {
+    /** A video's id as a regular expression. */
+    const val ID_PATTERN = "[A-Za-z0-9_-]{11}"
+
     private val ADDRESS = Regex(
         "^https?://(?:www\\.|m\\.|music\\.)?(youtube\\.com|youtube-nocookie\\.com|youtu\\.be)/(.*)$",
         RegexOption.IGNORE_CASE
     )
-    private val WATCH = Regex("^watch\\?(?:.*&)?v=([A-Za-z0-9_-]{11})(?:[&#].*)?$")
-    private val PATH = Regex("^(?:shorts|embed|live|v)/([A-Za-z0-9_-]{11})(?:[?&#/].*)?$")
+    private val WATCH = Regex("^watch\\?(?:.*&)?v=($ID_PATTERN)(?:[&#].*)?$")
+    private val PATH = Regex("^(?:shorts|embed|live|v)/($ID_PATTERN)(?:[?&#/].*)?$")
 
     // Only youtu.be names a video by its id alone: youtube.com/<eleven letters> is a channel or a page.
-    private val SHORT_PATH = Regex("^([A-Za-z0-9_-]{11})(?:[?&#/].*)?$")
+    private val SHORT_PATH = Regex("^($ID_PATTERN)(?:[?&#/].*)?$")
     private const val SHORT_HOST = "youtu.be"
 
     /** Null when [url] is not a YouTube video's address. */

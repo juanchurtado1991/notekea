@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import kotlinx.coroutines.test.runTest
@@ -133,8 +134,6 @@ class LinkUpdateMovesTest {
             path(to)
         )
     }
-
-    private fun path(value: String): RelativePath = RelativePath(value)
 
     private companion object {
         const val AREPAS = "Recipes/Arepas.md"

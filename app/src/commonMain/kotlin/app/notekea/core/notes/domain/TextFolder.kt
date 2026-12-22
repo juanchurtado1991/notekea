@@ -1,5 +1,7 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.StringPatterns
+
 /**
  * Lowercase and without accents (`Café` → `cafe`), character for character, so positions in the folded text match the
  * original.
@@ -29,6 +31,7 @@ object TextFolder {
 
     private val WORD = Regex("[\\p{L}\\p{N}]+")
     private val LETTERS = Regex("\\p{L}+")
+    private val MARKS = Regex("[¿?¡!.,:;\"'()]")
 
     fun fold(text: String): String = buildString(text.length) {
         text.forEach { char ->
@@ -47,4 +50,14 @@ object TextFolder {
             .map { it.value }
             .filter { it.length >= minLength }
             .toList()
+
+    /** " folded words without punctuation ", a space at each end, so a phrase found in another matches only whole. */
+    fun spaced(text: String): String = fold(text)
+        .replace(MARKS, " ")
+        .replace(StringPatterns.WHITESPACE, " ")
+        .trim()
+        .let { " $it " }
+
+    /** Lowercase letters and digits alone, accents kept: `Café, 2!` → `café2`. A key that ignores spacing. */
+    fun lettersAndDigits(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 }

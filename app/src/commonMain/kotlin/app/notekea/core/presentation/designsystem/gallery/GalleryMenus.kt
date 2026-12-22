@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
@@ -22,6 +21,7 @@ import app.notekea.core.presentation.designsystem.components.layout.NotekeaSplit
 import app.notekea.core.presentation.designsystem.components.layout.PaneSide
 import app.notekea.core.presentation.designsystem.components.markdown.NotekeaMarkdown
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -78,6 +78,14 @@ internal fun ContextMenuSection() {
     }
 
     MenuButtonSample()
+
+    NotekeaMenuBelow(sections, NotekeaDimensions.PushButtonHeight) { open ->
+        NotekeaButton(
+            MENU_AREA,
+            open,
+            style = NotekeaButtonStyle.SECONDARY
+        )
+    }
 }
 
 @Composable
@@ -135,7 +143,6 @@ internal fun ConfirmDialogSection() {
             DIALOG_MESSAGE,
             BUTTON_DELETE,
             BUTTON_CANCEL,
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
             { isOpen = false },
             { isOpen = false },
             isDestructive = true

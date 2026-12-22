@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks.Companion.BYTE_ORDER_MARK
@@ -27,6 +28,13 @@ data class NoteDocument(
         return header + breakBeforeBody() + text
     }
 
+    /** With [text] as the body's last paragraph, a blank line after what is there. */
+    fun withAppended(text: String): NoteDocument {
+        val kept = body.trimEnd()
+        val gap = if (kept.isEmpty()) StringPatterns.EMPTY else StringPatterns.BLANK_LINE
+        return copy(body = kept + gap + text + LF)
+    }
+
     private fun breakBeforeBody(): String = when {
         body.isEmpty() ||
             header.removePrefix(BYTE_ORDER_MARK).isEmpty() ||
@@ -41,8 +49,8 @@ data class NoteDocument(
 
     companion object {
         private const val CR = '\r'
-        private const val CRLF = "\r\n"
-        private const val LF = "\n"
+        private const val CRLF = StringPatterns.WINDOWS_NEW_LINE
+        private const val LF = StringPatterns.NEW_LINE
 
         /**
          * Frontmatter as Obsidian reads it: the first line is `---` and a later line is `---` (trailing spaces

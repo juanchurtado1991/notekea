@@ -97,8 +97,7 @@ class PlanLinkUpdatesUseCase(
         return NoteRewrite(
             source,
             text,
-            updated,
-            edits.size
+            updated
         )
     }
 
@@ -213,7 +212,7 @@ class PlanLinkUpdatesUseCase(
             true
         )
 
-        val kept = if (hasExtension) path else LinkResolver.withoutMarkdownExtension(path)
+        val kept = if (hasExtension) path else RelativePath.withoutMarkdownExtension(path)
 
         return if (link.kind == LinkKind.MARKDOWN_ENCODED) spacesEncoded(kept) else kept
     }
@@ -225,7 +224,7 @@ class PlanLinkUpdatesUseCase(
         after: LinkResolver
     ): String {
         val trimmed = written.trim()
-        val hasExtension = LinkResolver.withoutMarkdownExtension(target = trimmed) != trimmed
+        val hasExtension = RelativePath.withoutMarkdownExtension(trimmed) != trimmed
         val first = trimmed.substringBefore(RelativePath.SEPARATOR)
         val isRelative = first == CURRENT || first == PARENT
 
@@ -242,7 +241,7 @@ class PlanLinkUpdatesUseCase(
             }
 
             else -> {
-                LinkResolver.withoutMarkdownExtension(target.value)
+                RelativePath.withoutMarkdownExtension(target.value)
             }
         }
 
@@ -251,7 +250,7 @@ class PlanLinkUpdatesUseCase(
 
     /** `./C` or `../B/C`: a relative wiki link stays relative, from the note's new folder. */
     private fun relativeWikiTarget(folder: RelativePath, target: RelativePath): String {
-        val path = LinkResolver.withoutMarkdownExtension(
+        val path = RelativePath.withoutMarkdownExtension(
             relativeTo(folder, target)
         )
 

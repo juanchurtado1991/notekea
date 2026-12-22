@@ -9,21 +9,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaDateField
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
@@ -101,27 +98,16 @@ private fun DateEditor(
     today: CalendarDate?,
     change: (PropertyValue) -> Unit
 ) {
-    val format = remember { MomentFormat() }
-
     NotekeaDateField(
         value.date,
-        format.format(
-            LocalMoment(value.date),
-            MomentFormat.ISO_DATE
-        ),
-        { text ->
-            format
-                .parseDate(
-                    text,
-                    MomentFormat.ISO_DATE
-                )?.let { change(PropertyValue.Date(it)) }
-        },
+        value.date.iso,
+        { text -> CalendarDate.ofExactIso(text)?.let { change(PropertyValue.Date(it)) } },
         { change(PropertyValue.Date(it)) },
         stringResource(Res.string.properties_calendar),
         displayText = readableDate(value.date),
         today = today,
         isValid = {
-            format.parseDate(text = it, pattern = MomentFormat.ISO_DATE) != null
+            CalendarDate.ofExactIso(it) != null
         }
     )
 }
@@ -174,16 +160,14 @@ private fun ItemsEditor(
 
 @Composable
 private fun OtherValue(source: String) {
-    Text(
+    NotekeaMutedText(
         source
             .substringAfter(delimiter = SOURCE_KEY_SEPARATOR)
             .trim()
             .ifEmpty { stringResource(Res.string.properties_other) },
         Modifier.padding(start = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = OTHER_MAX_LINES,
-        overflow = TextOverflow.Ellipsis
+        maxLines = OTHER_MAX_LINES
     )
 }
 

@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.notes.domain.links.NoteRewrite
@@ -28,11 +29,6 @@ class LinkUpdateUseCasesTest {
             "Try [[Arepas reina]], [[Arepas reina|the arepas]], ![[Arepas reina#Dough]] " +
                 "and [[Arepas reina.md]].",
             rewrites.single().updated
-        )
-
-        assertEquals(
-            4,
-            rewrites.single().linkCount
         )
     }
 
@@ -172,8 +168,7 @@ class LinkUpdateUseCasesTest {
             NoteRewrite(
                 path(name),
                 "[[Arepas]]",
-                "[[Arepas reina]]",
-                1
+                "[[Arepas reina]]"
             )
         }
 
@@ -261,8 +256,6 @@ class LinkUpdateUseCasesTest {
             path(RENAMED)
         )
     }
-
-    private fun path(value: String): RelativePath = RelativePath(value)
 
     companion object {
         private const val AREPAS = "Recipes/Arepas.md"

@@ -8,15 +8,8 @@ import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.preferences.data.HeldSetting
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
-/** Read once, on the first [observe], and then held, so every window sees each [save] at once. */
+/** Read once, on the first [observe], and then held, so every window sees each [update] at once. */
 class SettingsAppearanceStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
@@ -25,7 +18,7 @@ class SettingsAppearanceStore(
 
     override fun observe(): Flow<Appearance> = held.observe()
 
-    override suspend fun save(appearance: Appearance) = held.save(appearance)
+    override suspend fun update(change: (Appearance) -> Appearance) = held.update(change)
 
     private fun write(appearance: Appearance) {
         settings.putString(THEME_KEY, appearance.theme.id)

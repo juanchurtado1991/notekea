@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -26,9 +27,14 @@ private const val PREVIEW_WIDTH_DP = 240
  * readers.
  */
 @Composable
-fun NotekeaProgressBar(label: String, fraction: Float?, modifier: Modifier = Modifier) {
+fun NotekeaProgressBar(
+    label: String,
+    fraction: Float?,
+    modifier: Modifier = Modifier,
+    height: Dp = HEIGHT_DP.dp
+) {
     val barModifier = modifier
-        .height(height = HEIGHT_DP.dp)
+        .height(height = height)
         .semantics { contentDescription = label }
 
     val color = MaterialTheme.colorScheme.primary

@@ -39,9 +39,13 @@ value class RelativePath(val value: String) {
     val name: String
         get() = value.substringAfterLast(SEPARATOR)
 
+    /** What follows the last dot of its name, as written (`PNG` for `Photo.PNG`); empty when there is none. */
+    val extension: String
+        get() = extensionOf(name)
+
     /** As notes are shown and linked (`Tomato plan`). */
     val nameWithoutExtension: String
-        get() = if (isMarkdown) name.dropLast(MARKDOWN_EXTENSION.length) else name
+        get() = withoutMarkdownExtension(name)
 
     /** [ROOT] for top-level entries and null for [ROOT] itself. */
     val parent: RelativePath?
@@ -60,6 +64,10 @@ value class RelativePath(val value: String) {
                 ROOT
             }
         }
+
+    /** The folders it is in, the nearest first, without [ROOT]. */
+    val ancestors: Sequence<RelativePath>
+        get() = generateSequence(parent) { it.parent }.takeWhile { !it.isRoot }
 
     /** [ROOT] for a top-level entry, and for [ROOT] itself. */
     val folder: RelativePath
@@ -117,7 +125,18 @@ value class RelativePath(val value: String) {
         const val MARKDOWN_EXTENSION = ".md"
         const val SEPARATOR = "/"
         private const val HIDDEN_PREFIX = "."
+        private const val EXTENSION_MARK = '.'
         private const val SEPARATOR_CHAR = '/'
         val ROOT = RelativePath("")
+
+        /** What follows the last dot of [name], as written; empty when there is none. */
+        fun extensionOf(name: String): String = name.substringAfterLast(EXTENSION_MARK, "")
+
+        /** [text] without a last `.md` in any case: `Plan.MD` is `Plan`. */
+        fun withoutMarkdownExtension(text: String): String = if (text.endsWith(MARKDOWN_EXTENSION, true)) {
+            text.dropLast(MARKDOWN_EXTENSION.length)
+        } else {
+            text
+        }
     }
 }

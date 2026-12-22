@@ -4,13 +4,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,8 +20,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.DialogButtonOrder
+import app.notekea.core.platform.domain.OperatingSystem
+import app.notekea.core.platform.domain.PlatformConventions
+import app.notekea.core.platform.domain.stacksAlertButtons
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.LocalPlatformConventions
 
 private const val ALERT_ICON_DP = 48
 private const val ALERT_WIDTH_DP = 232
@@ -31,8 +36,8 @@ private const val PREVIEW_MESSAGE = "“Tomato plan” will be moved to the tras
 private const val PREVIEW_TITLE = "Delete this note?"
 
 /**
- * Buttons follow the platform's [buttonOrder]. A destructive confirm uses the error color and focuses Cancel, so a
- * quick Enter never destroys anything. Esc and clicking outside cancel.
+ * Buttons follow the platform's order, stacked on macOS. A destructive confirm uses the error color and focuses Cancel,
+ * so a quick Enter never destroys anything. Esc and clicking outside cancel.
  */
 @Composable
 fun NotekeaConfirmDialog(
@@ -40,14 +45,13 @@ fun NotekeaConfirmDialog(
     message: String,
     confirmLabel: String,
     cancelLabel: String,
-    buttonOrder: DialogButtonOrder,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    isDestructive: Boolean = false,
-    isStacked: Boolean = false
+    isDestructive: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
+    val isStacked = LocalPlatformConventions.current.stacksAlertButtons
     val align = if (isStacked) TextAlign.Center else TextAlign.Start
 
     // macOS's alert (8A): the app's icon over a centered title, the buttons stacked across its width.
@@ -63,7 +67,6 @@ fun NotekeaConfirmDialog(
             DialogButtons(
                 confirmLabel,
                 cancelLabel,
-                buttonOrder,
                 onConfirm,
                 onDismiss,
                 isDestructive,
@@ -92,7 +95,6 @@ fun NotekeaConfirmDialog(
 private fun DialogButtons(
     confirmLabel: String,
     cancelLabel: String,
-    buttonOrder: DialogButtonOrder,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     isDestructive: Boolean,
@@ -151,60 +153,42 @@ private fun DialogButtons(
         return
     }
 
-    NotekeaDialogButtons(
-        buttonOrder,
-        listOf(cancel, confirm)
-    )
+    NotekeaDialogButtons(listOf(cancel, confirm))
 }
 
 @Preview
 @Composable
 private fun NotekeaConfirmDialogPreview() {
-    NotekeaPreviewThemes {
-        NotekeaConfirmDialog(
-            PREVIEW_TITLE,
-            PREVIEW_MESSAGE,
-            PREVIEW_DELETE,
-            PREVIEW_CANCEL,
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            {},
-            {},
-            isDestructive = true
-        )
-    }
+    ConfirmDialogPreviewFrame(PreviewPlatformConventions.linux)
 }
 
 @Preview
 @Composable
 private fun NotekeaConfirmDialogMacPreview() {
-    NotekeaPreviewThemes {
-        NotekeaConfirmDialog(
-            PREVIEW_TITLE,
-            PREVIEW_MESSAGE,
-            PREVIEW_DELETE,
-            PREVIEW_CANCEL,
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            {},
-            {},
-            isDestructive = true,
-            isStacked = true
-        )
-    }
+    ConfirmDialogPreviewFrame(PreviewPlatformConventions.linux.copy(OperatingSystem.MACOS))
 }
 
 @Preview
 @Composable
 private fun NotekeaConfirmDialogWindowsOrderPreview() {
-    NotekeaPreviewThemes {
-        NotekeaConfirmDialog(
-            PREVIEW_TITLE,
-            PREVIEW_MESSAGE,
-            PREVIEW_DELETE,
-            PREVIEW_CANCEL,
-            DialogButtonOrder.PRIMARY_THEN_CANCEL,
-            {},
-            {},
-            isDestructive = true
-        )
+    ConfirmDialogPreviewFrame(
+        PreviewPlatformConventions.linux.copy(dialogButtonOrder = DialogButtonOrder.PRIMARY_THEN_CANCEL)
+    )
+}
+
+@Composable
+private fun ConfirmDialogPreviewFrame(conventions: PlatformConventions) {
+    CompositionLocalProvider(LocalPlatformConventions provides conventions) {
+        NotekeaPreviewThemes {
+            NotekeaConfirmDialog(
+                PREVIEW_TITLE,
+                PREVIEW_MESSAGE,
+                PREVIEW_DELETE,
+                PREVIEW_CANCEL,
+                {},
+                {},
+                isDestructive = true
+            )
+        }
     }
 }

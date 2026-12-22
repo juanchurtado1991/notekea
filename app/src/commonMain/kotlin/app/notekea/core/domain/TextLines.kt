@@ -15,6 +15,12 @@ fun CharSequence.lineEndAt(index: Int): Int = indexOf(
     startIndex = index
 ).takeIf { it >= 0 } ?: length
 
+/** The line holding [index], without its newline, by where it starts. */
+fun CharSequence.lineAt(index: Int): IndexedValue<String> {
+    val start = lineStartAt(index)
+    return IndexedValue(start, substring(start, lineEndAt(index)))
+}
+
 /** The 1-based number of the line holding [index]; past the end, the last line. */
 fun CharSequence.lineNumberAt(index: Int): Int {
     val end = index.coerceIn(0..length)

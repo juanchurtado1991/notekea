@@ -9,21 +9,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.LocalPlatformConventions
 
 private const val PREVIEW_CANCEL = "Cancel"
 private const val PREVIEW_CLIP = "Clip"
 
 /**
- * [buttons] are written from cancel to primary; with [DialogButtonOrder.PRIMARY_THEN_CANCEL] (Windows) they show
- * reversed.
+ * [buttons] are written from cancel to primary; where the platform's order is [DialogButtonOrder.PRIMARY_THEN_CANCEL]
+ * (Windows) they show reversed.
  */
 @Composable
 fun NotekeaDialogButtons(
-    buttonOrder: DialogButtonOrder,
     buttons: List<@Composable () -> Unit>,
     modifier: Modifier = Modifier
 ) {
-    val shown = when (buttonOrder) {
+    val shown = when (LocalPlatformConventions.current.dialogButtonOrder) {
         DialogButtonOrder.CANCEL_THEN_PRIMARY -> buttons
         DialogButtonOrder.PRIMARY_THEN_CANCEL -> buttons.asReversed()
     }
@@ -44,7 +44,6 @@ fun NotekeaDialogButtons(
 private fun NotekeaDialogButtonsPreview() {
     NotekeaPreviewThemes {
         NotekeaDialogButtons(
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
             listOf(
                 {
                     NotekeaButton(

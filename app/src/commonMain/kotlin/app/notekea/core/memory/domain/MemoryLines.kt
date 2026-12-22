@@ -1,6 +1,7 @@
 package app.notekea.core.memory.domain
 
 import app.notekea.core.notes.domain.PluralForms
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -58,12 +59,24 @@ object MemoryLines {
         return wanted.isNotEmpty() && wanted.all { it in words }
     }
 
+    /** Whether the note link [link] ("Goals", "Work/Goals.md") leads to the note at [path], any case. */
+    fun isLinkTo(link: String, path: String): Boolean {
+        val wanted = link.removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
+        val bare = path.removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
+        return if ('/' in wanted) bare == wanted else bare.substringAfterLast('/') == wanted
+    }
+
+    /** The words of [text] that tell what it is about: folded, of [MIN_WORD] letters or more, no glue words. */
+    fun tellingWordsOf(text: String): List<String> = TextFolder.words(text = text).filter {
+        it.length >= MIN_WORD && it !in COMMON
+    }
+
     // What a line names, word by word: "Laura", "recipe", "cocina"; a plural is matched as its singular.
     private fun keysOf(line: MemoryLine): List<String> {
         val names = line.names
 
         val keys = if (names.isEmpty()) {
-            keyWordsOf(line.text)
+            tellingWordsOf(line.text)
         } else {
             names.flatMap { nameKeysOf(it.said) }
         }
@@ -76,11 +89,7 @@ object MemoryLines {
      */
     private fun nameKeysOf(said: String): List<String> {
         val words = TextFolder.words(said)
-        return if (words.size == 1) words else keyWordsOf(said)
-    }
-
-    private fun keyWordsOf(text: String): List<String> = TextFolder.words(text = text).filter {
-        it.length >= MIN_WORD && it !in COMMON
+        return if (words.size == 1) words else tellingWordsOf(said)
     }
 
     private fun formsOf(word: String): List<String> = PluralForms.of(word, MIN_WORD)
@@ -89,29 +98,36 @@ object MemoryLines {
 
     private val ALWAYS = setOf(MemorySection.ANSWERS, MemorySection.ABOUT, MemorySection.SOURCES)
 
-    // Words a line's text may hold that say nothing of what it names.
+    // Words a line's text may hold that say nothing of what it names, in the memory's headings' language and the
+    // person's.
     private val COMMON = setOf(
         "the",
         "and",
         "are",
+        "for",
         "goes",
         "into",
         "with",
+        "means",
+        "tagged",
+        "trusted",
+        "not",
+        "folder",
+        "note",
+        "notes",
         "los",
         "las",
         "van",
         "son",
         "una",
+        "uno",
         "para",
         "con",
         "del",
-        "means",
-        "tagged",
-        "folder",
-        "note",
-        "notes",
+        "que",
         "nota",
         "notas",
-        "carpeta"
+        "carpeta",
+        "confio"
     )
 }

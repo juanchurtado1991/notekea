@@ -1,38 +1,23 @@
 package app.notekea.core.notes.data
 
-import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.deleteRecursively
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Notes on real files: what the disk does and the in-memory file system does not. */
-@OptIn(ExperimentalPathApi::class)
-class NoteContentOnDiskTest {
-    private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(testDispatcher)
-    private val vault = Files.createTempDirectory(TEMP_PREFIX)
-    private val vaultPath = vault.toString()
+class NoteContentOnDiskTest : VaultOnDiskTestBase() {
     private val store = OkioNoteContentStore(
         FileSystem.SYSTEM,
         dispatchers,
         NioNoteFileAttributes()
     )
-
-    @AfterTest
-    fun deleteVault() {
-        vault.deleteRecursively()
-    }
 
     @Test
     fun `a note without read permission is there but unreadable, not gone`() = runTest(
@@ -99,7 +84,6 @@ class NoteContentOnDiskTest {
 
     companion object {
         private const val EDITED = "# Arepas\n\nEdited.\n"
-        private const val TEMP_PREFIX = "notekea-note-content"
         private const val TEXT = "# Arepas\n"
         private val NOTE = RelativePath("Arepas.md")
     }

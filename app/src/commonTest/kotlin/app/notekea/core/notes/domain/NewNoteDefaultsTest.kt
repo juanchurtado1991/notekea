@@ -1,5 +1,6 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
@@ -9,14 +10,11 @@ import app.notekea.core.preferences.domain.PropertyPreferences
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** A new note starts with its creation day or the properties chosen in Settings → Properties. */
 class NewNoteDefaultsTest {
-    private val clock = object : Clock {
-        override fun now(): Instant = Instant.parse("2026-03-05T10:00:00Z")
-    }
+    private val clock = FakeClock(Instant.parse("2026-03-05T10:00:00Z"))
 
     private val defaults = NewNoteDefaults(FakeLocalCalendar(), clock)
 

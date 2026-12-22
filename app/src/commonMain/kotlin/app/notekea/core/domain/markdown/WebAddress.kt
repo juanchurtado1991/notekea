@@ -44,13 +44,13 @@ object WebAddress {
         RegexOption.IGNORE_CASE
     )
 
-    /** `[text](address "title")`. */
-    private val TITLE = Regex("\\s+(?:\"[^\"]*\"|'[^']*')$")
-
     /** [typed] with `https://` when it names no scheme; null when it leads nowhere. */
     fun completed(typed: String): String? {
         val trimmed = typed.trim()
-        val title = TITLE.find(trimmed)?.value.orEmpty()
+        val title = MarkdownPatterns.LINK_TITLE
+            .find(trimmed)
+            ?.value
+            .orEmpty()
         val address = trimmed.removeSuffix(title)
         val hasScheme = SCHEME.containsMatchIn(address)
         val whole = if (hasScheme) address else DEFAULT_SCHEME + address
@@ -68,6 +68,12 @@ object WebAddress {
         val hasOwnText = address != text && address != MAIL_SCHEME + text
         return hasOwnText || BARE.matches(address)
     }
+
+    /** [address] with what would end a Markdown link's target early encoded: spaces and parentheses. */
+    fun asLinkTarget(address: String): String = address
+        .replace(" ", "%20")
+        .replace("(", "%28")
+        .replace(")", "%29")
 
     /** `a.com/p#History` is `a.com/p`. */
     fun withoutFragment(address: String): String = address.substringBefore(FRAGMENT_MARK)

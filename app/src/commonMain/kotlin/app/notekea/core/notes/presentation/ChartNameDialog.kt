@@ -104,7 +104,6 @@ fun ChartNameDialog(
         }
 
         NotekeaDialogButtons(
-            platformConventions.dialogButtonOrder,
             listOf(
                 {
                     NotekeaButton(
@@ -135,7 +134,7 @@ private fun SavedCharts(charts: List<RelativePath>, onPick: (RelativePath) -> Un
         ) {
             charts.forEach { path ->
                 NotekeaListItem(
-                    path.name.removeSuffix(ChartFile.EXTENSION),
+                    ChartFile.nameOf(path),
                     { onPick(path) },
                     supportingText = path.parent?.takeUnless { it.isRoot }?.value
                 )

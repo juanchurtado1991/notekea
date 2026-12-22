@@ -39,7 +39,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -48,7 +47,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val TEXT_LINES = 2
 private const val PASSAGE_GAP_DP = 2
-private const val HOVER_ALPHA = 0.05f
 private const val ICON_DP = 14
 private const val TITLE_ROW_DP = 22
 private const val TEXT_START_DP = 22
@@ -87,7 +85,7 @@ fun NotekeaPassageRow(
     var hasFocus by remember { mutableStateOf(false) }
 
     val hoverColor = if (isHovered || hasFocus) {
-        colors.onSurface.copy(HOVER_ALPHA)
+        colors.onSurface.copy(StateAlphas.HOVER)
     } else {
         Color.Transparent
     }

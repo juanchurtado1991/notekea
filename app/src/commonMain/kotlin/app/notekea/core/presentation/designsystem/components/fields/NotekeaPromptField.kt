@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.presentation.designsystem.components.StateAlphas
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -54,7 +56,6 @@ import app.notekea.core.presentation.designsystem.theme.motionTween
 
 private const val MAX_LINES = 6
 private const val BUTTON_DP = 26
-private const val DISABLED_ALPHA = 0.38f
 private const val PREVIEW_WIDTH_DP = 300
 private const val PREVIEW_PLACEHOLDER = "Ask about your notes…"
 
@@ -74,8 +75,7 @@ fun NotekeaPromptField(
     onSend: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
-    isCompact: Boolean = false,
-    bottom: @Composable () -> Unit = {}
+    isCompact: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
@@ -137,12 +137,8 @@ fun NotekeaPromptField(
 
             Row(
                 Modifier.fillMaxWidth().padding(top = NotekeaDimensions.SpacingS),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.weight(1f)) { bottom() }
-                Box(Modifier.width(NotekeaDimensions.SpacingS))
-                button()
-            }
+                Arrangement.End
+            ) { button() }
         }
     }
 }
@@ -214,7 +210,7 @@ private fun isPromptKey(
 private fun PromptButton(isRunning: Boolean, canSend: Boolean, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val isEnabled = isRunning || canSend
-    val background = if (isEnabled) colors.primary else colors.primary.copy(DISABLED_ALPHA)
+    val background = if (isEnabled) colors.primary else colors.primary.copy(StateAlphas.DISABLED)
     val hoverIcon = if (isEnabled) PointerIcon.Hand else PointerIcon.Default
     val fade = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 

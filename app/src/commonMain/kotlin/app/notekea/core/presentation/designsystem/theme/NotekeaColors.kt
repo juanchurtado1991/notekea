@@ -3,7 +3,6 @@ package app.notekea.core.presentation.designsystem.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import app.notekea.core.presentation.designsystem.theme.palette.FixedPalette
 
 /** Colors with a meaning of their own that the Material roles have no slot for. */
@@ -70,12 +69,7 @@ object NotekeaColors {
     private fun themed(
         dark: Color,
         light: Color
-    ): Color = if (MaterialTheme.colorScheme.background.luminance() < DARK_LUMINANCE) {
-        dark
-    } else {
-        light
-    }
+    ): Color = if (MaterialTheme.colorScheme.isDark) dark else light
 
-    private const val DARK_LUMINANCE = 0.5f
     private const val NOT_LISTED = -1
 }

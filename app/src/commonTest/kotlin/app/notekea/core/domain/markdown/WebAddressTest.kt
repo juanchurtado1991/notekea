@@ -80,4 +80,12 @@ class WebAddressTest {
             }
         )
     }
+
+    @Test
+    fun `an address written as a link's target ends where the link does`() {
+        assertEquals(
+            "https://en.wikipedia.org/wiki/Arepa_%28food%29?q=a%20b",
+            WebAddress.asLinkTarget("https://en.wikipedia.org/wiki/Arepa_(food)?q=a b")
+        )
+    }
 }

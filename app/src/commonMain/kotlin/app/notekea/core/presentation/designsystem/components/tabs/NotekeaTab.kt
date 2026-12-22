@@ -1,13 +1,10 @@
 package app.notekea.core.presentation.designsystem.components.tabs
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -16,20 +13,15 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_BACKLINKS = "Backlinks"
-private const val PREVIEW_BADGE_COUNT = 12
 private const val PREVIEW_RELATED = "Related"
 
-/**
- * A right panel tab with an optional count badge; in a narrow panel the label is ellipsized first, and the badge never
- * wraps.
- */
+/** One of a few exclusive views; its label is ellipsized when there is no room. */
 @Composable
 fun NotekeaTab(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    badgeCount: Int? = null
+    modifier: Modifier = Modifier
 ) {
     Tab(
         selected,
@@ -41,32 +33,13 @@ fun NotekeaTab(
         selectedContentColor = MaterialTheme.colorScheme.primary,
         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     ) {
-        Row(
+        Text(
+            text,
             Modifier.padding(vertical = NotekeaDimensions.SpacingS),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text,
-                Modifier.weight(1f, false),
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            badgeCount?.let {
-                Badge(
-                    Modifier.padding(start = NotekeaDimensions.SpacingXs),
-                    MaterialTheme.colorScheme.tertiary,
-                    MaterialTheme.colorScheme.onTertiary
-                ) {
-                    Text(
-                        it.toString(),
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-        }
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -76,13 +49,7 @@ private fun NotekeaTabPreview() {
     NotekeaPreviewThemes {
         NotekeaTabRow(0) {
             NotekeaTab(PREVIEW_RELATED, true, {})
-
-            NotekeaTab(
-                PREVIEW_BACKLINKS,
-                false,
-                {},
-                badgeCount = PREVIEW_BADGE_COUNT
-            )
+            NotekeaTab(PREVIEW_BACKLINKS, false, {})
         }
     }
 }

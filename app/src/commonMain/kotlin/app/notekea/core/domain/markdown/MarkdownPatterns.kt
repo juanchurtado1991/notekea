@@ -26,6 +26,12 @@ object MarkdownPatterns {
 
     const val LINK_NAME_BREAKERS = "$LINK_BREAKER_CHARS[]"
 
+    /** A scheme opening a link's target (`https:`, `mailto:`, `obsidian:`), which no note's path has. */
+    val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
+
+    /** The title after a Markdown link's address: `[text](address "title")`. */
+    val LINK_TITLE = Regex("\\s+(?:\"[^\"]*\"|'[^']*')$")
+
     const val EMBED_MARK = "!"
     const val EMBED_MARK_CHAR = '!'
 
@@ -147,7 +153,7 @@ object MarkdownPatterns {
 
         INLINE_CODE.findAll(input = line).forEach { blank(it.range) }
         WIKI_LINK.findAll(input = line).forEach { blank(it.range) }
-        ADDRESS.findAll(input = line).forEach { blank(it.range) }
+        WEB_ADDRESS.findAll(input = line).forEach { blank(it.range) }
 
         MARKDOWN_LINK.findAll(input = line).forEach { link ->
             val textEnd = link.groups[TEXT_GROUP]?.range?.last ?: return@forEach
@@ -157,7 +163,8 @@ object MarkdownPatterns {
         return text.concatToString()
     }
 
-    private val ADDRESS = Regex("https?://\\S+")
+    /** An address as far as it is written, whatever mark ends it. */
+    val WEB_ADDRESS = Regex("https?://\\S+")
 
     /** Without the `<>` around it or a title after it (`a.pdf "Deal"`). */
     fun destinationOf(target: String): String {
@@ -232,7 +239,6 @@ object MarkdownPatterns {
     const val TEXT_GROUP = 2
     const val MARKDOWN_TARGET_GROUP = 3
 
-    const val WEB_TEXT_GROUP = 1
     const val WEB_ADDRESS_GROUP = 2
 
     /** A run of backticks, its text, the same run again. Group 1 holds the run, 2 the text. */

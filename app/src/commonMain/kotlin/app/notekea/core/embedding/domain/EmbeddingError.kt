@@ -5,11 +5,8 @@ sealed interface EmbeddingError {
     /** The model file is missing from the installation. */
     data class ModelMissing(val path: String) : EmbeddingError
 
-    /** The text at [index] has [tokens], more than [TextEmbedder.maxTokens]. */
-    data class TextTooLong(
-        val index: Int,
-        val tokens: Int
-    ) : EmbeddingError
+    /** A text has [tokens], more than [TextEmbedder.maxTokens]. */
+    data class TextTooLong(val tokens: Int) : EmbeddingError
 
     /** The engine failed to load the model or to embed (out of memory, an unsupported processor). */
     data object EngineFailed : EmbeddingError

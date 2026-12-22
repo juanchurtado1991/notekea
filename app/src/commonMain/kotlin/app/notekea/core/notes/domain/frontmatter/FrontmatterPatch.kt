@@ -1,15 +1,12 @@
 package app.notekea.core.notes.domain.frontmatter
 
 import app.notekea.core.domain.StringPatterns
-import app.notekea.core.domain.time.LocalMoment
-import app.notekea.core.domain.time.MomentFormat
 
 /**
  * Rewrites only one property's lines; everything else stays byte for byte. A value keeps the property's style (block or
  * inline list, quoting), quoted only when YAML needs it.
  */
 class FrontmatterPatch {
-    private val momentFormat = MomentFormat()
     private val reader = FrontmatterReader()
 
     /** Unchanged when the note has no such property. */
@@ -165,7 +162,7 @@ class FrontmatterPatch {
         }
 
         is PropertyValue.Date -> {
-            momentFormat.format(LocalMoment(value.date), ISO_DATE)
+            value.date.iso
         }
 
         is PropertyValue.Items, is PropertyValue.Other -> {
@@ -276,6 +273,5 @@ class FrontmatterPatch {
         const val ITEM_SEPARATOR = ", "
         const val MIN_LIST_ITEMS = 2
         const val KEY_VALUE_SEPARATOR = ": "
-        const val ISO_DATE = MomentFormat.ISO_DATE
     }
 }

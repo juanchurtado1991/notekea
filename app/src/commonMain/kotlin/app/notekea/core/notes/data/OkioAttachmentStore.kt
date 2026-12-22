@@ -76,28 +76,6 @@ class OkioAttachmentStore(
         sink.write(bytes)
     }
 
-    override suspend fun folders(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
-        val root = vaultPath.toPath()
-
-        try {
-            fileSystem
-                .listRecursively(dir = root)
-                .filter {
-                    fileSystem.metadataOrNull(path = it)?.isDirectory == true
-                }.map {
-                    RelativePath(
-                        it
-                            .relativeTo(other = root)
-                            .segments
-                            .joinToString(RelativePath.SEPARATOR)
-                    )
-                }.filterNot { it.isHidden }
-                .toList()
-        } catch (_: IOException) {
-            emptyList()
-        }
-    }
-
     override suspend fun copy(
         vaultPath: String,
         absolutePath: String,
@@ -125,11 +103,6 @@ class OkioAttachmentStore(
                 .joinToString(RelativePath.SEPARATOR)
         )
     }
-
-    override fun absolutePath(
-        vaultPath: String,
-        path: RelativePath
-    ): String = resolve(vaultPath, path).toString()
 
     /** Creates [path]'s folders, then the file; a path in use is [NotesError.NameTaken]. */
     private suspend fun create(

@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain
 
 import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.notes.domain.NoteFixtures.path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -198,8 +199,6 @@ class VaultTreeTest {
         ),
         NoteMetadata.NONE
     )
-
-    private fun path(value: String): RelativePath = RelativePath(value)
 
     companion object {
         private const val GARDEN = "Projects/Garden"

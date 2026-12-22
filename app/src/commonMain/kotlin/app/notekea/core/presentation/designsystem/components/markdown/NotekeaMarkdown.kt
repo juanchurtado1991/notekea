@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -27,6 +26,7 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.ReadingMarkdown
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
+import app.notekea.core.presentation.designsystem.theme.isDark
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
@@ -42,7 +42,6 @@ import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.ast.getTextInNode
 
-private const val DARK_LUMINANCE = 0.5f
 private const val PREVIEW_MARKDOWN =
     "# Arepas\n\nMade with **corn flour**, see [the recipe](https://example.com).\n\n" +
         "> Rest the dough for `5 minutes`.\n\n- [x] Buy flour\n- [ ] Buy cheese\n\n```kotlin\nval servings = 6\n```\n"
@@ -67,7 +66,7 @@ fun NotekeaMarkdown(
     isAsWritten: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val isDark = colors.background.luminance() < DARK_LUMINANCE
+    val isDark = colors.isDark
     val systemUriHandler = LocalUriHandler.current
 
     val uriHandler = remember(onLinkClick, systemUriHandler) {
@@ -83,35 +82,25 @@ fun NotekeaMarkdown(
 
     val prepared = remember(content) { readingMarkdown.prepare(content) }
 
+    val markdown = @Composable {
+        ThemedMarkdown(
+            prepared,
+            isDark,
+            imagePainter,
+            inlineContent,
+            isCompact,
+            isAsWritten,
+            onTaskClick,
+            linkEditing,
+            marks
+        )
+    }
+
     CompositionLocalProvider(LocalUriHandler provides uriHandler) {
         if (isSelectable) {
-            SelectionContainer(modifier) {
-                ThemedMarkdown(
-                    prepared,
-                    isDark,
-                    imagePainter,
-                    onTaskClick = onTaskClick,
-                    linkEditing = linkEditing,
-                    marks = marks,
-                    inlineContent = inlineContent,
-                    isCompact = isCompact,
-                    isAsWritten = isAsWritten
-                )
-            }
+            SelectionContainer(modifier) { markdown() }
         } else {
-            Box(modifier) {
-                ThemedMarkdown(
-                    prepared,
-                    isDark,
-                    imagePainter,
-                    onTaskClick = onTaskClick,
-                    linkEditing = linkEditing,
-                    marks = marks,
-                    inlineContent = inlineContent,
-                    isCompact = isCompact,
-                    isAsWritten = isAsWritten
-                )
-            }
+            Box(modifier) { markdown() }
         }
     }
 }

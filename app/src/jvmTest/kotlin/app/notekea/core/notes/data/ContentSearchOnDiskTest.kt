@@ -1,7 +1,6 @@
 package app.notekea.core.notes.data
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteContentStore
@@ -9,11 +8,7 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.search.domain.SearchNoteContentUseCase
-import app.notekea.tree.data.OkioNoteMetadataReader
-import app.notekea.tree.domain.FakeFileWatcher
-import app.notekea.tree.domain.FakeNoteMetadataCache
-import app.notekea.tree.domain.ObserveVaultTreeUseCase
-import kotlinx.coroutines.flow.first
+import app.notekea.tree.data.treeOnDisk
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
@@ -130,22 +125,7 @@ class ContentSearchOnDiskTest {
         }
     }
 
-    private suspend fun loadTree(): VaultTree {
-        val observeVaultTree = ObserveVaultTreeUseCase(
-            OkioNoteScanner(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            OkioNoteMetadataReader(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            FakeFileWatcher(),
-            FakeNoteMetadataCache()
-        )
-
-        return (observeVaultTree(vaultPath = vault.toString()).first() as Outcome.Success).value
-    }
+    private suspend fun loadTree(): VaultTree = treeOnDisk(vault.toString(), dispatchers)
 
     /** The real store, recording which notes it reads. */
     private fun counting(real: NoteContentStore): NoteContentStore = object : NoteContentStore by real {

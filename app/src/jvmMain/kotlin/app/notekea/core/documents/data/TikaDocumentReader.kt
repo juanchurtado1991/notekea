@@ -60,7 +60,6 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
         val read = try {
             parsed(file, format)
         } catch (exception: Exception) {
-            if (exception is kotlinx.coroutines.CancellationException) throw exception
             return unreadable(exception.message ?: exception.toString())
         }
 

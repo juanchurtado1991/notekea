@@ -25,31 +25,24 @@ object MemoryNote {
         true
     )
 
-    fun linesOf(text: String): List<MemoryLine> = text
-        .lines()
-        .map { it.trim() }
-        .fold(
-            Read(MemorySection.OTHER, emptyList())
-        ) { read, line ->
-            val heading = MemorySection.ofHeadingLine(line)
+    fun linesOf(text: String): List<MemoryLine> {
+        val lines = text.lines().map { it.trim() }
 
-            if (heading != null) {
-                read.copy(heading)
-            } else {
-                val kept = LineMarks
-                    .of(line)
-                    .bulletText
-                    ?.let { lineOf(read.section, it) }
+        return sectionsOf(lines).zip(lines).mapNotNull { (section, line) ->
+            if (MemorySection.ofHeadingLine(line) != null) return@mapNotNull null
 
-                read.copy(lines = read.lines + listOfNotNull(kept))
-            }
-        }.lines
+            LineMarks
+                .of(line)
+                .bulletText
+                ?.let { lineOf(section, it) }
+        }
+    }
 
-    // The section a line falls under, and the lines read so far.
-    private data class Read(
-        val section: MemorySection,
-        val lines: List<MemoryLine>
-    )
+    /** The section each of [lines] falls under; a heading's own line is its section. */
+    internal fun sectionsOf(lines: List<String>): List<MemorySection> = lines
+        .runningFold(initial = MemorySection.OTHER) { current, written ->
+            MemorySection.ofHeadingLine(written) ?: current
+        }.drop(1)
 
     /** Whether [text] asks for leave to act rather than saying what something means or how it is liked. */
     fun isPermission(text: String): Boolean = PERMISSION.containsMatchIn(text)
@@ -69,7 +62,8 @@ object MemoryNote {
         )
     }
 
-    private val ORIGIN = Regex("<!--(.*?)-->")
+    /** A line's hidden origin comment, its text in group 1. */
+    internal val ORIGIN = Regex("<!--(.*?)-->")
 
     // Leave to skip the card, a question or a search: what only Settings may grant.
     private val PERMISSION = Regex(

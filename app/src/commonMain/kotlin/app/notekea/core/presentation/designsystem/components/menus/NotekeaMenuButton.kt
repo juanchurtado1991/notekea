@@ -3,11 +3,8 @@ package app.notekea.core.presentation.designsystem.components.menus
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
@@ -35,25 +32,16 @@ fun NotekeaMenuButton(
     isMarked: Boolean = false,
     isColoredOnHover: Boolean = false
 ) {
-    val menuState = remember { NotekeaContextMenuState() }
-
-    val belowButton = with(LocalDensity.current) {
-        Offset(
-            0f,
-            NotekeaDimensions.CompactControlSize.toPx()
-        )
-    }
-
-    NotekeaContextMenuArea(
+    NotekeaMenuBelow(
         sections,
+        NotekeaDimensions.CompactControlSize,
         modifier,
-        menuState,
-        takesFocus = takesFocus
-    ) {
+        takesFocus
+    ) { open ->
         NotekeaIconButton(
             icon,
             label,
-            { menuState.open(belowButton) },
+            open,
             takesFocus = takesFocus,
             isMarked = isMarked,
             isColoredOnHover = isColoredOnHover

@@ -5,7 +5,6 @@ import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.domain.time.MomentFormat
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.tasks.NoteTask
@@ -21,7 +20,6 @@ class NoteTaskCollector {
     private val fences = FenceTracker()
     private val outline = OutlineFinder()
     private val stripper = MarkdownLineStripper()
-    private val momentFormat = MomentFormat()
     private var offset = 0
     private var heading: String? = null
 
@@ -67,9 +65,9 @@ class NoteTaskCollector {
             .find(line)
             ?.groupValues
             ?.get(index = 1)
-            ?: PLAIN_DATE.find(plainTextOf(line))?.value
+            ?: CalendarDate.ISO_DAY_ALONE.find(plainTextOf(line))?.value
 
-        return written?.let { momentFormat.parseDate(it, MomentFormat.ISO_DATE) }
+        return written?.let { CalendarDate.ofExactIso(it) }
     }
 
     /**
@@ -85,8 +83,7 @@ class NoteTaskCollector {
         const val TASK_MARK = '['
         val ADDRESS = Regex("\\S+://\\S+")
         val BLOCK_ID = Regex("\\s+\\^[\\w-]+\\s*$")
-        val OTHER_PLUGIN_DATE = Regex("(?:➕|🛫|⏳|✅|❌)\\uFE0F?\\s*\\d{4}-\\d{2}-\\d{2}")
-        val PLAIN_DATE = Regex("(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
-        val PLUGIN_DATE = Regex("\\s*📅\\s*(\\d{4}-\\d{2}-\\d{2})")
+        val OTHER_PLUGIN_DATE = Regex("(?:➕|🛫|⏳|✅|❌)\\uFE0F?\\s*${CalendarDate.ISO_PATTERN}")
+        val PLUGIN_DATE = Regex("\\s*📅\\s*(${CalendarDate.ISO_PATTERN})")
     }
 }

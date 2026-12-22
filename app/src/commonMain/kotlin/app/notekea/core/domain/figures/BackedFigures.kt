@@ -5,7 +5,6 @@ package app.notekea.core.domain.figures
  * ([WorkedFigures]) are left out, so a right total is not taken for a made-up one.
  */
 internal object BackedFigures {
-    private val FIGURE = Regex("\\d[\\d.,]*")
     private const val MIN_DIGITS = 2
 
     fun missingIn(text: String, sources: List<String>): List<String> {
@@ -14,9 +13,8 @@ internal object BackedFigures {
         return text
             .lines()
             .flatMap { line ->
-                FIGURE
-                    .findAll(input = line)
-                    .map { it.value.trimEnd('.', ',') }
+                FigureValues
+                    .writtenIn(line)
                     .filter { figure ->
                         figure.count { it.isDigit() } >= MIN_DIGITS
                     }.filterNot { isBacked(it, line, text, sources, held) }

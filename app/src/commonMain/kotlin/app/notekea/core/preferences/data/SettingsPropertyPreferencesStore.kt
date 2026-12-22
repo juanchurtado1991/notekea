@@ -1,6 +1,8 @@
 package app.notekea.core.preferences.data
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.notes.data.getLines
+import app.notekea.core.notes.data.putLines
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.preferences.domain.CustomProperty
@@ -21,20 +23,9 @@ class SettingsPropertyPreferencesStore(
     override suspend fun update(change: (PropertyPreferences) -> PropertyPreferences) = held.update(change)
 
     private fun write(preferences: PropertyPreferences) {
-        settings.putString(
-            NEW_NOTE_KEY,
-            preferences.newNote.joinToString(LINE) { it.name }
-        )
-
-        settings.putString(
-            TAGS_KEY,
-            preferences.tags.joinToString(LINE)
-        )
-
-        settings.putString(
-            STATUSES_KEY,
-            preferences.statuses.joinToString(LINE)
-        )
+        settings.putLines(NEW_NOTE_KEY, preferences.newNote.map { it.name })
+        settings.putLines(TAGS_KEY, preferences.tags)
+        settings.putLines(STATUSES_KEY, preferences.statuses)
 
         settings.putString(
             DEFAULT_STATUS_KEY,
@@ -43,19 +34,8 @@ class SettingsPropertyPreferencesStore(
 
         settings.putBoolean(TAGS_SWITCH_KEY, true)
 
-        settings.putString(
-            CUSTOM_KEY,
-            preferences.custom.joinToString(LINE) {
-                it.type.name + TYPE_END + it.name
-            }
-        )
-
-        settings.putString(
-            CUSTOM_START_KEY,
-            preferences.customChosen.joinToString(LINE) {
-                it.name + VALUE_START + it.start
-            }
-        )
+        settings.putLines(CUSTOM_KEY, preferences.custom.map { it.type.name + TYPE_END + it.name })
+        settings.putLines(CUSTOM_START_KEY, preferences.customChosen.map { it.name + VALUE_START + it.start })
     }
 
     // Never written yet, each keeps its default; written empty, it stays empty (no status, no property).
@@ -110,10 +90,8 @@ class SettingsPropertyPreferencesStore(
         return CustomProperty(name = name, type = type).takeIf { name.isNotEmpty() }
     }
 
-    private fun linesOf(key: String): List<String>? = settings
-        .getStringOrNull(key)
-        ?.split(LINE)
-        ?.filter { it.isNotBlank() }
+    // Null when never written: the default stays.
+    private fun linesOf(key: String): List<String>? = if (settings.hasKey(key)) settings.getLines(key) else null
 
     private companion object {
         const val NEW_NOTE_KEY = "properties.new_note"
@@ -125,6 +103,5 @@ class SettingsPropertyPreferencesStore(
         const val TAGS_SWITCH_KEY = "properties.tags_switch"
         const val VALUE_START = "\t"
         const val TYPE_END = " "
-        const val LINE = "\n"
     }
 }

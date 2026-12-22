@@ -1,25 +1,17 @@
 package app.notekea.core.presentation.designsystem.components.attachments
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -27,7 +19,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-private const val ACCENT_WIDTH_DP = 3
 private const val PREVIEW_ACTION = "Create note"
 private const val PREVIEW_CIRCULAR = "Circular embed: this note is already shown above, so it stops here."
 private const val PREVIEW_MISSING = "This note does not exist yet."
@@ -48,47 +39,23 @@ fun NotekeaEmbedNotice(
     onAction: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
+    val bar = if (isWarning) NotekeaColors.warning else colors.onSurfaceVariant
 
-    Surface(
-        modifier.fillMaxWidth(),
-        MaterialTheme.shapes.small,
-        colors.surface,
-        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
-    ) {
-        // The bar is drawn behind the content, as on an embedded note.
-        val bar = if (isWarning) NotekeaColors.warning else colors.onSurfaceVariant
+    NotekeaEmbedFrame(bar, modifier) {
+        NoticeTitle(title)
 
-        Box(
-            Modifier.drawBehind {
-                drawRect(
-                    bar,
-                    size = Size(
-                        ACCENT_WIDTH_DP.dp.toPx(),
-                        size.height
-                    )
-                )
-            }
-        ) {
-            Column(
-                Modifier.padding(NotekeaDimensions.SpacingM),
-                Arrangement.spacedBy(NotekeaDimensions.SpacingS)
-            ) {
-                NoticeTitle(title)
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant
+        )
 
-                Text(
-                    message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-
-                actionLabel?.let {
-                    NotekeaButton(
-                        it,
-                        onAction,
-                        style = NotekeaButtonStyle.SECONDARY
-                    )
-                }
-            }
+        actionLabel?.let {
+            NotekeaButton(
+                it,
+                onAction,
+                style = NotekeaButtonStyle.SECONDARY
+            )
         }
     }
 }

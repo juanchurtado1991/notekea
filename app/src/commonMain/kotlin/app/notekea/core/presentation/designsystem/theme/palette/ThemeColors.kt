@@ -3,8 +3,8 @@ package app.notekea.core.presentation.designsystem.theme.palette
 import androidx.compose.ui.graphics.Color
 
 /**
- * One mode of a theme in the roles Harbor fills: [page] is behind the note, [surface] the note, [chrome] the tab row;
- * [onLead] is the text on [accent].
+ * One mode of a theme: [page] is behind the note, [surface] the note, [chrome] the tab row; [onAccent] is the text on
+ * [accent], [onLead] unless the theme needs another.
  */
 internal data class ThemeColors(
     val page: Color,
@@ -20,5 +20,6 @@ internal data class ThemeColors(
     val onSelection: Color,
     val outline: Color,
     val divider: Color,
-    val accent: Color
+    val accent: Color,
+    val onAccent: Color = onLead
 )

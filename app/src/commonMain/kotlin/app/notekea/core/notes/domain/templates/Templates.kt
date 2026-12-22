@@ -31,6 +31,12 @@ class Templates {
         )
     }
 
+    /** Whether [path] is in the templates' [folder], in any case; never when that is not set or the vault's root. */
+    fun isTemplate(path: RelativePath, folder: String?): Boolean {
+        val templates = RelativePath(folder.orEmpty().trim(RelativePath.SEPARATOR.single()))
+        return !templates.isRoot && path.isWithinIgnoringCase(templates)
+    }
+
     /** `Meeting notes`, or `Work/Weekly review` in a subfolder. */
     fun nameOf(template: RelativePath, settings: TemplateSettings): String {
         val inside = if (settings.folder.isEmpty()) {

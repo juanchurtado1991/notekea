@@ -29,38 +29,12 @@ class OkioNoteScanner(
         listRoot(vaultPath = vaultPath).map { listingOf(it) }
     }
 
-    override suspend fun stat(
-        vaultPath: String,
-        path: RelativePath
-    ): NoteFile? = withContext(dispatchers.io) {
-        val isVisibleNote = path.isMarkdown && !path.isHidden
-
-        val metadata = if (isVisibleNote) {
-            metadataOrNull(
-                vaultPath.toPath() / path.value
-            )
-        } else {
-            null
-        }
-
-        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path, it) }
-    }
-
-    override suspend fun statAttachment(
-        vaultPath: String,
-        path: RelativePath
-    ): NoteFile? = withContext(dispatchers.io) {
-        val isVisible = !path.isMarkdown && !path.isHidden
-
-        val metadata = if (isVisible) {
-            metadataOrNull(
-                vaultPath.toPath() / path.value
-            )
-        } else {
-            null
-        }
-
-        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path, it) }
+    override suspend fun stat(vaultPath: String, path: RelativePath): NoteFile? = withContext(dispatchers.io) {
+        path
+            .takeUnless { it.isHidden }
+            ?.let { metadataOrNull(vaultPath.toPath() / it.value) }
+            ?.takeIf { it.isRegularFile }
+            ?.let { noteFileOf(path, it) }
     }
 
     private fun collect(

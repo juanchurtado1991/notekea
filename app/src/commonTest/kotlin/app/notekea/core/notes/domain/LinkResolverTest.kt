@@ -102,6 +102,20 @@ class LinkResolverTest {
         )
     }
 
+    // Any dot was read as an extension, so the note beside was missed and a rename wrote its path from the root.
+    @Test
+    fun `a markdown link to a name with a dot leads to the note beside the linking one`() {
+        val resolver = resolver("Soup v1.2.md", "A/Soup v1.2.md", "A/b.md")
+
+        assertEquals(
+            ResolvedLink(
+                RelativePath("A/Soup v1.2.md"),
+                true
+            ),
+            resolver.resolve(markdownLink("Soup v1.2"), A_NOTE)
+        )
+    }
+
     // Bug hunt 2026-11-17 (A5): links and embeds to attachments resolved to nothing, so a rename left them broken.
     @Test
     fun `links and embeds to an attachment it knows resolve to it`() {

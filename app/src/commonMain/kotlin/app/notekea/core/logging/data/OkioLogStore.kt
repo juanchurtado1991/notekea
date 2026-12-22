@@ -38,8 +38,4 @@ class OkioLogStore(
     } catch (_: IOException) {
         emptyList()
     }
-
-    companion object {
-        val CURRENT_FILE = LogFiles.name(0)
-    }
 }

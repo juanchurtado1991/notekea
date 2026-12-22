@@ -10,7 +10,6 @@ import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException
 import okio.Path
-import okio.Path.Companion.toPath
 
 /**
  * A write replaces the note atomically, keeping its [attributes]; on failure the note is left as it was ([writeWhole]).

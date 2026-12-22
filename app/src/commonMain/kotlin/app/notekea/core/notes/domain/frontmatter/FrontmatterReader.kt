@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain.frontmatter
 
-import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteMetadata
 
 /**
@@ -8,7 +8,6 @@ import app.notekea.core.notes.domain.NoteMetadata
  * [PropertyValue.Other], and non-YAML lines make it [FrontmatterContent.Invalid].
  */
 class FrontmatterReader {
-    private val momentFormat = MomentFormat()
 
     fun read(header: String): FrontmatterContent {
         val frontmatter = FrontmatterBlocks.of(header) ?: return FrontmatterContent.None
@@ -216,8 +215,8 @@ class FrontmatterReader {
             }
 
             else -> {
-                momentFormat
-                    .parseDate(text, MomentFormat.ISO_DATE)
+                CalendarDate
+                    .ofExactIso(text)
                     ?.let { PropertyValue.Date(it) }
                     ?: PropertyValue.Text(text)
             }

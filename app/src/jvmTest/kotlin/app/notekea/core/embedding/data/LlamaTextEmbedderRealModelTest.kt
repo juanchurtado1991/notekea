@@ -63,7 +63,7 @@ class LlamaTextEmbedderRealModelTest {
     }
 
     @Test
-    fun `a text longer than the model reads is refused with its place and size, never cut`() = runBlocking {
+    fun `a text longer than the model reads is refused with its size, never cut`() = runBlocking {
         val embedder = embedder()
 
         val outcome = embedder.embed(
@@ -77,7 +77,6 @@ class LlamaTextEmbedderRealModelTest {
 
         assertTrue(
             error is EmbeddingError.TextTooLong &&
-                error.index == 1 &&
                 error.tokens > embedder.maxTokens
         )
     }

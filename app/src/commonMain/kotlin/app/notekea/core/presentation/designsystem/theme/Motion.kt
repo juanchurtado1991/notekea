@@ -26,7 +26,12 @@ fun <T> motionSpring(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) 
 
 private const val SPRING_STIFFNESS = 500f
 
-/** Brings the row at [index] into view, gliding unless [reduceMotion]. */
+/** Brings the row at [index] into view, gliding unless [reduceMotion]; nothing moves for one in view, or none (-1). */
 suspend fun LazyListState.followItem(index: Int, reduceMotion: Boolean) {
+    val isVisible = layoutInfo.visibleItemsInfo.any {
+        it.index == index && it.offset >= 0
+    }
+
+    if (index < 0 || isVisible) return
     if (reduceMotion) scrollToItem(index) else animateScrollToItem(index)
 }

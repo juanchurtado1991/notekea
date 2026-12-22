@@ -11,8 +11,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Read once on the first [observe] and then held, so every window sees each [save] at once. Saves run one at a time in
- * order, so the file and the windows never disagree.
+ * Read once on the first [observe] and then held, so every window sees each [update] at once. Updates run one at a
+ * time in order, so the file and the windows never disagree.
  */
 class HeldSetting<T : Any>(
     private val dispatchers: AppDispatchers,
@@ -33,19 +33,14 @@ class HeldSetting<T : Any>(
         emitAll(current.filterNotNull())
     }
 
-    suspend fun save(value: T) = saving.withLock {
-        withContext(dispatchers.io) { write(value) }
-        current.value = value
-    }
-
     /**
-     * Applies [change] to the value held at the time, serialized with other saves so two windows' changes both stay;
+     * Applies [change] to the value held at the time, serialized with other updates so two windows' changes both stay;
      * writes nothing when unchanged.
      */
     suspend fun update(change: (T) -> T) = saving.withLock {
-        val held = current.value ?: withContext(dispatchers.io) { read() }
-        val changed = change(held)
-        if (changed != held) withContext(dispatchers.io) { write(changed) }
-        current.value = changed
+        current.value = withContext(dispatchers.io) {
+            val held = current.value ?: read()
+            change(held).also { if (it != held) write(it) }
+        }
     }
 }

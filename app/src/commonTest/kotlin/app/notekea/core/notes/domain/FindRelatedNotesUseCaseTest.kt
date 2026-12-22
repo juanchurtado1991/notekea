@@ -8,14 +8,9 @@ import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.notes.domain.index.RelatedNotes
-import app.notekea.search.domain.FakeIndexStateStore
-import app.notekea.search.domain.IndexVaultUseCase
-import app.notekea.search.domain.PlanIndexUseCase
-import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Instant
 
 /**
  * The open note's related notes: closest in meaning first, never itself nor a note it links, at
@@ -100,7 +95,7 @@ class FindRelatedNotesUseCaseTest {
     // Audit: a note the model could not read showed as the search model failing to load.
     @Test
     fun `a note too long for the model is told apart from a failing model, its links still shown`() = runTest {
-        embedder.failure = EmbeddingError.TextTooLong(0, 600)
+        embedder.failure = EmbeddingError.TextTooLong(600)
 
         val result = findRelated(
             VAULT,
@@ -171,30 +166,10 @@ class FindRelatedNotesUseCaseTest {
         )
     }
 
-    private suspend fun indexed(vararg notes: Pair<RelativePath, String>) {
-        val files = notes.map { (path, text) ->
-            contents.texts[path] = text
-
-            NoteFile(
-                path,
-                text.length.toLong(),
-                DATE
-            )
-        }
-
-        IndexVaultUseCase(
-            planIndex = PlanIndexUseCase(),
-            chunkNote = chunkNote,
-            noteContentStore = contents,
-            textEmbedder = embedder,
-            vectorIndex = index,
-            indexStateStore = FakeIndexStateStore()
-        )(VAULT, files).last()
-    }
+    private suspend fun indexed(vararg notes: Pair<RelativePath, String>) = index.indexNotes(contents, embedder, *notes)
 
     private companion object {
         const val VAULT = "/home/ana/Notes"
-        val DATE = Instant.parse("2026-11-03T10:00:00Z")
         val SOUP = RelativePath("Recipes/Tomato soup.md")
         val GARDEN = RelativePath("Projects/Garden.md")
         val BUDGET = RelativePath("Projects/Budget.md")

@@ -23,12 +23,12 @@ class ObsidianVaultSettingsReader(
 
     override suspend fun attachmentFolderPath(vaultPath: String): String? = readJson(
         vaultPath,
-        SETTINGS_FILE
+        ObsidianSettingsFiles.APP
     ) { json -> Ghost.deserialize<ObsidianAppSettingsDto>(json).attachmentFolderPath }
 
     override suspend fun dailyNotes(vaultPath: String): DailyNoteSettings? = readJson(
         vaultPath,
-        DAILY_NOTES_FILE
+        ObsidianSettingsFiles.DAILY_NOTES
     ) { json ->
         val dto = Ghost.deserialize<ObsidianDailyNotesDto>(json)
 
@@ -49,15 +49,9 @@ class ObsidianVaultSettingsReader(
         )
     }
 
-    override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
-        dailyNotes(vaultPath) ?: DailyNoteSettings.DEFAULT
-
-    override suspend fun templatesOrDefault(vaultPath: String): TemplateSettings =
-        templates(vaultPath) ?: TemplateSettings.DEFAULT
-
     override suspend fun templates(vaultPath: String): TemplateSettings? = readJson(
         vaultPath,
-        TEMPLATES_FILE
+        ObsidianSettingsFiles.TEMPLATES
     ) { json ->
         val dto = Ghost.deserialize<ObsidianTemplatesDto>(json)
 
@@ -77,13 +71,19 @@ class ObsidianVaultSettingsReader(
         )
     }
 
+    override suspend fun dailyNotesOrDefault(vaultPath: String): DailyNoteSettings =
+        dailyNotes(vaultPath) ?: DailyNoteSettings.DEFAULT
+
+    override suspend fun templatesOrDefault(vaultPath: String): TemplateSettings =
+        templates(vaultPath) ?: TemplateSettings.DEFAULT
+
     /** Null when the file is missing or unreadable. */
     private suspend fun <T> readJson(
         vaultPath: String,
         fileName: String,
         decode: (String) -> T
     ): T? = withContext(dispatchers.io) {
-        val file = vaultPath.toPath() / SETTINGS_FOLDER / fileName
+        val file = vaultPath.toPath() / ObsidianSettingsFiles.FOLDER / fileName
 
         try {
             if (!fileSystem.exists(file)) return@withContext null
@@ -105,10 +105,6 @@ class ObsidianVaultSettingsReader(
 
     companion object {
         private const val LOG_TAG = "VaultSettingsReader"
-        private const val SETTINGS_FILE = "app.json"
-        private const val SETTINGS_FOLDER = ".obsidian"
-        private const val DAILY_NOTES_FILE = "daily-notes.json"
-        private const val TEMPLATES_FILE = "templates.json"
         private const val UNREADABLE_MESSAGE = "A vault setting cannot be read, using the default instead: "
     }
 }

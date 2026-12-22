@@ -10,9 +10,6 @@ interface AttachmentStore {
     /** Notes included, outside hidden folders. */
     suspend fun files(vaultPath: String): Outcome<List<RelativePath>, NotesError>
 
-    /** The empty ones too, without the hidden ones. */
-    suspend fun folders(vaultPath: String): List<RelativePath>
-
     suspend fun read(vaultPath: String, path: RelativePath): Outcome<ByteArray, NotesError>
 
     /** Creates the folders of [path]. */
@@ -31,6 +28,4 @@ interface AttachmentStore {
 
     /** Null when [absolutePath] is outside the vault. */
     fun pathInVault(vaultPath: String, absolutePath: String): RelativePath?
-
-    fun absolutePath(vaultPath: String, path: RelativePath): String
 }

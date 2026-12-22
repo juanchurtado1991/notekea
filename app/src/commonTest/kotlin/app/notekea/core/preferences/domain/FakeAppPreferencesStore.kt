@@ -2,6 +2,7 @@ package app.notekea.core.preferences.domain
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /** [AppPreferencesStore] in memory, starting at [initial]; what was saved last is [saved]. */
 class FakeAppPreferencesStore(initial: AppPreferences = AppPreferences()) : AppPreferencesStore {
@@ -11,7 +12,5 @@ class FakeAppPreferencesStore(initial: AppPreferences = AppPreferences()) : AppP
 
     override fun observe(): Flow<AppPreferences> = current
 
-    override suspend fun save(preferences: AppPreferences) {
-        current.value = preferences
-    }
+    override suspend fun update(change: (AppPreferences) -> AppPreferences) = current.update(change)
 }

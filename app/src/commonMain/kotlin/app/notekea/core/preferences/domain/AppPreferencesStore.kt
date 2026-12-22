@@ -6,5 +6,6 @@ import kotlinx.coroutines.flow.Flow
 interface AppPreferencesStore {
     fun observe(): Flow<AppPreferences>
 
-    suspend fun save(preferences: AppPreferences)
+    /** Applies [change] to the preferences kept at the time, so a change made elsewhere is never written over. */
+    suspend fun update(change: (AppPreferences) -> AppPreferences)
 }
