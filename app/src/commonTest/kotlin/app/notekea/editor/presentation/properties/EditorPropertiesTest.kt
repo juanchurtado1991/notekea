@@ -12,6 +12,7 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
 import app.notekea.editor.presentation.viewmodel.sendAndSettle
+import app.notekea.editor.presentation.viewmodel.settleEditor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -284,6 +285,21 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 listOf(fixture.store.texts[NOTE], viewModel.state.value.propertyPreferences.statuses)
             )
         }
+
+    @Test
+    fun `the window closing waits for a status typed to join the statuses`() = runViewModelTest(::viewModel) {
+        open()
+        fixture.propertyPreferences.gate.close()
+        send(PropertyIntent.OnStatusAdd("status", "Blocked"))
+        val done = CompletableDeferred<Boolean>()
+
+        send(EditorIntent.OnFlushRequest(done))
+        val isDoneBefore = done.isCompleted
+        fixture.propertyPreferences.gate.open()
+        settleEditor()
+
+        assertEquals(false to true, isDoneBefore to done.isCompleted)
+    }
 
     // The code review of 2026-12-21: opening a note started the editor's state anew, and the statuses and custom
     // properties of Settings, read once, were lost until Settings changed them again.

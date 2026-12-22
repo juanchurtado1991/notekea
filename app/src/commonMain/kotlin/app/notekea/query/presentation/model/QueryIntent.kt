@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QuerySort
+import kotlinx.coroutines.CompletableDeferred
 
 sealed interface QueryIntent {
     data class OnNotesChange(val notes: Collection<NoteEntry>) : QueryIntent
@@ -58,4 +59,7 @@ sealed interface QueryIntent {
         val value: String,
         val name: String
     ) : QueryIntent
+
+    /** The window is about to close: [done] completes once the notes and the query changed are written. */
+    class OnFlushRequest(val done: CompletableDeferred<Unit>) : QueryIntent
 }

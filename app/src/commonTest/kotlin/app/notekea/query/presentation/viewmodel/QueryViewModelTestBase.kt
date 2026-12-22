@@ -1,6 +1,7 @@
 package app.notekea.query.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -29,6 +30,35 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlin.test.AfterTest
 import kotlin.time.Clock
 
+/** The query tab's ViewModel on fakes of the vault. */
+internal fun queryViewModel(
+    dispatchers: AppDispatchers,
+    store: FakeNoteContentStore,
+    properties: FakePropertyPreferencesStore = FakePropertyPreferencesStore(),
+    preferences: KeptQuery = KeptQuery(),
+    files: FakeNoteFileOperations = FakeNoteFileOperations(),
+    engine: FakeLlmEngine = FakeLlmEngine(),
+    readiness: FakeModelReadinessSource = FakeModelReadinessSource()
+): QueryViewModel {
+    val apply = ApplyLinkUpdatesUseCase(store)
+
+    return QueryViewModel(
+        VAULT,
+        RunQueryUseCase(),
+        BuildQueryCatalogUseCase(),
+        SetPropertyUseCase(store, apply),
+        SaveQueryUseCase(store, apply, QueryYaml()),
+        preferences,
+        TranslateQueryUseCase(engine, GhostQueryJsonReader()),
+        FakeLocalCalendar(),
+        Clock.System,
+        dispatchers,
+        properties,
+        CreateNotes.withoutProperties(files),
+        readiness
+    )
+}
+
 /** The query tab on fakes of the vault, whose settings start as [initial] says. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal abstract class QueryViewModelTestBase(
@@ -42,23 +72,7 @@ internal abstract class QueryViewModelTestBase(
     protected val readiness = FakeModelReadinessSource()
 
     protected val viewModel by lazy {
-        val apply = ApplyLinkUpdatesUseCase(store)
-
-        QueryViewModel(
-            VAULT,
-            RunQueryUseCase(),
-            BuildQueryCatalogUseCase(),
-            SetPropertyUseCase(store, apply),
-            SaveQueryUseCase(store, apply, QueryYaml()),
-            preferences,
-            TranslateQueryUseCase(engine, GhostQueryJsonReader()),
-            FakeLocalCalendar(),
-            Clock.System,
-            FakeAppDispatchers(testDispatcher),
-            properties,
-            CreateNotes.withoutProperties(files),
-            readiness
-        )
+        queryViewModel(FakeAppDispatchers(testDispatcher), store, properties, preferences, files, engine, readiness)
     }
 
     @AfterTest

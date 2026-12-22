@@ -2,6 +2,7 @@ package app.notekea.settings.presentation.properties
 
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
+import kotlinx.coroutines.CompletableDeferred
 
 /** Settings → Properties: what new notes start with, the statuses, and custom properties. */
 sealed interface PropertySettingsIntent {
@@ -33,4 +34,7 @@ sealed interface PropertySettingsIntent {
         val name: String,
         val text: String
     ) : PropertySettingsIntent
+
+    /** The window is about to close: [done] completes once what was changed is saved. */
+    class OnFlushRequest(val done: CompletableDeferred<Unit>) : PropertySettingsIntent
 }
