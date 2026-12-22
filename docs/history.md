@@ -272,7 +272,8 @@ A third review (2026-12-22) read everything for bugs, leaks, patches and code th
 Most of the bugs were a failure shown as done (undo, tags, study answers, charts) or typed text lost while a write was
 running; the leaks were pictures read whole and kept, a text cache for each feature and a sync that outlived its vault.
 The review of the chat before measuring found three rules of this very round that would have answered worse than main:
-the subtotal of a count, the notes found by their properties, and too many notes read at once. They went back.
+the subtotal of a count, the notes found by their properties, and too many notes read at once. They went back. The
+measurement found two more, the accents of a long note's words and a notice that led to an unasked change.
 
 ### Answer quality
 
