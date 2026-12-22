@@ -140,7 +140,9 @@ by lists of words; a word languages share now counts for each, and one language 
 without them (`refactor/no-word-lists`) makes the model name the language in every request, which changes every prompt
 and needs its own measurement. A save in the milliseconds of a sync's merge itself is not protected, tasks after a line
 of over 1 MiB can have wrong places, and on a chat card a rename left out whose old name a new note takes makes the plan
-fail and be taken back. The smoke test by hand is not run.
+fail and be taken back. Measured against main on the same day with the 12B: the exams give the same 778 of 874, and
+three of the 138 conversations differ, all right in both; in the one looked into, the page's text keeps its spaces now.
+The smoke test by hand is not run.
 
 **2026-12-21, `refactor/redundancy` (one pull request, measured):** every rule, constant, dialog, workflow and
 test helper written twice now has one place, found by two reviews of the whole of main, about 7,000 lines fewer. Where
