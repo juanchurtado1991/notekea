@@ -3,7 +3,7 @@ package app.notekea.ai.data
 import app.notekea.ai.domain.ChatModel
 import app.notekea.ai.domain.ModelCatalog
 import app.notekea.ai.domain.ModelFile
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 
 /** The catalog, keeping only the models of a size this version knows, smallest first. */
 fun ModelCatalogDto.toDomain(): ModelCatalog = ModelCatalog(

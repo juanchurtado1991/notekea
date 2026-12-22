@@ -14,21 +14,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.llm.nameResource
 import app.notekea.resources.Res
 import app.notekea.resources.models_hint_compact
 import app.notekea.resources.models_hint_large
 import app.notekea.resources.models_hint_largest
 import app.notekea.resources.models_hint_standard
 import app.notekea.resources.models_recommended
-import app.notekea.resources.models_size_compact
-import app.notekea.resources.models_size_large
-import app.notekea.resources.models_size_largest
-import app.notekea.resources.models_size_standard
 import app.notekea.resources.models_title
 import app.notekea.resources.models_too_big
 import org.jetbrains.compose.resources.StringResource
@@ -61,11 +59,7 @@ internal fun ModelCard(
                 row.size == state.recommended
             )
 
-            Text(
-                stringResource(hintOf(row.size)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(stringResource(hintOf(row.size)))
 
             if (!row.fits) {
                 Text(
@@ -106,7 +100,7 @@ private fun ModelHeading(row: ModelRow, isRecommended: Boolean) {
         Text(
             stringResource(
                 resource = Res.string.models_title,
-                stringResource(nameOf(row.size)),
+                stringResource(row.size.nameResource),
                 row.name
             ),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
@@ -120,13 +114,6 @@ private fun ModelHeading(row: ModelRow, isRecommended: Boolean) {
             )
         }
     }
-}
-
-internal fun nameOf(size: ModelSize): StringResource = when (size) {
-    ModelSize.COMPACT -> Res.string.models_size_compact
-    ModelSize.STANDARD -> Res.string.models_size_standard
-    ModelSize.LARGE -> Res.string.models_size_large
-    ModelSize.LARGEST -> Res.string.models_size_largest
 }
 
 private fun hintOf(size: ModelSize): StringResource = when (size) {

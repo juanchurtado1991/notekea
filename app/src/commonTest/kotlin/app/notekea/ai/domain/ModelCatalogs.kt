@@ -1,5 +1,7 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.llm.domain.ModelSize
+
 /** A catalog shaped like the bundled one, with small files so tests can count their bytes. */
 object ModelCatalogs {
     val reranker = ModelFile(

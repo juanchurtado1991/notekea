@@ -5,6 +5,7 @@ import app.notekea.ai.domain.ModelFile
 import app.notekea.ai.domain.ModelStorage
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.platform.data.Sha256
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -12,7 +13,6 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
 
 /** [ModelStorage] on the files of [modelFolder], with the SHA-256 of the JDK. */
 class NioModelStorage(
@@ -76,7 +76,7 @@ class NioModelStorage(
     }
 
     private suspend fun sha256Of(file: ModelFile): String {
-        val digest = MessageDigest.getInstance(SHA_256)
+        val digest = Sha256.digest()
         val buffer = ByteArray(BUFFER_BYTES)
 
         Files.newInputStream(modelFolder.partial(file)).use { input ->
@@ -88,13 +88,11 @@ class NioModelStorage(
             }
         }
 
-        return digest.digest().joinToString("") { HEX_FORMAT.format(it) }
+        return Sha256.hexOf(digest.digest())
     }
 
     private companion object {
         const val BUFFER_BYTES = 1 shl 20
-        const val HEX_FORMAT = "%02x"
         const val LOG_TAG = "NioModelStorage"
-        const val SHA_256 = "SHA-256"
     }
 }

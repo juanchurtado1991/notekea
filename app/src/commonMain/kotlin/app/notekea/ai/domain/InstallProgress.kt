@@ -6,7 +6,11 @@ sealed interface InstallProgress {
         val doneBytes: Long,
         val totalBytes: Long,
         val bytesPerSecond: Long? = null
-    ) : InstallProgress
+    ) : InstallProgress {
+        /** The part downloaded, from 0 to 1; 0 while the total is not known. */
+        val fraction: Float
+            get() = if (totalBytes <= 0) 0f else (doneBytes.toFloat() / totalBytes).coerceIn(0f, 1f)
+    }
 
     /** A file is downloaded and its SHA-256 is being checked. */
     data object Verifying : InstallProgress

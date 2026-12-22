@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.flow.Flow
 
 /** The chat model size the person uses, kept between runs. */

@@ -1,7 +1,7 @@
 package app.notekea.ai.data
 
 import app.notekea.ai.domain.Hardware
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.data.JvmAppDispatchers
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test

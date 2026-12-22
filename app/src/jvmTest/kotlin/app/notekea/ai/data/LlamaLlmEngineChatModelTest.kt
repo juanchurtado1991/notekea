@@ -1,7 +1,7 @@
 package app.notekea.ai.data
 
 import app.notekea.ai.domain.ModelSetup
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.chat.eval.EvalModels
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome

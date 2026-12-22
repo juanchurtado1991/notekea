@@ -1,5 +1,7 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.llm.domain.ModelSize
+
 /**
  * How the model in use loads on this machine: its file at [modelPath] and the reranker's at [rerankerPath], with
  * [slots] replies side by side, [contextTokens] for each, and on the GPU when [onGpu], [gpuShare] of its layers.

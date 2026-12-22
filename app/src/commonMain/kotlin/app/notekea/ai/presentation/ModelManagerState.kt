@@ -1,8 +1,7 @@
 package app.notekea.ai.presentation
 
 import app.notekea.ai.domain.InstallSession
-import app.notekea.ai.domain.ModelSize
-import app.notekea.core.platform.domain.DialogButtonOrder
+import app.notekea.core.llm.domain.ModelSize
 
 /**
  * Only the [featured] size shows at first; the others wait under "Other sizes", and the untested ones under "For
@@ -23,10 +22,10 @@ data class ModelManagerState(
     val folder: String = "",
     val isOtherSizesShown: Boolean = false,
     val isPowerfulShown: Boolean = false,
-    val pendingDelete: ModelSize? = null,
-    val buttonOrder: DialogButtonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-    val stacksAlertButtons: Boolean = false
+    val pendingDelete: ModelSize? = null
 ) {
     /** The size shown first: the one in use, else the one installing, else the one recommended. */
     val featured: ModelSize? get() = active ?: session?.size ?: recommended
+
+    fun rowOf(size: ModelSize?): ModelRow? = models.firstOrNull { it.size == size }
 }

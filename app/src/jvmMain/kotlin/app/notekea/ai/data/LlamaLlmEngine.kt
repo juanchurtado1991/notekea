@@ -2,7 +2,6 @@ package app.notekea.ai.data
 
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSetupSource
-import app.notekea.ai.domain.ModelSize
 import app.notekea.core.data.LlamaParameters
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
@@ -12,7 +11,6 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.LlmModelInfo
-import app.notekea.core.llm.domain.ModelTier
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -24,7 +22,9 @@ import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -35,7 +35,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import net.ladenthin.llama.LlamaModel
 import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -51,14 +50,14 @@ class LlamaLlmEngine(
     private val logger = Logger.withTag(LOG_TAG)
     private val mutex = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
-    private var loaded: LoadedLlama? = null
+    private val loaded = MutableStateFlow<LoadedLlama?>(null)
     private var users = 0
     private var release: Job? = null
 
     @Volatile
     private var isClosing = false
 
-    val isLoaded: Boolean get() = loaded != null
+    val isLoaded: Boolean get() = loaded.value != null
 
     override fun generate(
         messages: List<ChatMessage>,
@@ -113,7 +112,7 @@ class LlamaLlmEngine(
         is Outcome.Success -> {
             Outcome.Success(
                 LlmModelInfo(
-                    TIERS.getValue(found.value.size),
+                    found.value.size,
                     found.value.contextTokens * found.value.slots
                 )
             )
@@ -190,16 +189,9 @@ class LlamaLlmEngine(
 
         return runBlocking {
             withTimeoutOrNull(within) {
-                while (true) {
-                    val isGone = mutex.withLock {
-                        if (users == 0) unload()
-                        users == 0
-                    }
-
-                    if (isGone) break
-                    delay(CLOSE_POLL)
-                }
-
+                // With no reply running it leaves here; else the last reply's end lets it go.
+                mutex.withLock { releaseWhenIdle() }
+                loaded.first { it == null }
                 true
             }
         } ?: false
@@ -210,9 +202,8 @@ class LlamaLlmEngine(
      * while it writes.
      */
     private suspend fun <T> withModels(block: suspend (LoadedLlama) -> T): T {
-        if (isClosing) throw LlmException(LlmError.EngineFailed)
-
         val models = mutex.withLock {
+            if (isClosing) throw LlmException(LlmError.EngineFailed)
             release?.cancel()
             users++
 
@@ -268,14 +259,14 @@ class LlamaLlmEngine(
             is Outcome.Failure -> throw LlmException(found.error)
         }
 
-        val models = loaded
+        val models = loaded.value
         if (models != null && (models.setup == setup || users > 1)) return models
         unload()
 
         // Loaded and kept in one step that a Stop cannot cut: a model loaded for a caller that left would stay in
         // memory with nobody to close it, and the next message would load a second one.
         return withContext(dispatchers.io + NonCancellable) {
-            load(setup = setup).also { loaded = it }
+            load(setup = setup).also { loaded.value = it }
         }
     }
 
@@ -317,8 +308,8 @@ class LlamaLlmEngine(
     }
 
     private fun unload() {
-        loaded?.close()
-        loaded = null
+        loaded.value?.close()
+        loaded.value = null
     }
 
     companion object {
@@ -326,14 +317,6 @@ class LlamaLlmEngine(
 
         // Closing with Koin (a case of the Auto-Test ending) waits this long for a reply; quitting waits longer.
         private val CLOSE_WAIT = 2.seconds
-        private val CLOSE_POLL = 50.milliseconds
-
-        val TIERS = mapOf(
-            ModelSize.COMPACT to ModelTier.COMPACT,
-            ModelSize.STANDARD to ModelTier.STANDARD,
-            ModelSize.LARGE to ModelTier.LARGE,
-            ModelSize.LARGEST to ModelTier.LARGEST
-        )
 
         // The chat template's tokens around a message, and the estimate of a text's tokens with no model to count.
         private const val MESSAGE_TOKENS = 8

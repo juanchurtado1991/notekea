@@ -1,5 +1,6 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.llm.domain.ModelSize
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
